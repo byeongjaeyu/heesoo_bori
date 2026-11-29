@@ -419,5 +419,27 @@ export function dadPaint() {
   r(10, 17, 8, 2, '#22181a'); r(12, 19, 4, 1, '#d0606a'); r(6, 15, 2, 1, '#ff9fa8'); r(20, 15, 2, 1, '#ff9fa8'); // 콧수염·웃는 입
   return c;
 }
+/** 희수 엄마 (광장 NPC, 11/29) — 뽀글 파마·장미색 가디건·앞치마, 웃는 눈 */
+export function momPaint() {
+  const W = 28, H = 42, c = mkCanvas(W, H), g = c.getContext('2d');
+  const r = (x, y, w, h, col) => { if (w > 0 && h > 0) { g.fillStyle = col; g.fillRect(x, y, w, h); } }, p = (x, y, col) => r(x, y, 1, 1, col);
+  const rf = (x, y, w, h, rad, col) => { for (let i = 0; i < h; i++) { const d = Math.min(i, h - 1 - i), ins = d >= rad ? 0 : Math.round(rad - Math.sqrt(rad * rad - (rad - d) * (rad - d))); r(x + ins, y + i, w - ins * 2, 1, col); } };
+  const orn = (x, y, w, h, rad, col) => { rf(x - 1, y - 1, w + 2, h + 2, rad + 1, HK); rf(x, y, w, h, rad, col); };
+  const SK = '#f6d2b6', cd = '#c05a7a', cdd = '#9a4060', ap = '#fff4e0', apd = '#ecd8c0', hr = '#3a2620', hl = '#5e3e30';
+  orn(9, 35, 4, 4, 0, '#5a4a58'); orn(15, 35, 4, 4, 0, '#5a4a58'); orn(8, 39, 5, 2, 1, '#8a4a3a'); orn(15, 39, 5, 2, 1, '#8a4a3a'); // 바지·단화
+  orn(6, 23, 16, 13, 3, cd); r(6, 34, 16, 1, cdd); // 가디건
+  orn(8, 25, 12, 10, 2, ap); r(10, 30, 8, 4, apd); r(10, 30, 8, 1, HK); r(13, 31, 2, 2, '#ff9fb8'); // 앞치마·주머니·하트
+  r(8, 24, 1, 2, ap); r(19, 24, 1, 2, ap); // 앞치마 끈
+  orn(3, 24, 3, 9, 1, cd); orn(22, 24, 3, 9, 1, cd); r(3, 32, 3, 2, SK); r(22, 32, 3, 2, SK); r(3, 31, 3, 1, cdd); r(22, 31, 3, 1, cdd);
+  orn(11, 21, 6, 3, 1, SK); // 목
+  for (const [x, y, rr] of [[6, 6, 4], [11, 3, 4], [17, 3, 4], [22, 6, 4], [5, 11, 3], [23, 11, 3]]) { rf(x - rr - 1, y - rr - 1, rr * 2 + 3, rr * 2 + 3, rr + 1, HK); }
+  orn(5, 6, 18, 16, 6, SK); // 얼굴
+  for (const [x, y, rr] of [[6, 6, 4], [11, 3, 4], [17, 3, 4], [22, 6, 4], [5, 11, 3], [23, 11, 3]]) { rf(x - rr, y - rr, rr * 2 + 1, rr * 2 + 1, rr, hr); p(x - 1, y - 1, hl); p(x + 1, y + 1, hl); } // 뽀글 파마
+  r(7, 6, 14, 3, hr); p(9, 7, hl); p(14, 6, hl); p(18, 7, hl);
+  r(8, 13, 3, 1, '#1b1418'); p(7, 14, '#1b1418'); p(11, 14, '#1b1418'); r(17, 13, 3, 1, '#1b1418'); p(16, 14, '#1b1418'); p(20, 14, '#1b1418'); // 웃는 눈 ^^
+  r(7, 16, 3, 1, '#ff9fa8'); r(18, 16, 3, 1, '#ff9fa8'); r(12, 18, 4, 1, '#c0505a'); p(11, 17, '#c0505a'); p(16, 17, '#c0505a'); // 볼·웃는 입
+  p(4, 13, '#ffd84a'); p(24, 13, '#ffd84a'); // 진주 귀걸이 대신 금 귀걸이
+  return c;
+}
 /** 동네 형 (v 0: 짧은 머리·파란 티 / 1: 거꾸로 쓴 빨간 모자·초록 티) — 어린 희수보다 조금 큼 */
 export const broPaint = (v, dir, fr) => kidPaint(dir || 'down', fr || 0, v ? { hair: 'cap', H: '#2a1c1c', T: '#5aa845', t: '#3f8a34', B: '#3b3f58', skirt: false, O: '#6fb8ff', tall: 2 } : { hair: 'buzz', H: '#2a1c1c', T: '#6fb8ff', t: '#3a78c0', B: '#6a4a2a', skirt: false, O: '#ffffff', tall: 3 });

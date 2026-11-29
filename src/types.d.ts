@@ -27,6 +27,8 @@ interface SaveData {
   /** 스킬 포인트 */
   sp: number;
   skills: Record<SkillId, number>;
+  /** 광장 희수 엄마 퀘스트 (11/29) */
+  momq?: { i: number; base?: number; hi?: number; dd?: string; db?: number; dg?: number };
   /** 스킬 진화형 끈 것 (11/29) */
   evoOff?: Record<string, number>;
   /** 진화 알림을 본 스킬 */

@@ -6,7 +6,7 @@ import { ICONS, MONSPR } from './sprites.js';
 import { DPR, S, VH, VW, ctx, cv, fmtNumText } from '../sys/dom.js';
 import { clamp, lerp, rand, shadeHex } from '../core/util.js';
 import { SPRC, drawSpr, iconURL, makeSpr, mkCanvas, monSpr, pCirc, pEll, spr, sprFn } from './sprite.js';
-import { HR, boriPaint, broPaint, dadPaint, heeLook, heePaint, husPaint, kidPaint } from './hee2.js';
+import { HR, boriPaint, broPaint, dadPaint, heeLook, momPaint, heePaint, husPaint, kidPaint } from './hee2.js';
 import { FOODS, ITEMS, SLOTS, ZONES, defOf } from '../core/data.js';
 import { isChLast, kidNow } from '../core/chapter.js';
 import { THEME, dGate } from './world.js';
@@ -83,6 +83,7 @@ export function kidSet() {
   return SPRC.kid2 = { down, up: [f('up', 0), f('up', 1), f('up', 2)], right: [f('right', 0), f('right', 1), f('right', 2)], phone: [down[0], down[0]] };
 }
 export const dadSpr = () => sprFn('dad2', () => dadPaint(), 2);
+export const momSpr = () => sprFn('mom2', () => momPaint(), 2);
 export const broSpr = v => sprFn('bro2_' + v, () => broPaint(v), 2);
 const husSleepSpr = () => sprFn('husZ2', () => husPaint({ sleep: true }), 2);
 /** 오빠의 찌낚시대 (항상 들고 다님): 손잡이·릴·대·낚싯줄·찌(빨강·흰색, 위에 노란 케미) */

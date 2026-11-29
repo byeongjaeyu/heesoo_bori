@@ -1,0 +1,47 @@
+import { test, expect, withSave, tap, MOCK_SB, URL_MAIN } from './fixtures.mjs';
+
+test('광장 희수 엄마: 가까이 가면 말 걸기 → 인사 보상 → 몬스터 퀘스트 진행·받기, 창 여백', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 8, cleared: 0, xp: 0, stats: { kills: 500, boss: 3 } });
+  await page.evaluate(MOCK_SB);
+  await page.evaluate(() => { __rows.push({ user_id: 'u-me', nickname: '나', snap: { lv: 8 }, power: 300, rating: 1000, wins: 0, losses: 0 }); PV.me = null; });
+  await tap(page, '#tPlaza');
+  await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
+  await expect(page.locator('#plazaLog')).toContainText('희수 엄마');
+  await expect(page.locator('#momTalk')).toBeHidden();
+  // 엄마 옆으로
+  await page.evaluate(() => { G.P.x = G.plaza.mom.x + 16; G.P.y = G.plaza.mom.y + 6; });
+  await expect(page.locator('#momTalk')).toBeVisible();
+  await page.waitForTimeout(500); await page.screenshot({ path: 'test-results/shots/plaza-mom.png' });
+  await page.click('#momTalk');
+  await expect(page.locator('#momq')).toBeVisible();
+  // 여백: 헤더 아래·좌우
+  const gap = await page.evaluate(() => { const b = document.querySelector('.momqbox').getBoundingClientRect(), h = document.querySelector('.momqbox h2').getBoundingClientRect(), s = document.querySelector('.mqsay').getBoundingClientRect(); return [s.top - h.bottom, s.left - b.left, b.right - s.right]; });
+  expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
+  await page.screenshot({ path: 'test-results/shots/momq.png' });
+  // 0번: 인사 → 바로 받기 (강정 5개 + 경험치)
+  const lv0 = await page.evaluate(() => [G.pd.lv, G.pd.xp, (G.pd.foods || {}).gangjeong || 0]);
+  await page.click('[data-mq="get"]');
+  const lv1 = await page.evaluate(() => [G.pd.lv, G.pd.xp, (G.pd.foods || {}).gangjeong || 0, G.pd.momq.i]);
+  expect(lv1[2]).toBe(lv0[2] + 5); expect(lv1[3]).toBe(1); expect(lv1[0] > lv0[0] || lv1[1] > lv0[1]).toBe(true);
+  // 1번: 몬스터 40마리 — 받은 뒤부터 셈
+  await expect(page.locator('.mqbar span')).toHaveText('0 / 40');
+  await expect(page.locator('[data-mq="get"]')).toBeDisabled();
+  await page.evaluate(() => { G.pd.stats.kills += 40; momRender(); });
+  await expect(page.locator('[data-mq="get"]')).toBeEnabled();
+  await page.click('[data-mq="get"]');
+  expect(await page.evaluate(() => G.pd.momq.i)).toBe(2);
+  // 나머지를 채우면 마지막엔 오늘의 심부름
+  await page.evaluate(() => { const pd = G.pd; pd.momq.i = 9; pd.lv = 30; momRender(); });
+  const st0 = await page.evaluate(() => G.pd.stones);
+  await page.click('[data-mq="get"]');
+  expect(await page.evaluate(() => G.pd.stones)).toBe(st0 + 300);
+  await expect(page.locator('.mqcard')).toContainText('오늘의 심부름');
+  await page.evaluate(() => { G.pd.stats.kills += 100; momRender(); });
+  await page.click('[data-mq="get"]');
+  await expect(page.locator('[data-mq="get"]')).toBeDisabled();
+  expect(await page.evaluate(() => loadGame().momq.dg)).toBe(1);
+  await page.click('#momqX'); await expect(page.locator('#momq')).toBeHidden();
+  await page.click('#plazaExit');
+  await expect(page.locator('#momTalk')).toBeHidden();
+});
