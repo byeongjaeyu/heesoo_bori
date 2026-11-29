@@ -13,11 +13,11 @@ test('스킬 진화: 장을 안 깼으면 기본형 · 스킬 탭에 「N장을 
   await page.evaluate(() => { G.P.mp = G.st.mp; trySkill('smash'); });
   expect(await page.evaluate(() => [G.fx.some(f => f.k === 'slap'), G.fx.some(f => f.k === 'rodswing')])).toEqual([true, false]);
   await page.evaluate(() => openMenu('skill'));
-  await expect(page.locator('.card .evo:not(.on)')).toHaveCount(4);
+  await expect(page.locator('.card .evo:not(.on)')).toHaveCount(3);
   await expect(page.locator('.card .evo').first()).toContainText('2장을 깨면');
 });
 
-test('스킬 진화: 2~5장 클리어 → 월척 스매싱·우천취소·금지령·5분만 더, 스킬 탭에서 기본형으로', async ({ page }) => {
+test('스킬 진화: 2~5장 클리어 → 월척 스매싱·우천취소·금지령, 스킬 탭에서 기본형으로', async ({ page }) => {
   await withSave(page, URL_MAIN, ALL);
   await enterZone(page, 1);
   await expect(page.locator('#bS1 small')).toHaveText('월척');
@@ -30,15 +30,13 @@ test('스킬 진화: 2~5장 클리어 → 월척 스매싱·우천취소·금지
     return [rod, cloud, ok];
   });
   expect(r).toEqual([true, true, true]);
-  // 5분만 더: 멘헤라 뒤 잠듦
-  await page.evaluate(() => { G.P.mp = 999; trySkill('menhera'); });
-  await page.waitForFunction(() => G.ult && G.ult.applied, null, { timeout: 4000 });
-  expect(await page.evaluate(() => G.enemies.filter(e => !e.dead).every(e => e.sleep > 0))).toBe(true);
+  // 멘헤라는 진화 없음 (11/29 사용자: 「5분만」보다 멘헤라가 나음)
+  await expect(page.locator('#bULT small')).toHaveText('멘헤라');
   // PvP 에선 기본형
   expect(await page.evaluate(() => { const pv = G.pvp; G.pvp = { opp: {} }; const v = skEvo(G.pd, 'smash'); G.pvp = pv; return v; })).toBe(false);
   // 스킬 탭: 진화형 → 기본형
   await page.evaluate(() => openMenu('skill'));
-  await expect(page.locator('.card .evo.on')).toHaveCount(4);
+  await expect(page.locator('.card .evo.on')).toHaveCount(3);
   await page.click('[data-m="evo"][data-v="smash"]');
   expect(await page.evaluate(() => [G.pd.evoOff.smash, skEvo(G.pd, 'smash')])).toEqual([1, false]);
   await expect(page.locator('[data-m="evo"][data-v="smash"]')).toHaveText('기본형');

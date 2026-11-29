@@ -47,12 +47,12 @@ const CAST = {
   },
   menhera(lv) {
     const lines = MENHERA_LINES.slice().sort(() => Math.random() - 0.5).slice(0, 8);
-    G.ult = { t: 0, lv, dur: 3.0, applied: false, evo: skEvo(G.pd, 'menhera'), lines: lines.map((txt, i) => { const sl = ULT_SLOTS[i]; return { txt, x: sl[0] + rand(-0.06, 0.06), y: sl[1] + rand(-0.02, 0.02), d: 0.15 + i * 0.13, rot: rand(-0.14, 0.14), s: rand(0.9, 1.12) }; }) };
+    G.ult = { t: 0, lv, dur: 3.0, applied: false, lines: lines.map((txt, i) => { const sl = ULT_SLOTS[i]; return { txt, x: sl[0] + rand(-0.06, 0.06), y: sl[1] + rand(-0.02, 0.02), d: 0.15 + i * 0.13, rot: rand(-0.14, 0.14), s: rand(0.9, 1.12) }; }) };
     G.pd.stats.ults++; G.P.inv = 3.2; G.P.castT = 0.9; sfx('ult');
   }
 };
 const OK_WORDS = [tt('play/skills.11'), tt('play/skills.12'), tt('play/skills.13'), tt('play/skills.14'), tt('play/skills.15')];
-/** 진화형 (11/29, core/data.js SKILL_EVO — 2장 월척 스매싱 · 3장 우천취소 · 4장 좋아무새 금지령 · 5장 5분만 더) */
+/** 진화형 (11/29, core/data.js SKILL_EVO — 2장 월척 스매싱 · 3장 우천취소 · 4장 좋아무새 금지령) */
 const EVO_CAST = {
   smash(lv) {
     const P = G.P, a = aimNearest(60), R = 48;
@@ -74,22 +74,20 @@ const EVO_CAST = {
     P.castT = 0.2; P.atkAnim = 0.2; sfx('nag'); bubble(P, choice([tt('play/skills.18'), tt('play/skills.19'), tt('play/skills.20')]), 1.3);
   }
 };
-/** 진화형 지속 효과 (fx.js 매 프레임): 우천취소 번개 · 5분만 더 잠 */
+/** 진화형 지속 효과 (fx.js 매 프레임): 우천취소 번개 */
 export function evoUpdate(dt) {
   for (const f of G.fx) {
     if (f.k !== 'raincloud') continue; f.tick -= dt; if (f.tick > 0) continue; f.tick = 0.3;
     const ns = G.enemies.filter(e => !e.dead && e.spawnT <= 0 && Math.hypot(e.x - f.x, e.y - f.y) < f.r + e.r); if (!ns.length) continue;
     const e = choice(ns); dealDamage(e, f.dmg, { stun: 0.3 }); G.fx.push({ k: 'zap', x: f.x + rand(-20, 20), y: f.y - 46, tx: e.x, ty: e.y - e.h / 2, t: 0, dur: 0.18 }); burst(e.x, e.y - e.h / 2, '#ffd84a', 5, 60); if (Math.random() < 0.3) sfx('thunder');
   }
-  for (const e of G.enemies) if (e.sleep > 0) e.sleep -= dt;
 }
 export function updateUlt(dt) {
   const U = G.ult; U.t += dt;
   if (!U.applied && U.t >= 0.95) {
     U.applied = true; G.shake = 9; G.flash = 0.2;
-    const dmg = G.st.atk * (G.st.skillMul || 1) * (10 + 5 * U.lv) * (U.evo ? 1.15 : 1);
-    for (const e of G.enemies) { if (e.dead) continue; e.spawnT = 0; dealDamage(e, dmg, { trueDmg: true, confuse: 4, col: 'mental', noCrit: true }); if (!e.dead) e.mental = 4; if (!e.dead && U.evo && !e.rival) { const z = e.boss ? 1.4 : 4; e.stun = Math.max(e.stun, z); e.sleep = z; } }
-    if (U.evo) word(G.P.x, G.P.y - 40, tt('play/skills.21'), '#cfd8ff', 2);
+    const dmg = G.st.atk * (G.st.skillMul || 1) * (10 + 5 * U.lv);
+    for (const e of G.enemies) { if (e.dead) continue; e.spawnT = 0; dealDamage(e, dmg, { trueDmg: true, confuse: 4, col: 'mental', noCrit: true }); if (!e.dead) e.mental = 4; }
     for (let i = 0; i < 26; i++) G.parts.push({ x: G.cam.x + rand(0, VW), y: G.cam.y + rand(-20, VH * 0.6), vx: rand(-10, 10), vy: rand(30, 70), life: rand(1, 1.8), max: 1.8, col: choice(['#b45cff', '#ff7ab8', '#ffb3d9']), sz: 3, grav: 20, heart: true });
   }
   if (U.t >= U.dur) G.ult = null;
