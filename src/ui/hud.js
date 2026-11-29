@@ -19,6 +19,7 @@ import { INF_WAVE_KILLS } from '../play/inf.js';
 import { AUTO_BETA, autoLeft, mmss } from '../play/auto.js';
 import { buddyActive, buddyLeftTxt, buddyUsedToday } from '../net/buddy.js';
 import { tt } from '../sys/i18n.js';
+import { JOBS, JOB_SK, jobOf } from '../core/job.js';
 
 const HC = {}; let HE = null;
 function hset(k, fn, v) { if (HC[k] === v) return; HC[k] = v; fn(v); }
@@ -61,6 +62,14 @@ export function updateHUD() {
     hset(bid + 'l', v => $('#' + bid + ' .lock').textContent = v, locked ? (pd.lv < S.req ? 'Lv' + S.req : tt('ui/hud.19')) : '');
     hset(bid + 'd', v => $('#' + bid + ' .cd').style.setProperty('--cd', v), Math.round(cd / tot * 50) / 50);
     hset(bid + 't', v => $('#' + bid + ' .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : '');
+  }
+  { // 직업 전용 스킬 버튼 (Lv50 전직 후, PvP·광장 제외)
+    const j = jobOf(pd), show = !!j && !G.pvp && !G.plaza; hset('jobShow', v => $('#bJob').hidden = !v, show);
+    if (show) { const S = JOB_SK[j], cd = Math.max(0, P.cds.job || 0), nomp = P.mp < S.mp;
+      hset('jobId', v => { const b = $('#bJob'); b.style.setProperty('--jc', JOBS[v].color); $('#bJob img').src = iconURL('jb_' + v, ICONS[JOBS[v].icon]); $('#bJob small').textContent = JOB_SK[v].short; }, j);
+      hset('jobc', v => $('#bJob').className = v, 'sk' + (nomp ? ' nomp' : ''));
+      hset('jobd', v => $('#bJob .cd').style.setProperty('--cd', v), Math.round(cd / S.cd * 50) / 50);
+      hset('jobt', v => $('#bJob .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : ''); }
   }
   { const pd2 = G.pd, on = buddyActive(pd2); hset('buddyShow', v => $('#bBuddy').hidden = !v, !G.pvp && !FORCE_EASY); hset('buddyCls', v => $('#bBuddy').className = v, 'food buddyb' + (on ? ' on' : '') + (!on && buddyUsedToday(pd2) ? ' empty' : '')); hset('buddyT', v => $('#bBuddy span').textContent = v, on ? buddyLeftTxt(pd2.buddy.left) : buddyUsedToday(pd2) ? tt('ui/hud.20') : tt('ui/hud.21')); }
   { const left = autoLeft(); hset('autoShow', v => $('#bAuto').hidden = !v, !G.pvp); hset('autoCls', v => $('#bAuto').className = v, 'food auto' + (G.auto ? ' on' : '') + (left <= 0 && !AUTO_BETA.free ? ' empty' : '')); hset('autoT', v => $('#bAuto span').textContent = v, AUTO_BETA.free ? tt('ui/hud.22') : mmss(left)); }

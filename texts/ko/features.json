@@ -192,6 +192,8 @@
  "features/job.27": "「{full}」(으)로 {v1}{cost}{gift}",
  "features/job.28": "<div class=\"jobhead\"><b>전직</b>{v1}<small class=\"jboost\">직업에 맞는 <b>대표 장비</b>는 기본 능력치가 <b>초월 장비 수준</b>으로 올라가요. 강화하면 그만큼 더 세져요.</small><small>{v2}</small></div>",
  "features/job.29": "<div class=\"jrow\"><span class=\"lb\">대표 장비</span><span>{sigTxt}{v1}</span></div>",
+ "features/job.30": "<div class=\"jrow jsk\"><span class=\"lb\">전용 스킬</span><span><b>{sk}</b> {skTxt} <small>MP {mp} · {cd}초</small></span></div>",
+ "features/job.31": "<div class=\"jrow jsk\"><span class=\"lb\">전용 시스템</span><span><b>{sys}</b> {sysTxt}</span></div>",
  "features/pack.1": "<button class=\"ticon tpack\" id=\"tPack\">{v1}<small>뉴비 패키지</small><b class=\"tpt\">{v2}</b><em class=\"dot\"></em></button>",
  "features/pack.2": "<div class=\"rwcs big pkx\"><div class=\"rwc\"><i class=\"hsw\" style=\"background:linear-gradient(135deg,{h},{H})\"></i><b>{name}</b><small>한정 헤어</small></div>",
  "features/pack.3": "<div class=\"rwc\"><span class=\"pkt\">{v1}</span><b>칭호</b><small>한정 레전드</small></div></div>",

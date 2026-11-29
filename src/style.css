@@ -64,6 +64,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;padding:0;c
 #bS3{right:calc(var(--sar) + 26px);bottom:calc(var(--sab) + 116px)}
 #bULT{width:64px!important;height:64px!important;right:calc(var(--sar) + 84px);bottom:calc(var(--sab) + 160px);background:#e9d4ff!important}
 #bULT.ready{animation:ultglow 1s infinite}
+#bJob{right:calc(var(--sar) + 154px);bottom:calc(var(--sab) + 98px);background:#fff!important;border-color:var(--jc,var(--ink))!important;box-shadow:inset -4px -4px 0 rgba(0,0,0,.16),0 0 0 2px #fff,0 3px 0 rgba(0,0,0,.25)}#bJob[hidden]{display:none!important}#bJob small{background:var(--jc,var(--ink))}
 @keyframes ultglow{50%{box-shadow:0 0 0 4px #ff7ab8,0 0 18px 6px #b45cff}}
 .food{width:46px!important;height:46px!important;border-radius:12px!important}
 .food span{position:absolute;right:-6px;bottom:-6px;background:var(--ink);color:#fff;font-size:10px;min-width:18px;height:18px;line-height:15px;border-radius:9px;text-align:center;border:1.5px solid #fff;font-weight:bold}
@@ -589,6 +590,7 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .jhd{display:flex;align-items:center;gap:8px}.jhd>img{width:28px;height:28px;image-rendering:pixelated}.jhd>div{flex:1;min-width:0;display:flex;flex-direction:column}.jhd b{font-size:14px;color:var(--jc)}.jhd small{font-size:11px;color:#8a6a7a}
 .jnow{font-size:11px;font-weight:bold;color:#fff;background:var(--jc);border-radius:8px;padding:3px 8px}
 .jrow{display:flex;gap:8px;font-size:12px;line-height:1.45}.jrow .lb{flex:none;width:52px;font-size:11px;font-weight:bold;color:#8a2f5c}.jcnt{color:var(--jc)}
+.jrow.jsk{background:#fff6fb;border-radius:8px;padding:4px 6px;margin:0 -4px}.jrow.jsk b{color:var(--jc)}.jrow.jsk small{color:#8a6a7a;font-size:10px;white-space:nowrap}
 .jsig{display:flex;flex-wrap:wrap;gap:6px;border-top:2px dashed #f3d3e2;padding-top:8px}
 .jsi{display:flex;flex-direction:column;align-items:center;width:72px;font-size:10px;text-align:center;opacity:.45}.jsi img{width:24px;height:24px;image-rendering:pixelated}.jsi small{line-height:1.2;margin-top:2px}.jsi em{font-style:normal;font-size:9px;color:#8a6a7a}
 .jsi.own{opacity:.8}.jsi.eq{opacity:1}.jsi.eq em{color:#fff;background:var(--jc);border-radius:4px;padding:0 3px}

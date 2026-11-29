@@ -18,6 +18,7 @@ import { toast } from '../ui/dialog.js';
 import { PVP_MUL } from '../net/pvp.js';
 import { raidHit } from '../net/raid.js';
 import { tt } from '../sys/i18n.js';
+import { jobAbsorb, jobOnHit, jobRate, jobSpd } from './jobskill.js';
 
 export function newPlayer(x, y) { return { x, y, hp: G.st.hp, mp: G.st.mp, fx: 0, fy: 1, dir: 'down', walkT: 0, moving: false, idleT: 1, atkCd: 0, atkAnim: 0, punch: 0, inv: 0, flash: 0, cds: {}, buffs: {}, eatCd: 0, castT: 0, kbx: 0, kby: 0, phoneT: 0.5, wasPhone: false }; }
 export function newBori(x, y) { return { x, y, t: 0, face: 1, biteCd: 0, barkCd: 3, zoomCd: 6, target: null, run: false, zoom: null, jump: 0 }; }
@@ -47,7 +48,7 @@ export function updatePlayer(dt) {
   const [mx, my] = moveVec(); const mag = Math.hypot(mx, my);
   P.moving = mag > 0.18 && P.castT <= 0;
   if (P.moving) {
-    const sp = st.moveSpd * (P.atkAnim > 0 ? 0.62 : 1) * clamp(mag, 0.55, 1);
+    const sp = st.moveSpd * jobSpd() * (P.atkAnim > 0 ? 0.62 : 1) * clamp(mag, 0.55, 1);
     P.x += mx / mag * sp * dt; P.y += my / mag * sp * dt;
     if (P.atkAnim <= 0) { P.fx = mx / mag; P.fy = my / mag; P.dir = dirOf(P.fx, P.fy); }
     P.walkT += dt; P.idleT = 0;
@@ -56,7 +57,7 @@ export function updatePlayer(dt) {
   collide(P, 5);
   P.atkCd -= dt; P.atkAnim -= dt; P.inv -= dt; P.flash -= dt; P.castT -= dt; P.eatCd -= dt;
   for (const k in P.cds) if (P.cds[k] > 0) P.cds[k] -= dt;
-  for (const k in P.buffs) { const b = P.buffs[k]; b.t -= dt; if (Math.random() < dt * 6) G.parts.push({ x: P.x + rand(-6, 6), y: P.y - rand(2, 18), vx: 0, vy: -20, life: 0.5, max: 0.5, col: b.crit ? '#ffd84a' : '#ff6b5a', sz: 1, grav: 0 }); if (b.t <= 0) { delete P.buffs[k]; calcStats(); toast(tt('play/player.1', { name: b.name }), 'sub'); } }
+  for (const k in P.buffs) { const b = P.buffs[k]; b.t -= dt; if (Math.random() < dt * 6) G.parts.push({ x: P.x + rand(-6, 6), y: P.y - rand(2, 18), vx: 0, vy: -20, life: 0.5, max: 0.5, col: b.crit ? '#ffd84a' : '#ff6b5a', sz: 1, grav: 0 }); if (b.t <= 0) { delete P.buffs[k]; if (b.after) P.buffs[b.after.id] = Object.assign({}, b.after); calcStats(); toast(tt('play/player.1', { name: b.name }), 'sub'); } }
   if ((INP.atk || (G.auto && G.autoAtk)) && P.atkCd <= 0 && P.castT <= 0) doAttack();
   const onPhone = isOnPhone();
   if (onPhone && !P.wasPhone) { G.fx.push({ k: 'icon', x: P.x + 6, y: P.y - 14, icon: 'phonePop', t: 0, dur: 0.35 }); }
@@ -71,16 +72,16 @@ function doAttack() {
   const P = G.P, w = G.st.weapon, fl = sk('fist');
   const t = nearestEnemy(P.x, P.y - 6, w.reach + 28);
   if (t) { const a = Math.atan2((t.y - t.h * 0.35) - (P.y - 8), t.x - P.x); P.fx = Math.cos(a); P.fy = Math.sin(a); P.dir = dirOf(P.fx, P.fy); }
-  P.atkCd = 1 / (w.rate * (1 + 0.03 * fl) * (G.st.rateMul || 1)); P.atkAnim = 0.2; P.punch ^= 1; P.idleT = 0;
+  P.atkCd = 1 / (w.rate * (1 + 0.03 * fl) * (G.st.rateMul || 1) * jobRate()); P.atkAnim = 0.2; P.punch ^= 1; P.idleT = 0;
   const ang = Math.atan2(P.fy, P.fx);
-  if (w.style === 'throw') { const sp = 230; G.projs.push({ k: 'card', x: P.x, y: P.y - 10, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 5, dmg: G.st.atk * w.mul * (1 + 0.1 * fl), life: w.reach / sp + 0.08, pierce: G.st.pierce || 1, hit: new Set(), mine: true, rot: 0, slow: 0.01 }); sfx('swing'); return; }
+  if (w.style === 'throw') { const sp = 230; G.projs.push({ k: 'card', x: P.x, y: P.y - 10, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 5, dmg: G.st.atk * w.mul * (1 + 0.1 * fl), life: w.reach / sp + 0.08, pierce: G.st.pierce || 1, hit: new Set(), mine: true, rot: 0, slow: 0.01, hee: 1 }); sfx('swing'); return; }
   G.fx.push({ k: 'swing', x: P.x, y: P.y - 8, a: ang, reach: w.reach, arc: w.arc * Math.PI / 180, t: 0, dur: 0.18, style: w.style, wpn: G.pd.eq.weapon, side: P.punch });
   let hit = false;
   for (const e of G.enemies) {
     if (e.dead || e.spawnT > 0) continue;
     const dx = e.x - P.x, dy = (e.y - e.h * 0.35) - (P.y - 8), d = Math.hypot(dx, dy);
     if (d < w.reach + e.r && (d < e.r + 5 || angDiff(Math.atan2(dy, dx), ang) < w.arc * Math.PI / 360 + 0.25)) {
-      dealDamage(e, G.st.atk * w.mul * (1 + 0.1 * fl), { kb: w.kb, ang }); hit = true;
+      dealDamage(e, G.st.atk * w.mul * (1 + 0.1 * fl), { kb: w.kb, ang, hee: 1 }); hit = true;
     }
   }
   sfx(hit ? 'punch' : 'swing');
@@ -104,6 +105,7 @@ export function dealDamage(e, raw, o) {
   burst(e.x, e.y - e.h / 2, e.col, crit ? 7 : 3);
   if (crit) sfx('crit'); else sfx('hit');
   if (e.hp <= 0) killEnemy(e);
+  jobOnHit(e, dmg, o); // 직업 전용 시스템 (버그 스택·결재 도장·응원 콤보·손맛)
   return dmg;
 }
 
@@ -111,6 +113,7 @@ export function hurtPlayer(raw, src) {
   const P = G.P; if (P.inv > 0 || G.state !== 'play' || G.ult) return;
   if (G.pvp) raw *= PVP_MUL;
   let dmg = raw * 60 / (60 + G.st.def); dmg = Math.max(1, Math.round(dmg * rand(0.9, 1.1)));
+  dmg = jobAbsorb(dmg); if (dmg <= 0) { P.inv = 0.4; return; } // 새신부 서약 보호막
   P.hp -= dmg; P.inv = 0.5; P.flash = 0.15;
   addText(P.x, P.y - 24, dmg, 'hurt'); G.shake = Math.max(G.shake, 3); sfx('hurt');
   if (src) { const a = Math.atan2(P.y - src.y, P.x - src.x); P.kbx += Math.cos(a) * 70; P.kby += Math.sin(a) * 70; }

@@ -107,6 +107,7 @@ export function calcStats() {
   st.boriMul = 1 + AWK.bori.per * awkLv('bori'); for (const sl of BSLOTS) { const it = ITEMS[(pd.beq || {})[sl]]; if (it) st.boriMul += (it.bdmg || 0) * ilvMul(pd.beq[sl]); }
   for (const sl of BSLOTS) { const en = (pd.enh || {})[(pd.beq || {})[sl]] || 0; st.enhs[sl] = en; st.boriMul += ENH_FX[sl].boriMul * en; } st.toyEnh = st.enhs.btoy; st.clothEnh = st.enhs.bcloth; if (bk.done.bori) st.boriMul += 0.15; st.boriMul += st.refBori || 0;
   jobApply(pd, st);
+  if (G.P && G.P.buffs) { let bb = 0, bd = 0; for (const k in G.P.buffs) { bb += G.P.buffs[k].bori || 0; bd += G.P.buffs[k].buddy || 0; } st.boriMul *= 1 + bb; st.buddyMul = (st.buddyMul || 1) * (1 + bd); } // 응원단장 떼창
   G.st = st;
   if (G.P) { G.P.hp = Math.min(G.P.hp, st.hp); G.P.mp = Math.min(G.P.mp, st.mp); }
   return st;

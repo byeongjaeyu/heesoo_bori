@@ -139,6 +139,8 @@ export function renderGame() {
   for (const f of G.fx) {
     const p = f.t / f.dur;
     if (f.k === 'circle') { ctx.fillStyle = `rgba(255,60,90,${0.14 + 0.12 * Math.sin(f.t * 20)})`; pEll(ctx, f.x, f.y, f.r, Math.round(f.r * 0.6), ctx.fillStyle); pEll(ctx, f.x, f.y, Math.max(1, Math.round(f.r * p)), Math.max(1, Math.round(f.r * 0.6 * p)), 'rgba(255,60,90,0.28)'); pRingE(f.x, f.y, f.r, f.r * 0.6, 'rgba(255,40,70,0.9)'); }
+    else if (f.k === 'healzone') { const fade = Math.min(1, (f.dur - f.t) / 0.8), pu = 0.5 + 0.5 * Math.sin(f.t * 5); ctx.globalAlpha = fade; pEll(ctx, f.x, f.y, f.r, Math.round(f.r * 0.6), `rgba(255,170,215,${0.18 + 0.08 * pu})`); pRingE(f.x, f.y, f.r, f.r * 0.6, '#ff9fcf'); pRingE(f.x, f.y, f.r - 3, (f.r - 3) * 0.6, 'rgba(255,255,255,0.7)');
+      for (let i = 0; i < 6; i++) { const k = (f.t * 0.7 + i / 6) % 1, a = i * 1.7; const hx = f.x + Math.cos(a) * f.r * 0.6, hy = f.y + Math.sin(a) * f.r * 0.35 - k * 18; ctx.globalAlpha = fade * (1 - k); fr(hx - 1, hy, 3, 1, '#7cf07c'); fr(hx, hy - 1, 1, 3, '#7cf07c'); } ctx.globalAlpha = 1; }
     else if (f.k === 'line') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.fillStyle = `rgba(255,60,90,${0.12 + 0.18 * p})`; ctx.fillRect(0, -f.w / 2, f.len, f.w); ctx.fillStyle = 'rgba(255,40,70,0.85)'; ctx.fillRect(0, -f.w / 2, f.len * p, 1); ctx.fillRect(0, f.w / 2 - 1, f.len * p, 1); ctx.restore(); }
   }
   // draw list
@@ -201,6 +203,8 @@ function drawPlayer() {
   const blink = P.inv > 0 && P.flash <= 0 && Math.floor(G.time * 20) % 2 === 0;
   if (G.state === 'dead') { ctx.save(); ctx.translate(Math.round(P.x), Math.round(P.y - 4)); ctx.rotate(-Math.PI / 2); drawHeeAt(0, 10, 'idle', 'down', 0, {}); ctx.restore(); for (let i = 0; i < 3; i++) { const a = G.time * 3 + i * 2.1; drawSpr(ispr('heart'), P.x + Math.cos(a) * 9, P.y - 10 + Math.sin(a) * 3); } return; }
   drawHeeAt(P.x, P.y, pose, P.dir, phone ? G.time : P.walkT, { white: P.flash > 0, alpha: blink ? 0.45 : 1 });
+  if (P.shield > 0) { ctx.globalAlpha = 0.45 + 0.2 * Math.sin(G.time * 5); pRingE(P.x, P.y - 10, 11, 13, '#ffd1e6'); pRingE(P.x, P.y - 10, 10, 12, '#ffffff'); ctx.globalAlpha = 1; } // 새신부 서약 보호막
+  if (P.taste > 0 && G.state === 'play') { const full = P.taste >= 100; fr(P.x - 9, P.y + 3, 18, 3, '#2b1b24'); fr(P.x - 8, P.y + 4, Math.round(16 * P.taste / 100), 1, full ? (Math.floor(G.time * 8) % 2 ? '#ffd84a' : '#ffffff') : '#7ec8ff'); } // 낚시왕 손맛 게이지
   if (G.ult && G.ult.t < 1.2) { for (let i = 0; i < 6; i++) { const a = G.time * 4 + i * 1.05; fr(P.x + Math.cos(a) * 11, P.y - 10 + Math.sin(a) * 6, 2, 2, i % 2 ? '#ff7ab8' : '#b45cff'); } }
 }
 function drawEnemy(e) {
@@ -219,6 +223,7 @@ function drawEnemy(e) {
   if (e.type === 'soldier') { const hx = e.x + (e.face > 0 ? 5 : -6); fr(hx, e.y - hy - 13, 2, 9, '#2b1b24'); fr(hx, e.y - hy - 12, 1, 7, '#c98a3a'); }
   if (e.m.crown || e.elite) { const cs = Math.max(1, e.sc - 1); drawSpr(spr('m_crown', MONSPR.crown), e.x, e.y - hy - e.h + 3 * cs, { scale: cs }); }
   if (!e.boss && !e.dead && e.hp < e.maxHp) { const w = 12, x = Math.round(e.x - w / 2), y = Math.round(e.y - hy - e.h - 4); fr(x - 1, y - 1, w + 2, 4, '#2b1b24'); fr(x, y, w, 2, '#5a2030'); fr(x, y, Math.max(1, Math.round(w * e.hp / e.maxHp)), 2, '#ff5a6e'); }
+  if (e.bug > 0 && !e.dead) { const by = Math.round(e.y - hy - e.h - 9); for (let i = 0; i < e.bug; i++) { const bx = Math.round(e.x - 6 + i * 3); fr(bx - 1, by - 1, 3, 3, '#2b1b24'); fr(bx, by, 1, 1, '#6fe0a0'); } } // 개발자 버그 스택
   if (e.stun > 0 && !e.dead) { for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * 2.1; fr(e.x + Math.cos(a) * 6, e.y - hy - e.h - 2 + Math.sin(a) * 2, 1, 1, '#ffd84a'); } }
 }
 function drawDrop(d) {
@@ -243,6 +248,7 @@ function drawProj(p) {
   else if (p.k === 'zzz') { const x = Math.round(p.x) - 3, y = Math.round(p.y) - 3; for (const [dx, dy, w, h] of [[0, 0, 6, 2], [0, 5, 6, 2], [3, 2, 2, 1], [2, 3, 2, 1], [1, 4, 2, 1]]) fr(x + dx - 1, y + dy - 1, w + 2, h + 2, '#2b1b24'); for (const [dx, dy, w, h] of [[0, 0, 6, 2], [0, 5, 6, 2], [3, 2, 2, 1], [2, 3, 2, 1], [1, 4, 2, 1]]) fr(x + dx, y + dy, w, h, '#cfd8ff'); }
   else if (p.k === 'ticket') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 3, y - 2, 7, 5, '#2b1b24'); fr(x - 2, y - 1, 5, 3, '#ffffff'); fr(x - 2, y, 5, 1, '#e8414f'); }
   else if (p.k === 'water') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 2, y - 2, 4, 4, '#2b1b24'); fr(x - 1, y - 3, 2, 1, '#2b1b24'); fr(x - 1, y - 1, 2, 2, '#6fb8ff'); fr(x - 1, y - 2, 1, 1, '#d6f0ff'); }
+  else if (p.k === 'bolt') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 2, y - 2, 5, 5, '#2b1b24'); fr(x - 1, y - 1, 3, 3, '#6fe0a0'); fr(x, y - 1, 1, 1, '#e0fff0'); }
   else if (p.k === 'card') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-4, -3, 8, 6); ctx.fillStyle = '#ffffff'; ctx.fillRect(-3, -2, 6, 4); ctx.fillStyle = '#6fb8ff'; ctx.fillRect(-3, 1, 6, 1); ctx.fillStyle = '#ffdcc2'; ctx.fillRect(-2, -1, 2, 2); ctx.restore(); }
   else if (p.k === 'churro') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-4, -2, 8, 4); ctx.fillStyle = '#c98a3a'; ctx.fillRect(-3, -1, 6, 2); ctx.restore(); }
   else if (p.k === 'confetti') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-2, -2, 4, 4); ctx.fillStyle = p.col; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
@@ -273,6 +279,11 @@ function drawFx(f) {
     case 'lvl': { const a = 1 - p; ctx.fillStyle = `rgba(255,240,150,${a * 0.5})`; const w = Math.round(16 * (1 - p * 0.6)); ctx.fillRect(Math.round(f.x - w / 2), Math.round(f.y - 70), w, 70); for (let i = 0; i < 10; i++) fr(f.x + Math.sin(i * 7.3) * 10, f.y - ((f.t * 60 + i * 9) % 60), 1, 2, '#fff6b0'); break; }
     case 'dad': { const a = p < 0.15 ? p / 0.15 : p > 0.8 ? (1 - p) / 0.2 : 1, hx = f.x - (1 - Math.min(1, p * 4)) * 30; drawSpr(dadSpr(), hx, f.y, { alpha: a }); break; }
     case 'hus': { const a = p < 0.15 ? p / 0.15 : p > 0.8 ? (1 - p) / 0.2 : 1; { const hx = f.x - (1 - Math.min(1, p * 4)) * 30; ctx.globalAlpha = a; drawHusRod(hx, f.y, G.time); ctx.globalAlpha = 1; drawSpr(husSpr(), hx, f.y, { alpha: a }); } break; }
+    case 'turret': { const x = Math.round(f.x), y = Math.round(f.y), left = f.dur - f.t; if (left < 1.5 && Math.floor(f.t * 10) % 2) break; shadow(x, y, 12);
+      fr(x - 1, y - 6, 2, 6, '#2b1b24'); fr(x - 4, y - 1, 8, 2, '#2b1b24'); fr(x - 3, y - 1, 6, 1, '#8a96a8'); fr(x - 8, y - 17, 16, 12, '#2b1b24'); fr(x - 7, y - 16, 14, 10, '#4a5468'); fr(x - 6, y - 15, 12, 8, '#16202e');
+      for (let i = 0; i < 3; i++) fr(x - 5, y - 14 + i * 3, 2 + Math.floor((G.time * 7 + i * 5) % 7), 1, i === 1 ? '#ffd84a' : '#6fe0a0'); fr(x - 6, y - 19, Math.round(12 * (1 - p)), 1, '#6fe0a0'); break; }
+    case 'bouquet': { const x = f.x + (f.tx - f.x) * p, y = f.y + (f.ty - 6 - f.y) * p - Math.sin(p * Math.PI) * 26; drawSpr(ispr('bouquet'), x, y + 4); if (Math.random() < 0.5) G.parts.push({ x, y, vx: rand(-10, 10), vy: rand(-10, 5), life: 0.4, max: 0.4, col: '#ffb3d9', sz: 1, grav: 30 }); break; }
+    case 'reel': { const e = f.ent, tx = e ? e.x : f.sx, ty = e ? e.y - e.h / 2 : f.sy, rx = P.x + P.fx * 8, ry = P.y - 16; pxLine(rx, ry, tx, ty, '#e8e8f0'); fr(tx - 1, ty - 1, 3, 3, '#e8414f'); fr(Math.round(rx) - 1, Math.round(ry) - 1, 2, 3, '#c98a3a'); break; }
     case 'eat': drawSpr(ispr(f.icon), f.x, f.y - p * 10, { alpha: 1 - p * 0.6 }); break;
     case 'icon': drawSpr(pspr('phone'), f.x, f.y - p * 4, { alpha: 1 - p }); break;
     case 'camera': drawSpr(ispr('camera'), f.x, f.y, { alpha: 1 - p }); break;

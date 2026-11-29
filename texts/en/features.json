@@ -192,6 +192,8 @@
  "features/job.27": "{v1} 「{full}」?{cost}{gift}",
  "features/job.28": "<div class=\"jobhead\"><b>Jobs</b>{v1}<small class=\"jboost\">Your job's <b>signature gear</b> gets base stats raised to <b>Transcendent level</b>. Enhancing makes it even stronger.</small><small>{v2}</small></div>",
  "features/job.29": "<div class=\"jrow\"><span class=\"lb\">Gear</span><span>{sigTxt}{v1}</span></div>",
+ "features/job.30": "<div class=\"jrow jsk\"><span class=\"lb\">Job Skill</span><span><b>{sk}</b> {skTxt} <small>MP {mp} · {cd}s</small></span></div>",
+ "features/job.31": "<div class=\"jrow jsk\"><span class=\"lb\">Job System</span><span><b>{sys}</b> {sysTxt}</span></div>",
  "features/pack.1": "<button class=\"ticon tpack\" id=\"tPack\">{v1}<small>Starter</small><b class=\"tpt\">{v2}</b><em class=\"dot\"></em></button>",
  "features/pack.2": "<div class=\"rwcs big pkx\"><div class=\"rwc\"><i class=\"hsw\" style=\"background:linear-gradient(135deg,{h},{H})\"></i><b>{name}</b><small>Limited hair</small></div>",
  "features/pack.3": "<div class=\"rwc\"><span class=\"pkt\">{v1}</span><b>Title</b><small>Limited Legend</small></div></div>",

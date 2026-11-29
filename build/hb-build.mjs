@@ -17,7 +17,7 @@ export const ORDER = [
   'draw/hee2', 'core/data', 'core/chapter', 'play/chapter-flow',
   'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5',
   'draw/world', 'core/refine', 'features/refine',
-  'core/state', 'core/save', 'core/items', 'play/player', 'play/skills', 'play/bori', 'core/loop', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'play/zone', 'play/fx',
+  'core/state', 'core/save', 'core/items', 'play/player', 'play/skills', 'play/jobskill', 'play/bori', 'core/loop', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'play/zone', 'play/fx',
   'core/job', 'features/job', 'draw/render',
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby',
   'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',

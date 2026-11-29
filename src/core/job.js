@@ -22,6 +22,14 @@ export const JOBS = {
   fish: { name: tt('core/job.21'), full: tt('core/job.22'), color: '#2f8a8a', icon: 'net', flavor: tt('core/job.23'),
     always: tt('core/job.24'), sigTxt: tt('core/job.25'), sig: ['net', 'vest', 'bucket', 'rainboot', 'wingshoes', 'tackle'] }
 };
+/** 직업 전용 스킬(버튼 #bJob)·전용 시스템 (11/29 사용자: 「직업이 템세트 정도 수준」 → 싸우는 방식이 달라지게). 동작은 play/jobskill.js */
+export const JOB_SK = {
+  dev: { mp: 30, cd: 18, short: tt('core/job.26'), sk: tt('core/job.27'), skTxt: tt('core/job.28'), sys: tt('core/job.29'), sysTxt: tt('core/job.30') },
+  career: { mp: 25, cd: 24, short: tt('core/job.31'), sk: tt('core/job.32'), skTxt: tt('core/job.33'), sys: tt('core/job.34'), sysTxt: tt('core/job.35') },
+  cheer: { mp: 30, cd: 22, short: tt('core/job.36'), sk: tt('core/job.36'), skTxt: tt('core/job.37'), sys: tt('core/job.38'), sysTxt: tt('core/job.39') },
+  bride: { mp: 30, cd: 20, short: tt('core/job.40'), sk: tt('core/job.41'), skTxt: tt('core/job.42'), sys: tt('core/job.43'), sysTxt: tt('core/job.44') },
+  fish: { mp: 20, cd: 12, short: tt('core/job.45'), sk: tt('core/job.45'), skTxt: tt('core/job.46'), sys: tt('core/job.47'), sysTxt: tt('core/job.48') }
+};
 /** 직업 장비 보정 (11/25): 내 직업의 대표 장비는 기본 능력치가 그 부위 초월 장비 수준으로 올라감
  * (대표 장비가 신화·전설이라 끼면 오히려 약해지던 문제). 능력치마다 max(원래 값, 그 부위 초월 장비 값). 무기 모양(사거리·속도)은 그대로 */
 const JOB_STATS = ['atk', 'def', 'hp', 'mp', 'crit', 'spd'];

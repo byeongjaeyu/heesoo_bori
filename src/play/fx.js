@@ -24,6 +24,7 @@ import { buddyOpen, buddyUpdate } from '../net/buddy.js';
 import { towerUpdate } from './tower.js';
 import { plazaUpdate } from '../net/plaza.js';
 import { tt } from '../sys/i18n.js';
+import { jobUpdate, tryJob } from './jobskill.js';
 
 function updateProjs(dt) {
   const P = G.P;
@@ -32,7 +33,7 @@ function updateProjs(dt) {
     if (p.x < 0 || p.x > G.world.W || p.y < 0 || p.y > G.world.H) p.life = 0;
     if (p.enemy) { if (Math.hypot(P.x - p.x, P.y - 9 - p.y) < p.r + 5) { hurtPlayer(p.dmg, null); p.life = 0; burst(p.x, p.y, p.col || '#fff', 4); } }
     else {
-      for (const e of G.enemies) { if (e.dead || e.spawnT > 0 || p.hit.has(e.id)) continue; if (Math.hypot(e.x - p.x, (e.y - e.h * 0.4) - p.y) < e.r + p.r) { p.hit.add(e.id); dealDamage(e, p.dmg, { slow: p.slow || 2, kb: 40, ang: Math.atan2(p.vy, p.vx) }); if (--p.pierce <= 0) { p.life = 0; break; } } }
+      for (const e of G.enemies) { if (e.dead || e.spawnT > 0 || p.hit.has(e.id)) continue; if (Math.hypot(e.x - p.x, (e.y - e.h * 0.4) - p.y) < e.r + p.r) { p.hit.add(e.id); dealDamage(e, p.dmg, { slow: p.slow || 2, kb: 40, ang: Math.atan2(p.vy, p.vx), hee: p.hee }); if (--p.pierce <= 0) { p.life = 0; break; } } }
     }
   }
   G.projs = G.projs.filter(p => p.life > 0);
@@ -55,7 +56,7 @@ export function updateCam(dt) {
 
 function handleActions() {
   for (const a of INP.act) {
-    if (a === 's1') trySkill('smash'); else if (a === 's2') trySkill('nag'); else if (a === 's3') trySkill('flash'); else if (a === 'ult') trySkill('menhera');
+    if (a === 's1') trySkill('smash'); else if (a === 's2') trySkill('nag'); else if (a === 's3') trySkill('flash'); else if (a === 'ult') trySkill('menhera'); else if (a === 'job') tryJob();
     else if (a === 'auto') autoToggle();
     else if (a === 'buddy') buddyOpen();
     else if ((a === 'hp' || a === 'mp') && G.pvp) toast(tt('play/fx.1'), 'warn');
@@ -78,7 +79,7 @@ export function update(dt) {
   if (!frozen) {
     updateBori(dt);
     for (const e of G.enemies) updateEnemy(e, dt);
-    separateEnemies(); updateProjs(dt); if (G.pvp) pvpUpdate(dt); else if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
+    jobUpdate(dt); separateEnemies(); updateProjs(dt); if (G.pvp) pvpUpdate(dt); else if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
   }
   G.enemies = G.enemies.filter(e => !e.gone);
   updateDrops(dt); updateFx(dt);
