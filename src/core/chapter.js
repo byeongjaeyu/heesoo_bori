@@ -7,7 +7,7 @@
 
 
 
-import { BOOK_ALL, BOOK_SETS, EQ_SETS, HAIRS, ITEM_DEFS, MONS, ZONES } from './data.js';
+import { BOOK_ALL, BOOK_SETS, EQ_SETS, HAIRS, ITEM_DEFS, MONS, SKILL_EVO, ZONES } from './data.js';
 import { loopEff } from './loop.js';
 import { tt } from '../sys/i18n.js';
 import { G } from './state.js';
@@ -55,3 +55,8 @@ export function setCurZone(pd, z) { const c = zoneCh(z); if (c === 1) pd.zone = 
 /** 지금 어린 시절 장(5장 `kid`) 필드에 있는지 — 어린 희수 그림·나무자재 추억 보정·아빠가 일으켜 주기. 컷신·로비·다른 모드에선 false */
 export const kidNow = () => { if (!G.world || G.inf || G.tower || G.pvp || G.raid || G.plaza || ['title', 'lobbyMenu', 'end', 'cut'].includes(G.state)) return false; const ch = CHAPTERS[zoneCh(G.zone || 0)]; return !!(ch && ch.kid); };
 export const zoneTitle = (pd, z) => { const c = chCleared(pd, z); return (c ? tt('core/chapter.1', { v1: c + 1 }) : '') + ZONES[z].name; };
+
+/** 스킬 진화형을 쓸 수 있는지 (그 장 1번 클리어) */
+export const skEvoOpen = (pd, id) => !!SKILL_EVO[id] && !!pd && chClr(pd, SKILL_EVO[id].ch) >= 1;
+/** 지금 진화형으로 쓰는지 (스킬 탭에서 끈 것·PvP 제외) */
+export const skEvo = (pd, id) => skEvoOpen(pd, id) && !(pd.evoOff || {})[id] && !G.pvp;

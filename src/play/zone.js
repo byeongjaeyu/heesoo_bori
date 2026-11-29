@@ -6,8 +6,8 @@ import { VH, VW } from '../sys/dom.js';
 import { choice, clamp, rand, wpick } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
-import { MONS, ZONES } from '../core/data.js';
-import { CHAPTERS, CH1_N, chCleared, isChLast, kidNow, setCurZone, zoneCh } from '../core/chapter.js';
+import { MONS, SKILLS, SKILL_EVO, ZONES } from '../core/data.js';
+import { CHAPTERS, CH1_N, chCleared, isChLast, kidNow, setCurZone, skEvoOpen, zoneCh } from '../core/chapter.js';
 import { chFinish, chStageStory } from './chapter-flow.js';
 import { ENDING } from '../chapters/ch1.js';
 import { buildWorld } from '../draw/world.js';
@@ -85,7 +85,7 @@ function goNextZone() {
 }
 export function startZone(i) {
   G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.husUsed = false;
-  G.zone = i; setCurZone(G.pd, i); G.world = buildWorld(i); const W = G.world; G.autoExitSaid = false; G.autoNoFood = false;
+  G.zone = i; setCurZone(G.pd, i); G.world = buildWorld(i); const W = G.world; G.autoExitSaid = false; G.autoNoFood = false; evoNotice(G.pd);
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = false; G.bossDefeated = false; G.boss = null; G.exitOpen = false; G.spawnT = 1.5; G.ult = null;
   G.P = null; calcStats(); G.P = newPlayer(W.start.x, W.start.y); G.P.fy = -1; G.P.dir = 'up';
@@ -172,4 +172,11 @@ function husbandSave() {
   bubble(P, kid ? choice([tt('play/zone.50'), tt('play/zone.51'), tt('play/zone.52')]) : choice([tt('play/zone.44'), tt('play/zone.45'), tt('play/zone.46')]), 1.8);
   toast(kid ? tt('play/zone.53', { v1: lv >= 2 ? 60 : 30, v2: lv >= 2 ? tt('play/zone.47') : '' }) : tt('play/zone.48', { v1: lv >= 2 ? 60 : 30, v2: lv >= 2 ? tt('play/zone.47') : '' }), 'lvl');
   return true;
+}
+
+/** 장을 깨서 새로 열린 스킬 진화를 한 번 알려 줌 (pd.evoSeen) */
+function evoNotice(pd) {
+  const fresh = Object.keys(SKILL_EVO).filter(id => skEvoOpen(pd, id) && !(pd.evoSeen || {})[id]); if (!fresh.length) return;
+  pd.evoSeen = pd.evoSeen || {}; for (const id of fresh) pd.evoSeen[id] = 1;
+  setTimeout(() => toast(tt('play/zone.54') + fresh.map(id => SKILLS[id].name + ' → ' + SKILL_EVO[id].name).join(' · ') + tt('play/zone.55'), 'item r5'), 1200);
 }

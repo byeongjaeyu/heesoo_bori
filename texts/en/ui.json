@@ -262,5 +262,10 @@
  "ui/menu.164": "<div class=\"eqseg\"><button class=\"{v1}\" data-m=\"enhMode\" data-v=\"{grp}:enh\">{v2}</button>{v3}<button class=\"eqjump\" data-m=\"eqJump\" data-v=\"{sl}\">Change gear ↓</button></div>",
  "ui/menu.165": "<div class=\"card wood\"><div class=\"ic\"><img src=\"{v1}\"></div><div class=\"mid\"><div class=\"nm\"><span class=\"r0\">{name}</span><span class=\"tag\">Ch.5</span></div><div class=\"ds\">Must be carried as your weapon in STAGE 17–18 on the first run of Chapter 5. Inside Chapter 5 it becomes as strong as your best weapon, and in STAGE 19 Dad turns it into the 「Wooden Sword of Memories」 (Transcendent). Only one can be bought.</div></div><button class=\"btn pk\" data-m=\"buyWood\"{v2}>{v3}G</button></div>",
  "ui/menu.166": "Bought the 「Discarded Plank」! Bring it to Chapter 5",
- "ui/menu.167": "You're little Heesu right now — all you have is the plank from Dad's factory!"
+ "ui/menu.167": "You're little Heesu right now — all you have is the plank from Dad's factory!",
+ "ui/menu.168": "Evolved",
+ "ui/menu.169": "Basic",
+ "ui/menu.170": "<div class=\"evo\"><img src=\"{v1}\" alt=\"\"><div><b>Clear Chapter {ch} to evolve into 「{name}」</b><small>{v2}</small></div></div>",
+ "ui/menu.171": "<div class=\"evo on\"><img src=\"{v1}\" alt=\"\"><div><b>Evolved · {name}</b><small>{v2}</small></div><button class=\"evtg{v3}\" data-m=\"evo\" data-v=\"{id}\">{v4}</button></div>",
+ "ui/menu.172": "Use the button to switch back to the basic 「{name}」"
 }

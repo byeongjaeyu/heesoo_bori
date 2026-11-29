@@ -15,6 +15,7 @@ import { boriFeeds } from './bori.js';
 import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
 import { jobAutoWant, tryJob } from './jobskill.js';
+import { skEvo } from '../core/chapter.js';
 
 const AUTO_DAILY = 1800;
 /** 베타 기간에는 자동사냥 무제한·무료(11/27 사용자 요청). 쿠폰·보너스 시간은 줄지 않고 그대로 쌓임 → 정식 때 free: false */
@@ -46,7 +47,7 @@ function autoSkills(P, tgt, d) {
   if (jobAutoWant(tgt, d, near, bossNear, P.hp / G.st.hp)) return tryJob();
   if (ok('flash') && (near(46) >= 3 || (bossNear && d < 46))) return trySkill('flash');
   if (ok('nag') && d < 110 && (near(120) >= 2 || tgt.boss || tgt.elite)) return trySkill('nag');
-  if (ok('smash') && d < 28) return trySkill('smash');
+  if (ok('smash') && d < (skEvo(G.pd, 'smash') ? 44 : 28)) return trySkill('smash');
 }
 export function autoTick(dt) {
   if (!G.auto) { G.autoMove = null; G.autoAtk = false; return; }

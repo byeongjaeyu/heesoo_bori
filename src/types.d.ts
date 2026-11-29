@@ -27,6 +27,10 @@ interface SaveData {
   /** 스킬 포인트 */
   sp: number;
   skills: Record<SkillId, number>;
+  /** 스킬 진화형 끈 것 (11/29) */
+  evoOff?: Record<string, number>;
+  /** 진화 알림을 본 스킬 */
+  evoSeen?: Record<string, number>;
   /** 보유 장비 (값은 항상 1) */
   inv: Record<ItemId, number>;
   eq: Record<HeroSlot, ItemId>;

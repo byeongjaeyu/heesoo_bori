@@ -111,6 +111,13 @@ export const SKILLS = {
   wag:     { who: 'b', name: tt('core/data.144'),   icon: 'heart',     type: 'passive', max: 3, req: 6, desc: l => tt('core/data.145', { v1: (0.6 * l).toFixed(1) }) },
   zoomies: { who: 'b', name: tt('core/data.146'), icon: 'bolt',      type: 'auto', max: 3, req: 9, desc: l => tt('core/data.147', { v1: 120 + 40 * l }) }
 };
+/** 스킬 진화 (11/29): 그 장을 1번 깨면 버튼 스킬이 진화형으로 바뀜(스킬 탭에서 끌 수 있음 pd.evoOff). PvP 에선 늘 기본형. 동작은 play/skills.js */
+export const SKILL_EVO = {
+  smash: { ch: 2, name: tt('core/data.226'), short: tt('core/data.227'), icon: 'lure', desc: l => tt('core/data.228', { v1: 260 + 50 * (l - 1) }) },
+  flash: { ch: 3, name: tt('core/data.229'), short: tt('core/data.229'), icon: 'umbrella', desc: l => tt('core/data.230', { v1: Math.round(80 * (1 + 0.1 * l)) }) },
+  nag: { ch: 4, name: tt('core/data.231'), short: tt('core/data.232'), icon: 'chat', desc: l => tt('core/data.233', { v1: 4 + l, v2: Math.round((0.9 + 0.15 * (l - 1)) * 120) }) },
+  menhera: { ch: 5, name: tt('core/data.234'), short: tt('core/data.235'), icon: 'alarm', desc: l => tt('core/data.236') }
+};
 export const SKILL_TYPE = { passive: tt('core/data.148'), active: tt('core/data.149'), ult: tt('core/data.150'), auto: tt('core/data.151') };
 
 export const MONS = /** @type {Record<string, any>} */ ({}); // 장 파일이 regChapter 로 채움

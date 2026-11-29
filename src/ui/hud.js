@@ -5,7 +5,7 @@
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
 import { iconURL } from '../draw/sprite.js';
-import { FOODS, FOOD_ORDER, SKILLS, ZONES, awkNeed, xpNeed } from '../core/data.js';
+import { FOODS, FOOD_ORDER, SKILLS, SKILL_EVO, ZONES, awkNeed, xpNeed } from '../core/data.js';
 import { chCleared, isChLast } from '../core/chapter.js';
 import { G } from '../core/state.js';
 import { sk } from '../core/save.js';
@@ -20,6 +20,7 @@ import { AUTO_BETA, autoLeft, mmss } from '../play/auto.js';
 import { buddyActive, buddyLeftTxt, buddyUsedToday } from '../net/buddy.js';
 import { tt } from '../sys/i18n.js';
 import { JOBS, JOB_SK, jobOf } from '../core/job.js';
+import { skEvo } from '../core/chapter.js';
 
 const HC = {}; let HE = null;
 function hset(k, fn, v) { if (HC[k] === v) return; HC[k] = v; fn(v); }
@@ -31,7 +32,10 @@ const SKBTN = [['smash', 'bS1'], ['nag', 'bS2'], ['flash', 'bS3'], ['menhera', '
 export function setHudImages() {
   $('#pfImg').src = faceURL('hee'); $('#boriImg').src = faceURL('bori'); $('#coinImg').src = iconURL('coin', ICONS.coin);
   const w = G.pd.eq.weapon; $('#atkImg').src = w === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(w);
-  for (const [id, b] of SKBTN) $('#' + b + ' img').src = iconURL('sk_' + SKILLS[id].icon, ICONS[SKILLS[id].icon]);
+  for (const [id, b] of SKBTN) { // 진화형이면 아이콘·이름표가 바뀜 (SKILL_EVO)
+    const E = skEvo(G.pd, id) ? SKILL_EVO[id] : null, ic = E ? E.icon : SKILLS[id].icon, el = $('#' + b), sm = $('#' + b + ' small');
+    $('#' + b + ' img').src = iconURL('sk_' + ic, ICONS[ic]); if (sm.dataset.base == null) sm.dataset.base = sm.textContent; sm.textContent = E ? E.short : sm.dataset.base; el.classList.toggle('evo', !!E);
+  }
 }
 export function updateHUD() {
   const P = G.P, st = G.st, pd = G.pd; if (!P || !st) return;
@@ -58,7 +62,7 @@ export function updateHUD() {
   for (const [id, bid] of SKBTN) {
     const S = SKILLS[id], lv = sk(id), cd = Math.max(0, P.cds[id] || 0), tot = lv ? S.cd(lv) : 1;
     const locked = !lv, nomp = !!lv && P.mp < S.mp, ready = id === 'menhera' && lv && cd <= 0 && !nomp;
-    hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : ''));
+    hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : '') + (skEvo(pd, id) ? ' evo' : ''));
     hset(bid + 'l', v => $('#' + bid + ' .lock').textContent = v, locked ? (pd.lv < S.req ? 'Lv' + S.req : tt('ui/hud.19')) : '');
     hset(bid + 'd', v => $('#' + bid + ' .cd').style.setProperty('--cd', v), Math.round(cd / tot * 50) / 50);
     hset(bid + 't', v => $('#' + bid + ' .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : '');

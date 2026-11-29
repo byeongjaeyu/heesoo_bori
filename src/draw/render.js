@@ -223,6 +223,7 @@ function drawEnemy(e) {
   if (e.type === 'soldier') { const hx = e.x + (e.face > 0 ? 5 : -6); fr(hx, e.y - hy - 13, 2, 9, '#2b1b24'); fr(hx, e.y - hy - 12, 1, 7, '#c98a3a'); }
   if (e.m.crown || e.elite) { const cs = Math.max(1, e.sc - 1); drawSpr(spr('m_crown', MONSPR.crown), e.x, e.y - hy - e.h + 3 * cs, { scale: cs }); }
   if (!e.boss && !e.dead && e.hp < e.maxHp) { const w = 12, x = Math.round(e.x - w / 2), y = Math.round(e.y - hy - e.h - 4); fr(x - 1, y - 1, w + 2, 4, '#2b1b24'); fr(x, y, w, 2, '#5a2030'); fr(x, y, Math.max(1, Math.round(w * e.hp / e.maxHp)), 2, '#ff5a6e'); }
+  if (e.sleep > 0 && !e.dead) { for (let i = 0; i < 2; i++) { const k = (G.time * 0.8 + i * 0.5) % 1; ctx.globalAlpha = 1 - k; const zx = Math.round(e.x + 4 + k * 6), zy = Math.round(e.y - hy - e.h - 4 - k * 10); for (const [dx, dy, w, h] of [[0, 0, 4, 1], [2, 1, 1, 1], [1, 2, 1, 1], [0, 3, 4, 1]]) fr(zx + dx, zy + dy, w, h, '#cfd8ff'); } ctx.globalAlpha = 1; } // 5분만 더 잠
   if (e.bug > 0 && !e.dead) { const by = Math.round(e.y - hy - e.h - 9); for (let i = 0; i < e.bug; i++) { const bx = Math.round(e.x - 6 + i * 3); fr(bx - 1, by - 1, 3, 3, '#2b1b24'); fr(bx, by, 1, 1, '#6fe0a0'); } } // 개발자 버그 스택
   if (e.stun > 0 && !e.dead) { for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * 2.1; fr(e.x + Math.cos(a) * 6, e.y - hy - e.h - 2 + Math.sin(a) * 2, 1, 1, '#ffd84a'); } }
 }
@@ -279,6 +280,17 @@ function drawFx(f) {
     case 'lvl': { const a = 1 - p; ctx.fillStyle = `rgba(255,240,150,${a * 0.5})`; const w = Math.round(16 * (1 - p * 0.6)); ctx.fillRect(Math.round(f.x - w / 2), Math.round(f.y - 70), w, 70); for (let i = 0; i < 10; i++) fr(f.x + Math.sin(i * 7.3) * 10, f.y - ((f.t * 60 + i * 9) % 60), 1, 2, '#fff6b0'); break; }
     case 'dad': { const a = p < 0.15 ? p / 0.15 : p > 0.8 ? (1 - p) / 0.2 : 1, hx = f.x - (1 - Math.min(1, p * 4)) * 30; drawSpr(dadSpr(), hx, f.y, { alpha: a }); break; }
     case 'hus': { const a = p < 0.15 ? p / 0.15 : p > 0.8 ? (1 - p) / 0.2 : 1; { const hx = f.x - (1 - Math.min(1, p * 4)) * 30; ctx.globalAlpha = a; drawHusRod(hx, f.y, G.time); ctx.globalAlpha = 1; drawSpr(husSpr(), hx, f.y, { alpha: a }); } break; }
+    case 'rodswing': { // 월척 스매싱: 낚싯대 크게 휘두르기 + 줄 끝 찌
+      const e = 1 - Math.pow(1 - p, 2), a = f.a - 1.6 + 3.2 * e, L = f.r * 0.75, tx = f.x + Math.cos(a) * L, ty = f.y + Math.sin(a) * L * 0.8;
+      for (let k = 0; k < 16; k++) { const aa = a - k * 0.08; ctx.globalAlpha = (1 - k / 16) * (1 - p * 0.6) * 0.8; fr(f.x + Math.cos(aa) * f.r, f.y + Math.sin(aa) * f.r * 0.8, 2, 2, k % 3 ? '#d6f0ff' : '#7ec8ff'); } ctx.globalAlpha = 1;
+      pxLine(f.x, f.y, tx, ty, '#2b1b24', 2); pxLine(f.x, f.y, tx, ty, '#c98a3a'); pxLine(tx, ty, f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r * 0.8, '#e8e8f0');
+      drawFloat(f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r * 0.8); break; }
+    case 'raincloud': { // 우천취소: 먹구름 + 비
+      const fade = Math.min(1, (f.dur - f.t) / 0.5, f.t / 0.2), cy = f.y - 48; ctx.globalAlpha = fade;
+      for (let i = 0; i < 26; i++) { const k = (f.t * 2.2 + i * 0.37) % 1, rx = f.x + ((i * 53) % (f.r * 2)) - f.r, ry = cy + 6 + k * 52; fr(rx, ry, 1, 3, 'rgba(160,200,255,0.8)'); }
+      for (const [dx, dy, r] of [[-16, 2, 9], [-4, -3, 12], [10, 0, 10], [20, 3, 7]]) { pc(f.x + dx, cy + dy, r + 1, '#2b1b24'); pc(f.x + dx, cy + dy, r, '#5a6070'); pc(f.x + dx - 2, cy + dy - 3, Math.max(2, r - 5), '#7a8090'); }
+      ctx.globalAlpha = 0.25 * fade; pEll(ctx, f.x, f.y, f.r, Math.round(f.r * 0.55), 'rgba(90,110,160,0.6)'); ctx.globalAlpha = 1; break; }
+    case 'zap': { ctx.globalAlpha = 1 - p; let x0 = f.x, y0 = f.y; for (let i = 1; i <= 5; i++) { const k = i / 5, x1 = f.x + (f.tx - f.x) * k + (i < 5 ? rand(-5, 5) : 0), y1 = f.y + (f.ty - f.y) * k; pxLine(x0, y0, x1, y1, '#fff6b0', 2); pxLine(x0, y0, x1, y1, '#ffd84a'); x0 = x1; y0 = y1; } ctx.globalAlpha = 1; break; }
     case 'turret': { const x = Math.round(f.x), y = Math.round(f.y), left = f.dur - f.t; if (left < 1.5 && Math.floor(f.t * 10) % 2) break; shadow(x, y, 12);
       fr(x - 1, y - 6, 2, 6, '#2b1b24'); fr(x - 4, y - 1, 8, 2, '#2b1b24'); fr(x - 3, y - 1, 6, 1, '#8a96a8'); fr(x - 8, y - 17, 16, 12, '#2b1b24'); fr(x - 7, y - 16, 14, 10, '#4a5468'); fr(x - 6, y - 15, 12, 8, '#16202e');
       for (let i = 0; i < 3; i++) fr(x - 5, y - 14 + i * 3, 2 + Math.floor((G.time * 7 + i * 5) % 7), 1, i === 1 ? '#ffd84a' : '#6fe0a0'); fr(x - 6, y - 19, Math.round(12 * (1 - p)), 1, '#6fe0a0'); break; }

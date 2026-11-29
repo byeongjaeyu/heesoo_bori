@@ -3,12 +3,12 @@
 
 
 import { VH, VW } from '../sys/dom.js';
-import { clamp, lerp } from '../core/util.js';
+import { choice, clamp, lerp } from '../core/util.js';
 import { INP } from '../sys/input.js';
 import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
-import { burst, dealDamage, hurtPlayer, updatePlayer } from './player.js';
-import { trySkill, updateUlt } from './skills.js';
+import { bubble, burst, dealDamage, hurtPlayer, updatePlayer } from './player.js';
+import { evoUpdate, trySkill, updateUlt } from './skills.js';
 import { autoFeed, updateBori } from './bori.js';
 import { separateEnemies, updateEnemy } from './enemies.js';
 import { updateDrops } from './drops.js';
@@ -33,7 +33,7 @@ function updateProjs(dt) {
     if (p.x < 0 || p.x > G.world.W || p.y < 0 || p.y > G.world.H) p.life = 0;
     if (p.enemy) { if (Math.hypot(P.x - p.x, P.y - 9 - p.y) < p.r + 5) { hurtPlayer(p.dmg, null); p.life = 0; burst(p.x, p.y, p.col || '#fff', 4); } }
     else {
-      for (const e of G.enemies) { if (e.dead || e.spawnT > 0 || p.hit.has(e.id)) continue; if (Math.hypot(e.x - p.x, (e.y - e.h * 0.4) - p.y) < e.r + p.r) { p.hit.add(e.id); dealDamage(e, p.dmg, { slow: p.slow || 2, kb: 40, ang: Math.atan2(p.vy, p.vx), hee: p.hee }); if (--p.pierce <= 0) { p.life = 0; break; } } }
+      for (const e of G.enemies) { if (e.dead || e.spawnT > 0 || p.hit.has(e.id)) continue; if (Math.hypot(e.x - p.x, (e.y - e.h * 0.4) - p.y) < e.r + p.r) { p.hit.add(e.id); dealDamage(e, p.dmg, { slow: p.slow || 2, kb: 40, ang: Math.atan2(p.vy, p.vx), hee: p.hee, confuse: p.confuse }); if (p.okBird && !e.dead && !e.rival && Math.random() < 0.35) bubble(e, choice([tt('play/fx.2'), tt('play/fx.3'), tt('play/fx.4')]), 1); if (--p.pierce <= 0) { p.life = 0; break; } } }
     }
   }
   G.projs = G.projs.filter(p => p.life > 0);
@@ -79,7 +79,7 @@ export function update(dt) {
   if (!frozen) {
     updateBori(dt);
     for (const e of G.enemies) updateEnemy(e, dt);
-    jobUpdate(dt); separateEnemies(); updateProjs(dt); if (G.pvp) pvpUpdate(dt); else if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
+    jobUpdate(dt); evoUpdate(dt); separateEnemies(); updateProjs(dt); if (G.pvp) pvpUpdate(dt); else if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
   }
   G.enemies = G.enemies.filter(e => !e.gone);
   updateDrops(dt); updateFx(dt);
