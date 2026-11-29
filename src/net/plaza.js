@@ -60,7 +60,8 @@ function startPlaza(saved) {
   G.zone = 0; G.world = buildWorld(0); const W = G.world;
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.exitOpen = false; G.spawnT = 99; G.ult = null; G.pendingEvent = null; G.boss = null;
-  G.P = null; calcStats(); const sx = W.start.x + rand(-60, 60), sy = W.start.y - rand(40, 160);
+  G.P = null; calcStats(); let sx = W.start.x + rand(-60, 60), sy = W.start.y - rand(40, 160);
+  if (Math.hypot(sx - (W.start.x + 52), sy - (W.start.y - 74)) < 56) sx = W.start.x - rand(20, 60); // 희수 엄마 바로 옆엔 안 나타남
   G.P = newPlayer(sx, sy); G.P.fy = -1; G.P.dir = 'up';
   G.bori = G.pd.boriJoined ? newBori(sx + 14, sy + 3) : null; G.buddy = null;
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
