@@ -19,6 +19,7 @@ import { PVP_MUL } from '../net/pvp.js';
 import { raidHit } from '../net/raid.js';
 import { tt } from '../sys/i18n.js';
 import { jobAbsorb, jobOnHit, jobRate, jobSpd } from './jobskill.js';
+import { skEvo } from '../core/chapter.js';
 
 export function newPlayer(x, y) { return { x, y, hp: G.st.hp, mp: G.st.mp, fx: 0, fy: 1, dir: 'down', walkT: 0, moving: false, idleT: 1, atkCd: 0, atkAnim: 0, punch: 0, inv: 0, flash: 0, cds: {}, buffs: {}, eatCd: 0, castT: 0, kbx: 0, kby: 0, phoneT: 0.5, wasPhone: false }; }
 export function newBori(x, y) { return { x, y, t: 0, face: 1, biteCd: 0, barkCd: 3, zoomCd: 6, target: null, run: false, zoom: null, jump: 0 }; }
@@ -69,23 +70,26 @@ export function updatePlayer(dt) {
 }
 
 function doAttack() {
-  const P = G.P, w = G.st.weapon, fl = sk('fist');
+  const P = G.P, w = G.st.weapon, fl = sk('fist'), evo = fl > 0 && skEvo(G.pd, 'fist'); // 1장 진화 「등짝 강타」
+  const fm = 1 + (evo ? 0.14 : 0.1) * fl, slap = evo && (P.fistN = (P.fistN || 0) + 1) % 4 === 0, sm = slap ? 1.5 : 1;
   const t = nearestEnemy(P.x, P.y - 6, w.reach + 28);
   if (t) { const a = Math.atan2((t.y - t.h * 0.35) - (P.y - 8), t.x - P.x); P.fx = Math.cos(a); P.fy = Math.sin(a); P.dir = dirOf(P.fx, P.fy); }
   P.atkCd = 1 / (w.rate * (1 + 0.03 * fl) * (G.st.rateMul || 1) * jobRate()); P.atkAnim = 0.2; P.punch ^= 1; P.idleT = 0;
   const ang = Math.atan2(P.fy, P.fx);
-  if (w.style === 'throw') { const sp = 230; G.projs.push({ k: 'card', x: P.x, y: P.y - 10, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 5, dmg: G.st.atk * w.mul * (1 + 0.1 * fl), life: w.reach / sp + 0.08, pierce: G.st.pierce || 1, hit: new Set(), mine: true, rot: 0, slow: 0.01, hee: 1 }); sfx('swing'); return; }
+  if (w.style === 'throw') { const sp = 230; G.projs.push({ k: 'card', x: P.x, y: P.y - 10, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 5, dmg: G.st.atk * w.mul * fm * sm, critAdd: slap ? 1 : 0, life: w.reach / sp + 0.08, pierce: G.st.pierce || 1, hit: new Set(), mine: true, rot: 0, slow: 0.01, hee: 1 }); sfx('swing'); return; }
   G.fx.push({ k: 'swing', x: P.x, y: P.y - 8, a: ang, reach: w.reach, arc: w.arc * Math.PI / 180, t: 0, dur: 0.18, style: w.style, wpn: G.pd.eq.weapon, side: P.punch });
   let hit = false;
   for (const e of G.enemies) {
     if (e.dead || e.spawnT > 0) continue;
     const dx = e.x - P.x, dy = (e.y - e.h * 0.35) - (P.y - 8), d = Math.hypot(dx, dy);
     if (d < w.reach + e.r && (d < e.r + 5 || angDiff(Math.atan2(dy, dx), ang) < w.arc * Math.PI / 360 + 0.25)) {
-      dealDamage(e, G.st.atk * w.mul * (1 + 0.1 * fl), { kb: w.kb, ang, hee: 1 }); hit = true;
+      dealDamage(e, G.st.atk * w.mul * fm * sm, { kb: slap ? w.kb * 2.2 : w.kb, ang, hee: 1, critAdd: slap ? 1 : 0 }); hit = true;
+      if (slap) G.fx.push({ k: 'slap', x: e.x, y: e.y - e.h / 2, a: ang, t: 0, dur: 0.4 });
     }
   }
   sfx(hit ? 'punch' : 'swing');
-  if (hit) { G.hitstop = 0.03; G.shake = Math.max(G.shake, 1.2); }
+  if (hit) { G.hitstop = slap ? 0.07 : 0.03; G.shake = Math.max(G.shake, slap ? 4 : 1.2); }
+  if (slap) { word(P.x + Math.cos(ang) * 18, P.y - 26, tt('play/player.7'), '#ffd84a', 1.6); if (hit) sfx('smash'); }
 }
 
 export function dealDamage(e, raw, o) {

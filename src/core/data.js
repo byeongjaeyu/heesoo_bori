@@ -113,6 +113,7 @@ export const SKILLS = {
 };
 /** 스킬 진화 (11/29): 그 장을 1번 깨면 버튼 스킬이 진화형으로 바뀜(스킬 탭에서 끌 수 있음 pd.evoOff). PvP 에선 늘 기본형. 동작은 play/skills.js */
 export const SKILL_EVO = {
+  fist: { ch: 1, name: tt('core/data.236'), short: tt('core/data.237'), icon: 'hand', desc: l => tt('core/data.238', { v1: 14 * l, v2: 3 * l }) },
   smash: { ch: 2, name: tt('core/data.226'), short: tt('core/data.227'), icon: 'lure', desc: l => tt('core/data.228', { v1: 260 + 50 * (l - 1) }) },
   flash: { ch: 3, name: tt('core/data.229'), short: tt('core/data.229'), icon: 'umbrella', desc: l => tt('core/data.230', { v1: Math.round(80 * (1 + 0.1 * l)) }) },
   nag: { ch: 4, name: tt('core/data.231'), short: tt('core/data.232'), icon: 'chat', desc: l => tt('core/data.233', { v1: 4 + l, v2: Math.round((0.9 + 0.15 * (l - 1)) * 120) }) },

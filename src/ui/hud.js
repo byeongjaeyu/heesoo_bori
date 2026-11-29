@@ -32,6 +32,7 @@ const SKBTN = [['smash', 'bS1'], ['nag', 'bS2'], ['flash', 'bS3'], ['menhera', '
 export function setHudImages() {
   $('#pfImg').src = faceURL('hee'); $('#boriImg').src = faceURL('bori'); $('#coinImg').src = iconURL('coin', ICONS.coin);
   const w = G.pd.eq.weapon; $('#atkImg').src = w === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(w);
+  $('#ctrl .atk').classList.toggle('evo', !!skEvo(G.pd, 'fist') && sk('fist') > 0); // 등짝 강타: 공격 버튼 금테
   for (const [id, b] of SKBTN) { // 진화형이면 아이콘·이름표가 바뀜 (SKILL_EVO)
     const E = skEvo(G.pd, id) ? SKILL_EVO[id] : null, ic = E ? E.icon : SKILLS[id].icon, el = $('#' + b), sm = $('#' + b + ' small');
     $('#' + b + ' img').src = iconURL('sk_' + ic, ICONS[ic]); if (sm.dataset.base == null) sm.dataset.base = sm.textContent; sm.textContent = E ? E.short : sm.dataset.base; el.classList.toggle('evo', !!E);

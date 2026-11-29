@@ -64,6 +64,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;padding:0;c
 #bS3{right:calc(var(--sar) + 26px);bottom:calc(var(--sab) + 116px)}
 #bULT{width:64px!important;height:64px!important;right:calc(var(--sar) + 84px);bottom:calc(var(--sab) + 160px);background:#e9d4ff!important}
 #bULT.ready{animation:ultglow 1s infinite}
+#ctrl .atk.evo{border-color:#c08a20;box-shadow:inset -4px -4px 0 rgba(0,0,0,.16),0 0 0 3px #ffd84a,0 3px 0 rgba(0,0,0,.25)}
 #ctrl .sk.evo{border-color:#c08a20;box-shadow:inset -4px -4px 0 rgba(0,0,0,.16),0 0 0 2px #ffd84a,0 3px 0 rgba(0,0,0,.25)}#ctrl .sk.evo small{background:#a0681a}
 #bJob{right:calc(var(--sar) + 154px);bottom:calc(var(--sab) + 98px);background:#fff!important;border-color:var(--jc,var(--ink))!important;box-shadow:inset -4px -4px 0 rgba(0,0,0,.16),0 0 0 2px #fff,0 3px 0 rgba(0,0,0,.25)}#bJob[hidden]{display:none!important}#bJob small{background:var(--jc,var(--ink))}
 @keyframes ultglow{50%{box-shadow:0 0 0 4px #ff7ab8,0 0 18px 6px #b45cff}}
