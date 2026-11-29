@@ -233,6 +233,8 @@
  "core/data.231": "「Sounds Good」 Ban",
  "core/data.232": "Ban",
  "core/data.233": "{v1} 「Sounds good!」 bubbles — {v2}% ATK, hit enemies wander dazed for 2.5s",
+ "core/data.234": "Dark Menhera",
+ "core/data.235": "Menhera damage +30% · mental attack lasts 6s (base 4s) · 1.5s later a 「It's not over!」 aftershock (60% damage again)",
  "core/enhance.1": "ATK +{v1} · Crit +{en}%",
  "core/enhance.2": "DEF +{en} · HP +{v1}",
  "core/enhance.3": "DEF +{v1} · HP +{v2}",

@@ -116,6 +116,7 @@ export const SKILL_EVO = {
   smash: { ch: 2, name: tt('core/data.226'), short: tt('core/data.227'), icon: 'lure', desc: l => tt('core/data.228', { v1: 260 + 50 * (l - 1) }) },
   flash: { ch: 3, name: tt('core/data.229'), short: tt('core/data.229'), icon: 'umbrella', desc: l => tt('core/data.230', { v1: Math.round(80 * (1 + 0.1 * l)) }) },
   nag: { ch: 4, name: tt('core/data.231'), short: tt('core/data.232'), icon: 'chat', desc: l => tt('core/data.233', { v1: 4 + l, v2: Math.round((0.9 + 0.15 * (l - 1)) * 120) }) },
+  menhera: { ch: 5, name: tt('core/data.234'), short: tt('core/data.234'), icon: 'bheartDark', desc: l => tt('core/data.235') }
 };
 export const SKILL_TYPE = { passive: tt('core/data.148'), active: tt('core/data.149'), ult: tt('core/data.150'), auto: tt('core/data.151') };
 

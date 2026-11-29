@@ -372,12 +372,12 @@ function hexA(hex, a) { const c = hex.replace('#', ''); return `rgba(${parseInt(
 function drawUlt() {
   const U = G.ult, t = U.t, cw = cv.width, ch = cv.height;
   const a = t < 0.95 ? Math.min(0.72, t / 0.45 * 0.72) : Math.max(0, 0.72 * (1 - (t - 0.95) / (U.dur - 0.95)));
-  ctx.fillStyle = `rgba(40,6,56,${a})`; ctx.fillRect(0, 0, cw, ch);
+  ctx.fillStyle = U.evo ? `rgba(22,0,18,${Math.min(0.85, a * 1.15)})` : `rgba(40,6,56,${a})`; ctx.fillRect(0, 0, cw, ch); // 흑화 멘헤라는 더 어둡게
   if (t > 0.95 && t < 1.4) { ctx.strokeStyle = `rgba(255,255,255,${(1.4 - t) * 2})`; ctx.lineWidth = 2 * DPR; for (let i = 0; i < 7; i++) { ctx.beginPath(); let x = cw / 2, y = ch / 2; ctx.moveTo(x, y); const ang = i / 7 * 6.28 + 0.3; for (let k = 0; k < 6; k++) { x += Math.cos(ang + rand(-0.5, 0.5)) * cw * 0.09; y += Math.sin(ang + rand(-0.5, 0.5)) * cw * 0.09; ctx.lineTo(x, y); } ctx.stroke(); } }
   const [hx, hy] = W2S(G.P.x, G.P.y - 12); const rr = S * 70 * (0.7 + Math.sin(t * 12) * 0.08) * Math.min(1, t * 3);
   const rg = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); rg.addColorStop(0, `rgba(255,120,200,${0.55 * Math.min(1, (U.dur - t) * 2)})`); rg.addColorStop(1, 'rgba(255,120,200,0)'); ctx.fillStyle = rg; ctx.fillRect(hx - rr, hy - rr, rr * 2, rr * 2);
   const base = Math.min(cw, ch);
-  if (t < 1.7) { const s = t < 0.22 ? 2.6 - 7 * t : 1; ctx.save(); ctx.globalAlpha = t > 1.35 ? Math.max(0, (1.7 - t) / 0.35) : 1; ctx.translate(cw / 2, ch * 0.3); ctx.scale(s, s); ctx.rotate(-0.06); txt(tt('draw/render.6'), 0, 0, base * 0.11, '#ff7ab8', '#2a0838'); txt('♥ MENHERA ATTACK ♥', 0, base * 0.085, base * 0.042, '#ffd1e6', '#2a0838'); ctx.restore(); }
+  if (t < 1.7) { const s = t < 0.22 ? 2.6 - 7 * t : 1; ctx.save(); ctx.globalAlpha = t > 1.35 ? Math.max(0, (1.7 - t) / 0.35) : 1; ctx.translate(cw / 2, ch * 0.3); ctx.scale(s, s); ctx.rotate(-0.06); if (U.evo) { txt(tt('draw/render.7'), 0, 0, base * 0.1, '#ff3a6a', '#12000e'); txt('♥ DARK MENHERA ♥', 0, base * 0.085, base * 0.042, '#c08af0', '#12000e'); } else { txt(tt('draw/render.6'), 0, 0, base * 0.11, '#ff7ab8', '#2a0838'); txt('♥ MENHERA ATTACK ♥', 0, base * 0.085, base * 0.042, '#ffd1e6', '#2a0838'); } ctx.restore(); }
   for (const L of U.lines) {
     const lt = t - L.d; if (lt < 0) continue;
     const fade = t > U.dur - 0.5 ? Math.max(0, (U.dur - t) / 0.5) : 1;
@@ -385,7 +385,7 @@ function drawUlt() {
     const fs = base * 0.04; ctx.font = `bold ${Math.round(fs)}px ${FONT}`; const bw = (ctx.measureText(L.txt).width + fs * 1.2) * L.s * 1.05;
     const lx = clamp(L.x * cw, bw / 2 + 6, cw - bw / 2 - 6);
     ctx.save(); ctx.globalAlpha = fade; ctx.translate(lx, L.y * ch); ctx.rotate(L.rot); ctx.scale(pop * L.s, pop * L.s);
-    bubbleBox(L.txt, 0, 0, fs, { bg: '#fff0f7', border: '#7a2fc0', color: '#8a1f6a' }); ctx.restore();
+    bubbleBox(L.txt, 0, 0, fs, U.evo ? { bg: '#2a0a22', border: '#ff3a6a', color: '#ffd1e6' } : { bg: '#fff0f7', border: '#7a2fc0', color: '#8a1f6a' }); ctx.restore();
   }
 }
 

@@ -47,7 +47,7 @@ const CAST = {
   },
   menhera(lv) {
     const lines = MENHERA_LINES.slice().sort(() => Math.random() - 0.5).slice(0, 8);
-    G.ult = { t: 0, lv, dur: 3.0, applied: false, lines: lines.map((txt, i) => { const sl = ULT_SLOTS[i]; return { txt, x: sl[0] + rand(-0.06, 0.06), y: sl[1] + rand(-0.02, 0.02), d: 0.15 + i * 0.13, rot: rand(-0.14, 0.14), s: rand(0.9, 1.12) }; }) };
+    G.ult = { t: 0, lv, dur: 3.0, applied: false, evo: skEvo(G.pd, 'menhera'), lines: lines.map((txt, i) => { const sl = ULT_SLOTS[i]; return { txt, x: sl[0] + rand(-0.06, 0.06), y: sl[1] + rand(-0.02, 0.02), d: 0.15 + i * 0.13, rot: rand(-0.14, 0.14), s: rand(0.9, 1.12) }; }) };
     G.pd.stats.ults++; G.P.inv = 3.2; G.P.castT = 0.9; sfx('ult');
   }
 };
@@ -86,9 +86,14 @@ export function updateUlt(dt) {
   const U = G.ult; U.t += dt;
   if (!U.applied && U.t >= 0.95) {
     U.applied = true; G.shake = 9; G.flash = 0.2;
-    const dmg = G.st.atk * (G.st.skillMul || 1) * (10 + 5 * U.lv);
-    for (const e of G.enemies) { if (e.dead) continue; e.spawnT = 0; dealDamage(e, dmg, { trueDmg: true, confuse: 4, col: 'mental', noCrit: true }); if (!e.dead) e.mental = 4; }
+    const dmg = U.dmg = G.st.atk * (G.st.skillMul || 1) * (10 + 5 * U.lv) * (U.evo ? 1.3 : 1), mt = U.evo ? 6 : 4; // 흑화 멘헤라(5장 진화): 피해 +30%·정신 공격 6초
+    for (const e of G.enemies) { if (e.dead) continue; e.spawnT = 0; dealDamage(e, dmg, { trueDmg: true, confuse: mt, col: 'mental', noCrit: true }); if (!e.dead) e.mental = mt; }
     for (let i = 0; i < 26; i++) G.parts.push({ x: G.cam.x + rand(0, VW), y: G.cam.y + rand(-20, VH * 0.6), vx: rand(-10, 10), vy: rand(30, 70), life: rand(1, 1.8), max: 1.8, col: choice(['#b45cff', '#ff7ab8', '#ffb3d9']), sz: 3, grav: 20, heart: true });
+  }
+  if (U.evo && U.applied && !U.after && U.t >= 2.45) { // 흑화 멘헤라 후폭풍
+    U.after = true; G.shake = 7; G.flash = 0.15; sfx('ult'); word(G.P.x, G.P.y - 40, tt('play/skills.21'), '#ff3a6a', 2.2);
+    for (const e of G.enemies) { if (e.dead) continue; dealDamage(e, U.dmg * 0.6, { trueDmg: true, confuse: 3, col: 'mental', noCrit: true }); }
+    for (let i = 0; i < 18; i++) G.parts.push({ x: G.cam.x + rand(0, VW), y: G.cam.y + rand(-20, VH * 0.6), vx: rand(-10, 10), vy: rand(30, 70), life: rand(0.8, 1.4), max: 1.4, col: choice(['#7a2fc0', '#ff3a6a', '#2a0838']), sz: 3, grav: 20, heart: true });
   }
   if (U.t >= U.dur) G.ult = null;
 }

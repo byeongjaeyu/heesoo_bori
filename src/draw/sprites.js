@@ -870,6 +870,16 @@ export const ICONS = {
 "..KVVVKVK..",
 "...KVKVK...",
 "....KKK...."],
+  bheartDark:[
+".KKK...KKK.",
+"KvvvK.KvvvK",
+"KvRvvKvKvvK",
+"KvvvvKvKvvK",
+"KvvvvvKvvvK",
+".KvvvKvvvK.",
+"..KvvvKvK..",
+"...KvKvK...",
+"....KKK...."],
   heart:[
 ".KK.KK.",
 "KQQKQQK",
