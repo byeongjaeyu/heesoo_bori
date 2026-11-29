@@ -170,13 +170,14 @@ export function heePaint(L, dir, fr) {
     const pw = puffArm ? 1 : 0, rows = [];
     const spec = [[1, 6, 7], [2, 5, 7], [3, 4 - pw, 6], [4, 4 - pw, 6], [5, 4 - pw, 6], [6, 4 - pw, 6], [7, 4 - pw, 6]]; // 11/25 「팔 너무 벌어짐」: 밖으로 벌어지지 않고 몸 옆으로 곧게
     for (const [dy, x0, x1] of spec) rows.push([T0 + dy + sh, x0, x1, dy === 7 && !sleeveless ? wc : gown && dy >= 6 ? '#ffffff' : armC]);
-    rows.push([T0 + 8 + sh, 4, 6, gown ? '#ffffff' : SK], [T0 + 9 + sh, 4, 6, gown ? '#ffffff' : SK], [T0 + 10 + sh, 5, 6, gown ? '#f0ece8' : sk]);
+    const HN = L.GL || (gown ? '#ffffff' : SK), hn = L.GL ? L.gl : (gown ? '#f0ece8' : sk); // 장갑이면 손 색
+    rows.push([T0 + 8 + sh, 4, 6, HN], [T0 + 9 + sh, 4, 6, HN], [T0 + 10 + sh, 5, 6, hn]);
     return mir ? rows.map(([y, x0, x1, c]) => [y, W - 1 - x1, W - 1 - x0, c]) : rows;
   };
   if (dir !== 'phone') {
     if (side) {
       const a = walk, rows = [];
-      for (let i = 0; i < 10; i++) { const o = Math.round(a * i / 4), y = T0 + 1 + i, w = i < 2 ? 3 : 3; const c = i >= 7 ? (i === 9 ? sk : SK) : i === 6 && !sleeveless ? wc : armC; rows.push([y, 13 + o + (i === 0 ? 1 : 0), 13 + o + w - 1, c]); }
+      for (let i = 0; i < 10; i++) { const o = Math.round(a * i / 4), y = T0 + 1 + i, w = i < 2 ? 3 : 3; const c = i >= 7 ? (i === 9 ? (L.gl || sk) : (L.GL || SK)) : i === 6 && !sleeveless ? wc : armC; rows.push([y, 13 + o + (i === 0 ? 1 : 0), 13 + o + w - 1, c]); }
       blob(rows, [tx + 1, tx + tw - 2, T0 + 1, T0 + 2]);
     } else {
       blob(armRows(false, 0), body); blob(armRows(true, 0), body);
@@ -185,7 +186,7 @@ export function heePaint(L, dir, fr) {
     // 폰 보기: 팔꿈치를 굽혀 두 손을 가운데로
     const up = [[T0 + 1, 6, 7, armC], [T0 + 2, 5, 7, armC], [T0 + 3, 5, 7, armC], [T0 + 4, 5, 8, armC], [T0 + 5, 6, 10, armC], [T0 + 6, 7, 11, sleeveless ? SK : wc]];
     blob(up, body); blob(up.map(([y, x0, x1, c]) => [y, W - 1 - x1, W - 1 - x0, c]), body);
-    orr(11, T0 + 3, 6, 5, '#30323d'); r(12, T0 + 4, 4, 3, fr ? '#bfe4ff' : '#9fe8ff'); blob([[T0 + 6, 10, 11, SK], [T0 + 7, 10, 11, SK]]); blob([[T0 + 6, 16, 17, SK], [T0 + 7, 16, 17, SK]]);
+    orr(11, T0 + 3, 6, 5, '#30323d'); r(12, T0 + 4, 4, 3, fr ? '#bfe4ff' : '#9fe8ff'); blob([[T0 + 6, 10, 11, L.GL || SK], [T0 + 7, 10, 11, L.GL || SK]]); blob([[T0 + 6, 16, 17, L.GL || SK], [T0 + 7, 16, 17, L.GL || SK]]);
   }
   // ---- 가방 (앞) ----
   const G0 = L.G, g0 = L.g;
@@ -218,6 +219,7 @@ export function heePaint(L, dir, fr) {
     else { // 큰 눈 (11/25): 3×5 눈동자 + 갈색 홍채 + 반짝이 두 개 + 속눈썹
       for (const [x, fl] of [[7, -1], [18, 1]]) {
         r(x, 13, 3, 5, '#1b1418'); r(x, 16, 3, 2, '#6a4038'); r(x + 1, 15, 1, 1, '#3a2428');
+        if (L.EY) { r(x, 15, 3, 3, L.EY); p(x + 1, 16, L.ey); if (L.heart) { p(x, 15, L.EY); p(x + 2, 15, L.EY); p(x + 1, 17, L.ey); } } // 컬러렌즈
         p(x, 13, '#ffffff'); p(x, 14, '#ffffff'); p(x + 2, 17, '#ffe0ea');
         r(x - (fl < 0 ? 1 : 0), 12, 4, 1, HK); p(fl < 0 ? x - 1 : x + 3, 11, HK);
       }
@@ -269,6 +271,10 @@ export function heeLook(pd, over) {
     C: hc, c: shadeHex(hc, -0.22), W: wc, w: shadeHex(wc, wc === '#3a3a46' ? 0.12 : -0.15), O: oc, o: shadeHex(oc, -0.18), G: gc, g: shadeHex(gc, -0.25),
     Hh: hr.H, Hd: hr.h, S: '#ffdcc2', s: '#f0bb9c', P: '#3b3f58', p: '#2c2f44', V: 'rgba(255,255,255,0.62)', N: '#2e3a5c', aur: defOf(eq.armor) === 'aurorapad' ? '#c8b0ff' : null
   };
+  // 렌즈 = 눈동자 색, 장갑 = 손 색 (11/29, 시작 장비 「투명 렌즈」·「맨손」은 그대로)
+  const ly = eq.lens && ITEMS[eq.lens], gl = eq.glove && ITEMS[eq.glove];
+  if (ly && !ly.start && ly.color) { L.EY = ly.color; L.ey = shadeHex(ly.color, -0.35); L.heart = defOf(eq.lens) === 'lens_heart' ? 1 : 0; }
+  if (gl && !gl.start && gl.color) { L.GL = gl.color; L.gl = shadeHex(gl.color, -0.2); }
   if (defOf(eq.hat) === 'cap_gold') L.N = '#ffffff';
   return Object.assign(L, over || {});
 }

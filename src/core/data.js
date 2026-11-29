@@ -17,9 +17,9 @@ export const FOOD_ORDER = ['popcorn', 'persimmon', 'cornflakes', 'watermelon', '
 export const PREMIUM = ['eel', 'banhmi', 'jjukkumi'];
 
 export const RARITY = [tt('core/data.32'), tt('core/data.33'), tt('core/data.34'), tt('core/data.35'), tt('core/data.36'), tt('core/data.37')];
-export const SLOTS = ['weapon', 'hat', 'armor', 'shoes', 'bag'];
+export const SLOTS = ['weapon', 'hat', 'armor', 'shoes', 'bag', 'lens', 'glove']; // 렌즈·장갑 11/29
 export const BSLOTS = ['bcloth', 'btoy'];
-export const SLOTNAME = { weapon: tt('core/data.38'), hat: tt('core/data.39'), armor: tt('core/data.40'), shoes: tt('core/data.41'), bag: tt('core/data.42'), bcloth: tt('core/data.43'), btoy: tt('core/data.44') };
+export const SLOTNAME = { weapon: tt('core/data.38'), hat: tt('core/data.39'), armor: tt('core/data.40'), shoes: tt('core/data.41'), bag: tt('core/data.42'), lens: tt('core/data.239'), glove: tt('core/data.240'), bcloth: tt('core/data.43'), btoy: tt('core/data.44') };
 /** 개별 장비 키 → 장비 이름. 같은 장비 첫 개는 이름 그대로('starstick'), 둘째부터 'starstick#a1b2' */
 export const defOf = (/** @type {any} */ k) => k ? String(k).split('#')[0] : k;
 /** @type {Record<ItemId, ItemDef>} */
@@ -84,6 +84,21 @@ export const ITEM_DEFS = {
   b_royal:    { slot: 'bcloth', bori: 1, name: tt('core/data.114'), rar: 5, bdmg: 0.85, color: '#7a3ac0', pat: 'pad', icon: 'bpad', tier: 6, desc: tt('core/data.101') },
   toy_carp:   { slot: 'btoy', bori: 1, name: tt('core/data.115'), rar: 5, bdmg: 0.95, icon: 'tdoll', tier: 6, desc: tt('core/data.101') },
 
+  // ---- 렌즈·장갑 (11/29 새 부위, acc: 등급 도감 세트 대신 「렌즈·장갑」 세트) — 렌즈 = 치명·치명 피해(cd)·HP, 장갑 = 공격·방어·공격 속도(aspd). color = 눈동자·손 색 ----
+  lens_clear:   { slot: 'lens', acc: 1, name: tt('core/data.241'), rar: 0, crit: 0.005, color: '#cfe8ff', icon: 'lens', start: 1, desc: tt('core/data.242') },
+  lens_brown:   { slot: 'lens', acc: 1, name: tt('core/data.243'), rar: 0, atk: 2, crit: 0.008, hp: 15, cd: 0.05, color: '#8a4a2a', icon: 'lens', tier: 1, price: 140 },
+  lens_grey:    { slot: 'lens', acc: 1, name: tt('core/data.244'), rar: 1, atk: 4, crit: 0.016, hp: 30, cd: 0.08, color: '#8a90a0', icon: 'lens', tier: 2, price: 520 },
+  lens_blue:    { slot: 'lens', acc: 1, name: tt('core/data.245'), rar: 2, atk: 7, crit: 0.028, hp: 50, cd: 0.12, color: '#3a78c0', icon: 'lens', tier: 3, price: 1150 },
+  lens_violet:  { slot: 'lens', acc: 1, name: tt('core/data.246'), rar: 3, atk: 11, crit: 0.044, hp: 80, cd: 0.16, color: '#9a5ad8', icon: 'lens', tier: 4, price: 3100 },
+  lens_heart:   { slot: 'lens', acc: 1, name: tt('core/data.247'), rar: 4, atk: 15, crit: 0.06, hp: 110, cd: 0.22, color: '#ff6aa8', icon: 'lens', tier: 5, desc: tt('core/data.248') },
+  lens_aurora:  { slot: 'lens', acc: 1, name: tt('core/data.249'), rar: 5, atk: 20, crit: 0.08, hp: 150, cd: 0.3, color: '#5ee0c0', icon: 'lens', tier: 6, desc: tt('core/data.250') },
+  glove_bare:   { slot: 'glove', acc: 1, name: tt('core/data.251'), rar: 0, atk: 0, color: '#ffdcc2', icon: 'glove', start: 1, desc: tt('core/data.252') },
+  glove_cotton: { slot: 'glove', acc: 1, name: tt('core/data.253'), rar: 0, atk: 4, def: 2, aspd: 0.02, color: '#f0ece0', icon: 'glove', tier: 1, price: 140 },
+  glove_knit:   { slot: 'glove', acc: 1, name: tt('core/data.254'), rar: 1, atk: 8, def: 4, aspd: 0.03, color: '#e8606e', icon: 'glove', tier: 2, price: 520 },
+  glove_leather:{ slot: 'glove', acc: 1, name: tt('core/data.255'), rar: 2, atk: 14, def: 6, aspd: 0.05, color: '#8a5a3a', icon: 'glove', tier: 3, price: 1150 },
+  glove_bat:    { slot: 'glove', acc: 1, name: tt('core/data.256'), rar: 3, atk: 22, def: 10, aspd: 0.07, color: '#3a78c0', icon: 'glove', tier: 4, price: 3100 },
+  glove_lace:   { slot: 'glove', acc: 1, name: tt('core/data.257'), rar: 4, atk: 30, def: 14, aspd: 0.09, color: '#ffd1e6', icon: 'glove', tier: 5, desc: tt('core/data.258') },
+  glove_aurora: { slot: 'glove', acc: 1, name: tt('core/data.259'), rar: 5, atk: 40, def: 18, aspd: 0.12, color: '#9fe8ff', icon: 'glove', tier: 6, desc: tt('core/data.260') },
 
   // 새신부 희수 전용 웨딩 세트 (전직할 때 받음 · job: 거래·도감·드롭·분해 제외)
   bouquet:  { slot: 'weapon', name: tt('core/data.116'), rar: 4, atk: 46, crit: 0.06, icon: 'bouquet', tier: 6, bossOnly: 1, job: 'bride', w: { reach: 24, arc: 150, mul: 1, rate: 2.3, kb: 100, style: 'swing' }, desc: tt('core/data.117') },
@@ -157,14 +172,15 @@ export const BOOK_SETS = [
   { k: 'r4', name: tt('core/data.36'), rar: 4, txt: tt('core/data.200') },
   { k: 'r5', name: tt('core/data.37'), rar: 5, txt: tt('core/data.201') },
   { k: 'bori', name: tt('core/data.202'), rar: -1, bori: true, txt: tt('core/data.203') },
+  { k: 'acc', name: tt('core/data.261'), rar: -1, acc: true, mul: 1.04, txt: tt('core/data.262') }, // 11/29 새 부위 — 등급 세트에 넣으면 이미 완성한 세트가 풀려서 따로
 ];
 /** 세트에 들어가는 장비 id (시작 장비 제외) */
-export const bookIds = set => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; if (it.start || it.job || it.quest) return false; if (set.ch) return !!it.bossOnly && (it.ch || 2) === set.ch; if (it.bossOnly) return false; return set.bori ? !!it.bori : !it.bori && it.rar === set.rar; });
+export const bookIds = set => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; if (it.start || it.job || it.quest) return false; if (set.ch) return !!it.bossOnly && (it.ch || 2) === set.ch; if (it.bossOnly) return false; if (set.acc || it.acc) return !!set.acc && !!it.acc; return set.bori ? !!it.bori : !it.bori && it.rar === set.rar; });
 export const BOOK_ALL = Object.keys(ITEMS).filter(id => !ITEMS[id].start && !ITEMS[id].job && !ITEMS[id].quest);
 
 // ===== 희수 꾸미기 (능력치 없음, 겉모습만) =====
 /** 겉모습을 바꿀 수 있는 부위 (도감에 등록한 장비의 모습으로) */
-export const LOOK_SLOTS = /** @type {HeroSlot[]} */ (['hat', 'armor', 'shoes', 'bag']);
+export const LOOK_SLOTS = /** @type {HeroSlot[]} */ (['hat', 'armor', 'shoes', 'bag', 'lens', 'glove']);
 /** 헤어 색. need 가 있으면 조건 달성 시 열림 */
 export const HAIRS = [
   { k: 'base', name: tt('core/data.204'), H: '#2a1c1c', h: '#4a3430' },

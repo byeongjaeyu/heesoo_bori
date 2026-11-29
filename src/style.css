@@ -697,7 +697,7 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 /* 장비 화면 (11/28): 능력치 한 줄 · 부위 고르기 · [강화|재련] 카드 · 강화석 스위치 · 가방 정리 접기 */
 #mbody .stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:#2b1b24;color:#e9d8e0;border:none;border-radius:12px;padding:7px 6px;font-size:10.5px;margin-top:8px}
 #mbody .stats b{font-size:13px;color:#ffd84a}
-.eqpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 8px}.eqpick.b{grid-template-columns:repeat(4,minmax(0,1fr))}
+.eqpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 8px}.eqpick.b{grid-template-columns:repeat(4,minmax(0,1fr))}
 .eqp{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 5px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-family:inherit;color:var(--ink);cursor:pointer}
 .eqp img{width:30px;height:30px;image-rendering:pixelated}.eqp .eqe{width:30px;height:30px;line-height:30px;font-style:normal;color:#bbb}
 .eqp small{font-size:10.5px}.eqp b{font-size:11.5px;min-height:14px}

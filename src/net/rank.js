@@ -27,7 +27,7 @@ import { RULES } from '../core/rules.js';
 import { tt, LANG } from '../sys/i18n.js';
 
 export const RK = { tab: 'power', cache: {}, from: 'title' };
-const validEq = eq => (eq && SLOTS.every(sl => eq[sl] && ITEMS[eq[sl]])) ? eq : newPD().eq;
+const validEq = eq => { const d = newPD().eq; if (!eq || !['weapon', 'hat', 'armor', 'shoes', 'bag'].every(sl => eq[sl] && ITEMS[eq[sl]])) return d; const e = Object.assign({}, eq); for (const sl of SLOTS) if (!e[sl] || !ITEMS[e[sl]]) e[sl] = d[sl]; return e; }; // 11/29 전 스냅샷엔 렌즈·장갑 없음
 export function fighterURL(snap, scale) {
   scale = scale || 4; const key = JSON.stringify([snap.vis || snap.eq, snap.hair, snap.bori, snap.beq, scale]); if (RK.cache[key]) return RK.cache[key];
   const keep = G.pd; const beq = snap.bori && snap.beq ? { bcloth: ITEMS[snap.beq.bcloth] ? snap.beq.bcloth : null, btoy: ITEMS[snap.beq.btoy] ? snap.beq.btoy : null } : { bcloth: null, btoy: null };

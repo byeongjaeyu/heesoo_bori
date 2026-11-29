@@ -26,6 +26,8 @@ export const ENH_FX = {
   armor:  { def: 1.5, hp: 20, txt: en => tt('core/enhance.3', { v1: +(1.5 * en).toFixed(1), v2: 20 * en }) },
   shoes:  { spd: 0.008, def: 0.5, txt: en => tt('core/enhance.4', { v1: +(0.8 * en).toFixed(1), v2: +(0.5 * en).toFixed(1) }) },
   bag:    { mp: 6, crit: 0.003, txt: en => tt('core/enhance.5', { v1: 6 * en, v2: +(0.3 * en).toFixed(1) }) },
+  lens:   { crit: 0.0015, hp: 6, txt: en => tt('core/enhance.7', { v1: +(0.15 * en).toFixed(2), v2: 6 * en }) },
+  glove:  { atk: 0.8, def: 0.4, txt: en => tt('core/enhance.8', { v1: +(0.8 * en).toFixed(1), v2: +(0.4 * en).toFixed(1) }) },
   bcloth: { boriMul: 0.03, txt: en => tt('core/enhance.6', { v1: 3 * en }) },
   btoy:   { boriMul: 0.03, txt: en => tt('core/enhance.6', { v1: 3 * en }) }
 };

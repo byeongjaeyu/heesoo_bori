@@ -113,6 +113,8 @@
  "net/auction.77": "<br><span class=\"aucp\">{v1}{v2}</span><br><small>남은 시간 {v3}</small>",
  "net/auction.78": "<br><span class=\"aucp\">내 입찰 <b>{v1}</b>{v2}</span><br><small>남은 시간 {v3}</small>",
  "net/auction.79": "<div class=\"card aucc\">{v1}<div class=\"aucact\"><em class=\"auctag top\">최고 입찰 중</em></div></div>",
+ "net/auction.80": "렌즈",
+ "net/auction.81": "장갑",
  "net/buddy.1": "{nick}의 희수가 돌아갔어요. 내일 또 데려와요!",
  "net/buddy.2": "함께하는 중 · 남은 시간 {v1}",
  "net/buddy.3": "오늘은 이미 함께했어요. 내일 또 데려올 수 있어요!",

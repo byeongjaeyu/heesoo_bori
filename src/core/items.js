@@ -88,7 +88,7 @@ export function calcStats() {
   const pd = G.pd, lv = pd.lv;
   const st = { hp: 100 + (lv - 1) * 22, mp: 50 + (lv - 1) * 8, atk: 10 + (lv - 1) * 3.5, def: 2 + (lv - 1) * 1.2, spd: 1, crit: 0.08, critMul: 1.6 };
   const wk = memoryKey(pd), eqk = sl => sl === 'weapon' ? wk : pd.eq[sl]; // 5장 나무자재 추억 보정
-  for (const slot of SLOTS) { const it = jobSigDef(pd, eqk(slot)) || ITEMS[eqk(slot)]; if (!it) continue; const m = ilvMul(eqk(slot)) * brkMul(eqk(slot)); st.hp += (it.hp || 0) * m; st.mp += (it.mp || 0) * m; st.atk += (it.atk || 0) * m; st.def += (it.def || 0) * m; st.spd += (it.spd || 0) * m; st.crit += (it.crit || 0) * m; }
+  for (const slot of SLOTS) { const it = jobSigDef(pd, eqk(slot)) || ITEMS[eqk(slot)]; if (!it) continue; const m = ilvMul(eqk(slot)) * brkMul(eqk(slot)); st.hp += (it.hp || 0) * m; st.mp += (it.mp || 0) * m; st.atk += (it.atk || 0) * m; st.def += (it.def || 0) * m; st.spd += (it.spd || 0) * m; st.crit += (it.crit || 0) * m; st.critMul += (it.cd || 0) * m; st.aspd = (st.aspd || 0) + (it.aspd || 0) * m; }
   st.spd += 0.05 * sk('shop'); st.goldMul = 1 + 0.15 * sk('shop');
   st.hp = Math.round(st.hp * (1 + 0.05 * sk('mukbang'))); st.foodMul = 1 + 0.2 * sk('mukbang');
   st.enhs = {}; for (const sl of SLOTS) { const en = (pd.enh || {})[eqk(sl)] || 0; st.enhs[sl] = en; const f = ENH_FX[sl]; for (const k in f) if (k !== 'txt') st[k] += f[k] * en; } st.enh = st.enhs.weapon;
@@ -107,6 +107,7 @@ export function calcStats() {
   st.boriMul = 1 + AWK.bori.per * awkLv('bori'); for (const sl of BSLOTS) { const it = ITEMS[(pd.beq || {})[sl]]; if (it) st.boriMul += (it.bdmg || 0) * ilvMul(pd.beq[sl]); }
   for (const sl of BSLOTS) { const en = (pd.enh || {})[(pd.beq || {})[sl]] || 0; st.enhs[sl] = en; st.boriMul += ENH_FX[sl].boriMul * en; } st.toyEnh = st.enhs.btoy; st.clothEnh = st.enhs.bcloth; if (bk.done.bori) st.boriMul += 0.15; st.boriMul += st.refBori || 0;
   jobApply(pd, st);
+  st.crit = Math.min(1, st.crit); // 치명타 100% 넘으면 의미 없음 + 랭킹 서버 상한(snapMax.crit 1) — 렌즈로 넘을 수 있어서 11/29
   if (G.P && G.P.buffs) { let bb = 0, bd = 0; for (const k in G.P.buffs) { bb += G.P.buffs[k].bori || 0; bd += G.P.buffs[k].buddy || 0; } st.boriMul *= 1 + bb; st.buddyMul = (st.buddyMul || 1) * (1 + bd); } // 응원단장 떼창
   G.st = st;
   if (G.P) { G.P.hp = Math.min(G.P.hp, st.hp); G.P.mp = Math.min(G.P.mp, st.mp); }

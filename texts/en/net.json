@@ -113,6 +113,8 @@
  "net/auction.77": "<br><span class=\"aucp\">{v1}{v2}</span><br><small>{v3} left</small>",
  "net/auction.78": "<br><span class=\"aucp\">My bid <b>{v1}</b>{v2}</span><br><small>{v3} left</small>",
  "net/auction.79": "<div class=\"card aucc\">{v1}<div class=\"aucact\"><em class=\"auctag top\">Top bidder</em></div></div>",
+ "net/auction.80": "Lens",
+ "net/auction.81": "Gloves",
  "net/buddy.1": "{nick}'s Heesu went home. Bring them again tomorrow!",
  "net/buddy.2": "Fighting together · {v1} left",
  "net/buddy.3": "You've already teamed up today. You can bring a friend again tomorrow!",

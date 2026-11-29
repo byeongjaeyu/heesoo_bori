@@ -3,7 +3,7 @@
 type ItemId = string;
 type FoodId = string;
 type SkillId = string;
-type HeroSlot = 'weapon' | 'hat' | 'armor' | 'shoes' | 'bag';
+type HeroSlot = 'weapon' | 'hat' | 'armor' | 'shoes' | 'bag' | 'lens' | 'glove';
 type BoriSlot = 'bcloth' | 'btoy';
 type EquipSlot = HeroSlot | BoriSlot;
 type AwakenStat = 'atk' | 'def' | 'hp' | 'mp' | 'crit' | 'skill' | 'bori';
@@ -141,6 +141,10 @@ interface ItemDef {
   /** 보리 장비: 보리 공격 보너스 */
   bdmg?: number;
   atk?: number; def?: number; hp?: number; mp?: number; spd?: number; crit?: number;
+  /** 렌즈: 치명 피해 +  · 장갑: 공격 속도 + (11/29) */
+  cd?: number; aspd?: number;
+  /** 렌즈·장갑 (도감은 「렌즈·장갑」 세트로 따로) */
+  acc?: number;
   style?: string;
   /** 무기 판정 */
   w?: { reach: number; rate: number; [k: string]: any };

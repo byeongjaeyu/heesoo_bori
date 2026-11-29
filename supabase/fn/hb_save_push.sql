@@ -21,7 +21,7 @@ begin
       h := least({{save.h}}, greatest(0, extract(epoch from (now() - prev.updated_at)) / 3600));
       for g in select kind, sum(amount) s, max(amount) m, count(*) n from public.hb_grants where user_id = u and claimed_at > prev.updated_at - interval '5 minutes' group by kind loop
         if g.kind = 'gold' then gG := g.s; elsif g.kind = 'stones' then gS := g.s; elsif g.kind = 'auto' then gA := g.s;
-        elsif g.kind = 'awaken' then gW := g.m; elsif g.kind = 'stage' then gL := ceil(g.m / 4.0); elsif g.kind = 'items' then gI := g.n * 7; end if;
+        elsif g.kind = 'awaken' then gW := g.m; elsif g.kind = 'stage' then gL := ceil(g.m / 4.0); elsif g.kind = 'items' then gI := g.n * 9; end if;
       end loop;
       select coalesce(sum(amount) filter (where kind = 'gold'), 0), coalesce(sum(amount) filter (where kind = 'stones'), 0) into dG, dS
         from public.hb_escrow where owner = u and created_at >= prev.updated_at;

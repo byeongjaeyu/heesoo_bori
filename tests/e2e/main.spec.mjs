@@ -37,6 +37,7 @@ test('장비 화면: 부위 고르기 → 강화석 스위치 켜면 강화석 �
   await expect(page.locator('.egbtn')).toHaveAttribute('data-m', 'enhanceS');
   await page.click('.egbtn');
   expect(await page.evaluate(() => G.pd.stones)).toBe(120); // +21 → 강화석 80개
+  await page.waitForTimeout(600); // 강화 연출이 끝나고 메뉴를 다시 그린 뒤
   await page.evaluate(() => { G.pd.stones = 50; renderMenu(); }); // 모자라면 스위치가 꺼지고 막힘
   await expect(page.locator('[data-m="enhStone"]')).toBeDisabled(); await expect(page.locator('.egbtn')).toHaveAttribute('data-m', 'enhance');
   await page.click('[data-m="tidy"]'); await expect(page.locator('.eqtidy [data-m="bulk"]')).toHaveCount(3);
@@ -80,7 +81,7 @@ test('선물함: 목표 레벨·초월 장비 전 부위(자동 착용)', async 
   await page.evaluate(() => rankSync(true));
   const d = await page.evaluate(() => JSON.parse(localStorage.getItem(SAVEKEY)));
   expect([d.lv, d.sp, d.xp]).toEqual([50, 34, 0]);
-  expect(d.eq).toEqual({ weapon: 'starstick', hat: 'cap_tiara', armor: 'aurorapad', shoes: 'wingshoes', bag: 'aurorabag' });
+  expect(d.eq).toEqual({ weapon: 'starstick', hat: 'cap_tiara', armor: 'aurorapad', shoes: 'wingshoes', bag: 'aurorabag', lens: 'lens_aurora', glove: 'glove_aurora' });
   expect(d.beq).toEqual({ bcloth: 'b_royal', btoy: 'toy_carp' }); expect(d.inv.starstick).toBe(1);
 });
 
@@ -173,7 +174,7 @@ test('도감 탭: 보유 장비는 보이고 없는 건 ???', async ({ page }) =
   await withSave(page, URL_MAIN, { lv: 20, inv: { fist: 1, cap_grey: 1, fleece: 1, sneakers: 1, silverbag: 1, churros: 1 } });
   await enterZone(page, 1);
   await openTab(page, 'book');
-  await expect(page.locator('.bookhead')).toContainText('1 / 65');
+  await expect(page.locator('.bookhead')).toContainText('1 / 77');
   await expect(page.locator('.bcell:not(.no)')).toHaveCount(1);
   await expect(page.locator('.bcell:not(.no)')).toContainText('츄러스');
 });

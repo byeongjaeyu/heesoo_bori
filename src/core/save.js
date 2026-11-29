@@ -15,8 +15,8 @@ export function newPD() {
     sid: newSid(),
     guide: 0,
     lv: 1, xp: 0, gold: 30, sp: 1, skills: {}, idleT: Date.now(),
-    inv: { fist: 1, cap_grey: 1, fleece: 1, sneakers: 1, silverbag: 1 },
-    eq: { weapon: 'fist', hat: 'cap_grey', armor: 'fleece', shoes: 'sneakers', bag: 'silverbag' },
+    inv: { fist: 1, cap_grey: 1, fleece: 1, sneakers: 1, silverbag: 1, lens_clear: 1, glove_bare: 1 },
+    eq: { weapon: 'fist', hat: 'cap_grey', armor: 'fleece', shoes: 'sneakers', bag: 'silverbag', lens: 'lens_clear', glove: 'glove_bare' },
     foods: { persimmon: 3, popcorn: 3 }, enh: {}, ilv: {}, iexp: {}, stones: 0, zone: 0, boriJoined: false, cleared: 0, beq: { bcloth: null, btoy: null },
     stats: { kills: 0, ults: 0, deaths: 0, time: 0, eaten: 0 }
   };
@@ -33,7 +33,7 @@ export function loadGame() {
     for (const k in d) pd[k] = d[k];
     pd.stats = Object.assign(newPD().stats, d.stats || {});
     pd.beq = Object.assign({ bcloth: null, btoy: null }, d.beq || {}); pd.enh = d.enh || {}; pd.ilv = d.ilv || {}; pd.iexp = d.iexp || {}; pd.stones = d.stones || 0;
-    for (const sl of SLOTS) if (!ITEMS[pd.eq[sl]]) pd.eq[sl] = newPD().eq[sl];
+    for (const sl of SLOTS) if (!ITEMS[pd.eq[sl]]) { const k = newPD().eq[sl]; pd.eq[sl] = k; if (!pd.inv[k]) pd.inv[k] = 1; } // 11/29 렌즈·장갑: 예전 세이브엔 칸이 없음 → 시작 장비
     // 가이드가 생기기 전 세이브: 초반을 지났으면 건너뜀
     if (d.guide === undefined) pd.guide = (d.lv >= 5 || d.cleared || d.zone > 0) ? 99 : 0;
     // 예전 세이브엔 sid 가 없음: 한 번 만들어서 바로 저장 (불러올 때마다 바뀌면 안 됨)
