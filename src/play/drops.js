@@ -30,15 +30,21 @@ function pickup(d) {
   if (d.kind === 'gold') { pd.gold += d.amt; addText(P.x, P.y - 28, '+' + d.amt + 'G', 'gold'); sfx('coin'); }
   else if (d.kind === 'stone') { pd.stones = (pd.stones || 0) + d.amt; addText(P.x, P.y - 32, tt('play/drops.1') + d.amt, 'mana'); sfx('ding'); }
   else if (d.kind === 'food') { pd.foods[d.id] = (pd.foods[d.id] || 0) + 1; addText(P.x, P.y - 30, '+' + FOODS[d.id].name, 'food'); sfx('ding'); if (PREMIUM.includes(d.id)) toast(tt('play/drops.2', { name: FOODS[d.id].name }), 'lvl'); }
-  else if (d.kind === 'item') {
+  else if (d.kind === 'item') giveItem(d.id);
+}
+/** 장비 하나 받기 (주운 드롭·아빠 상자 공용): 새 장비면 가방(보리 용품은 빈 칸이면 착용), 이미 있으면 「같은 장비 또 나오면」 설정대로 보관·장비 레벨 재료·강화석. 결과 'new'|'keep'|'fed'|'dup' */
+export function giveItem(id) {
+  const pd = G.pd, P = G.P, d = { id }; let out = 'new';
+  {
     const it = ITEMS[d.id], own = ownsDef(pd, d.id), keep = own && keepDupOf(pd, it);
     const fed = !keep && feedEquip(it), isNewBook = !(pd.book || {})[d.id];
-    if (keep) { addItem(pd, d.id); if (it.bori) pd.newBori = true; else pd.newItem = true; toast(tt('play/drops.14', { name: it.name, v1: it.bori ? tt('play/drops.3') : tt('play/drops.4') }), 'item r' + it.rar); sfx('ding'); }
-    else if (own) { if (fed) return; const s = dupStones(d.id); pd.stones = (pd.stones || 0) + s; toast(s ? tt('play/drops.5', { name: it.name, s }) : tt('play/drops.6', { name: it.name }), 'sub'); if (s) sfx('coin'); }
+    if (keep) { out = 'keep'; addItem(pd, d.id); if (it.bori) pd.newBori = true; else pd.newItem = true; toast(tt('play/drops.14', { name: it.name, v1: it.bori ? tt('play/drops.3') : tt('play/drops.4') }), 'item r' + it.rar); sfx('ding'); }
+    else if (own) { if (fed) return 'fed'; out = 'dup'; const s = dupStones(d.id); pd.stones = (pd.stones || 0) + s; toast(s ? tt('play/drops.5', { name: it.name, s }) : tt('play/drops.6', { name: it.name }), 'sub'); if (s) sfx('coin'); }
     else if (it.bori) { const k = addItem(pd, d.id); if (!pd.beq[it.slot]) { pd.beq[it.slot] = k; calcStats(); toast(tt('play/drops.15', { name: it.name, v1: it.slot === 'btoy' ? tt('play/drops.7') : tt('play/drops.8') }), 'item r' + it.rar); if (G.bori) bubble(G.bori, tt('play/drops.9'), 1.4); } else { pd.newBori = true; toast(tt('play/drops.10', { name: it.name }), 'item r' + it.rar); } sfx('ding'); }
     else { addItem(pd, d.id); pd.newItem = true; toast(tt('play/drops.11', { name: it.name }), 'item r' + it.rar); sfx('ding'); }
     if (isNewBook) bookNotify(d.id);
   }
+  return out;
 }
 /** 도감 새로 등록 알림 + 세트 완성 축하 */
 export function bookNotify(id) {

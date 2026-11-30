@@ -725,8 +725,8 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .tchap.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.tchap.c5 .tch{font-size:10.5px;padding:5px 1px 6px}.tchap.c5 .tch b{font-size:11.5px}
 
 /* 광장 희수 엄마 (11/29) */
-#momTalk{pointer-events:auto;display:block;margin:0 auto 8px;font-size:15px;padding:8px 18px;animation:ultglow 1.2s infinite}
-#momTalk[hidden]{display:none}
+#momTalk,#dadTalk{pointer-events:auto;display:block;margin:0 auto 8px;font-size:15px;padding:8px 18px;animation:ultglow 1.2s infinite}
+#momTalk[hidden],#dadTalk[hidden]{display:none}
 .momqbox{max-width:360px;padding:14px 12px 16px}
 .mqsay{display:flex;gap:10px;align-items:flex-start;margin:10px 0 10px}
 .mqsay img{width:54px;height:58px;image-rendering:pixelated;flex:none;border:3px solid #2b1b24;border-radius:12px;background:#ffe9f1}
@@ -741,7 +741,7 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .mqrw{display:flex;gap:6px;align-items:center;font-size:12px;color:#5a3a4a}
 .mqrw img{width:18px;height:18px;image-rendering:pixelated}
 .mqnote{font-size:11px;color:#8a6a7a;margin:10px 2px 12px;line-height:1.4}
-#momqX{margin-top:12px;width:100%}
+#momqX,#dadqX{margin-top:12px;width:100%}
 
 /* 등급별 강화 한도 (11/30) */
 .ecap{color:#9a6a86;font-size:.92em}
@@ -772,3 +772,11 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .bdcnt{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#8a6a7a}
 .bdbtns{display:flex;gap:8px;margin-top:4px}.bdbtns .btn{flex:1}
 .bddot{position:relative}.bddot::after{content:'';position:absolute;top:5px;right:9px;width:9px;height:9px;border-radius:50%;background:#ff3b5c;border:2px solid #fff}
+
+/* 아빠의 낚시 상자 (11/30) */
+.dqbox{display:flex;gap:10px;align-items:center;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:9px 11px;margin:0 0 10px;animation:dqpop .5s ease-out}
+.dqbox img{width:40px;height:40px;image-rendering:pixelated;flex:none}
+.dqbox span{display:flex;flex-direction:column;gap:2px}.dqbox small{font-size:11px;color:#8a6a7a}.dqbox b{font-size:16px}.dqbox em{font-style:normal;font-size:12px;color:#c93d78;font-weight:bold}
+.dqbox.big,.dqbox.r4,.dqbox.r5{background:linear-gradient(135deg,#fff6c8,#ffe0f0);box-shadow:0 0 0 3px #ffd84a inset}
+.dqodds{font-size:10.5px}
+@keyframes dqpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}

@@ -1,0 +1,91 @@
+// ===================== 광장 희수 아빠 퀘스트 (11/30) =====================
+// 사용자: 「광장에 뽀글머리·콩알눈·낚시대 든 희수 아빠 — 퀘스트 놓고 보상은 랜덤 장비 or 랜덤 골드(확률 적당히)」.
+// 하루 3번(한국 날짜): 낚시 심부름 하나씩(몬스터·보스·강화) → 다 하면 「아빠의 낚시 상자」 — 골드 60% / 장비 40%.
+//   골드 = 하루 미션 골드 × 8 × 배수(×1 45% · ×2 30% · ×3 15% · ×5 8% · ×10 2%)
+//   장비 등급 = 일반 30 · 희귀 30 · 영웅 22 · 전설 13 · 신화 4 · 초월 1 (%) — 신화는 1장 2회차부터·초월은 3회차부터(못 받으면 전설로), 보스 전용·직업·퀘스트 장비 제외
+//   → 하루 3번이면 초월 약 1.2%·신화 약 4.8%. 중복은 사냥 때처럼(「같은 장비 또 나오면」 보관·장비 레벨 재료·강화석)
+// 세이브 pd.dadq { day, n: 오늘 받은 수, q: 지금 퀘스트, base: 시작 값, last: 마지막 상자 결과 }
+
+import { $ } from '../sys/dom.js';
+import { sfx } from '../sys/audio.js';
+import { todayKey, choice, wpick } from '../core/util.js';
+import { G } from '../core/state.js';
+import { ITEMS, RARITY } from '../core/data.js';
+import { saveGame } from '../core/save.js';
+import { giveItem } from '../play/drops.js';
+import { faceURL } from '../ui/common.js';
+import { iconURL } from '../draw/sprite.js';
+import { itemURL } from '../draw/render.js';
+import { ICONS } from '../draw/sprites.js';
+import { toast } from '../ui/dialog.js';
+import { tt } from '../sys/i18n.js';
+
+export const DAD_PER_DAY = 3;
+export const DADQ = [
+  { t: tt('features/dadq.1'), say: tt('features/dadq.2'), kind: 'kills', n: 120 },
+  { t: tt('features/dadq.3'), say: tt('features/dadq.4'), kind: 'kills', n: 250 },
+  { t: tt('features/dadq.5'), say: tt('features/dadq.6'), kind: 'boss', n: 2 },
+  { t: tt('features/dadq.7'), say: tt('features/dadq.8'), kind: 'enh', n: 5 }
+];
+const DAD_IDLE = [tt('features/dadq.9'), tt('features/dadq.10'), tt('features/dadq.11'), tt('features/dadq.12'), tt('features/dadq.13')];
+export const dadIdle = () => DAD_IDLE[Math.floor(Math.random() * DAD_IDLE.length)];
+/** 상자 확률 (화면에도 그대로 보여 줌) */
+export const DAD_BOX = { gold: 0.6, goldMul: [[1, 45], [2, 30], [3, 15], [5, 8], [10, 2]], rar: [30, 30, 22, 13, 4, 1] };
+
+const dadCount = (pd, k) => { const s = pd.stats || {}; return k === 'kills' ? s.kills || 0 : k === 'boss' ? s.boss || 0 : (s.enhTry || 0) + (s.brkTry || 0); };
+function dq(pd) {
+  const d = pd.dadq = pd.dadq || /** @type {any} */ ({}), day = todayKey();
+  if (d.day !== day) { d.day = day; d.n = 0; d.q = null; }
+  if (d.q == null && d.n < DAD_PER_DAY) { const prev = d.lastQ; let q; do { q = Math.floor(Math.random() * DADQ.length); } while (q === prev && DADQ.length > 1); d.q = q; d.lastQ = q; d.base = dadCount(pd, DADQ[q].kind); }
+  return d;
+}
+/** 지금 퀘스트·진행도 (오늘 다 했으면 q 없음) */
+export function dadCur(pd) {
+  const d = dq(pd); if (d.q == null) return { done: true, d };
+  const q = DADQ[d.q]; return { q, v: Math.max(0, Math.min(q.n, dadCount(pd, q.kind) - (d.base || 0))), d };
+}
+export const dadReady = pd => { const c = dadCur(pd); return !c.done && c.v >= c.q.n; };
+const dadGoldBase = pd => Math.round(300 + (pd.lv || 1) * 60 * (1 + Math.min(pd.cleared || 0, 10) * 0.3)) * 8; // 하루 미션 골드(daily.js) × 8
+/** 상자 굴리기 (결과만 — 지급은 dadClaim) */
+export function dadRoll(pd) {
+  if (Math.random() < DAD_BOX.gold) { const m = wpick(DAD_BOX.goldMul); return { kind: 'gold', mul: m, gold: dadGoldBase(pd) * m }; }
+  let r = wpick(DAD_BOX.rar.map((w, i) => [i, w]));
+  const cl = pd.cleared || 0; if (r === 5 && cl < 2) r = cl >= 1 ? 4 : 3; if (r === 4 && cl < 1) r = 3; // 드롭처럼 신화 2회차·초월 3회차부터
+  const pool = Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.rar === r && it.tier && !it.bossOnly && !it.quest && !it.job && !it.start && (!it.bori || pd.boriJoined); });
+  return pool.length ? { kind: 'item', id: choice(pool), rar: r } : { kind: 'gold', mul: 1, gold: dadGoldBase(pd) };
+}
+export function dadClaim() {
+  const pd = G.pd; if (!pd || !dadReady(pd)) return; const d = pd.dadq, res = dadRoll(pd);
+  if (res.kind === 'gold') { pd.gold += res.gold; toast(tt('features/dadq.26', { v1: res.gold.toLocaleString(), v2: res.mul >= 5 ? tt('features/dadq.14', { mul: res.mul }) : '' }), res.mul >= 5 ? 'lvl' : 'gold'); sfx('coin'); }
+  else { res.got = giveItem(res.id); if (res.rar >= 4) sfx('lvl'); }
+  d.n = (d.n || 0) + 1; d.q = null; d.last = res; dq(pd);
+  saveGame(); dadRender(true);
+}
+
+// ---------- 창 ----------
+export function dadOpen() {
+  const pd = G.pd; if (!pd) return; let el = $('#dadq');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'dadq'; el.className = 'ovl'; el.hidden = true;
+    el.innerHTML = tt('features/dadq.15');
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const t = /** @type {HTMLElement} */ (e.target); if (t.id === 'dadqX' || t === el) el.hidden = true; else if (t.closest('[data-dq="get"]')) dadClaim(); });
+  }
+  dadRender(false); el.hidden = false; sfx('select');
+}
+function boxHtml(r) {
+  if (!r) return '';
+  if (r.kind === 'gold') return tt('features/dadq.27', { v1: r.mul >= 5 ? ' big' : '', v2: iconURL('i_coin', ICONS.coin), v3: r.gold.toLocaleString(), v4: r.mul > 1 ? `<em>×${r.mul}${r.mul >= 5 ? tt('features/dadq.16') : ''}</em>` : '' });
+  const it = ITEMS[r.id]; return tt('features/dadq.28', { rar: r.rar, v1: itemURL(r.id), v2: RARITY[r.rar], name: it.name, v3: r.got === 'dup' || r.got === 'fed' ? tt('features/dadq.17') : '' });
+}
+export function dadRender(justGot) {
+  const pd = G.pd, el = $('#dadqBody'); if (!pd || !el) return; const c = dadCur(pd), d = c.d;
+  const say = justGot ? (d.last && (d.last.rar >= 4 || d.last.mul >= 5) ? tt('features/dadq.18') : tt('features/dadq.19'))
+    : c.done ? tt('features/dadq.20') : c.v >= c.q.n ? tt('features/dadq.21') : c.q.say;
+  const P = DAD_BOX, pct = P.rar.map((w, i) => `${RARITY[i]} ${w}`).join(' · ');
+  el.innerHTML = `<div class="mqsay"><img src="${faceURL('papa')}" alt=""><p>「${say}」</p></div>`
+    + (justGot ? boxHtml(d.last) : '')
+    + (c.done ? tt('features/dadq.22', { DAD_PER_DAY })
+      : tt('features/dadq.29', { v1: c.v >= c.q.n ? ' done' : '', v2: (d.n || 0) + 1, DAD_PER_DAY, t: c.q.t, v3: Math.round(c.v / c.q.n * 100), v4: c.v.toLocaleString(), v5: c.q.n.toLocaleString(), v6: iconURL('i_coin', ICONS.coin), v7: c.v >= c.q.n ? '' : 'disabled', v8: c.v >= c.q.n ? tt('features/dadq.23') : tt('features/dadq.24') }))
+    + tt('features/dadq.25', { v1: Math.round(P.gold * 100), v2: Math.round((1 - P.gold) * 100), pct });
+}

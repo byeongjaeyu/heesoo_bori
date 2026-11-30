@@ -57,7 +57,7 @@ const enhTarget = slot => BSLOTS.includes(slot) ? (G.pd.beq || {})[slot] : G.pd.
 export function tryEnhance(useStone, slot) {
   const pd = G.pd, wid = enhTarget(slot); if (!wid) return null; pd.enh = pd.enh || {}; const en = pd.enh[wid] || 0; if (en >= enhCap(wid)) return null;
   const cost = enhCost(en), sc = enhStoneCost(en); if (pd.gold < cost || (useStone && (pd.stones || 0) < sc)) return null;
-  pd.gold -= cost; if (useStone) pd.stones -= sc;
+  pd.gold -= cost; if (useStone) pd.stones -= sc; pd.stats.enhTry = (pd.stats.enhTry || 0) + 1;
   const o = enhOdds(en, useStone), r = Math.random(); let res;
   if (r < o.p) { pd.enh[wid] = en + 1; res = 'up'; }
   else if (r < o.p + o.dn) { pd.enh[wid] = Math.max(0, en - 1); res = 'down'; }

@@ -14,9 +14,15 @@ import { calcStats } from '../core/items.js';
 import { newBori, newPlayer } from '../play/player.js';
 import { JOBS } from '../core/job.js';
 import { jobTag } from '../features/job.js';
-import { FONT, W2S, achNameTag, momSpr, roundRect, shadow, txt } from '../draw/render.js';
+import { FONT, W2S, achNameTag, drawHusRod, momSpr, papaSpr, roundRect, shadow, txt } from '../draw/render.js';
 import { drawSpr } from '../draw/sprite.js';
 import { momIdle, momOpen, momReady } from '../features/momq.js';
+import { dadIdle, dadOpen, dadReady } from '../features/dadq.js';
+/** 광장 NPC: 희수 엄마(레벨 30까지 순서 퀘스트, features/momq.js) · 희수 아빠(하루 3번 낚시 심부름 → 랜덤 상자, features/dadq.js). dx·dy = 시작 위치에서 */
+const PLAZA_NPCS = () => [
+  { id: 'mom', dx: 52, dy: -74, spr: momSpr, rod: false, name: tt('net/plaza.36'), ready: momReady, idle: momIdle, readySay: tt('net/plaza.35'), open: momOpen, btn: 'momTalk', label: tt('net/plaza.37') },
+  { id: 'dad', dx: -58, dy: -74, spr: papaSpr, rod: true, name: tt('net/plaza.38'), ready: dadReady, idle: dadIdle, readySay: tt('net/plaza.39'), open: dadOpen, btn: 'dadTalk', label: tt('net/plaza.40') }
+];
 import { banner, fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { confirmBox } from '../ui/menu.js';
@@ -63,12 +69,13 @@ function startPlaza(saved) {
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.exitOpen = false; G.spawnT = 99; G.ult = null; G.pendingEvent = null; G.boss = null;
   G.P = null; calcStats(); let sx = W.start.x + rand(-60, 60), sy = W.start.y - rand(40, 160);
-  if (Math.hypot(sx - (W.start.x + 52), sy - (W.start.y - 74)) < 56) sx = W.start.x - rand(20, 60); // 희수 엄마 바로 옆엔 안 나타남
+  if (PLAZA_NPCS().some(n => Math.hypot(sx - (W.start.x + n.dx), sy - (W.start.y + n.dy)) < 56)) sy = W.start.y - rand(130, 160); // 엄마·아빠 바로 옆엔 안 나타남
   G.P = newPlayer(sx, sy); G.P.fy = -1; G.P.dir = 'up';
   G.bori = G.pd.boriJoined ? newBori(sx + 14, sy + 3) : null; G.buddy = null;
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
   G.plaza = { others: /** @type {Record<string, any>} */ ({}), log: [], sendT: 0, last: null, chatT: 0, lastTxt: '', rep: 0, me: null, ok: false, ch: null, no: 1,
-    mom: { x: W.start.x + 52, y: W.start.y - 74, t: 0, say: null, sayT: 0, near: false } }; // 희수 엄마 NPC (features/momq.js)
+    npcs: PLAZA_NPCS().map(n => Object.assign(n, { x: W.start.x + n.dx, y: W.start.y + n.dy, t: Math.random() * 3, say: null, sayT: 0, near: false })), mom: null, dad: null };
+  G.plaza.mom = G.plaza.npcs[0]; G.plaza.dad = G.plaza.npcs[1];
   $('#title').hidden = true; G.state = 'play'; showHUD(true); document.body.classList.add('inPlaza'); $('#plazaUI').hidden = false; $('#plazaLog').innerHTML = ''; $('#plazaIn').value = '';
   playBgm('home'); banner(tt('net/plaza.8'), tt('net/plaza.10'), 'lvl');
   plazaSys(tt('net/plaza.11')); plazaSys(tt('net/plaza.34'));
@@ -99,7 +106,7 @@ function plazaJoin(no) {
 export function plazaLeave(silent) {
   const Z = G.plaza; if (!Z) return; G.plaza = null;
   try { if (Z.ch) { Z.ch.untrack().catch(() => { }); SB.removeChannel(Z.ch); } } catch (e) { }
-  document.body.classList.remove('inPlaza'); $('#plazaUI').hidden = true; $('#plazaList').hidden = true; $('#momTalk').hidden = true; const mqEl = $('#momq'); if (mqEl) mqEl.hidden = true;
+  document.body.classList.remove('inPlaza'); $('#plazaUI').hidden = true; $('#plazaList').hidden = true; for (const id of ['momTalk', 'dadTalk', 'momq', 'dadq']) { const el = $('#' + id); if (el) el.hidden = true; }
   if (!silent) showTitle();
 }
 
@@ -135,10 +142,12 @@ export function plazaUpdate(dt) {
     else o.mv = 0;
     o.t += dt; if (o.chat && (o.chatT -= dt) <= 0) o.chat = null;
   }
-  // 희수 엄마: 가까이 가면 「엄마랑 이야기」 버튼 + 한마디
-  const M = Z.mom; M.t += dt; if (M.say && (M.sayT -= dt) <= 0) M.say = null;
-  const near = Math.hypot(P.x - M.x, P.y - M.y) < 40;
-  if (near !== M.near) { M.near = near; $('#momTalk').hidden = !near; if (near && !M.say) { M.say = momReady(G.pd) ? tt('net/plaza.35') : momIdle(); M.sayT = 4; } }
+  // 엄마·아빠: 가까이 가면 「○○랑 이야기」 버튼 + 한마디
+  for (const M of Z.npcs) {
+    M.t += dt; if (M.say && (M.sayT -= dt) <= 0) M.say = null;
+    const near = Math.hypot(P.x - M.x, P.y - M.y) < 40;
+    if (near !== M.near) { M.near = near; const b = $('#' + M.btn); if (b) b.hidden = !near; if (near && !M.say) { M.say = M.ready(G.pd) ? M.readySay : M.idle(); M.sayT = 4; } }
+  }
   if (Z.me && (Z.meT -= dt) <= 0) Z.me = null;
   Z.chatT -= dt;
 }
@@ -193,7 +202,7 @@ async function plazaAct(a, u) {
 // ---------- 그리기 (render.js 에서 호출) ----------
 export function plazaDrawLayer(L) {
   for (const o of plazaList()) L.push({ y: o.y, f: () => drawRival(o) });
-  const M = G.plaza && G.plaza.mom; if (M) L.push({ y: M.y, f: () => { shadow(M.x, M.y, 10); drawSpr(momSpr(), M.x, M.y - Math.round(Math.abs(Math.sin(M.t * 2)) * 1)); } });
+  for (const M of (G.plaza && G.plaza.npcs) || []) L.push({ y: M.y, f: () => { shadow(M.x, M.y, 10); const b = Math.round(Math.abs(Math.sin(M.t * 2)) * 1); if (M.rod) drawHusRod(M.x, M.y - b, M.t); drawSpr(M.spr(), M.x, M.y - b); } });
 }
 function plazaWrap(s, n) { const a = [...s], out = []; for (let i = 0; i < a.length && out.length < 3; i += n) out.push(a.slice(i, i + n).join('')); if (a.length > n * 3) out[2] = out[2].slice(0, n - 1) + '…'; return out; }
 function plazaBubble(t, x, y, size) {
@@ -209,17 +218,19 @@ export function plazaOverlay(U) {
     if (o.chat) plazaBubble(o.chat, x, y - U * (o.snap && o.snap.ttl ? 9 : 5.5), U * 4.6);
   }
   if (Z.me && G.P) { const [x, y] = W2S(G.P.x, G.P.y - 30); plazaBubble(Z.me, x, y - U * 3, U * 4.6); }
-  const M = Z.mom; if (M) { // 희수 엄마 이름표 · 머리 위 「!」(받을 보상 있음)
-    const [x, y] = W2S(M.x, M.y - 30); txt(tt('net/plaza.36'), x, y, U * 4.2, '#ffe08a', '#2b1b24');
-    if (momReady(G.pd)) txt('!', x, y - U * (6 + Math.abs(Math.sin(M.t * 4)) * 1.5), U * 7, '#ffd84a', '#2b1b24');
-    if (M.say) plazaBubble(M.say, x, y - U * (momReady(G.pd) ? 13 : 5.5), U * 4.6);
+  for (const M of Z.npcs || []) { // 엄마·아빠 이름표 · 머리 위 「!」(받을 보상 있음)
+    const [x, y] = W2S(M.x, M.y - 30), rd = M.ready(G.pd); txt(M.name, x, y, U * 4.2, '#ffe08a', '#2b1b24');
+    if (rd) txt('!', x, y - U * (6 + Math.abs(Math.sin(M.t * 4)) * 1.5), U * 7, '#ffd84a', '#2b1b24');
+    if (M.say) plazaBubble(M.say, x, y - U * (rd ? 13 : 5.5), U * 4.6);
   }
 }
 
 export function plazaBoot() {
   if (FORCE_EASY) return;
-  const mt = document.createElement('button'); mt.id = 'momTalk'; mt.className = 'btn pk'; mt.hidden = true; mt.textContent = tt('net/plaza.37'); mt.setAttribute('data-key', 'F');
-  mt.onclick = () => momOpen(); $('#plazaUI').insertBefore(mt, $('#plazaLog'));
+  for (const n of PLAZA_NPCS()) {
+    const mt = document.createElement('button'); mt.id = n.btn; mt.className = 'btn pk npctalk'; mt.hidden = true; mt.textContent = n.label; mt.setAttribute('data-key', 'F');
+    mt.onclick = () => n.open(); $('#plazaUI').insertBefore(mt, $('#plazaLog'));
+  }
   $('#plazaSend').onclick = () => { plazaSend(); };
   $('#plazaIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); plazaSend(); } });
   $('#plazaExit').onclick = () => { fadeTo(() => plazaLeave(false), tt('net/plaza.31')); };
@@ -231,7 +242,7 @@ export function plazaBoot() {
   window.addEventListener('keydown', e => {
     if (!G.plaza || G.state !== 'play') return; const inp = /** @type {HTMLInputElement} */ ($('#plazaIn'));
     if (e.key === 'Enter' && document.activeElement !== inp) { e.preventDefault(); inp.focus(); }
-    else if ((e.key === 'f' || e.key === 'F') && document.activeElement !== inp && G.plaza.mom.near) { e.preventDefault(); momOpen(); }
+    else if ((e.key === 'f' || e.key === 'F') && document.activeElement !== inp && G.plaza.npcs.some(n => n.near)) { e.preventDefault(); G.plaza.npcs.find(n => n.near).open(); }
     else if (e.key === 'Escape' && document.activeElement === inp) { inp.blur(); }
   });
 }

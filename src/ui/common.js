@@ -8,7 +8,7 @@ import { B2PAL, BORI2, SPR2 } from '../draw/sprites2.js';
 import { ICONURL, iconURL, mkCanvas } from '../draw/sprite.js';
 import { heeLook } from '../draw/hee2.js';
 import { G } from '../core/state.js';
-import { boriSpr, broSpr, dadSpr, heeSet, husSpr, kidSet, momSpr } from '../draw/render.js';
+import { boriSpr, broSpr, dadSpr, heeSet, husSpr, kidSet, momSpr, papaSpr } from '../draw/render.js';
 import { kidNow } from '../core/chapter.js';
 import { TITLE_PD } from './lobby.js';
 import { tt } from '../sys/i18n.js';
@@ -25,6 +25,7 @@ export function faceURL(who) {
   if (who === 'kid' || (who === 'hee' && kidNow())) return hiURL('face2_kid', kidSet().down[0].n, 0, 4, 28, 26); // 5장 어린 희수
   if (who === 'dad') return hiURL('face2_dad', dadSpr().n, 0, 0, 28, 30);
   if (who === 'mom') return hiURL('face2_mom', momSpr().n, 0, 0, 28, 30);
+  if (who === 'papa') return hiURL('face2_papa', papaSpr().n, 0, 0, 28, 30);
   if (who === 'bro') return hiURL('face2_bro', broSpr(0).n, 0, 2, 28, 26);
   if (who === 'hee' || who === 'heePh') { const set = heeSet(), s = who === 'hee' ? set.down[0] : set.phone[0]; return hiURL('face2_' + who + JSON.stringify(heeLook(G.pd || (G.state === 'title' ? TITLE_PD : null))), s.n, 0, 0, 28, 32); }
   if (who === 'bori') { const s = boriSpr('sit'); return hiURL('face2_bori' + ((G.pd && G.pd.beq && G.pd.beq.bcloth) || ''), s.n, 0, 0, 24, 24); }

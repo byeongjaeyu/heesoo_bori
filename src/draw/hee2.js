@@ -442,5 +442,29 @@ export function momPaint() {
   p(4, 13, '#ffd84a'); p(24, 13, '#ffd84a'); // 진주 귀걸이 대신 금 귀걸이
   return c;
 }
+/** 지금의 희수 아빠 (광장 NPC, 11/30 사용자 「뽀글머리·콩알눈·낚시대」) — 낚시 조끼·체크 셔츠. 낚싯대는 광장에서 drawHusRod 로 같이 그림 */
+export function papaPaint() {
+  const W = 28, H = 42, c = mkCanvas(W, H), g = c.getContext('2d');
+  const r = (x, y, w, h, col) => { if (w > 0 && h > 0) { g.fillStyle = col; g.fillRect(x, y, w, h); } }, p = (x, y, col) => r(x, y, 1, 1, col);
+  const rf = (x, y, w, h, rad, col) => { for (let i = 0; i < h; i++) { const d = Math.min(i, h - 1 - i), ins = d >= rad ? 0 : Math.round(rad - Math.sqrt(rad * rad - (rad - d) * (rad - d))); r(x + ins, y + i, w - ins * 2, 1, col); } };
+  const orn = (x, y, w, h, rad, col) => { rf(x - 1, y - 1, w + 2, h + 2, rad + 1, HK); rf(x, y, w, h, rad, col); };
+  const SK = '#eabf9a', sh = '#5a7ab0', shd = '#3f5c8e', vs = '#8f8a5a', vsd = '#6d6a42', hr = '#2c2826', hl = '#6a625c';
+  orn(9, 35, 4, 4, 0, '#4a4a52'); orn(15, 35, 4, 4, 0, '#4a4a52'); orn(8, 39, 5, 2, 1, '#5a3a2a'); orn(15, 39, 5, 2, 1, '#5a3a2a'); // 바지·장화
+  orn(6, 23, 16, 13, 3, sh); for (let y = 24; y < 35; y += 3) r(7, y, 14, 1, shd); for (let x = 9; x < 21; x += 4) r(x, 24, 1, 11, shd); // 체크 셔츠
+  orn(7, 24, 5, 11, 1, vs); orn(16, 24, 5, 11, 1, vs); r(8, 28, 3, 3, vsd); r(17, 28, 3, 3, vsd); r(8, 32, 3, 2, vsd); r(17, 32, 3, 2, vsd); p(9, 28, '#c8c08a'); p(18, 28, '#c8c08a'); // 낚시 조끼·주머니
+  orn(3, 24, 3, 9, 1, sh); orn(22, 24, 3, 9, 1, sh); r(3, 32, 3, 2, SK); r(22, 32, 3, 2, SK);
+  orn(11, 21, 6, 3, 1, SK); // 목
+  const curls = [[7, 7, 3], [11, 5, 3], [15, 5, 3], [19, 6, 3], [21, 10, 2], [6, 11, 2], [9, 4, 2], [17, 4, 2]];
+  for (const [x, y, rr] of curls) rf(x - rr - 1, y - rr - 1, rr * 2 + 3, rr * 2 + 3, rr + 1, HK);
+  orn(5, 7, 18, 15, 6, SK); // 얼굴
+  for (const [x, y, rr] of curls) { rf(x - rr, y - rr, rr * 2 + 1, rr * 2 + 1, rr, hr); p(x - 1, y - 1, hl); } // 짧은 뽀글 파마
+  r(7, 7, 14, 2, hr); p(10, 7, hl); p(15, 7, hl);
+  r(8, 12, 3, 1, '#2c2826'); r(17, 12, 3, 1, '#2c2826'); // 짙은 눈썹
+  for (const x of [9, 18]) { r(x, 14, 2, 2, '#1b1418'); p(x, 14, '#fff'); } // 콩알 눈 (희수랑 같은)
+  r(11, 17, 6, 1, '#5a4038'); // 콧수염
+  r(12, 19, 4, 1, '#b0605a'); p(11, 18, '#b0605a'); p(16, 18, '#b0605a'); // 웃는 입
+  r(7, 16, 2, 1, '#f0a090'); r(19, 16, 2, 1, '#f0a090');
+  return c;
+}
 /** 동네 형 (v 0: 짧은 머리·파란 티 / 1: 거꾸로 쓴 빨간 모자·초록 티) — 어린 희수보다 조금 큼 */
 export const broPaint = (v, dir, fr) => kidPaint(dir || 'down', fr || 0, v ? { hair: 'cap', H: '#2a1c1c', T: '#5aa845', t: '#3f8a34', B: '#3b3f58', skirt: false, O: '#6fb8ff', tall: 2 } : { hair: 'buzz', H: '#2a1c1c', T: '#6fb8ff', t: '#3a78c0', B: '#6a4a2a', skirt: false, O: '#ffffff', tall: 3 });

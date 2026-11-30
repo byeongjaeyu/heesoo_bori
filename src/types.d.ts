@@ -28,6 +28,8 @@ interface SaveData {
   sp: number;
   skills: Record<SkillId, number>;
   /** 광장 희수 엄마 퀘스트 (11/29) */
+  /** 광장 희수 아빠 퀘스트 (11/30): day 날짜·n 오늘 받은 수·q 지금 퀘스트·base 시작 값·last 결과 */
+  dadq?: { day?: string; n?: number; q?: number; base?: number; last?: any; lastQ?: number };
   momq?: { i: number; base?: number; hi?: number; dd?: string; db?: number; dg?: number };
   /** 스킬 진화형 끈 것 (11/29) */
   evoOff?: Record<string, number>;
@@ -51,7 +53,7 @@ interface SaveData {
   /** 엔딩을 본 횟수 = 회차 - 1 */
   cleared: number;
   boriJoined: boolean;
-  stats: { kills: number; ults: number; deaths: number; time: number; eaten: number; boss?: number; pvpW?: number; raidBest?: number; brkTry?: number };
+  stats: { kills: number; ults: number; deaths: number; time: number; eaten: number; boss?: number; pvpW?: number; raidBest?: number; brkTry?: number; enhTry?: number };
   /** 업적: id → 달성 시각 */
   ach?: Record<string, number>;
   /** 장착 칭호 (업적 id) */
