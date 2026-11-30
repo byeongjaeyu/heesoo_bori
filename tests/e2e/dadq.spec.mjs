@@ -1,6 +1,7 @@
 import { test, expect, withSave, tap, MOCK_SB, URL_MAIN } from './fixtures.mjs';
 
-test('광장 희수 아빠: 낚시 심부름 → 상자(골드·장비), 하루 3번, 확률·신화/초월 회차 제한, 창 여백', async ({ page }) => {
+// 11/30 엄마·아빠 NPC 를 맵에서 가림(net/plaza.js PLAZA_NPCS 주석) — 다시 보이면 skip 을 지울 것
+test.skip('광장 희수 아빠: 낚시 심부름 → 상자(골드·장비), 하루 3번, 확률·신화/초월 회차 제한, 창 여백', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 30, cleared: 0, stats: { kills: 500, boss: 3, ults: 0, deaths: 0, time: 0, eaten: 0 } });
   await page.evaluate(MOCK_SB);

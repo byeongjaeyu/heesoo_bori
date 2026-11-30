@@ -19,9 +19,10 @@ import { drawSpr } from '../draw/sprite.js';
 import { momIdle, momOpen, momReady } from '../features/momq.js';
 import { dadIdle, dadOpen, dadReady } from '../features/dadq.js';
 /** 광장 NPC: 희수 엄마(레벨 30까지 순서 퀘스트, features/momq.js) · 희수 아빠(하루 3번 낚시 심부름 → 랜덤 상자, features/dadq.js). dx·dy = 시작 위치에서 */
+// 11/30 사용자 「엄마·아빠는 예민한 문제니 맵에서 가려 둬」 → 표 줄만 주석 처리(구현·세이브는 그대로). 다시 보이려면 아래 두 줄 주석 해제 + plaza.34 안내 줄 + tests/e2e/momq·dadq 의 test.skip 해제
 const PLAZA_NPCS = () => [
-  { id: 'mom', dx: 52, dy: -74, spr: momSpr, rod: false, name: tt('net/plaza.36'), ready: momReady, idle: momIdle, readySay: tt('net/plaza.35'), open: momOpen, btn: 'momTalk', label: tt('net/plaza.37') },
-  { id: 'dad', dx: -58, dy: -74, spr: papaSpr, rod: true, name: tt('net/plaza.38'), ready: dadReady, idle: dadIdle, readySay: tt('net/plaza.39'), open: dadOpen, btn: 'dadTalk', label: tt('net/plaza.40') }
+  // { id: 'mom', dx: 52, dy: -74, spr: momSpr, rod: false, name: tt('net/plaza.36'), ready: momReady, idle: momIdle, readySay: tt('net/plaza.35'), open: momOpen, btn: 'momTalk', label: tt('net/plaza.37') },
+  // { id: 'dad', dx: -58, dy: -74, spr: papaSpr, rod: true, name: tt('net/plaza.38'), ready: dadReady, idle: dadIdle, readySay: tt('net/plaza.39'), open: dadOpen, btn: 'dadTalk', label: tt('net/plaza.40') }
 ];
 import { banner, fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
@@ -78,7 +79,7 @@ function startPlaza(saved) {
   G.plaza.mom = G.plaza.npcs[0]; G.plaza.dad = G.plaza.npcs[1];
   $('#title').hidden = true; G.state = 'play'; showHUD(true); document.body.classList.add('inPlaza'); $('#plazaUI').hidden = false; $('#plazaLog').innerHTML = ''; $('#plazaIn').value = '';
   playBgm('home'); banner(tt('net/plaza.8'), tt('net/plaza.10'), 'lvl');
-  plazaSys(tt('net/plaza.11')); plazaSys(tt('net/plaza.34'));
+  plazaSys(tt('net/plaza.11')); // plazaSys(tt('net/plaza.34')); // 엄마·아빠 안내 (NPC 가림 11/30)
   plazaJoin(1);
 }
 /** n번 광장에 들어감. 처음 받은 접속자 수가 PLAZA_CAP 이상이면 다음 번호 광장으로 (자동 분리) */
