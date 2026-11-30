@@ -1,6 +1,7 @@
 // ===================== 전직 규칙 (직업 표·능력치 적용·전직하기) — 화면은 features/job.js =====================
 
 import { emit } from './events.js';
+import { RULES } from './rules.js';
 import { ITEMS, SLOTS, defOf } from './data.js';
 import { G } from './state.js';
 import { addItem, ownsDef } from './items.js';
@@ -12,15 +13,15 @@ export const JOB_BETA = { free: true };
 /** @type {Record<string, {name: string, full: string, color: string, icon: string, flavor: string, always: string, sigTxt: string, sig: string[]}>} */
 export const JOBS = {
   dev: { name: tt('core/job.1'), full: tt('core/job.2'), color: '#3a6ac0', icon: 'laptop', flavor: tt('core/job.3'),
-    always: tt('core/job.4'), sigTxt: tt('core/job.5'), sig: ['starstick'] },
+    always: tt('core/job.4'), sigTxt: tt('core/job.5'), sig: RULES.enh.jobSig.dev },
   career: { name: tt('core/job.6'), full: tt('core/job.7'), color: '#c0306a', icon: 'idcard', flavor: tt('core/job.8'),
-    always: tt('core/job.9'), sigTxt: tt('core/job.10'), sig: ['goldpan', 'limitbag', 'clutch'] },
+    always: tt('core/job.9'), sigTxt: tt('core/job.10'), sig: RULES.enh.jobSig.career },
   cheer: { name: tt('core/job.11'), full: tt('core/job.12'), color: '#e8414f', icon: 'bat', flavor: tt('core/job.13'),
-    always: tt('core/job.14'), sigTxt: tt('core/job.15'), sig: ['bat', 'lightstick', 'uniform', 'cheercap', 'spike', 'cheerbag'] },
+    always: tt('core/job.14'), sigTxt: tt('core/job.15'), sig: RULES.enh.jobSig.cheer },
   bride: { name: tt('core/job.16'), full: tt('core/job.17'), color: '#d88ab0', icon: 'bouquet', flavor: tt('core/job.18'),
-    always: tt('core/job.19'), sigTxt: tt('core/job.20'), sig: ['bouquet', 'wdress', 'veil'] },
+    always: tt('core/job.19'), sigTxt: tt('core/job.20'), sig: RULES.enh.jobSig.bride },
   fish: { name: tt('core/job.21'), full: tt('core/job.22'), color: '#2f8a8a', icon: 'net', flavor: tt('core/job.23'),
-    always: tt('core/job.24'), sigTxt: tt('core/job.25'), sig: ['net', 'vest', 'bucket', 'rainboot', 'wingshoes', 'tackle'] }
+    always: tt('core/job.24'), sigTxt: tt('core/job.25'), sig: RULES.enh.jobSig.fish }
 };
 /** 직업 전용 스킬(버튼 #bJob)·전용 시스템 (11/29 사용자: 「직업이 템세트 정도 수준」 → 싸우는 방식이 달라지게). 동작은 play/jobskill.js */
 export const JOB_SK = {

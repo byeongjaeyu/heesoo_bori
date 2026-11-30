@@ -33,7 +33,18 @@ export const RULES = {
   /** 1:1 교환 (서버 hb_xchg_ok·hb_xchg_propose·hb_xchg_pay) */
   xchg: { lv: 30, fee: 0.05, minGold: 100, maxGold: 2000000000, maxItems: 5, maxOpen: 10 },
   /**
+   * 강화 (게임 core/enhance.js · 서버 hb_save_push, 11/30): 등급별 한도(일반~초월), 한계 돌파는 brkRar 등급 이상 + 직업 대표 장비.
+   * 서버는 세이브에서 오른 강화 단계마다 최소 비용(골드 cost.base×cost.mul^단계, 돌파는 강화석 brkStone)을 재화 한도에서 뺌.
+   */
+  enh: {
+    cap: [10, 15, 20, 25, 25, 25], brkRar: 4,
+    cost: { base: 140, mul: 1.3 }, brkStone: [1000, 1500, 2000, 2500, 3000],
+    /** 직업 대표 장비 — 지금 직업 것이면 초월 취급 (core/job.js JOBS[j].sig 가 이걸 씀) */
+    jobSig: { dev: ['starstick'], career: ['goldpan', 'limitbag', 'clutch'], cheer: ['bat', 'lightstick', 'uniform', 'cheercap', 'spike', 'cheerbag'], bride: ['bouquet', 'wdress', 'veil'], fish: ['net', 'vest', 'bucket', 'rainboot', 'wingshoes', 'tackle'] },
+  },
+  /**
    * 서버 세이브 검사 (서버 hb_save_push): 지난 세이브 이후 h시간(최대 h) 동안 [기본, 시간당] 넘게 늘면 거절.
+   * 11/30부터 한도는 「남은 한도」로 저장(hb_saves.bud): 기본값까지 쌓이고 시간당 채워짐, 늘어난 만큼 깎임 — 1분마다 저장해도 기본값이 새로 생기지 않음.
    * 새 보상·재화를 만들면 한 번에 받는 양이 여기 기본값을 넘지 않는지 볼 것(tests/unit/sql.test.mjs 가 일부 검사).
    */
   save: {

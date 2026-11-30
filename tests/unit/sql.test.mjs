@@ -30,7 +30,7 @@ describe('서버 SQL 자동 생성', () => {
     const walk = (o, p) => { if (o && typeof o === 'object') return Object.entries(o).forEach(([k, v]) => walk(v, p ? p + '.' + k : k)); leaves.push(p); };
     walk(RULES, '');
     // 시즌표는 줄 단위로 tier 로 들어감 (season.s → 모든 줄의 s)
-    const ok = l => used.has(l) || used.has(l.replace(/\.\d+$/, '')) || used.has(l.replace(/^season\.\d+\.(\w+)$/, 'season.$1')) || /^season\.\d+\.to$/.test(l);
+    const ok = l => l.split('.').some((_, i, a) => used.has(a.slice(0, i + 1).join('.'))) || used.has(l.replace(/^season\.\d+\.(\w+)$/, 'season.$1')) || /^season\.\d+\.to$/.test(l);
     expect(leaves.filter(l => !ok(l))).toEqual([]);
   });
 
@@ -39,6 +39,7 @@ describe('서버 SQL 자동 생성', () => {
     expect(render('{{a.n}} {{a.s}} {{list a.l}} {{below a.n}} {{pct a.n}}', R)).toBe("5 'it''s' 12, 24 4 500");
     expect(render('{{tier t.x r.rk}}', R)).toBe('case when r.rk = 1 then 9 when r.rk <= 3 then 5 else 1 end');
     expect(render('{{tier t.y r.rk}} / {{tiermax t.y}}', R)).toBe('case when r.rk = 1 then 1 else 2 end / 3');
+    expect(render('{{json a.l}}', R)).toBe("'[12,24]'::jsonb");
     expect(() => render('{{a.zz}}', R)).toThrow();
   });
 });

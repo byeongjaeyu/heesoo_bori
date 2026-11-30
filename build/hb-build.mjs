@@ -87,14 +87,28 @@ function ogTags(e) {
     + `<meta name="twitter:card" content="summary_large_image">\n<link rel="canonical" href="${e.url}">\n`;
 }
 
-/** 에디션 하나의 완성 HTML */
-export async function renderEdition(name) {
+/** HTML 글(texts·src·index.html) 속 onclick="이름(" 같은 인라인 핸들러가 부르는 이름 — 배포본에서 이것만 window 에 연결 */
+export function inlineHandlerNames() {
+  const files = [path.join(SRC, 'index.html'), ...ORDER.map(n => path.join(SRC, n + '.js')).filter(f => fs.existsSync(f))];
+  for (const d of fs.readdirSync(path.join(ROOT, 'texts'))) for (const f of fs.readdirSync(path.join(ROOT, 'texts', d))) files.push(path.join(ROOT, 'texts', d, f));
+  const names = new Set();
+  for (const f of files) for (const m of fs.readFileSync(f, 'utf8').matchAll(/\bon[a-z]+=\\?["']\s*([A-Za-z_$][\w$]*)\s*\(/g)) names.add(m[1]);
+  return [...names].sort();
+}
+/** 배포본: 전체를 함수 하나로 감싸서 콘솔에서 G·pd 같은 이름이 안 보이게 (11/30 「콘솔에서 G.pd.gold = 1e9」). 인라인 핸들러 이름만 window 에 */
+export function wrapJs(js) {
+  const body = js.replace(/^'use strict';\n/, '');
+  return "'use strict';\n(() => {\n'use strict';\n" + body + '\nObject.assign(window, { ' + inlineHandlerNames().join(', ') + ' });\n})();';
+}
+
+/** 에디션 하나의 완성 HTML. globals = 이름을 전역에 둔 판(개발 서버·e2e 용 dist-test) */
+export async function renderEdition(name, { globals = false } = {}) {
   const e = EDITIONS[name]; if (!e) throw new Error('unknown edition ' + name);
   const js = await buildJs();
   const css = fs.readFileSync(path.join(SRC, 'style.css'), 'utf8');
   let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
   const font = await buildFontCss(js + css + html);
-  const jsE = js.replace("'use strict';\n", `'use strict';\nconst FORCE_EASY = ${e.forceEasy};\n`);
+  const jsG = js.replace("'use strict';\n", `'use strict';\nconst FORCE_EASY = ${e.forceEasy};\n`), jsE = globals ? jsG : wrapJs(jsG);
   html = html.replace('/*@@FONT@@*/', () => font.css).replace('/*@@CSS@@*/', () => css).replace('/*@@JS@@*/', () => jsE);
   html = html.replace('<title>희수와 보리의 에버랜드 대탈출</title>', `<title>${e.title}</title>`);
   html = html.replace('<meta name="theme-color"', ogTags(e) + '<meta name="theme-color"');
@@ -113,16 +127,19 @@ export function hbPlugin() {
       order: 'pre',
       async handler(_html, ctx) {
         const ed = editionOf(ctx.filename || ctx.path); const { html } = await renderEdition(ed);
-        const id = crypto.randomUUID(); pending[id] = html;
+        const id = crypto.randomUUID(); pending[id] = { html, ed };
         return `<!DOCTYPE html><html><head><title>hb</title></head><body>${KEEP.replace('%s', id)}</body></html>`;
       }
     },
     // post: Vite 가 파일을 다 쓴 뒤 통째로 완성 HTML 로 교체 (인라인 CSS/JS 를 Vite 가 변형하지 않게)
-    writeBundle(opts, bundle) {
+    // + e2e 용으로 이름을 전역에 둔 판을 dist-test/ 에 (배포 안 됨 — tests/e2e 가 page.evaluate 로 G 등을 씀)
+    async writeBundle(opts, bundle) {
       for (const f of Object.values(bundle)) {
         if (f.type !== 'asset' || !f.fileName.endsWith('.html')) continue;
         const m = String(f.source).match(/<!--@@HB:([\w-]+)@@-->/); if (!m || !pending[m[1]]) throw new Error('hb: 자리표시자 없음 ' + f.fileName);
-        fs.writeFileSync(path.join(opts.dir, f.fileName), pending[m[1]]);
+        fs.writeFileSync(path.join(opts.dir, f.fileName), pending[m[1]].html);
+        const t = path.join(ROOT, 'dist-test', f.fileName); fs.mkdirSync(path.dirname(t), { recursive: true });
+        fs.writeFileSync(t, (await renderEdition(pending[m[1]].ed, { globals: true })).html);
       }
       pending = {};
     },
@@ -133,7 +150,7 @@ export function hbPlugin() {
       server.middlewares.use(async (req, res, next) => {
         const u = (req.url || '/').split('?')[0];
         if (u !== '/' && u !== '/index.html' && u !== '/onetouch/' && u !== '/onetouch/index.html') return next();
-        try { const { html } = await renderEdition(editionOf(u)); res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html.replace('</body>', '<script type="module" src="/@vite/client"></script></body>')); }
+        try { const { html } = await renderEdition(editionOf(u), { globals: true }); res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html.replace('</body>', '<script type="module" src="/@vite/client"></script></body>')); }
         catch (err) { next(err); }
       });
     }

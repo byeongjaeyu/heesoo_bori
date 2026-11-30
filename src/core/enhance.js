@@ -6,6 +6,7 @@
 import { emit } from './events.js';
 import { BSLOTS, ITEMS, defOf } from './data.js';
 import { JOBS } from './job.js';
+import { RULES } from './rules.js';
 import { G } from './state.js';
 import { saveGame } from './save.js';
 import { calcStats, dropItem, ilvOf } from './items.js';
@@ -15,7 +16,7 @@ export const ENH_MAX = 25;
 // ---------- 등급별 강화 한도 (11/30 사용자 「장우산도 +25에 돌파까지 되는 게 이상함」) ----------
 // 일반 +10 · 희귀 +15 · 영웅 +20 · 전설 +25 · 신화·초월 +25 → 한계 돌파 +30. 지금 직업의 대표 장비는 초월 취급(능력치도 초월로 올라가서).
 // 예전에 한도보다 높게 올려 둔 장비는 그 단계 그대로 둠(소급해서 안 깎음) — 더 올리지만 못함.
-export const ENH_CAP = [10, 15, 20, 25, 25, 25], BRK_RAR = 4;
+export const ENH_CAP = RULES.enh.cap, BRK_RAR = RULES.enh.brkRar; // 서버 hb_save_push 도 같은 값으로 검사
 const capRar = id => { const it = ITEMS[id]; if (!it) return 5; const j = G.pd && G.pd.job && JOBS[G.pd.job]; return j && j.sig.includes(defOf(id)) ? 5 : it.rar; };
 /** 일반 강화 한도 */
 export const enhCap = id => ENH_CAP[capRar(id)] ?? ENH_MAX;
@@ -27,7 +28,7 @@ const ENH_P    = [1, .95, .9, .85, .8, .75, .7, .65, .6, .55, .5, .45, .4, .38, 
 const ENH_DOWN = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, .1, .12, .14, .15, .15, .16, .17, .18, .2, .2, .2, .22, .24];
 const ENH_DEST = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .01, .01, .015, .02, .02, .02, .025, .025, .03, .03, .035, .035, .04];
 export const enhReset = lv => lv >= 20 ? 17 : 12; // 파괴 시 떨어지는 단계
-export const enhCost = lv => Math.round(140 * Math.pow(1.3, lv));
+export const enhCost = lv => Math.round(RULES.enh.cost.base * Math.pow(RULES.enh.cost.mul, lv));
 // 강화석: +20 이상은 개수를 크게 올려 강화석이 병목이 되게 (강화석으로 +25 = 장비당 약 128만G + 약 2,700개)
 const ENH_STONE_HIGH = [50, 80, 120, 160, 200];
 export const enhStoneCost = lv => lv < 10 ? 1 : lv < 15 ? 3 : lv < 18 ? 6 : lv < 20 ? 10 : ENH_STONE_HIGH[lv - 20] || 200;
@@ -66,7 +67,7 @@ export function tryEnhance(useStone, slot) {
   calcStats(); saveGame(); return { res, from: en, to: pd.enh[wid], id: wid };
 }
 // ---------- 한계 돌파 (+26~+30): +25 장비만. 강화석이 많이 들고 성공률 낮음, 실패해도 하락·파괴 없음. 단계마다 장비 기본 능력치 +3% ----------
-export const BRK_MAX = 30, BRK_STONE = [1000, 1500, 2000, 2500, 3000], BRK_P = [0.09, 0.07, 0.05, 0.04, 0.03], BRK_STEP = 0.03;
+export const BRK_MAX = 30, BRK_STONE = RULES.enh.brkStone, BRK_P = [0.09, 0.07, 0.05, 0.04, 0.03], BRK_STEP = 0.03;
 export const brkCost = en => ({ stones: BRK_STONE[en - ENH_MAX] || 0, gold: enhCost(en), p: BRK_P[en - ENH_MAX] || 0 });
 export const brkMul = id => 1 + BRK_STEP * Math.max(0, ((G.pd.enh || {})[id] || 0) - ENH_MAX);
 export function tryBreak(slot) {

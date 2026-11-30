@@ -5,6 +5,7 @@
 //   {{list a.b}}           배열 → 12, 24, 48
 //   {{pct a.b}}            0.05 → 5
 //   {{below a.b}}          값 - 1
+//   {{json a.b}}           객체·배열 → '{…}'::jsonb
 //   {{tier season.f expr}} 순위표 → case when expr = 1 then … when expr <= 10 then … else … end (f 가 있는 줄만, 마지막 줄 = else)
 //   {{tiermax season.f}}   f 가 있는 줄 중 가장 큰 순위
 // 틀 파일은 운영 DB 의 pg_get_functiondef 모양 그대로 둘 것 (check.sql 이 md5 로 비교).
@@ -49,6 +50,7 @@ export function render(src, R = rulesView()) {
     if (cmd === 'list') return get(R, a[0]).map(lit).join(', ');
     if (cmd === 'pct') return String(Math.round(get(R, a[0]) * 1000) / 10);
     if (cmd === 'below') return String(get(R, a[0]) - 1);
+    if (cmd === 'json') return lit(JSON.stringify(get(R, a[0]))) + '::jsonb';
     if (cmd === 'tier') return tier(R, a[0], a.slice(1).join(' '));
     if (cmd === 'tiermax') return tiermax(R, a[0]);
     throw new Error('모르는 틀 명령: ' + body);

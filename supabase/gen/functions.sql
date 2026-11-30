@@ -193,15 +193,35 @@ AS $function$
 declare u uuid := auth.uid(); prev public.hb_saves; h numeric := 0; g record; why text := null; maxenh numeric := 0;
   gG numeric := 0; gS numeric := 0; gA numeric := 0; gW numeric := 0; gL numeric := 0; gI numeric := 0; dG numeric := 0; dS numeric := 0;
   k text; d record; nNew int := 0; newKeys text[] := '{}';
+  bd jsonb; nb jsonb; bG numeric; bS numeric; bW numeric; bL numeric; bA numeric; bI numeric; cG numeric := 0; cS numeric := 0;
+  uG numeric := 0; uS numeric := 0; uW numeric := 0; uL numeric := 0; uA numeric := 0; e record; nv int; pv int; cap int; lv int; jb jsonb;
 begin
   if u is null then raise exception 'hb:auth'; end if;
   if p_data is null and p_ep2 is null then return jsonb_build_object('ok', false, 'reason', 'empty'); end if;
   select * into prev from public.hb_saves where user_id = u for update;
+  nb := prev.bud;
   if p_data is not null then
     select coalesce(max(case when jsonb_typeof(value) = 'number' then value::text::numeric else 0 end), 0) into maxenh from jsonb_each(coalesce(p_data -> 'enh', '{}'::jsonb));
     if public.hb_save_num(p_data, 'lv') > 50 then why := 'lv';
     elsif maxenh > 30 then why := 'enh';
     elsif public.hb_save_num(p_data, 'gold') < 0 or public.hb_save_num(p_data, 'stones') < 0 then why := 'neg';
+    end if;
+    -- 강화: 오른 장비마다 등급 한도(예전에 넘긴 단계는 그대로 둠) + 최소 비용(골드·돌파 강화석)을 재화 한도에서 뺌
+    if why is null then
+      jb := '{"dev":["starstick"],"career":["goldpan","limitbag","clutch"],"cheer":["bat","lightstick","uniform","cheercap","spike","cheerbag"],"bride":["bouquet","wdress","veil"],"fish":["net","vest","bucket","rainboot","wingshoes","tackle"]}'::jsonb -> coalesce(p_data ->> 'job', '');
+      for e in select x.key, x.value from jsonb_each(coalesce(p_data -> 'enh', '{}'::jsonb)) x where jsonb_typeof(x.value) = 'number' loop
+        nv := floor(e.value::text::numeric);
+        if prev.data is not null and jsonb_typeof(prev.data -> 'enh' -> e.key) = 'number' then pv := floor((prev.data -> 'enh' ->> e.key)::numeric);
+        else select coalesce(max(i.enh), 0) into pv from public.hb_items i where i.owner = u and i.okey = e.key and i.state in ('own', 'deliver'); end if;
+        continue when nv <= pv;
+        select x.rar into d from public.hb_item_defs x where x.id = split_part(e.key, '#', 1);
+        if found then
+          cap := case when d.rar >= 4 or coalesce(jb ? split_part(e.key, '#', 1), false) then 30 else (array[10, 15, 20, 25, 25, 25])[d.rar + 1] end;
+          if nv > cap then why := 'enh_cap'; exit; end if;
+        end if;
+        cG := cG + floor(140 * (power(1.3::numeric, nv) - power(1.3::numeric, pv)) / (1.3 - 1));
+        for lv in greatest(pv, 25) .. nv - 1 loop cS := cS + coalesce((array[1000, 1500, 2000, 2500, 3000])[lv - 24], 0); end loop;
+      end loop;
     end if;
     if why is null and prev.data is not null then
       h := least(24, greatest(0, extract(epoch from (now() - prev.updated_at)) / 3600));
@@ -211,11 +231,24 @@ begin
       end loop;
       select coalesce(sum(amount) filter (where kind = 'gold'), 0), coalesce(sum(amount) filter (where kind = 'stones'), 0) into dG, dS
         from public.hb_escrow where owner = u and created_at >= prev.updated_at;
-      if public.hb_save_num(p_data, 'gold') - public.hb_save_num(prev.data, 'gold') > 50000000 + 30000000 * h + gG - dG then why := 'gold';
-      elsif public.hb_save_num(p_data, 'stones') - public.hb_save_num(prev.data, 'stones') > 5000 + 1500 * h + gS - dS then why := 'stones';
-      elsif public.hb_save_num(p_data, 'aw') - greatest(public.hb_save_num(prev.data, 'aw'), gW) > 30 + 15 * h then why := 'aw';
-      elsif public.hb_save_loops(p_data) - public.hb_save_loops(prev.data) > 5 + 15 * h + gL then why := 'loops';
-      elsif public.hb_save_num(p_data, 'autoBonus') - public.hb_save_num(prev.data, 'autoBonus') > 43200 + 7200 * h + gA then why := 'auto';
+      -- 남은 한도(bud): 기본값까지 쌓이고 시간당 채워짐 → 늘어난 만큼 깎임 (11/30: 예전엔 저장마다 기본값이 새로 생겨서 1분마다 조금씩 올리면 통과)
+      bd := coalesce(prev.bud, '{}'::jsonb);
+      bG := least(50000000, coalesce((bd ->> 'g')::numeric, 50000000) + 30000000 * h);
+      bS := least(5000, coalesce((bd ->> 's')::numeric, 5000) + 1500 * h);
+      bW := least(30, coalesce((bd ->> 'w')::numeric, 30) + 15 * h);
+      bL := least(5, coalesce((bd ->> 'l')::numeric, 5) + 15 * h);
+      bA := least(43200, coalesce((bd ->> 'a')::numeric, 43200) + 7200 * h);
+      bI := least(6, coalesce((bd ->> 'i')::numeric, 6) + 3 * h);
+      uG := public.hb_save_num(p_data, 'gold') - public.hb_save_num(prev.data, 'gold') + cG - gG + dG;
+      uS := public.hb_save_num(p_data, 'stones') - public.hb_save_num(prev.data, 'stones') + cS - gS + dS;
+      uW := public.hb_save_num(p_data, 'aw') - greatest(public.hb_save_num(prev.data, 'aw'), gW);
+      uL := public.hb_save_loops(p_data) - public.hb_save_loops(prev.data) - gL;
+      uA := public.hb_save_num(p_data, 'autoBonus') - public.hb_save_num(prev.data, 'autoBonus') - gA;
+      if uG > bG then why := 'gold';
+      elsif uS > bS then why := 'stones';
+      elsif uW > bW then why := 'aw';
+      elsif uL > bL then why := 'loops';
+      elsif uA > bA then why := 'auto';
       end if;
     elsif why is null then
       if public.hb_save_num(p_data, 'gold') > 1000000000 or public.hb_save_num(p_data, 'stones') > 100000 or public.hb_save_num(p_data, 'aw') > 3000 then why := 'first'; end if;
@@ -230,17 +263,22 @@ begin
           newKeys := newKeys || k; if d.rar >= 4 then nNew := nNew + 1; end if;
         end if;
       end loop;
-      if why is null and nNew > 6 + 3 * h + gI then why := 'items'; end if;
+      if why is null and prev.data is not null and nNew > bI + gI then why := 'items';
+      elsif why is null and prev.data is null and nNew > 6 + gI then why := 'items'; end if;
+      if why is null and prev.data is not null then
+        nb := jsonb_build_object('g', bG - greatest(0, uG), 's', bS - greatest(0, uS), 'w', bW - greatest(0, uW), 'l', bL - greatest(0, uL), 'a', bA - greatest(0, uA), 'i', bI - greatest(0, nNew - gI));
+      end if;
     end if;
     if why is not null then
       insert into public.hb_flags (user_id, kind, detail) values (u, 'save_reject', jsonb_build_object('why', why, 'h', round(coalesce(h, -1), 2), 'new_items', nNew,
         'gold', jsonb_build_array(public.hb_save_num(prev.data, 'gold'), public.hb_save_num(p_data, 'gold')), 'stones', jsonb_build_array(public.hb_save_num(prev.data, 'stones'), public.hb_save_num(p_data, 'stones')),
-        'aw', jsonb_build_array(public.hb_save_num(prev.data, 'aw'), public.hb_save_num(p_data, 'aw')), 'lv', public.hb_save_num(p_data, 'lv'), 'enh', maxenh));
+        'aw', jsonb_build_array(public.hb_save_num(prev.data, 'aw'), public.hb_save_num(p_data, 'aw')), 'lv', public.hb_save_num(p_data, 'lv'), 'enh', maxenh,
+        'cost', jsonb_build_array(cG, cS), 'bud', jsonb_build_array(bG, bS)));
       return jsonb_build_object('ok', false, 'reason', why, 'data', prev.data, 'ep2', prev.ep2);
     end if;
   end if;
-  insert into public.hb_saves (user_id, data, ep2, updated_at) values (u, p_data, p_ep2, now())
-  on conflict (user_id) do update set data = coalesce(excluded.data, public.hb_saves.data), ep2 = coalesce(excluded.ep2, public.hb_saves.ep2), updated_at = now();
+  insert into public.hb_saves (user_id, data, ep2, updated_at, bud) values (u, p_data, p_ep2, now(), nb)
+  on conflict (user_id) do update set data = coalesce(excluded.data, public.hb_saves.data), ep2 = coalesce(excluded.ep2, public.hb_saves.ep2), updated_at = now(), bud = excluded.bud;
   if p_data is not null then
     insert into public.hb_items (owner, okey, def, src) select u, x, split_part(x, '#', 1), 'save' from unnest(newKeys) x on conflict do nothing;
     update public.hb_items i set state = 'own', updated_at = now() where i.owner = u and i.state = 'deliver' and (p_data -> 'inv') ? i.okey;

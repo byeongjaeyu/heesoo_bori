@@ -1,9 +1,13 @@
 import { test as base, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dist');
+// e2e 는 이름이 전역에 있는 판(dist-test, 빌드가 같이 만듦)으로 — 배포본(dist)은 함수로 감싸서 콘솔에서 G 가 안 보임 (prod.spec 이 확인)
+const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dist-test');
+const PROD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dist');
 export const URL_MAIN = 'file://' + path.join(DIST, 'index.html');
 export const URL_ONETOUCH = 'file://' + path.join(DIST, 'onetouch/index.html');
+export const URL_PROD = 'file://' + path.join(PROD, 'index.html');
+export const URL_PROD_ONETOUCH = 'file://' + path.join(PROD, 'onetouch/index.html');
 
 /** 가짜 Supabase (메모리). page.evaluate 로 주입 */
 export const MOCK_SB = `(() => {
