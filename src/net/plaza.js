@@ -31,6 +31,8 @@ const PZ = { busy: false, block: /** @type {Record<string, string>} */ ({}) };
 // ---------- 욕설 필터 (글자 사이에 띄어쓰기·숫자·기호를 넣어도 걸림) ----------
 const PLAZA_BAD = ['씨발', '시발', '씨팔', '시팔', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '븅신', '좆', '존나', '졸라', 'ㅈㄴ', '개새끼', '개새', '새끼', '지랄', 'ㅈㄹ', '미친놈', '미친년', '엠창', '느금', '니애미', '니미', '애미', '애비', '닥쳐', '꺼져', '등신', '찐따', 'fuck', 'shit', 'bitch']; // i18n-keep (욕설 필터 단어 — 화면 문구 아님)
 const PLAZA_BAD_RE = new RegExp(PLAZA_BAD.map(w => [...w].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\d._\\-*~!@#^]*')).join('|'), 'gi');
+/** 욕설만 ♡로 (게시판 등 긴 글에도 씀) */
+export const badClean = s => String(s || '').replace(PLAZA_BAD_RE, m => '♡'.repeat(Math.min(4, [...m].length)));
 const plazaClean = s => String(s || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, PLAZA_CHAT_MAX).replace(PLAZA_BAD_RE, m => '♡'.repeat(Math.min(4, [...m].length)));
 
 function plazaBlockLoad() { try { PZ.block = JSON.parse(localStorage.getItem('hb_plaza_block') || '{}') || {}; } catch (e) { PZ.block = {}; } }

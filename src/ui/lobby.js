@@ -35,6 +35,7 @@ import { pack2Open, pack2Seen, packOpen, packSeen, packTileHtml } from '../featu
 import { msOpen, msReady, msTake, msTileHtml } from '../features/goal.js';
 import { towerOpen } from '../play/tower.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
+import { boardBadge, boardOpen } from '../net/board.js';
 import { endCut, playCut } from '../story/story.js';
 import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
@@ -135,7 +136,8 @@ export function showTitle() {
       + row('tXc', I('swords'), tt('ui/lobby.57'), tt('ui/lobby.58')) + '</div>' : '')
     + `<div class="tsp" data-nav="soc" hidden>${head(tt('ui/lobby.51'))}`
     + row('tRank', I('trophy'), tt('ui/lobby.59'), tt('ui/lobby.60'))
-    + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), tt('ui/lobby.62')) + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '') + '</div>'
+    + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), tt('ui/lobby.62')) + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
+    + (FORCE_EASY ? '' : row('tBoard', I('bubble'), tt('ui/lobby.79'), tt('ui/lobby.80'))) + '</div>'
     + `<div class="tsp" data-nav="set" hidden>${head(tt('ui/lobby.45'))}`
     + row('tSnd', I('sound'), tt('ui/lobby.65'), tt('ui/lobby.66'), `<i class="tget${SND.on ? '' : ' off'}">${SND.on ? 'ON' : 'OFF'}</i>`)
     + `<button class="trow" id="tLang"><b class="tlg">${langNext().code}</b><span><b>${langNext().name}</b><small>${tt('ui/lobby.67')}</small></span><i class="tget off">›</i></button>`
@@ -173,6 +175,8 @@ export function showTitle() {
   if ($('#tAuc')) $('#tAuc').onclick = () => { audioInit(); aucOpen(); };
   if ($('#tDaily')) $('#tDaily').onclick = () => { audioInit(); dailyOpen(); };
   if ($('#tPlaza')) $('#tPlaza').onclick = () => { audioInit(); sfx('select'); plazaOpen(); };
+  if ($('#tBoard')) $('#tBoard').onclick = () => { audioInit(); sfx('select'); boardOpen(); };
+  boardBadge();
   if ($('#tNew')) $('#tNew').onclick = () => { audioInit(); newGame(); };
   $('#tSnd').onclick = () => { audioInit(); setSound(!SND.on); showTitle(); };
   titleLayout(); requestAnimationFrame(() => titleLayout()); setTimeout(() => { try { titleLayout(); } catch (e) { } }, 400); if (document.fonts) document.fonts.ready.then(() => { try { titleLayout(); } catch (e) { } });

@@ -745,3 +745,30 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 
 /* 등급별 강화 한도 (11/30) */
 .ecap{color:#9a6a86;font-size:.92em}
+
+/* 베타 게시판 (11/30) */
+#board{z-index:83;background:rgba(20,8,30,.6)}
+.bdpanel{height:min(90vh,820px)}
+#bdBody{flex:1;padding:4px 12px 16px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.bdintro{display:flex;align-items:center;gap:10px;background:#fff8ee;border:2px solid #ecc9da;border-radius:12px;padding:8px 10px}
+.bdintro p{margin:0;flex:1;font-size:12px;line-height:1.4;color:#5a3a4a}.bdintro .btn{flex:none;padding:6px 14px}
+.bdpost{border:3px solid var(--ink);border-radius:12px;background:#fff;padding:9px 10px;display:flex;flex-direction:column;gap:6px}
+.bdpost.mine{background:#fffaf2}
+.bdtop{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:11px;color:#8a6a7a}
+.bdk,.bds{font-style:normal;font-size:11px;padding:1px 8px;border-radius:999px;font-weight:bold}
+.bdk{color:#fff}.bdk.bug{background:#e0505e}.bdk.idea{background:#3fa66a}.bdk.etc{background:#8a8aa0}
+.bds{border:2px solid #ecc9da;color:#8a6a7a;background:#fff}.bds.seen{border-color:#7aa7e0;color:#3a68a8}.bds.fixed{border-color:#3fa66a;color:#2f7d4f;background:#eafaf0}.bds.wont{border-color:#bbb;color:#888}
+.bdtext{font-size:13px;line-height:1.5;white-space:pre-wrap}
+.bdreply{background:#fff3c4;border:2px dashed #e0b84a;border-radius:10px;padding:6px 9px;font-size:12px;line-height:1.45}
+.bdreply b{color:#8a5a00}.bdreply div{white-space:pre-wrap;margin-top:2px}
+.bdfoot{display:flex;gap:6px;justify-content:flex-end}
+.bdnote{text-align:center;color:#8a6a7a;font-size:13px;margin:18px 0}
+.bderr{color:#c93d5a;font-size:12px;margin:2px 0}
+.bdmore{align-self:center;margin-top:4px}
+.bdw{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.bdlab{font-size:12px;font-weight:bold;color:#8a2f5c}
+.bdkinds{display:flex;gap:6px;margin-bottom:4px}
+#bdText{width:100%;box-sizing:border-box;min-height:160px;resize:vertical;border:3px solid var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;line-height:1.45;background:#fff}
+.bdcnt{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#8a6a7a}
+.bdbtns{display:flex;gap:8px;margin-top:4px}.bdbtns .btn{flex:1}
+.bddot{position:relative}.bddot::after{content:'';position:absolute;top:5px;right:9px;width:9px;height:9px;border-radius:50%;background:#ff3b5c;border:2px solid #fff}

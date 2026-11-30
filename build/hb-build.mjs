@@ -22,7 +22,7 @@ export const ORDER = [
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby',
   'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/goal', 'features/momq',
-  'play/tower', 'net/plaza', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
+  'play/tower', 'net/plaza', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
 
 export const BASE_URL = 'https://byeongjaeyu.github.io/heesoo_bori/';
 export const EDITIONS = {

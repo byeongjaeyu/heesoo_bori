@@ -182,6 +182,8 @@
   - PC: Enter=채팅 입력, Esc=빠져나오기.
   - **희수 엄마 NPC·퀘스트**(11/29 사용자 「30 찍는 게 빡세다」, `src/features/momq.js` · 그림 `momPaint`(hee2, 뽀글 파마·콩알 눈 — 사용자 「희수처럼 콩알 같은 눈」)/`momSpr`(render), 얼굴 `faceURL('mom')`): 광장 시작 위치 옆(`G.plaza.mom`)에 서 있음 — 이름표·머리 위 「!」(받을 보상 있음 `momReady`)·가까이 가면 한마디 말풍선 + `#momTalk` 버튼(채팅 기록 위, PC F키) → 창 `#momq`(`momOpen`/`momRender`/`momClaim`). 순서 퀘스트 `MOMQ` 10개(인사 → 몬스터 40 → 무기 +5 → 보스 2 → 1장 클리어 → 몬스터 200 → 장비 +10 → 1장 2번 → 보스 5 → Lv30), 경험치 보상 = `xpNeed(min(lv,49)) × xp`(1 = 한 레벨치 — 언제 받아도 도움), 강화석·골드·강정. kills·boss 는 퀘스트 받은 뒤부터 셈(`base`). 다 끝나면 하루 한 번 「오늘의 심부름」 `MOM_DAILY`(몬스터 100 → 경험치 0.6레벨·강화석 15). 세이브 `pd.momq {i, base, hi, dd, db, dg}`. 테스트 `tests/e2e/momq.spec.mjs`.
   - e2e 가짜 SB에 `channel()`이 있음(`__chan.emit('presence'|'broadcast', event, payload)`, 보낸 메시지 `__sent`).
+- **베타 게시판**(11/30, `src/net/board.js` · 서버 `supabase/board.sql`): 로비 「소셜」 시트 `#tBoard` → `#board`(z-index 83). 탭 전체·버그·개선·내 글, 글쓰기(종류 버그·개선·기타, 500자, `badClean` 욕설 거름, 레벨·장·스테이지·기기 정보 `meta` 자동 첨부), 「나도 그래요」 공감, 내 글 지우기, 30개씩 더 보기. 표 `hb_posts`·`hb_post_likes`는 정책 없이 RLS만 — 함수 `hb_post_write`(10분 3개·하루 20개)·`hb_post_list`·`hb_post_like`·`hb_post_delete`·`hb_post_news`로만(user_id 안 나감). 내 글에 새 답변 → 로비 소셜 탭·게시판 줄 빨간 점(`boardBadge`, localStorage `hb_board_seen`). 원터치판엔 없음. 테스트 `tests/e2e/board.spec.mjs`.
+  - **답변 달기**: `update hb_posts set reply = '고쳤어요!', status = 'fixed', replied_at = now() where id = 12;` (status new 접수·seen 확인 중·fixed 고침·wont 보류) · 숨기기 `hidden = true` · 새 글 보기 `select id, kind, nick, body, meta, created_at from hb_posts order by id desc limit 30;`
 - **선물 주기** (유저가 다음 접속 때 자동 수령):
   ```sql
   insert into public.hb_grants (user_id, kind, amount, note)
