@@ -267,5 +267,10 @@
  "ui/menu.169": "Basic",
  "ui/menu.170": "<div class=\"evo\"><img src=\"{v1}\" alt=\"\"><div><b>Clear Chapter {ch} to evolve into 「{name}」</b><small>{v2}</small></div></div>",
  "ui/menu.171": "<div class=\"evo on\"><img src=\"{v1}\" alt=\"\"><div><b>Evolved · {name}</b><small>{v2}</small></div><button class=\"evtg{v3}\" data-m=\"evo\" data-v=\"{id}\">{v4}</button></div>",
- "ui/menu.172": "Use the button to switch back to the basic 「{name}」"
+ "ui/menu.172": "Use the button to switch back to the basic 「{name}」",
+ "ui/menu.173": "Levels you raised earlier stay as they are · ",
+ "ui/menu.174": "Switch to a higher-grade item to go further",
+ "ui/menu.175": "Only Mythic and Transcendent items can Limit Break",
+ "ui/menu.176": " · <span class=\"ecap\">Max +{v1}</span>",
+ "ui/menu.177": "<b>{v1} items go up to +{cap}</b> · {v2}{v3}"
 }

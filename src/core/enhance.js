@@ -4,13 +4,25 @@
 
 
 import { emit } from './events.js';
-import { BSLOTS, ITEMS } from './data.js';
+import { BSLOTS, ITEMS, defOf } from './data.js';
+import { JOBS } from './job.js';
 import { G } from './state.js';
 import { saveGame } from './save.js';
 import { calcStats, dropItem, ilvOf } from './items.js';
 import { tt } from '../sys/i18n.js';
 
 export const ENH_MAX = 25;
+// ---------- 등급별 강화 한도 (11/30 사용자 「장우산도 +25에 돌파까지 되는 게 이상함」) ----------
+// 일반 +10 · 희귀 +15 · 영웅 +20 · 전설 +25 · 신화·초월 +25 → 한계 돌파 +30. 지금 직업의 대표 장비는 초월 취급(능력치도 초월로 올라가서).
+// 예전에 한도보다 높게 올려 둔 장비는 그 단계 그대로 둠(소급해서 안 깎음) — 더 올리지만 못함.
+export const ENH_CAP = [10, 15, 20, 25, 25, 25], BRK_RAR = 4;
+const capRar = id => { const it = ITEMS[id]; if (!it) return 5; const j = G.pd && G.pd.job && JOBS[G.pd.job]; return j && j.sig.includes(defOf(id)) ? 5 : it.rar; };
+/** 일반 강화 한도 */
+export const enhCap = id => ENH_CAP[capRar(id)] ?? ENH_MAX;
+/** 한계 돌파 가능 (신화·초월·직업 대표 장비) */
+export const brkOk = id => capRar(id) >= BRK_RAR;
+/** 이 장비가 갈 수 있는 끝 단계 */
+export const enhTop = id => brkOk(id) ? BRK_MAX : enhCap(id);
 const ENH_P    = [1, .95, .9, .85, .8, .75, .7, .65, .6, .55, .5, .45, .4, .38, .35, .33, .31, .3, .29, .28, .27, .26, .25, .24, .22];
 const ENH_DOWN = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1, .1, .12, .14, .15, .15, .16, .17, .18, .2, .2, .2, .22, .24];
 const ENH_DEST = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .01, .01, .015, .02, .02, .02, .025, .025, .03, .03, .035, .035, .04];
@@ -42,7 +54,7 @@ export function dismantle(ids) { let s = 0, n = 0; for (const id of ids) { if (!
 export function enhOdds(lv, useStone) { let p = ENH_P[lv], dn = ENH_DOWN[lv], ds = ENH_DEST[lv]; if (useStone) { const add = Math.min(0.1, 1 - p); p += add; const take = Math.min(add, dn); dn -= take; } return { p, dn, ds, protect: !!useStone }; }
 const enhTarget = slot => BSLOTS.includes(slot) ? (G.pd.beq || {})[slot] : G.pd.eq[slot || 'weapon'];
 export function tryEnhance(useStone, slot) {
-  const pd = G.pd, wid = enhTarget(slot); if (!wid) return null; pd.enh = pd.enh || {}; const en = pd.enh[wid] || 0; if (en >= ENH_MAX) return null;
+  const pd = G.pd, wid = enhTarget(slot); if (!wid) return null; pd.enh = pd.enh || {}; const en = pd.enh[wid] || 0; if (en >= enhCap(wid)) return null;
   const cost = enhCost(en), sc = enhStoneCost(en); if (pd.gold < cost || (useStone && (pd.stones || 0) < sc)) return null;
   pd.gold -= cost; if (useStone) pd.stones -= sc;
   const o = enhOdds(en, useStone), r = Math.random(); let res;
@@ -59,7 +71,7 @@ export const brkCost = en => ({ stones: BRK_STONE[en - ENH_MAX] || 0, gold: enhC
 export const brkMul = id => 1 + BRK_STEP * Math.max(0, ((G.pd.enh || {})[id] || 0) - ENH_MAX);
 export function tryBreak(slot) {
   const pd = G.pd, wid = enhTarget(slot); if (!wid) return null; pd.enh = pd.enh || {}; const en = pd.enh[wid] || 0;
-  if (en < ENH_MAX || en >= BRK_MAX) return null; const c = brkCost(en);
+  if (en < ENH_MAX || en >= BRK_MAX || !brkOk(wid)) return null; const c = brkCost(en);
   if (pd.gold < c.gold || (pd.stones || 0) < c.stones) return null;
   pd.gold -= c.gold; pd.stones -= c.stones; const up = Math.random() < c.p; if (up) pd.enh[wid] = en + 1;
   pd.stats.brkTry = (pd.stats.brkTry || 0) + 1; emit('daily', 'enh');

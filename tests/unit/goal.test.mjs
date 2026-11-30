@@ -85,7 +85,7 @@ describe('한계 돌파 (+26~+30)', () => {
     expect(g.BRK_STONE).toEqual([1000, 1500, 2000, 2500, 3000]);
   });
   test('성공하면 +1·기본 능력치 +3%, 실패하면 유지, +25 미만이면 불가', () => {
-    const pd = fresh({ lv: 50, stones: 10000, gold: 1e8 }); pd.enh = { [pd.eq.weapon]: 25 }; g.G.pd = pd;
+    const pd = fresh({ lv: 50, stones: 10000, gold: 1e8 }); pd.inv.starstick = 1; pd.eq.weapon = 'starstick'; pd.enh = { [pd.eq.weapon]: 25 }; g.G.pd = pd;
     const R = Math.random;
     try {
       Math.random = () => 0.99; let r = g.tryBreak('weapon'); expect(r.res).toBe('keep'); expect(pd.enh[pd.eq.weapon]).toBe(25); expect(pd.stones).toBe(9000);

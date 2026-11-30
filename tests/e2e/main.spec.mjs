@@ -27,8 +27,9 @@ test('메뉴 탭이 모두 열리고 강화 버튼이 동작', async ({ page }) 
 });
 
 test('장비 화면: 부위 고르기 → 강화석 스위치 켜면 강화석 쓰는 강화, 재련 탭·가방 정리는 접힘', async ({ page }) => {
-  await withSave(page, URL_MAIN, { lv: 30, gold: 1e6, stones: 200, zone: 1, enh: { fist: 21 } });
+  await withSave(page, URL_MAIN, { lv: 30, gold: 1e6, stones: 200, zone: 1 });
   await enterZone(page, 1);
+  await page.evaluate(() => { G.pd.inv.starstick = 1; G.pd.eq.weapon = 'starstick'; G.pd.enh = { starstick: 21 }; calcStats(); }); // 등급 한도(일반 +10) 때문에 초월 무기로
   await openTab(page, 'equip');
   await expect(page.locator('.eqp.on')).toContainText('+21');
   await expect(page.locator('.eqtidy [data-m="bulk"]')).toHaveCount(0);
@@ -38,7 +39,7 @@ test('장비 화면: 부위 고르기 → 강화석 스위치 켜면 강화석 �
   await page.click('.egbtn');
   expect(await page.evaluate(() => G.pd.stones)).toBe(120); // +21 → 강화석 80개
   await page.waitForTimeout(600); // 강화 연출이 끝나고 메뉴를 다시 그린 뒤
-  await page.evaluate(() => { G.pd.stones = 50; renderMenu(); }); // 모자라면 스위치가 꺼지고 막힘
+  await page.evaluate(() => { G.pd.stones = 3; renderMenu(); }); // 모자라면 스위치가 꺼지고 막힘
   await expect(page.locator('[data-m="enhStone"]')).toBeDisabled(); await expect(page.locator('.egbtn')).toHaveAttribute('data-m', 'enhance');
   await page.click('[data-m="tidy"]'); await expect(page.locator('.eqtidy [data-m="bulk"]')).toHaveCount(3);
 });
@@ -637,13 +638,14 @@ test('광장 자동 분리: 1번 광장이 30명 이상이면 2번 광장으로,
 });
 
 test('한계 돌파: +25 무기는 돌파 카드 → 성공하면 +26, 강화석 1,000 소모', async ({ page }) => {
-  await withSave(page, URL_MAIN, { lv: 50, gold: 1e7, stones: 1500, zone: 1, enh: { fist: 25 } });
+  await withSave(page, URL_MAIN, { lv: 50, gold: 1e7, stones: 1500, zone: 1 });
   await enterZone(page, 1);
+  await page.evaluate(() => { G.pd.inv.starstick = 1; G.pd.eq.weapon = 'starstick'; G.pd.enh = { starstick: 25 }; calcStats(); }); // 돌파는 신화·초월만
   await openTab(page, 'equip');
   await expect(page.locator('.card.enh.brk')).toContainText('한계 돌파');
   await page.evaluate(() => { Math.random = () => 0; });
   await page.click('button[data-m=brk][data-v=weapon]');
-  expect(await page.evaluate(() => [G.pd.enh.fist, G.pd.stones])).toEqual([26, 500]);
+  expect(await page.evaluate(() => [G.pd.enh.starstick, G.pd.stones])).toEqual([26, 500]);
   await expect(page.locator('.card.enh.brk')).toContainText('+26');
   await expect(page.locator('button[data-m=brk][data-v=weapon]')).toBeDisabled(); // 강화석 1,500개 필요한데 500개
 });
@@ -890,4 +892,19 @@ test('미니게임 「보리 주세요」: 메인 로비엔 없고 원터치판�
   await page.screenshot({ path: 'test-results/lobby-nomini.png' });
   await page.goto(URL_ONETOUCH);
   await expect(page.locator('#tEp2')).toBeVisible();
+});
+
+test('등급별 강화 한도: 희귀 장우산은 +15까지, 예전에 올린 +25도 그대로 두고 돌파 카드는 안 나옴', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 30, gold: 1e7, stones: 5000, zone: 1 });
+  await enterZone(page, 1);
+  await page.evaluate(() => { G.pd.inv.umbrella = 1; G.pd.eq.weapon = 'umbrella'; G.pd.enh = { umbrella: 14 }; calcStats(); });
+  await openTab(page, 'equip');
+  await expect(page.locator('.eqdet .ecap')).toHaveText('최대 +15');
+  await page.evaluate(() => { G.pd.enh.umbrella = 25; renderMenu(); });
+  await expect(page.locator('.eqdet')).toContainText('희귀 장비는 +15까지');
+  await expect(page.locator('.eqdet')).toContainText('예전에 올린 단계는 그대로');
+  await expect(page.locator('.brkbtn')).toHaveCount(0); await expect(page.locator('.egbtn')).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/shots/enhcap.png' });
+  expect(await page.evaluate(() => G.pd.enh.umbrella)).toBe(25);
 });

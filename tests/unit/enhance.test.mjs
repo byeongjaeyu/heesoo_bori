@@ -42,7 +42,7 @@ describe('tryEnhance', () => {
     expect(g.tryEnhance(false, 'weapon')).toBeFalsy(); expect(pd.enh[pd.eq.weapon]).toBe(25);
   });
   test('파괴되면 리셋 단계로 떨어지고 장비는 남음 (장비 레벨·재료는 그대로)', () => {
-    const pd = fresh({ gold: 1e9 }); const id = pd.eq.armor; pd.enh[id] = 22; pd.ilv[id] = 1; pd.iexp[id] = 1;
+    const pd = fresh({ gold: 1e9 }); pd.inv.aurorapad = 1; pd.eq.armor = 'aurorapad'; const id = pd.eq.armor; pd.enh[id] = 22; pd.ilv[id] = 1; pd.iexp[id] = 1;
     // 굴림 순서: 성공 → 하락 → 파괴 → 유지. 파괴 구간 한가운데 값
     const o = g.enhOdds(22, false); const r = withRandom(o.p + o.dn + o.ds / 2, () => g.tryEnhance(false, 'armor'));
     expect(r.res).toBe('boom'); expect(pd.enh[id]).toBe(17); expect(pd.inv[id]).toBe(1);
@@ -54,14 +54,26 @@ describe('tryEnhance', () => {
     expect(g.G.st.atk - a0).toBe(25); expect(g.G.st.crit - c0).toBeCloseTo(0.1);
   });
   test('강화석 사용 시 파괴 대신 하락(saved)', () => {
-    const pd = fresh({ gold: 1e9, stones: 500 }); const id = pd.eq.armor; pd.enh[id] = 22;
+    const pd = fresh({ gold: 1e9, stones: 500 }); pd.inv.aurorapad = 1; pd.eq.armor = 'aurorapad'; const id = pd.eq.armor; pd.enh[id] = 22;
     const o = g.enhOdds(22, true); const r = withRandom(o.p + o.dn + o.ds / 2, () => g.tryEnhance(true, 'armor'));
     if (o.ds) { expect(r.res).toBe('saved'); expect(pd.enh[id]).toBe(21); }
   });
   test('+22에서 강화석이 120개 미만이면 강화석 강화 불가, 쓰면 120개 차감', () => {
-    const pd = fresh({ gold: 1e9, stones: 119 }); pd.enh[pd.eq.hat] = 22;
+    const pd = fresh({ gold: 1e9, stones: 119 }); pd.inv.cap_tiara = 1; pd.eq.hat = 'cap_tiara'; pd.enh[pd.eq.hat] = 22;
     expect(g.tryEnhance(true, 'hat')).toBeNull();
     pd.stones = 120; expect(g.tryEnhance(true, 'hat')).toBeTruthy(); expect(pd.stones).toBe(0);
+  });
+  test('등급별 강화 한도: 일반 +10 · 희귀 +15 · 영웅 +20 · 전설 +25 · 신화↑ 돌파 +30, 예전에 넘긴 단계는 그대로', () => {
+    expect(g.ENH_CAP).toEqual([10, 15, 20, 25, 25, 25]);
+    const pd = fresh({ gold: 1e9, stones: 1e5 }); pd.inv.umbrella = 1; pd.eq.weapon = 'umbrella';
+    expect(g.enhCap('umbrella')).toBe(15); expect(g.brkOk('umbrella')).toBe(false); expect(g.enhTop('umbrella')).toBe(15);
+    pd.enh.umbrella = 14; expect(withRandom(0, () => g.tryEnhance(false, 'weapon')).to).toBe(15);
+    expect(g.tryEnhance(false, 'weapon')).toBeNull(); expect(g.tryEnhance(true, 'weapon')).toBeNull();
+    pd.enh.umbrella = 25; expect(g.tryEnhance(false, 'weapon')).toBeNull(); expect(g.tryBreak('weapon')).toBeNull(); expect(pd.enh.umbrella).toBe(25);
+    expect(g.enhTop('fist')).toBe(10); expect(g.enhTop('starstick')).toBe(30); expect(g.brkOk('starstick')).toBe(true);
+    // 지금 직업의 대표 장비는 초월 취급 (응원단장 응원봉 = 영웅)
+    const lsr = g.ITEMS.lightstick.rar; expect(g.enhTop('lightstick')).toBe(g.ENH_CAP[lsr] === 25 && lsr >= 4 ? 30 : g.ENH_CAP[lsr]);
+    pd.job = 'cheer'; expect(g.enhTop('lightstick')).toBe(30);
   });
   test('강화한 장비는 분해 불가', () => {
     const pd = fresh(); pd.inv.sneakers2 = 1; const id = Object.keys(g.ITEMS).find(k => g.ITEMS[k].slot === 'shoes' && !pd.inv[k]);

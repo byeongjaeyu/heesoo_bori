@@ -267,5 +267,10 @@
  "ui/menu.169": "기본형",
  "ui/menu.170": "<div class=\"evo\"><img src=\"{v1}\" alt=\"\"><div><b>{ch}장을 깨면 「{name}」으로 진화</b><small>{v2}</small></div></div>",
  "ui/menu.171": "<div class=\"evo on\"><img src=\"{v1}\" alt=\"\"><div><b>진화 · {name}</b><small>{v2}</small></div><button class=\"evtg{v3}\" data-m=\"evo\" data-v=\"{id}\">{v4}</button></div>",
- "ui/menu.172": "오른쪽 버튼으로 기본형 「{name}」으로 돌릴 수 있어요"
+ "ui/menu.172": "오른쪽 버튼으로 기본형 「{name}」으로 돌릴 수 있어요",
+ "ui/menu.173": "예전에 올린 단계는 그대로 둬요 · ",
+ "ui/menu.174": "더 높은 등급 장비로 바꾸면 더 올릴 수 있어요",
+ "ui/menu.175": "한계 돌파는 신화·초월 장비만 돼요",
+ "ui/menu.176": " · <span class=\"ecap\">최대 +{v1}</span>",
+ "ui/menu.177": "<b>{v1} 장비는 +{cap}까지</b> · {v2}{v3}"
 }

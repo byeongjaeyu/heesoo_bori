@@ -742,3 +742,6 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .mqrw img{width:18px;height:18px;image-rendering:pixelated}
 .mqnote{font-size:11px;color:#8a6a7a;margin:10px 2px 12px;line-height:1.4}
 #momqX{margin-top:12px;width:100%}
+
+/* 등급별 강화 한도 (11/30) */
+.ecap{color:#9a6a86;font-size:.92em}
