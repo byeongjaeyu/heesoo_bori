@@ -24,7 +24,7 @@ import { shareBoot } from './features/share.js';
 import { raidBoot } from './net/raid.js';
 import { buddyBoot } from './net/buddy.js';
 import { achvBoot } from './features/achv.js';
-import { idleBoot } from './features/idle.js';
+import { awayEnd, awayOk, awayStart, idleBoot } from './features/idle.js';
 import { packBoot } from './features/pack.js';
 import { goalBoot } from './features/goal.js';
 import { towerBoot } from './play/tower.js';
@@ -36,6 +36,7 @@ import { tt } from './sys/i18n.js';
 let LAST = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - LAST) / 1000)); LAST = now;
+  if (G.away && document.hidden) G.away.sim += dt; // 화면이 꺼져도 게임이 실제로 돈 시간은 몫에서 뺌
   try {
     updateDialog(dt);
     if (INP.act.has('ok') && !$('#dlg').hidden) { INP.act.delete('ok'); dlgTap(); }
@@ -61,7 +62,11 @@ function init() {
   resize(); window.addEventListener('resize', resize);
   try { SND.on = localStorage.getItem('hb_sound') !== '0'; } catch (e) { }
   setupTouch(); setupUI();
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { saveGame(); if (G.state === 'play') openMenu(); if (SND.ac) SND.ac.suspend().catch(() => { }); } else if (SND.ac) SND.ac.resume().catch(() => { }); });
+  // 화면이 꺼질 때: 자동사냥 중이면 메뉴로 멈추지 않고 「그동안 몫」을 기록 → 돌아오면 한 번에 받음(features/idle.js away*). 아니면 예전처럼 메뉴로 멈춤
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (awayOk()) awayStart(); else { saveGame(); if (G.state === 'play') openMenu(); } if (SND.ac) SND.ac.suspend().catch(() => { }); }
+    else { if (G.away) awayEnd(); if (SND.ac) SND.ac.resume().catch(() => { }); }
+  });
   if (document.fonts && document.fonts.load) { document.fonts.load('bold 16px HB').catch(() => { }); document.fonts.load('16px HB').catch(() => { }); }
   showTitle(); entryRegister();
   requestAnimationFrame(frame);

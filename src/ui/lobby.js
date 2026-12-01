@@ -14,7 +14,7 @@ import { G } from '../core/state.js';
 import { hasSave, loadGame, newPD, saveGame } from '../core/save.js';
 import { calcStats, visEq } from '../core/items.js';
 import { towerBest } from '../core/progress.js';
-import { respawn, startZone } from '../play/zone.js';
+import { AUTO_REVIVE, respawn, startZone } from '../play/zone.js';
 import { JOBS, JOB_LV, jobOf } from '../core/job.js';
 import { jobTag, jobTileHtml } from '../features/job.js';
 import { dlgTap, fadeTo, toast } from './dialog.js';
@@ -183,7 +183,12 @@ export function showTitle() {
   playBgm('story');
 }
 export function newGame() { G.pd = newPD(); saveGame(); $('#title').hidden = true; G.world = null; calcStats(); playCut(INTRO, () => startZone(0)); }
-export function showDeath() { $('#death p').innerHTML = G.inf ? tt('ui/lobby.27') : tt('ui/lobby.28'); $('#death').hidden = false; }
+export function showDeath() {
+  $('#death p').innerHTML = G.inf ? tt('ui/lobby.27') : tt('ui/lobby.28'); $('#death').hidden = false;
+  const b = $('#reviveBtn'); if (!b.dataset.txt) b.dataset.txt = b.textContent; b.textContent = b.dataset.txt; clearInterval(G.reviveTimer);
+  if (!G.auto) return; let n = AUTO_REVIVE.sec; const tick = () => { b.textContent = tt('ui/lobby.81', { txt: b.dataset.txt, n }); };
+  tick(); G.reviveTimer = setInterval(() => { if (G.state !== 'dead' || $('#death').hidden) { clearInterval(G.reviveTimer); return; } if (--n <= 0) { clearInterval(G.reviveTimer); $('#death').hidden = true; respawn(); } else tick(); }, 1000);
+}
 function showEnd() {
   G.state = 'end'; $('#endScr h2').textContent = tt('ui/lobby.29'); const s = G.pd.stats; showHUD(false);
   $('#endStats').innerHTML = tt('ui/lobby.30', { lv: G.pd.lv, kills: s.kills, ults: s.ults, eaten: s.eaten, deaths: s.deaths, v1: fmtTime(s.time) });
@@ -204,7 +209,7 @@ export function setupUI() {
   $('#sndBtn').addEventListener('click', () => { audioInit(); setSound(!SND.on); updateSndBtn(); });
   $('#dlg').addEventListener('pointerdown', e => { e.stopPropagation(); audioInit(); dlgTap(); });
   $('#skip').addEventListener('click', e => { e.stopPropagation(); if (G.state === 'cut') endCut(); });
-  $('#reviveBtn').addEventListener('click', () => { $('#death').hidden = true; respawn(); });
+  $('#reviveBtn').addEventListener('click', () => { clearInterval(G.reviveTimer); $('#death').hidden = true; respawn(); });
   $('#title').addEventListener('pointerdown', () => audioInit());
   updateSndBtn();
   $('#e2menu').addEventListener('click', e2MenuClick);

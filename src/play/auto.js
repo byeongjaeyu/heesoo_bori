@@ -49,9 +49,13 @@ function autoSkills(P, tgt, d) {
   if (ok('nag') && d < 110 && (near(120) >= 2 || tgt.boss || tgt.elite)) return trySkill('nag');
   if (ok('smash') && d < (skEvo(G.pd, 'smash') ? 44 : 28)) return trySkill('smash');
 }
+/** 자동사냥 처치 속도(시간당 마리): 자동사냥 켜고 돈 시간 기준 20초마다 처치 수를 찍어 최근 약 10분으로 계산 — 화면 꺼진 동안 몫(features/idle.js awayStart) */
+export function autoKph() { const s = G.autoSnap || []; if (s.length < 4) return 0; const a = s[0], b = s[s.length - 1]; return b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 3600 : 0; }
 export function autoTick(dt) {
   if (!G.auto) { G.autoMove = null; G.autoAtk = false; return; }
   if (G.pvp || !G.P) { autoOff(); return; }
+  G.autoClock = (G.autoClock || 0) + dt; G.autoSnap = G.autoSnap || [];
+  if (!G.autoSnapT || G.autoClock - G.autoSnapT >= 20) { G.autoSnapT = G.autoClock; G.autoSnap.push([G.autoClock, G.pd.stats.kills || 0]); if (G.autoSnap.length > 31) G.autoSnap.shift(); }
   if (!AUTO_BETA.free) {
   autoLeft(); if (G.pd.auto.left > 0) G.pd.auto.left = Math.max(0, G.pd.auto.left - dt); else G.pd.autoBonus = Math.max(0, (G.pd.autoBonus || 0) - dt);
   if (autoLeft() <= 0) { autoOff(); toast(tt('play/auto.10'), 'warn'); sfx('warn'); return; }

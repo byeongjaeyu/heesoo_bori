@@ -61,6 +61,8 @@ interface SaveData {
   achNew?: boolean;
   /** 방치 보상이 쌓이기 시작한 시각 (플레이 중 저장할 때마다 갱신) */
   idleT?: number;
+  /** 화면 꺼질 때 자동사냥 중이었음 — 돌아오면 그동안 몫 (12/1, features/idle.js) */
+  autoAway?: { t: number; kph: number; z: number };
   /** 뉴비 패키지: 처음 본 시각·받은 시각 */
   pack?: { seen?: number; got?: number };
   /** 성장 패키지(뉴비 세트 2) */

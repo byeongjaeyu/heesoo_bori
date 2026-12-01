@@ -274,5 +274,6 @@
  "ui/menu.174": "Switch to a higher-grade item to go further",
  "ui/menu.175": "Only Mythic and Transcendent items can Limit Break",
  "ui/menu.176": " · <span class=\"ecap\">Max +{v1}</span>",
- "ui/menu.177": "<b>{v1} items go up to +{cap}</b> · {v2}{v3}"
+ "ui/menu.177": "<b>{v1} items go up to +{cap}</b> · {v2}{v3}",
+ "ui/lobby.81": "{txt} (auto {n}s)"
 }

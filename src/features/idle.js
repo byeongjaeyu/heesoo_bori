@@ -15,6 +15,12 @@ import { loadGame, saveGame } from '../core/save.js';
 import { LM_GOLD, LM_XP } from '../core/loop.js';
 import { MAX_LV } from '../core/progress.js';
 import { toast } from '../ui/dialog.js';
+import { AUTO_BETA, autoKph, autoLeft, mmss } from '../play/auto.js';
+import { gainXp } from '../core/progress.js';
+import { calcStats } from '../core/items.js';
+import { dailyAdd } from './daily.js';
+import { clamp } from '../core/util.js';
+import { RULES } from '../core/rules.js';
 import { TITLE_PD, showTitle } from '../ui/lobby.js';
 import { PXI, rewardCards, seasonModalShow, setSmNext } from '../net/rank.js';
 import { GUIDE_DONE } from './guide.js';
@@ -28,11 +34,11 @@ const idleOn = pd => !!pd && (pd.guide || 0) >= GUIDE_DONE;
 /** 쌓인 방치 시간(초). 시계를 뒤로 돌리면 0 */
 const idleSec = pd => !idleOn(pd) || !pd.idleT ? 0 : Math.max(0, Math.min(IDLE_MAX, (Date.now() - pd.idleT) / 1000));
 /** 방치 보상 계산 (G.pd 를 건드리지 않음) */
-function idleCalc(pd, sec) {
-  const z = curZone(pd), Z = ZONES[z], L = zoneL(pd, z);
+function idleCalc(pd, sec, kph = IDLE_KPH, z = curZone(pd), stone = IDLE_STONE) {
+  const Z = ZONES[z], L = zoneL(pd, z);
   let w = 0, xp = 0, gold = 0; for (const [id, nn] of Z.mons) { const m = MONS[id], n = Number(nn); w += n; xp += m.xp * n; gold += (m.gold[0] + m.gold[1]) / 2 * n; }
-  const kills = Math.floor(sec / 3600 * IDLE_KPH), goldMul = 1 + 0.15 * ((pd.skills || {}).shop || 0);
-  return { kills, xp: Math.round(kills * xp / w * (1 + LM_XP * L)), gold: Math.round(kills * gold / w * goldMul * (1 + LM_GOLD * L)), stones: Math.floor(kills * IDLE_STONE) };
+  const kills = Math.floor(sec / 3600 * kph), goldMul = 1 + 0.15 * ((pd.skills || {}).shop || 0);
+  return { kills, xp: Math.round(kills * xp / w * (1 + LM_XP * L)), gold: Math.round(kills * gold / w * goldMul * (1 + LM_GOLD * L)), stones: Math.floor(kills * stone) };
 }
 /** 경험치를 세이브에 반영 (전투 연출 없이). 오른 레벨·각성 수 반환 */
 function idleXp(pd, x) {
@@ -66,5 +72,56 @@ export function idleClaim() {
 }
 export function idleBoot() {
   if (FORCE_EASY) return;
+  setTimeout(awayLobby, 900);
   setInterval(() => { try { if (G.state === 'title' && $('#tIdle') && !$('#title').hidden) { const pd = TITLE_PD; if (pd) { const box = document.createElement('div'); box.innerHTML = idleTileHtml(pd); $('#tIdle').replaceWith(box.firstChild); $('#tIdle').onclick = () => { audioInit(); idleClaim(); }; } } } catch (e) { } }, 20000);
+}
+
+// ===================== 화면 꺼진 동안 자동사냥 (12/1 사용자 「화면 멈춰도 자동사냥 돌아가게」) =====================
+// 브라우저는 화면이 꺼지거나 다른 앱으로 가면 게임을 멈춤 → 멈춘 시간만큼 「그동안 자동사냥 했을 몫」을 돌아왔을 때 한 번에 줌.
+// 몫 = 멈추기 전 최근 약 10분의 실제 처치 속도(autoKph, 시간당 300~6,000마리로 자름)로 지금 스테이지 몬스터를 잡은 셈 — 골드·경험치·강화석(처치당 0.05)·처치 수(일일 미션 포함). 장비 드롭은 없음. 최대 12시간.
+// 골드·강화석은 서버 세이브 검사 한도의 80%까지.
+// 화면이 돌아오면 게임 안에서 바로(awayEnd), 그 사이 앱이 꺼졌으면 다음에 로비에서(awayLobby). 받은 뒤엔 방치 보상 시간(idleT)을 지금으로 — 같은 시간을 두 번 안 받게.
+// 베타가 끝나 자동사냥 시간이 유료면(AUTO_BETA.free = false) 남은 자동사냥 시간만큼만, 그만큼 깎음.
+export const AWAY_MIN = 30, AWAY_STONE = 0.05, AWAY_KPH = [300, 6000];
+/** 화면을 끌 때 자동사냥을 이어 받을 수 있는 상태인지: 일반 스테이지에서 자동사냥 중 (PvP·월드 보스·타워·광장·할로윈 제외) */
+export const awayOk = () => G.state === 'play' && !!G.auto && !!G.P && !!G.pd && !G.pvp && !G.raid && !G.tower && !G.plaza && !G.inf;
+export function awayStart() {
+  const t = Date.now(), kph = Math.round(clamp(autoKph() || 600, AWAY_KPH[0], AWAY_KPH[1]));
+  G.away = { t, sim: 0, kph, z: G.zone }; G.pd.autoAway = { t, kph, z: G.zone }; saveGame();
+}
+/** 남은 자동사냥 시간만큼 줄이고 실제로 쓴 초를 돌려줌 */
+function awayUse(pd, sec) {
+  if (AUTO_BETA.free) return sec;
+  const left = autoLeft(); sec = Math.min(sec, left); let s = sec; const a = Math.min(pd.auto.left, s); pd.auto.left -= a; s -= a; pd.autoBonus = Math.max(0, (pd.autoBonus || 0) - s); return sec;
+}
+function awayGrant(pd, sec, kph, z, inGame) {
+  sec = awayUse(pd, Math.min(IDLE_MAX, sec)); const r = idleCalc(pd, sec, kph, ZONES[z] ? z : curZone(pd), AWAY_STONE);
+  // 서버 세이브 검사 한도(RULES.save 기본값)의 80%를 넘지 않게 — 넘으면 세이브가 거절돼서 통째로 되돌아감
+  r.gold = Math.min(r.gold, Math.floor(RULES.save.gold[0] * 0.8)); r.stones = Math.min(r.stones, Math.floor(RULES.save.stones[0] * 0.8));
+  if (pd.lv >= MAX_LV) { let cap = -(pd.xp || 0); for (let i = 0; i < Math.floor(RULES.save.aw[0] * 0.8); i++) cap += awkNeed((pd.aw || 0) + i); r.xp = Math.max(0, Math.min(r.xp, cap)); } // 각성도 한도 80%까지
+  pd.gold += r.gold; pd.stones = (pd.stones || 0) + r.stones; pd.stats.kills = (pd.stats.kills || 0) + r.kills; dailyAdd('kill', r.kills);
+  const up = inGame ? (gainXp(r.xp), null) : idleXp(pd, r.xp); pd.idleT = Date.now(); delete pd.autoAway;
+  return { r, up, sec };
+}
+const awayLabel = s => s >= 3600 ? tt('features/idle.2', { v1: Math.floor(s / 3600), v2: Math.floor(s % 3600 / 60) }) : Math.max(1, Math.round(s / 60)) + tt('features/idle.15');
+/** 화면이 돌아왔을 때 (게임 안) */
+export function awayEnd() {
+  const A = G.away; G.away = null; const pd = G.pd; if (!A || !pd) return;
+  const sec = (Date.now() - A.t) / 1000 - A.sim; delete pd.autoAway;
+  if (sec < AWAY_MIN || !G.auto || G.state !== 'play') { saveGame(); return; }
+  const { r, sec: used } = awayGrant(pd, sec, A.kph, A.z, true); calcStats(); saveGame();
+  if (!r.kills) { if (!AUTO_BETA.free) toast(tt('features/idle.16'), 'sub'); return; }
+  sfx('lvl'); toast(tt('features/idle.17', { v1: awayLabel(used), v2: r.kills.toLocaleString(), v3: r.gold.toLocaleString(), v4: r.xp.toLocaleString(), v5: r.stones.toLocaleString() }), 'lvl');
+}
+/** 화면이 꺼진 채 앱이 닫혔다가 다시 켰을 때 (로비) */
+export function awayLobby() {
+  if (FORCE_EASY || G.state !== 'title') return; const pd = loadGame(); if (!pd || !pd.autoAway) return;
+  const A = pd.autoAway, sec = (Date.now() - A.t) / 1000; G.pd = pd;
+  if (sec < AWAY_MIN) { delete pd.autoAway; saveGame(); return; }
+  const { r, up, sec: used } = awayGrant(pd, sec, A.kph, A.z, false); saveGame();
+  if (!r.kills) return; sfx('lvl');
+  const extra = [up && up.lv ? tt('features/idle.10', { lv: up.lv }) : '', up && up.aw ? tt('features/idle.11', { aw: up.aw }) : ''].filter(Boolean).join(' · ');
+  $('#seasonModalBody').innerHTML = tt('features/idle.18', { v1: PXI('chest'), v2: awayLabel(used), v3: r.kills.toLocaleString(), v4: extra ? '<br><b>' + extra + '</b>' : '' })
+    + rewardCards([{ kind: 'gold', amount: r.gold }, { kind: 'xp', amount: r.xp }, { kind: 'stones', amount: r.stones }], true) + '</div>';
+  setSmNext(() => showTitle()); seasonModalShow();
 }

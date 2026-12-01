@@ -21,6 +21,7 @@ import { updateCam, updateFx } from './fx.js';
 import { banner, dialog, fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { showDeath, startEnding } from '../ui/lobby.js';
+import { autoOff } from './auto.js';
 import { pvpEnd } from '../net/pvp.js';
 import { guideEv } from '../features/guide.js';
 import { raidEnd } from '../net/raid.js';
@@ -98,6 +99,8 @@ export function startZone(i) {
   { const st = zoneCh(i) > 1 && chStageStory(i); if (st) { saveGame(); playCut(st, () => { G.state = 'play'; showHUD(true); playBgm('field'); }); } }
   if (!G.pd.boriJoined && !CHD.noBori) { if (G.pd.lv >= 3) G.pendingEvent = 'bori'; else setTimeout(() => { if (G.state === 'play' && !G.pd.boriJoined) bubble(G.P, tt('play/zone.14'), 2.6); }, 1800); }
 }
+/** 자동 부활: 몇 초 뒤·몇 분 안에 몇 번 쓰러지면 자동사냥을 멈출지 */
+export const AUTO_REVIVE = { sec: 3, max: 5, win: 600 };
 export function playerDie() {
   if (!G.pvp && husbandSave()) return;
   if (G.pvp) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); pvpEnd(false, tt('play/zone.15')); return; }
@@ -105,6 +108,9 @@ export function playerDie() {
   if (G.tower) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); towerEnd(false, tt('play/zone.16')); return; }
   G.state = 'dead'; G.pd.stats.deaths++; INP.atk = false;
   burst(G.P.x, G.P.y - 10, '#ffffff', 20);
+  // 자동 부활 (12/1): 자동사냥 중이면 3초 뒤 저절로 일어나서 이어 감. 10분 안에 5번 쓰러지면 골드가 계속 깎이지 않게 자동사냥을 멈춤
+  if (G.auto) { const now = Date.now(); G.autoDeaths = (G.autoDeaths || []).filter(t => now - t < AUTO_REVIVE.win * 1000); G.autoDeaths.push(now);
+    if (G.autoDeaths.length >= AUTO_REVIVE.max) { G.autoDeaths = []; autoOff(); setTimeout(() => toast(tt('play/zone.56', { v1: AUTO_REVIVE.win / 60, max: AUTO_REVIVE.max }), 'warn'), 800); } }
   setTimeout(() => showDeath(), 700);
 }
 export function respawn() {
