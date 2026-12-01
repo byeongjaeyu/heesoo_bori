@@ -1,4 +1,5 @@
 // ===================== MAIN =====================
+import { npcBoot } from './features/dadq.js';
 
 
 
@@ -87,7 +88,7 @@ guideBoot();
 shareBoot();
 raidBoot();
 buddyBoot();
-achvBoot();
+achvBoot(); npcBoot();
 idleBoot();
 packBoot();
 goalBoot();

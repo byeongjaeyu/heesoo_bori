@@ -36,6 +36,7 @@ import { msOpen, msReady, msTake, msTileHtml } from '../features/goal.js';
 import { towerOpen } from '../play/tower.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
 import { boardBadge, boardOpen } from '../net/board.js';
+import { npcHint } from '../features/dadq.js';
 import { endCut, playCut } from '../story/story.js';
 import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
@@ -117,8 +118,9 @@ export function showTitle() {
   $('#tbtns').innerHTML = saved ? `<div class="tadv">${chapterPickHtml(saved)}<button class="btn pk tstart" id="tCont"><span>${tt('ui/lobby.46')}</span><small>${zoneCh(curZone(saved)) === 2 ? tt('ui/lobby.24') : ''}${zoneTitle(saved, curZone(saved))} · Lv.${saved.lv}</small></button></div>` : tt('ui/lobby.25');
   // 맨 아래 탭
   const bagDot = saved && ((saved.lv >= JOB_LV && !JOBS[saved.job]) || saved.sp > 0 || saved.newItem || saved.newBori || saved.achNew || (saved.ap || 0) > 0);
+  const nh = npcHint(saved);
   const nv = (k, id, ic, name, dot) => `<button class="tnv" data-nav="${k}" id="${id}">${I(ic)}<small>${name}</small>${dot ? '<em class="dot"></em>' : ''}</button>`;
-  $('#tnav').innerHTML = nv('home', 'tHome', 'house', tt('ui/lobby.47')) + (saved ? nv('grow', 'tBag', 'bag', tt('ui/lobby.48'), bagDot) + nv('play', 'tPlay', 'swords', tt('ui/lobby.49')) + nv('shop', 'tShop', 'auc', tt('ui/lobby.50')) : '') + nv('soc', 'tSoc', 'chat', tt('ui/lobby.51'));
+  $('#tnav').innerHTML = nv('home', 'tHome', 'house', tt('ui/lobby.47')) + (saved ? nv('grow', 'tBag', 'bag', tt('ui/lobby.48'), bagDot) + nv('play', 'tPlay', 'swords', tt('ui/lobby.49')) + nv('shop', 'tShop', 'auc', tt('ui/lobby.50')) : '') + nv('soc', 'tSoc', 'chat', tt('ui/lobby.51'), nh.dot);
   // 시트 (도전·상점·거래·소셜·설정·보상함)
   const row = (id, img, b, sm, right = '<i class="tget off">›</i>') => `<button class="trow" id="${id}">${img}<span><b>${b}</b><small>${sm}</small></span>${right}</button>`;
   const head = (b, sm = '') => `<div class="tsh"><b>${b}</b>${sm ? `<small>${sm}</small>` : ''}</div>`;
@@ -136,7 +138,7 @@ export function showTitle() {
       + row('tXc', I('swords'), tt('ui/lobby.57'), tt('ui/lobby.58')) + '</div>' : '')
     + `<div class="tsp" data-nav="soc" hidden>${head(tt('ui/lobby.51'))}`
     + row('tRank', I('trophy'), tt('ui/lobby.59'), tt('ui/lobby.60'))
-    + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), tt('ui/lobby.62')) + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
+    + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), nh.sub || tt('ui/lobby.62'), nh.tag ? `<i class="tget">${nh.tag}</i>` : undefined) + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
     + (FORCE_EASY ? '' : row('tBoard', I('bubble'), tt('ui/lobby.79'), tt('ui/lobby.80'))) + '</div>'
     + `<div class="tsp" data-nav="set" hidden>${head(tt('ui/lobby.45'))}`
     + row('tSnd', I('sound'), tt('ui/lobby.65'), tt('ui/lobby.66'), `<i class="tget${SND.on ? '' : ' off'}">${SND.on ? 'ON' : 'OFF'}</i>`)

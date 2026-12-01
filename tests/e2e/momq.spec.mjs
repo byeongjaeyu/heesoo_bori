@@ -1,7 +1,6 @@
-import { test, expect, withSave, tap, MOCK_SB, URL_MAIN } from './fixtures.mjs';
+import { test, expect, withSave, tap, enterZone, MOCK_SB, URL_MAIN } from './fixtures.mjs';
 
-// 11/30 엄마·아빠 NPC 를 맵에서 가림(net/plaza.js PLAZA_NPCS 주석) — 다시 보이면 skip 을 지울 것
-test.skip('광장 희수 엄마: 가까이 가면 말 걸기 → 인사 보상 → 몬스터 퀘스트 진행·받기, 창 여백', async ({ page }) => {
+test('광장 희수 엄마: 가까이 가면 말 걸기 → 인사 보상 → 몬스터 퀘스트 진행·받기, 창 여백', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 8, cleared: 0, xp: 0, stats: { kills: 500, boss: 3 } });
   await page.evaluate(MOCK_SB);
@@ -45,4 +44,26 @@ test.skip('광장 희수 엄마: 가까이 가면 말 걸기 → 인사 보상 �
   await page.click('#momqX'); await expect(page.locator('#momq')).toBeHidden();
   await page.click('#plazaExit');
   await expect(page.locator('#momTalk')).toBeHidden();
+});
+
+test('광장 심부름 알리기: 로비 소셜 탭 점·광장 줄(NEW/받기), 필드에서 다 하면 토스트 한 번', async ({ page }) => {
+  await withSave(page, URL_MAIN, { lv: 8 });
+  await expect(page.locator('#tSoc .dot')).toHaveCount(1);
+  await expect(page.locator('#tPlaza')).toContainText('기다려요');
+  await expect(page.locator('#tPlaza .tget')).toHaveText('NEW');
+  // 엄마 몬스터 심부름 다 함 → 받기
+  await withSave(page, URL_MAIN, { lv: 8, momq: { i: 1, base: 0, hi: 1 }, stats: { kills: 50 } });
+  await expect(page.locator('#tSoc .dot')).toHaveCount(1);
+  await expect(page.locator('#tPlaza')).toContainText('엄마 심부름 보상');
+  await expect(page.locator('#tPlaza .tget')).toHaveText('받기');
+  // 아무것도 없으면 점 없음·아빠 남은 횟수
+  await withSave(page, URL_MAIN, { lv: 8, momq: { i: 1, base: 0, hi: 1 }, stats: { kills: 5 } });
+  await expect(page.locator('#tSoc .dot')).toHaveCount(0);
+  await expect(page.locator('#tPlaza')).toContainText('3번 남음');
+  // 필드에서 다 하면 토스트 한 번
+  await enterZone(page, 1);
+  await page.evaluate(() => { G.pd.momq = { i: 1, base: 0, hi: 1 }; G.pd.stats.kills = 60; });
+  await expect(page.locator('#toasts .toast', { hasText: '희수 엄마' })).toHaveCount(1, { timeout: 3000 });
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#toasts .toast', { hasText: '희수 엄마' })).toHaveCount(1);
 });

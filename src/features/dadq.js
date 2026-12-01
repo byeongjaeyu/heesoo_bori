@@ -19,6 +19,8 @@ import { itemURL } from '../draw/render.js';
 import { ICONS } from '../draw/sprites.js';
 import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
+import { momReady, momCur } from './momq.js';
+import { PV } from '../net/pvp.js';
 
 export const DAD_PER_DAY = 3;
 export const DADQ = [
@@ -89,3 +91,29 @@ export function dadRender(justGot) {
       : tt('features/dadq.29', { v1: c.v >= c.q.n ? ' done' : '', v2: (d.n || 0) + 1, DAD_PER_DAY, t: c.q.t, v3: Math.round(c.v / c.q.n * 100), v4: c.v.toLocaleString(), v5: c.q.n.toLocaleString(), v6: iconURL('i_coin', ICONS.coin), v7: c.v >= c.q.n ? '' : 'disabled', v8: c.v >= c.q.n ? tt('features/dadq.23') : tt('features/dadq.24') }))
     + tt('features/dadq.25', { v1: Math.round(P.gold * 100), v2: Math.round((1 - P.gold) * 100), pct });
 }
+
+// ===================== 광장 심부름 알리기 (12/1 사용자 「광장 퀘스트 인지처리」) =====================
+// 로비: 소셜 탭 점 + 광장 줄 설명·배지(npcHint). 필드: 엄마·아빠 심부름을 다 하면 한 번 토스트(npcWatch, 1초마다).
+/** 아빠 심부름 — 오늘 이미 받은 게 있을 때만 봄(여기서 새로 시작시키지 않음: 「받은 뒤부터 셈」) */
+const dadPeek = pd => { const d = pd.dadq; return !!d && d.day === todayKey() && d.q != null && dadReady(pd); };
+/** 로비 광장 줄: { dot, sub, tag } — dot = 소셜 탭 점 */
+export function npcHint(pd) {
+  if (FORCE_EASY || !pd) return { dot: false, sub: '', tag: '' };
+  const mom = momReady(pd), dad = dadPeek(pd), m = pd.momq || {}, d = pd.dadq || {};
+  const left = d.day === todayKey() ? Math.max(0, DAD_PER_DAY - (d.n || 0)) : DAD_PER_DAY;
+  if (mom || dad) return { dot: true, sub: mom && dad ? tt('features/dadq.30') : mom ? tt('features/dadq.31') : tt('features/dadq.32'), tag: tt('features/dadq.33') };
+  if (!m.i && !m.hi) return { dot: true, sub: tt('features/dadq.34'), tag: 'NEW' };
+  if (left > 0) return { dot: false, sub: tt('features/dadq.35', { left }), tag: '' };
+  return { dot: false, sub: '', tag: '' };
+}
+const NPC_TOLD = { mom: false, dad: false };
+/** 필드에서 심부름을 다 하면 한 번 알림 (광장 밖, 랭킹 등록한 희수) */
+export function npcWatch() {
+  if (FORCE_EASY || G.state !== 'play' || G.plaza || G.pvp || !G.pd || PV.notReg === true) return;
+  const pd = G.pd;
+  for (const [k, ok, msg] of [['mom', momReady(pd) && momCur(pd).q.kind !== 'talk', tt('features/dadq.36')], ['dad', dadPeek(pd), tt('features/dadq.37')]]) {
+    if (ok && !NPC_TOLD[k]) { NPC_TOLD[k] = true; toast(msg, 'lvl'); }
+    else if (!ok) NPC_TOLD[k] = false;
+  }
+}
+export function npcBoot() { if (FORCE_EASY) return; setInterval(() => { try { npcWatch(); } catch (e) { } }, 1000); }
