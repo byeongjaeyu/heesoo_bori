@@ -76,7 +76,7 @@ export function autoTick(dt) {
     if (k) { const id = pickQuickFood(k, k === 'hp' ? G.st.hp - P.hp : G.st.mp - P.mp); if (id && (!PREMIUM.includes(id) || (k === 'hp' && hpR < 0.2))) eatFood(id); else if (!id && k === 'hp' && !G.autoNoFood) { G.autoNoFood = true; toast(tt('play/auto.16'), 'warn'); } }
   }
   // 보스를 잡아 출구가 열리면: 근처 드롭만 줍고 출구로 → 다음 스테이지에서도 자동사냥 계속
-  const W = G.world, exitGo = G.exitOpen && !G.inf && !G.raid && !G.tower && W && W.gate;
+  const W = G.world, exitGo = G.exitOpen && !G.inf && !G.raid && !G.tower && W && W.gate && !G.inMenu; // 메뉴를 보는 동안엔 다음 스테이지로 안 넘어감
   if (exitGo) { const go = drop && dd < 140 ? drop : { x: W.gate.x, y: W.gate.y + 4 }, dx = go.x - P.x, dy = go.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > 2) mv = [dx / d, dy / d]; G.autoAtk = !!tgt && td < w.reach + 4;
     if (go !== drop && !G.autoExitSaid) { G.autoExitSaid = true; bubble(P, choice([tt('play/auto.11'), tt('play/auto.12'), tt('play/auto.13')]), 1.2); } }
   else if (tgt && hpR < 0.25 && td < 60) { const dx = P.x - tgt.x, dy = P.y - tgt.y, d = Math.hypot(dx, dy) || 1; mv = [dx / d, dy / d]; G.autoAtk = td < w.reach + 4; if (Math.random() < dt * 0.6) bubble(P, choice([tt('play/auto.14'), tt('play/auto.15')]), 1); }

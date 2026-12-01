@@ -84,7 +84,7 @@ export function idleBoot() {
 // 베타가 끝나 자동사냥 시간이 유료면(AUTO_BETA.free = false) 남은 자동사냥 시간만큼만, 그만큼 깎음.
 export const AWAY_MIN = 30, AWAY_STONE = 0.05, AWAY_KPH = [300, 6000];
 /** 화면을 끌 때 자동사냥을 이어 받을 수 있는 상태인지: 일반 스테이지에서 자동사냥 중 (PvP·월드 보스·타워·광장·할로윈 제외) */
-export const awayOk = () => G.state === 'play' && !!G.auto && !!G.P && !!G.pd && !G.pvp && !G.raid && !G.tower && !G.plaza && !G.inf;
+export const awayOk = () => (G.state === 'play' || G.state === 'menu') && !!G.auto && !!G.P && !!G.pd && !G.pvp && !G.raid && !G.tower && !G.plaza && !G.inf;
 export function awayStart() {
   const t = Date.now(), kph = Math.round(clamp(autoKph() || 600, AWAY_KPH[0], AWAY_KPH[1]));
   G.away = { t, sim: 0, kph, z: G.zone }; G.pd.autoAway = { t, kph, z: G.zone }; saveGame();
@@ -108,7 +108,7 @@ const awayLabel = s => s >= 3600 ? tt('features/idle.2', { v1: Math.floor(s / 36
 export function awayEnd() {
   const A = G.away; G.away = null; const pd = G.pd; if (!A || !pd) return;
   const sec = (Date.now() - A.t) / 1000 - A.sim; delete pd.autoAway;
-  if (sec < AWAY_MIN || !G.auto || G.state !== 'play') { saveGame(); return; }
+  if (sec < AWAY_MIN || !G.auto || (G.state !== 'play' && G.state !== 'menu')) { saveGame(); return; }
   const { r, sec: used } = awayGrant(pd, sec, A.kph, A.z, true); calcStats(); saveGame();
   if (!r.kills) { if (!AUTO_BETA.free) toast(tt('features/idle.16'), 'sub'); return; }
   sfx('lvl'); toast(tt('features/idle.17', { v1: awayLabel(used), v2: r.kills.toLocaleString(), v3: r.gold.toLocaleString(), v4: r.xp.toLocaleString(), v5: r.stones.toLocaleString() }), 'lvl');

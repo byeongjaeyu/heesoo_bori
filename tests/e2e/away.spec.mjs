@@ -5,7 +5,7 @@ const hide = (page, h) => page.evaluate(v => { Object.defineProperty(document, '
 test('화면 꺼진 동안 자동사냥: 꺼질 때 메뉴로 멈추지 않고, 돌아오면 그동안 몫(처치 속도 기준)을 받음', async ({ page }) => {
   await withSave(page, URL_MAIN, { lv: 20, gold: 1000, stones: 10 });
   await enterZone(page, 1);
-  await page.evaluate(() => { autoToggle(); G.autoSnap = [[0, 0], [20, 10], [40, 20], [60, 30]]; }); // 1분에 30마리 = 시간당 1,800
+  await page.evaluate(() => { autoToggle(); G.autoSnap = [[0, 0], [20, 10], [40, 20], [60, 30]]; G.autoClock = 60; G.autoSnapT = 60; }); // 1분에 30마리 = 시간당 1,800
   await hide(page, true);
   const st = await page.evaluate(() => ({ away: !!G.away, kph: G.away && G.away.kph, state: G.state, saved: loadGame().autoAway }));
   expect(st.away).toBe(true); expect(st.kph).toBe(1800); expect(st.state).toBe('play'); expect(st.saved.kph).toBe(1800);
@@ -47,4 +47,21 @@ test('자동 부활: 자동사냥 중 쓰러지면 3초 뒤 저절로 일어나�
   await page.evaluate(() => { autoToggle(); G.autoDeaths = [Date.now(), Date.now(), Date.now(), Date.now()]; G.P.hp = 0; playerDie(); });
   expect(await page.evaluate(() => G.auto)).toBe(false);
   await expect(page.locator('#reviveBtn')).not.toContainText('자동');
+});
+
+test('메뉴를 열어도 자동사냥이면 뒤에서 계속 사냥 (출구로는 안 감), 수동이면 예전처럼 멈춤', async ({ page }) => {
+  await withSave(page, URL_MAIN, { lv: 20 });
+  await enterZone(page, 1);
+  await page.evaluate(() => { autoToggle(); openMenu('equip'); });
+  const t0 = await page.evaluate(() => [G.pd.stats.time, G.state]);
+  await page.waitForTimeout(800);
+  const t1 = await page.evaluate(() => [G.pd.stats.time, G.state, document.querySelector('#menu').hidden]);
+  expect(t1[0]).toBeGreaterThan(t0[0] + 0.4); expect(t1[1]).toBe('menu'); expect(t1[2]).toBe(false);
+  // 출구가 열려도 메뉴 보는 동안엔 다음 스테이지로 안 넘어감
+  const z = await page.evaluate(() => { G.exitOpen = true; return G.zone; }); await page.waitForTimeout(600);
+  expect(await page.evaluate(() => [G.zone, G.state])).toEqual([z, 'menu']);
+  // 수동이면 멈춤
+  await page.evaluate(() => { closeMenu(); autoOff(); openMenu('equip'); });
+  const m0 = await page.evaluate(() => G.pd.stats.time); await page.waitForTimeout(500);
+  expect(await page.evaluate(() => G.pd.stats.time)).toBe(m0);
 });

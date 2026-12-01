@@ -11,7 +11,7 @@ import { updateEvent } from './play/zone.js';
 import { update, updateBubbles, updateCam, updateFx } from './play/fx.js';
 import { renderGame } from './draw/render.js';
 import { dlgAuto, dlgTap, updateDialog } from './ui/dialog.js';
-import { updateHUD } from './ui/hud.js';
+import { setHudImages, updateHUD } from './ui/hud.js';
 import { closeMenu, openMenu } from './ui/menu.js';
 import { setupUI, showTitle } from './ui/lobby.js';
 import { entryRegister, rankOpen } from './net/rank.js';
@@ -51,7 +51,16 @@ function frame(now) {
       case 'play': update(dt); if (G.world) renderGame(); updateHUD(); break;
       case 'event': G.time += dt; dlgAuto(dt); updateEvent(dt); renderGame(); updateHUD(); INP.act.clear(); break;
       case 'dialog': G.time += dt; dlgAuto(dt); updateBubbles(dt); renderGame(); updateHUD(); INP.act.clear(); break;
-      case 'menu': G.time += dt; renderGame(); updateHUD(); if (INP.act.has('esc') || INP.act.has('menu')) closeMenu(); INP.act.clear(); break;
+      case 'menu': {
+        if (INP.act.has('esc') || INP.act.has('menu')) closeMenu(); INP.act.clear();
+        // 자동사냥 중이면 메뉴를 열어도 뒤에서 계속 사냥 (12/1 사용자 「메뉴 켰을 때도 사냥 유지」) — 그동안 출구로는 안 감(auto.js G.inMenu).
+        // 쓰러지거나 이야기·이벤트로 상태가 바뀌면 메뉴를 닫고 그쪽으로
+        if (G.state === 'menu' && G.auto && G.P && !G.pvp) {
+          G.state = 'play'; G.inMenu = true; try { update(dt); } finally { G.inMenu = false; }
+          if (G.state === 'play') G.state = 'menu'; else if (!$('#menu').hidden) { $('#menu').hidden = true; saveGame(); setHudImages(); }
+        } else G.time += dt;
+        if (G.world) renderGame(); updateHUD(); break;
+      }
       case 'dead': G.time += dt; updateFx(dt); updateCam(dt); renderGame(); updateHUD(); INP.act.clear(); break;
       default: G.time += dt; if (G.world) renderGame(); INP.act.clear(); break;
     }
