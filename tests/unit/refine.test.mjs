@@ -40,3 +40,13 @@ describe('장비 재련', () => {
     expect(hit(1) / hit(0)).toBeCloseTo(1.5, 1);
   });
 });
+
+describe('탑의 기운 (보스 타워 10층마다 공격·방어·최대 HP +1%)', () => {
+  test('9층 0% · 10층 1% · 55층 5%, calcStats 에 곱해짐', () => {
+    const base = fresh({ lv: 50 }), st0 = { ...g.G.st };
+    expect(g.towerAura(base)).toBe(0);
+    const p9 = fresh({ lv: 50, tower: { best: 9 } }); expect(g.towerAura(p9)).toBe(0);
+    const p = fresh({ lv: 50, tower: { best: 55 } }); expect(g.towerAura(p)).toBeCloseTo(0.05);
+    expect(g.G.st.atk).toBe(Math.round(st0.atk * 1.05)); expect(g.G.st.def).toBe(Math.round(st0.def * 1.05)); expect(g.G.st.hp).toBe(Math.round(st0.hp * 1.05));
+  });
+});

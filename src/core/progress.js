@@ -39,3 +39,6 @@ function levelUp() {
 // ---------- 조회 (회차 보상·보스 타워 기록) ----------
 export const msGot = (pd, n) => !!(pd.ms && pd.ms[n]);
 export const towerBest = pd => (pd.tower && pd.tower.best) || 0;
+/** 탑의 기운 (12/3): 보스 타워 최고 10층마다 공격·방어·최대 HP 영구 +1% (calcStats → snap 에도 그대로) */
+export const TOWER_AURA = 0.01;
+export const towerAura = pd => Math.floor(towerBest(pd) / 10) * TOWER_AURA;

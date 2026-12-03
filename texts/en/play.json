@@ -157,6 +157,8 @@
  "play/tower.20": "<div class=\"twm\"><i>{n}F</i><span>{v1}{v2}</span></div>",
  "play/tower.21": "<div class=\"twboss\"><img src=\"{v1}\" alt=\"\"><b>{v2}{v3}</b><small>Difficulty tier {v4} · Limit {TOWER_TIME}s</small></div></div>",
  "play/tower.22": "Floor {f} · {v1}{name}",
+ "play/tower.23": "<div class=\"card twaura\"><b>Tower Aura +{aura}%</b><small>Permanently boosts ATK, DEF and Max HP (+1% every 10 floors) · +{v1}% after floor {nextAura}</small></div>",
+ "play/tower.24": "<p class=\"smsub twauraup\">Tower Aura +{v1}%! ATK, DEF and Max HP permanently increased</p>",
  "play/zone.1": " appears!",
  "play/zone.2": "What is that giant thing...!",
  "play/zone.3": "A boss! Stay focused",

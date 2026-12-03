@@ -908,3 +908,19 @@ test('등급별 강화 한도: 희귀 장우산은 +15까지, 예전에 올린 +
   await page.screenshot({ path: 'test-results/shots/enhcap.png' });
   expect(await page.evaluate(() => G.pd.enh.umbrella)).toBe(25);
 });
+
+test('탑의 기운: 타워 로비에 지금 % 표시, 10층 돌파하면 +1% 알림·능력치', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 1, stones: 0, tower: { best: 52 } });
+  await tap(page, '#tTower');
+  await expect(page.locator('#towerBody .twaura')).toContainText('탑의 기운 +5%');
+  await expect(page.locator('#towerBody .twaura')).toContainText('60층을 넘으면 +6%');
+  await page.screenshot({ path: 'test-results/tower-aura-390.png' });
+  // 59층 → 60층 돌파
+  const a0 = await page.evaluate(() => { G.pd.tower.best = 59; calcStats(); return G.st.atk; });
+  await page.click('[data-tw="go"]');
+  await page.waitForFunction(() => G.state === 'play' && G.tower && G.tower.f === 60 && G.boss, null, { timeout: 8000 });
+  await page.evaluate(() => towerEnd(true));
+  await expect(page.locator('#towerResS')).toContainText('탑의 기운 +6%');
+  expect(await page.evaluate(() => G.st.atk)).toBeGreaterThan(a0);
+});

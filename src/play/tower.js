@@ -16,7 +16,7 @@ import { calcStats } from '../core/items.js';
 import { bubble, newBori, newPlayer } from './player.js';
 import { loopMul } from '../core/loop.js';
 import { spawnEnemy } from './enemies.js';
-import { towerBest } from '../core/progress.js';
+import { towerAura, towerBest } from '../core/progress.js';
 import { banner, fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { showTitle } from '../ui/lobby.js';
@@ -64,8 +64,10 @@ function towerRender() {
   const pd = G.pd, best = towerBest(pd), f = best + 1, b = towerBoss(f), m = MONS[b];
   const marks = [5, 10, 20, 30, 40, 50].filter(n => n > best).slice(0, 3);
   const next = marks.map(n => tt('play/tower.20', { n, v1: rwLabel(towerReward(n)), v2: n === 10 ? tt('play/tower.2') + achTag('tw10') : n === 30 ? tt('play/tower.2') + achTag('tw30') : n === 50 ? tt('play/tower.2') + achTag('tw50') : '' })).join('');
+  const aura = Math.round(towerAura(pd) * 100), nextAura = (Math.floor(best / 10) + 1) * 10;
   $('#towerBody').innerHTML = tt('play/tower.3', { f, best })
     + tt('play/tower.21', { v1: raidBossURL(b), v2: f % 10 === 0 ? tt('play/tower.4') : '', v3: esc(m.name), v4: Math.round(towerL(f)) + 1, TOWER_TIME })
+    + tt('play/tower.23', { aura, nextAura, v1: aura + 1 })
     + tt('play/tower.5', { f, v1: rewardCards(towerReward(f).filter(([k]) => k !== 'tr' && k !== 'hair').map(([kind, amount]) => ({ kind, amount }))) })
     + (towerReward(f).some(([k]) => k === 'tr' || k === 'hair') ? `<p class="twx">+ ${rwLabel(towerReward(f).filter(([k]) => k === 'tr' || k === 'hair'))}</p>` : '')
     + tt('play/tower.6', { f })
@@ -106,7 +108,8 @@ export function towerEnd(win, why) {
   if (win) {
     G.state = 'towerEnd'; G.boss = null; for (const o of G.enemies) if (!o.dead) { o.dead = true; o.deadT = 0.25; } G.projs = [];
     const first = f > towerBest(pd); pd.tower = Object.assign({}, pd.tower || {}, { best: Math.max(towerBest(pd), f) });
-    if (first) { const r = applyRewards(pd, towerReward(f)); body = (r.extra.length ? `<p class="smsub">${r.extra.join('<br>')}</p>` : '') + rewardCards(r.cards, true); }
+    if (first) { const r = applyRewards(pd, towerReward(f)); body = (r.extra.length ? `<p class="smsub">${r.extra.join('<br>')}</p>` : '') + rewardCards(r.cards, true);
+      if (f % 10 === 0) { calcStats(); body = tt('play/tower.24', { v1: Math.round(towerAura(pd) * 100) }) + body; } }
     sfx('lvl'); G.shake = 6; saveGame();
     $('#towerResT').innerHTML = tt('play/tower.15', { f });
     $('#towerResS').innerHTML = tt('play/tower.16', { used, body });

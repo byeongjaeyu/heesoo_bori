@@ -12,7 +12,7 @@ import { refSum } from './refine.js';
 import { G } from './state.js';
 import { ILV_BONUS, ILV_NEED, sk } from './save.js';
 import { ENH_FX, brkMul } from './enhance.js';
-import { awkLv, msGot, towerBest } from './progress.js';
+import { awkLv, msGot, towerAura, towerBest } from './progress.js';
 import { jobApply, jobFeedOk, jobSigDef } from './job.js';
 import { tt } from '../sys/i18n.js';
 
@@ -102,6 +102,8 @@ export function calcStats() {
   // 재련 추가 옵션
   { const R = refSum(pd); st.atk *= 1 + (R.atkP || 0) / 100; st.def *= 1 + (R.defP || 0) / 100; st.hp = Math.round(st.hp * (1 + (R.hpP || 0) / 100)); st.crit += (R.crit || 0) / 100; st.critMul += (R.critD || 0) / 100;
     st.spd *= 1 + (R.spdP || 0) / 100; st.goldMul *= 1 + (R.goldP || 0) / 100; st.bossMul = 1 + (R.bossP || 0) / 100; st.refBori = (R.boriP || 0) / 100; }
+  // 탑의 기운: 보스 타워 10층마다 +1%
+  { const ta = towerAura(pd); st.towerAura = ta; if (ta) { st.atk *= 1 + ta; st.def *= 1 + ta; st.hp = Math.round(st.hp * (1 + ta)); } }
   st.atk = Math.round(st.atk); st.def = Math.round(st.def); st.mp = Math.round(st.mp);
   st.weapon = ITEMS[pd.eq.weapon].w; st.moveSpd = 66 * st.spd;
   st.boriMul = 1 + AWK.bori.per * awkLv('bori'); for (const sl of BSLOTS) { const it = ITEMS[(pd.beq || {})[sl]]; if (it) st.boriMul += (it.bdmg || 0) * ilvMul(pd.beq[sl]); }
