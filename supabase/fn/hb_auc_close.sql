@@ -9,8 +9,9 @@ begin
   select * into a from public.hb_auctions where id = p_id for update;
   if not found or a.state <> 'open' then return false; end if;
   if a.bidder is not null and a.bid_escrow is not null and a.seller is null then
-    -- 서버가 올린 강화석 묶음(12/3): 낙찰자에게 강화석, 입찰 골드는 어디에도 안 감(골드 소모처)
-    insert into public.hb_grants (user_id, kind, amount, note) values (a.bidder, 'stones', a.qty, '경매 낙찰 (강화석)');
+    -- 서버가 올린 강화석 묶음·장비(12/3): 낙찰자에게 강화석(선물함) 또는 장비(받을 장비), 입찰 골드는 어디에도 안 감(골드 소모처)
+    if a.def = 'stones' then insert into public.hb_grants (user_id, kind, amount, note) values (a.bidder, 'stones', a.qty, '경매 낙찰 (강화석)');
+    else insert into public.hb_items (owner, okey, def, state, src) values (a.bidder, public.hb_new_key(a.def), a.def, 'deliver', 'trade'); end if;
     update public.hb_escrow set state = 'released', closed_at = now() where id = a.bid_escrow and state = 'held';
     insert into public.hb_ledger (user_id, kind, amount, escrow, reason) values (null, 'gold', a.bid, a.bid_escrow, 'npc_auction_burn');
     update public.hb_auctions set state = 'sold', price = a.bid, fee = a.bid, closed_at = now() where id = a.id;

@@ -31,7 +31,7 @@ const AUC_SLOTS = [['gear', tt('net/auction.1')], ['weapon', tt('net/auction.2')
 const AUC_RARS = [[3, tt('net/auction.8')], [4, tt('net/auction.9')], [5, tt('net/auction.10')]];
 const AUC_SORTS = [['end', tt('net/auction.11')], ['low', tt('net/auction.12')], ['high', tt('net/auction.13')], ['new', tt('net/auction.14')]];
 export const AUC_ERR = Object.assign({}, TRADE_ERR, { nick: tt('net/auction.15'), hours: tt('net/auction.16'), price: tt('net/auction.17', { v1: RULES.auc.minStart.toLocaleString() }),
-  too_many: tt('net/auction.18', { maxOpen: RULES.auc.maxOpen }), qty: tt('net/auction.83', { min: RULES.auc.stone.min }), closed: tt('net/auction.19'), own: tt('net/auction.20'), top: tt('net/auction.21'), has_bids: tt('net/auction.22'), balance: tt('net/auction.23') });
+  too_many: tt('net/auction.18', { maxOpen: RULES.auc.maxOpen }), npc_limit: tt('net/auction.101', { perBuyer: RULES.auc.npcGear.perBuyer }), qty: tt('net/auction.83', { min: RULES.auc.stone.min }), closed: tt('net/auction.19'), own: tt('net/auction.20'), top: tt('net/auction.21'), has_bids: tt('net/auction.22'), balance: tt('net/auction.23') });
 const aucErr = r => r && r.reason === 'low' ? tt('net/auction.24', { v1: Number(r.min).toLocaleString() }) : (AUC_ERR[r && r.reason] || tt('net/auction.25'));
 export const aucG = n => Number(n || 0).toLocaleString() + 'G';
 export function aucLeft(iso) { const s = Math.max(0, Math.round((new Date(iso).getTime() - Date.now()) / 1000)); if (s <= 0) return tt('net/auction.26'); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? tt('net/auction.27', { h, m }) : m ? tt('net/auction.28', { m }) : tt('net/auction.29', { s }); }

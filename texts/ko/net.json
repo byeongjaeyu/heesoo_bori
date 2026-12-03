@@ -133,6 +133,7 @@
  "net/auction.98": "기타",
  "net/auction.99": "<p class=\"aucmsg\">기타 물건은 아직 없어요. 새로운 거래 물건이 생기면 여기에 올라와요.</p>",
  "net/auction.100": "<p class=\"aucmsg\">기타 물건은 아직 올릴 수 없어요.</p>",
+ "net/auction.101": "이 판매자 장비는 하루 {perBuyer}개까지만 살 수 있어요 (낙찰·최고 입찰 중 포함)",
  "net/board.1": "버그",
  "net/board.2": "개선",
  "net/board.3": "기타",

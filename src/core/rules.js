@@ -33,7 +33,13 @@ export const RULES = {
     /** 강화석 묶음 올리기 (서버 hb_auc_list_stones, 12/3) */
     stone: { min: 10, max: 100000 },
     /** 서버가 하루 perDay 개를 묶음(lot)으로 나눠 올림 — 랜덤 닉네임·개당 값 price·시작가 = 즉시가 × start·시간 hours. 팔린 골드는 어디에도 안 감(골드 소모처). 서버 hb_auc_npc_tick (pg_cron 매시) */
-    npc: { perDay: 5000, lot: [100, 600], price: [9000, 18000], start: [0.5, 0.8], hours: [12, 24] } },
+    npc: { perDay: 5000, lot: [100, 600], price: [9000, 18000], start: [0.5, 0.8], hours: [12, 24] },
+    /** 서버가 올리는 장비 (12/3 사용자 「랜덤템도」): 하루 전설 leg·신화 myth 개, +0, 즉시가 price[등급], 한 사람 하루 perBuyer 개까지 낙찰.
+     *  pool = 전설·신화 중 보스 전용·직업·퀘스트·시작 장비 뺀 거래 가능 장비 (tests/unit/rules.test.mjs 가 ITEMS 와 같은지 검사) */
+    npcGear: { leg: 6, myth: 1, perBuyer: 2, price: { 3: [2000000, 5000000], 4: [20000000, 50000000] },
+      pool: { 3: ['handbag', 'pan', 'lightstick', 'cap_gold', 'longpad', 'skates', 'toy_bone', 'clutch', 'b_jump', 'toy_duck', 'lens_violet', 'glove_bat'],
+        4: ['goldpan', 'cap_rainbow', 'goosepad', 'airshoes', 'limitbag', 'b_xmas', 'toy_goldbone', 'lens_heart', 'glove_lace'] },
+      start: [0.5, 0.8], hours: [12, 24] } }, // 마지막 값은 배열로 둘 것(SQL 틀 json 이 '}}'로 끝나면 틀 검사에 걸림)
   /** 강화석 교환소 (게임 core/refine.js · 서버 hb_save_push 가 산 만큼 강화석 한도에서 빼고 값만큼 골드 한도에 더함, 12/3 사용자 「한도 5000」): tiers = [개수, 1개 값] */
   stoneShop: { max: 5000, tiers: [[100, 3000], [100, 6000], [100, 12000], [700, 15000], [4000, 20000]] },
   /** 1:1 교환 (서버 hb_xchg_ok·hb_xchg_propose·hb_xchg_pay) */

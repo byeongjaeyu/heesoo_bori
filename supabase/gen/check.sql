@@ -1,12 +1,13 @@
 -- 자동 생성 파일 — 운영 DB 에서 실행하면 supabase/gen/functions.sql 과 다른(또는 없는) 함수만 나옴. 빈 결과 = 같음.
 select x.name from (values
+  ('hb_auc_bid', 'e397d2332c78ebc4c44f6d17acf32f2e'),
   ('hb_auc_browse', '89cc9b757584b8ea5fe58842259ac6b4'),
-  ('hb_auc_close', 'c80a913871ca4ac17d2cb9e1d92f449e'),
+  ('hb_auc_close', '2370baf40dd4e00d4203a9cb39c6e9ef'),
   ('hb_auc_list', '2971b699d760c419157c8a2d06179828'),
   ('hb_auc_list_stones', 'c164e39152381ce317499846dd25a9f9'),
   ('hb_auc_min', '338cd3431c60a7f3d4705d18d297b8fc'),
   ('hb_auc_mine', '6a7ed73de9c8e5187c9eb24693a25ffc'),
-  ('hb_auc_npc_tick', 'c299795223457d75414465f47b519ae3'),
+  ('hb_auc_npc_tick', 'aa612076ef6cef987a55fca8cd605d0c'),
   ('hb_borrow_friend', '00d86241bf01e7f064e68c4b2c455ada'),
   ('hb_power', '0396c5729699d9d0ece60f117fbcdfe2'),
   ('hb_raid_info', '29bfb16642e33976130823efd1fe20a1'),

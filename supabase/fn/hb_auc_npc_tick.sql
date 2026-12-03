@@ -4,7 +4,8 @@ CREATE OR REPLACE FUNCTION public.hb_auc_npc_tick()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare c jsonb := {{json auc.npc}}; kst timestamp := now() at time zone 'Asia/Seoul'; posted int; q int; per int; buy bigint; n int := 0;
+declare c jsonb := {{json auc.npc}}; cg jsonb := {{json auc.npcGear}}; kst timestamp := now() at time zone 'Asia/Seoul'; posted int; q int; per int; buy bigint; n int := 0;
+  rr int; have int; want int; pool jsonb; did text; sl text;
   pre text[] := array['낚시왕', '보리', '월척', '에버랜드', '사직', '강화', '새신부', '멘헤라', '야근', '퇴근', '응원', '감성', '딸기', '말랑', '초코', '고양이'];
   suf text[] := array['희수', '언니', '보리맘', '장인', '러버', '덕후', '요정', '공주', '대장', '마스터'];
 begin
@@ -22,6 +23,23 @@ begin
         greatest({{auc.minStart}}, round(buy * ((c -> 'start' ->> 0)::numeric + random() * ((c -> 'start' ->> 1)::numeric - (c -> 'start' ->> 0)::numeric)) / 1000.0) * 1000)::bigint, buy,
         now() + make_interval(hours => (c -> 'hours' ->> floor(random() * jsonb_array_length(c -> 'hours'))::int)::int));
     posted := posted + q; n := n + 1;
+  end loop;
+  -- 장비(12/3): 전설 leg·신화 myth 개를 하루에 고르게, +0
+  foreach rr in array array[3, 4] loop
+    select count(*) into have from public.hb_auctions where seller is null and def <> 'stones' and rar = rr and created_at >= (date_trunc('day', kst) at time zone 'Asia/Seoul');
+    want := round((case when rr = 3 then (cg ->> 'leg')::int else (cg ->> 'myth')::int end) * (extract(hour from kst) + 1) / 24.0);
+    pool := cg -> 'pool' -> rr::text;
+    while have < want loop
+      did := pool ->> floor(random() * jsonb_array_length(pool))::int;
+      select x.slot into sl from public.hb_item_defs x where x.id = did;
+      buy := round(((cg -> 'price' -> rr::text ->> 0)::numeric + random() * ((cg -> 'price' -> rr::text ->> 1)::numeric - (cg -> 'price' -> rr::text ->> 0)::numeric)) / 10000.0) * 10000;
+      insert into public.hb_auctions (seller, npc, def, rar, slot, start_price, buyout, ends_at)
+        values (null, pre[1 + floor(random() * array_length(pre, 1))::int] || suf[1 + floor(random() * array_length(suf, 1))::int] || case when random() < 0.6 then (1 + floor(random() * 999))::int::text else '' end,
+          did, rr, coalesce(sl, 'weapon'),
+          greatest({{auc.minStart}}, round(buy * ((cg -> 'start' ->> 0)::numeric + random() * ((cg -> 'start' ->> 1)::numeric - (cg -> 'start' ->> 0)::numeric)) / 10000.0) * 10000)::bigint, buy,
+          now() + make_interval(hours => (cg -> 'hours' ->> floor(random() * jsonb_array_length(cg -> 'hours'))::int)::int));
+      have := have + 1; n := n + 1;
+    end loop;
   end loop;
   return n;
 end $function$

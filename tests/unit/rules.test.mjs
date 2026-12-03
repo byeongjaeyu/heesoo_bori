@@ -25,3 +25,11 @@ describe('core/rules.js ↔ 게임', () => {
     }
   });
 });
+
+describe('서버가 경매장에 올리는 장비 (RULES.auc.npcGear.pool)', () => {
+  test('전설·신화 중 보스 전용·직업·퀘스트·시작 장비 뺀 거래 가능 장비와 같음', () => {
+    const want = r => Object.keys(g.ITEMS).filter(id => { const it = g.ITEMS[id]; return it.rar === r && !it.bossOnly && !it.job && !it.quest && !it.start && g.tradableKey(id); }).sort();
+    expect([...g.RULES.auc.npcGear.pool[3]].sort()).toEqual(want(3));
+    expect([...g.RULES.auc.npcGear.pool[4]].sort()).toEqual(want(4));
+  });
+});
