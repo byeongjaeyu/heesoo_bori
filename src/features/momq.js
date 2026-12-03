@@ -87,13 +87,15 @@ export function momOpen() {
   }
   momRender(); el.hidden = false; sfx('select');
 }
-export function momRender() {
-  const pd = G.pd, el = $('#momqBody'); if (!pd || !el) return; const m = mq(pd), c = momCur(pd), q = c.q, done = c.v >= q.n;
+export function momRender() { const el = $('#momqBody'); if (G.pd && el) el.innerHTML = momHtml(G.pd); }
+/** 엄마 심부름 카드 (광장 창 · 메뉴 「심부름」 탭 공용 — 버튼은 data-mq(창)·data-m="quest"(메뉴) 둘 다) */
+export function momHtml(pd) {
+  const m = mq(pd), c = momCur(pd), q = c.q, done = c.v >= q.n;
   const step = c.daily ? tt('features/momq.34') : tt('features/momq.35', { v1: m.i + 1, length: MOMQ.length });
-  el.innerHTML = `<div class="mqsay"><img src="${faceURL('mom')}" alt=""><p>「${done && !c.got ? tt('features/momq.36') : c.got ? tt('features/momq.37') : q.say}」</p></div>
+  return `<div class="mqsay"><img src="${faceURL('mom')}" alt=""><p>「${done && !c.got ? tt('features/momq.36') : c.got ? tt('features/momq.37') : q.say}」</p></div>
     <div class="mqcard${done ? ' done' : ''}"><small>${step}</small><b>${q.t}</b>
       <div class="mqbar"><i style="width:${Math.round(c.v / q.n * 100)}%"></i><span>${c.v.toLocaleString()} / ${q.n.toLocaleString()}</span></div>
       <div class="mqrw"><img src="${iconURL('i_coin', ICONS.coin)}" alt="">${momRwTxt(pd, q)}</div>
-      <button class="btn pk" data-mq="get" ${done && !c.got ? '' : 'disabled'}>${c.got ? tt('features/momq.38') : done ? tt('features/momq.39') : tt('features/momq.40')}</button></div>
+      <button class="btn pk" data-mq="get" data-m="quest" data-v="mom" ${done && !c.got ? '' : 'disabled'}>${c.got ? tt('features/momq.38') : done ? tt('features/momq.39') : tt('features/momq.40')}</button></div>
     ${c.daily ? '' : tt('features/momq.42', { v1: relKind(q.kind) ? tt('features/momq.41') : '' })}`;
 }

@@ -29,7 +29,13 @@ export const RULES = {
   /** 친구 희수 데려가기: 빌려준 사람 강화석 (하루 perDay 번까지) (서버 hb_borrow_friend) */
   buddy: { stones: 3, perDay: 10 },
   /** 경매장 (서버 hb_auc_min·hb_auc_list·hb_auc_close) */
-  auc: { fee: 0.05, step: 0.05, minStart: 1000, maxPrice: 2000000000, maxOpen: 10, hours: [12, 24, 48] },
+  auc: { fee: 0.05, step: 0.05, minStart: 1000, maxPrice: 2000000000, maxOpen: 10, hours: [12, 24, 48],
+    /** 강화석 묶음 올리기 (서버 hb_auc_list_stones, 12/3) */
+    stone: { min: 10, max: 100000 },
+    /** 서버가 하루 perDay 개를 묶음(lot)으로 나눠 올림 — 랜덤 닉네임·개당 값 price·시작가 = 즉시가 × start·시간 hours. 팔린 골드는 어디에도 안 감(골드 소모처). 서버 hb_auc_npc_tick (pg_cron 매시) */
+    npc: { perDay: 5000, lot: [100, 600], price: [9000, 18000], start: [0.5, 0.8], hours: [12, 24] } },
+  /** 강화석 교환소 (게임 core/refine.js · 서버 hb_save_push 가 산 만큼 강화석 한도에서 빼고 값만큼 골드 한도에 더함, 12/3 사용자 「한도 5000」): tiers = [개수, 1개 값] */
+  stoneShop: { max: 5000, tiers: [[100, 3000], [100, 6000], [100, 12000], [700, 15000], [4000, 20000]] },
   /** 1:1 교환 (서버 hb_xchg_ok·hb_xchg_propose·hb_xchg_pay) */
   xchg: { lv: 30, fee: 0.05, minGold: 100, maxGold: 2000000000, maxItems: 5, maxOpen: 10 },
   /**

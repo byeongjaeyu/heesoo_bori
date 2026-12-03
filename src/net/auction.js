@@ -26,12 +26,12 @@ import { RULES } from '../core/rules.js';
 import { tt } from '../sys/i18n.js';
 
 const AUC_FEE = RULES.auc.fee, AUC_HOURS = RULES.auc.hours; // 서버 hb_auc_* 와 같은 값 (core/rules.js)
-export const AUC = { tab: 'browse', slot: '', rar: 3, sort: 'end', list: /** @type {any[]} */ ([]), mine: /** @type {any} */ (null), sel: /** @type {string|null} */ (null), bidFor: /** @type {string|null} */ (null), hours: 24, busy: false, err: '' };
-const AUC_SLOTS = [['', tt('net/auction.1')], ['weapon', tt('net/auction.2')], ['hat', tt('net/auction.3')], ['armor', tt('net/auction.4')], ['shoes', tt('net/auction.5')], ['bag', tt('net/auction.6')], ['lens', tt('net/auction.80')], ['glove', tt('net/auction.81')], ['bori', tt('net/auction.7')]];
+export const AUC = { stoneQty: 100, tab: 'browse', slot: '', rar: 3, sort: 'end', list: /** @type {any[]} */ ([]), mine: /** @type {any} */ (null), sel: /** @type {string|null} */ (null), bidFor: /** @type {string|null} */ (null), hours: 24, busy: false, err: '' };
+const AUC_SLOTS = [['', tt('net/auction.1')], ['stones', tt('net/auction.82')], ['weapon', tt('net/auction.2')], ['hat', tt('net/auction.3')], ['armor', tt('net/auction.4')], ['shoes', tt('net/auction.5')], ['bag', tt('net/auction.6')], ['lens', tt('net/auction.80')], ['glove', tt('net/auction.81')], ['bori', tt('net/auction.7')]];
 const AUC_RARS = [[3, tt('net/auction.8')], [4, tt('net/auction.9')], [5, tt('net/auction.10')]];
 const AUC_SORTS = [['end', tt('net/auction.11')], ['low', tt('net/auction.12')], ['high', tt('net/auction.13')], ['new', tt('net/auction.14')]];
 export const AUC_ERR = Object.assign({}, TRADE_ERR, { nick: tt('net/auction.15'), hours: tt('net/auction.16'), price: tt('net/auction.17', { v1: RULES.auc.minStart.toLocaleString() }),
-  too_many: tt('net/auction.18', { maxOpen: RULES.auc.maxOpen }), closed: tt('net/auction.19'), own: tt('net/auction.20'), top: tt('net/auction.21'), has_bids: tt('net/auction.22'), balance: tt('net/auction.23') });
+  too_many: tt('net/auction.18', { maxOpen: RULES.auc.maxOpen }), qty: tt('net/auction.83', { min: RULES.auc.stone.min }), closed: tt('net/auction.19'), own: tt('net/auction.20'), top: tt('net/auction.21'), has_bids: tt('net/auction.22'), balance: tt('net/auction.23') });
 const aucErr = r => r && r.reason === 'low' ? tt('net/auction.24', { v1: Number(r.min).toLocaleString() }) : (AUC_ERR[r && r.reason] || tt('net/auction.25'));
 export const aucG = n => Number(n || 0).toLocaleString() + 'G';
 export function aucLeft(iso) { const s = Math.max(0, Math.round((new Date(iso).getTime() - Date.now()) / 1000)); if (s <= 0) return tt('net/auction.26'); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? tt('net/auction.27', { h, m }) : m ? tt('net/auction.28', { m }) : tt('net/auction.29', { s }); }
@@ -69,7 +69,12 @@ function aucHead() {
 }
 const aucRow = (lb, chips) => `<div class="aucf"><span class="lb">${lb}</span><div class="cs">${chips}</div></div>`;
 const aucChip = (grp, v, t, on) => `<button class="aucchip${on ? ' on' : ''}" data-auc="${grp}" data-v="${v}">${t}</button>`;
-function aucItemHtml(def, rar, enh, ilv, ref, extra) {
+/** 강화석 묶음 이름 */
+const stoneName = qty => tt('net/auction.84', { v1: Number(qty || 0).toLocaleString() });
+const aucName = a => a.def === 'stones' ? stoneName(a.qty) : (ITEMS[a.def] || { name: '' }).name + (a.enh ? ' +' + a.enh : '');
+const aucItemA = (a, rar, enh, ilv, ref, extra) => aucItemHtml(a.def, rar, enh, ilv, ref, extra, a.qty);
+function aucItemHtml(def, rar, enh, ilv, ref, extra, qty) {
+  if (def === 'stones') return tt('net/auction.85', { v1: iconURL('i_stone', ICONS.stone), v2: stoneName(qty), v3: extra || '' });
   const it = ITEMS[def]; if (!it) return '';
   return `<div class="ic"><img src="${itemURL(def)}" alt=""></div><div class="mid"><div class="nm"><span class="r${rar}">${it.name}${enh ? ' +' + enh : ''}</span>${ilv ? ` <small class="ilv">Lv.${ilv}</small>` : ''}</div><div class="ds">${RARITY[rar]} · ${SLOTNAME[it.slot] || ''}${aucRefTxt(ref)}${extra || ''}</div></div>`;
 }
@@ -82,18 +87,27 @@ export function aucRender() {
     if (!AUC.list.length && !AUC.err) h += tt('net/auction.36');
     for (const a of AUC.list) {
       const now = a.bid ? tt('net/auction.37', { v1: aucG(a.bid), bids: a.bids }) : tt('net/auction.38', { v1: aucG(a.start) });
-      const info = tt('net/auction.75', { now, v1: a.buyout ? tt('net/auction.39', { v1: aucG(a.buyout) }) : '', v2: esc(a.seller), v3: aucLeft(a.ends) });
+      const per = a.def === 'stones' && a.qty ? tt('net/auction.86', { v1: Math.round((a.buyout || a.bid || a.start) / a.qty).toLocaleString() }) : '';
+      const info = tt('net/auction.75', { now, v1: (a.buyout ? tt('net/auction.39', { v1: aucG(a.buyout) }) : '') + per, v2: esc(a.seller), v3: aucLeft(a.ends) });
       let act;
       if (a.mine) act = tt('net/auction.40');
       else if (a.top) act = tt('net/auction.41');
       else if (AUC.bidFor === a.id) act = tt('net/auction.42', { v1: numF(a.min), id: a.id });
       else act = tt('net/auction.76', { id: a.id, v1: aucG(a.min), v2: a.buyout ? tt('net/auction.43', { id: a.id }) : '' });
-      h += `<div class="card aucc">${aucItemHtml(a.def, a.rar, a.enh, a.ilv, a.ref, info)}<div class="aucact">${act}</div></div>`;
+      h += `<div class="card aucc">${aucItemHtml(a.def, a.rar, a.enh, a.ilv, a.ref, info, a.qty)}<div class="aucact">${act}</div></div>`;
     }
   } else if (AUC.tab === 'sell') {
     const pd = aucPd(), eqd = new Set([...Object.values(pd.eq), ...Object.values(pd.beq || {})]);
     const keys = Object.keys(pd.inv).filter(k => tradableKey(k) && !eqd.has(k)).sort((x, y) => ITEMS[y].rar - ITEMS[x].rar || ((pd.enh || {})[y] || 0) - ((pd.enh || {})[x] || 0));
     h += tt('net/auction.44', { v1: AUC_FEE * 100 });
+    // 강화석 묶음 올리기 (12/3)
+    const st = pd.stones || 0, so = AUC.sel === 'stones';
+    h += `<div class="card aucc${so ? ' open' : ''}">${aucItemHtml('stones', 0, 0, 0, null, tt('net/auction.87', { v1: st.toLocaleString() }), null)}<div class="aucact">`
+      + (so ? tt('net/auction.88', { v1: numF(Math.min(AUC.stoneQty, st)) })
+        + tt('net/auction.89', { v1: numF(Math.max(RULES.auc.minStart, Math.min(AUC.stoneQty, st) * 10000)) })
+        + tt('net/auction.48') + aucRow(tt('net/auction.49'), AUC_HOURS.map(hr => aucChip('hours', hr, hr + tt('net/auction.50'), AUC.hours === hr)).join(''))
+        + tt('net/auction.90')
+        : st >= RULES.auc.stone.min ? tt('net/auction.91') : tt('net/auction.92', { min: RULES.auc.stone.min })) + '</div></div>';
     if (!keys.length) h += tt('net/auction.45');
     for (const k of keys) {
       const it = ITEMS[k], en = (pd.enh || {})[k] || 0, ilv = (pd.ilv || {})[k] || 0, ref = (pd.ref || {})[k];
@@ -109,10 +123,10 @@ export function aucRender() {
   } else {
     const M = AUC.mine || {}, sell = M.selling || [], bid = M.bidding || [], done = M.done || [];
     h += tt('net/auction.52', { length: sell.length }) + (sell.length ? '' : tt('net/auction.53'));
-    for (const a of sell) h += `<div class="card aucc">${aucItemHtml(a.def, a.rar, a.enh, 0, null, tt('net/auction.77', { v1: a.bid ? tt('net/auction.37', { v1: aucG(a.bid), bids: a.bids }) : tt('net/auction.54', { v1: aucG(a.start) }), v2: a.buyout ? tt('net/auction.55', { v1: aucG(a.buyout) }) : '', v3: aucLeft(a.ends) }))}<div class="aucact">${a.bids ? '' : tt('net/auction.56', { id: a.id })}</div></div>`;
+    for (const a of sell) h += `<div class="card aucc">${aucItemA(a, a.rar, a.enh, 0, null, tt('net/auction.77', { v1: a.bid ? tt('net/auction.37', { v1: aucG(a.bid), bids: a.bids }) : tt('net/auction.54', { v1: aucG(a.start) }), v2: a.buyout ? tt('net/auction.55', { v1: aucG(a.buyout) }) : '', v3: aucLeft(a.ends) }))}<div class="aucact">${a.bids ? '' : tt('net/auction.56', { id: a.id })}</div></div>`;
     h += tt('net/auction.57', { length: bid.length }) + (bid.length ? '' : tt('net/auction.58'));
-    for (const a of bid) h += tt('net/auction.79', { v1: aucItemHtml(a.def, a.rar, a.enh, 0, null, tt('net/auction.78', { v1: aucG(a.bid), v2: a.buyout ? tt('net/auction.55', { v1: aucG(a.buyout) }) : '', v3: aucLeft(a.ends) })) });
-    if (done.length) { h += tt('net/auction.59'); for (const a of done) { const t = a.state === 'sold' ? (a.sold ? tt('net/auction.60', { v1: aucG(a.price), v2: aucG(a.price - a.fee) }) : tt('net/auction.61', { v1: aucG(a.price) })) : a.state === 'expired' ? tt('net/auction.62') : tt('net/auction.63'); h += `<div class="card aucc done">${aucItemHtml(a.def, a.rar, a.enh, 0, null, `<br><small>${t}</small>`)}</div>`; } }
+    for (const a of bid) h += tt('net/auction.79', { v1: aucItemA(a, a.rar, a.enh, 0, null, tt('net/auction.78', { v1: aucG(a.bid), v2: a.buyout ? tt('net/auction.55', { v1: aucG(a.buyout) }) : '', v3: aucLeft(a.ends) })) });
+    if (done.length) { h += tt('net/auction.59'); for (const a of done) { const t = a.state === 'sold' ? (a.sold ? tt('net/auction.60', { v1: aucG(a.price), v2: aucG(a.price - a.fee) }) : tt('net/auction.61', { v1: aucG(a.price) })) : a.state === 'expired' ? tt('net/auction.62') : tt('net/auction.63'); h += `<div class="card aucc done">${aucItemA(a, a.rar, a.enh, 0, null, `<br><small>${t}</small>`)}</div>`; } }
   }
   b.innerHTML = h;
 }
@@ -126,7 +140,8 @@ async function aucBid(id, amt, isBuy) {
     const { data, error } = await SB.rpc('hb_auc_bid', { p_id: id, p_amount: amt }); if (error) throw error;
     if (!data || !data.ok) { toast(aucErr(data), 'warn'); if (data && data.reason === 'low') aucLoad(); return; }
     tradeWithPd(p => { p.gold = Math.max(0, (p.gold || 0) - data.bid); }); cloudSync(true);
-    sfx('coin'); toast(data.bought ? tt('net/auction.65', { v1: aucG(data.bid) }) : tt('net/auction.66', { v1: aucG(data.bid) }), 'lvl');
+    const lot = AUC.list.find(x => x.id === id);
+    sfx('coin'); toast(data.bought ? (lot && lot.def === 'stones' ? tt('net/auction.95', { v1: aucG(data.bid), v2: stoneName(lot.qty) }) : tt('net/auction.65', { v1: aucG(data.bid) })) : tt('net/auction.66', { v1: aucG(data.bid) }), 'lvl');
     AUC.bidFor = null; if (data.bought) await tradeClaim().catch(() => 0);
   } catch (e) { toast(tt('net/auction.67') + pvErr(e), 'warn'); }
   finally { AUC.busy = false; }
@@ -144,6 +159,23 @@ async function aucSell(k) {
     if (!data || !data.ok) { toast(aucErr(data), 'warn'); return; }
     tradeWithPd(p => { dropItem(p, k); (p.tkeys = p.tkeys || []).push(k); }); cloudSync(true);
     sfx('ding'); toast(tt('net/auction.68', { name: it.name, hours: AUC.hours }), 'lvl'); AUC.sel = null; AUC.tab = 'mine';
+  } catch (e) { toast(tt('net/auction.69') + pvErr(e), 'warn'); }
+  finally { AUC.busy = false; }
+  aucLoad();
+}
+async function aucSellStones(q) {
+  if (AUC.busy) return; const pd = aucPd();
+  const start = numVal('#aucStart'), bv = numVal('#aucBuy'), buy = Number.isNaN(bv) ? null : bv;
+  if (!(q >= RULES.auc.stone.min)) { toast(AUC_ERR.qty, 'warn'); return; }
+  if ((pd.stones || 0) < q) { toast(TRADE_ERR.balance, 'warn'); return; }
+  if (!(start >= RULES.auc.minStart) || (buy !== null && !(buy >= start))) { toast(AUC_ERR.price, 'warn'); return; }
+  AUC.busy = true;
+  try {
+    if (!(await cloudSync(true))) { toast(TRADE_ERR.sync, 'warn'); return; }
+    const { data, error } = await SB.rpc('hb_auc_list_stones', { p_qty: q, p_start: start, p_buyout: buy, p_hours: AUC.hours }); if (error) throw error;
+    if (!data || !data.ok) { toast(aucErr(data), 'warn'); return; }
+    tradeWithPd(p => { p.stones = Math.max(0, (p.stones || 0) - q); }); cloudSync(true);
+    sfx('ding'); toast(tt('net/auction.93', { v1: stoneName(q), hours: AUC.hours }), 'lvl'); AUC.sel = null; AUC.tab = 'mine';
   } catch (e) { toast(tt('net/auction.69') + pvErr(e), 'warn'); }
   finally { AUC.busy = false; }
   aucLoad();
@@ -171,9 +203,10 @@ export function aucBoot() {
     if (m === 'bid') { AUC.bidFor = v; aucRender(); const i = /** @type {HTMLInputElement} */ ($('#aucAmt')); if (i) i.focus(); return; }
     if (m === 'bidX') { AUC.bidFor = null; return aucRender(); }
     if (m === 'bidGo') { const a = AUC.list.find(x => x.id === v), amt = numVal('#aucAmt'); if (a && a.buyout && amt >= a.buyout) { confirmBox(tt('net/auction.72', { v1: aucG(a.buyout) }), () => aucBid(v, a.buyout, true)); return; } return aucBid(v, amt, false); }
-    if (m === 'buy') { const a = AUC.list.find(x => x.id === v); if (!a) return; confirmBox(tt('net/auction.73', { name: ITEMS[a.def].name, v1: a.enh ? ' +' + a.enh : '', v2: aucG(a.buyout) }), () => aucBid(v, a.buyout, true)); return; }
+    if (m === 'buy') { const a = AUC.list.find(x => x.id === v); if (!a) return; confirmBox(tt('net/auction.73', { name: aucName(a), v1: '', v2: aucG(a.buyout) }), () => aucBid(v, a.buyout, true)); return; }
     if (m === 'sel') { AUC.sel = v; return aucRender(); }
     if (m === 'selX') { AUC.sel = null; return aucRender(); }
+    if (m === 'stoneGo') { const q = numVal('#aucQty'); AUC.stoneQty = q || AUC.stoneQty; confirmBox(tt('net/auction.94', { v1: stoneName(q) }), () => aucSellStones(q)); return; }
     if (m === 'sellGo') { const it = ITEMS[v]; confirmBox(tt('net/auction.74', { name: it.name }), () => aucSell(v)); return; }
     if (m === 'cancel') return aucCancel(v);
   });

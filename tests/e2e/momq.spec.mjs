@@ -67,3 +67,25 @@ test('광장 심부름 알리기: 로비 소셜 탭 점·광장 줄(NEW/받기),
   await page.waitForTimeout(1500);
   await expect(page.locator('#toasts .toast', { hasText: '희수 엄마' })).toHaveCount(1);
 });
+
+test('메뉴 「심부름」 탭: 광장 안 가도 엄마·아빠 심부름 보고 받기 (필드·로비 메뉴)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 8, xp: 0, momq: { i: 1, base: 0, hi: 1 }, stats: { kills: 50, boss: 0 } });
+  // 로비 보상함 → 심부름 (로비 메뉴, G.P 없음)
+  await tap(page, '#tQuest');
+  await expect(page.locator('#menu')).toBeVisible();
+  await expect(page.locator('#mBody, #menu').first()).toContainText('희수 엄마의 심부름');
+  const mb = page.locator('#menu [data-m="quest"][data-v="mom"]');
+  await expect(mb).toBeEnabled(); await mb.click();
+  await expect(page.locator('#toasts')).toContainText('엄마');
+  expect(await page.evaluate(() => loadGame().momq.i)).toBe(2);
+  // 아빠 심부름은 날이 바뀌면 저절로 시작 — 진행도 채우고 받기
+  await page.evaluate(() => { const d = G.pd.dadq; G.pd.stats.kills += 300; G.pd.stats.boss = (G.pd.stats.boss || 0) + 5; G.pd.stats.enhTry = 50; renderMenu(); });
+  const db = page.locator('#menu [data-m="quest"][data-v="dad"]');
+  await expect(db).toBeEnabled(); await db.click();
+  await expect(page.locator('#menu .dqbox')).toBeVisible();
+  expect(await page.evaluate(() => loadGame().dadq.n)).toBe(1);
+  await page.screenshot({ path: 'test-results/quest-tab-390.png' });
+  const gap = await page.evaluate(() => { const p = document.querySelector('#menu .panel, #menu').getBoundingClientRect(), c = document.querySelector('#menu .questbox').getBoundingClientRect(); return c.left - p.left; });
+  expect(gap).toBeGreaterThanOrEqual(10);
+});

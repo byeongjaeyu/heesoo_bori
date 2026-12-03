@@ -34,13 +34,15 @@ import { dailyClaimable, dailyHtml, dailyScrollToday } from '../features/daily.j
 import { achvHtml } from '../features/achv.js';
 import { replayHtml, replayPlay } from '../story/replay.js';
 import { tt } from '../sys/i18n.js';
+import { questTabHtml, questReady, dadClaim } from '../features/dadq.js';
+import { momClaim } from '../features/momq.js';
 
 export let MTAB = 'skill';
 export function setMTab(t) { MTAB = t; }
 /** 메뉴 묶음: [id, 이름, 탭들] (음식은 플레이 중에만) */
 /** @type {[string, string, string[]][]} */
-const MGROUPS = [['grow', tt('ui/menu.151'), ['equip', 'bori', 'skill', 'job']], ['me', tt('ui/menu.152'), ['look', 'book', 'achv', 'story']], ['shop', tt('ui/menu.153'), ['food', 'shop']], ['etc', tt('ui/menu.154'), ['daily', 'info']]];
-const TABS = [['skill', tt('ui/menu.1')], ['equip', tt('ui/menu.2')], ['bori', tt('ui/menu.3')], ['daily', tt('ui/menu.4')], ['book', tt('ui/menu.5')], ['achv', tt('ui/menu.6')], ['job', tt('ui/menu.7')], ['look', tt('ui/menu.8')], ['food', tt('ui/menu.9')], ['shop', tt('ui/menu.10')], ['story', tt('ui/menu.11')], ['info', tt('ui/menu.12')]];
+const MGROUPS = [['grow', tt('ui/menu.151'), ['equip', 'bori', 'skill', 'job']], ['me', tt('ui/menu.152'), ['look', 'book', 'achv', 'story']], ['shop', tt('ui/menu.153'), ['food', 'shop']], ['etc', tt('ui/menu.154'), ['daily', 'quest', 'info']]];
+const TABS = [['quest', tt('ui/menu.178')], ['skill', tt('ui/menu.1')], ['equip', tt('ui/menu.2')], ['bori', tt('ui/menu.3')], ['daily', tt('ui/menu.4')], ['book', tt('ui/menu.5')], ['achv', tt('ui/menu.6')], ['job', tt('ui/menu.7')], ['look', tt('ui/menu.8')], ['food', tt('ui/menu.9')], ['shop', tt('ui/menu.10')], ['story', tt('ui/menu.11')], ['info', tt('ui/menu.12')]];
 export function openMenu(tab) { if (G.state !== 'play') return; G.state = 'menu'; INP.atk = false; INP.joy.on = false; hideJoy(); if (tab) MTAB = tab; else if (G.pd.sp > 0) MTAB = 'skill'; else if (G.pd.newItem) MTAB = 'equip'; else if (G.pd.newBori) MTAB = 'bori'; $('#menu').hidden = false; renderMenu(true); sfx('select'); }
 /** 로비(타이틀)에서 메뉴 열기 — 음식 탭 빼고 장비·스킬·강화·도감·칭호·꾸미기 등 */
 export function lobbyMenu(tab) {
@@ -55,7 +57,7 @@ export function renderMenu(top) {
   if (G.state === 'lobbyMenu' && MTAB === 'food') MTAB = 'equip';
   // 위 줄 = 묶음 4개(성장·내 희수·상점·미션·도움말), 아래 줄 = 그 묶음의 탭. 탭이 하나뿐인 묶음은 아래 줄 없이 묶음 버튼이 바로 그 탭
   const name = Object.fromEntries(TABS), shown = k => !(G.state === 'lobbyMenu' && k === 'food');
-  const badge = k => k === 'skill' && pd.sp > 0 ? `<em>${pd.sp}</em>` : k === 'equip' && pd.newItem ? '<em>N</em>' : k === 'job' && pd.lv >= JOB_LV && !JOBS[pd.job] ? '<em>!</em>' : k === 'bori' && pd.newBori ? '<em>N</em>' : k === 'achv' && pd.achNew ? '<em>N</em>' : k === 'daily' && dailyClaimable(pd) ? `<em>${dailyClaimable(pd)}</em>` : '';
+  const badge = k => k === 'quest' && questReady(pd) ? '<em>!</em>' : k === 'skill' && pd.sp > 0 ? `<em>${pd.sp}</em>` : k === 'equip' && pd.newItem ? '<em>N</em>' : k === 'job' && pd.lv >= JOB_LV && !JOBS[pd.job] ? '<em>!</em>' : k === 'bori' && pd.newBori ? '<em>N</em>' : k === 'achv' && pd.achNew ? '<em>N</em>' : k === 'daily' && dailyClaimable(pd) ? `<em>${dailyClaimable(pd)}</em>` : '';
   const grp = MGROUPS.find(g => g[2].includes(MTAB)) || MGROUPS[0], subs = grp[2].filter(shown);
   $('#tabs').innerHTML = `<div class="mgrp">${MGROUPS.map(([g, n, ks]) => { const vis = ks.filter(shown), one = vis.length === 1;
       return `<button class="mg${g === grp[0] ? ' on' : ''}" data-m="${one ? 'tab' : 'grp'}" data-g="${g}"${one ? ` data-v="${vis[0]}"` : ''}>${n}${vis.some(badge) ? '<i class="mdot"></i>' : ''}</button>`; }).join('')}</div>`
@@ -165,6 +167,7 @@ function eqSetHtml(pd) {
     return tt('ui/menu.136', { v1: all ? ' on' : '', name: S.name, n, length: S.ids.length, v2: S.ids.map(id => `<img class="${on.has(id) ? 'w' : ownsDef(pd, id) ? 'h' : 'x'}" src="${itemURL(id)}" title="${ITEMS[id].name}">`).join(''), v3: all ? tt('ui/menu.50') + S.txt : tt('ui/menu.51', { length: S.ids.length, txt: S.txt }) }); }).join('');
 }
 const MREN = {
+  quest() { return questTabHtml(G.pd); },
   story() { return replayHtml(G.pd); },
   look() {
     const pd = G.pd, L = pd.look || {}, b = pd.book || {};
@@ -264,6 +267,7 @@ export function menuClick(e) {
   const t = e.target.closest('[data-m]'); if (!t || t.disabled) return;
   const m = t.dataset.m, v = t.dataset.v, pd = G.pd;
   if (m === 'close') { closeMenu(); return; }
+  if (m === 'quest') { if (v === 'mom') momClaim(); else dadClaim(); renderMenu(); return; }
   if (m === 'tab') { MTAB = v; renderMenu(true); sfx('select'); return; }
   if (m === 'grp') { const g = MGROUPS.find(x => x[0] === t.dataset.g); if (g) { MTAB = g[2].find(k => !(G.state === 'lobbyMenu' && k === 'food')) || g[2][0]; renderMenu(true); sfx('select'); } return; }
   if (m === 'job') { jobAsk(v); return; }

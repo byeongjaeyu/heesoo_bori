@@ -10,7 +10,7 @@ import { todayKey } from '../core/util.js';
 import { iconURL } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
 import { BSLOTS, ITEMS, SLOTNAME } from '../core/data.js';
-import { REF_GRADE, REF_POOL_B, REF_POOL_H, XCH_MAX, refCost, refLineN, refLineTxt, refOf, refRoll, xchCost, xchPriceNow, xchToday } from '../core/refine.js';
+import { REF_GRADE, REF_POOL_B, REF_POOL_H, XCH_MAX, refCost, refLineN, refLineTxt, refOf, refRoll, xchCost, xchPlan, xchPriceNow, xchTierLeft, xchToday } from '../core/refine.js';
 import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
 import { calcStats } from '../core/items.js';
@@ -20,18 +20,20 @@ import { tt } from '../sys/i18n.js';
 
 /** k개 사기 (k = Infinity 면 골드로 살 수 있는 만큼) */
 export function xchBuy(k) {
-  const pd = G.pd, n0 = xchToday(pd); let n = Math.min(k, XCH_MAX - n0);
-  if (n <= 0) { toast(tt('features/refine.1'), 'warn'); return; }
-  while (n > 0 && xchCost(n0, n) > pd.gold) n--;
+  const pd = G.pd, n0 = xchToday(pd);
+  if (XCH_MAX - n0 <= 0) { toast(tt('features/refine.1'), 'warn'); return; }
+  const { n, c } = xchPlan(pd, k);
   if (n <= 0) { toast(tt('features/refine.2'), 'warn'); sfx('hurt'); return; }
-  const c = xchCost(n0, n); pd.gold -= c; pd.stones = (pd.stones || 0) + n; pd.xch = { day: todayKey(), n: n0 + n };
+  pd.gold -= c; pd.stones = (pd.stones || 0) + n; pd.xch = { day: todayKey(), n: n0 + n };
   saveGame(); sfx('coin'); toast(tt('features/refine.3', { n, v1: c.toLocaleString() }), 'lvl');
 }
 export function xchCardHtml(pd) {
   const n0 = xchToday(pd), left = XCH_MAX - n0, p = xchPriceNow(n0);
   return tt('features/refine.4', { v1: iconURL('i_stone', ICONS.stone), n0, XCH_MAX })
-    + `<div class="ds">${left ? tt('features/refine.5', { v1: p.toLocaleString() }) : tt('features/refine.6')}</div>`
-    + tt('features/refine.7', { v1: left ? '' : 'disabled', v2: xchCost(n0, Math.min(10, left)).toLocaleString() });
+    + `<div class="ds">${left ? tt('features/refine.18', { v1: p.toLocaleString(), v2: xchTierLeft(n0).toLocaleString() }) : tt('features/refine.6')}</div>`
+    + tt('features/refine.19', { v1: left ? '' : 'disabled', v2: xchCost(n0, Math.min(10, left)).toLocaleString() })
+    + tt('features/refine.20', { v1: left ? '' : 'disabled', v2: xchCost(n0, Math.min(100, left)).toLocaleString() })
+    + tt('features/refine.21', { v1: left ? '' : 'disabled' });
 }
 
 // ---------- 장비 재련 (추가 옵션) ----------

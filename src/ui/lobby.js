@@ -36,7 +36,7 @@ import { msOpen, msReady, msTake, msTileHtml } from '../features/goal.js';
 import { towerOpen } from '../play/tower.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
 import { boardBadge, boardOpen } from '../net/board.js';
-import { npcHint } from '../features/dadq.js';
+import { npcHint, questReady } from '../features/dadq.js';
 import { endCut, playCut } from '../story/story.js';
 import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
@@ -148,6 +148,7 @@ export function showTitle() {
     + (saved ? `<div class="tsp" data-nav="rew" hidden>${head(tt('ui/lobby.44'), rn ? tt('ui/lobby.72', { rn }) : '')}`
       + row('tDaily', I('cal'), tt('ui/lobby.73'), dn ? tt('ui/lobby.74', { dn }) : tt('ui/lobby.75'), dn ? `<i class="tget">${tt('ui/lobby.76')}</i>` : undefined)
       + idleTileHtml(saved) + msTileHtml(saved)
+      + (FORCE_EASY ? '' : row('tQuest', I('bubble'), tt('ui/lobby.82'), questReady(saved) ? tt('ui/lobby.83') : tt('ui/lobby.84'), questReady(saved) ? tt('ui/lobby.85') : undefined))
       + `<button class="btn pk trall" id="tRewAll"${rn ? '' : ' disabled'}>${rn ? tt('ui/lobby.77', { rn }) : tt('ui/lobby.78')}</button></div>` : '')
     + '</div>';
   sheetShow(TSHEET && $(`#tsheet .tsp[data-nav="${TSHEET}"]`) ? TSHEET : '');
@@ -161,6 +162,7 @@ export function showTitle() {
   if ($('#tJob')) $('#tJob').onclick = () => { audioInit(); lobbyMenu('job'); };
   if ($('#tPack2')) $('#tPack2').onclick = () => { audioInit(); pack2Open(); };
   if ($('#tIdle')) $('#tIdle').onclick = () => { audioInit(); idleClaim(); };
+  if ($('#tQuest')) $('#tQuest').onclick = () => { audioInit(); sfx('select'); sheetShow(''); lobbyMenu('quest'); };
   if ($('#tGoal')) $('#tGoal').onclick = () => { audioInit(); sfx('select'); msOpen(); };
   if ($('#tTower')) $('#tTower').onclick = () => { audioInit(); towerOpen(); };
   if ($('#tXch')) $('#tXch').onclick = () => { audioInit(); sfx('select'); lobbyMenu('shop'); };

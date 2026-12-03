@@ -4,13 +4,20 @@ import { todayKey } from './util.js';
 import { BSLOTS, ITEMS, SLOTS } from './data.js';
 import { tt } from '../sys/i18n.js';
 
-export const XCH_TIERS = [[100, 3000], [100, 6000], [100, 12000]], XCH_MAX = 300;
+import { RULES } from './rules.js';
+export const XCH_TIERS = RULES.stoneShop.tiers, XCH_MAX = RULES.stoneShop.max;
 export const xchToday = pd => pd.xch && pd.xch.day === todayKey() ? pd.xch.n : 0;
 /** 오늘 n0개 산 상태에서 k개 더 살 때 값 */
-export function xchCost(n0, k) { let c = 0, n = n0; for (const [cnt, p] of XCH_TIERS) { const lo = XCH_TIERS.slice(0, XCH_TIERS.findIndex(t => t[1] === p)).reduce((a, t) => a + t[0], 0); while (k > 0 && n < lo + cnt) { c += p; n++; k--; } } return c; }
+export function xchCost(n0, k) { let c = 0, lo = 0; const hi = n0 + k; for (const [cnt, p] of XCH_TIERS) { const a = Math.max(n0, lo), b = Math.min(hi, lo + cnt); if (b > a) c += (b - a) * p; lo += cnt; } return c; }
+/** 지금 값 구간이 몇 개 남았는지 (다음 구간부터 비싸짐) */
+export const xchTierLeft = n0 => { let lo = 0; for (const [cnt] of XCH_TIERS) { if (n0 < lo + cnt) return lo + cnt - n0; lo += cnt; } return 0; };
 export const xchPriceNow = n0 => { let lo = 0; for (const [cnt, p] of XCH_TIERS) { if (n0 < lo + cnt) return p; lo += cnt; } return 0; };
 /** k개를 사려 할 때 실제로 살 수 있는 개수와 값 (한도·골드 반영) */
-export function xchPlan(pd, k) { const n0 = xchToday(pd); let n = Math.max(0, Math.min(k, XCH_MAX - n0)); while (n > 0 && xchCost(n0, n) > pd.gold) n--; return { n, c: n ? xchCost(n0, n) : 0 }; }
+export function xchPlan(pd, k) {
+  const n0 = xchToday(pd); let want = Math.max(0, Math.min(k, XCH_MAX - n0)), n = 0, c = 0, g = Math.max(0, pd.gold || 0), lo = 0;
+  for (const [cnt, p] of XCH_TIERS) { const a = Math.max(n0, lo), room = Math.max(0, lo + cnt - a); lo += cnt; if (!room || !want) continue; const m = Math.min(room, want, Math.floor(g / p)); n += m; c += m * p; g -= m * p; want -= m; if (m < Math.min(room, want + m)) break; }
+  return { n, c };
+}
 const REF_OPT = {
   atkP: { n: tt('core/refine.1'), lo: 2, hi: 8 }, defP: { n: tt('core/refine.2'), lo: 2, hi: 8 }, hpP: { n: tt('core/refine.3'), lo: 3, hi: 10 },
   crit: { n: tt('core/refine.4'), lo: 1, hi: 4 }, critD: { n: tt('core/refine.5'), lo: 5, hi: 20 }, spdP: { n: tt('core/refine.6'), lo: 2, hi: 6 },

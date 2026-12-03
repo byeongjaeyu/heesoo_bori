@@ -1,6 +1,29 @@
 -- 자동 생성 파일 — 고치지 말 것. 원본: supabase/fn/*.sql + src/core/rules.js → `npm run sql`
 -- 운영 DB 에 이 파일 전체를 실행하면 아래 함수들이 rules.js 값으로 바뀜.
 
+CREATE OR REPLACE FUNCTION public.hb_auc_browse(p_slot text, p_rar integer, p_sort text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); res jsonb;
+begin
+  perform public.hb_auc_close_due();
+  select coalesce(jsonb_agg(x.j order by x.o1, x.o2), '[]'::jsonb) into res from (
+    select jsonb_build_object('id', a.id, 'def', a.def, 'rar', a.rar, 'slot', a.slot, 'enh', a.enh, 'ilv', a.ilv, 'ref', a.ref, 'qty', a.qty,
+      'start', a.start_price, 'buyout', a.buyout, 'bid', a.bid, 'bids', a.bids, 'min', public.hb_auc_min(a), 'ends', a.ends_at,
+      'seller', coalesce(a.npc, f.nickname, '희수'), 'mine', coalesce(a.seller = u, false), 'top', coalesce(a.bidder = u, false)) j,
+      case p_sort when 'low' then coalesce(a.bid, a.start_price) when 'high' then -coalesce(a.bid, a.start_price) when 'new' then -extract(epoch from a.created_at) else extract(epoch from a.ends_at) end o1,
+      a.created_at o2
+    from public.hb_auctions a left join public.hb_fighters f on f.user_id = a.seller
+    where a.state = 'open' and a.ends_at > now()
+      and (coalesce(p_slot, '') = '' or (p_slot = 'bori' and a.slot in ('bcloth', 'btoy')) or a.slot = p_slot)
+      and (a.slot = 'stones' or a.rar >= coalesce(p_rar, 0))
+    order by 2, 3 limit 60) x;
+  return res;
+end $function$;
+
 CREATE OR REPLACE FUNCTION public.hb_auc_close(p_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -11,7 +34,13 @@ declare a public.hb_auctions; v_fee bigint;
 begin
   select * into a from public.hb_auctions where id = p_id for update;
   if not found or a.state <> 'open' then return false; end if;
-  if a.bidder is not null and a.bid_escrow is not null then
+  if a.bidder is not null and a.bid_escrow is not null and a.seller is null then
+    -- 서버가 올린 강화석 묶음(12/3): 낙찰자에게 강화석, 입찰 골드는 어디에도 안 감(골드 소모처)
+    insert into public.hb_grants (user_id, kind, amount, note) values (a.bidder, 'stones', a.qty, '경매 낙찰 (강화석)');
+    update public.hb_escrow set state = 'released', closed_at = now() where id = a.bid_escrow and state = 'held';
+    insert into public.hb_ledger (user_id, kind, amount, escrow, reason) values (null, 'gold', a.bid, a.bid_escrow, 'npc_auction_burn');
+    update public.hb_auctions set state = 'sold', price = a.bid, fee = a.bid, closed_at = now() where id = a.id;
+  elsif a.bidder is not null and a.bid_escrow is not null then
     v_fee := floor(a.bid * 0.05);
     perform public.hb_escrow_settle(a.item_escrow, a.bidder, '경매 낙찰');
     update public.hb_escrow set state = 'released', to_user = a.seller, closed_at = now() where id = a.bid_escrow and state = 'held';
@@ -19,7 +48,7 @@ begin
     insert into public.hb_ledger (user_id, kind, amount, escrow, reason) values (a.seller, 'gold', a.bid - v_fee, a.bid_escrow, '경매 판매'), (null, 'gold', v_fee, a.bid_escrow, 'auction_fee');
     update public.hb_auctions set state = 'sold', price = a.bid, fee = v_fee, closed_at = now() where id = a.id;
   else
-    perform public.hb_escrow_settle(a.item_escrow, null, '경매 유찰 반환');
+    if a.item_escrow is not null then perform public.hb_escrow_settle(a.item_escrow, null, '경매 유찰 반환'); end if;
     update public.hb_auctions set state = 'expired', closed_at = now() where id = a.id;
   end if;
   return true;
@@ -50,12 +79,83 @@ begin
   return jsonb_build_object('ok', true, 'id', aid);
 end $function$;
 
+CREATE OR REPLACE FUNCTION public.hb_auc_list_stones(p_qty integer, p_start bigint, p_buyout bigint, p_hours integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); r jsonb; eid uuid; aid uuid;
+begin
+  if u is null then raise exception 'hb:auth'; end if;
+  if not public.hb_auc_ok(u) then return jsonb_build_object('ok', false, 'reason', 'nick'); end if;
+  if p_hours not in (12, 24, 48) then return jsonb_build_object('ok', false, 'reason', 'hours'); end if;
+  if p_qty is null or p_qty < 10 or p_qty > 100000 then return jsonb_build_object('ok', false, 'reason', 'qty'); end if;
+  if p_start is null or p_start < 1000 or p_start > 2000000000 or (p_buyout is not null and (p_buyout < p_start or p_buyout > 2000000000)) then
+    return jsonb_build_object('ok', false, 'reason', 'price'); end if;
+  if (select count(*) from public.hb_auctions where seller = u and state = 'open') >= 10 then return jsonb_build_object('ok', false, 'reason', 'too_many'); end if;
+  r := public.hb_escrow_put('stones', p_qty, null, 'auction');
+  if not coalesce((r ->> 'ok')::boolean, false) then return r; end if;
+  eid := (r ->> 'id')::uuid;
+  insert into public.hb_auctions (seller, item_escrow, def, rar, slot, qty, start_price, buyout, ends_at)
+    values (u, eid, 'stones', 0, 'stones', p_qty, p_start, p_buyout, now() + make_interval(hours => p_hours)) returning id into aid;
+  update public.hb_escrow set ref = 'auc:' || aid where id = eid;
+  return jsonb_build_object('ok', true, 'id', aid);
+end $function$;
+
 CREATE OR REPLACE FUNCTION public.hb_auc_min(a hb_auctions)
  RETURNS bigint
  LANGUAGE sql
  IMMUTABLE
 AS $function$
   select case when a.bid is null then a.start_price else a.bid + greatest(1, ceil(a.bid * 0.05))::bigint end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_auc_mine()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid();
+begin
+  if u is null then return '{}'::jsonb; end if;
+  perform public.hb_auc_close_due();
+  return jsonb_build_object(
+    'selling', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'def', a.def, 'rar', a.rar, 'enh', a.enh, 'qty', a.qty, 'start', a.start_price, 'buyout', a.buyout, 'bid', a.bid, 'bids', a.bids, 'ends', a.ends_at) order by a.ends_at), '[]'::jsonb)
+      from public.hb_auctions a where a.seller = u and a.state = 'open'),
+    'bidding', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'def', a.def, 'rar', a.rar, 'enh', a.enh, 'qty', a.qty, 'bid', a.bid, 'buyout', a.buyout, 'min', public.hb_auc_min(a), 'ends', a.ends_at) order by a.ends_at), '[]'::jsonb)
+      from public.hb_auctions a where a.bidder = u and a.state = 'open'),
+    'done', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'def', a.def, 'rar', a.rar, 'enh', a.enh, 'qty', a.qty, 'state', a.state, 'price', a.price, 'fee', a.fee, 'sold', coalesce(a.seller = u, false), 'at', a.closed_at) order by a.closed_at desc), '[]'::jsonb)
+      from (select * from public.hb_auctions a where (a.seller = u or (a.bidder = u and a.state = 'sold')) and a.state <> 'open' and a.closed_at > now() - interval '7 days' order by a.closed_at desc limit 30) a));
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_auc_npc_tick()
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare c jsonb := '{"perDay":5000,"lot":[100,600],"price":[9000,18000],"start":[0.5,0.8],"hours":[12,24]}'::jsonb; kst timestamp := now() at time zone 'Asia/Seoul'; posted int; q int; per int; buy bigint; n int := 0;
+  pre text[] := array['낚시왕', '보리', '월척', '에버랜드', '사직', '강화', '새신부', '멘헤라', '야근', '퇴근', '응원', '감성', '딸기', '말랑', '초코', '고양이'];
+  suf text[] := array['희수', '언니', '보리맘', '장인', '러버', '덕후', '요정', '공주', '대장', '마스터'];
+begin
+  -- 서버가 하루 perDay 개의 강화석을 묶음으로 나눠 경매장에 올림(12/3 사용자 「랜덤 유저가 올리는 것처럼, 돈은 증발」). 한국 시각 기준 하루를 고르게 나눔
+  select coalesce(sum(qty), 0) into posted from public.hb_auctions where seller is null and created_at >= (date_trunc('day', kst) at time zone 'Asia/Seoul');
+  while posted < (c ->> 'perDay')::int * (extract(hour from kst) + 1) / 24 loop
+    q := least((c ->> 'perDay')::int - posted, (c -> 'lot' ->> 0)::int + floor(random() * ((c -> 'lot' ->> 1)::int - (c -> 'lot' ->> 0)::int + 1))::int);
+    exit when q <= 0;
+    q := greatest(10, round(q / 10.0)::int * 10);
+    per := (c -> 'price' ->> 0)::int + floor(random() * ((c -> 'price' ->> 1)::int - (c -> 'price' ->> 0)::int + 1))::int;
+    buy := round(q::bigint * per / 1000.0) * 1000;
+    insert into public.hb_auctions (seller, npc, def, rar, slot, qty, start_price, buyout, ends_at)
+      values (null, pre[1 + floor(random() * array_length(pre, 1))::int] || suf[1 + floor(random() * array_length(suf, 1))::int] || case when random() < 0.6 then (1 + floor(random() * 999))::int::text else '' end,
+        'stones', 0, 'stones', q,
+        greatest(1000, round(buy * ((c -> 'start' ->> 0)::numeric + random() * ((c -> 'start' ->> 1)::numeric - (c -> 'start' ->> 0)::numeric)) / 1000.0) * 1000)::bigint, buy,
+        now() + make_interval(hours => (c -> 'hours' ->> floor(random() * jsonb_array_length(c -> 'hours'))::int)::int));
+    posted := posted + q; n := n + 1;
+  end loop;
+  return n;
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.hb_borrow_friend(p_friend uuid)
  RETURNS jsonb
@@ -195,6 +295,7 @@ declare u uuid := auth.uid(); prev public.hb_saves; h numeric := 0; g record; wh
   k text; d record; nNew int := 0; newKeys text[] := '{}';
   bd jsonb; nb jsonb; bG numeric; bS numeric; bW numeric; bL numeric; bA numeric; bI numeric; cG numeric := 0; cS numeric := 0;
   uG numeric := 0; uS numeric := 0; uW numeric := 0; uL numeric := 0; uA numeric := 0; e record; nv int; pv int; cap int; lv int; jb jsonb;
+  xp numeric := 0; xS numeric := 0; xG numeric := 0; xLo numeric := 0; xd text; bX numeric := 0; t jsonb;
 begin
   if u is null then raise exception 'hb:auth'; end if;
   if p_data is null and p_ep2 is null then return jsonb_build_object('ok', false, 'reason', 'empty'); end if;
@@ -239,8 +340,18 @@ begin
       bL := least(5, coalesce((bd ->> 'l')::numeric, 5) + 15 * h);
       bA := least(43200, coalesce((bd ->> 'a')::numeric, 43200) + 7200 * h);
       bI := least(6, coalesce((bd ->> 'i')::numeric, 6) + 3 * h);
-      uG := public.hb_save_num(p_data, 'gold') - public.hb_save_num(prev.data, 'gold') + cG - gG + dG;
-      uS := public.hb_save_num(p_data, 'stones') - public.hb_save_num(prev.data, 'stones') + cS - gS + dS;
+      -- 강화석 교환소(12/3): 그 사이 산 개수만큼 강화석 한도에서 빼고, 그 값(구간별)만큼 골드가 줄었어야 함. 서버 날짜(한국)로 하루 2배까지(기기 시간대 차이 여유)
+      if coalesce(p_data -> 'xch' ->> 'day', '') <> '' then
+        xp := case when prev.data -> 'xch' ->> 'day' = p_data -> 'xch' ->> 'day' then coalesce(public.hb_save_num(prev.data -> 'xch', 'n'), 0) else 0 end;
+        xS := least(greatest(coalesce(public.hb_save_num(p_data -> 'xch', 'n'), 0) - xp, 0), 5000);
+        for t in select value from jsonb_array_elements('[[100,3000],[100,6000],[100,12000],[700,15000],[4000,20000]]'::jsonb) loop
+          xG := xG + greatest(0, least(xp + xS, xLo + (t ->> 0)::numeric) - greatest(xp, xLo)) * (t ->> 1)::numeric; xLo := xLo + (t ->> 0)::numeric;
+        end loop;
+      end if;
+      xd := to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD');
+      bX := case when bd ->> 'xd' = xd then coalesce((bd ->> 'x')::numeric, 0) else 0 end;
+      uG := public.hb_save_num(p_data, 'gold') - public.hb_save_num(prev.data, 'gold') + cG - gG + dG + xG;
+      uS := public.hb_save_num(p_data, 'stones') - public.hb_save_num(prev.data, 'stones') + cS - gS + dS - xS;
       uW := public.hb_save_num(p_data, 'aw') - greatest(public.hb_save_num(prev.data, 'aw'), gW);
       uL := public.hb_save_loops(p_data) - public.hb_save_loops(prev.data) - gL;
       uA := public.hb_save_num(p_data, 'autoBonus') - public.hb_save_num(prev.data, 'autoBonus') - gA;
@@ -249,6 +360,7 @@ begin
       elsif uW > bW then why := 'aw';
       elsif uL > bL then why := 'loops';
       elsif uA > bA then why := 'auto';
+      elsif bX + xS > 2 * 5000 then why := 'xch';
       end if;
     elsif why is null then
       if public.hb_save_num(p_data, 'gold') > 1000000000 or public.hb_save_num(p_data, 'stones') > 100000 or public.hb_save_num(p_data, 'aw') > 3000 then why := 'first'; end if;
@@ -266,7 +378,7 @@ begin
       if why is null and prev.data is not null and nNew > bI + gI then why := 'items';
       elsif why is null and prev.data is null and nNew > 6 + gI then why := 'items'; end if;
       if why is null and prev.data is not null then
-        nb := jsonb_build_object('g', bG - greatest(0, uG), 's', bS - greatest(0, uS), 'w', bW - greatest(0, uW), 'l', bL - greatest(0, uL), 'a', bA - greatest(0, uA), 'i', bI - greatest(0, nNew - gI));
+        nb := jsonb_build_object('g', bG - greatest(0, uG), 's', bS - greatest(0, uS), 'w', bW - greatest(0, uW), 'l', bL - greatest(0, uL), 'a', bA - greatest(0, uA), 'i', bI - greatest(0, nNew - gI), 'x', bX + xS, 'xd', xd);
       end if;
     end if;
     if why is not null then

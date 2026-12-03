@@ -101,6 +101,10 @@
  "ui/lobby.79": "Beta Board",
  "ui/lobby.80": "Report bugs · share ideas",
  "ui/lobby.81": "{txt} (auto {n}s)",
+ "ui/lobby.82": "Errands",
+ "ui/lobby.83": "Rewards from Mom and Dad are ready!",
+ "ui/lobby.84": "Mom and Dad's errands — claim anywhere",
+ "ui/lobby.85": "<i class=\"tget\">Claim</i>",
  "ui/menu.1": "Skills",
  "ui/menu.2": "Gear",
  "ui/menu.3": "Bori",
@@ -275,5 +279,6 @@
  "ui/menu.174": "Switch to a higher-grade item to go further",
  "ui/menu.175": "Only Mythic and Transcendent items can Limit Break",
  "ui/menu.176": " · <span class=\"ecap\">Max +{v1}</span>",
- "ui/menu.177": "<b>{v1} items go up to +{cap}</b> · {v2}{v3}"
+ "ui/menu.177": "<b>{v1} items go up to +{cap}</b> · {v2}{v3}",
+ "ui/menu.178": "Errands"
 }

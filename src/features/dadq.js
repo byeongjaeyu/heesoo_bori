@@ -19,8 +19,7 @@ import { itemURL } from '../draw/render.js';
 import { ICONS } from '../draw/sprites.js';
 import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
-import { momReady, momCur } from './momq.js';
-import { PV } from '../net/pvp.js';
+import { momReady, momCur, momHtml } from './momq.js';
 
 export const DAD_PER_DAY = 3;
 export const DADQ = [
@@ -56,11 +55,12 @@ export function dadRoll(pd) {
   const pool = Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.rar === r && it.tier && !it.bossOnly && !it.quest && !it.job && !it.start && (!it.bori || pd.boriJoined); });
   return pool.length ? { kind: 'item', id: choice(pool), rar: r } : { kind: 'gold', mul: 1, gold: dadGoldBase(pd) };
 }
+const DAD_JUST = { t: 0 };
 export function dadClaim() {
   const pd = G.pd; if (!pd || !dadReady(pd)) return; const d = pd.dadq, res = dadRoll(pd);
   if (res.kind === 'gold') { pd.gold += res.gold; toast(tt('features/dadq.26', { v1: res.gold.toLocaleString(), v2: res.mul >= 5 ? tt('features/dadq.14', { mul: res.mul }) : '' }), res.mul >= 5 ? 'lvl' : 'gold'); sfx('coin'); }
   else { res.got = giveItem(res.id); if (res.rar >= 4) sfx('lvl'); }
-  d.n = (d.n || 0) + 1; d.q = null; d.last = res; dq(pd);
+  d.n = (d.n || 0) + 1; d.q = null; d.last = res; DAD_JUST.t = Date.now(); dq(pd);
   saveGame(); dadRender(true);
 }
 
@@ -80,12 +80,14 @@ function boxHtml(r) {
   if (r.kind === 'gold') return tt('features/dadq.27', { v1: r.mul >= 5 ? ' big' : '', v2: iconURL('i_coin', ICONS.coin), v3: r.gold.toLocaleString(), v4: r.mul > 1 ? `<em>×${r.mul}${r.mul >= 5 ? tt('features/dadq.16') : ''}</em>` : '' });
   const it = ITEMS[r.id]; return tt('features/dadq.28', { rar: r.rar, v1: itemURL(r.id), v2: RARITY[r.rar], name: it.name, v3: r.got === 'dup' || r.got === 'fed' ? tt('features/dadq.17') : '' });
 }
-export function dadRender(justGot) {
-  const pd = G.pd, el = $('#dadqBody'); if (!pd || !el) return; const c = dadCur(pd), d = c.d;
+export function dadRender(justGot) { const el = $('#dadqBody'); if (G.pd && el) el.innerHTML = dadHtml(G.pd, justGot); }
+/** 아빠 심부름 카드 (광장 창 · 메뉴 「심부름」 탭 공용). justGot = 방금 상자 연 결과 보여 주기 */
+export function dadHtml(pd, justGot) {
+  const c = dadCur(pd), d = c.d;
   const say = justGot ? (d.last && (d.last.rar >= 4 || d.last.mul >= 5) ? tt('features/dadq.18') : tt('features/dadq.19'))
     : c.done ? tt('features/dadq.20') : c.v >= c.q.n ? tt('features/dadq.21') : c.q.say;
   const P = DAD_BOX, pct = P.rar.map((w, i) => `${RARITY[i]} ${w}`).join(' · ');
-  el.innerHTML = `<div class="mqsay"><img src="${faceURL('papa')}" alt=""><p>「${say}」</p></div>`
+  return `<div class="mqsay"><img src="${faceURL('papa')}" alt=""><p>「${say}」</p></div>`
     + (justGot ? boxHtml(d.last) : '')
     + (c.done ? tt('features/dadq.22', { DAD_PER_DAY })
       : tt('features/dadq.29', { v1: c.v >= c.q.n ? ' done' : '', v2: (d.n || 0) + 1, DAD_PER_DAY, t: c.q.t, v3: Math.round(c.v / c.q.n * 100), v4: c.v.toLocaleString(), v5: c.q.n.toLocaleString(), v6: iconURL('i_coin', ICONS.coin), v7: c.v >= c.q.n ? '' : 'disabled', v8: c.v >= c.q.n ? tt('features/dadq.23') : tt('features/dadq.24') }))
@@ -95,7 +97,7 @@ export function dadRender(justGot) {
 // ===================== 광장 심부름 알리기 (12/1 사용자 「광장 퀘스트 인지처리」) =====================
 // 로비: 소셜 탭 점 + 광장 줄 설명·배지(npcHint). 필드: 엄마·아빠 심부름을 다 하면 한 번 토스트(npcWatch, 1초마다).
 /** 아빠 심부름 — 오늘 이미 받은 게 있을 때만 봄(여기서 새로 시작시키지 않음: 「받은 뒤부터 셈」) */
-const dadPeek = pd => { const d = pd.dadq; return !!d && d.day === todayKey() && d.q != null && dadReady(pd); };
+const dadPeek = pd => dadReady(pd); // 12/3 심부름 탭: 아빠 심부름은 날이 바뀌면 저절로 시작(광장에 안 가도 됨)
 /** 로비 광장 줄: { dot, sub, tag } — dot = 소셜 탭 점 */
 export function npcHint(pd) {
   if (FORCE_EASY || !pd) return { dot: false, sub: '', tag: '' };
@@ -109,7 +111,7 @@ export function npcHint(pd) {
 const NPC_TOLD = { mom: false, dad: false };
 /** 필드에서 심부름을 다 하면 한 번 알림 (광장 밖, 랭킹 등록한 희수) */
 export function npcWatch() {
-  if (FORCE_EASY || G.state !== 'play' || G.plaza || G.pvp || !G.pd || PV.notReg === true) return;
+  if (FORCE_EASY || G.state !== 'play' || G.plaza || G.pvp || !G.pd) return;
   const pd = G.pd;
   for (const [k, ok, msg] of [['mom', momReady(pd) && momCur(pd).q.kind !== 'talk', tt('features/dadq.36')], ['dad', dadPeek(pd), tt('features/dadq.37')]]) {
     if (ok && !NPC_TOLD[k]) { NPC_TOLD[k] = true; toast(msg, 'lvl'); }
@@ -117,3 +119,15 @@ export function npcWatch() {
   }
 }
 export function npcBoot() { if (FORCE_EASY) return; setInterval(() => { try { npcWatch(); } catch (e) { } }, 1000); }
+
+// ===================== 메뉴 「심부름」 탭 (12/3 사용자 「퀘스트를 따로 들어가서 받는 게 번거로움」 게시판 5번) =====================
+// 엄마·아빠 심부름을 어디서나(필드·로비 메뉴) 보고 받기. 광장 NPC 창도 그대로(같은 카드).
+export function questTabHtml(pd) {
+  mq0(pd); // 탭을 열면 엄마에게 인사한 셈
+  const just = Date.now() - DAD_JUST.t < 8000;
+  return tt('features/dadq.38', { v1: momHtml(pd), v2: dadHtml(pd, just) })
+    + tt('features/dadq.39');
+}
+const mq0 = pd => { pd.momq = pd.momq || /** @type {any} */ ({}); pd.momq.hi = 1; };
+/** 메뉴 탭 배지 */
+export const questReady = pd => !FORCE_EASY && !!pd && (momReady(pd) || dadReady(pd));

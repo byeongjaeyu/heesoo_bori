@@ -22,18 +22,17 @@ function awkGain(x) {
   const pd = G.pd; pd.aw = pd.aw || 0; pd.ap = pd.ap || 0; pd.xp += x; let n = 0;
   while (pd.xp >= awkNeed(pd.aw)) { pd.xp -= awkNeed(pd.aw); pd.aw++; pd.ap++; n++; }
   if (!n) return;
-  calcStats(); G.fx.push({ k: 'lvl', x: G.P.x, y: G.P.y, t: 0, dur: 1.3 }); sfx('lvl');
+  calcStats(); if (G.P) G.fx.push({ k: 'lvl', x: G.P.x, y: G.P.y, t: 0, dur: 1.3 }); sfx('lvl'); // 로비 메뉴(심부름 탭)에선 G.P 없음
   emit('toast', tt('core/progress.1', { aw: pd.aw }), 'lvl'); emit('toast', tt('core/progress.2') + n + tt('core/progress.3'), 'sub');
-  emit('bubble', G.P, choice([tt('core/progress.4'), tt('core/progress.5'), tt('core/progress.6')]), 1.2); saveGame();
+  if (G.P) emit('bubble', G.P, choice([tt('core/progress.4'), tt('core/progress.5'), tt('core/progress.6')]), 1.2); saveGame();
 }
 export const awkLv = k => ((G.pd && G.pd.awp) || {})[k] || 0;
 function levelUp() {
-  const pd = G.pd; calcStats(); G.P.hp = G.st.hp; G.P.mp = G.st.mp;
-  G.fx.push({ k: 'lvl', x: G.P.x, y: G.P.y, t: 0, dur: 1.3 }); sfx('lvl');
+  const pd = G.pd; calcStats(); if (G.P) { G.P.hp = G.st.hp; G.P.mp = G.st.mp; G.fx.push({ k: 'lvl', x: G.P.x, y: G.P.y, t: 0, dur: 1.3 }); } sfx('lvl');
   emit('toast', `LEVEL UP!  Lv.${pd.lv}`, 'lvl'); emit('toast', tt('core/progress.7'), 'sub');
   for (const id in SKILLS) { const s = SKILLS[id]; if (s.req === pd.lv && (s.who === 'h' || pd.boriJoined)) emit('toast', tt('core/progress.8', { name: s.name }), 'item r2'); }
   if (pd.lv >= 3 && !pd.boriJoined) G.pendingEvent = 'bori';
-  emit('bubble', G.P, choice([tt('core/progress.9'), tt('core/progress.10'), tt('core/progress.11')]), 1.2);
+  if (G.P) emit('bubble', G.P, choice([tt('core/progress.9'), tt('core/progress.10'), tt('core/progress.11')]), 1.2);
   saveGame();
 }
 

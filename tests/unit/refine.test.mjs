@@ -2,12 +2,14 @@ import { describe, test, expect } from 'vitest';
 import { g, fresh, withRandom } from './helpers.mjs';
 
 describe('강화석 교환소', () => {
-  test('하루 300개, 100개마다 값 두 배 (300개 전부 210만G)', () => {
+  test('하루 5,000개, 많이 살수록 비쌈 (300개 210만G · 5,000개 9,260만G)', () => {
     expect(g.xchCost(0, 100)).toBe(300000); expect(g.xchCost(0, 300)).toBe(2100000); expect(g.xchCost(150, 10)).toBe(60000);
+    expect(g.xchCost(0, 5000)).toBe(92600000); expect(g.xchCost(295, 10)).toBe(5 * 12000 + 5 * 15000); expect(g.XCH_MAX).toBe(5000);
   });
   test('한도·골드 안에서만 삼', () => {
-    const pd = fresh({ gold: 1e9, stones: 0 }); g.xchBuy(Infinity); expect(pd.stones).toBe(300); expect(pd.gold).toBe(1e9 - 2100000);
-    g.xchBuy(10); expect(pd.stones).toBe(300); // 오늘 한도
+    const pd = fresh({ gold: 1e9, stones: 0 }); g.xchBuy(Infinity); expect(pd.stones).toBe(5000); expect(pd.gold).toBe(1e9 - 92600000);
+    g.xchBuy(10); expect(pd.stones).toBe(5000); // 오늘 한도
+    const p3 = fresh({ gold: 2100000 + 15000 * 3 + 100, stones: 0 }); g.xchBuy(Infinity); expect(p3.stones).toBe(303); expect(p3.gold).toBe(100); // 구간 넘어가며 골드 끝까지
     const p2 = fresh({ gold: 31000, stones: 0 }); g.xchBuy(Infinity); expect(p2.stones).toBe(10); expect(p2.gold).toBe(1000);
   });
 });

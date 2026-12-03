@@ -9,6 +9,7 @@ declare u uuid := auth.uid(); prev public.hb_saves; h numeric := 0; g record; wh
   k text; d record; nNew int := 0; newKeys text[] := '{}';
   bd jsonb; nb jsonb; bG numeric; bS numeric; bW numeric; bL numeric; bA numeric; bI numeric; cG numeric := 0; cS numeric := 0;
   uG numeric := 0; uS numeric := 0; uW numeric := 0; uL numeric := 0; uA numeric := 0; e record; nv int; pv int; cap int; lv int; jb jsonb;
+  xp numeric := 0; xS numeric := 0; xG numeric := 0; xLo numeric := 0; xd text; bX numeric := 0; t jsonb;
 begin
   if u is null then raise exception 'hb:auth'; end if;
   if p_data is null and p_ep2 is null then return jsonb_build_object('ok', false, 'reason', 'empty'); end if;
@@ -53,8 +54,18 @@ begin
       bL := least({{save.loops.0}}, coalesce((bd ->> 'l')::numeric, {{save.loops.0}}) + {{save.loops.1}} * h);
       bA := least({{save.auto.0}}, coalesce((bd ->> 'a')::numeric, {{save.auto.0}}) + {{save.auto.1}} * h);
       bI := least({{save.items.0}}, coalesce((bd ->> 'i')::numeric, {{save.items.0}}) + {{save.items.1}} * h);
-      uG := public.hb_save_num(p_data, 'gold') - public.hb_save_num(prev.data, 'gold') + cG - gG + dG;
-      uS := public.hb_save_num(p_data, 'stones') - public.hb_save_num(prev.data, 'stones') + cS - gS + dS;
+      -- 강화석 교환소(12/3): 그 사이 산 개수만큼 강화석 한도에서 빼고, 그 값(구간별)만큼 골드가 줄었어야 함. 서버 날짜(한국)로 하루 2배까지(기기 시간대 차이 여유)
+      if coalesce(p_data -> 'xch' ->> 'day', '') <> '' then
+        xp := case when prev.data -> 'xch' ->> 'day' = p_data -> 'xch' ->> 'day' then coalesce(public.hb_save_num(prev.data -> 'xch', 'n'), 0) else 0 end;
+        xS := least(greatest(coalesce(public.hb_save_num(p_data -> 'xch', 'n'), 0) - xp, 0), {{stoneShop.max}});
+        for t in select value from jsonb_array_elements({{json stoneShop.tiers}}) loop
+          xG := xG + greatest(0, least(xp + xS, xLo + (t ->> 0)::numeric) - greatest(xp, xLo)) * (t ->> 1)::numeric; xLo := xLo + (t ->> 0)::numeric;
+        end loop;
+      end if;
+      xd := to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD');
+      bX := case when bd ->> 'xd' = xd then coalesce((bd ->> 'x')::numeric, 0) else 0 end;
+      uG := public.hb_save_num(p_data, 'gold') - public.hb_save_num(prev.data, 'gold') + cG - gG + dG + xG;
+      uS := public.hb_save_num(p_data, 'stones') - public.hb_save_num(prev.data, 'stones') + cS - gS + dS - xS;
       uW := public.hb_save_num(p_data, 'aw') - greatest(public.hb_save_num(prev.data, 'aw'), gW);
       uL := public.hb_save_loops(p_data) - public.hb_save_loops(prev.data) - gL;
       uA := public.hb_save_num(p_data, 'autoBonus') - public.hb_save_num(prev.data, 'autoBonus') - gA;
@@ -63,6 +74,7 @@ begin
       elsif uW > bW then why := 'aw';
       elsif uL > bL then why := 'loops';
       elsif uA > bA then why := 'auto';
+      elsif bX + xS > 2 * {{stoneShop.max}} then why := 'xch';
       end if;
     elsif why is null then
       if public.hb_save_num(p_data, 'gold') > {{save.first.gold}} or public.hb_save_num(p_data, 'stones') > {{save.first.stones}} or public.hb_save_num(p_data, 'aw') > {{save.first.aw}} then why := 'first'; end if;
@@ -80,7 +92,7 @@ begin
       if why is null and prev.data is not null and nNew > bI + gI then why := 'items';
       elsif why is null and prev.data is null and nNew > {{save.items.0}} + gI then why := 'items'; end if;
       if why is null and prev.data is not null then
-        nb := jsonb_build_object('g', bG - greatest(0, uG), 's', bS - greatest(0, uS), 'w', bW - greatest(0, uW), 'l', bL - greatest(0, uL), 'a', bA - greatest(0, uA), 'i', bI - greatest(0, nNew - gI));
+        nb := jsonb_build_object('g', bG - greatest(0, uG), 's', bS - greatest(0, uS), 'w', bW - greatest(0, uW), 'l', bL - greatest(0, uL), 'a', bA - greatest(0, uA), 'i', bI - greatest(0, nNew - gI), 'x', bX + xS, 'xd', xd);
       end if;
     end if;
     if why is not null then

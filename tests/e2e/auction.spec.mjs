@@ -111,3 +111,32 @@ test('1:1 교환: 받은 제안 수락, 새 제안 보내기, 자격 안내', as
   await expect(page.locator('#aucBody .xcwarn')).toContainText('구글·카카오 계정을 연결한');
   await expect(page.locator('[data-auc="xcLink"]')).toBeVisible();
 });
+
+test('경매장 강화석: 묶음 둘러보기·즉시 구매(선물함으로 강화석), 강화석 올리기', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 40, gold: 5000000, stones: 500 });
+  await page.evaluate(MOCK_SB);
+  await page.evaluate(() => {
+    PV.me = { nickname: '나' };
+    window.__auc = [{ id: 's1', def: 'stones', rar: 0, slot: 'stones', qty: 300, enh: 0, start: 2000000, buyout: 3600000, bid: null, bids: 0, min: 2000000, ends: new Date(Date.now() + 5 * 3600e3).toISOString(), seller: '딸기요정77' }];
+  });
+  await tap(page, '#tAuc');
+  const c = page.locator('#aucBody .aucc', { hasText: '강화석 ×300' });
+  await expect(c).toContainText('딸기요정77'); await expect(c).toContainText('1개 약 12,000G');
+  await expect(page.locator('#aucBody [data-auc="slot"][data-v="stones"]')).toHaveText('강화석');
+  await c.locator('[data-auc="buy"]').click();
+  await expect(page.locator('#confirmT')).toContainText('강화석 ×300');
+  await page.click('#cfYes');
+  await expect.poll(() => page.evaluate(() => loadGame().stones), { timeout: 5000 }).toBe(800);
+  expect(await page.evaluate(() => loadGame().gold)).toBe(1400000);
+  // 올리기
+  await page.click('[data-auc-tab="sell"]');
+  await page.locator('#aucBody [data-auc="sel"][data-v="stones"]').click();
+  await page.locator('#aucQty').fill(''); await page.locator('#aucQty').pressSequentially('250');
+  await page.locator('#aucStart').fill(''); await page.locator('#aucStart').pressSequentially('2500000');
+  await page.screenshot({ path: 'test-results/auc-stone-sell-390.png' });
+  await page.click('[data-auc="stoneGo"]');
+  await page.click('#cfYes');
+  await expect(page.locator('#toasts')).toContainText('강화석 ×250');
+  expect(await page.evaluate(() => [loadGame().stones, __aucCalls.find(x => x[0] === 'hb_auc_list_stones')[1]])).toEqual([550, { p_qty: 250, p_start: 2500000, p_buyout: null, p_hours: 24 }]);
+});
