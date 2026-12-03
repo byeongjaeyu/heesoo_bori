@@ -438,7 +438,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;padding:0;c
 .tchap{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tch{font-family:inherit;font-size:13px;padding:7px 4px;border:2px solid #2b1b24;border-radius:12px;background:rgba(255,255,255,.85);color:var(--ink);box-shadow:0 3px 0 #2b1b24;cursor:pointer;white-space:nowrap}
 .tch b{color:#e0407a}.tch.on{background:linear-gradient(#fff,#ffe0ef);outline:3px solid #ff7ab8;outline-offset:-5px}.tch.lock{opacity:.6}.tch em{font-style:normal;font-size:9px;background:#ff3b5c;color:#fff;border-radius:6px;padding:0 4px;vertical-align:2px}.tch small{font-size:10px;color:#888}
-.xch .nm small{font-size:11px;color:#888;margin-left:4px}.xchbtns{display:flex;gap:6px;margin-top:6px}.xchbtns .btn{flex:1}
+.xch .nm small{font-size:11px;color:#888;margin-left:4px}.xchbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.xchbtns .btn{flex:1 1 calc(50% - 3px);min-width:0;white-space:normal}.xchbtns .btn:last-child{flex-basis:100%}
 .refc .nm small{font-size:11px;color:#777;font-weight:normal}.refl{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #eee;border-radius:10px;padding:5px 8px;margin-top:5px;font-size:13px}
 .refl span{flex:1}.refl em{font-style:normal;font-size:10px;padding:1px 6px;border-radius:6px;background:#eee;color:#666}.refl.none{color:#aaa;border-style:dashed}
 .refl.g1{border-color:#9fd0f5}.refl.g1 em{background:#3a9ad9;color:#fff}.refl.g2{border-color:#ffc27a;background:#fff8ee}.refl.g2 em{background:#ff9a2a;color:#fff}
@@ -556,6 +556,7 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .card.aucc{align-items:flex-start;row-gap:6px}.card.aucc .aucact{flex-basis:100%;margin-left:0}.card.aucc .mid .nm{white-space:normal}
 .aucf .btn.sm{padding:3px 9px;font-size:12px}
 /* 경매장 필터: 탭(큰 버튼)과 구분되는 작은 칩 + 묶음마다 이름표·여백 */
+.auccat{display:flex;background:#f3d3e2;border:2px solid #2b1b24;border-radius:12px;padding:3px;gap:3px;margin:2px 0 10px}.auccat button{flex:1;font:inherit;font-size:13px;font-weight:bold;padding:7px 0;border:0;border-radius:9px;background:transparent;color:#8a2f5c;cursor:pointer}.auccat button.on{background:#fff;color:#2b1b24;box-shadow:0 2px 0 #c93d78}
 .aucfil{display:flex;flex-direction:column;gap:8px;background:#fff3f8;border:2px solid #f3d3e2;border-radius:12px;padding:10px;margin:2px 0 6px}
 .aucf{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .aucf .lb{width:30px;flex:none;font-size:11px;font-weight:bold;color:#8a2f5c}

@@ -121,16 +121,23 @@ test('경매장 강화석: 묶음 둘러보기·즉시 구매(선물함으로 �
     window.__auc = [{ id: 's1', def: 'stones', rar: 0, slot: 'stones', qty: 300, enh: 0, start: 2000000, buyout: 3600000, bid: null, bids: 0, min: 2000000, ends: new Date(Date.now() + 5 * 3600e3).toISOString(), seller: '딸기요정77' }];
   });
   await tap(page, '#tAuc');
+  // 장비 / 강화 / 기타 탭 — 장비 탭엔 강화석 묶음이 안 보임
+  await expect(page.locator('#aucBody .auccat button')).toHaveText(['장비', '강화', '기타']);
+  await expect(page.locator('#aucBody .aucc', { hasText: '강화석 ×300' })).toHaveCount(0);
+  await page.click('#aucBody [data-auc="cat"][data-v="enh"]');
   const c = page.locator('#aucBody .aucc', { hasText: '강화석 ×300' });
   await expect(c).toContainText('딸기요정77'); await expect(c).toContainText('1개 약 12,000G');
-  await expect(page.locator('#aucBody [data-auc="slot"][data-v="stones"]')).toHaveText('강화석');
+  await expect(page.locator('#aucBody [data-auc="rar"]')).toHaveCount(0); // 강화 탭엔 등급 필터 없음
+  await page.screenshot({ path: 'test-results/auc-cat-enh-390.png' });
+  await page.click('#aucBody [data-auc="cat"][data-v="etc"]'); await expect(page.locator('#aucBody')).toContainText('기타 물건은 아직 없어요');
+  await page.click('#aucBody [data-auc="cat"][data-v="enh"]');
   await c.locator('[data-auc="buy"]').click();
   await expect(page.locator('#confirmT')).toContainText('강화석 ×300');
   await page.click('#cfYes');
   await expect.poll(() => page.evaluate(() => loadGame().stones), { timeout: 5000 }).toBe(800);
   expect(await page.evaluate(() => loadGame().gold)).toBe(1400000);
   // 올리기
-  await page.click('[data-auc-tab="sell"]');
+  await page.click('[data-auc-tab="sell"]'); // 고른 종류(강화) 그대로 → 강화석 올리기 카드
   await page.locator('#aucBody [data-auc="sel"][data-v="stones"]').click();
   await page.locator('#aucQty').fill(''); await page.locator('#aucQty').pressSequentially('250');
   await page.locator('#aucStart').fill(''); await page.locator('#aucStart').pressSequentially('2500000');

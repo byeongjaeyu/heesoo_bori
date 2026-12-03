@@ -73,7 +73,7 @@
  "ui/lobby.51": "Social",
  "ui/lobby.52": "Modes with rewards and rankings",
  "ui/lobby.53": "Stone Exchange",
- "ui/lobby.54": "Buy Enhance Stones with gold · 300 a day",
+ "ui/lobby.54": "Buy Enhance Stones with gold · {max} a day",
  "ui/lobby.55": "Auction House",
  "ui/lobby.56": "Buy and sell Legendary+ gear",
  "ui/lobby.57": "1:1 Trade",

@@ -50,7 +50,7 @@ export const MOCK_SB = `(() => {
     if (name === 'hb_claim_items') return { data: window.__deliver || [], error: null };
     // 경매장 (가짜): __auc 목록, 입찰·등록 기록 __aucCalls
     if (name.startsWith('hb_auc_')) { const A = window.__auc = window.__auc || [], C = window.__aucCalls = window.__aucCalls || []; C.push([name, args]);
-      if (name === 'hb_auc_browse') return { data: A.filter(a => a.state !== 'sold'), error: null };
+      if (name === 'hb_auc_browse') { const sl = args.p_slot || ''; return { data: A.filter(a => a.state !== 'sold' && (!sl || (sl === 'gear' ? a.def !== 'stones' : sl === 'stones' ? a.def === 'stones' : sl === 'etc' ? false : a.slot === sl))), error: null }; }
       if (name === 'hb_auc_mine') return { data: { selling: A.filter(a => a.mine), bidding: A.filter(a => a.top), done: [] }, error: null };
       if (name === 'hb_auc_list') { A.push({ id: 'a' + (A.length + 1), def: args.p_key.split('#')[0], rar: 5, slot: 'weapon', enh: 0, start: args.p_start, buyout: args.p_buyout, bid: null, bids: 0, min: args.p_start, ends: new Date(Date.now() + args.p_hours * 3600e3).toISOString(), seller: '나', mine: true }); return { data: { ok: true, id: 'a' + A.length }, error: null }; }
       if (name === 'hb_auc_list_stones') { A.push({ id: 'a' + (A.length + 1), def: 'stones', rar: 0, slot: 'stones', qty: args.p_qty, enh: 0, start: args.p_start, buyout: args.p_buyout, bid: null, bids: 0, min: args.p_start, ends: new Date(Date.now() + args.p_hours * 3600e3).toISOString(), seller: '나', mine: true }); return { data: { ok: true, id: 'a' + A.length }, error: null }; }

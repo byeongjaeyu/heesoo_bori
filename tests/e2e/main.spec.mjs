@@ -461,6 +461,8 @@ test('재련·교환소: 장비 탭에서 재련, 배달앱에서 강화석 교�
   const s0 = await page.evaluate(() => loadGame().stones);
   await page.click('[data-m="xch"][data-v="10"]');
   expect(await page.evaluate(() => [loadGame().stones, loadGame().gold])).toEqual([s0 + 10, 10000000 - 1500000 - 30000]);
+  // 버튼 3개가 카드 밖으로 안 넘침 (12/3 모바일에서 가로로 깨짐)
+  expect(await page.evaluate(() => { const c = document.querySelector('.card.xch').getBoundingClientRect(); return [...document.querySelectorAll('.xchbtns .btn')].every(b => b.getBoundingClientRect().right <= c.right + 0.5); })).toBe(true);
   // 「살 수 있는 만큼」은 확인 창 → 아니요면 그대로, 예면 구간 값 따라 골드 되는 만큼(290 + 15,000G 구간 426 = 716개)
   await page.click('[data-m="xch"][data-v="max"]');
   await expect(page.locator('#confirm')).toBeVisible(); await expect(page.locator('#confirmT')).toContainText('716개');

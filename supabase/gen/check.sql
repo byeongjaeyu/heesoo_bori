@@ -1,6 +1,6 @@
 -- 자동 생성 파일 — 운영 DB 에서 실행하면 supabase/gen/functions.sql 과 다른(또는 없는) 함수만 나옴. 빈 결과 = 같음.
 select x.name from (values
-  ('hb_auc_browse', 'd3ebd8a49dd6dd524de5214678a8cd27'),
+  ('hb_auc_browse', '89cc9b757584b8ea5fe58842259ac6b4'),
   ('hb_auc_close', 'c80a913871ca4ac17d2cb9e1d92f449e'),
   ('hb_auc_list', '2971b699d760c419157c8a2d06179828'),
   ('hb_auc_list_stones', 'c164e39152381ce317499846dd25a9f9'),

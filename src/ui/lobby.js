@@ -40,6 +40,7 @@ import { npcHint, questReady } from '../features/dadq.js';
 import { endCut, playCut } from '../story/story.js';
 import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
+import { XCH_MAX } from '../core/refine.js';
 
 export let TITLE_PD = /** @type {any} */ (null);
 export function setTitlePd(pd) { TITLE_PD = pd; }
@@ -133,7 +134,7 @@ export function showTitle() {
       + tt('ui/lobby.20', { v1: raidBossURL(rb) })
       + tt('ui/lobby.37', { v1: I('tower'), v2: towerBest(saved) ? tt('ui/lobby.21') + towerBest(saved) + tt('ui/lobby.22') : tt('ui/lobby.23') }) + '</div>'
       + `<div class="tsp" data-nav="shop" hidden>${head(tt('ui/lobby.50'))}`
-      + row('tXch', I('stone'), tt('ui/lobby.53'), tt('ui/lobby.54'))
+      + row('tXch', I('stone'), tt('ui/lobby.53'), tt('ui/lobby.54', { max: XCH_MAX.toLocaleString() }))
       + row('tAuc', I('auc'), tt('ui/lobby.55'), tt('ui/lobby.56'))
       + row('tXc', I('swords'), tt('ui/lobby.57'), tt('ui/lobby.58')) + '</div>' : '')
     + `<div class="tsp" data-nav="soc" hidden>${head(tt('ui/lobby.51'))}`

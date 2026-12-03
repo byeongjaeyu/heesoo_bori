@@ -15,7 +15,7 @@ begin
       a.created_at o2
     from public.hb_auctions a left join public.hb_fighters f on f.user_id = a.seller
     where a.state = 'open' and a.ends_at > now()
-      and (coalesce(p_slot, '') = '' or (p_slot = 'bori' and a.slot in ('bcloth', 'btoy')) or a.slot = p_slot)
+      and (coalesce(p_slot, '') = '' or (p_slot = 'gear' and a.slot <> 'stones') or (p_slot = 'bori' and a.slot in ('bcloth', 'btoy')) or a.slot = p_slot)
       and (a.slot = 'stones' or a.rar >= coalesce(p_rar, 0))
     order by 2, 3 limit 60) x;
   return res;
