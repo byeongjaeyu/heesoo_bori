@@ -386,11 +386,11 @@ begin
       -- 남은 한도(bud): 기본값까지 쌓이고 시간당 채워짐 → 늘어난 만큼 깎임 (11/30: 예전엔 저장마다 기본값이 새로 생겨서 1분마다 조금씩 올리면 통과)
       bd := coalesce(prev.bud, '{}'::jsonb);
       bG := least(50000000, coalesce((bd ->> 'g')::numeric, 50000000) + 30000000 * h);
-      bS := least(5000, coalesce((bd ->> 's')::numeric, 5000) + 1500 * h);
+      bS := least(20000, coalesce((bd ->> 's')::numeric, 20000) + 5000 * h);
       bW := least(30, coalesce((bd ->> 'w')::numeric, 30) + 15 * h);
       bL := least(5, coalesce((bd ->> 'l')::numeric, 5) + 15 * h);
       bA := least(43200, coalesce((bd ->> 'a')::numeric, 43200) + 7200 * h);
-      bI := least(6, coalesce((bd ->> 'i')::numeric, 6) + 3 * h);
+      bI := least(30, coalesce((bd ->> 'i')::numeric, 30) + 30 * h);
       -- 강화석 교환소(12/3): 그 사이 산 개수만큼 강화석 한도에서 빼고, 그 값(구간별)만큼 골드가 줄었어야 함. 서버 날짜(한국)로 하루 2배까지(기기 시간대 차이 여유)
       if coalesce(p_data -> 'xch' ->> 'day', '') <> '' then
         xp := case when prev.data -> 'xch' ->> 'day' = p_data -> 'xch' ->> 'day' then coalesce(public.hb_save_num(prev.data -> 'xch', 'n'), 0) else 0 end;
@@ -427,7 +427,7 @@ begin
         end if;
       end loop;
       if why is null and prev.data is not null and nNew > bI + gI then why := 'items';
-      elsif why is null and prev.data is null and nNew > 6 + gI then why := 'items'; end if;
+      elsif why is null and prev.data is null and nNew > 30 + gI then why := 'items'; end if;
       if why is null and prev.data is not null then
         nb := jsonb_build_object('g', bG - greatest(0, uG), 's', bS - greatest(0, uS), 'w', bW - greatest(0, uW), 'l', bL - greatest(0, uL), 'a', bA - greatest(0, uA), 'i', bI - greatest(0, nNew - gI), 'x', bX + xS, 'xd', xd);
       end if;
