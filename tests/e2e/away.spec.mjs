@@ -65,3 +65,24 @@ test('메뉴를 열어도 자동사냥이면 뒤에서 계속 사냥 (출구로�
   const m0 = await page.evaluate(() => G.pd.stats.time); await page.waitForTimeout(500);
   expect(await page.evaluate(() => G.pd.stats.time)).toBe(m0);
 });
+
+test('자동사냥은 벽·구석에 몰리지 않고 가운데 쪽으로 돌아옴', async ({ page }) => {
+  await withSave(page, URL_MAIN, { lv: 30, gold: 1000 });
+  await enterZone(page, 1);
+  const r = await page.evaluate(() => {
+    const W = G.world, P = G.P; G.enemies.length = 0; G.drops.length = 0; G.auto = true; G.autoManT = 0;
+    // ① 할 게 없을 때 아래 구석에 있으면 가운데 쪽으로
+    P.x = 40; P.y = W.H - 40; autoTick(0.016); const idle = G.autoMove.slice();
+    // ② 위험 원이 벽 쪽으로 밀어도 벽으로 안 감
+    P.x = W.W / 2; P.y = W.H - 36; G.fx.push({ k: 'circle', x: P.x, y: P.y - 10, r: 40, t: 0, dur: 9 }); autoTick(0.016); const dz = G.autoMove.slice(); G.fx.length = 0;
+    // ③ 자동사냥 3분(시뮬레이션) 동안 맵 아래 15%에 머문 시간
+    P.x = W.W / 2; P.y = W.H - 80; G.st.hp = P.hp = 1e9; let low = 0, n = 0;
+    for (let i = 0; i < 180 * 30; i++) { update(1 / 30); if (G.state !== 'play') break; n++; if (P.y > W.H - (W.H - 34) * 0.15) low++; }
+    return { idle, dz, low: low / Math.max(1, n), n };
+  });
+  expect(r.idle[0]).toBeGreaterThan(0); expect(r.idle[1]).toBeLessThan(0);
+  expect(r.dz[1]).toBeLessThanOrEqual(0.1);
+  expect(r.n).toBeGreaterThan(1000);
+  console.log('아래쪽 비율', r.low.toFixed(2), r.n);
+  expect(r.low).toBeLessThan(0.35);
+});

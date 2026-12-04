@@ -2,7 +2,7 @@
 
 
 
-import { choice, todayKey } from '../core/util.js';
+import { choice, clamp, todayKey } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { PREMIUM, SKILLS } from '../core/data.js';
@@ -39,6 +39,20 @@ function autoDanger(P) {
   }
   return null;
 }
+/** 맵 가운데 쪽 방향과 가장자리 정도(0 = 가운데 · 1 = 벽) — 자동사냥이 벽·구석에 몰려 막히지 않게(12/4 사용자 「점점 아래로 가다가 고장」) */
+export function autoCenter(x, y) {
+  const W = G.world; if (!W) return { dx: 0, dy: 0, e: 0 };
+  const top = W.top || 34, cx = W.W / 2, cy = (top + W.H) / 2, hx = W.W / 2 - 30, hy = (W.H - top) / 2 - 30;
+  const e = Math.max(Math.abs(x - cx) / hx, Math.abs(y - cy) / hy), dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy) || 1;
+  return { dx: dx / d, dy: dy / d, e };
+}
+/** 피하는·물러나는 방향에 가운데 쪽을 섞음 — 벽 가까울수록 세게, 그래도 원래 피하던 쪽(away)에서 거꾸로 가지는 않게 */
+function towardMid(P, v) {
+  const c = autoCenter(P.x, P.y), w = clamp((c.e - 0.35) / 0.45, 0, 1) * 1.4;
+  let x = v[0] + c.dx * w, y = v[1] + c.dy * w;
+  if (x * v[0] + y * v[1] < 0.15) { const s = (-v[1] * c.dx + v[0] * c.dy) >= 0 ? 1 : -1; x = -v[1] * s; y = v[0] * s; } // 가운데가 위험한 쪽이면 옆으로 비켜 감
+  const m = Math.hypot(x, y) || 1; return [x / m, y / m];
+}
 function autoSkills(P, tgt, d) {
   const ok = id => { const lv = sk(id), S = SKILLS[id]; return lv && (P.cds[id] || 0) <= 0 && P.mp >= S.mp && P.castT <= 0; };
   const near = r => G.enemies.filter(e => !e.dead && e.spawnT <= 0 && Math.hypot(e.x - P.x, e.y - P.y) < r).length;
@@ -64,9 +78,14 @@ export function autoTick(dt) {
   if (man) G.autoManT = 1.5; G.autoManT -= dt;
   if (G.autoManT > 0) { G.autoMove = null; G.autoAtk = false; return; }
   const P = G.P, w = G.st.weapon, throwW = w.style === 'throw';
-  const dz = autoDanger(P); if (dz) { G.autoMove = dz; G.autoAtk = false; return; }
-  let tgt = null, td = 1e9;
-  for (const e of G.enemies) { if (e.dead || e.spawnT > 0) continue; let d = Math.hypot(e.x - P.x, e.y - P.y) - e.r; if (e.elite) d -= 25; if (d < td) { td = d; tgt = e; } }
+  const dz = autoDanger(P); if (dz) { G.autoMove = towardMid(P, dz); G.autoAtk = false; return; }
+  let tgt = null, td = 1e9, tk = 1e9;
+  for (const e of G.enemies) {
+    if (e.dead || e.spawnT > 0) continue; const d = Math.hypot(e.x - P.x, e.y - P.y) - e.r;
+    // 고를 땐 가장자리 적을 조금 뒤로(가운데 쪽 적 먼저) — 붙어 있는 적(50 안)은 그대로 가까운 순
+    let k = d - (e.elite ? 25 : 0); if (d > 50 && !e.boss) k += clamp((autoCenter(e.x, e.y).e - 0.55) / 0.45, 0, 1) * 70;
+    if (k < tk) { tk = k; td = d; tgt = e; }
+  }
   let drop = null, dd = 1e9; for (const o of G.drops) { const d = Math.hypot(o.x - P.x, o.y - P.y); if (d < dd) { dd = d; drop = o; } }
   let mv = [0, 0]; G.autoAtk = false;
   const hpR = P.hp / G.st.hp;
@@ -79,16 +98,18 @@ export function autoTick(dt) {
   const W = G.world, exitGo = G.exitOpen && !G.inf && !G.raid && !G.tower && W && W.gate && !G.inMenu; // 메뉴를 보는 동안엔 다음 스테이지로 안 넘어감
   if (exitGo) { const go = drop && dd < 140 ? drop : { x: W.gate.x, y: W.gate.y + 4 }, dx = go.x - P.x, dy = go.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > 2) mv = [dx / d, dy / d]; G.autoAtk = !!tgt && td < w.reach + 4;
     if (go !== drop && !G.autoExitSaid) { G.autoExitSaid = true; bubble(P, choice([tt('play/auto.11'), tt('play/auto.12'), tt('play/auto.13')]), 1.2); } }
-  else if (tgt && hpR < 0.25 && td < 60) { const dx = P.x - tgt.x, dy = P.y - tgt.y, d = Math.hypot(dx, dy) || 1; mv = [dx / d, dy / d]; G.autoAtk = td < w.reach + 4; if (Math.random() < dt * 0.6) bubble(P, choice([tt('play/auto.14'), tt('play/auto.15')]), 1); }
+  else if (tgt && hpR < 0.25 && td < 60) { const dx = P.x - tgt.x, dy = P.y - tgt.y, d = Math.hypot(dx, dy) || 1; mv = towardMid(P, [dx / d, dy / d]); G.autoAtk = td < w.reach + 4; if (Math.random() < dt * 0.6) bubble(P, choice([tt('play/auto.14'), tt('play/auto.15')]), 1); }
   else if (drop && dd < 60 && td > 28) { const dx = drop.x - P.x, dy = drop.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > 3) mv = [dx / d, dy / d]; G.autoAtk = td < w.reach + 6; }
   else if (tgt && (td < 70 || !drop || dd > 160)) {
     const dx = tgt.x - P.x, dy = (tgt.y - 2) - P.y, d = Math.hypot(dx, dy) || 1;
     const want = throwW ? Math.min(90, w.reach * 0.7) : Math.max(6, w.reach * 0.55);
-    if (d > want + 6) mv = [dx / d, dy / d]; else if (throwW && d < 40) mv = [-dx / d, -dy / d];
+    if (d > want + 6) mv = [dx / d, dy / d]; else if (throwW && d < 40) mv = towardMid(P, [-dx / d, -dy / d]);
     G.autoAtk = d < (throwW ? w.reach : w.reach + tgt.r + 6);
     if (G.autoAtk && P.atkAnim <= 0) { P.fx = dx / d; P.fy = dy / d; P.dir = dirOf(P.fx, P.fy); }
     autoSkills(P, tgt, d);
   } else if (drop) { const dx = drop.x - P.x, dy = drop.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > 3) mv = [dx / d, dy / d]; }
+  // 할 게 없으면(적·드롭 없음) 가운데 쪽으로 — 벽에 붙어 서 있지 않게
+  if (!exitGo && !mv[0] && !mv[1] && !G.autoAtk) { const cc = autoCenter(P.x, P.y); if (cc.e > 0.3) mv = [cc.dx, cc.dy]; }
   // 막혔을 때 옆으로 비켜 가기
   if (mv[0] || mv[1]) {
     const moved = Math.hypot(P.x - (G.autoLx || P.x), P.y - (G.autoLy || P.y));
