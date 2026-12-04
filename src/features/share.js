@@ -16,7 +16,7 @@ import { fighterURL, rankOpen } from '../net/rank.js';
 import { ACH_BY, ACH_COL } from './achv.js';
 import { tt } from '../sys/i18n.js';
 
-const SHARE_URL = 'https://byeongjaeyu.github.io/heesoo_bori/';
+const SHARE_URL = 'https://heesoo.online/';
 const SHARE = { blob: /** @type {Blob|null} */ (null), url: '' };
 
 /** 카드에 들어갈 정보 (세이브 + 서버 순위) */
