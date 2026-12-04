@@ -4,9 +4,8 @@
 
 | 버전 | 주소 |
 |---|---|
-| 본편 | https://byeongjaeyu.github.io/heesoo_bori/ |
-| 원터치판 (미니게임 「보리 주세요」, 탭만으로·큰 글씨) | https://byeongjaeyu.github.io/heesoo_bori/onetouch/ |
-| 소개 페이지 | https://byeongjaeyu.github.io/heesoo_bori/landing/ |
+| 본편 | https://heesoo.online |
+| 소개 페이지 | https://heesoo.online/landing/ |
 
 ## 게임 내용
 - **이야기 5장**: 1장 에버랜드 대탈출 · 2장 유료 바다낚시터 대소동 · 3장 사직 야구장 직관 대소동 · 4장 결혼 대작전 · 5장 신혼여행 전날 밤의 꿈. 장마다 스테이지 4개·보스·컷신, 깬 장은 회차를 돌수록 어려워짐(이야기 다시보기 있음).
