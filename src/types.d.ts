@@ -97,6 +97,7 @@ interface SaveData {
   ch4?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   /** 5장 (어린 시절) — sword: STAGE 3 에서 나무자재가 나무칼이 됨 */
   ch5?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number>; sword?: number };
+  ch6?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
 
   /** 각성 단계 (Lv50 이후) */
   aw?: number;

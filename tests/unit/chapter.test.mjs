@@ -84,10 +84,10 @@ describe('4장 (결혼 대작전)', () => {
 });
 
 describe('장 등록부 (src/chapters/chN.js → regChapter)', () => {
-  test('1~5장이 순서대로 등록, 스테이지 번호가 이어짐, 장마다 필요한 게 다 있음', () => {
-    const cs = g.CHAPTERS.filter(Boolean); expect(cs.map(c => c.c)).toEqual([1, 2, 3, 4, 5]);
-    expect(cs.map(c => g.CH_Z0[c.c])).toEqual([0, 4, 8, 12, 16]); expect(g.ZONES.length).toBe(20);
-    expect(cs.map(c => g.CH_BASE_L[c.c])).toEqual([0, 9, 20, 24, 28]);
+  test('1~6장이 순서대로 등록, 스테이지 번호가 이어짐, 장마다 필요한 게 다 있음', () => {
+    const cs = g.CHAPTERS.filter(Boolean); expect(cs.map(c => c.c)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(cs.map(c => g.CH_Z0[c.c])).toEqual([0, 4, 8, 12, 16, 20]); expect(g.ZONES.length).toBe(25);
+    expect(cs.map(c => g.CH_BASE_L[c.c])).toEqual([0, 9, 20, 24, 28, 32]);
     for (const ch of cs) {
       ch.zones.forEach((Z, i) => {
         const z = g.CH_Z0[ch.c] + i; expect(g.ZONES[z].name).toBe(Z.name);
@@ -138,5 +138,16 @@ describe('5장 (신혼여행 전날 밤 · 어린 시절)', () => {
     expect(g.ch5Sword(pd)).toBe(true); expect(g.ch5Sword(pd)).toBe(false);
     expect(Object.keys(pd.inv).some(k => k.startsWith(g.WOOD))).toBe(false); expect(pd.eq.weapon.startsWith(g.SWORD)).toBe(true); expect(pd.enh[pd.eq.weapon]).toBe(7); expect(pd.ch5.sword).toBe(1);
     const S = g.ITEMS[g.SWORD], M = g.ITEMS.starstick; expect([S.rar, S.atk, S.crit]).toEqual([M.rar, M.atk, M.crit]);
+  });
+});
+
+describe('6장 (신혼여행)', () => {
+  const ch5done = () => { const pd = fresh({ lv: 50, cleared: 5, boriJoined: true }); for (const c of [2, 3, 4, 5]) pd['ch' + c] = { zone: g.CH_Z0[c], cleared: 1 }; return pd; };
+  test('5장을 깨고 Lv50이면 열림 · ZONES 20~24 = 6장(스테이지 5개), 난이도 32단계부터 · 보리 같이 감', () => {
+    const pd = ch5done(); expect(g.chOpen(pd, 6)).toBe(true); pd.ch5.cleared = 0; expect(g.chOpen(pd, 6)).toBe(false);
+    expect([20, 21, 22, 23, 24].map(z => g.zoneCh(z))).toEqual([6, 6, 6, 6, 6]); expect(g.zoneL(pd, 20)).toBe(32);
+    expect(g.isChLast(23)).toBe(false); expect(g.isChLast(24)).toBe(true);
+    expect(g.CHAPTERS[6].noBori).toBeFalsy(); expect(g.CHAPTERS[6].kid).toBeFalsy();
+    expect(Object.keys(g.CHAPTERS[6].story.stages).map(Number)).toEqual([1, 2, 3, 4]); // 스테이지 22~25 입장 이야기
   });
 });

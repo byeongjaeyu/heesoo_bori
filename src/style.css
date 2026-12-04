@@ -725,6 +725,7 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .eqtb{padding:0 8px 8px}.eqtb .gbar{margin-top:0}
 .eqpick.b{grid-template-columns:repeat(2,minmax(0,1fr))}#mbody .slots:empty{display:none}
 .tchap.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.tchap.c5 .tch{font-size:10.5px;padding:5px 1px 6px}.tchap.c5 .tch b{font-size:11.5px}
+.tchap.c6{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.tchap.c6 .tch{font-size:11px;padding:4px 2px 5px}.tchap.c6 .tch b{font-size:12px}
 
 /* 광장 희수 엄마 (11/29) */
 #momTalk,#dadTalk{pointer-events:auto;display:block;margin:0 auto 8px;font-size:15px;padding:8px 18px;animation:ultglow 1.2s infinite}

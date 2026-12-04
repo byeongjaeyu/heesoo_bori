@@ -1174,3 +1174,31 @@ Object.assign(MONSPR, {
 });
 ICONS.plank = ['..........KK', '........KKDK', '......KKDDdK', '....KKDDdDK.', '..KKDDdDDK..', 'KKDDdDDKK...', 'KDdDDKK.....', 'KKKKK.......'];
 ICONS.woodsword = ['.........KK', '........KyK', '.......KyyK', '......KyyK.', '.....KyyK..', '..K.KyyK...', '..KKyyK....', '...KDK.....', '..KDKDK....', '.KDK.KK....', 'KKK........'];
+
+// ---------- 6장 몬스터 (신혼여행 · 공항 / 런던 / 파리 / 피렌체 / 로마) ----------
+Object.assign(MONSPR, {
+  carrier: padRows(['...KKKK...', '...K..K...', '.KKKKKKKK.', 'KUUUUUUUUK', 'KUeEUUeEUK', 'KUUUUUUUUK', 'KuuuuuuuuK', 'KUUUMMUUUK', 'KUAAUUUUUK', 'KuuuuuuuuK', '.KKKKKKKK.', '.KK....KK.']),
+  passport: padRows(['KKKKKKKKK', 'KNNNNNNNK', 'KNNaAaNNK', 'KNaAAAaNK', 'KNNaAaNNK', 'KNeENeENK', 'KNNNNNNNK', 'KNNNMMNNK', 'KKKKKKKKK']),
+  dfbag: padRows(['..KKKKK...', '..K...K...', '.KKKKKKKK.', 'KQQQQQQQQK', 'KQeEQQeEQK', 'KQQQQQQQQK', 'KQQQMMQQQK', 'KqqqqqqqqK', 'KQQAAAAQQK', 'KQQQQQQQQK', '.KKKKKKKK.']),
+  mealcart: padRows(['KKKKKKKKKK', 'KGGGGGGGGK', 'KGeEGGeEGK', 'KJJJJJJJJK', 'KGGGMMGGGK', 'KJJJJJJJJK', 'KGGGGGGGGK', 'KJJJJJJJJK', '.KKKKKKKK.', '.KK....KK.']),
+  bus2: padRows(['.KKKKKKKKKK.', 'KRRRRRRRRRRK', 'KRLLKLLKLLRK', 'KRRRRRRRRRRK', 'KRLLKLLKLLRK', 'KRRRRRRRRRRK', 'KReERRRReERK', 'KAARRMMRRAAK', '.KKKKKKKKKK.', '.KXK....KXK.', '..K......K..']),
+  brolly: padRows(['K........K', 'KUK....KUK', 'KUUK..KUUK', '.KUUKKUUK.', '.KUeEeEUK.', '..KUMMUK..', '...KUUK...', '....KK....', '....KK....', '....KK....', '...KK.....']),
+  guardhat: padRows(['...KKKK...', '..K4444K..', '.K444444K.', '.K444444K.', '.K444444K.', '.K444444K.', '.KSSSSSSK.', '.KSESSESK.', '.KSSMMSSK.', '.KAKKKKAK.', 'KRRRRRRRRK', 'KRRAeeARRK', '.KKKKKKKK.']),
+  teacup: padRows(['..e..e....', '...e..e...', 'KKKKKKKK..', 'KeeeeeeKKK', 'KeEeeEeK.K', 'KeQQQQeKKK', 'KeeMMeeK..', '.KeeeeK...', 'KKKKKKKKK.']),
+  baguette: padRows(['.KKKKKKKKKKK.', 'KFyFyFyFyFyFK', 'KyyeEyyyeEyyK', 'KFyyyyMMyyyFK', '.KKKKKKKKKKK.']),
+  macaron: padRows(['..KKKKKK..', '.KQQQQQQK.', 'KQQQQQQQQK', 'KKKKKKKKKK', 'KeeeeeeeeK', 'KKKKKKKKKK', 'KQeEQQeEQK', 'KQQQMMQQQK', '.KQQQQQQK.', '..KKKKKK..']),
+  lovelock: padRows(['...KKKK...', '..KK..KK..', '..K....K..', '.KKKKKKKK.', 'KAAAAAAAAK', 'KAeEAAeEAK', 'KAAAKKAAAK', 'KAAKRRKAAK', 'KAAAKKAAAK', 'KaaaMMaaaK', '.KKKKKKKK.']),
+  selfie: padRows(['.KKKKKK.', 'KXXXXXXK', 'KXLLLLXK', 'KXeELeEK', 'KXLLLLXK', 'KXLMMLXK', 'KXXXXXXK', '.KKKKKK.', '...KJK..', '...KJK..', '...KJK..', '..KKKKK.']),
+  photo: padRows(['KKKKKKKKKKKK', 'KeeeeeeeeeeK', 'KeUUUUUUUUeK', 'KeUUHHHHUUeK', 'KeUHSSSSHUeK', 'KeUHKSSKHUeK', 'KeUSSMMSSUeK', 'KeUUQQQQUUeK', 'KeU1QQQQ1UeK', 'KeeeeeeeeeeK', 'KKKKKKKKKKKK']),
+  gelato: padRows(['...KKKK...', '..KQQQQK..', '.KQQQQQQK.', '.KKKKKKKK.', 'KLLLLLLLLK', 'KLeELLeELK', 'KLLLMMLLLK', '.KKKKKKKK.', '..KyFyFK..', '..KFyFyK..', '...KyFK...', '...KFyK...', '....KK....']),
+  tbone: padRows(['..KKKKKKKK..', '.KrRRRRRRrK.', 'KrRReERReERK', 'KRRRRKKRRRRK', 'KRRKKeeKKRRK', 'KRRRKeeKRRRK', 'KrRRKeeKRMRK', '.KrRRRRRRrK.', '..KKKKKKKK..']),
+  pizza: padRows(['KKKKKKKKKK', 'KyyyyyyyyK', 'KARRARRAAK', '.KAeEAeEK.', '.KAARMAAK.', '..KARAAK..', '..KAAAAK..', '...KAAK...', '...KAAK...', '....KK....']),
+  leather: padRows(['.KKKKKKKKK.', 'KDDDDDDDDDK', 'KDdddddddDK', 'KDeEDDDeEDK', 'KDDDDaDDDDK', 'KDDDaAaDDDK', 'KDDDDMDDDDK', '.KKKKKKKKK.']),
+  stairs: padRows(['KKKK.........', 'KbbK.........', 'KbbKKKK......', 'KbbbbbK......', 'KnnbbbKKKK...', 'KbeEbbbeEK...', 'KbbbbnnbbKKKK', 'KbbbMMbbbbbbK', 'KnnnnnbbnnbbK', 'KbbbbbbbbbbbK', 'KKKKKKKKKKKKK']),
+  wishcoin: padRows(['..KKKKK..', '.KAAAAAK.', 'KAaAAAaAK', 'KAeEAeEAK', 'KAAAAAAAK', 'KAAaMMaAK', '.KAAAAAK.', '..KKKKK..']),
+  scooter: padRows(['.......KK...', '......KXK...', '.KKKKKKK....', 'KLLLLLLLK...', 'KLeELLLLLKK.', 'KLLLLLMLLLLK', '.KKLLLLLLKK.', 'KXXKKKKKKXXK', 'KXXK....KXXK', '.KK......KK.']),
+  helmet: padRows(['..RRRRRR..', '.RrrrrrrR.', '..KKKKKK..', '.KJJJJJJK.', 'KJJGGGGJJK', 'KJKKKKKKJK', 'KJKeEeEKJK', 'KJKKKKKKJK', 'KJJJJJJJJK', '.KJJMMJJK.', '..KKKKKK..']),
+  pasta: padRows(['..yAyAy...', '.yAyAyAy..', 'KAyAyAyAK.', 'KyeEyeEyK.', 'KAyAMMyAK.', 'KKKKKKKKKK', 'KeeeeeeeeK', '.KKKKKKKK.']),
+  gladiator: personRows({ H: 'R', C: 'a', P: 'D', visor: 1 })
+});
+MONSPR.cod = MONSPR.ghostfish.map((r, i) => r.replace(/V/g, i < 5 ? 'g' : 'G'));
