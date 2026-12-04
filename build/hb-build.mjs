@@ -24,7 +24,7 @@ export const ORDER = [
   'features/daily', 'features/guide', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/goal', 'features/momq', 'features/dadq',
   'play/tower', 'net/plaza', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
 
-export const BASE_URL = 'https://byeongjaeyu.github.io/heesoo_bori/';
+export const BASE_URL = 'https://heesoo.online/';
 export const EDITIONS = {
   main: {
     forceEasy: false, out: 'index.html', title: '희수와 보리의 대모험',
