@@ -1,0 +1,17 @@
+{
+  "name": "희수와 보리의 대모험",
+  "short_name": "희수와 보리",
+  "description": "강아지 보리와 함께하는 무료 도트 액션 RPG 웹게임",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a0a2a",
+  "theme_color": "#1a0a2a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

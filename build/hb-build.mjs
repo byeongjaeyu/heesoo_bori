@@ -27,16 +27,20 @@ export const ORDER = [
 export const BASE_URL = 'https://heesoo.online/';
 export const EDITIONS = {
   main: {
-    forceEasy: false, out: 'index.html', title: '희수와 보리의 대모험',
-    desc: '희수와 강아지 보리의 도트 모험 게임! 1탄 에버랜드 대탈출, 2탄 보리 주세요, 그리고 내가 키운 희수로 겨루는 PvP 아레나.',
-    url: BASE_URL, img: BASE_URL + 'og.png'
+    forceEasy: false, out: 'index.html', title: '희수와 보리의 대모험 · 무료 도트 RPG 웹게임',
+    desc: '강아지 보리와 함께하는 무료 도트 액션 RPG 웹게임. 설치 없이 브라우저에서 바로! 놀이공원 대탈출부터 바다낚시터·야구장·결혼식·유럽 신혼여행까지 6장 스토리, 자동사냥·강화·PvP·월드 보스.',
+    url: BASE_URL, img: BASE_URL + 'og.png',
+    noscript: '<h1>희수와 보리의 대모험</h1><p>아내 희수와 강아지 보리가 주인공인 무료 도트 액션 RPG 웹게임이에요. 휴대폰·PC 브라우저에서 설치 없이 바로 할 수 있어요.</p><ul><li>1장 놀이공원 대탈출 · 2장 바다낚시터 대소동 · 3장 야구장 직관 대소동 · 4장 결혼 대작전 · 5장 신혼여행 전날 밤의 꿈 · 6장 신혼여행 대작전(런던·파리·피렌체·로마)</li><li>자동사냥·방치 보상·장비 강화와 한계 돌파·재련·전직</li><li>PvP 아레나·랭킹·월드 보스·보스 타워·온라인 광장·경매장</li></ul><p>게임을 하려면 자바스크립트를 켜 주세요. <a href="' + BASE_URL + 'landing/">게임 소개 보기</a></p>'
   },
   onetouch: {
     forceEasy: true, out: 'onetouch/index.html', title: '보리 주세요 · 원터치 에디션',
-    desc: '탭 한 번이면 끝! 강아지 보리가 사라진 뼈다구를 찾아 떠나는 원터치 미니게임 모험.',
-    url: BASE_URL + 'onetouch/', img: BASE_URL + 'og_onetouch.png'
+    desc: '탭 한 번이면 끝! 강아지 보리가 사라진 뼈다구를 찾아 떠나는 원터치 미니게임. 큰 글씨로 누구나 쉽게, 설치 없이 브라우저에서 바로.',
+    url: BASE_URL + 'onetouch/', img: BASE_URL + 'og_onetouch.png',
+    noscript: '<h1>보리 주세요 · 원터치 에디션</h1><p>탭 한 번으로 즐기는 강아지 보리 미니게임이에요. 게임을 하려면 자바스크립트를 켜 주세요. <a href="' + BASE_URL + '">희수와 보리의 대모험 본편</a></p>'
   }
 };
+/** 검색 키워드(네이버는 아직 봄) */
+const KEYWORDS = '희수와 보리의 대모험, 웹게임, 브라우저 게임, 무료 게임, 도트 게임, 픽셀 RPG, 모바일 웹게임, 방치형 RPG, 자동사냥, 강아지 게임, 커플 게임';
 
 export function sourceFiles() {
   return ORDER.map(n => { const ts = path.join(SRC, n + '.ts'); return fs.existsSync(ts) ? ts : path.join(SRC, n + '.js'); });
@@ -80,11 +84,18 @@ export async function buildFontCss(text) {
 }
 
 function ogTags(e) {
-  return `<meta name="description" content="${e.desc}">\n`
-    + `<meta property="og:type" content="website">\n<meta property="og:site_name" content="희수와 보리의 대모험">\n<meta property="og:locale" content="ko_KR">\n`
+  const ld = { '@context': 'https://schema.org', '@type': 'VideoGame', name: e.title.split(' · ')[0], alternateName: e.title, description: e.desc, url: e.url, image: e.img,
+    inLanguage: ['ko', 'en'], genre: ['액션 RPG', '방치형 RPG', '도트 게임'], gamePlatform: ['웹 브라우저', 'Android', 'iOS', 'PC'], applicationCategory: 'Game', operatingSystem: '웹 브라우저',
+    playMode: ['SinglePlayer', 'MultiPlayer'], isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } };
+  const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: '희수와 보리의 대모험', url: BASE_URL, inLanguage: 'ko' };
+  return `<meta name="description" content="${e.desc}">\n<meta name="keywords" content="${KEYWORDS}">\n<meta name="robots" content="index,follow,max-image-preview:large">\n`
+    + `<meta property="og:type" content="website">\n<meta property="og:site_name" content="희수와 보리의 대모험">\n<meta property="og:locale" content="ko_KR">\n<meta property="og:locale:alternate" content="en_US">\n`
     + `<meta property="og:title" content="${e.title}">\n<meta property="og:description" content="${e.desc}">\n<meta property="og:url" content="${e.url}">\n`
     + `<meta property="og:image" content="${e.img}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="${e.title}">\n`
-    + `<meta name="twitter:card" content="summary_large_image">\n<link rel="canonical" href="${e.url}">\n`;
+    + `<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${e.title}">\n<meta name="twitter:description" content="${e.desc}">\n<meta name="twitter:image" content="${e.img}">\n`
+    + `<link rel="canonical" href="${e.url}">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">\n<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">\n`
+    + `<meta name="apple-mobile-web-app-title" content="희수와 보리">\n<meta name="application-name" content="희수와 보리">\n`
+    + `<script type="application/ld+json">${JSON.stringify([ld, site])}</script>\n`;
 }
 
 /** HTML 글(texts·src·index.html) 속 onclick="이름(" 같은 인라인 핸들러가 부르는 이름 — 배포본에서 이것만 window 에 연결 */
@@ -112,6 +123,7 @@ export async function renderEdition(name, { globals = false } = {}) {
   html = html.replace('/*@@FONT@@*/', () => font.css).replace('/*@@CSS@@*/', () => css).replace('/*@@JS@@*/', () => jsE);
   html = html.replace('<title>희수와 보리의 에버랜드 대탈출</title>', `<title>${e.title}</title>`);
   html = html.replace('<meta name="theme-color"', ogTags(e) + '<meta name="theme-color"');
+  html = html.replace('<body>', () => `<body>\n<noscript><div style="padding:24px;font:16px/1.6 sans-serif;color:#2b1b24;background:#fff6fb">${e.noscript}</div></noscript>`);
   return { html, font };
 }
 

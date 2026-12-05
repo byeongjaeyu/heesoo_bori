@@ -1,7 +1,7 @@
 # 희수와 보리의 대모험 — 에이전트 작업 안내
 
 아내 희수와 강아지 보리가 주인공인 픽셀 웹게임. 본편 RPG 1장(에버랜드 대탈출)·2장(유료 바다낚시터 대소동)·3장(사직 야구장 직관 대소동)·4장(결혼 대작전)·5장(신혼여행 전날 밤의 꿈)·6장(신혼여행 대작전), 미니게임(보리 주세요), PvP·랭킹·할로윈파티(무한던전)·자동사냥.
-배포: https://byeongjaeyu.github.io/heesoo_bori/ (원터치판 `/onetouch/`)
+배포: https://heesoo.online/ (커스텀 도메인 12/4, 원터치판 `/onetouch/`, 소개 `/landing/` — 옛 주소 byeongjaeyu.github.io/heesoo_bori/ 는 GitHub 가 새 도메인으로 넘김). `BASE_URL`(hb-build.mjs)·`SHARE_URL`(share.js)
 
 ## 명령
 - `npm run dev` — 개발 서버 (src 저장 시 새로고침)
@@ -42,6 +42,7 @@
   - 테스트는 한국어 기준(load-game 이 `hb_lang`='ko', playwright `locale: 'ko-KR'`), 영어는 `tests/e2e/i18n.spec.mjs`(en-US: 로비·메뉴에 한글 없음, 언어 버튼 왕복).
   - 다른 언어 더 추가 = `texts/<언어>/*.json` + 언어 버튼을 고르기 창으로. 주의: 장비·몬스터 이름 일부가 로직 비교에 쓰이는 곳(ep2easy 「고양이 털」 비교 등 — `build/i18n.mjs` 의 `scanAll().kept` 로 목록 확인)은 번역 시 같이 볼 것. 빌드 HTML `<title>`·og 문구(`EDITIONS`, hb-build.mjs)는 아직 한국어 고정.
 - `FORCE_EASY` — 빌드가 맨 앞에 주입. `true`면 원터치 에디션(2탄만, 큰 글씨, 서버 기능 없음).
+- **검색 노출(SEO, 12/5)**: 게임 HTML 머리 태그는 빌드가 넣음(`EDITIONS`·`ogTags`, hb-build.mjs) — 제목·설명·키워드·robots·canonical·og/twitter·아이콘·manifest·JSON-LD(VideoGame+WebSite), `<body>` 바로 뒤 `<noscript>` 소개 글(`EDITIONS[].noscript` — 캔버스 게임이라 검색 로봇이 읽을 글이 이것뿐). 화면 문구 json 이 아니라 빌드에 있으니 i18n 테스트와 무관. `public/`: `robots.txt`·`sitemap.xml`(주소 4개, 페이지 추가하면 같이)·`site.webmanifest`·`favicon.png`·`icon-192/512`·`icon-maskable-512`·`apple-touch-icon.png`(보리 얼굴, og.png 에서 잘라 만듦)·`og.png`(부제 「6장 스토리 · 자동사냥 · PvP」). 소개 페이지(`public/landing/`)도 자체 머리 태그·canonical·JSON-LD(WebPage+FAQPage, FAQ 문구에서 생성)·5·6장 카드·몬스터·보스·숫자(몬스터 93·보스 25·스테이지 25). 소개 페이지 글을 고치면 안의 Galmuri 축소 글꼴에 새 글자가 없을 수 있음 → `subset-font`로 페이지 글자 전체를 다시 담을 것(12/5 「템·콜·렌」 등 빠졌던 것). 장·몬스터가 늘면 og 부제·noscript·소개 페이지 숫자를 같이 고칠 것.
 - 정적 파일(og 이미지, `.nojekyll`, 개인정보처리방침 `privacy.html`)은 `public/` → `dist/`로 그대로 복사.
   - 소개(랜딩) 페이지 `public/landing/index.html` → `/heesoo_bori/landing/` (11/27, 사용자가 만든 한 파일: 도트 이미지·Galmuri·GSAP·Lenis 인라인). 게임 소스와 별개라 장·몬스터·보스가 바뀌어도 자동 반영 안 됨 — 안의 `MONS`·`BOSSES`·`SPR`을 손으로 고칠 것.
 - 주요 파일: 위 층 표 참고. 아래 설명에서 `game.js`·`ui.js`·`engine.js`라고 적힌 함수는 위 「옛 파일 → 새 위치」로 찾을 것(파일 이름 대신 함수 이름으로 검색하면 빠름).
