@@ -138,6 +138,11 @@ button{font-family:inherit;color:inherit;border:none;background:none;padding:0;c
 .btn{color:var(--ink);background:#ffd84a;border:3px solid var(--ink);border-radius:9px;padding:6px 10px;font-weight:bold;font-size:13px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.15);white-space:nowrap}
 .btn:disabled{background:#ddd;color:#999}
 .btn.pk{background:var(--pink);color:#fff}.btn.bl{background:#9ad6ff}.btn.gr{background:#a8e08a}.btn.wh{background:#fff}
+.btn.red{background:#ff5a6e;color:#fff}
+.info details.danger{margin-top:22px;border:2px dashed #e8414f;border-radius:12px;background:#fff3f4;padding:8px 12px}
+.info details.danger summary{cursor:pointer;color:#c8223a;font-weight:bold;font-size:13px}
+.info details.danger p{font-size:12px;color:#6a3a42;margin:8px 0}
+.info details.danger .btn{width:100%}
 .btn.plus{width:42px;height:42px;font-size:20px;padding:0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:8px;font-size:12px}
 .stats div{display:flex;flex-direction:column;align-items:center}.stats b{font-size:15px;color:#c0306a}

@@ -322,6 +322,6 @@ export function menuClick(e) {
   if (m === 'sound') { setSound(!SND.on); renderMenu(); updateSndBtn(); return; }
   if (m === 'infLeave') { infLeave(); return; }
   if (m === 'title') { saveGame(); $('#menu').hidden = true; showTitle(); return; }
-  if (m === 'restart') { confirmBox(tt('ui/menu.130'), () => { $('#menu').hidden = true; newGame(); }); return; }
+  if (m === 'restart') { confirmBox(tt('ui/menu.130'), () => setTimeout(() => confirmBox(tt('ui/menu.179'), () => { $('#menu').hidden = true; newGame(); }), 50)); return; } // 두 번 확인 (12/5 사용자 「경고성으로 분리」)
 }
 export function updateSndBtn() { $('#sndBtn').textContent = SND.on ? '♪' : '×'; }
