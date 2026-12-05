@@ -486,7 +486,7 @@ test('3장: 2장 클리어 전엔 버튼 없음 → 클리어+Lv50이면 프롤�
   await withSave(page, URL_MAIN, { lv: 50, cleared: 5 });
   await expect(page.locator('.tch[data-ch="3"]')).toHaveCount(0);
   await page.evaluate(() => { const pd = loadGame(); pd.ch2 = { zone: 4, cleared: 1, intro: 1 }; localStorage.setItem(SAVEKEY, JSON.stringify(pd)); showTitle(); });
-  await page.click('.tch[data-ch="3"]');
+  await page.click('#tChSel'); await page.click('.tch[data-ch="3"]');
   await expect(page.locator('#tCont')).toContainText('사직 야구장 매표소');
   await page.click('#tCont');
   await page.waitForFunction(() => G.state === 'cut');
@@ -807,7 +807,7 @@ test('4장: 3장 클리어+Lv50 → 챕터 버튼 4개 → 프로포즈 프롤�
   await expect(page.locator('.tch[data-ch="4"]')).toHaveCount(0);
   await page.evaluate(() => { const pd = loadGame(); pd.ch3 = { zone: 8, cleared: 1, intro: 1 }; localStorage.setItem(SAVEKEY, JSON.stringify(pd)); showTitle(); });
   await expect(page.locator('.tchap .tch')).toHaveCount(4);
-  await page.click('.tch[data-ch="4"]');
+  await page.click('#tChSel'); await page.click('.tch[data-ch="4"]');
   await expect(page.locator('#tCont')).toContainText('웨딩홀 투어');
   await page.screenshot({ path: 'test-results/ch4-lobby.png' });
   await page.click('#tCont');

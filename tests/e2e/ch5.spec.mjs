@@ -4,7 +4,7 @@ const SAVE = { lv: 50, gold: 500000, cleared: 3, boriJoined: true, chap: 5, ch2:
 
 test('5장: 나무자재 없으면 배달앱으로 → 사서 들고 출발 → 어린 희수·보리 없음·무기 잠금', async ({ page }) => {
   await withSave(page, URL_MAIN, SAVE);
-  await expect(page.locator('.tchap.c5 .tch')).toHaveCount(5);
+  await expect(page.locator('.tchap.dd .tch')).toHaveCount(5);
   await page.click('#tCont');
   await expect(page.locator('#confirm')).toBeVisible(); await expect(page.locator('#confirmT')).toContainText('버려진 나무자재');
   await page.click('#cfYes');

@@ -20,7 +20,25 @@ export function chapterPickHtml(pd) {
   const shown = chKeys().filter(c => c <= 2 || chClr(pd, c - 1) >= 1), n = shown.length, sep = n >= 4 ? '<br>' : ' ';
   const btn = c => { const def = CHAPTERS[c], open = chOpen(pd, c), fresh = c > 1 && open && !pd[chKey(c)], label = def.pick[n >= 3 ? 1 : 0];
     return tt('play/chapter-flow.1', { v1: cur === c ? ' on' : '', v2: open ? '' : ' lock', c, sep, label, v3: fresh ? ' <em>NEW</em>' : '', v4: open ? '' : `${sep}<small>Lv${def.lv}</small>` }); };
-  return `<div class="tchap${n >= 6 ? ' c4 c6' : n >= 5 ? ' c4 c5' : n >= 4 ? ' c4' : n === 3 ? ' c3' : ''}">${shown.map(btn).join('')}</div>`;
+  if (n < 3) return `<div class="tchap">${shown.map(btn).join('')}</div>`;
+  // 3장부터는 드롭다운(12/5 사용자 「장이 너무 많아져서 희수랑 보리가 가려짐」): 닫힌 버튼 = 지금 장 제목, 누르면 위로 장 목록
+  const fresh = c => c > 1 && chOpen(pd, c) && !pd[chKey(c)];
+  const row = c => { const def = CHAPTERS[c], open = chOpen(pd, c);
+    return `<button class="tch${cur === c ? ' on' : ''}${open ? '' : ' lock'}" data-ch="${c}" type="button"><span>${def.title}</span>${fresh(c) ? '<em>NEW</em>' : ''}${open ? '' : `<small>Lv${def.lv}</small>`}</button>`; };
+  const newN = shown.filter(c => c !== cur && fresh(c)).length;
+  return `<div class="tchap dd"><button class="tchsel" id="tChSel" type="button" aria-haspopup="listbox" aria-expanded="false"><span>${CHAPTERS[cur].title}</span>${newN ? '<em>NEW</em>' : ''}<i></i></button><div class="tchlist" id="tChList" role="listbox" hidden>${shown.map(row).join('')}</div></div>`;
+}
+/** 장 드롭다운 열기·닫기 (open 생략 = 뒤집기) */
+export function chapterDd(open) {
+  const l = $('#tChList'), b = $('#tChSel'); if (!l || !b) return;
+  const on = open === undefined ? l.hidden : open; l.hidden = !on; b.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) { const cur = l.querySelector('.tch.on'); if (cur) cur.scrollIntoView({ block: 'nearest' }); }
+}
+let CH_DD_BOOT = false;
+/** 드롭다운 바깥을 누르면 닫힘 (한 번만 등록) */
+export function chapterDdBoot() {
+  if (CH_DD_BOOT) return; CH_DD_BOOT = true;
+  document.addEventListener('pointerdown', e => { const t = /** @type {HTMLElement} */ (e.target); if (!(t && t.closest && t.closest('.tchap.dd'))) chapterDd(false); }, true);
 }
 export function chapterPick(c) {
   const pd = loadGame(); if (!pd) return;

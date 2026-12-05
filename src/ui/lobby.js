@@ -8,7 +8,7 @@ import { fmtTime } from '../core/util.js';
 import { iconURL } from '../draw/sprite.js';
 import { SND, audioInit, playBgm, setSound, sfx } from '../sys/audio.js';
 import { curZone, setCurZone, zoneCh, zoneTitle } from '../core/chapter.js';
-import { adventureGo, chapterPick, chapterPickHtml } from '../play/chapter-flow.js';
+import { adventureGo, chapterDd, chapterDdBoot, chapterPick, chapterPickHtml } from '../play/chapter-flow.js';
 import { ENDING, INTRO } from '../chapters/ch1.js';
 import { G } from '../core/state.js';
 import { hasSave, loadGame, newPD, saveGame } from '../core/save.js';
@@ -173,7 +173,8 @@ export function showTitle() {
     $('#tShare').onclick = () => { audioInit(); shareOpen(); };
     $('.tprof').onclick = () => { audioInit(); sfx('select'); lobbyMenu('look'); };
     $('#tCont').onclick = () => { audioInit(); adventureGo(loadGame() || saved); };
-    for (const b of document.querySelectorAll('.tch')) /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); chapterPick(+b.getAttribute('data-ch')); }; }
+    for (const b of document.querySelectorAll('.tch')) /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); chapterPick(+b.getAttribute('data-ch')); };
+    if ($('#tChSel')) { chapterDdBoot(); $('#tChSel').onclick = () => { audioInit(); sfx('select'); chapterDd(); }; } }
   $('#tRank').onclick = () => { audioInit(); rankOpen('title'); };
   $('#tCloud').onclick = () => { audioInit(); cloudOpen('title'); };
   if ($('#tLang')) $('#tLang').onclick = () => langToggle();

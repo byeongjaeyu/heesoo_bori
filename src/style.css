@@ -651,6 +651,18 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .tadv .tchap .tch{box-shadow:0 2px 0 #2b1b24;background:#fff}
 .tadv .tchap .tch.on{background:linear-gradient(#ffb3d6,#ff7ab8);color:#fff;outline:none}.tadv .tchap .tch.on b{color:#fff}
 .tadv .tstart{animation:none}
+/* 장 고르기 드롭다운 (3장부터) */
+.tchap.dd{display:block;position:relative}
+.tchsel{width:100%;display:flex;align-items:center;gap:8px;font-family:inherit;font-size:14px;font-weight:bold;padding:9px 12px;border:2px solid #2b1b24;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 2px 0 #2b1b24;cursor:pointer;text-align:left}
+.tchsel span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tchsel i{flex:none;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #2b1b24;transition:transform .15s}
+.tchsel.open i{transform:rotate(180deg)}
+.tchsel em,.tchlist em{flex:none;font-style:normal;font-size:9px;background:#ff3b5c;color:#fff;border-radius:6px;padding:1px 5px}
+.tchlist{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:6;display:flex;flex-direction:column;gap:5px;background:#fffaf2;border:2px solid #2b1b24;border-radius:14px;box-shadow:0 4px 0 #2b1b24;padding:7px;max-height:min(58vh,380px);overflow:auto}
+.tchlist[hidden]{display:none}
+.tadv .tchlist .tch{display:flex;align-items:center;gap:6px;width:100%;text-align:left;font-size:13px;padding:9px 10px;border-radius:10px;box-shadow:none}
+.tchlist .tch span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tchlist .tch small{flex:none;font-size:11px;color:#888}
 /* 아래 탭 */
 .tnav{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;gap:2px;padding:6px 6px calc(var(--sab) + 6px);background:#fffaf2;border-top:3px solid #2b1b24}
 .tnav:empty{display:none}
