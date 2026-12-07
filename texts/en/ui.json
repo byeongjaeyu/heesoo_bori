@@ -281,5 +281,14 @@
  "ui/menu.176": " · <span class=\"ecap\">Max +{v1}</span>",
  "ui/menu.177": "<b>{v1} items go up to +{cap}</b> · {v2}{v3}",
  "ui/menu.178": "Errands",
- "ui/menu.179": "Last check: really erase everything? This can't be undone."
+ "ui/menu.179": "Last check: really erase everything? This can't be undone.",
+ "ui/menu.180": " · {v1} Enhance Stones",
+ "ui/menu.181": "<b>You have {length} more of this item</b>",
+ "ui/menu.182": "<div class=\"mergebar\"><div class=\"mtx\">{head}<small>Merge into one +{en}: gear EXP +{exp} · get back {back}</small></div><button class=\"btn sm pk\" data-m=\"merge\" data-v=\"{def}\">Merge</button></div>",
+ "ui/menu.183": "<div class=\"mergelist\"><b class=\"mlh\">Merge duplicate gear</b>{v1}</div>",
+ "ui/menu.184": " · {v1} Enhance Stones",
+ "ui/menu.185": " · Enhance Stones +{v1}",
+ "ui/menu.186": "{v1} Gold{v2}",
+ "ui/menu.187": "Merge {length}× {name} into one +{en}? The others become gear EXP and you get back {v1} Gold{v2}. Their Reforge options will be lost.",
+ "ui/menu.188": "{name} merged! Gold +{v1}{v2}"
 }

@@ -8,8 +8,8 @@ import { BSLOTS, ITEMS, defOf } from './data.js';
 import { JOBS } from './job.js';
 import { RULES } from './rules.js';
 import { G } from './state.js';
-import { saveGame } from './save.js';
-import { calcStats, dropItem, ilvOf } from './items.js';
+import { ILV_NEED, saveGame } from './save.js';
+import { calcStats, dropItem, ilvOf, keysOf } from './items.js';
 import { tt } from '../sys/i18n.js';
 
 export const ENH_MAX = 25;
@@ -79,3 +79,48 @@ export function tryBreak(slot) {
   calcStats(); saveGame(); return { res: up ? 'up' : 'keep', from: en, to: pd.enh[wid], id: wid };
 }
 export const sellPrice = id => { const it = ITEMS[id]; return it.price ? Math.floor(it.price * 0.3) : [40, 150, 400, 800, 1600, 3200][it.rar]; };
+
+// ---------- 같은 장비 합치기 (12/7 게시판 7번 이신모찌 「거래소에서 산 무기가 가진 무기와 합쳐지지 않음 → 강화 높은 쪽으로 귀속, 쓴 강화석·골드 돌려주기」) ----------
+// 같은 장비 여러 개 → 강화가 가장 높은 하나(같으면 레벨 높은 것·착용 중인 것)만 남김. 나머지는:
+//  · 장비 레벨 경험치로 (그 장비의 레벨×5 + 쌓인 경험치 + 1개분)
+//  · 강화 골드 환급 = 강화석 없이 그 단계까지 가는 기대 골드의 MERGE_REFUND(50%) — 다 돌려주면 「싼 사본을 강화→합치기」로 이득이 나서
+//  · 한계 돌파 단계(+26~)는 단계마다 최소 비용(강화석 BRK_STONE·골드 enhCost) — 기대치(수만~수십만 개)를 주면 서버 세이브 검사 한도를 넘음
+//  · 일반 강화에 쓴 강화석은 돌려주지 않음(썼는지 알 수 없고, 주면 강화석 무한 생산 길이 됨) · 재련 옵션은 사라짐
+export const MERGE_REFUND = 0.5;
+const EXP_GOLD = [0];
+/** 강화석 없이 +0 → +L 기대 골드 (파괴·하락 포함, 마르코프 체인) */
+export function expEnhGold(L) {
+  L = Math.max(0, Math.min(ENH_MAX, L | 0)); if (EXP_GOLD[L] != null) return EXP_GOLD[L];
+  const n = L, A = Array.from({ length: n }, () => new Array(n).fill(0)), b = new Array(n).fill(0);
+  for (let l = 0; l < n; l++) { const o = enhOdds(l, false); A[l][l] += o.p + o.dn + o.ds; b[l] = enhCost(l); if (l + 1 < n) A[l][l + 1] -= o.p; if (o.dn) A[l][l - 1] -= o.dn; if (o.ds) A[l][Math.min(l, enhReset(l))] -= o.ds; }
+  for (let i = 0; i < n; i++) { let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r; [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
+    for (let r = 0; r < n; r++) if (r !== i) { const f = A[r][i] / A[i][i]; if (!f) continue; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } }
+  return (EXP_GOLD[L] = b[0] / A[0][0]);
+}
+/** 합치기 계획 (같은 장비가 2개 이상일 때) — { id, keys, target, others, gold, stones, exp } */
+export function mergePlan(/** @type {SaveData} */ pd, id) {
+  const it = ITEMS[id]; if (!it || it.quest) return null;
+  const keys = keysOf(pd, id); if (keys.length < 2) return null;
+  const eqMap = /** @type {Record<string, string>} */ (it.bori ? (pd.beq || {}) : pd.eq), enh = pd.enh || {}, ilv = pd.ilv || {};
+  const sc = k => (enh[k] || 0) * 1e4 + (ilv[k] || 0) * 10 + (eqMap[it.slot] === k ? 1 : 0);
+  const target = keys.slice().sort((a, b) => sc(b) - sc(a))[0], others = keys.filter(k => k !== target);
+  let gold = 0, stones = 0, exp = 0;
+  for (const k of others) {
+    const en = enh[k] || 0; gold += Math.round(MERGE_REFUND * expEnhGold(Math.min(en, ENH_MAX)));
+    for (let l = ENH_MAX; l < en; l++) { stones += BRK_STONE[l - ENH_MAX] || 0; gold += enhCost(l); }
+    exp += (ilv[k] || 0) * ILV_NEED + ((pd.iexp || {})[k] || 0) + 1;
+  }
+  return { id, keys, target, others, gold, stones, exp };
+}
+/** 합치기 실행 — 착용 중인 사본이 사라지면 남는 장비로 바꿔 낌 */
+export function mergeDo(/** @type {SaveData} */ pd, id) {
+  const m = mergePlan(pd, id); if (!m) return null;
+  const it = ITEMS[id], eqMap = /** @type {Record<string, string>} */ (it.bori ? (pd.beq = pd.beq || /** @type {any} */ ({})) : pd.eq);
+  if (eqMap[it.slot] && m.others.includes(eqMap[it.slot])) eqMap[it.slot] = m.target;
+  for (const k of m.others) dropItem(pd, k);
+  pd.gold = (pd.gold || 0) + m.gold; pd.stones = (pd.stones || 0) + m.stones;
+  pd.ilv = pd.ilv || {}; pd.iexp = pd.iexp || {}; const e = (pd.iexp[m.target] || 0) + m.exp;
+  pd.ilv[m.target] = (pd.ilv[m.target] || 0) + Math.floor(e / ILV_NEED); pd.iexp[m.target] = e % ILV_NEED;
+  if (G.pd === pd) calcStats();
+  return m;
+}

@@ -74,3 +74,31 @@ describe('숫자 쉼표', () => {
     expect(g.numF(2000000)).toBe('2,000,000');
   });
 });
+
+describe('같은 장비 합치기 (12/7 게시판 7번)', () => {
+  test('강화 높은 하나만 남고, 착용 중이던 낮은 사본은 남는 장비로 바뀌어 낌 · 장비 레벨 경험치·골드 환급', () => {
+    const pd = fresh({ gold: 0, stones: 0 }); g.G.pd = pd;
+    const a = g.addItem(pd, 'starstick', 3), b = g.addItem(pd, 'starstick', 20), c = g.addItem(pd, 'starstick');
+    pd.eq.weapon = a; pd.ilv = { [c]: 1 }; pd.iexp = { [a]: 2 };
+    const p = g.mergePlan(pd, 'starstick');
+    expect(p.target).toBe(b); expect(p.others.sort()).toEqual([a, c].sort());
+    expect(p.exp).toBe((0 * 5 + 2 + 1) + (1 * 5 + 0 + 1)); // a: 경험치 2 + 1개분, c: 레벨 1(5) + 1개분
+    expect(p.gold).toBe(Math.round(0.5 * g.expEnhGold(3)) + Math.round(0.5 * g.expEnhGold(0))); expect(p.stones).toBe(0);
+    g.mergeDo(pd, 'starstick');
+    expect(g.keysOf(pd, 'starstick')).toEqual([b]); expect(pd.eq.weapon).toBe(b); expect(pd.enh[b]).toBe(20);
+    expect(pd.ilv[b] * 5 + pd.iexp[b]).toBe(p.exp); expect(pd.gold).toBe(p.gold);
+    expect(g.mergePlan(pd, 'starstick')).toBe(null);
+  });
+  test('기대 골드 = 테스트 기대 비용(약 500만G) · 환급 50% · 한계 돌파 단계는 최소 비용(강화석) — 서버 세이브 검사 한도 안', async () => {
+    const { expectedEnhCost } = await import('./helpers.mjs');
+    expect(Math.abs(g.expEnhGold(25) - expectedEnhCost(25)) / expectedEnhCost(25)).toBeLessThan(1e-6);
+    const pd = fresh({ gold: 0, stones: 0 }); g.G.pd = pd; g.addItem(pd, 'starstick', 30); g.addItem(pd, 'starstick', 30);
+    const p = g.mergePlan(pd, 'starstick');
+    expect(p.stones).toBe(1000 + 1500 + 2000 + 2500 + 3000);
+    expect(p.gold).toBeGreaterThan(2e6); expect(p.gold).toBeLessThan(g.RULES.save.gold[0]); expect(p.stones).toBeLessThan(g.RULES.save.stones[0]);
+  });
+  test('퀘스트 장비(나무자재·나무칼)와 한 개뿐인 장비는 합치기 없음', () => {
+    const pd = fresh(); g.G.pd = pd; g.addItem(pd, 'woodplank'); g.addItem(pd, 'woodplank'); g.addItem(pd, 'umbrella');
+    expect(g.mergePlan(pd, 'woodplank')).toBe(null); expect(g.mergePlan(pd, 'umbrella')).toBe(null);
+  });
+});

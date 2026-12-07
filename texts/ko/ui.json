@@ -281,5 +281,14 @@
  "ui/menu.176": " · <span class=\"ecap\">최대 +{v1}</span>",
  "ui/menu.177": "<b>{v1} 장비는 +{cap}까지</b> · {v2}{v3}",
  "ui/menu.178": "심부름",
- "ui/menu.179": "마지막 확인이에요. 정말 지울까요? 되돌릴 수 없어요."
+ "ui/menu.179": "마지막 확인이에요. 정말 지울까요? 되돌릴 수 없어요.",
+ "ui/menu.180": " · 강화석 {v1}개",
+ "ui/menu.181": "<b>같은 장비가 {length}개 더 있어요</b>",
+ "ui/menu.182": "<div class=\"mergebar\"><div class=\"mtx\">{head}<small>+{en} 하나로 합치면 장비 레벨 경험치 +{exp} · {back} 돌려받기</small></div><button class=\"btn sm pk\" data-m=\"merge\" data-v=\"{def}\">합치기</button></div>",
+ "ui/menu.183": "<div class=\"mergelist\"><b class=\"mlh\">같은 장비 합치기</b>{v1}</div>",
+ "ui/menu.184": "·강화석 {v1}개",
+ "ui/menu.185": " · 강화석 +{v1}",
+ "ui/menu.186": "골드 {v1}{v2}",
+ "ui/menu.187": "{name} {length}개를 +{en} 하나로 합칠까요? 나머지는 장비 레벨 경험치가 되고 골드 {v1}{v2}를 돌려받아요. 나머지 장비의 재련 옵션은 사라져요.",
+ "ui/menu.188": "{name} 합치기 완료! 골드 +{v1}{v2}"
 }

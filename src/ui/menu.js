@@ -16,7 +16,7 @@ import { ILV_BONUS, ILV_NEED, loadGame, saveGame, sk } from '../core/save.js';
 import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, hairOk, ilvOf, ownsDef, visEq } from '../core/items.js';
 import { bubble } from '../play/player.js';
 import { bookNotify } from '../play/drops.js';
-import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, sellPrice, stoneYield, tryBreak, tryEnhance } from '../core/enhance.js';
+import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance } from '../core/enhance.js';
 import { eatFood } from '../play/food.js';
 import { MAX_LV, awkLv } from '../core/progress.js';
 import { JOBS, JOB_LV } from '../core/job.js';
@@ -77,6 +77,19 @@ function keepDupHtml(/** @type {SaveData} */ pd) {
   const opt = [[-1, tt('ui/menu.14')], [3, tt('ui/menu.15')], [4, tt('ui/menu.16')], [5, tt('ui/menu.17')]];
   return tt('ui/menu.18', { n, BAG_MAX, v1: opt.map(([v, t]) => `<button class="btn sm${cur === v ? ' on' : ''}" data-m="keepDup" data-v="${v}">${t}</button>`).join('') });
 }
+/** 같은 장비 합치기 줄 (12/7 게시판 7번) — 강화 높은 하나로, 나머지는 장비 레벨 경험치·골드(+돌파 강화석) 환급 */
+function mergeRowHtml(/** @type {SaveData} */ pd, def, short) {
+  const m = mergePlan(pd, def); if (!m) return '';
+  const it = ITEMS[def], en = (pd.enh || {})[m.target] || 0, back = tt('ui/menu.186', { v1: m.gold.toLocaleString(), v2: m.stones ? tt('ui/menu.180', { v1: m.stones.toLocaleString() }) : '' });
+  const head = short ? `<b class="r${it.rar}">${it.name}</b> ×${m.keys.length}` : tt('ui/menu.181', { length: m.others.length });
+  return tt('ui/menu.182', { head, en, exp: m.exp, back, def });
+}
+/** 가방 정리: 합칠 수 있는 장비 목록 (지금 고른 부위 카드에 이미 보이는 건 빼고) */
+function mergeListHtml(/** @type {SaveData} */ pd, slots) {
+  const defs = [...new Set(Object.keys(pd.inv).map(k => defOf(k)))].filter(d => ITEMS[d] && slots.includes(ITEMS[d].slot) && mergePlan(pd, d));
+  if (!defs.length) return '';
+  return tt('ui/menu.183', { v1: defs.map(d => mergeRowHtml(pd, d, true)).join('') });
+}
 /** 이 장비에 붙은 추가 옵션 (재련은 장비마다 — 벗거나 넘기면 옵션도 같이 감) */
 function refLine(id) { const r = refOf(G.pd, id); if (!r || !r.lines.length) return ''; return tt('ui/menu.19', { v1: r.lines.map(l => `<b class="g${l.g}">${refLineTxt(l)}</b>`).join(' · ') }); }
 function ilvLine(id, eq) { const lv = ilvOf(id), x = (G.pd.iexp || {})[id] || 0; if (!lv && !x && !eq) return ''; return tt('ui/menu.131', { lv, x, ILV_NEED, v1: lv ? tt('ui/menu.20', { v1: Math.round(ILV_BONUS * 100 * lv) }) : '', v2: eq ? tt('ui/menu.21') : '' }); }
@@ -118,7 +131,7 @@ function eqDetailHtml(slots) {
   const id = bori ? pd.beq[sl] : pd.eq[sl], it = ITEMS[id], en = id ? (pd.enh || {})[id] || 0 : 0, canRef = it && !it.start;
   const mode = canRef ? ENH_MODE[grp] : 'enh';
   const seg = it ? tt('ui/menu.164', { v1: mode === 'enh' ? 'on' : '', grp, v2: en >= ENH_MAX && id && brkOk(id) ? tt('ui/menu.160') : tt('ui/menu.161'), v3: canRef ? tt('ui/menu.162', { v1: mode === 'ref' ? 'on' : '', grp }) : '', sl }) : '';
-  return `<div class="eqdet">${seg}${mode === 'ref' ? refCardHtml(pd, slots) : enhCard(slots)}</div>`;
+  return `<div class="eqdet">${seg}${mode === 'ref' ? refCardHtml(pd, slots) : enhCard(slots)}${id ? mergeRowHtml(pd, defOf(id), false) : ''}</div>`;
 }
 function enhCard(slots) {
   const pd = G.pd, grp = slots === BSLOTS ? 'b' : 'h', bori = grp === 'b';
@@ -206,7 +219,7 @@ const MREN = {
     h += eqPickHtml(SLOTS) + eqDetailHtml(SLOTS);
     h += eqSetHtml(pd);
     h += tt('ui/menu.61');
-    h += tt('ui/menu.62') + tidyHtml(tt('ui/menu.63', { v1: pd.stones || 0 }) + keepDupHtml(pd));
+    h += tt('ui/menu.62') + tidyHtml(tt('ui/menu.63', { v1: pd.stones || 0 }) + mergeListHtml(pd, SLOTS) + keepDupHtml(pd));
     for (const sl of SLOTS) {
       const ids = Object.keys(pd.inv).filter(id => ITEMS[id] && ITEMS[id].slot === sl).sort((a, b) => (ITEMS[a].rar - ITEMS[b].rar) || ((ITEMS[a].tier || 0) - (ITEMS[b].tier || 0)));
       h += `<a id="eqsl-${sl}"></a>` + tt('ui/menu.64', { v1: SLOTNAME[sl], length: ids.length });
@@ -224,7 +237,7 @@ const MREN = {
       h += eqSetHtml(pd);
       h += tt('ui/menu.139', { v1: boriPreviewURL(), v2: Math.round((st.boriMul - 1) * 100), v3: '' });
       h += eqPickHtml(BSLOTS) + eqDetailHtml(BSLOTS);
-      h += tidyHtml(tt('ui/menu.63', { v1: pd.stones || 0 }));
+      h += tidyHtml(tt('ui/menu.63', { v1: pd.stones || 0 }) + mergeListHtml(pd, BSLOTS));
       for (const sl of BSLOTS) {
         const ids = Object.keys(pd.inv).filter(id => ITEMS[id] && ITEMS[id].slot === sl).sort((a, b) => ITEMS[a].rar - ITEMS[b].rar);
         h += `<a id="eqsl-${sl}"></a>` + tt('ui/menu.140', { v1: SLOTNAME[sl], length: ids.length, v2: sl === 'btoy' ? tt('ui/menu.70') : '' });
@@ -289,6 +302,10 @@ export function menuClick(e) {
   if (m === 'buyWood') { if (buyWood(pd)) { sfx('ding'); toast(tt('ui/menu.166'), 'item'); saveGame(); } renderMenu(); return; }
   if (m === 'equip' && ITEMS[v] && ITEMS[v].slot === 'weapon' && !ITEMS[v].bori && ch5WeaponLocked(pd) && defOf(v) !== WOOD) { toast(tt('ui/menu.167'), 'sub'); return; }
   if (m === 'equip') { const it = ITEMS[v]; if (it.bori) { pd.beq[it.slot] = v; if (G.bori) bubble(G.bori, it.slot === 'btoy' ? tt('ui/menu.91') : tt('ui/menu.92'), 1.4); } else pd.eq[it.slot] = v; calcStats(); sfx('ding'); renderMenu(); saveGame(); return; }
+  if (m === 'merge') { const p = mergePlan(pd, v); if (!p) return; const it = ITEMS[v], en = (pd.enh || {})[p.target] || 0;
+    confirmBox(tt('ui/menu.187', { name: it.name, length: p.keys.length, en, v1: p.gold.toLocaleString(), v2: p.stones ? tt('ui/menu.184', { v1: p.stones.toLocaleString() }) : '' }), () => {
+      const r = mergeDo(pd, v); if (!r) return; saveGame(); sfx('lvl'); toast(tt('ui/menu.188', { name: it.name, v1: r.gold.toLocaleString(), v2: r.stones ? tt('ui/menu.185', { v1: r.stones.toLocaleString() }) : '' }), 'lvl'); renderMenu(); });
+    return; }
   if (m === 'keepDup') { const n = +v; if (n < 0) delete pd.keepDup; else pd.keepDup = n; sfx('select'); renderMenu(); saveGame(); return; }
   if (m === 'sell') { const it = ITEMS[v]; confirmBox(tt('ui/menu.93', { name: it.name, v1: sellPrice(v) }), () => { const g = sellPrice(v); dropItem(pd, v); pd.gold += g; sfx('coin'); renderMenu(); saveGame(); }); return; }
   if (m === 'eat' && !G.P) return;

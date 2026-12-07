@@ -801,3 +801,10 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .dqbox.big,.dqbox.r4,.dqbox.r5{background:linear-gradient(135deg,#fff6c8,#ffe0f0);box-shadow:0 0 0 3px #ffd84a inset}
 .dqodds{font-size:10.5px}
 @keyframes dqpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+
+/* 같은 장비 합치기 (12/7) */
+.mergebar{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:2px dashed #ff9fcf;border-radius:12px;background:#fff6fb}
+.mergebar .mtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.mergebar .mtx small{font-size:11px;color:#7a5a6a}
+.mergebar .btn{flex:none}
+.mergelist{margin:8px 0 4px}.mergelist .mlh{display:block;font-size:12px;margin-bottom:2px}
