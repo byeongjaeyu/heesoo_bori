@@ -134,6 +134,10 @@ export const SKILL_EVO = {
   nag: { ch: 4, name: tt('core/data.231'), short: tt('core/data.232'), icon: 'chat', desc: l => tt('core/data.233', { v1: 4 + l, v2: Math.round((0.9 + 0.15 * (l - 1)) * 120) }) },
   menhera: { ch: 5, name: tt('core/data.234'), short: tt('core/data.234'), icon: 'bheartDark', desc: l => tt('core/data.235') }
 };
+/** 2단 진화 (12/7 사용자 「신혼여행 깨면 아내가 남편 등짝 때리는 느낌으로」) — 1단 진화가 열린 뒤 그 장을 깨면 */
+export const SKILL_EVO2 = {
+  fist: { ch: 6, name: tt('core/data.263'), short: tt('core/data.264'), icon: 'hand', desc: l => tt('core/data.265', { v1: 16 * l, v2: 3 * l }) }
+};
 export const SKILL_TYPE = { passive: tt('core/data.148'), active: tt('core/data.149'), ult: tt('core/data.150'), auto: tt('core/data.151') };
 
 export const MONS = /** @type {Record<string, any>} */ ({}); // 장 파일이 regChapter 로 채움

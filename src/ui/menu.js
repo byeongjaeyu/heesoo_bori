@@ -8,7 +8,7 @@ import { choice, fmtTime } from '../core/util.js';
 import { iconURL, mkCanvas, spr, sprBlit } from '../draw/sprite.js';
 import { SND, setSound, sfx } from '../sys/audio.js';
 import { INP, hideJoy } from '../sys/input.js';
-import { AWK, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, BSLOTS, EQ_SETS, FOODS, FOOD_ORDER, HAIRS, ITEMS, LOOK_SLOTS, RARITY, SKILLS, SKILL_EVO, SKILL_TYPE, SLOTNAME, SLOTS, awkNeed, bookIds, defOf } from '../core/data.js';
+import { AWK, awkNeed, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, bookIds, BSLOTS, defOf, EQ_SETS, FOOD_ORDER, FOODS, HAIRS, ITEMS, LOOK_SLOTS, RARITY, SKILL_EVO, SKILL_EVO2, SKILL_TYPE, SKILLS, SLOTNAME, SLOTS } from '../core/data.js';
 import { REF_GRADE, refLineTxt, refOf, xchPlan } from '../core/refine.js';
 import { refCardHtml, refLock, refine, xchBuy, xchCardHtml } from '../features/refine.js';
 import { G } from '../core/state.js';
@@ -25,7 +25,7 @@ import { boriSpr, itemURL } from '../draw/render.js';
 import { toast } from './dialog.js';
 import { WOOD, WOOD_PRICE, buyWood, ch5WeaponLocked, woodBuyable } from '../chapters/ch5.js';
 import { setHudImages } from './hud.js';
-import { skEvoOpen } from '../core/chapter.js';
+import { skEvo2Open, skEvoOpen } from '../core/chapter.js';
 import { newGame, showTitle } from './lobby.js';
 import { esc } from '../net/pvp.js';
 import { infLeave } from '../play/inf.js';
@@ -164,15 +164,16 @@ function skillCard(id) {
   const s = SKILLS[id], lv = sk(id), pd = G.pd; const locked = s.who === 'b' && !pd.boriJoined; const reqOk = pd.lv >= s.req;
   const can = pd.sp > 0 && lv < s.max && reqOk && !locked;
   const dots = Array.from({ length: s.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('');
-  const E = SKILL_EVO[id], eOpen = skEvoOpen(pd, id), eOn = eOpen && !(pd.evoOff || {})[id], dsc = eOn ? E.desc : s.desc; // 진화형이면 설명도 진화형
+  const E2open = skEvo2Open(pd, id), E = E2open ? SKILL_EVO2[id] : SKILL_EVO[id], eOpen = skEvoOpen(pd, id), eOn = eOpen && !(pd.evoOff || {})[id], dsc = eOn ? E.desc : s.desc; // 진화형이면 설명도 진화형
   const cur = lv ? dsc(lv) : (id === 'bite' ? s.desc(0) : tt('ui/menu.43'));
   const meta = s.mp ? tt('ui/menu.44', { mp: s.mp, v1: s.cd(Math.max(1, lv)) }) : '';
   const nx = locked ? tt('ui/menu.45') : (!reqOk ? tt('ui/menu.46', { req: s.req }) : (lv < s.max ? tt('ui/menu.47', { v1: dsc(lv + 1) }) : tt('ui/menu.48')));
   const evo = !E ? '' : eOpen
     ? tt('ui/menu.171', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), name: E.name, v2: eOn ? tt('ui/menu.172', { name: s.name }) : E.desc(Math.max(1, lv)), v3: eOn ? ' on' : '', id, v4: eOn ? tt('ui/menu.168') : tt('ui/menu.169') })
     : tt('ui/menu.170', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), ch: E.ch, name: E.name, v2: E.desc(Math.max(1, lv)) });
+  const evo2 = SKILL_EVO2[id] && eOpen && !E2open ? tt('ui/menu.189', { ch: SKILL_EVO2[id].ch, name: SKILL_EVO2[id].name }) : '';
   const ic = eOn ? E.icon : s.icon;
-  return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}"><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic])}"></div><div class="mid"><div class="nm">${eOn ? E.name : s.name}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span><span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
+  return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}"><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic])}"></div><div class="mid"><div class="nm">${eOn ? E.name : s.name}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span><span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}${evo2}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
 }
 /** 착용 세트 카드 (조각을 하나라도 가지면 보임) */
 function eqSetHtml(pd) {

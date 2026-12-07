@@ -44,9 +44,27 @@ test('스킬 진화: 2~5장 클리어 → 월척 스매싱·우천취소·금지
   // 스킬 탭: 진화형 → 기본형
   await page.evaluate(() => openMenu('skill'));
   await expect(page.locator('.card .evo.on')).toHaveCount(5);
+  await expect(page.locator('.card .evo2h')).toContainText('6장을 깨면');
   await page.click('[data-m="evo"][data-v="smash"]');
   expect(await page.evaluate(() => [G.pd.evoOff.smash, skEvo(G.pd, 'smash')])).toEqual([1, false]);
   await expect(page.locator('[data-m="evo"][data-v="smash"]')).toHaveText('기본형');
   await page.click('#menu [data-m="close"]');
   await expect(page.locator('#bS1 small')).toHaveText('스매싱');
+});
+
+test('스킬 2단 진화: 6장 클리어 → 신혼 등짝 스매싱 (4번째 공격마다 오빠가 날아가 일직선 관통)', async ({ page }) => {
+  await withSave(page, URL_MAIN, Object.assign({}, ALL, { ch6: { zone: 20, cleared: 1, intro: 1 } }));
+  await enterZone(page, 1);
+  expect(await page.evaluate(() => [skEvo2(G.pd, 'fist'), skEvo2(G.pd, 'smash')])).toEqual([true, false]);
+  await spawn(page);
+  await page.evaluate(() => { G.pd.skills.fist = 5; G.P.fistN = 3; G.P.fx = 1; G.P.fy = 0; G.fx = []; G.projs = []; G.P.atkCd = 0; G.P.castT = 0; INP.atk = true; });
+  await page.waitForFunction(() => G.projs.some(p => p.k === 'hus' && p.mine && p.pierce > 50), null, { timeout: 3000 });
+  await page.evaluate(() => { INP.atk = false; });
+  expect(await page.evaluate(() => G.fx.some(f => f.k === 'word' && f.txt === '짝!'))).toBe(true);
+  // 날아간 오빠가 앞쪽 적 여러 마리를 꿰뚫음
+  await page.waitForFunction(() => { const p = G.projs.find(q => q.k === 'hus'); return !p || p.hit.size >= 3; }, null, { timeout: 3000 });
+  await page.evaluate(() => openMenu('skill'));
+  await expect(page.locator('.card .evo.on').first()).toBeVisible();
+  await expect(page.locator('#menu')).toContainText('신혼 등짝 스매싱');
+  await expect(page.locator('.card .evo2h')).toHaveCount(0);
 });

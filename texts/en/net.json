@@ -481,5 +481,6 @@
  "net/xchg.62": "<div class=\"xccard\"><div class=\"xchd\">Offer to <b>{v1}</b> <small>{v2} left</small></div>",
  "net/xchg.63": "<div class=\"xcsec\"><div class=\"xcst\">You want · <b>{v1}</b> <small>Lv.{lv}</small></div><div class=\"xcitems\">{v2}</div>",
  "net/xchg.64": "<div class=\"xcsec\"><div class=\"xcst\">You give</div><div class=\"xcitems\">{v1}</div>",
- "net/xchg.65": "Trade with {who}?\nYou get: {v1}\nYou give: {v2}"
+ "net/xchg.65": "Trade with {who}?\nYou get: {v1}\nYou give: {v2}",
+ "net/auction.101": "You can only buy {perBuyer} items a day from this seller (wins and top bids included)"
 }

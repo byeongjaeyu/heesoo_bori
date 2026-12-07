@@ -290,5 +290,6 @@
  "ui/menu.185": " · Enhance Stones +{v1}",
  "ui/menu.186": "{v1} Gold{v2}",
  "ui/menu.187": "Merge {length}× {name} into one +{en}? The others become gear EXP and you get back {v1} Gold{v2}. Their Reforge options will be lost.",
- "ui/menu.188": "{name} merged! Gold +{v1}{v2}"
+ "ui/menu.188": "{name} merged! Gold +{v1}{v2}",
+ "ui/menu.189": "<div class=\"evo2h\">Clear Chapter {ch} to evolve once more into \"{name}\"</div>"
 }

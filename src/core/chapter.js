@@ -7,7 +7,7 @@
 
 
 
-import { BOOK_ALL, BOOK_SETS, EQ_SETS, HAIRS, ITEM_DEFS, MONS, SKILL_EVO, ZONES } from './data.js';
+import { BOOK_ALL, BOOK_SETS, EQ_SETS, HAIRS, ITEM_DEFS, MONS, SKILL_EVO, SKILL_EVO2, ZONES } from './data.js';
 import { loopEff } from './loop.js';
 import { tt } from '../sys/i18n.js';
 import { G } from './state.js';
@@ -60,3 +60,6 @@ export const zoneTitle = (pd, z) => { const c = chCleared(pd, z); return (c ? tt
 export const skEvoOpen = (pd, id) => !!SKILL_EVO[id] && !!pd && chClr(pd, SKILL_EVO[id].ch) >= 1;
 /** 지금 진화형으로 쓰는지 (스킬 탭에서 끈 것·PvP 제외) */
 export const skEvo = (pd, id) => skEvoOpen(pd, id) && !(pd.evoOff || {})[id] && !G.pvp;
+/** 2단 진화가 열렸나 (1단 진화 + 그 장 1번 클리어) — 켜고 끄기는 1단과 같은 pd.evoOff */
+export const skEvo2Open = (pd, id) => !!SKILL_EVO2[id] && skEvoOpen(pd, id) && chClr(pd, SKILL_EVO2[id].ch) >= 1;
+export const skEvo2 = (pd, id) => skEvo(pd, id) && skEvo2Open(pd, id);

@@ -214,5 +214,7 @@
  "play/zone.53": "Dad ran over and helped little Heesu up! (HP {v1}%{v2})",
  "play/zone.54": "Skill evolved! ",
  "play/zone.55": " (switch back to the basic form in the Skills tab)",
- "play/zone.56": "Fell {max} times in {v1} min, so auto-hunt stopped. Try enhancing or an earlier stage"
+ "play/zone.56": "Fell {max} times in {v1} min, so auto-hunt stopped. Try enhancing or an earlier stage",
+ "play/player.8": "SMACK!",
+ "play/player.9": "OUCH!!"
 }
