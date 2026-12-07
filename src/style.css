@@ -825,3 +825,23 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .dbgot{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px auto;padding:10px;border:2px solid #2b1b24;border-radius:12px;background:#f6ecff;max-width:220px}
 .dbgot img{width:48px;height:48px;image-rendering:pixelated}
 .tdbimg{width:34px;height:34px;image-rendering:pixelated;object-fit:contain;flex:none}
+/* 업데이트 소식 (12/7) */
+#notes{z-index:86}
+.notesbox{max-height:min(86vh,720px);display:flex;flex-direction:column;padding:16px 12px 14px}
+.notesbox h2{margin:0 0 10px}
+#notesBody{overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px;text-align:left}
+.ntv{background:#fff;border:2px solid #2b1b24;border-radius:12px;padding:8px 10px}
+.ntdate{display:inline-block;background:#2b1b24;color:#ffe066;border-radius:8px;padding:2px 8px;font-size:11px;margin-bottom:4px}
+.ntrow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px dashed #e6d6de}.ntrow:first-of-type{border-top:0}
+.ntrow img{width:24px;height:24px;image-rendering:pixelated;flex:none;margin-top:2px}
+.ntrow span{display:flex;flex-direction:column;gap:2px}.ntrow b{font-size:13px;color:#7a2fc0}.ntrow small{font-size:11.5px;line-height:1.45;color:#5a4a54}
+/* 업데이트 소식 (12/7) */
+#notes{z-index:86}
+.notesbox{max-height:min(86vh,720px);display:flex;flex-direction:column;padding:16px 12px 14px}
+.notesbox h2{margin:0 0 10px}
+#notesBody{overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px;text-align:left}
+.ntv{background:#fff;border:2px solid #2b1b24;border-radius:12px;padding:8px 10px}
+.ntdate{display:inline-block;background:#2b1b24;color:#ffe066;border-radius:8px;padding:2px 8px;font-size:11px;margin-bottom:4px}
+.ntrow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px dashed #e6d6de}.ntrow:first-of-type{border-top:0}
+.ntrow img{width:24px;height:24px;image-rendering:pixelated;flex:none;margin-top:2px}
+.ntrow span{display:flex;flex-direction:column;gap:2px}.ntrow b{font-size:13px;color:#7a2fc0}.ntrow small{font-size:11.5px;line-height:1.45;color:#5a4a54}

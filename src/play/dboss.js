@@ -108,7 +108,7 @@ export function dbossEnd(win, why) {
     else gotHtml = tt('play/dboss.16', { v1: Math.round(def.drop.myth * 100), v2: Math.round(def.drop.leg * 100) });
     body = tt('play/dboss.22', { used, v1: first ? tt('play/dboss.17') : '', gotHtml, v2: rewardCards(rw, true) });
     sfx('lvl'); G.shake = 8; calcStats(); saveGame();
-    $('#dbossResT').textContent = tt('play/dboss.18');
+    $('#dbossResT').textContent = tt('play/dboss.18', { name: def.name });
   } else {
     saveGame(); const hp = G.boss && !G.boss.dead ? Math.max(0, G.boss.hp / G.boss.maxHp) : 0;
     $('#dbossResT').textContent = why || tt('play/dboss.19');

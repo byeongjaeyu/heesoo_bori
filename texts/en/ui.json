@@ -293,8 +293,11 @@
  "ui/menu.188": "{name} merged! Gold +{v1}{v2}",
  "ui/menu.189": "<div class=\"evo2h\">Clear Chapter {ch} to evolve once more into \"{name}\"</div>",
  "ui/common.10": "Purple Mascot",
- "ui/hud.23": "Boss Dungeon · ",
- "ui/hud.24": "{v1}s left · no auto-hunt",
+ "ui/hud.24": "{v1}s left",
  "ui/lobby.86": "Boss Dungeon · Everland Mastermind",
- "ui/lobby.87": "Plaza → Everland Plaza · Lv{lv} · {tries}/day"
+ "ui/lobby.87": "Plaza → Everland Plaza · Lv{lv} · {tries}/day",
+ "ui/hud.25": "0k",
+ "ui/hud.26": "00M",
+ "ui/lobby.88": "What's New",
+ "ui/lobby.89": " — see what's new"
 }

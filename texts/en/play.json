@@ -235,7 +235,7 @@
  "play/dboss.15": "Already owned → materials·stones",
  "play/dboss.16": "<p class=\"smsub\">No set gear this time (Mythic {v1}% · Legendary {v2}%)</p>",
  "play/dboss.17": " <b>First clear!</b>",
- "play/dboss.18": "Boss Dungeon Cleared!",
+ "play/dboss.18": "{name} Cleared!",
  "play/dboss.19": "Failed",
  "play/dboss.20": "<p>Boss HP {v1}% left · tries left today {v2}</p><p class=\"smsub\">This boss is meant for four Lv30 Heesus. Grow your gear and come back!</p>",
  "play/dboss.21": "Available from Lv {lv}",

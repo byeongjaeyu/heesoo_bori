@@ -42,6 +42,7 @@ import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2R
 import { tt, langNext, langToggle } from '../sys/i18n.js';
 import { XCH_MAX } from '../core/refine.js';
 import { dbossLeft, dbossLobby, dbossLvOk } from '../play/dboss.js';
+import { NOTES, notesOpen } from '../features/notes.js';
 
 export let TITLE_PD = /** @type {any} */ (null);
 export function setTitlePd(pd) { TITLE_PD = pd; }
@@ -147,7 +148,7 @@ export function showTitle() {
     + row('tSnd', I('sound'), tt('ui/lobby.65'), tt('ui/lobby.66'), `<i class="tget${SND.on ? '' : ' off'}">${SND.on ? 'ON' : 'OFF'}</i>`)
     + `<button class="trow" id="tLang"><b class="tlg">${langNext().code}</b><span><b>${langNext().name}</b><small>${tt('ui/lobby.67')}</small></span><i class="tget off">›</i></button>`
     + row('tCloud', I('phone'), tt('ui/lobby.68'), tt('ui/lobby.69'))
-    + (saved ? row('tInfo', I('cal'), tt('ui/lobby.70'), tt('ui/lobby.71')) : '') + '</div>'
+    + (saved ? row('tInfo', I('cal'), tt('ui/lobby.70'), tt('ui/lobby.71')) : '') + (FORCE_EASY ? '' : row('tNotes', I('bubble'), tt('ui/lobby.88'), NOTES[0].date + tt('ui/lobby.89'))) + '</div>'
     + (saved ? `<div class="tsp" data-nav="rew" hidden>${head(tt('ui/lobby.44'), rn ? tt('ui/lobby.72', { rn }) : '')}`
       + row('tDaily', I('cal'), tt('ui/lobby.73'), dn ? tt('ui/lobby.74', { dn }) : tt('ui/lobby.75'), dn ? `<i class="tget">${tt('ui/lobby.76')}</i>` : undefined)
       + idleTileHtml(saved) + msTileHtml(saved)
@@ -168,6 +169,7 @@ export function showTitle() {
   if ($('#tQuest')) $('#tQuest').onclick = () => { audioInit(); sfx('select'); sheetShow(''); lobbyMenu('quest'); };
   if ($('#tGoal')) $('#tGoal').onclick = () => { audioInit(); sfx('select'); msOpen(); };
   if ($('#tTower')) $('#tTower').onclick = () => { audioInit(); towerOpen(); };
+  if ($('#tNotes')) $('#tNotes').onclick = () => { audioInit(); sfx('select'); notesOpen(); };
   if ($('#tDboss')) $('#tDboss').onclick = () => { audioInit(); dbossLobby(); };
   if ($('#tXch')) $('#tXch').onclick = () => { audioInit(); sfx('select'); lobbyMenu('shop'); };
   if ($('#tXc')) $('#tXc').onclick = () => { audioInit(); aucOpen('xchg'); };

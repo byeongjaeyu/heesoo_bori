@@ -21,7 +21,7 @@ export const ORDER = [
   'core/job', 'features/job', 'draw/render',
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby',
   'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
-  'features/daily', 'features/guide', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/goal', 'features/momq', 'features/dadq',
+  'features/daily', 'features/guide', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/goal', 'features/notes', 'features/momq', 'features/dadq',
   'play/tower', 'play/dboss', 'net/plaza', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
 
 export const BASE_URL = 'https://heesoo.online/';

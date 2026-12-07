@@ -18,7 +18,7 @@ import { FINE, faceURL } from './common.js';
 import { INF_WAVE_KILLS } from '../play/inf.js';
 import { AUTO_BETA, autoLeft, mmss } from '../play/auto.js';
 import { buddyActive, buddyLeftTxt, buddyUsedToday } from '../net/buddy.js';
-import { tt } from '../sys/i18n.js';
+import { LANG, tt } from '../sys/i18n.js';
 import { JOBS, JOB_SK, jobOf } from '../core/job.js';
 import { skEvo } from '../core/chapter.js';
 
@@ -38,6 +38,12 @@ export function setHudImages() {
     $('#' + b + ' img').src = iconURL('sk_' + ic, ICONS[ic]); if (sm.dataset.base == null) sm.dataset.base = sm.textContent; sm.textContent = E ? E.short : sm.dataset.base; el.classList.toggle('evo', !!E);
   }
 }
+/** HUD 골드: 큰 수는 줄여서 (12/7 사용자 스크린샷 — 40억대 골드가 HP·MP 막대를 덮음) — 백만 아래는 그대로, 1억 아래는 「1,234만」, 그 위는 「40.1억」 */
+export function hudGold(n) {
+  n = Math.floor(n || 0); if (n < 1e6) return n.toLocaleString();
+  if (LANG !== 'ko') return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  return n < 1e8 ? Math.floor(n / 1e4).toLocaleString() + tt('ui/hud.25') : (Math.floor(n / 1e7) / 10).toLocaleString() + tt('ui/hud.26');
+}
 export function updateHUD() {
   const P = G.P, st = G.st, pd = G.pd; if (!P || !st) return;
   if (!HE) HE = { lv: $('#lv'), hpF: $('#hpF'), hpT: $('#hpT'), mpF: $('#mpF'), mpT: $('#mpT'), xpF: $('#xpF'), gold: $('#goldT'), zone: $('#zoneT'), quest: $('#questT'), bossBar: $('#bossBar'), bossName: $('#bossName'), bossF: $('#bossF'), badge: $('#spBadge'), boriHud: $('#boriHud'), hp: $('#bHP'), mp: $('#bMP') };
@@ -47,8 +53,8 @@ export function updateHUD() {
   hset('mpF', v => HE.mpF.style.width = v + '%', Math.round(P.mp / st.mp * 1000) / 10);
   hset('mpT', v => HE.mpT.textContent = v, Math.floor(P.mp) + '/' + st.mp);
   hset('xpF', v => HE.xpF.style.width = v + '%', Math.round(Math.min(1, pd.xp / (pd.lv >= MAX_LV ? awkNeed(pd.aw || 0) : xpNeed(pd.lv))) * 1000) / 10);
-  hset('gold', v => HE.gold.textContent = v, pd.gold.toLocaleString());
-  hset('zone', v => HE.zone.textContent = v, G.pvp ? tt('ui/hud.1') : G.plaza ? (G.plaza.rg && G.plaza.rg !== 'main' ? G.plaza.rgName + ' ' + G.plaza.no : tt('ui/hud.2', { no: G.plaza.no })) : G.raid ? tt('ui/hud.3') : G.tower ? tt('ui/hud.4', { f: G.tower.f }) : G.dboss ? tt('ui/hud.23') + DUNGEONS[G.dboss.id].name : G.inf ? tt('ui/hud.5', { wave: G.inf.wave }) : ZONES[G.zone].name + (chCleared(G.pd, G.zone) ? tt('ui/hud.6', { v1: chCleared(G.pd, G.zone) + 1 }) : ''));
+  hset('gold', v => HE.gold.textContent = v, hudGold(pd.gold));
+  hset('zone', v => HE.zone.textContent = v, G.pvp ? tt('ui/hud.1') : G.plaza ? (G.plaza.rg && G.plaza.rg !== 'main' ? G.plaza.rgName + ' ' + G.plaza.no : tt('ui/hud.2', { no: G.plaza.no })) : G.raid ? tt('ui/hud.3') : G.tower ? tt('ui/hud.4', { f: G.tower.f }) : G.dboss ? DUNGEONS[G.dboss.id].name : G.inf ? tt('ui/hud.5', { wave: G.inf.wave }) : ZONES[G.zone].name + (chCleared(G.pd, G.zone) ? tt('ui/hud.6', { v1: chCleared(G.pd, G.zone) + 1 }) : ''));
   const Z = ZONES[G.zone];
   const zq = zoneQuota(Z); const q = !G.bossSpawned ? tt('ui/hud.7', { v1: Math.min(G.zoneKills, zq), zq }) : (G.boss ? tt('ui/hud.8') : (!isChLast(G.zone) ? tt('ui/hud.9') : tt('ui/hud.10')));
   hset('quest', v => HE.quest.textContent = v, G.pvp ? tt('ui/hud.11', { nickname: G.pvp.opp.nickname, v1: Math.ceil(G.pvp.t) }) : G.plaza ? (G.plaza.ok ? tt('ui/hud.12', { v1: Object.keys(G.plaza.others).length + 1 }) : tt('ui/hud.13')) : G.raid ? tt('ui/hud.14', { v1: Math.ceil(G.raid.t), v2: Math.round(G.raid.dmg).toLocaleString() }) : G.tower ? tt('ui/hud.15', { v1: Math.ceil(G.tower.t) }) : G.dboss ? tt('ui/hud.24', { v1: Math.ceil(G.dboss.t) }) : G.inf ? (G.boss && !G.boss.dead ? tt('ui/hud.16', { kills: G.inf.kills }) : tt('ui/hud.17', { kills: G.inf.kills, waveKills: G.inf.waveKills, INF_WAVE_KILLS })) : q);

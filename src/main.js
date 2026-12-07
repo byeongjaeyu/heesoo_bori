@@ -34,6 +34,7 @@ import { renderCut, renderTitle, updateCut } from './story/story.js';
 import { e2Frame, e2RenderMenuBg } from './minigame/ep2core.js';
 import { tt } from './sys/i18n.js';
 import { dbossBoot } from './play/dboss.js';
+import { notesBoot } from './features/notes.js';
 
 let LAST = performance.now();
 function frame(now) {
@@ -95,6 +96,7 @@ packBoot();
 goalBoot();
 towerBoot();
 dbossBoot();
+notesBoot();
 plazaBoot();
 
 if (FORCE_EASY) { document.documentElement.classList.add('big'); const t = document.querySelector('.ttl'); if (t) t.innerHTML = tt('main.1'); }

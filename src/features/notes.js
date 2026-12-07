@@ -1,0 +1,50 @@
+// ===================== 업데이트 소식 (릴리즈 노트, 12/7) =====================
+// 게임을 켜서 로비에 들어오면, 아직 안 본 업데이트가 있을 때 한 번 창(#notes)으로 보여 줌. 본 버전은 localStorage hb_notes_seen.
+// 로비 ⚙ 설정 시트 「업데이트 소식」(#tNotes)으로 다시 보기. 새 업데이트를 배포할 때 NOTES 맨 앞에 한 줄 넣을 것 (v 는 늘어나는 날짜 문자열).
+
+
+
+import { $ } from '../sys/dom.js';
+import { G } from '../core/state.js';
+import { hasSave } from '../core/save.js';
+import { iconURL } from '../draw/sprite.js';
+import { ICONS } from '../draw/sprites.js';
+import { tt } from '../sys/i18n.js';
+
+/** 최신이 맨 앞 */
+export const NOTES = [
+  { v: '2026-12-07', date: tt('features/notes.1'), items: [
+    ['boss', tt('features/notes.2'), tt('features/notes.3')],
+    ['set', tt('features/notes.4'), tt('features/notes.5')],
+    ['skill', tt('features/notes.6'), tt('features/notes.7')],
+    ['merge', tt('features/notes.8'), tt('features/notes.9')]
+  ] },
+  { v: '2026-12-05', date: tt('features/notes.10'), items: [
+    ['story', tt('features/notes.11'), tt('features/notes.12')],
+    ['ui', tt('features/notes.13'), tt('features/notes.14')],
+    ['auto', tt('features/notes.15'), tt('features/notes.16')],
+    ['safe', tt('features/notes.17'), tt('features/notes.18')],
+    ['web', tt('features/notes.19'), tt('features/notes.20')]
+  ] }
+];
+/** 줄 앞 픽셀 아이콘 (ICONS 키) */
+const NOTE_IC = { boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat' };
+const SEEN_KEY = 'hb_notes_seen';
+const seenV = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch (e) { return ''; } };
+const setSeen = () => { try { localStorage.setItem(SEEN_KEY, NOTES[0].v); } catch (e) { } };
+/** 아직 안 본 업데이트 (처음 보는 사람은 최신 2개까지) */
+export const notesNew = (seen = seenV()) => NOTES.filter(n => n.v > seen).slice(0, 2);
+
+export function notesOpen(list) {
+  const L = list && list.length ? list : NOTES.slice(0, 2);
+  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow"><img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt=""><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
+  $('#notes').hidden = false; setSeen();
+}
+/** 게임을 켤 때 한 번: 세이브가 있고 안 본 업데이트가 있으면 */
+export function notesBoot() {
+  if (FORCE_EASY) return;
+  $('#notesX').onclick = () => { $('#notes').hidden = true; };
+  if (!hasSave()) { setSeen(); return; } // 처음 시작한 사람은 그동안의 소식 없이
+  const nw = notesNew(); if (!nw.length) return;
+  setTimeout(() => { if (G.state === 'title') notesOpen(nw); }, 1200);
+}
