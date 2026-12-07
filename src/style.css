@@ -745,8 +745,8 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .tchap.c6{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.tchap.c6 .tch{font-size:11px;padding:4px 2px 5px}.tchap.c6 .tch b{font-size:12px}
 
 /* 광장 희수 엄마 (11/29) */
-#momTalk,#dadTalk{pointer-events:auto;display:block;margin:0 auto 8px;font-size:15px;padding:8px 18px;animation:ultglow 1.2s infinite}
-#momTalk[hidden],#dadTalk[hidden]{display:none}
+#momTalk,#dadTalk,#doorGo{pointer-events:auto;display:block;margin:0 auto 8px;font-size:15px;padding:8px 18px;animation:ultglow 1.2s infinite}
+#momTalk[hidden],#dadTalk[hidden],#doorGo[hidden]{display:none}
 .momqbox{max-width:360px;padding:14px 12px 16px}
 .mqsay{display:flex;gap:10px;align-items:flex-start;margin:10px 0 10px}
 .mqsay img{width:54px;height:58px;image-rendering:pixelated;flex:none;border:3px solid #2b1b24;border-radius:12px;background:#ffe9f1}
@@ -809,3 +809,19 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .mergebar .btn{flex:none}
 .mergelist{margin:8px 0 4px}.mergelist .mlh{display:block;font-size:12px;margin-bottom:2px}
 .evo2h{margin-top:4px;font-size:11px;color:#b0306a;background:#fff0f6;border:1px dashed #ff9fcf;border-radius:8px;padding:4px 8px}
+.eqtier{display:block;font-style:normal;color:#9a8f99;margin-top:2px}.eqtier.on{color:#7a2fc0;font-weight:bold}.eqtier.on::before{content:'✓ '}
+/* 보스 던전 (12/7) */
+#dboss,#dbossRes{z-index:84}
+#dbossBody{padding:10px 12px 14px;display:flex;flex-direction:column;gap:10px}
+.dbtop{display:flex;gap:10px;align-items:center;background:#2b1b24;color:#fff;border-radius:12px;padding:10px}
+.dbtop img{width:84px;height:84px;image-rendering:pixelated;object-fit:contain;flex:none}
+.dbtop b{font-size:16px;color:#e7c8ff}.dbtop p{margin:4px 0 0;font-size:12px;line-height:1.45;color:#f0e6f6}
+.dbsec{background:#fff;border:2px solid #2b1b24;border-radius:12px;padding:8px 10px}
+.dbsec>b{display:block;margin-bottom:4px;color:#7a2fc0}.dbsec p{margin:2px 0;font-size:12px}
+.dbcond{margin:0;padding:0;list-style:none;font-size:12px}.dbcond li{margin:2px 0}.dbcond li.ok::before{content:'✓ ';color:#2f9e44}.dbcond li.no{color:#c92a2a}.dbcond li.no::before{content:'✗ '}
+.dbitems{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.dbit{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.dbit img{width:34px;height:34px;image-rendering:pixelated}.dbit small{font-size:10px;line-height:1.2}
+.dbrec{margin:0;text-align:center;font-size:12px;color:#7a6a74}.dbgo{width:100%}
+.dbgot{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px auto;padding:10px;border:2px solid #2b1b24;border-radius:12px;background:#f6ecff;max-width:220px}
+.dbgot img{width:48px;height:48px;image-rendering:pixelated}
+.tdbimg{width:34px;height:34px;image-rendering:pixelated;object-fit:contain;flex:none}

@@ -291,5 +291,10 @@
  "ui/menu.186": "{v1} Gold{v2}",
  "ui/menu.187": "Merge {length}× {name} into one +{en}? The others become gear EXP and you get back {v1} Gold{v2}. Their Reforge options will be lost.",
  "ui/menu.188": "{name} merged! Gold +{v1}{v2}",
- "ui/menu.189": "<div class=\"evo2h\">Clear Chapter {ch} to evolve once more into \"{name}\"</div>"
+ "ui/menu.189": "<div class=\"evo2h\">Clear Chapter {ch} to evolve once more into \"{name}\"</div>",
+ "ui/common.10": "Purple Mascot",
+ "ui/hud.23": "Boss Dungeon · ",
+ "ui/hud.24": "{v1}s left · no auto-hunt",
+ "ui/lobby.86": "Boss Dungeon · Everland Mastermind",
+ "ui/lobby.87": "Plaza → Everland Plaza · Lv{lv} · {tries}/day"
 }

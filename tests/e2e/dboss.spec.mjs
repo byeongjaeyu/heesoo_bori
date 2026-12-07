@@ -1,0 +1,78 @@
+import { test, expect, withSave, tap, MOCK_SB, URL_MAIN } from './fixtures.mjs';
+
+const plazaIn = async page => {
+  await page.evaluate(MOCK_SB);
+  await page.evaluate(() => { __rows.push({ user_id: 'u-me', nickname: '나', snap: { lv: 30 }, power: 300, rating: 1000, wins: 0, losses: 0 }); PV.me = null; });
+};
+
+test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입장 창(여백) → 이야기 → 전투 → 클리어 보상, 하루 2번', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 30, cleared: 2, boriJoined: true });
+  await plazaIn(page);
+  await tap(page, '#tPlaza');
+  await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
+  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 1]);
+  // 위쪽 보랏빛 문 → 에버랜드 광장 (따로 채널)
+  await page.evaluate(() => { const D = G.plaza.doors[0]; G.P.x = D.x; G.P.y = D.y + 10; });
+  await expect(page.locator('#doorGo')).toHaveText('에버랜드 광장으로');
+  await page.click('#doorGo');
+  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'ev' && G.plaza.ok, null, { timeout: 8000 });
+  expect(await page.evaluate(() => [G.plaza.ch.topic || G.plaza.ch.name || '', G.plaza.npcs.length, G.zone])).toEqual([expect.stringContaining('ev-1'), 0, 3]);
+  await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss-plaza.png' });
+  // 보스 문 → 입장 창
+  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
+  await expect(page.locator('#doorGo')).toContainText('보스 문');
+  await page.click('#doorGo');
+  await expect(page.locator('#dboss')).toBeVisible();
+  await expect(page.locator('#dbossBody')).toContainText('오늘 남은 도전 2/2');
+  const gap = await page.evaluate(() => { const h = document.querySelector('#dboss .mhead').getBoundingClientRect(), b = document.querySelector('#dbossBody').firstElementChild.getBoundingClientRect(), p = document.querySelector('#dboss .panel').getBoundingClientRect(); return [b.top - h.bottom, b.left - p.left, p.right - b.right]; });
+  expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
+  await page.screenshot({ path: 'test-results/shots/dboss-info.png' });
+  // 도전 → 처음이면 이야기 → 전투
+  await page.click('[data-db="go"]');
+  await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 });
+  expect(await page.evaluate(() => [G.pd.dboss.t.ev, G.plaza])).toEqual([1, null]);
+  await page.evaluate(() => endCut());
+  await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.m.name, G.auto])).toEqual([800000, '보랏빛 마스코트 대마왕', false]);
+  // 자동사냥 불가
+  await page.evaluate(() => autoToggle());
+  expect(await page.evaluate(() => G.auto)).toBe(false);
+  // 패턴이 돌아감 (2단계·3단계 전환)
+  await page.evaluate(() => { G.P.inv = 99; G.boss.spawnT = 0; G.boss.hp = G.boss.maxHp * 0.5; });
+  await page.waitForFunction(() => G.dboss.phase === 1, null, { timeout: 5000 });
+  await page.evaluate(() => { G.boss.hp = G.boss.maxHp * 0.2; });
+  await page.waitForFunction(() => G.dboss.phase === 2, null, { timeout: 5000 });
+  await page.waitForTimeout(1500); await page.screenshot({ path: 'test-results/shots/dboss-fight.png' });
+  // 쓰러뜨리면 → 첫 클리어: 강화석 250 + 전설 장비 확정
+  const st0 = await page.evaluate(() => G.pd.stones);
+  await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
+  await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#dbossResS')).toContainText('첫 클리어');
+  expect(await page.evaluate(() => [G.pd.dboss.clr.ev, Object.keys(G.pd.inv).some(k => k.startsWith('ev_'))])).toEqual([1, true]);
+  expect(await page.evaluate(() => G.pd.stones)).toBeGreaterThanOrEqual(st0 + 250);
+  await page.screenshot({ path: 'test-results/shots/dboss-res.png' });
+  // 에버랜드 광장으로 돌아감
+  await page.click('[data-dr="plaza"]');
+  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'ev', null, { timeout: 8000 });
+  // 두 번째 도전 후엔 오늘 끝
+  await page.evaluate(() => { G.pd.dboss.t.ev = 2; dbossInfo('ev'); });
+  await expect(page.locator('[data-db="go"]')).toBeDisabled();
+});
+
+test('보스 던전: 레벨 30 아래면 도전 못 함 · 로비 도전 탭 바로가기 · 진 보스는 결과에 남은 체력', async ({ page }) => {
+  await withSave(page, URL_MAIN, { lv: 20, cleared: 1 });
+  await page.evaluate(MOCK_SB);
+  await tap(page, '#tDboss');
+  await expect(page.locator('#toasts')).toContainText('레벨 30');
+  // 레벨 30 → 직접 전투 시작해 시간 초과
+  await page.evaluate(() => { const pd = loadGame(); pd.lv = 30; G.pd = pd; saveGame(); dbossInfo('ev'); });
+  await expect(page.locator('[data-db="go"]')).toBeEnabled();
+  await page.evaluate(() => { G.pd.dboss.seen = { ev: 1 }; });
+  await page.click('[data-db="go"]');
+  await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
+  await page.evaluate(() => { G.dboss.t = 0.05; });
+  await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#dbossResT')).toHaveText('시간 초과!');
+  await expect(page.locator('#dbossResS')).toContainText('남은 도전 1번');
+});

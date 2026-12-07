@@ -15,14 +15,14 @@ export const ORDER = [
   'sys/i18n', 'draw/sprites', 'draw/sprites2',
   'sys/dom', 'core/util', 'core/rules', 'core/events', 'draw/sprite', 'sys/audio', 'sys/input',
   'draw/hee2', 'core/data', 'core/chapter', 'play/chapter-flow',
-  'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6',
+  'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6', 'chapters/dg1',
   'draw/world', 'core/refine', 'features/refine',
   'core/state', 'core/save', 'core/items', 'play/player', 'play/skills', 'play/jobskill', 'play/bori', 'core/loop', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'play/zone', 'play/fx',
   'core/job', 'features/job', 'draw/render',
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby',
   'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/goal', 'features/momq', 'features/dadq',
-  'play/tower', 'net/plaza', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
+  'play/tower', 'play/dboss', 'net/plaza', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
 
 export const BASE_URL = 'https://heesoo.online/';
 export const EDITIONS = {

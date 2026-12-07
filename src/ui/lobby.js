@@ -7,7 +7,7 @@ import { $ } from '../sys/dom.js';
 import { fmtTime } from '../core/util.js';
 import { iconURL } from '../draw/sprite.js';
 import { SND, audioInit, playBgm, setSound, sfx } from '../sys/audio.js';
-import { curZone, setCurZone, zoneCh, zoneTitle } from '../core/chapter.js';
+import { curZone, DUNGEONS, setCurZone, zoneCh, zoneTitle } from '../core/chapter.js';
 import { adventureGo, chapterDd, chapterDdBoot, chapterPick, chapterPickHtml } from '../play/chapter-flow.js';
 import { ENDING, INTRO } from '../chapters/ch1.js';
 import { G } from '../core/state.js';
@@ -41,6 +41,7 @@ import { endCut, playCut } from '../story/story.js';
 import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
 import { XCH_MAX } from '../core/refine.js';
+import { dbossLeft, dbossLobby, dbossLvOk } from '../play/dboss.js';
 
 export let TITLE_PD = /** @type {any} */ (null);
 export function setTitlePd(pd) { TITLE_PD = pd; }
@@ -92,7 +93,7 @@ export function showTitle() {
   if (typeof rankSync === 'function') { rankSync(); entryRegister(); dailyAutoOpen(); }
   if (G.plaza) plazaLeave(true);
   if (typeof accGateShow === 'function') setTimeout(accGateShow, 0);
-  G.inf = null; G.raid = null; G.tower = null; G.auto = false; G.autoMove = null; G.state = 'title'; showHUD(false); if (typeof e2HideAll === 'function') e2HideAll(); $('#title').hidden = false; $('#endScr').hidden = true; $('#death').hidden = true; $('#dlg').hidden = true; $('#skip').hidden = true; $('#mission').hidden = true;
+  G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.auto = false; G.autoMove = null; G.state = 'title'; showHUD(false); if (typeof e2HideAll === 'function') e2HideAll(); $('#title').hidden = false; $('#endScr').hidden = true; $('#death').hidden = true; $('#dlg').hidden = true; $('#skip').hidden = true; $('#mission').hidden = true;
   const saved = hasSave() ? loadGame() : null;
   let e2s = null; try { e2s = JSON.parse(localStorage.getItem(E2KEY) || 'null'); } catch (e) { }
   const e2n = e2s ? (e2s.stars || []).reduce((a, b) => a + (b || 0), 0) : 0;
@@ -132,7 +133,8 @@ export function showTitle() {
       + tt('ui/lobby.36', { v1: I('pumpkin'), v2: saved.infBest ? tt('ui/lobby.17') + saved.infBest : tt('ui/lobby.18') })
       + tt('ui/lobby.19', { v1: I('swords') })
       + tt('ui/lobby.20', { v1: raidBossURL(rb) })
-      + tt('ui/lobby.37', { v1: I('tower'), v2: towerBest(saved) ? tt('ui/lobby.21') + towerBest(saved) + tt('ui/lobby.22') : tt('ui/lobby.23') }) + '</div>'
+      + tt('ui/lobby.37', { v1: I('tower'), v2: towerBest(saved) ? tt('ui/lobby.21') + towerBest(saved) + tt('ui/lobby.22') : tt('ui/lobby.23') })
+      + row('tDboss', `<img class="tdbimg" src="${raidBossURL('evmaster')}" alt="">`, tt('ui/lobby.86'), tt('ui/lobby.87', { lv: DUNGEONS.ev.lv, tries: DUNGEONS.ev.tries }), `<i class="tget${dbossLvOk(saved, 'ev') && dbossLeft(saved, 'ev') ? '' : ' off'}">${dbossLvOk(saved, 'ev') ? dbossLeft(saved, 'ev') + '/' + DUNGEONS.ev.tries : 'Lv' + DUNGEONS.ev.lv}</i>`) + '</div>'
       + `<div class="tsp" data-nav="shop" hidden>${head(tt('ui/lobby.50'))}`
       + row('tXch', I('stone'), tt('ui/lobby.53'), tt('ui/lobby.54', { max: XCH_MAX.toLocaleString() }))
       + row('tAuc', I('auc'), tt('ui/lobby.55'), tt('ui/lobby.56'))
@@ -166,6 +168,7 @@ export function showTitle() {
   if ($('#tQuest')) $('#tQuest').onclick = () => { audioInit(); sfx('select'); sheetShow(''); lobbyMenu('quest'); };
   if ($('#tGoal')) $('#tGoal').onclick = () => { audioInit(); sfx('select'); msOpen(); };
   if ($('#tTower')) $('#tTower').onclick = () => { audioInit(); towerOpen(); };
+  if ($('#tDboss')) $('#tDboss').onclick = () => { audioInit(); dbossLobby(); };
   if ($('#tXch')) $('#tXch').onclick = () => { audioInit(); sfx('select'); lobbyMenu('shop'); };
   if ($('#tXc')) $('#tXc').onclick = () => { audioInit(); aucOpen('xchg'); };
   if ($('#tInfo')) $('#tInfo').onclick = () => { audioInit(); sfx('select'); lobbyMenu('info'); };

@@ -25,6 +25,7 @@ import { towerUpdate } from './tower.js';
 import { plazaUpdate } from '../net/plaza.js';
 import { tt } from '../sys/i18n.js';
 import { jobUpdate, tryJob } from './jobskill.js';
+import { dbossUpdate } from './dboss.js';
 
 function updateProjs(dt) {
   const P = G.P;
@@ -79,7 +80,7 @@ export function update(dt) {
   if (!frozen) {
     updateBori(dt);
     for (const e of G.enemies) updateEnemy(e, dt);
-    jobUpdate(dt); evoUpdate(dt); separateEnemies(); updateProjs(dt); if (G.pvp) pvpUpdate(dt); else if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
+    jobUpdate(dt); evoUpdate(dt); separateEnemies(); updateProjs(dt); if (G.pvp) pvpUpdate(dt); else if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.dboss) dbossUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
   }
   G.enemies = G.enemies.filter(e => !e.gone);
   updateDrops(dt); updateFx(dt);

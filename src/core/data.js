@@ -179,7 +179,7 @@ export const BOOK_SETS = [
   { k: 'acc', name: tt('core/data.261'), rar: -1, acc: true, mul: 1.04, txt: tt('core/data.262') }, // 11/29 새 부위 — 등급 세트에 넣으면 이미 완성한 세트가 풀려서 따로
 ];
 /** 세트에 들어가는 장비 id (시작 장비 제외) */
-export const bookIds = set => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; if (it.start || it.job || it.quest) return false; if (set.ch) return !!it.bossOnly && (it.ch || 2) === set.ch; if (it.bossOnly) return false; if (set.acc || it.acc) return !!set.acc && !!it.acc; return set.bori ? !!it.bori : !it.bori && it.rar === set.rar; });
+export const bookIds = set => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; if (it.start || it.job || it.quest) return false; if (set.dg) return it.dg === set.dg; if (it.dg) return false; if (set.ch) return !!it.bossOnly && (it.ch || 2) === set.ch; if (it.bossOnly) return false; if (set.acc || it.acc) return !!set.acc && !!it.acc; return set.bori ? !!it.bori : !it.bori && it.rar === set.rar; });
 export const BOOK_ALL = Object.keys(ITEMS).filter(id => !ITEMS[id].start && !ITEMS[id].job && !ITEMS[id].quest);
 
 // ===== 희수 꾸미기 (능력치 없음, 겉모습만) =====

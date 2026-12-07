@@ -33,6 +33,7 @@ import { plazaBoot } from './net/plaza.js';
 import { renderCut, renderTitle, updateCut } from './story/story.js';
 import { e2Frame, e2RenderMenuBg } from './minigame/ep2core.js';
 import { tt } from './sys/i18n.js';
+import { dbossBoot } from './play/dboss.js';
 
 let LAST = performance.now();
 function frame(now) {
@@ -93,6 +94,7 @@ idleBoot();
 packBoot();
 goalBoot();
 towerBoot();
+dbossBoot();
 plazaBoot();
 
 if (FORCE_EASY) { document.documentElement.classList.add('big'); const t = document.querySelector('.ttl'); if (t) t.innerHTML = tt('main.1'); }

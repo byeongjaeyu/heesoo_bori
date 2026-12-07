@@ -34,6 +34,14 @@ export function regChapter(def) {
   if (def.eqSets) EQ_SETS.push(...def.eqSets);
   if (def.hair) { const i = HAIRS.findIndex(h => h.k === 'silver'); HAIRS.splice(i < 0 ? HAIRS.length : i, 0, def.hair); } // 조건 헤어 사이(은발 앞)에 장 순서대로
 }
+/** 보스 던전 (12/7): 스테이지와 따로, 광장 → 지역 광장 → 보스 문으로 들어감. 던전 파일(chapters/dgN.js)이 regDungeon 으로 등록 */
+export const DUNGEONS = /** @type {Record<string, any>} */ ({});
+export function regDungeon(def) {
+  DUNGEONS[def.id] = def; Object.assign(MONS, def.mons);
+  for (const [k, it] of Object.entries(def.items || {})) { ITEM_DEFS[k] = Object.assign({ dg: def.id, bossOnly: 1 }, it); BOOK_ALL.push(k); }
+  if (def.book) BOOK_SETS.push(Object.assign({ rar: -1, dg: def.id }, def.book));
+  if (def.eqSets) EQ_SETS.push(...def.eqSets);
+}
 export const chKeys = () => CHAPTERS.filter(Boolean).map(ch => ch.c);
 export const zoneCh = z => { for (let c = CHAPTERS.length - 1; c > 1; c--) if (CHAPTERS[c] && z >= CH_Z0[c]) return c; return 1; };
 const chLast = c => CH_Z0[c] + CHAPTERS[c].zones.length - 1;
@@ -53,7 +61,7 @@ export const zoneL = (pd, z) => CH_BASE_L[zoneCh(z)] + loopEff(chCleared(pd, z))
 export const curZone = pd => { const c = pd.chap || 1; return c > 1 && chOpen(pd, c) ? chOf(pd, c).zone : (pd.zone || 0); };
 export function setCurZone(pd, z) { const c = zoneCh(z); if (c === 1) pd.zone = z; else chOf(pd, c).zone = z; pd.chap = c; }
 /** 지금 어린 시절 장(5장 `kid`) 필드에 있는지 — 어린 희수 그림·나무자재 추억 보정·아빠가 일으켜 주기. 컷신·로비·다른 모드에선 false */
-export const kidNow = () => { if (!G.world || G.inf || G.tower || G.pvp || G.raid || G.plaza || ['title', 'lobbyMenu', 'end', 'cut'].includes(G.state)) return false; const ch = CHAPTERS[zoneCh(G.zone || 0)]; return !!(ch && ch.kid); };
+export const kidNow = () => { if (!G.world || G.inf || G.tower || G.dboss || G.pvp || G.raid || G.plaza || ['title', 'lobbyMenu', 'end', 'cut'].includes(G.state)) return false; const ch = CHAPTERS[zoneCh(G.zone || 0)]; return !!(ch && ch.kid); };
 export const zoneTitle = (pd, z) => { const c = chCleared(pd, z); return (c ? tt('core/chapter.1', { v1: c + 1 }) : '') + ZONES[z].name; };
 
 /** 스킬 진화형을 쓸 수 있는지 (그 장 1번 클리어) */

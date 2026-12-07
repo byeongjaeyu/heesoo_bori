@@ -1202,3 +1202,6 @@ Object.assign(MONSPR, {
   gladiator: personRows({ H: 'R', C: 'a', P: 'D', visor: 1 })
 });
 MONSPR.cod = MONSPR.ghostfish.map((r, i) => r.replace(/V/g, i < 5 ? 'g' : 'G'));
+
+// ---------- 보스 던전 1 · 에버랜드 본체 (보랏빛 마스코트 탈, 가운데 금색 지퍼) ----------
+MONSPR.mascot = ["...KK........KK...", "..KVVK......KVVK..", "..KVQVKKKKKKVQVK..", "...KVVVVVVVVVVK...", "..KVVVVVVVVVVVVK..", ".KVVKKVVVVVVKKVVK.", ".KVKeEKVVVVKeEKVK.", ".KVKEEKVVVVKEEKVK.", ".KVVKKVVVVVVKKVVK.", ".KVQVVVVKKVVVVQVK.", "..KVVVVKMMKVVVVK..", "...KVVVVKKVVVVK...", "....KKvvvvvvKK....", "..KKvVVVAAVVVvKK..", ".KVKvVVVAAVVVvKVK.", ".KVKvVVVAeVVVvKVK.", ".KVKvVVVAAVVVvKVK.", "..KKvVVVAAVVVvKK..", "...KvvvvKKvvvvK...", "...KVVVK..KVVVK...", "...KKKKK..KKKKK..."];

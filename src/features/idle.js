@@ -84,7 +84,7 @@ export function idleBoot() {
 // 베타가 끝나 자동사냥 시간이 유료면(AUTO_BETA.free = false) 남은 자동사냥 시간만큼만, 그만큼 깎음.
 export const AWAY_MIN = 30, AWAY_STONE = 0.05, AWAY_KPH = [300, 6000];
 /** 화면을 끌 때 자동사냥을 이어 받을 수 있는 상태인지: 일반 스테이지에서 자동사냥 중 (PvP·월드 보스·타워·광장·할로윈 제외) */
-export const awayOk = () => (G.state === 'play' || G.state === 'menu') && !!G.auto && !!G.P && !!G.pd && !G.pvp && !G.raid && !G.tower && !G.plaza && !G.inf;
+export const awayOk = () => (G.state === 'play' || G.state === 'menu') && !!G.auto && !!G.P && !!G.pd && !G.pvp && !G.raid && !G.tower && !G.dboss && !G.plaza && !G.inf;
 export function awayStart() {
   const t = Date.now(), kph = Math.round(clamp(autoKph() || 600, AWAY_KPH[0], AWAY_KPH[1]));
   G.away = { t, sim: 0, kph, z: G.zone }; G.pd.autoAway = { t, kph, z: G.zone }; saveGame();

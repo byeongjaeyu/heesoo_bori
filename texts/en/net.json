@@ -482,5 +482,12 @@
  "net/xchg.63": "<div class=\"xcsec\"><div class=\"xcst\">You want · <b>{v1}</b> <small>Lv.{lv}</small></div><div class=\"xcitems\">{v2}</div>",
  "net/xchg.64": "<div class=\"xcsec\"><div class=\"xcst\">You give</div><div class=\"xcitems\">{v1}</div>",
  "net/xchg.65": "Trade with {who}?\nYou get: {v1}\nYou give: {v2}",
- "net/auction.101": "You can only buy {perBuyer} items a day from this seller (wins and top bids included)"
+ "net/auction.101": "You can only buy {perBuyer} items a day from this seller (wins and top bids included)",
+ "net/plaza.41": "To Everland Plaza",
+ "net/plaza.42": "Everland Plaza",
+ "net/plaza.43": "Boss Gate · Everland Mastermind",
+ "net/plaza.44": "To Heesu Plaza",
+ "net/plaza.45": "Enter through the boss gate at the top",
+ "net/plaza.46": "The purple gate at the top leads to Everland Plaza (Boss Dungeon)",
+ "net/plaza.47": " — boss gate at the top · gate to Heesu Plaza at the bottom"
 }

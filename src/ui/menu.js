@@ -178,7 +178,7 @@ function skillCard(id) {
 /** 착용 세트 카드 (조각을 하나라도 가지면 보임) */
 function eqSetHtml(pd) {
   return EQ_SETS.filter(S => S.ids.some(id => ownsDef(pd, id))).map(S => { const n = eqSetN(pd, S), all = n >= S.ids.length, on = new Set([...SLOTS.map(sl => defOf(pd.eq[sl])), ...BSLOTS.map(sl => pd.beq && pd.beq[sl] ? defOf(pd.beq[sl]) : '')]);
-    return tt('ui/menu.136', { v1: all ? ' on' : '', name: S.name, n, length: S.ids.length, v2: S.ids.map(id => `<img class="${on.has(id) ? 'w' : ownsDef(pd, id) ? 'h' : 'x'}" src="${itemURL(id)}" title="${ITEMS[id].name}">`).join(''), v3: all ? tt('ui/menu.50') + S.txt : tt('ui/menu.51', { length: S.ids.length, txt: S.txt }) }); }).join('');
+    return tt('ui/menu.136', { v1: all ? ' on' : '', name: S.name, n, length: S.ids.length, v2: S.ids.map(id => `<img class="${on.has(id) ? 'w' : ownsDef(pd, id) ? 'h' : 'x'}" src="${itemURL(id)}" title="${ITEMS[id].name}">`).join(''), v3: S.tiers ? S.tiers.map(([need], i) => `<i class="eqtier${n >= need ? ' on' : ''}">${S.tierTxt[i]}</i>`).join('') : all ? tt('ui/menu.50') + S.txt : tt('ui/menu.51', { length: S.ids.length, txt: S.txt }) }); }).join('');
 }
 const MREN = {
   quest() { return questTabHtml(G.pd); },

@@ -98,6 +98,8 @@ interface SaveData {
   /** 5장 (어린 시절) — sword: STAGE 3 에서 나무자재가 나무칼이 됨 */
   ch5?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number>; sword?: number };
   ch6?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
+  /** 보스 던전: 오늘 도전 횟수(한국 날짜) · 던전별 클리어 횟수 · 처음 본 이야기 */
+  dboss?: { day?: string; t?: Record<string, number>; clr?: Record<string, number>; seen?: Record<string, number> };
 
   /** 각성 단계 (Lv50 이후) */
   aw?: number;
@@ -128,6 +130,8 @@ interface ItemDef {
   job?: string;
   /** 보스 드롭 장비의 장 (2 낚시, 3 응원) */
   ch?: number;
+  /** 보스 던전 장비 (던전 id, 예 'ev' = 에버랜드 본체) — 도감은 던전 세트로 따로 */
+  dg?: string;
   /** 이야기 장비 (5장 나무자재·나무칼) — 거래·도감·드롭·분해 제외 */
   quest?: number;
   /** 5장(어린 시절)에서 들면 가진 가장 센 무기의 능력치를 빌림 (추억 보정) */

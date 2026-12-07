@@ -6,7 +6,7 @@ import { choice, clamp, rand, randi, wpick } from '../core/util.js';
 import { monSpr } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
 import { FOODS, FOOD_ORDER, MONS } from '../core/data.js';
-import { CHAPTERS } from '../core/chapter.js';
+import { CHAPTERS, DUNGEONS } from '../core/chapter.js';
 import { G } from '../core/state.js';
 import { addText, bubble, burst, collide, hurtPlayer, moveAway, moveToward, wander } from './player.js';
 import { DROP_MUL, killStones, loopMul, rollDrop } from '../core/loop.js';
@@ -51,6 +51,7 @@ export const AI = {
 export function aimDash(e, len, w, say) { const a = Math.atan2(G.P.y - e.y, G.P.x - e.x); e.dx = Math.cos(a); e.dy = Math.sin(a); e.face = e.dx > 0 ? -1 : 1; G.fx.push({ k: 'line', x: e.x, y: e.y - 6, a, len, w, t: 0, dur: e.stT }); if (say) bubble(e, say, 1); }
 export const dashStep = (e, spd, dt) => { const W = G.world; e.x += e.dx * spd * dt; e.y += e.dy * spd * dt; if (Math.random() < dt * 25) G.parts.push({ x: e.x + rand(-8, 8), y: e.y, vx: 0, vy: -8, life: 0.35, max: 0.35, col: '#e8e8f0', sz: 2, grav: 0 }); return e.x < 36 || e.x > W.W - 36 || e.y < (W.top || 34) + 36 || e.y > W.H - 30; };
 for (const ch of CHAPTERS) if (ch && ch.ai) Object.assign(AI, ch.ai);
+for (const d of Object.values(DUNGEONS)) if (d.ai) Object.assign(AI, d.ai); // 보스 던전 (chapters/dgN.js)
 export function shootAt(e, kind, ang, spd) {
   const sy = e.y - e.h * 0.5 - (e.hopY || 0);
   const a = ang != null ? ang : Math.atan2(G.P.y - 8 - sy, G.P.x - e.x);

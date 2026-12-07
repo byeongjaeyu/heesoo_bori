@@ -29,6 +29,7 @@ import { buddySpawn } from '../net/buddy.js';
 import { towerEnd } from './tower.js';
 import { playCut } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
+import { dbossEnd } from './dboss.js';
 
 export function updateSpawner(dt) {
   const Z = ZONES[G.zone]; if (G.bossDefeated) return;
@@ -65,6 +66,7 @@ function spawnBoss() {
 }
 export function onBossDefeated(e) {
   if (G.tower) { G.boss = null; towerEnd(true); return; }
+  if (G.dboss) { G.boss = null; dbossEnd(true); return; }
   G.bossDefeated = true; G.boss = null; G.exitOpen = true; guideEv('boss');
   for (const o of G.enemies) if (!o.dead && o !== e) { o.dead = true; o.deadT = 0.25; burst(o.x, o.y - o.h / 2, o.col, 6); }
   G.projs = G.projs.filter(p => !p.enemy);
@@ -85,7 +87,7 @@ function goNextZone() {
   fadeTo(() => { startZone(G.zone + 1); setTimeout(() => { if (G.state === 'play' || G.state === 'dialog') { toast(tt('play/zone.11', { n }), 'item r2'); sfx('coin'); if (G.P) bubble(G.P, tt('play/zone.12'), 1.4); } }, 2900); });
 }
 export function startZone(i) {
-  G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.husUsed = false;
+  G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.husUsed = false;
   G.zone = i; setCurZone(G.pd, i); G.world = buildWorld(i); const W = G.world; G.autoExitSaid = false; G.autoNoFood = false; evoNotice(G.pd);
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = false; G.bossDefeated = false; G.boss = null; G.exitOpen = false; G.spawnT = 1.5; G.ult = null;
@@ -106,6 +108,7 @@ export function playerDie() {
   if (G.pvp) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); pvpEnd(false, tt('play/zone.15')); return; }
   if (G.raid) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); raidEnd(tt('play/zone.16')); return; }
   if (G.tower) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); towerEnd(false, tt('play/zone.16')); return; }
+  if (G.dboss) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); dbossEnd(false, tt('play/zone.16')); return; }
   G.state = 'dead'; G.pd.stats.deaths++; INP.atk = false;
   burst(G.P.x, G.P.y - 10, '#ffffff', 20);
   // 자동 부활 (12/1): 자동사냥 중이면 3초 뒤 저절로 일어나서 이어 감. 10분 안에 5번 쓰러지면 골드가 계속 깎이지 않게 자동사냥을 멈춤
