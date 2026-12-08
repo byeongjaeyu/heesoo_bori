@@ -52,6 +52,9 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
   expect(await page.evaluate(() => [G.pd.dboss.clr.ev, Object.keys(G.pd.inv).some(k => k.startsWith('ev_'))])).toEqual([1, true]);
   expect(await page.evaluate(() => G.pd.stones)).toBeGreaterThanOrEqual(st0 + 250);
   await page.screenshot({ path: 'test-results/shots/dboss-res.png' });
+  // 결과 창 여백: 보상 카드 ↔ 버튼, 상자 테두리 ↔ 버튼 (12/8)
+  const rg = await page.evaluate(() => { const box = document.querySelector('#dbossRes .dbox').getBoundingClientRect(), c = document.querySelector('#dbossResS .rwcs').getBoundingClientRect(), b = document.querySelector('#dbossRes .tbtns').getBoundingClientRect(); return [b.top - c.bottom, b.left - box.left, box.bottom - b.bottom]; });
+  expect(rg[0]).toBeGreaterThanOrEqual(14); expect(rg[1]).toBeGreaterThanOrEqual(14); expect(rg[2]).toBeGreaterThanOrEqual(14);
   // 에버랜드 광장으로 돌아감
   await page.click('[data-dr="plaza"]');
   await page.waitForFunction(() => G.plaza && G.plaza.rg === 'ev', null, { timeout: 8000 });

@@ -847,3 +847,12 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .ntrow span{display:flex;flex-direction:column;gap:2px}.ntrow b{font-size:13px;color:#7a2fc0}.ntrow small{font-size:11.5px;line-height:1.45;color:#5a4a54}
 /* 도전 시트: 2×2 모드 카드 아래 보스 던전 줄 여백 (12/8 사용자 「여기도 여백」) */
 .tsheet .tmodes + .trow{margin-top:14px}
+/* 보스 던전 결과 창 여백 (12/8 사용자 「여백」 — 보상 카드와 버튼이 붙어 있었음) */
+#dbossRes .dbox{padding:20px 18px 18px}
+#dbossRes h2{margin:0 0 10px}
+#dbossResS{display:flex;flex-direction:column;align-items:center;gap:12px}
+#dbossResS p{margin:0;text-align:center}
+#dbossResS .dbgot{margin:0;width:100%;max-width:240px;box-sizing:border-box}
+#dbossRes .tbtns{margin:18px auto 0;width:100%}
+/* 결과 창이 떠 있으면 위쪽 알림(레벨업·새 장비·도감)이 제목을 덮지 않게 숨김 — 결과 창에 이미 나옴 */
+body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #banner{visibility:hidden}
