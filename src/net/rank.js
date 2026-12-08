@@ -210,7 +210,7 @@ ICONS.rosette = ['..KK.K.KK..', '.KQQKQKQQK.', 'KQQQQQQQQQK', '.KQQeeeQQK.', 'KQ
 /** 픽셀 아이콘 <img> (medal1~4·rosette·trophy 등) */
 export const PXI = (k, cls) => `<img class="pxi${cls ? ' ' + cls : ''}" src="${iconURL('px_' + k, ICONS[k])}" alt="">`;
 export const MEDAL = r => PXI(r === 1 ? 'medal1' : r === 2 ? 'medal2' : r === 3 ? 'medal3' : 'medal4');
-export const fmtGold = n => n < 10000 ? n.toLocaleString() : LANG === 'ko' ? tt('net/rank.34', { v1: (n / 10000).toLocaleString() }) : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n); // 한국어는 「300만」, 다른 언어는 3M
+export const fmtGold = n => n < 10000 ? n.toLocaleString() : LANG === 'ko' ? (n >= 1e8 ? tt('net/rank.62', { v1: (Math.floor(n / 1e7) / 10).toLocaleString() }) : tt('net/rank.34', { v1: (Math.floor(n / 1e3) / 10).toLocaleString() })) : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n); // 한국어는 「300만」, 다른 언어는 3M
 const fmtAuto = s => s >= 3600 ? tt('net/rank.23', { v1: Math.round(s / 360) / 10 }) : tt('net/rank.24', { v1: Math.round(s / 60) });
 /** 보상 아이콘 카드 HTML. items: [{kind:'stones'|'gold'|'auto', amount}] */
 export function rewardCards(items, big) {

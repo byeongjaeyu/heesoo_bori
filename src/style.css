@@ -845,3 +845,5 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .ntrow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px dashed #e6d6de}.ntrow:first-of-type{border-top:0}
 .ntrow img{width:24px;height:24px;image-rendering:pixelated;flex:none;margin-top:2px}
 .ntrow span{display:flex;flex-direction:column;gap:2px}.ntrow b{font-size:13px;color:#7a2fc0}.ntrow small{font-size:11.5px;line-height:1.45;color:#5a4a54}
+/* 도전 시트: 2×2 모드 카드 아래 보스 던전 줄 여백 (12/8 사용자 「여기도 여백」) */
+.tsheet .tmodes + .trow{margin-top:14px}

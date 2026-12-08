@@ -63,6 +63,12 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
 test('보스 던전: 레벨 30 아래면 도전 못 함 · 로비 도전 탭 바로가기 · 진 보스는 결과에 남은 체력', async ({ page }) => {
   await withSave(page, URL_MAIN, { lv: 20, cleared: 1 });
   await page.evaluate(MOCK_SB);
+  // 도전 시트: 2×2 카드와 보스 던전 줄 사이 여백 (12/8)
+  await page.click('#tnav [data-nav="play"]');
+  const g = await page.evaluate(() => document.querySelector('#tDboss').getBoundingClientRect().top - document.querySelector('.tsheet .tmodes').getBoundingClientRect().bottom);
+  expect(g).toBeGreaterThanOrEqual(10);
+  expect(await page.evaluate(() => [fmtGold(4010493050), fmtGold(35801234), fmtGold(150000)])).toEqual(['40.1억', '3,580.1만', '15만']);
+  await page.click('#tsheet .tsh-bg', { position: { x: 20, y: 20 } });
   await tap(page, '#tDboss');
   await expect(page.locator('#toasts')).toContainText('레벨 30');
   // 레벨 30 → 직접 전투 시작해 시간 초과
