@@ -25,7 +25,7 @@ test('물약: 좋은 것부터 · HP 70% 기준 — 65%에서도 최고급(100%)
   expect(await eatenAt(page, 0.65)).toEqual(['banhmi']);
 });
 
-test('물약: 음식 탭에서 기준·방식 바꾸기 · 버리기(확인 창)', async ({ page }) => {
+test('물약: 음식 탭에서 기준·방식 바꾸기 · 팔기(배달앱 값의 80%, 확인 창)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 30, cleared: 2, foods: Object.assign({}, FOODS0) });
   await enterZone(page, 1);
@@ -35,9 +35,12 @@ test('물약: 음식 탭에서 기준·방식 바꾸기 · 버리기(확인 창)
   expect(await page.evaluate(() => [G.pd.potHp, G.pd.potMode])).toEqual([60, 'best']);
   await expect(page.locator('.potnote')).toContainText('가장 많이 차는');
   await page.screenshot({ path: 'test-results/shots/potion-tab.png' });
+  const g0 = await page.evaluate(() => G.pd.gold);
   await page.click('[data-m="dropfood"][data-v="persimmon"]');
   await expect(page.locator('#confirm')).toBeVisible();
+  await expect(page.locator('#confirmT')).toContainText('개당 24G');
   await page.click('#cfYes');
   expect(await page.evaluate(() => G.pd.foods.persimmon)).toBe(0);
+  expect(await page.evaluate(() => G.pd.gold)).toBe(g0 + 120); // 홍시 30G × 80% × 5개
   expect(await page.evaluate(() => loadGame().potHp)).toBe(60);
 });

@@ -359,6 +359,6 @@
  "features/notes.23": "In the Menu's Food tab, set the HP % for auto-eating (30–70%) and which food to pick (Save food / Best first). Below 25% HP it eats the food that heals the most, premium included (board request)",
  "features/notes.24": "Auto-hunt eats food better",
  "features/notes.25": "Auto-hunt now eats by itself even with Bori's \"Sis, eat!\", so you don't go down while Bori is on cooldown",
- "features/notes.26": "Discard food",
- "features/notes.27": "Discard food you don't need from the Food tab"
+ "features/notes.26": "Sell food",
+ "features/notes.27": "Sell food you don't need from the Food tab for 80% of the shop price"
 }
