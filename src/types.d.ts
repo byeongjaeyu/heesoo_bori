@@ -99,6 +99,9 @@ interface SaveData {
   ch5?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number>; sword?: number };
   ch6?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   /** 보스 던전: 오늘 도전 횟수(한국 날짜) · 던전별 클리어 횟수 · 처음 본 이야기 */
+  /** 물약(음식) 먹는 기준 (12/9 게시판 8·9번): HP 몇 % 아래에서 먹을지(30~70, 기본 50) · 고르는 방식 save 아껴 먹기 / best 좋은 것부터 */
+  potHp?: number;
+  potMode?: 'save' | 'best';
   dboss?: { day?: string; t?: Record<string, number>; clr?: Record<string, number>; seen?: Record<string, number> };
 
   /** 각성 단계 (Lv50 이후) */

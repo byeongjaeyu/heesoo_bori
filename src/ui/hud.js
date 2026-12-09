@@ -10,7 +10,7 @@ import { chCleared, DUNGEONS, isChLast } from '../core/chapter.js';
 import { G } from '../core/state.js';
 import { sk } from '../core/save.js';
 import { zoneQuota } from '../core/loop.js';
-import { pickQuickFood } from '../play/food.js';
+import { pickQuickFood, POT_EMERG } from '../play/food.js';
 import { boriFeeds } from '../play/bori.js';
 import { MAX_LV } from '../core/progress.js';
 import { itemURL } from '../draw/render.js';
@@ -86,7 +86,7 @@ export function updateHUD() {
   { const left = autoLeft(); hset('autoShow', v => $('#bAuto').hidden = !v, !G.pvp); hset('autoCls', v => $('#bAuto').className = v, 'food auto' + (G.auto ? ' on' : '') + (left <= 0 && !AUTO_BETA.free ? ' empty' : '')); hset('autoT', v => $('#bAuto span').textContent = v, AUTO_BETA.free ? tt('ui/hud.22') : mmss(left)); }
   hset('qhide', v => { $('#bHP').hidden = v; $('#bMP').hidden = v; }, boriFeeds());
   for (const k of ['hp', 'mp']) {
-    const pick = pickQuickFood(k, k === 'hp' ? st.hp - P.hp : st.mp - P.mp);
+    const pick = pickQuickFood(k, k === 'hp' ? st.hp - P.hp : st.mp - P.mp, k === 'hp' && P.hp < st.hp * POT_EMERG);
     const cnt = FOOD_ORDER.filter(id => FOODS[id][k] > 0).reduce((s, id) => s + (pd.foods[id] || 0), 0);
     hset(k + 'i', v => HE[k].querySelector('img').src = v, pick ? iconURL('f_' + pick, ICONS[FOODS[pick].icon]) : iconURL('f_' + (k === 'hp' ? 'persimmon' : 'popcorn') + 'g', ICONS[k === 'hp' ? 'persimmon' : 'popcorn'], { 3: '#888', 2: '#666', 1: '#999', R: '#888', I: '#bbb', A: '#999' }));
     hset(k + 'n', v => HE[k].querySelector('span').textContent = v, String(cnt));

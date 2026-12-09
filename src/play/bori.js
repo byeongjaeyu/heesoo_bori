@@ -9,7 +9,7 @@ import { FOODS, PREMIUM } from '../core/data.js';
 import { G } from '../core/state.js';
 import { sk } from '../core/save.js';
 import { bubble, collide, dealDamage, isOnPhone, moveToward } from './player.js';
-import { eatFood, pickQuickFood } from './food.js';
+import { eatFood, pickQuickFood, POT_EMERG, potBest, potHp } from './food.js';
 import { tt } from '../sys/i18n.js';
 
 export const boriFeeds = () => !!(sk('feed') && G.bori && !G.bori.hidden && G.pd.boriJoined);
@@ -17,10 +17,11 @@ const FEED_TH = [[0, 0], [0.4, 0.3], [0.5, 0.4], [0.6, 0.5]];
 export function autoFeed(dt) {
   const lv = sk('feed'), P = G.P, B = G.bori, st = G.st; if (!boriFeeds() || !P || G.ult) return;
   G.feedCd = (G.feedCd || 0) - dt; if (G.feedCd > 0 || P.eatCd > 0) return;
-  const [th, tm] = FEED_TH[lv];
+  const [th0, tm] = FEED_TH[lv], th = Math.max(th0, potHp() / 100); // 스킬 기준과 메뉴 「음식」 탭 기준 중 높은 쪽 (12/9)
   for (const k of ['hp', 'mp']) {
     const cur = k === 'hp' ? P.hp / st.hp : P.mp / st.mp; if (cur >= (k === 'hp' ? th : tm)) continue;
-    const id = pickQuickFood(k, k === 'hp' ? st.hp - P.hp : st.mp - P.mp); if (!id || PREMIUM.includes(id)) continue;
+    const emerg = k === 'hp' && cur < POT_EMERG;
+    const id = pickQuickFood(k, k === 'hp' ? st.hp - P.hp : st.mp - P.mp, emerg); if (!id || (PREMIUM.includes(id) && !emerg && !potBest())) continue;
     G.fx.push({ k: 'eat', icon: FOODS[id].icon, x: (B.x + P.x) / 2, y: (B.y + P.y) / 2 - 10, t: 0, dur: 0.5 });
     eatFood(id); G.feedCd = 1.2; bubble(B, choice([tt('play/bori.1'), tt('play/bori.2'), tt('play/bori.3')]), 1.2); return;
   }

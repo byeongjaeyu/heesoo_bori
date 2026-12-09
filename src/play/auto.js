@@ -10,7 +10,7 @@ import { G } from '../core/state.js';
 import { saveGame, sk } from '../core/save.js';
 import { bubble, dirOf } from './player.js';
 import { trySkill } from './skills.js';
-import { eatFood, pickQuickFood } from './food.js';
+import { eatFood, pickQuickFood, POT_EMERG, potBest, potHp } from './food.js';
 import { boriFeeds } from './bori.js';
 import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
@@ -90,10 +90,11 @@ export function autoTick(dt) {
   let drop = null, dd = 1e9; for (const o of G.drops) { const d = Math.hypot(o.x - P.x, o.y - P.y); if (d < dd) { dd = d; drop = o; } }
   let mv = [0, 0]; G.autoAtk = false;
   const hpR = P.hp / G.st.hp;
-  // 물약(음식): 보리가 「언니줘!」로 먹여 줄 수 없을 때(스킬 없음·보리 없음 — 5장 어린 시절 등)는 직접 먹음
-  if (P.eatCd <= 0 && !boriFeeds()) {
-    const mpR = P.mp / G.st.mp; let k = hpR < 0.4 ? 'hp' : mpR < 0.25 ? 'mp' : null;
-    if (k) { const id = pickQuickFood(k, k === 'hp' ? G.st.hp - P.hp : G.st.mp - P.mp); if (id && (!PREMIUM.includes(id) || (k === 'hp' && hpR < 0.2))) eatFood(id); else if (!id && k === 'hp' && !G.autoNoFood) { G.autoNoFood = true; toast(tt('play/auto.16'), 'warn'); } }
+  // 물약(음식, 12/9): 메뉴 「음식」 탭의 기준 HP %(potHp, 기본 50) 아래면 직접 먹음 — 보리 「언니줘!」가 있어도(쿨타임 사이에 죽던 문제).
+  // HP 25% 아래는 급할 때: 방식과 상관없이 가장 많이 차는 음식(최고급 포함). 그 외엔 고르는 방식(potMode)대로
+  if (P.eatCd <= 0) {
+    const mpR = P.mp / G.st.mp, emerg = hpR < POT_EMERG; let k = hpR < potHp() / 100 ? 'hp' : mpR < 0.25 ? 'mp' : null;
+    if (k) { const id = pickQuickFood(k, k === 'hp' ? G.st.hp - P.hp : G.st.mp - P.mp, k === 'hp' && emerg); if (id && (!PREMIUM.includes(id) || potBest() || (k === 'hp' && emerg))) eatFood(id); else if (!id && k === 'hp' && !G.autoNoFood) { G.autoNoFood = true; toast(tt('play/auto.16'), 'warn'); } }
   }
   // 보스를 잡아 출구가 열리면: 근처 드롭만 줍고 출구로 → 다음 스테이지에서도 자동사냥 계속
   const W = G.world, exitGo = G.exitOpen && !G.inf && !G.raid && !G.tower && !G.dboss && W && W.gate && !G.inMenu; // 메뉴를 보는 동안엔 다음 스테이지로 안 넘어감

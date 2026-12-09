@@ -24,14 +24,23 @@ export function eatFood(id) {
 }
 export function quickFood(kind) {
   const P = G.P, st = G.st, missing = kind === 'hp' ? st.hp - P.hp : st.mp - P.mp;
-  const pick = pickQuickFood(kind, missing);
+  const pick = pickQuickFood(kind, missing, kind === 'hp' && P.hp < st.hp * POT_EMERG);
   if (!pick) { toast(kind === 'hp' ? tt('play/food.9') : tt('play/food.10'), 'warn'); sfx('warn'); return; }
   eatFood(pick);
 }
-export function pickQuickFood(kind, missing) {
-  const st = G.st; const cands = FOOD_ORDER.filter(id => G.pd.foods[id] > 0 && FOODS[id][kind] > 0 && !PREMIUM.includes(id));
-  if (!cands.length) return PREMIUM.find(id => G.pd.foods[id] > 0) || null;
+/** 물약(음식) 먹는 기준 (12/9 게시판 8·9번 이신모찌 「물약 충분한데 잘 안 먹어서 죽음 · 100% 차는 음식을 안 먹음 · 가장 좋은 것만 먹는 설정」)
+ *  potHp = 자동사냥·보리 「언니줘!」가 먹는 HP %(기본 50) · potMode save = 모자란 만큼 맞는 작은 음식부터(최고급은 아낌) / best = 가장 많이 차는 음식부터(최고급 포함)
+ *  HP 가 POT_EMERG(25%) 아래면 방식과 상관없이 가장 많이 차는 음식(최고급 포함) */
+export const POT_EMERG = 0.25, POT_HPS = [30, 40, 50, 60, 70];
+export const potHp = (pd = G.pd) => (pd && pd.potHp) || 50;
+export const potBest = (pd = G.pd) => !!pd && pd.potMode === 'best';
+export function pickQuickFood(kind, missing, emerg) {
+  const st = G.st, pd = G.pd, best = emerg || potBest(pd);
   const val = id => FOODS[id][kind] * (kind === 'hp' ? st.hp : st.mp) * st.foodMul;
+  const has = id => pd.foods[id] > 0 && FOODS[id][kind] > 0;
+  if (best) { const all = FOOD_ORDER.filter(has).sort((a, b) => val(b) - val(a) || (PREMIUM.includes(a) ? 1 : 0) - (PREMIUM.includes(b) ? 1 : 0)); return all[0] || null; }
+  const cands = FOOD_ORDER.filter(id => has(id) && !PREMIUM.includes(id));
+  if (!cands.length) return PREMIUM.find(id => pd.foods[id] > 0) || null;
   cands.sort((a, b) => val(a) - val(b));
   return cands.find(id => val(id) >= missing) || cands[cands.length - 1];
 }

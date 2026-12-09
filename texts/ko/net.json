@@ -414,6 +414,7 @@
  "net/rank.48": "1판 이상",
  "net/rank.49": "{to}위",
  "net/rank.50": "{v1}~{to}위",
+ "net/rank.62": "{v1}억",
  "net/trade.1": "가진 것보다 많아요",
  "net/trade.2": "착용 중인 장비는 맡길 수 없어요",
  "net/trade.3": "아직 서버에 등록되지 않은 장비예요. 잠시 뒤 다시 해주세요",
@@ -489,6 +490,5 @@
  "net/xchg.62": "<div class=\"xccard\"><div class=\"xchd\"><b>{v1}</b>님에게 보낸 제안 <small>남은 시간 {v2}</small></div>",
  "net/xchg.63": "<div class=\"xcsec\"><div class=\"xcst\">받고 싶은 것 · <b>{v1}</b> <small>Lv.{lv}</small></div><div class=\"xcitems\">{v2}</div>",
  "net/xchg.64": "<div class=\"xcsec\"><div class=\"xcst\">내가 줄 것</div><div class=\"xcitems\">{v1}</div>",
- "net/xchg.65": "{who}님과 교환할까요?\n받음: {v1}\n줌: {v2}",
- "net/rank.62": "{v1}억"
+ "net/xchg.65": "{who}님과 교환할까요?\n받음: {v1}\n줌: {v2}"
 }
