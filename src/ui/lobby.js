@@ -102,8 +102,7 @@ export function showTitle() {
   let prof = '';
   if (saved) { let pw = 0; const keep = G.pd; try { G.pd = saved; pw = pvpSnap().power; } catch (e) { } G.pd = keep; G.st = null;
     const nick = (typeof PV !== 'undefined' && PV.me && PV.me.nickname) || tt('ui/lobby.7');
-    const hasCustomLook = saved.look && Object.keys(saved.look).some(k => saved.look[k]);
-    const profImg = hasCustomLook ? pvpFaceURL(visEq(saved), saved.look && saved.look.hair) : faceURL('hee');
+    const profImg = faceURL('hee');
     prof = tt('ui/lobby.34', { v1: profImg, v2: saved.title && (saved.ach || {})[saved.title] ? achTag(saved.title) : '', v3: jobTag(jobOf(saved)), v4: esc(nick), lv: saved.lv, v5: saved.aw ? ' ★' + saved.aw : '', v6: saved.cleared ? ' · ' + (saved.cleared + 1) + tt('ui/lobby.8') : '', v7: pw.toLocaleString() }); }
   $('#tbar').innerHTML = prof + `<button class="ticon tgear" id="tGear" aria-label="${tt('ui/lobby.45')}">${I('gear')}</button>`
     + (saved ? `<div class="tcur"><span>${I('gcoin')}${fmtGold(saved.gold)}</span><span>${I('stone')}${(saved.stones || 0).toLocaleString()}</span></div>` : '');

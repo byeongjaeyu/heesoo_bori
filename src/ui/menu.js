@@ -19,8 +19,9 @@ import { bookNotify } from '../play/drops.js';
 import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance } from '../core/enhance.js';
 import { eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js';
 import { MAX_LV, awkLv } from '../core/progress.js';
-import { JOBS, JOB_LV } from '../core/job.js';
-import { jobAsk, jobHtml } from '../features/job.js';
+import { JOBS, JOB_LV, JOB_BORI_SYN, jobOf, jobSkillInfo } from '../core/job.js';
+import { BORI_MAX_LV, BORI_PET_DAY, BORI_STYLES, boriFeedSnack, boriPet, boriPetLeft, boriState, boriStyleOf, boriStyleSet, boriXpNeed } from '../core/bori-core.js';
+import { jobAsk, jobHtml, jobTalPick } from '../features/job.js';
 import { itemURL } from '../draw/render.js';
 import { faceURL } from './common.js';
 import { toast } from './dialog.js';
@@ -165,16 +166,18 @@ function skillCard(id) {
   const s = SKILLS[id], lv = sk(id), pd = G.pd; const locked = s.who === 'b' && !pd.boriJoined; const reqOk = pd.lv >= s.req;
   const can = pd.sp > 0 && lv < s.max && reqOk && !locked;
   const dots = Array.from({ length: s.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('');
-  const E2open = skEvo2Open(pd, id), E = E2open ? SKILL_EVO2[id] : SKILL_EVO[id], eOpen = skEvoOpen(pd, id), eOn = eOpen && !(pd.evoOff || {})[id], dsc = eOn ? E.desc : s.desc; // 진화형이면 설명도 진화형
-  const cur = lv ? dsc(lv) : (id === 'bite' ? s.desc(0) : tt('ui/menu.43'));
+  const JK = jobSkillInfo(pd, id), j = JK ? jobOf(pd) : null;
+  const E2open = skEvo2Open(pd, id), E = E2open ? SKILL_EVO2[id] : SKILL_EVO[id], eOpen = skEvoOpen(pd, id), eOn = eOpen && !(pd.evoOff || {})[id], dsc = eOn ? E.desc : s.desc;
+  const cur = JK ? (lv ? JK.desc + (eOn ? tt('ui/menu.200') : '') : tt('ui/menu.43')) : (lv ? dsc(lv) : (id === 'bite' ? s.desc(0) : tt('ui/menu.43')));
   const meta = s.mp ? tt('ui/menu.44', { mp: s.mp, v1: s.cd(Math.max(1, lv)) }) : '';
   const nx = locked ? tt('ui/menu.45') : (!reqOk ? tt('ui/menu.46', { req: s.req }) : (lv < s.max ? tt('ui/menu.47', { v1: dsc(lv + 1) }) : tt('ui/menu.48')));
   const evo = !E ? '' : eOpen
     ? tt('ui/menu.171', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), name: E.name, v2: eOn ? tt('ui/menu.172', { name: s.name }) : E.desc(Math.max(1, lv)), v3: eOn ? ' on' : '', id, v4: eOn ? tt('ui/menu.168') : tt('ui/menu.169') })
     : tt('ui/menu.170', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), ch: E.ch, name: E.name, v2: E.desc(Math.max(1, lv)) });
   const evo2 = SKILL_EVO2[id] && eOpen && !E2open ? tt('ui/menu.189', { ch: SKILL_EVO2[id].ch, name: SKILL_EVO2[id].name }) : '';
-  const ic = eOn ? E.icon : s.icon;
-  return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}"><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic])}"></div><div class="mid"><div class="nm">${eOn ? E.name : s.name}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span><span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}${evo2}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
+  const ic = JK ? JK.icon : eOn ? E.icon : s.icon;
+  const title = JK ? `<span class="jtag" style="--jc:${JOBS[j].color}">${JOBS[j].name}</span>${JK.name}` : (eOn ? E.name : s.name);
+  return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}"><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic] || ICONS[s.icon])}"></div><div class="mid"><div class="nm">${title}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span><span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}${evo2}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
 }
 /** 착용 세트 카드 (조각을 하나라도 가지면 보임) */
 function eqSetHtml(pd) {
@@ -236,8 +239,23 @@ const MREN = {
     const pd = G.pd, st = G.st; let h = '';
     if (!pd.boriJoined) h += tt('ui/menu.68');
     else {
+      const bs = boriState(pd), need = boriXpNeed(bs.lv), pct = bs.lv >= BORI_MAX_LV ? 100 : Math.min(100, Math.round(bs.xp / need * 100));
+      const petLeft = boriPetLeft(pd), snackId = FOOD_ORDER.find(f => (pd.foods[f] || 0) > 0);
+      const sy = boriStyleOf(pd), j = jobOf(pd), bonusLv = bs.lv - 1;
       h += eqSetHtml(pd);
       h += tt('ui/menu.139', { v1: boriPreviewURL(), v2: Math.round((st.boriMul - 1) * 100), v3: '' });
+      // 보리 친밀도 + 쓰다듬기 / 간식 주기
+      h += `<div class="bintim"><div class="bihd"><b>${tt('ui/menu.201', { lv: bs.lv, max: BORI_MAX_LV })}</b><small>${bs.lv >= BORI_MAX_LV ? 'MAX' : `${bs.xp}/${need}`}</small></div>`
+        + `<div class="bibar"><i style="width:${pct}%"></i></div>`
+        + `<div class="bistat">${tt('ui/menu.202', { atk: bonusLv * 4, hp: bonusLv, bond: bonusLv * 3 })}</div>`
+        + `<div class="bibtns"><button class="btn pk sm" data-m="bPet"${petLeft > 0 ? '' : ' disabled'}>${tt('ui/menu.203', { left: petLeft, max: BORI_PET_DAY })}</button>`
+        + `<button class="btn gr sm" data-m="bSnack" data-v="${snackId || ''}"${snackId ? '' : ' disabled'}>${snackId ? tt('ui/menu.204', { name: FOODS[snackId].name }) : tt('ui/menu.205')}</button></div></div>`;
+      // 보리 전투 스타일 3종 택1
+      h += `<div class="bstyles"><div class="bihd"><b>${tt('ui/menu.206')}</b><small>${tt('ui/menu.207')}</small></div><div class="bsrow">`
+        + Object.values(BORI_STYLES).map(s => `<button class="bsbtn${sy === s.id ? ' on' : ''}" style="--sc:${s.color}" data-m="bStyle" data-v="${s.id}"><img src="${iconURL('bs_' + s.icon, ICONS[s.icon] || ICONS.paw)}" alt=""><b>${s.name}</b><small>${s.desc}</small></button>`).join('')
+        + `</div></div>`;
+      // 「보리 주세요!!」 합동기 & 직업 시너지 카드
+      h += `<div class="bsyn"><b>${tt('ui/menu.208')}</b><small>${j && JOB_BORI_SYN[j] ? tt('ui/menu.209', { job: JOBS[j].name, syn: JOB_BORI_SYN[j] }) : tt('ui/menu.210')}</small></div>`;
       h += eqPickHtml(BSLOTS) + eqDetailHtml(BSLOTS);
       h += tidyHtml(tt('ui/menu.63', { v1: pd.stones || 0 }) + mergeListHtml(pd, BSLOTS));
       for (const sl of BSLOTS) {
@@ -276,7 +294,8 @@ const MREN = {
     return tt('ui/menu.145', { v1: fmtTime(s.time), kills: s.kills, ults: s.ults, eaten: s.eaten, deaths: s.deaths, v2: SND.on ? tt('ui/menu.83') : tt('ui/menu.84'), v3: G.inf ? tt('ui/menu.85') : '' });
   }
 };
-function boriPreviewURL() { return faceURL('bori'); }
+let BORI_SHY_UNTIL = 0;
+function boriPreviewURL() { return Date.now() < BORI_SHY_UNTIL ? faceURL('boriShy') : faceURL('bori'); }
 export function confirmBox(text, yes) { $('#confirmT').textContent = text; $('#confirm').hidden = false; $('#cfYes').onclick = () => { $('#confirm').hidden = true; yes(); }; $('#cfNo').onclick = () => { $('#confirm').hidden = true; }; }
 export function menuClick(e) {
   const t = e.target.closest('[data-m]'); if (!t || t.disabled) return;
@@ -286,6 +305,27 @@ export function menuClick(e) {
   if (m === 'tab') { MTAB = v; renderMenu(true); sfx('select'); return; }
   if (m === 'grp') { const g = MGROUPS.find(x => x[0] === t.dataset.g); if (g) { MTAB = g[2].find(k => !(G.state === 'lobbyMenu' && k === 'food')) || g[2][0]; renderMenu(true); sfx('select'); } return; }
   if (m === 'job') { jobAsk(v); return; }
+  if (m === 'jobTal') { jobTalPick(v); return; }
+  if (m === 'bPet') {
+    const r = boriPet(pd); if (!r.ok) return;
+    BORI_SHY_UNTIL = Date.now() + 1800;
+    calcStats(); saveGame(); sfx('bark');
+    toast(r.ups ? tt('ui/menu.211', { lv: r.lv }) : tt('ui/menu.212', { xp: r.xp }), r.ups ? 'lvl' : 'item r4');
+    renderMenu(); return;
+  }
+  if (m === 'bSnack') {
+    const r = boriFeedSnack(pd, v); if (!r.ok) return;
+    BORI_SHY_UNTIL = Date.now() + 1500;
+    calcStats(); saveGame(); sfx('eat');
+    toast(r.ups ? tt('ui/menu.211', { lv: r.lv }) : tt('ui/menu.213', { name: r.name, xp: r.xp }), r.ups ? 'lvl' : 'item r2');
+    renderMenu(); return;
+  }
+  if (m === 'bStyle') {
+    if (!boriStyleSet(pd, v)) return;
+    calcStats(); saveGame(); sfx('ding');
+    toast(tt('ui/menu.214', { name: BORI_STYLES[v].name }), 'lvl');
+    renderMenu(); return;
+  }
   if (m === 'replay') { replayPlay(v); return; }
   if (m === 'xch') {
     if (v === 'max') { const { n, c } = xchPlan(pd, Infinity); if (n > 0) { confirmBox(tt('ui/menu.86', { n, v1: c.toLocaleString(), v2: pd.gold.toLocaleString(), v3: (pd.gold - c).toLocaleString() }), () => { xchBuy(n); renderMenu(); }); return; } }

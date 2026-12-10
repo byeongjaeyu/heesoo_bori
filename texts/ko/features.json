@@ -374,5 +374,10 @@
  "features/notes.38": "돌돔 줄무늬 세트",
  "features/notes.39": "전설 5 · 신화 2, 끼는 개수마다 공격·방어·치명 피해·보스 피해",
  "features/notes.40": "보스 던전 장비 확률 조정",
- "features/notes.41": "두 던전 모두 신화 1% · 전설 4%, 첫 클리어 전설 확정은 없어졌어요"
+ "features/notes.41": "두 던전 모두 신화 1% · 전설 4%, 첫 클리어 전설 확정은 없어졌어요",
+ "features/job.40": "특성 적용: {name}",
+ "features/job.41": "4스킬 변형",
+ "features/job.42": "보리 합동기",
+ "features/job.43": "3갈래 특성 트리",
+ "features/job.44": "무료 전환 · 택1"
 }

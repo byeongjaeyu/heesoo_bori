@@ -81,6 +81,10 @@ interface SaveData {
   keepDup?: number;
   /** 전직 (Lv50): dev·career·cheer·bride·fish */
   job?: string;
+  /** 직업별 3갈래 특성 선택 (직업 id → 'a'|'b'|'c') */
+  jobTal?: Record<string, string>;
+  /** 보리 친밀도 · 쓰다듬기 · 전투 스타일 */
+  bori?: { lv?: number; xp?: number; petDay?: string; petN?: number; style?: 'dps' | 'sup' | 'cc' | null };
   /** 직업 바꾼 횟수 */
   jobN?: number;
   /** 받은 전직 선물 (직업 id → 1) */

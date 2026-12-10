@@ -19,7 +19,7 @@ import { INF_WAVE_KILLS } from '../play/inf.js';
 import { AUTO_BETA, autoLeft, mmss } from '../play/auto.js';
 import { buddyActive, buddyLeftTxt, buddyUsedToday } from '../net/buddy.js';
 import { LANG, tt } from '../sys/i18n.js';
-import { JOBS, JOB_SK, jobOf } from '../core/job.js';
+import { JOBS, JOB_SK, jobOf, jobSkillInfo } from '../core/job.js';
 import { skEvo } from '../core/chapter.js';
 
 const HC = {}; let HE = null;
@@ -31,11 +31,19 @@ export function showHUD(on) {
 const SKBTN = [['smash', 'bS1'], ['nag', 'bS2'], ['flash', 'bS3'], ['menhera', 'bULT']];
 export function setHudImages() {
   $('#pfImg').src = faceURL('hee'); $('#boriImg').src = faceURL('bori'); $('#coinImg').src = iconURL('coin', ICONS.coin);
+  const bb = $('#bBori img'); if (bb) bb.src = faceURL('bori');
   const w = G.pd.eq.weapon; $('#atkImg').src = w === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(w);
   $('#ctrl .atk').classList.toggle('evo', !!skEvo(G.pd, 'fist') && sk('fist') > 0); // 등짝 강타: 공격 버튼 금테
-  for (const [id, b] of SKBTN) { // 진화형이면 아이콘·이름표가 바뀜 (SKILL_EVO)
-    const E = skEvo(G.pd, id) ? SKILL_EVO[id] : null, ic = E ? E.icon : SKILLS[id].icon, el = $('#' + b), sm = $('#' + b + ' small');
-    $('#' + b + ' img').src = iconURL('sk_' + ic, ICONS[ic]); if (sm.dataset.base == null) sm.dataset.base = sm.textContent; sm.textContent = E ? E.short : sm.dataset.base; el.classList.toggle('evo', !!E);
+  const j = jobOf(G.pd);
+  for (const [id, b] of SKBTN) { // 직업이 있으면 직업 4스킬, 없으면 챕터 진화/기본형
+    const JK = jobSkillInfo(G.pd, id);
+    const E = !JK && skEvo(G.pd, id) ? SKILL_EVO[id] : null;
+    const ic = JK ? JK.icon : E ? E.icon : SKILLS[id].icon, el = $('#' + b), sm = $('#' + b + ' small');
+    $('#' + b + ' img').src = iconURL('sk_' + ic, ICONS[ic] || ICONS[SKILLS[id].icon]);
+    if (sm.dataset.base == null) sm.dataset.base = sm.textContent;
+    sm.textContent = JK ? JK.short : E ? E.short : sm.dataset.base;
+    el.classList.toggle('evo', !!E || (!!JK && !!skEvo(G.pd, id)));
+    if (j) el.style.setProperty('--jc', JOBS[j].color); else el.style.removeProperty('--jc');
   }
 }
 /** HUD 골드: 큰 수는 줄여서 (12/7 사용자 스크린샷 — 40억대 골드가 HP·MP 막대를 덮음) — 백만 아래는 그대로, 1억 아래는 「1,234만」, 그 위는 「40.1억」 */
@@ -46,7 +54,7 @@ export function hudGold(n) {
 }
 export function updateHUD() {
   const P = G.P, st = G.st, pd = G.pd; if (!P || !st) return;
-  if (!HE) HE = { lv: $('#lv'), hpF: $('#hpF'), hpT: $('#hpT'), mpF: $('#mpF'), mpT: $('#mpT'), xpF: $('#xpF'), gold: $('#goldT'), zone: $('#zoneT'), quest: $('#questT'), bossBar: $('#bossBar'), bossName: $('#bossName'), bossF: $('#bossF'), badge: $('#spBadge'), boriHud: $('#boriHud'), hp: $('#bHP'), mp: $('#bMP') };
+  if (!HE) HE = { lv: $('#lv'), hpF: $('#hpF'), hpT: $('#hpT'), mpF: $('#mpF'), mpT: $('#mpT'), xpF: $('#xpF'), gold: $('#goldT'), zone: $('#zoneT'), quest: $('#questT'), bossBar: $('#bossBar'), bossName: $('#bossName'), bossF: $('#bossF'), badge: $('#spBadge'), boriHud: $('#boriHud'), bondF: $('#bondF'), hp: $('#bHP'), mp: $('#bMP') };
   hset('lv', v => { HE.lv.textContent = v; HE.lv.classList.toggle('aw', v.length > 6); }, pd.aw ? 'Lv' + pd.lv + '★' + pd.aw : 'Lv.' + pd.lv);
   hset('hpF', v => HE.hpF.style.width = v + '%', Math.round(P.hp / st.hp * 1000) / 10);
   hset('hpT', v => HE.hpT.textContent = v, Math.ceil(P.hp) + '/' + st.hp);
@@ -63,19 +71,35 @@ export function updateHUD() {
   hset('bossDone', v => HE.bossBar.classList.toggle('done', v), !!(b && b.raidDone));
   if (b) { hset('bossName', v => HE.bossName.textContent = v, b.m.name); hset('bossF', v => HE.bossF.style.width = v + '%', Math.round(Math.max(0, b.hp) / b.maxHp * 1000) / 10); }
   hset('badge', v => { HE.badge.hidden = !v; HE.badge.textContent = v; }, pd.sp > 0 ? String(pd.sp) : (pd.newItem || pd.newBori ? 'N' : ''));
-  hset('bori', v => HE.boriHud.hidden = !v, !!pd.boriJoined && !G.pvp && !!G.bori); // 5장(어린 시절)엔 보리 없음
+  const hasBori = !!pd.boriJoined && !G.pvp && !!G.bori;
+  hset('bori', v => HE.boriHud.hidden = !v, hasBori); // 5장(어린 시절)엔 보리 없음
+  if (hasBori && HE.bondF) {
+    const bp = Math.round(Math.min(100, (G.bori.bond || 0)));
+    hset('bondW', v => HE.bondF.style.width = v + '%', bp);
+  }
+  const boriBtnOn = hasBori && !G.plaza;
+  hset('bBoriShow', v => { const el = $('#bBori'); if (el) el.hidden = !v; }, boriBtnOn);
+  if (boriBtnOn) {
+    const bp = Math.round(Math.min(100, (G.bori.bond || 0)));
+    const rem = Math.round((100 - bp) / 2) / 50;
+    hset('bBoriC', v => { const el = $('#bBori'); if (el) el.className = v; }, 'sk bbori' + (bp >= 100 ? ' ready' : ''));
+    hset('bBoriD', v => { const el = $('#bBori .cd'); if (el) el.style.setProperty('--cd', v); }, rem);
+    hset('bBoriT', v => { const el = $('#bBori .cdT'); if (el) el.textContent = v; }, bp >= 100 ? 'GO!' : bp + '%');
+  }
   const bt = Object.values(P.buffs || {}).map(b => tt('ui/hud.18', { name: b.name, v1: Math.ceil(b.t) })).join(' · ');
   hset('buff', v => { const el = $('#buffHud'); el.hidden = !v; el.textContent = v; }, bt);
+  const curJob = jobOf(pd) || '';
+  hset('skJobSync', () => setHudImages(), curJob);
   for (const [id, bid] of SKBTN) {
     const S = SKILLS[id], lv = sk(id), cd = Math.max(0, P.cds[id] || 0), tot = lv ? S.cd(lv) * ((G.st && G.st.cdMul) || 1) : 1;
     const locked = !lv, nomp = !!lv && P.mp < S.mp, ready = id === 'menhera' && lv && cd <= 0 && !nomp;
-    hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : '') + (skEvo(pd, id) ? ' evo' : ''));
+    hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : '') + (skEvo(pd, id) ? ' evo' : '') + (curJob ? ' jsk' : ''));
     hset(bid + 'l', v => $('#' + bid + ' .lock').textContent = v, locked ? (pd.lv < S.req ? 'Lv' + S.req : tt('ui/hud.19')) : '');
     hset(bid + 'd', v => $('#' + bid + ' .cd').style.setProperty('--cd', v), Math.round(cd / tot * 50) / 50);
     hset(bid + 't', v => $('#' + bid + ' .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : '');
   }
-  { // 직업 전용 스킬 버튼 (Lv50 전직 후, PvP·광장 제외)
-    const j = jobOf(pd), show = !!j && !G.pvp && !G.plaza; hset('jobShow', v => $('#bJob').hidden = !v, show);
+  { // 직업 전용 스킬 버튼 (Lv50 전직 후, PvP 포함 · 광장만 제외)
+    const j = jobOf(pd), show = !!j && !G.plaza; hset('jobShow', v => $('#bJob').hidden = !v, show);
     if (show) { const S = JOB_SK[j], cd = Math.max(0, P.cds.job || 0), nomp = P.mp < S.mp;
       hset('jobId', v => { const b = $('#bJob'); b.style.setProperty('--jc', JOBS[v].color); $('#bJob img').src = iconURL('jb_' + v, ICONS[JOBS[v].icon]); $('#bJob small').textContent = JOB_SK[v].short; }, j);
       hset('jobc', v => $('#bJob').className = v, 'sk' + (nomp ? ' nomp' : ''));

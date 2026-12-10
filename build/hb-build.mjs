@@ -18,7 +18,7 @@ export const ORDER = [
   'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6', 'chapters/dg1', 'chapters/dg2',
   'draw/world', 'core/refine', 'features/refine',
   'core/state', 'core/save', 'core/items', 'play/player', 'play/skills', 'play/jobskill', 'play/bori', 'core/loop', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'play/zone', 'play/fx',
-  'core/job', 'features/job', 'draw/render',
+  'core/job', 'core/bori-core', 'features/job', 'draw/render',
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby',
   'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/goal', 'features/notes', 'features/momq', 'features/dadq',

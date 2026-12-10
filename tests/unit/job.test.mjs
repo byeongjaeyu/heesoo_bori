@@ -71,4 +71,69 @@ describe('전직', () => {
     const h = g.jobHtml(lv50()); for (const id of Object.keys(g.JOBS)) expect(h).toContain(g.JOBS[id].full);
     expect(g.jobHtml(fresh({ lv: 30 }))).toContain('Lv50가 되면');
   });
+  test('직업 특성 3갈래: 전직 후 자유 선택·스탯 반영', () => {
+    const pd = lv50(); expect(g.jobTalSet(pd, 'nope', 'a')).toBe(false);
+    g.jobSet(pd, 'dev'); expect(g.jobTalOf(pd)).toBe(null);
+    const b0 = stat(pd);
+    expect(g.jobTalSet(pd, 'dev', 'c')).toBe(true); expect(g.jobTalOf(pd)).toBe('c');
+    const sDev = stat(pd);
+    expect(sDev.cdMul).toBeCloseTo(Math.max(0.55, (b0.cdMul || 1) * 0.85));
+    expect(sDev.skillMul).toBeCloseTo(b0.skillMul + 0.15);
+    // 직업별 대표 특성 스탯 확인
+    g.jobSet(pd, 'career'); const cb = stat(pd); g.jobTalSet(pd, 'career', 'c'); const cs = stat(pd);
+    expect(cs.crit).toBeCloseTo(cb.crit + 0.1); expect(cs.critMul).toBeCloseTo(cb.critMul + 0.35);
+    g.jobSet(pd, 'cheer'); const chb = stat(pd); g.jobTalSet(pd, 'cheer', 'a');
+    expect(stat(pd).boriMul).toBeCloseTo(chb.boriMul + 0.4);
+    g.jobSet(pd, 'bride'); const brb = stat(pd); g.jobTalSet(pd, 'bride', 'c'); const brs = stat(pd);
+    expect(brs.hp).toBeGreaterThan(brb.hp); expect(brs.boriMul).toBeCloseTo(brb.boriMul + 0.25);
+    g.jobSet(pd, 'fish'); const fb = stat(pd); g.jobTalSet(pd, 'fish', 'a');
+    expect(stat(pd).bossMul).toBeCloseTo(fb.bossMul + 0.25);
+    // 직업별 특성이 독립 저장됨
+    g.jobSet(pd, 'dev'); expect(g.jobTalOf(pd)).toBe('c');
+  });
+  test('직업별 4스킬 리워크 & 보리 연계 시너지 정의 완비', () => {
+    const pd = lv50(); expect(g.jobSkillInfo(pd, 'smash')).toBe(null);
+    for (const jid of Object.keys(g.JOBS)) {
+      pd.job = jid;
+      expect(g.JOB_BORI_SYN[jid]).toBeTruthy();
+      expect(g.JOB_TALENTS[jid].length).toBe(3);
+      for (const sk of ['smash', 'nag', 'flash', 'menhera']) {
+        const info = g.jobSkillInfo(pd, sk);
+        expect(info).toBeTruthy();
+        expect(info.name.length).toBeGreaterThan(0);
+      }
+    }
+  });
 });
+
+describe('보리 친밀도 · 전투 스타일', () => {
+  test('쓰다듬기 하루 3회 제한 · 간식 먹이기 · 레벨업 스탯 반영', () => {
+    const pd = lv50({ boriJoined: true, foods: { popcorn: 2 } });
+    const base = stat(pd);
+    expect(g.boriPetLeft(pd)).toBe(3);
+    expect(g.boriPet(pd).ok).toBe(true);
+    expect(g.boriPet(pd).ok).toBe(true);
+    expect(g.boriPet(pd).ok).toBe(true);
+    expect(g.boriPetLeft(pd)).toBe(0);
+    expect(g.boriPet(pd).ok).toBe(false);
+    // 간식 먹이기 → 재고 감소 + 친밀도 레벨업
+    const f = g.boriFeedSnack(pd, 'popcorn');
+    expect(f.ok).toBe(true); expect(pd.foods.popcorn).toBe(1);
+    expect(g.boriState(pd).lv).toBeGreaterThanOrEqual(2);
+    const st = stat(pd);
+    expect(st.hp).toBeGreaterThan(base.hp);
+    expect(st.boriMul).toBeGreaterThan(base.boriMul);
+    expect(st.bondMul).toBeGreaterThan(1);
+  });
+  test('보리 전투 스타일 3종 (dps · sup · cc) 스탯 차별화', () => {
+    const pd = lv50({ boriJoined: true }); const b = stat(pd);
+    expect(g.boriStyleSet(pd, 'dps')).toBe(true);
+    const sDps = stat(pd); expect(sDps.boriMul).toBeCloseTo(b.boriMul + 0.25); expect(sDps.boriStyle).toBe('dps');
+    expect(g.boriStyleSet(pd, 'sup')).toBe(true);
+    const sSup = stat(pd); expect(sSup.boriStyle).toBe('sup');
+    expect(g.boriStyleSet(pd, 'cc')).toBe(true);
+    const sCc = stat(pd); expect(sCc.dmgRed).toBeCloseTo(0.1); expect(sCc.boriStyle).toBe('cc');
+    expect(g.boriStyleSet(pd, 'invalid')).toBe(false);
+  });
+});
+

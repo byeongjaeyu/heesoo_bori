@@ -183,24 +183,94 @@ function dPillar() {
   return c;
 }
 
-// ---------- 스테이지 바닥·소품 배치 ----------
+// ---------- 스테이지 바닥·소품 배치 (16비트 타일 + 튤립 화단 + 16비트 소품 연동) ----------
+function drawStonePlaza(g, R, cx, fy) {
+  // 외곽 초록 잔디밭 + 안쪽 따뜻한 16비트 보도블록 광장
+  g.fillStyle = '#7ec85a'; g.fillRect(0, 0, WORLD_W, WORLD_H);
+  for (let i = 0; i < 2400; i++) {
+    g.fillStyle = R() < 0.55 ? '#6db84b' : '#96d970';
+    g.fillRect(Math.floor(R() * WORLD_W), Math.floor(R() * WORLD_H), 2, 1);
+  }
+  // 중앙 십자·광장 보도블록 (부드러운 베이지 스톤 타일)
+  const tones = ['#e9dbc0', '#e2d2b4', '#efe2c8', '#dcd0b8'];
+  const tile = (x0, y0, x1, y1) => {
+    for (let y = y0; y < y1; y += 8) {
+      const off = ((y - y0) / 8) % 2 ? 6 : 0;
+      for (let x = x0 - off; x < x1; x += 12) {
+        const rx = Math.max(x0, x), rw = Math.min(x + 11, x1) - rx;
+        if (rw <= 1) continue;
+        g.fillStyle = tones[Math.floor(R() * tones.length)];
+        g.fillRect(rx, y, rw, 7);
+        g.fillStyle = '#f8f0dc'; g.fillRect(rx, y, rw, 1);
+        g.fillStyle = '#bfb094'; g.fillRect(rx, y + 7, rw, 1);
+        g.fillRect(rx + rw, y, 1, 8);
+      }
+    }
+  };
+  tile(cx - 108, 20, cx + 108, WORLD_H - 20);
+  tile(26, fy - 72, WORLD_W - 26, fy + 72);
+  // 보도블록 연석 테두리
+  g.fillStyle = '#a8997e';
+  g.fillRect(cx - 110, 20, 2, fy - 92); g.fillRect(cx + 108, 20, 2, fy - 92);
+  g.fillRect(cx - 110, fy + 72, 2, WORLD_H - fy - 92); g.fillRect(cx + 108, fy + 72, 2, WORLD_H - fy - 92);
+  // 튤립 화단 줄 (목업 스타일)
+  const tcols = ['#ff5e7e', '#ffd84a', '#ff94b8', '#ff8c42', '#fff4e0'];
+  const tulipRow = (x0, x1, y) => {
+    for (let x = x0; x < x1; x += 7) {
+      g.fillStyle = '#3b7c32'; g.fillRect(x, y + 1, 3, 4); g.fillRect(x - 1, y + 3, 5, 2);
+      const tc = tcols[Math.floor(R() * tcols.length)];
+      g.fillStyle = '#3d2618'; g.fillRect(x - 1, y - 2, 5, 4);
+      g.fillStyle = tc; g.fillRect(x, y - 1, 3, 3);
+      g.fillStyle = '#ffffff'; g.fillRect(x, y - 1, 1, 1);
+    }
+  };
+  tulipRow(32, cx - 114, fy - 78); tulipRow(cx + 114, WORLD_W - 32, fy - 78);
+  tulipRow(32, cx - 114, fy + 76); tulipRow(cx + 114, WORLD_W - 32, fy + 76);
+  // 분수대 주변 원형 장식 보도
+  pCirc(g, cx, fy, 46, '#cbbda2'); pCirc(g, cx, fy, 44, '#f0e5ce'); pCirc(g, cx, fy, 36, '#dfd0b4');
+}
 function groundPlaza(X) {
-  const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
-  const tones = ['#ead9b6', '#e5d2ad', '#efdfbf'];
-  for (let y = 0; y < WORLD_H; y += 16) for (let x = 0; x < WORLD_W; x += 16) { g.fillStyle = tones[Math.floor(R() * 3)]; g.fillRect(x, y, 16, 16); g.fillStyle = '#d6c39a'; g.fillRect(x, y, 16, 1); g.fillRect(x, y, 1, 16); }
-  for (let y = 0; y < WORLD_H; y += 4) { const off = (y / 4) % 2 ? 4 : 0; for (let x = cx - 26 + off; x < cx + 26; x += 8) { g.fillStyle = R() < 0.5 ? '#d98b6a' : '#cf7f60'; g.fillRect(x, y, 7, 3); } }
-  g.fillStyle = '#b8694e'; g.fillRect(cx - 27, 0, 2, WORLD_H); g.fillRect(cx + 26, 0, 2, WORLD_H);
+  const { g, W, R, rr, cx } = X;
   const fy = 430; W.fountain = { x: cx, y: fy };
-  pCirc(g, cx, fy, 38, '#e9d7b4'); pCirc(g, cx, fy, 31, '#8a8378'); pCirc(g, cx, fy, 30, '#d8d0c4'); pCirc(g, cx, fy, 26, '#8a8378'); pCirc(g, cx, fy, 25, '#5fb0ea'); pCirc(g, cx, fy, 20, '#7ec8ff'); pRing(g, cx, fy, 14, '#b8e6ff', 3); pCirc(g, cx, fy, 6, '#8a8378'); pCirc(g, cx, fy, 5, '#e8e2d6'); pCirc(g, cx, fy - 1, 2, '#ffffff');
-  W.solids.push({ x: cx, y: fy, r: 29 });
-  for (let i = 0; i < 12; i++) { let x, y; for (let k = 0; k < 20; k++) { x = rr(50, WORLD_W - 50); y = rr(110, WORLD_H - 110); if (Math.abs(x - cx) > 60 && Math.hypot(x - cx, y - fy) > 60) break; } pEll(g, x, y, 12, 6, '#2b6a26'); pEll(g, x, y, 11, 5, '#4f9a3f'); for (let k = 0; k < 14; k++) { g.fillStyle = choice(['#ff7aa8', '#ffd84a', '#ffffff', '#ff9a3c']); g.fillRect(Math.round(x + rr(-9, 9)), Math.round(y + rr(-3, 3)), 1, 1); } }
+  drawStonePlaza(g, R, cx, fy);
+  // 기본 분수대 바닥(PNG 로드 전 폴백용)
+  pCirc(g, cx, fy, 30, '#8a8378'); pCirc(g, cx, fy, 28, '#d8d0c4'); pCirc(g, cx, fy, 24, '#5fb0ea'); pCirc(g, cx, fy, 18, '#7ec8ff');
+  W.solids.push({ x: cx, y: fy, r: 27 });
+  for (let i = 0; i < 8; i++) {
+    let x, y; for (let k = 0; k < 20; k++) { x = rr(44, WORLD_W - 44); y = rr(100, WORLD_H - 90); if (Math.abs(x - cx) > 118 && Math.abs(y - fy) > 84) break; }
+    pEll(g, x, y, 13, 6, '#3b7c32'); pEll(g, x, y, 11, 5, '#58a846');
+    for (let k = 0; k < 10; k++) { g.fillStyle = choice(['#ff6b8a', '#ffd84a', '#ffffff', '#ff94b8']); g.fillRect(Math.round(x + rr(-9, 9)), Math.round(y + rr(-3, 3)), 2, 2); }
+  }
 }
 function groundPastel(X) {
-  const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
-  for (let y = 0; y < WORLD_H; y += 16) for (let x = 0; x < WORLD_W; x += 16) { g.fillStyle = ((x + y) / 16) % 2 ? '#f9dceb' : '#ebe0f8'; g.fillRect(x, y, 16, 16); }
-  g.fillStyle = '#fff6fb'; g.fillRect(cx - 24, 0, 48, WORLD_H); g.fillStyle = '#ff9fcf'; g.fillRect(cx - 26, 0, 2, WORLD_H); g.fillRect(cx + 24, 0, 2, WORLD_H);
-  for (let y = 8; y < WORLD_H; y += 24) { const x = cx - 3; g.fillStyle = '#ffc6e2'; g.fillRect(x, y, 2, 2); g.fillRect(x + 4, y, 2, 2); g.fillRect(x, y + 2, 6, 2); g.fillRect(x + 1, y + 4, 4, 1); g.fillRect(x + 2, y + 5, 2, 1); }
-  for (let i = 0; i < 60; i++) { g.fillStyle = choice(['#ffffff', '#ffd84a', '#b8e0ff']); g.fillRect(Math.round(rr(20, WORLD_W - 20)), Math.round(rr(20, WORLD_H - 20)), 1, 1); }
+  const { g, R, rr, cx } = X;
+  const fy = 380;
+  // 따뜻한 파스텔 잔디 + 크림 보도블록 산책로 + 핑크 꽃밭
+  g.fillStyle = '#92d27a'; g.fillRect(0, 0, WORLD_W, WORLD_H);
+  for (let i = 0; i < 2000; i++) { g.fillStyle = R() < 0.55 ? '#80c268' : '#a8e290'; g.fillRect(Math.floor(R() * WORLD_W), Math.floor(R() * WORLD_H), 2, 1); }
+  const tones = ['#f7ece0', '#f1e2d6', '#faeef2', '#eedee6'];
+  for (let y = 20; y < WORLD_H - 20; y += 8) {
+    const off = (y / 8) % 2 ? 6 : 0;
+    for (let x = cx - 96 - off; x < cx + 96; x += 12) {
+      const rx = Math.max(cx - 96, x), rw = Math.min(x + 11, cx + 96) - rx;
+      if (rw <= 1) continue;
+      g.fillStyle = tones[Math.floor(R() * tones.length)]; g.fillRect(rx, y, rw, 7);
+      g.fillStyle = '#fff9f5'; g.fillRect(rx, y, rw, 1);
+      g.fillStyle = '#d4bec4'; g.fillRect(rx, y + 7, rw, 1);
+    }
+  }
+  g.fillStyle = '#e89ec0'; g.fillRect(cx - 98, 20, 2, WORLD_H - 40); g.fillRect(cx + 96, 20, 2, WORLD_H - 40);
+  // 중앙 파스텔 하트 포인트 타일
+  for (let y = 36; y < WORLD_H - 36; y += 44) {
+    const x = cx - 3; g.fillStyle = '#f8b8d8'; g.fillRect(x, y, 2, 2); g.fillRect(x + 4, y, 2, 2); g.fillRect(x, y + 2, 6, 2); g.fillRect(x + 1, y + 4, 4, 1); g.fillRect(x + 2, y + 5, 2, 1);
+  }
+  // 좌우 화단 꽃
+  for (let i = 0; i < 90; i++) {
+    const side = R() < 0.5 ? rr(28, cx - 106) : rr(cx + 106, WORLD_W - 28), y = rr(36, WORLD_H - 36);
+    g.fillStyle = '#3b7c32'; g.fillRect(Math.round(side), Math.round(y + 1), 2, 2);
+    g.fillStyle = choice(['#ff7aa8', '#ffd84a', '#ffffff', '#b8d8ff']); g.fillRect(Math.round(side), Math.round(y), 2, 2);
+  }
+  void fy;
 }
 function groundGrass(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
@@ -216,30 +286,48 @@ function groundCobble(X) {
   for (let y = 0; y < WORLD_H; y += 7) { const off = (y / 7) % 2 ? 5 : 0; for (let x = -off; x < WORLD_W; x += 10) { const onPath = Math.abs(x + 5 - cx) < 26; g.fillStyle = onPath ? choice(['#b8b0bf', '#b0a8b8', '#bcb4c4']) : choice(['#958ea0', '#8c8598', '#9a93a6']); g.fillRect(x + 1, y + 1, 8, 5); g.fillStyle = onPath ? '#cfc8d6' : '#a8a2b4'; g.fillRect(x + 2, y + 1, 5, 1); } }
 }
 function decorPlaza(X) {
-  const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
+  const { W, R, cx, add, scatter } = X;
   const lamp = dLamp('#ffe68a');
-  for (let y = 120; y < WORLD_H - 70; y += 92) { if (Math.abs(y - 430) < 50) continue; add(lamp, cx - 36, y, 2, 8, { glow: '#ffe68a' }); add(lamp, cx + 36, y, 2, 8, { glow: '#ffe68a' }); }
+  for (let y = 130; y < WORLD_H - 80; y += 112) {
+    if (Math.abs(y - 430) < 62) continue;
+    add(lamp, cx - 98, y, 3, 12, { glow: '#ffe68a', artProp: 'lamp', artH: 38 });
+    add(lamp, cx + 98, y, 3, 12, { glow: '#ffe68a', artProp: 'lamp', artH: 38 });
+  }
   const t1 = dTree('#6cc04a', '#9be06e', '#3f8a34'), t2 = dTree('#f6a6c8', '#ffd1e3', '#c76a96');
-  scatter(16, () => R() < 0.7 ? t1 : t2, 6, 16, { avoidBoss: true });
-  const bench = dBench(); scatter(6, () => bench, 0, 12);
-  const cart = dBalloonCart(); scatter(4, () => cart, 5, 14);
+  for (const [tx, ty, sak] of [[68, 160, 0], [WORLD_W - 68, 170, 1], [62, 310, 1], [WORLD_W - 62, 320, 0], [72, 560, 0], [WORLD_W - 72, 570, 1], [58, 690, 0], [WORLD_W - 58, 690, 0]]) {
+    add(sak ? t2 : t1, tx, ty, 7, 22, { artProp: sak ? 'sakura' : 'tree', artH: 48 });
+  }
+  const bench = dBench();
+  for (const [bx, by] of [[cx - 140, 240], [cx + 140, 240], [cx - 140, 560], [cx + 140, 560]]) {
+    add(bench, bx, by, 4, 14, { artProp: 'bench', artH: 22 });
+  }
+  const cart = dBalloonCart(); scatter(3, () => cart, 5, 16, { pathGap: 112 });
   W.mainGate = { x: cx, y: WORLD_H + 6 };
 }
 function decorPastel(X) {
-  const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
-  add(dCarousel(), 150, 470, 27, 40);
-  add(dTower('#e6d6f6', '#b45cff'), 430, 210, 8, 16); add(dTower('#ffe0ec', '#ff7ab8'), 470, 560, 8, 16); add(dTower('#e0f0ff', '#6fb8ff'), 90, 180, 8, 16);
+  const { cx, add, scatter } = X;
+  add(dCarousel(), 120, 470, 27, 40);
+  add(dTower('#e6d6f6', '#b45cff'), 455, 210, 8, 16); add(dTower('#ffe0ec', '#ff7ab8'), 475, 560, 8, 16); add(dTower('#e0f0ff', '#6fb8ff'), 85, 190, 8, 16);
   const lamp = dLamp('#ffb3d9');
-  for (let y = 130; y < WORLD_H - 70; y += 100) { add(lamp, cx - 34, y, 2, 8, { glow: '#ffb3d9' }); add(lamp, cx + 34, y, 2, 8, { glow: '#ffb3d9' }); }
+  for (let y = 135; y < WORLD_H - 80; y += 116) {
+    add(lamp, cx - 90, y, 3, 12, { glow: '#ffb3d9', artProp: 'lamp', artH: 38 });
+    add(lamp, cx + 90, y, 3, 12, { glow: '#ffb3d9', artProp: 'lamp', artH: 38 });
+  }
+  const t = dTree('#f6a6c8', '#ffd1e3', '#c76a96');
+  for (const [tx, ty] of [[60, 310], [WORLD_W - 64, 350], [64, 620], [WORLD_W - 64, 640]]) {
+    add(t, tx, ty, 7, 22, { artProp: 'sakura', artH: 48 });
+  }
+  const bench = dBench();
+  add(bench, cx - 125, 250, 4, 14, { artProp: 'bench', artH: 22 });
+  add(bench, cx + 125, 510, 4, 14, { artProp: 'bench', artH: 22 });
   const c1 = dCandy('#ff7ab8'), c2 = dCandy('#6fb8ff'), c3 = dCandy('#b45cff');
-  scatter(16, () => choice([c1, c2, c3]), 3, 14, { avoidBoss: true });
-  const t = dTree('#f6a6c8', '#ffd1e3', '#c76a96'); scatter(8, () => t, 6, 16, { avoidBoss: true });
-  const cart = dBalloonCart(); scatter(3, () => cart, 5, 14);
+  scatter(10, () => choice([c1, c2, c3]), 3, 14, { avoidBoss: true, pathGap: 102 });
+  const cart = dBalloonCart(); scatter(2, () => cart, 5, 14, { pathGap: 102 });
 }
 function decorGrass(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
   const t1 = dTree('#4f9a3f', '#7ccf5a', '#2f6a26'), p1 = dPine('#3f8a34', '#5aa845');
-  scatter(22, () => R() < 0.55 ? t1 : p1, 6, 16, { avoidBoss: true });
+  scatter(16, () => R() < 0.55 ? t1 : p1, 6, 18, { avoidBoss: true });
   const rock = dRock(); scatter(10, () => rock, 5, 12);
   const bush = dBush('#4f9a3f', '#7ccf5a'); scatter(14, () => bush, 0, 10);
   add(dJeep(), 120, 560, 12, 24); add(dJeep(), 440, 250, 12, 24);
@@ -250,7 +338,7 @@ function decorCobble(X) {
   let hi = 0;
   for (let y = 140; y < WORLD_H - 80; y += 120) { const [w1, r1] = houses[hi++ % houses.length]; add(dHouse(w1, r1), 64, y, 14, 30); const [w2, r2] = houses[hi++ % houses.length]; add(dHouse(w2, r2), WORLD_W - 64, y + 50, 14, 30); }
   const lamp = dLamp('#ffd27a');
-  for (let y = 110; y < WORLD_H - 70; y += 84) { add(lamp, cx - 34, y, 2, 8, { glow: '#ffd27a' }); add(lamp, cx + 34, y, 2, 8, { glow: '#ffd27a' }); }
+  for (let y = 110; y < WORLD_H - 70; y += 92) { add(lamp, cx - 34, y, 2, 10, { glow: '#ffd27a', artProp: 'lamp', artH: 36 }); add(lamp, cx + 34, y, 2, 10, { glow: '#ffd27a', artProp: 'lamp', artH: 36 }); }
   const pil = dPillar();
   for (const ry of [250, 520]) { const rail = { y: ry - 46, x0: 30, x1: WORLD_W - 30 }; W.rails.push(rail); for (let x = 60; x < WORLD_W - 40; x += 80) { if (Math.abs(x - cx) < 40) continue; add(pil, x, ry, 3, 8); } }
   const t = dTree('#e0913a', '#ffc06a', '#a8602a'); scatter(8, () => t, 6, 16, { avoidBoss: true });
@@ -333,10 +421,10 @@ regChapter({
     }
   },
   themes: {
-    plaza: { bg: '#3f8a34', hedge: ['#3f8a34', '#5aa845', '#2b6a26'], tint: [70, 20, 110, 0.10], glow: 0.14, ground: groundPlaza, decor: decorPlaza },
-    pastel: { bg: '#3f8a34', hedge: ['#4c9a52', '#79c78a', '#2f6a3a'], tint: [90, 20, 120, 0.14], glow: 0.07, ground: groundPastel, decor: decorPastel },
-    grass: { bg: '#2f6a26', hedge: ['#2f7a2a', '#4f9a3f', '#1f5a1c'], tint: [40, 20, 90, 0.16], glow: 0.2, winding: 1, ground: groundGrass, decor: decorGrass },
-    cobble: { bg: '#2a2a36', hedge: ['#36603a', '#4f7f4a', '#22402a'], tint: [30, 8, 70, 0.34], glow: 0.32, ground: groundCobble, decor: decorCobble },
+    plaza: { bg: '#5a9e48', hedge: ['#3f8a34', '#6cc04a', '#2b6a26'], tint: [60, 40, 20, 0.03], glow: 0.14, ground: groundPlaza, decor: decorPlaza },
+    pastel: { bg: '#5a9e48', hedge: ['#4c9a52', '#79c78a', '#2f6a3a'], tint: [90, 40, 80, 0.04], glow: 0.08, ground: groundPastel, decor: decorPastel },
+    grass: { bg: '#2f6a26', hedge: ['#2f7a2a', '#4f9a3f', '#1f5a1c'], tint: [40, 20, 90, 0.08], glow: 0.2, winding: 1, ground: groundGrass, decor: decorGrass },
+    cobble: { bg: '#2a2a36', hedge: ['#36603a', '#4f7f4a', '#22402a'], tint: [30, 8, 70, 0.24], glow: 0.32, ground: groundCobble, decor: decorCobble },
   },
   story: { prologue: [tt('chapters/ch1.52'), INTRO], stages: {}, ending: [tt('chapters/ch1.53'), ENDING] }
 });

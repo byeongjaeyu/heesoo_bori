@@ -19,10 +19,12 @@ import { PVP_MUL } from '../net/pvp.js';
 import { raidHit } from '../net/raid.js';
 import { tt } from '../sys/i18n.js';
 import { jobAbsorb, jobOnHit, jobRate, jobSpd } from './jobskill.js';
+import { boriChargeBond } from './bori.js';
+import { boriAddXp } from '../core/bori-core.js';
 import { skEvo, skEvo2 } from '../core/chapter.js';
 
 export function newPlayer(x, y) { return { x, y, hp: G.st.hp, mp: G.st.mp, fx: 0, fy: 1, dir: 'down', walkT: 0, moving: false, idleT: 1, atkCd: 0, atkAnim: 0, punch: 0, inv: 0, flash: 0, cds: {}, buffs: {}, eatCd: 0, castT: 0, kbx: 0, kby: 0, phoneT: 0.5, wasPhone: false }; }
-export function newBori(x, y) { return { x, y, t: 0, face: 1, biteCd: 0, barkCd: 3, zoomCd: 6, target: null, run: false, zoom: null, jump: 0 }; }
+export function newBori(x, y) { return { x, y, t: 0, face: 1, biteCd: 0, barkCd: 3, zoomCd: 6, target: null, run: false, zoom: null, jump: 0, bond: 0, giantT: 0, pleaseT: 0, healT: 4 }; }
 export const dirOf = (fx, fy) => Math.abs(fx) > Math.abs(fy) * 1.05 ? (fx > 0 ? 'right' : 'left') : (fy > 0 ? 'down' : 'up');
 export function isOnPhone() { const P = G.P; return !!P && G.state === 'play' && P.idleT > 0.3 && P.atkAnim <= 0 && P.castT <= 0 && !G.ult; }
 
@@ -119,7 +121,11 @@ export function dealDamage(e, raw, o) {
   addText(e.x, e.y - e.h - 2, dmg, o.col || (crit ? 'crit' : 'dmg'));
   burst(e.x, e.y - e.h / 2, e.col, crit ? 7 : 3);
   if (crit) sfx('crit'); else sfx('hit');
-  if (e.hp <= 0) killEnemy(e);
+  if (e.hp <= 0) {
+    killEnemy(e);
+    if (G.bori && !G.bori.hidden && !G.pvp && G.pd && G.pd.boriJoined) boriAddXp(G.pd, e.boss ? 15 : 1);
+  }
+  if (!o.jobFx && !e.rival) boriChargeBond(o.bori ? 4 : o.sk ? 2.5 : 1.5);
   jobOnHit(e, dmg, o); // 직업 전용 시스템 (버그 스택·결재 도장·응원 콤보·손맛)
   return dmg;
 }
@@ -127,7 +133,9 @@ export function dealDamage(e, raw, o) {
 export function hurtPlayer(raw, src) {
   const P = G.P; if (P.inv > 0 || G.state !== 'play' || G.ult) return;
   if (G.pvp) raw *= PVP_MUL;
-  let dmg = raw * 60 / (60 + G.st.def); dmg = Math.max(1, Math.round(dmg * rand(0.9, 1.1)));
+  let dmg = raw * 60 / (60 + G.st.def);
+  if (G.st.dmgRed) dmg *= (1 - G.st.dmgRed);
+  dmg = Math.max(1, Math.round(dmg * rand(0.9, 1.1)));
   dmg = jobAbsorb(dmg); if (dmg <= 0) { P.inv = 0.4; return; } // 새신부 서약 보호막
   P.hp -= dmg; P.inv = 0.5; P.flash = 0.15;
   addText(P.x, P.y - 24, dmg, 'hurt'); G.shake = Math.max(G.shake, 3); sfx('hurt');

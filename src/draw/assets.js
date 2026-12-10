@@ -45,6 +45,28 @@ export const ART_CHAR = {
   fish: 'job_fish'
 };
 
+/** 필드 일반 몬스터 16비트 스프라이트 → public/art/mons/<파일>.png */
+export const ART_MON = {
+  slime: 'slime',
+  balloon: 'balloon',
+  soldier: 'soldier',
+  horse: 'horse',
+  raccoon: 'raccoon',
+  bear: 'bear',
+  coaster: 'coaster',
+  clown: 'clown'
+};
+
+/** 필드 환경 소품 16비트 스프라이트 → public/art/props/<파일>.png */
+export const ART_PROP = {
+  fountain: 'fountain',
+  tree: 'tree',
+  sakura: 'sakura',
+  lamp: 'lamp',
+  bench: 'bench',
+  gate: 'gate'
+};
+
 /** 상대 경로('./art/...') 반환 — 루트·서브경로·dist-test(file://) 모두 동작 */
 export const artPath = rel => './art/' + rel;
 
@@ -93,4 +115,6 @@ export function artPreload() {
   for (const k of new Set(Object.values(ART_PORTRAIT))) artImg('portraits/' + k + '.png');
   for (const k of new Set(Object.values(ART_CHAR))) artImg('chars/' + k + '.png');
   for (const k of new Set(Object.values(ART_BOSS))) artImg('bosses/' + k + '.png');
+  for (const k of new Set(Object.values(ART_MON))) artImg('mons/' + k + '.png');
+  for (const k of new Set(Object.values(ART_PROP))) artImg('props/' + k + '.png');
 }

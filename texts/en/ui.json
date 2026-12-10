@@ -299,5 +299,20 @@
  "ui/menu.196": "Sold {n} {name} +{sum}G",
  "ui/common.11": "King Rock Bream",
  "ui/lobby.90": " · Clear Ch.{ch}",
- "ui/lobby.91": "Ch.{ch}"
+ "ui/lobby.91": "Ch.{ch}",
+ "ui/menu.200": " (Chapter Evo Bonus +20%)",
+ "ui/menu.201": "♥ Bori Bond Lv.{lv} / {max}",
+ "ui/menu.202": "Bori ATK +{atk}% · Heesu HP +{hp}% · Bond Gain +{bond}%",
+ "ui/menu.203": "Pet Bori ({left}/{max})",
+ "ui/menu.204": "Give Snack ({name})",
+ "ui/menu.205": "No snacks",
+ "ui/menu.206": "Bori Combat Style",
+ "ui/menu.207": "Free switch · Pick 1",
+ "ui/menu.208": "Co-op Ult · \"Bori Please!!\" (Key B)",
+ "ui/menu.209": "[{job} Synergy] {syn}",
+ "ui/menu.210": "Cast at 100% Bond! Charms/stuns foes + Zoomies storm + 15% HP heal (Unlocks job synergy at Lv50)",
+ "ui/menu.211": "Bori Bond reached Lv.{lv}! Bori wags happily ♥",
+ "ui/menu.212": "Petted Bori! Bond XP +{xp} ♥",
+ "ui/menu.213": "Fed {name} to Bori! Bond XP +{xp} ♥",
+ "ui/menu.214": "Bori style changed: {name}"
 }

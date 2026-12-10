@@ -374,5 +374,10 @@
  "features/notes.38": "Rock Bream Stripe Set",
  "features/notes.39": "5 Legendary · 2 Mythic, bonuses for each piece worn",
  "features/notes.40": "Boss dungeon drop rates",
- "features/notes.41": "Both dungeons: Mythic 1% · Legendary 4%, no guaranteed Legendary on first clear"
+ "features/notes.41": "Both dungeons: Mythic 1% · Legendary 4%, no guaranteed Legendary on first clear",
+ "features/job.40": "Talent active: {name}",
+ "features/job.41": "4-Skill Kit",
+ "features/job.42": "Bori Co-op",
+ "features/job.43": "3-Branch Talent Tree",
+ "features/job.44": "Free switch · Pick 1"
 }
