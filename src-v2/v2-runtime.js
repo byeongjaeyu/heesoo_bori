@@ -1,8 +1,8 @@
 // ===================== 희수와 보리의 대모험 V2 런타임 =====================
 // - 기존 src/ 및 Supabase DB(hb_saves / 랭킹 / 광장 / 경매장 / 던전) 100% 공유
-// - 4방향 애니메이션(앞/뒤/좌/우 걷기 + 공격 런지 + 발밑 먼지)
-// - 보리 4방향 달리기/뒷모습 꼬리 흔들기/점프 먼지 구름
-// - 인게임 캐릭터와 100% 통일된 16비트 픽셀 초상화 (로비·HUD·대화창)
+// - 기본 희수 + 5대 전직(새신부·응원단장·낚시왕·커리어우먼·개발자) 4방향 애니메이션 + 통일 초상화
+// - 보리(아담한 포메라니안 비율) 4방향 달리기/뒷모습 꼬리 흔들기/점프 먼지 구름
+// - 메뉴(내 희수·전직·보리·랭킹·PvP·광장·동료·월드보스·공유카드) 전체 옛날 도트 완전 교체
 // - image.png 기반 햇살 공원 타일·분수·게이트·튤립·가로등·미니맵·황금 베기 이펙트
 
 const V2_BASE = (typeof location !== 'undefined' && location.protocol === 'file:')
@@ -11,6 +11,8 @@ const V2_BASE = (typeof location !== 'undefined' && location.protocol === 'file:
 
 const V2_IMGS = {};
 const V2_WHITE = {};
+const V2_JOBS = ['bride', 'cheer', 'fish', 'career', 'dev'];
+const V2_HEE_FRAMES = ['down_0', 'down_1', 'down_2', 'up_0', 'up_1', 'up_2', 'right_0', 'right_1', 'right_2', 'atk_0', 'win_0'];
 
 function v2Url(rel) { return V2_BASE + rel; }
 function v2Img(rel) {
@@ -24,13 +26,11 @@ function v2Img(rel) {
   return im.complete && im.naturalWidth > 0 ? im : null;
 }
 
-// 프리로드 (부팅 즉시 로딩 → 첫 프레임부터 깜빡임 없음)
+// 프리로드 (부팅 즉시 로딩 → 깜빡임 없음)
 const V2_PRELOAD = [
   'portraits/hee.png', 'portraits/bori.png', 'portraits/bori_shy.png', 'portraits/hus.png',
-  'heesu/down_0.png', 'heesu/down_1.png', 'heesu/down_2.png',
-  'heesu/up_0.png', 'heesu/up_1.png', 'heesu/up_2.png',
-  'heesu/right_0.png', 'heesu/right_1.png', 'heesu/right_2.png',
-  'heesu/atk_0.png', 'heesu/win_0.png',
+  ...V2_HEE_FRAMES.map(f => `heesu/${f}.png`),
+  ...V2_JOBS.flatMap(j => [`jobs/${j}/portrait.png`, ...V2_HEE_FRAMES.map(f => `jobs/${j}/${f}.png`)]),
   'bori/run_0.png', 'bori/run_1.png', 'bori/run_2.png',
   'bori/down_0.png', 'bori/down_1.png', 'bori/down_2.png',
   'bori/up_0.png', 'bori/up_1.png', 'bori/up_2.png', 'bori/bark_0.png',
@@ -45,6 +45,31 @@ const V2_PRELOAD = [
   'ui/sword.png', 'ui/paw.png', 'ui/dash.png', 'ui/churro.png', 'ui/coin.png', 'ui/magic.png', 'ui/hp_pot.png', 'ui/mp_pot.png', 'ui/crit_star.png'
 ];
 for (const p of V2_PRELOAD) v2Img(p);
+
+/** 현재 활성 직업 ID (있으면 5대 전직 스프라이트 & 통일 초상화 사용) */
+function v2ActiveJob(pd) {
+  const src = pd || G.pd || (typeof TITLE_PD !== 'undefined' ? TITLE_PD : null);
+  const j = src && typeof jobOf === 'function' ? jobOf(src) : (src && src.job);
+  return (j && V2_JOBS.includes(j)) ? j : '';
+}
+
+/** 장비(eq)만으로 직업을 추정 (PvP/동료 초상화용) */
+function v2JobFromEq(eq) {
+  if (!eq || typeof JOBS === 'undefined') return '';
+  const vals = Object.values(eq).map(k => (typeof defOf === 'function' && k) ? defOf(k) : k);
+  for (const j of V2_JOBS) {
+    const sig = JOBS[j] && JOBS[j].sig;
+    if (sig && vals.some(v => sig.includes(v))) return j;
+  }
+  return '';
+}
+
+function v2HeeRel(frame, job) {
+  return (job && V2_JOBS.includes(job)) ? `jobs/${job}/${frame}.png` : `heesu/${frame}.png`;
+}
+function v2HeePortraitRel(job) {
+  return (job && V2_JOBS.includes(job)) ? `jobs/${job}/portrait.png` : 'portraits/hee.png';
+}
 
 function v2WhiteOf(rel, im) {
   if (V2_WHITE[rel]) return V2_WHITE[rel];
@@ -77,11 +102,11 @@ function v2DrawPng(rel, x, y, targetH, o) {
   return true;
 }
 
-// ---------- 1. 통일된 초상화 (좌상단 HUD · 로비 프로필 · 대화창 100% 일치) ----------
+// ---------- 1. 통일된 초상화 (전직 포함 · 좌상단 HUD · 로비 · 대화창 · PvP · 동료 100% 일치) ----------
 function faceURL(who) {
   if (who === 'hee' || who === 'heePh') {
     if (typeof kidNow === 'function' && kidNow()) return __orig_faceURL(who);
-    return v2Url('portraits/hee.png');
+    return v2Url(v2HeePortraitRel(v2ActiveJob()));
   }
   if (who === 'bori' || who === 'bori2') return v2Url('portraits/bori.png');
   if (who === 'boriShy') return v2Url('portraits/bori_shy.png');
@@ -89,7 +114,63 @@ function faceURL(who) {
   return __orig_faceURL(who);
 }
 
-// ---------- 2. 희수 4방향 걷기·뒤돌기·공격 애니메이션 ----------
+function pvpFaceURL(eq, hair) {
+  const j = v2JobFromEq(eq);
+  return v2Url(v2HeePortraitRel(j));
+}
+
+/** 메뉴 > 내 희수 · 랭킹 · 공유 카드용 16비트 전신 미리보기 (옛날 도트 완전 교체!) */
+const V2_FIGHTER_CACHE = {};
+function fighterURL(snap, scale) {
+  snap = snap || {};
+  const j = (snap.job && V2_JOBS.includes(snap.job))
+    ? snap.job
+    : (v2JobFromEq(snap.vis || snap.eq) || v2ActiveJob());
+  const withBori = !!snap.bori;
+  const hRel = v2HeeRel('down_0', j);
+  const bRel = 'bori/down_0.png';
+  const hIm = v2Img(hRel), bIm = withBori ? v2Img(bRel) : null;
+  // 아직 프리로드 전이면 직접 PNG URL 반환 (옛날 도트 절대 안 나오게!)
+  if (!hIm || (withBori && !bIm)) return v2Url(hRel);
+  const key = `${j}|${withBori ? 1 : 0}`;
+  if (V2_FIGHTER_CACHE[key]) return V2_FIGHTER_CACHE[key];
+  const cw = withBori ? 168 : 112, ch = 120;
+  const c = mkCanvas(cw, ch), g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  // 발밑 부드러운 그림자
+  g.fillStyle = 'rgba(59,37,24,0.22)';
+  g.beginPath(); g.ellipse(withBori ? 60 : 56, ch - 8, 26, 6, 0, 0, Math.PI * 2); g.fill();
+  const hh = 104, hw = Math.round(hh * hIm.naturalWidth / hIm.naturalHeight);
+  g.drawImage(hIm, Math.round((withBori ? 60 : 56) - hw / 2), ch - 8 - hh, hw, hh);
+  if (withBori && bIm) {
+    // 아담한 포메라니안 보리 (희수 키의 ~46% 비율!)
+    g.fillStyle = 'rgba(59,37,24,0.22)';
+    g.beginPath(); g.ellipse(122, ch - 8, 16, 4.5, 0, 0, Math.PI * 2); g.fill();
+    const bh = 48, bw = Math.round(bh * bIm.naturalWidth / bIm.naturalHeight);
+    g.drawImage(bIm, Math.round(122 - bw / 2), ch - 8 - bh, bw, bh);
+  }
+  try {
+    return (V2_FIGHTER_CACHE[key] = c.toDataURL());
+  } catch (e) {
+    return v2Url(hRel);
+  }
+}
+
+/** 월드보스 · 보스 던전 · 로비 도전 시트 보스 초상화 (16비트 V2 보스 이미지 적용) */
+const V2_BOSS_MAP = {
+  mascot: 'bosses/mascot.png', boss4: 'bosses/mascot.png', ev_boss: 'bosses/mascot.png',
+  parade: 'bosses/parade.png',
+  raincloud: 'bosses/raincloud.png',
+  kingbream: 'bosses/kingbream.png', sea_boss: 'bosses/kingbream.png'
+};
+const raidBossURL = boss => {
+  const sprKey = (typeof MONS !== 'undefined' && MONS[boss] && MONS[boss].spr) || boss;
+  const rel = V2_BOSS_MAP[boss] || V2_BOSS_MAP[sprKey];
+  if (rel) return v2Url(rel);
+  return __orig_raidBossURL(boss);
+};
+
+// ---------- 2. 희수 4방향 걷기·뒤돌기·공격 애니메이션 (5대 전직 전부 적용!) ----------
 const V2_WALK_SEQ = [1, 0, 2, 0];
 let V2_HEE_DUST = 0;
 
@@ -98,60 +179,77 @@ function drawHeeAt(x, y, pose, dir, t, o) {
   const isKid = o.kid != null ? o.kid : (typeof kidNow === 'function' && kidNow());
   if (isKid) return __orig_drawHeeAt(x, y, pose, dir, t, o);
 
-  // 걷기/공격/대기 상태에 따른 4방향 프레임 선택
+  // 전직 캐릭터 우선 (o.job 지정 시 우선, 아니면 현재 플레이어 직업)
+  const job = o.job !== undefined ? o.job : v2ActiveJob();
   const d = dir || 'down';
-  let rel = 'heesu/down_0.png';
+  let frame = 'down_0';
   let flip = false;
   let bob = 0;
   let sx = 1, sy = 1;
 
   if (pose === 'atk') {
     if (d === 'right' || d === 'left') {
-      rel = 'heesu/atk_0.png';
+      frame = 'atk_0';
       flip = d === 'left';
       sx = 1.04; sy = 0.96;
     } else if (d === 'up') {
-      rel = 'heesu/up_1.png';
-      bob = -1.2;
-      sx = 1.05; sy = 0.95;
+      frame = 'up_1';
+      bob = -1.2; sx = 1.05; sy = 0.95;
     } else {
-      rel = 'heesu/down_1.png';
-      bob = -1.0;
-      sx = 1.05; sy = 0.95;
+      frame = 'down_1';
+      bob = -1.0; sx = 1.05; sy = 0.95;
     }
   } else if (pose === 'walk') {
     const fi = Math.floor((t || 0) * 8.5) % 4;
     const f = V2_WALK_SEQ[fi];
     bob = (fi % 2) ? -1.4 : 0;
-    if (d === 'up') rel = `heesu/up_${f}.png`;
-    else if (d === 'right') rel = `heesu/right_${f}.png`;
-    else if (d === 'left') { rel = `heesu/right_${f}.png`; flip = true; }
-    else rel = `heesu/down_${f}.png`;
+    if (d === 'up') frame = `up_${f}`;
+    else if (d === 'right') frame = `right_${f}`;
+    else if (d === 'left') { frame = `right_${f}`; flip = true; }
+    else frame = `down_${f}`;
     // 발밑 귀여운 흙먼지 파티클
     if (G.state === 'play' && G.P && Math.abs(x - G.P.x) < 2 && G.time > V2_HEE_DUST) {
       V2_HEE_DUST = G.time + 0.22;
       G.parts.push({ x: x + (flip ? 4 : -4), y: y - 1, vx: (flip ? 14 : -14), vy: -8, life: 0.28, max: 0.28, col: '#efe3cc', sz: 2, grav: -10 });
     }
   } else if (pose === 'phone' && G.state !== 'play') {
-    // 로비/컷신 대기 시 숨쉬기 + 가벼운 미소 모션
-    rel = Math.floor((t || 0) * 1.1) % 5 === 0 ? 'heesu/win_0.png' : 'heesu/down_0.png';
+    frame = Math.floor((t || 0) * 1.1) % 5 === 0 ? 'win_0' : 'down_0';
     sy = 1 + Math.sin((t || 0) * 3.2) * 0.02;
   } else {
-    // idle (플레이 중 정지 시 마지막 바라보던 방향 그대로 유지 — 뒷모습/옆모습 자연스럽게!)
-    if (d === 'up') rel = 'heesu/up_0.png';
-    else if (d === 'right') rel = 'heesu/right_0.png';
-    else if (d === 'left') { rel = 'heesu/right_0.png'; flip = true; }
-    else rel = 'heesu/down_0.png';
+    if (d === 'up') frame = 'up_0';
+    else if (d === 'right') frame = 'right_0';
+    else if (d === 'left') { frame = 'right_0'; flip = true; }
+    else frame = 'down_0';
     sy = 1 + Math.sin((G.time || 0) * 3.5) * 0.022;
   }
 
+  const rel = v2HeeRel(frame, job);
   const h = pose === 'atk' && (d === 'right' || d === 'left') ? 32 : 30;
   if (!v2DrawPng(rel, x, y + bob, h, { flip, white: o.white, alpha: o.alpha, sx, sy })) {
     return __orig_drawHeeAt(x, y, pose, dir, t, o);
   }
 }
 
-// ---------- 3. 보리 4방향 달리기·뒷모습 꼬리 흔들기·먼지 구름 애니메이션 ----------
+/** PvP 상대 · 동료(Buddy) · 광장 다른 유저도 16비트 4방향 애니메이션 + 전직 스프라이트로! */
+function drawRival(e) {
+  const snap = e.snap || {};
+  const job = (snap.job && V2_JOBS.includes(snap.job)) ? snap.job : v2JobFromEq(snap.vis || snap.eq);
+  const d = dirOf(Math.cos(e.ang || 0), Math.sin(e.ang || 0));
+  const pose = (e.mv > 8 && !e.cast) ? 'walk' : (e.atkAnim > 0 ? 'atk' : 'idle');
+  shadow(e.x, e.y, 12);
+  if (snap && !e.dead) enhAura(e.x, e.y, Math.max(snap.enh || 0, snap.tenh || 0), e.t || G.time);
+  if (e.spawnT > 0) {
+    const p = 1 - e.spawnT / 1.3;
+    drawHeeAt(e.x, e.y - (1 - p) * 30, 'idle', d, e.t || G.time, { job, alpha: p, white: Math.floor(G.time * 12) % 2 === 0 });
+    return;
+  }
+  drawHeeAt(e.x, e.y, pose, d, e.t || G.time, { job, white: e.flash > 0 || e.dead, alpha: e.dead ? e.deadT / 0.25 : 1 });
+  if (e.stun > 0 && !e.dead) {
+    for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * 2.1; fr(e.x + Math.cos(a) * 6, e.y - 26 + Math.sin(a) * 2, 2, 2, '#ffd84a'); }
+  }
+}
+
+// ---------- 3. 아담하고 귀여운 포메라니안 보리 (희수 키의 ~48%, 4방향 달리기·뒷모습·먼지 구름) ----------
 let V2_BORI_PREV = { x: 0, y: 0, dir: 'right', dustT: 0 };
 
 function drawBoriAt(x, y, pose, face, t, o) {
@@ -159,7 +257,6 @@ function drawBoriAt(x, y, pose, face, t, o) {
   const j = o.jump || 0;
   let dir = face < 0 ? 'left' : 'right';
 
-  // 실제 이동 벡터로 위/아래/좌/우 방향 추적 (뒷모습·앞모습 자연 전환!)
   if (pose === 'run' && G.bori && Math.abs(x - G.bori.x) < 2) {
     const dx = x - V2_BORI_PREV.x, dy = y - V2_BORI_PREV.y;
     if (Math.hypot(dx, dy) > 0.25) {
@@ -171,13 +268,12 @@ function drawBoriAt(x, y, pose, face, t, o) {
     }
     V2_BORI_PREV.x = x; V2_BORI_PREV.y = y;
 
-    // 달릴 때 image.png 처럼 발뒤에 귀여운 뽀얗게 피어오르는 먼지 구름!
     if (G.state === 'play' && G.time > V2_BORI_PREV.dustT) {
       V2_BORI_PREV.dustT = G.time + 0.16;
-      const ox = dir === 'left' ? 7 : dir === 'right' ? -7 : 0;
-      const oy = dir === 'up' ? 3 : dir === 'down' ? -3 : 0;
-      G.parts.push({ x: x + ox, y: y - 1 + oy, vx: ox * 1.8, vy: -10, life: 0.34, max: 0.34, col: '#f7efe0', sz: 3, grav: -6 });
-      G.parts.push({ x: x + ox * 0.6, y: y - 2 + oy, vx: ox * 1.2, vy: -6, life: 0.26, max: 0.26, col: '#dfd0b8', sz: 2, grav: -4 });
+      const ox = dir === 'left' ? 6 : dir === 'right' ? -6 : 0;
+      const oy = dir === 'up' ? 2 : dir === 'down' ? -2 : 0;
+      G.parts.push({ x: x + ox, y: y - 1 + oy, vx: ox * 1.8, vy: -9, life: 0.32, max: 0.32, col: '#f7efe0', sz: 2, grav: -6 });
+      G.parts.push({ x: x + ox * 0.5, y: y - 2 + oy, vx: ox * 1.1, vy: -5, life: 0.24, max: 0.24, col: '#dfd0b8', sz: 2, grav: -4 });
     }
   }
 
@@ -190,16 +286,16 @@ function drawBoriAt(x, y, pose, face, t, o) {
     flip = face < 0;
   } else if (pose === 'run') {
     const f = Math.floor((t || 0) * 11) % 3;
-    bob = f === 1 ? -2.2 : 0;
+    bob = f === 1 ? -1.8 : 0;
     if (dir === 'up') rel = `bori/up_${f}.png`;
     else if (dir === 'down') rel = f === 1 ? 'bori/down_2.png' : 'bori/down_1.png';
     else { rel = `bori/run_${f}.png`; flip = dir === 'left'; }
   } else {
-    // 대기/앉기: 숨쉬기 + 혀 내밀기(pant)
     rel = (o.pant && Math.floor((t || 0) * 3.5) % 2) ? 'bori/down_1.png' : 'bori/down_0.png';
   }
 
-  if (!v2DrawPng(rel, x, y - j + bob, 21, { flip, alpha: o.alpha })) {
+  // 보리 크기 축소: 21 → 14.5 (아담한 포메라니안 비율!)
+  if (!v2DrawPng(rel, x, y - j + bob, 14.5, { flip, alpha: o.alpha })) {
     return __orig_drawBoriAt(x, y, pose, face, t, o);
   }
 }
@@ -219,7 +315,7 @@ const V2_MON_ANIM = {
 };
 
 function drawEnemy(e) {
-  if (e.rival) return __orig_drawEnemy(e);
+  if (e.rival) return drawRival(e);
   const spec = V2_MON_ANIM[e.m && e.m.spr];
   if (!spec) return __orig_drawEnemy(e);
 
@@ -252,7 +348,6 @@ function drawEnemy(e) {
   if (!v2DrawPng(rel, e.x, e.y + yOff, h, { flip: e.face < 0, white, alpha, sy })) {
     return __orig_drawEnemy(e);
   }
-  // HP 바 / 상태이상 표시는 깔끔하게 유지
   if (!e.boss && !e.dead && e.hp < e.maxHp) {
     const w = 16, bx = Math.round(e.x - w / 2), by = Math.round(e.y + yOff - h - 4);
     fr(bx - 1, by - 1, w + 2, 4, '#3b2518');
@@ -287,7 +382,6 @@ function drawFx(f) {
     const aCur = f.side ? aStart + f.arc * 1.12 * e : aStart - f.arc * 1.12 * e;
     const r = Math.max(14, (f.reach || 20) * 0.92);
     const ox = O.x, oy = O.y - 11;
-    // image.png 스타일 다층 황금빛 베기 호 + 흰색 코어 + 픽셀 별 스파클!
     ctx.save();
     ctx.lineCap = 'round';
     const ccw = !f.side;
@@ -301,7 +395,6 @@ function drawFx(f) {
     ctx.globalAlpha = (1 - p);
     ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(ox, oy, r + 0.5, a0, aCur, ccw); ctx.stroke();
-    // 4각 픽셀 별 반짝이
     for (let i = 0; i < 4; i++) {
       const spA = a0 + (aCur - a0) * (i / 3);
       const sx = ox + Math.cos(spA) * (r + (i % 2 ? 4 : -3));
@@ -321,11 +414,10 @@ function drawFx(f) {
   return __orig_drawFx(f);
 }
 
-// ---------- 6. 스크린 오버레이: image.png "+12 CRIT" 황금 별 + 실시간 픽셀 미니맵 ----------
+// ---------- 6. 스크린 오버레이: "+12 CRIT" 황금 별 + 실시간 픽셀 미니맵 ----------
 function renderScreen() {
   __orig_renderScreen();
   const U = S;
-  // 치명타 시 황금 별 & CRIT 라벨 추가 연출 (image.png "+12 CRIT")
   const star = v2Img('ui/crit_star.png');
   for (const t of G.texts) {
     if (t.kind !== 'crit') continue;
@@ -351,7 +443,6 @@ const V2_PARK_THEMES = { plaza: 1, garden: 1, parade: 1, castle: 1 };
 function v2PaintParkGround(W) {
   const gc = W.ground, g = gc.getContext('2d');
   const WW = W.W, WH = W.H, cx = WW / 2, cy = Math.round(WH * 0.44);
-  // 1) 화사한 햇살 잔디 바닥 (image.png 톤)
   g.fillStyle = '#79b856';
   g.fillRect(0, 0, WW, WH);
   for (let y = 0; y < WH; y += 8) {
@@ -359,14 +450,12 @@ function v2PaintParkGround(W) {
       const n = ((x * 37 + y * 91) ^ (x * 13)) & 31;
       if (n < 7) { g.fillStyle = '#6aa849'; g.fillRect(x, y, 4, 3); }
       else if (n === 10) { g.fillStyle = '#8ecf66'; g.fillRect(x + 2, y + 1, 3, 2); }
-      else if (n === 15) { // 작은 하얀 데이지 꽃
+      else if (n === 15) {
         g.fillStyle = '#ffffff'; g.fillRect(x + 2, y + 2, 2, 2);
         g.fillStyle = '#ffd84a'; g.fillRect(x + 3, y + 3, 1, 1);
       }
     }
   }
-
-  // 2) 십자형 따뜻한 베이지 사암 코블스톤 산책로 + 중앙 분수 원형 광장
   const drawStoneRect = (rx, ry, rw, rh) => {
     g.fillStyle = '#d9c5a2'; g.fillRect(rx, ry, rw, rh);
     for (let y = ry; y < ry + rh; y += 8) {
@@ -379,7 +468,6 @@ function v2PaintParkGround(W) {
         else if (h === 3) { g.fillStyle = '#cfb893'; g.fillRect(x + 1, y + 1, 12, 6); }
       }
     }
-    // 돌 연석 테두리
     g.fillStyle = '#5e4736';
     g.fillRect(rx, ry, rw, 2); g.fillRect(rx, ry + rh - 2, rw, 2);
     g.fillRect(rx, ry, 2, rh); g.fillRect(rx + rw - 2, ry, 2, rh);
@@ -387,7 +475,6 @@ function v2PaintParkGround(W) {
   drawStoneRect(cx - 56, 36, 112, WH - 54);
   drawStoneRect(22, cy - 38, WW - 44, 76);
 
-  // 중앙 원형 광장 + 동심원 석재 링
   g.save();
   g.beginPath(); g.arc(cx, cy, 86, 0, Math.PI * 2); g.fillStyle = '#decba8'; g.fill();
   g.lineWidth = 2; g.strokeStyle = '#6b5340'; g.stroke();
@@ -397,7 +484,6 @@ function v2PaintParkGround(W) {
   }
   g.restore();
 
-  // 3) 산책로 가장자리 화사한 튤립 화단 (분홍·노랑·빨강·코랄 — image.png 재현!)
   const tulipCols = ['#ff6b98', '#ffd84a', '#ff5a52', '#ffa64d', '#ff8dc7'];
   const drawTulipBed = (bx, by, bw, bh) => {
     g.fillStyle = '#5a402e'; g.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
@@ -412,16 +498,13 @@ function v2PaintParkGround(W) {
       }
     }
   };
-  // 가로 도로 위/아래 튤립 화단
   drawTulipBed(26, cy - 52, cx - 108, 12);
   drawTulipBed(cx + 82, cy - 52, WW - cx - 108, 12);
   drawTulipBed(26, cy + 40, cx - 108, 12);
   drawTulipBed(cx + 82, cy + 40, WW - cx - 108, 12);
-  // 세로 도로 좌/우 튤립 화단
   drawTulipBed(cx - 72, cy + 78, 14, 140);
   drawTulipBed(cx + 58, cy + 78, 14, 140);
 
-  // 4) 상단 울타리 + 철제 펜스 + 생울타리 테두리
   g.fillStyle = '#3b2518'; g.fillRect(14, 42, cx - 56, 3); g.fillRect(cx + 42, 42, WW - cx - 56, 3);
   for (let x = 18; x < WW - 18; x += 8) {
     if (Math.abs(x - cx) < 42) continue;
@@ -498,13 +581,11 @@ function buildWorld(zi) {
   return W;
 }
 
-// ---------- 8. 로비 타이틀 화면 (image.png 감성 햇살 공원 + 움직이는 희수 & 보리) ----------
+// ---------- 8. 로비 타이틀 화면 (햇살 공원 + 현재 전직 희수 + 아담한 보리) ----------
 function drawPark(SW, SH, mid, gy, dark, withGate, T) {
   if (dark > 0.35) return __orig_drawPark(SW, SH, mid, gy, dark, withGate, T);
-  // 화사한 낮 하늘 + 뭉게구름
   skyBands(SW, gy, '#8fd3ff', '#e4f6ff');
   for (let i = 0; i < 4; i++) cloud(((i * 88 + T * 3.5) % (SW + 60)) - 30, 14 + (i % 2) * 14, '#ffffff');
-  // 멀리 보이는 관람차 + 빨간 줄무늬 회전목마 천막 (image.png 상단 배경!)
   const fx = mid - 46, fy = gy - 26;
   ctx.save();
   ctx.strokeStyle = '#9aa8b8'; ctx.lineWidth = 1.5;
@@ -515,7 +596,6 @@ function drawPark(SW, SH, mid, gy, dark, withGate, T) {
     fr(fx + Math.cos(a) * 24 - 2, fy + Math.sin(a) * 24 - 1, 4, 3, ['#ff8ab4', '#ffd84a', '#7ec8ff', '#8be07b'][i % 4]);
   }
   ctx.restore();
-  // 회전목마 천막
   const tx = mid + 54, ty = gy - 22;
   for (let i = 0; i < 16; i++) {
     const hw = Math.round(i * 1.1);
@@ -523,22 +603,18 @@ function drawPark(SW, SH, mid, gy, dark, withGate, T) {
   }
   fr(tx - 15, ty + 2, 30, 18, '#f5e4c4');
 
-  // 잔디 & 생울타리
   fr(0, gy - 6, SW, SH - gy + 6, '#79b856');
   for (let x = -4; x < SW + 8; x += 8) { pCirc(ctx, x, gy - 4, 6, '#3e8538'); pCirc(ctx, x - 1, gy - 6, 4, '#6ec458'); }
-  // 코블스톤 광장 바닥
   fr(0, gy + 4, SW, SH - gy - 4, '#decba8');
   for (let y = gy + 4; y < SH; y += 8) {
     fr(0, y, SW, 1, '#bfa882');
     for (let x = ((y >> 3) & 1) * 7; x < SW; x += 14) fr(x, y, 1, 8, '#bfa882');
   }
-  // 튤립 라인
   const tc = ['#ff6b98', '#ffd84a', '#ff5a52', '#ffa64d'];
   for (let x = 6; x < SW - 6; x += 7) {
     if (Math.abs(x - mid) < 42) continue;
     fr(x, gy + 1, 3, 3, tc[(x / 7 | 0) % tc.length]);
   }
-  // 아치 게이트 + 분수 + 나무 + 깃발 가로등
   v2DrawPng('props/gate.png', mid, gy + 6, 44);
   v2DrawPng('props/tree.png', mid - 72, gy + 10, 48);
   v2DrawPng('props/tree.png', mid + 72, gy + 10, 48);
@@ -546,7 +622,6 @@ function drawPark(SW, SH, mid, gy, dark, withGate, T) {
   v2DrawPng('props/lamp.png', mid + 46, gy + 14, 36);
   v2DrawPng('props/bench.png', mid - 66, gy + 28, 18);
   v2DrawPng('props/bench.png', mid + 66, gy + 28, 18);
-  // 떠다니는 파스텔 풍선 & 솜사탕 슬라임
   v2DrawPng('mons/balloon_0.png', mid - 58, gy - 14 + Math.sin(T * 2.2) * 3, 18);
   v2DrawPng('mons/balloonb_1.png', mid + 56, gy - 18 + Math.sin(T * 2.5 + 1) * 3, 18);
 }
@@ -558,26 +633,44 @@ function renderTitle() {
   drawPark(SW, SH, mid, gy, 0, false, T);
   const k = 1.45;
   ctx.setTransform(CS * k, 0, 0, CS * k, CS * mid * (1 - k), CS * (gy + 16) * (1 - k));
-  // 살짝 제자리 산책 / 인사 모션으로 살아 움직이는 희수 & 깡총 뛰는 보리!
   const stepPhase = Math.floor(T * 0.8) % 3;
   const heePose = stepPhase === 1 ? 'walk' : 'phone';
   const heeDir = stepPhase === 1 ? (Math.floor(T * 0.4) % 2 ? 'right' : 'down') : 'down';
-  shadow(mid - 11, gy + 16, 14);
-  drawHeeAt(mid - 11, gy + 16, heePose, heeDir, T, {});
-  const bJump = Math.max(0, Math.sin(T * 5.2)) * 2.5;
-  shadow(mid + 12, gy + 17, 11);
+  shadow(mid - 9, gy + 16, 13);
+  drawHeeAt(mid - 9, gy + 16, heePose, heeDir, T, {});
+  const bJump = Math.max(0, Math.sin(T * 5.2)) * 2.0;
+  shadow(mid + 12, gy + 17, 7);
   drawBoriAt(mid + 12, gy + 17, Math.sin(T * 1.4) > 0.3 ? 'run' : 'sit', 1, T, { pant: true, jump: bJump });
   for (let i = 0; i < 3; i++) {
     const p = ((T * 0.45 + i / 3) % 1);
     ctx.globalAlpha = 1 - p;
-    drawSpr(ispr('heart'), mid - 1 + Math.sin(p * 6 + i) * 6, gy - 14 - p * 18);
+    drawSpr(ispr('heart'), mid + 1 + Math.sin(p * 6 + i) * 5, gy - 14 - p * 18);
   }
   ctx.globalAlpha = 1;
 }
 
-// ---------- 9. HUD & 로비 UI 패치 (좌상단 초상화 통일 · 미니슬롯 · 픽셀 미니맵 · 원형 아이콘) ----------
+// ---------- 9. 메뉴 > 전직 탭 5대 전직 16비트 캐릭터 초상화 + 전신 미리보기 ----------
+function jobHtml(pd) {
+  let h = __orig_jobHtml(pd);
+  for (const j of V2_JOBS) {
+    const J = JOBS[j];
+    if (!J) continue;
+    // 각 전직 카드 헤더의 작은 옛날 아이콘을 16비트 전직 초상화 + 전신 프리뷰로 업그레이드!
+    const oldSrc = iconURL('jb_' + j, ICONS[J.icon]);
+    const v2Head = `<span class="v2jprev"><img class="v2jp" src="${v2Url(`jobs/${j}/portrait.png`)}" alt=""><img class="v2js" src="${v2Url(`jobs/${j}/down_0.png`)}" alt=""></span>`;
+    h = h.replace(`<img src="${oldSrc}" alt="">`, v2Head);
+  }
+  return h;
+}
+
+function renderMenu(top) {
+  __orig_renderMenu(top);
+  // 메뉴에서 전직 변경 시 HUD/로비 초상화도 즉시 갱신되도록 보장
+  if ($('#pfImg')) $('#pfImg').src = faceURL('hee');
+}
+
+// ---------- 10. HUD & 로비 UI 패치 ----------
 function v2EnsureDom() {
-  // 좌상단 목재 패널 하단 미니 슬롯 (장착 무기 + 코인)
   const bars = $('#hudL .bars');
   if (bars && !$('#v2SubSlots')) {
     const sub = document.createElement('div');
@@ -585,7 +678,6 @@ function v2EnsureDom() {
     sub.innerHTML = `<span class="v2ms"><img id="v2WpnMini" src="${v2Url('ui/churro.png')}" alt=""></span><span class="v2gmini"><img src="${v2Url('ui/coin.png')}" alt=""><b id="v2GoldMini">0</b></span>`;
     bars.appendChild(sub);
   }
-  // 좌측 하단 픽셀 미니맵
   if (!$('#v2MinimapWrap')) {
     const wrap = document.createElement('div');
     wrap.id = 'v2MinimapWrap';
@@ -593,7 +685,6 @@ function v2EnsureDom() {
     wrap.innerHTML = '<canvas id="v2Minimap" width="96" height="70"></canvas>';
     document.body.appendChild(wrap);
   }
-  // 로비 우측/좌측 하단에 기존 V1으로 돌아가기 작은 버튼
   if (!$('#v2SwitchV1')) {
     const a = document.createElement('a');
     a.id = 'v2SwitchV1';
@@ -609,36 +700,29 @@ function v2DrawMinimap() {
   const W = G.world, g = mc.getContext('2d'), mw = mc.width, mh = mc.height;
   const sx = mw / W.W, sy = mh / W.H;
   g.imageSmoothingEnabled = false;
-  // 배경 잔디
   g.fillStyle = V2_PARK_THEMES[W.theme] ? '#76b355' : '#4a684a';
   g.fillRect(0, 0, mw, mh);
-  // 십자 길 + 중앙 광장
   g.fillStyle = '#decba8';
   g.fillRect(Math.round((W.W / 2 - 56) * sx), 3, Math.round(112 * sx), mh - 6);
   g.fillRect(3, Math.round((W.H * 0.44 - 38) * sy), mw - 6, Math.round(76 * sy));
-  // 분수
   if (W.fountain) {
     g.fillStyle = '#6ec8ff';
     g.fillRect(Math.round(W.fountain.x * sx) - 3, Math.round(W.fountain.y * sy) - 3, 6, 6);
   }
-  // 출구 게이트
   if (W.gate) {
     g.fillStyle = G.exitOpen ? '#ffd84a' : '#d68ba8';
     g.fillRect(Math.round(W.gate.x * sx) - 4, Math.max(1, Math.round(W.gate.y * sy) - 2), 8, 4);
   }
-  // 몬스터 점
   for (const e of G.enemies) {
     if (e.dead) continue;
     g.fillStyle = e.boss ? '#ff3355' : '#ff8cb8';
     const sz = e.boss ? 5 : 2;
     g.fillRect(Math.round(e.x * sx - sz / 2), Math.round(e.y * sy - sz / 2), sz, sz);
   }
-  // 보리 점 (카라멜색)
   if (G.bori && !G.bori.hidden) {
     g.fillStyle = '#3b2518'; g.fillRect(Math.round(G.bori.x * sx) - 2, Math.round(G.bori.y * sy) - 2, 4, 4);
     g.fillStyle = '#f2b05e'; g.fillRect(Math.round(G.bori.x * sx) - 1, Math.round(G.bori.y * sy) - 1, 2, 2);
   }
-  // 희수 점 (오렌지 + 갈색 테두리 — image.png 미니맵 동일!)
   const px = Math.round(G.P.x * sx), py = Math.round(G.P.y * sy);
   g.fillStyle = '#3b2518'; g.fillRect(px - 3, py - 3, 6, 6);
   g.fillStyle = '#ff9933'; g.fillRect(px - 2, py - 2, 4, 4);
@@ -655,16 +739,13 @@ function showHUD(on) {
 function setHudImages() {
   v2EnsureDom();
   __orig_setHudImages();
-  // 좌상단 초상화: 인게임 희수·보리와 100% 동일한 픽셀 초상화!
   if ($('#pfImg')) $('#pfImg').src = faceURL('hee');
   if ($('#boriImg')) $('#boriImg').src = faceURL('bori');
-  // 우측 하단 원형 메달리온 아이콘을 image.png 16비트 아이콘으로 교체
   if ($('#atkImg')) $('#atkImg').src = v2Url('ui/sword.png');
   const s1 = $('#bS1 img'); if (s1) s1.src = v2Url('ui/dash.png');
   const s2 = $('#bS2 img'); if (s2) s2.src = v2Url('ui/paw.png');
   const s3 = $('#bS3 img'); if (s3) s3.src = v2Url('ui/churro.png');
   const ult = $('#bULT img'); if (ult) ult.src = v2Url('ui/magic.png');
-  // 미니 슬롯 무기 아이콘
   const wm = $('#v2WpnMini');
   if (wm && G.pd) {
     const w = G.pd.eq && G.pd.eq.weapon;
@@ -676,7 +757,6 @@ function updateHUD() {
   __orig_updateHUD();
   const gm = $('#v2GoldMini');
   if (gm && G.pd) gm.textContent = hudGold(G.pd.gold);
-  // HP/MP 물약 아이콘도 image.png 스타일 포션으로 유지
   const hpi = $('#bHP img'); if (hpi && !hpi.src.includes('hp_pot.png')) hpi.src = v2Url('ui/hp_pot.png');
   const mpi = $('#bMP img'); if (mpi && !mpi.src.includes('mp_pot.png')) mpi.src = v2Url('ui/mp_pot.png');
 }
@@ -685,10 +765,9 @@ function showTitle() {
   v2EnsureDom();
   __orig_showTitle();
   const sw = $('#v2SwitchV1'); if (sw) sw.hidden = false;
-  // 로비 좌상단 프로필 초상화도 인게임 캐릭터와 100% 통일!
+  // 로비 좌상단 프로필 초상화도 현재 전직에 맞춰 100% 통일!
   const pImg = $('.tprof img');
   if (pImg) pImg.src = faceURL('hee');
-  // 로비 타이틀에 세련된 V2 배지 표시
   const h1 = $('.ttl h1');
   if (h1 && !$('#v2Badge')) {
     const b = document.createElement('span');

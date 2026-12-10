@@ -463,23 +463,206 @@ body.v2 #dlg .face img {
 }
 #v2SwitchV1:active { transform: translateY(2px); }
 
+/* ---------- 모든 메뉴 · 탭 · 카드 · 버튼 · 팝업 16비트 목재/양피지 RPG 전면 통일 ---------- */
+body.v2 .panel,
+body.v2 .tsh-box {
+  background: linear-gradient(180deg, #fdf3de, #edd8b2) !important;
+  border: 3.5px solid var(--v2-ink) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 6px 0 rgba(59, 37, 24, .45) !important;
+  color: var(--v2-ink);
+}
+body.v2 .mhead {
+  background: linear-gradient(180deg, var(--v2-wood-hi), var(--v2-wood) 35%, var(--v2-wood-dk)) !important;
+  border-bottom: 3px solid var(--v2-ink) !important;
+  color: #fff6dc !important;
+}
+body.v2 .mhead b { color: #ffe46b; text-shadow: 1px 1px 0 var(--v2-ink); }
+body.v2 .xbtn {
+  background: linear-gradient(180deg, #f8e8c8, #d8b588) !important;
+  color: var(--v2-ink) !important;
+  border: 2.5px solid var(--v2-ink) !important;
+  box-shadow: 0 2px 0 var(--v2-ink);
+}
+body.v2 .mg {
+  background: linear-gradient(180deg, #f6e7c8, #dec399) !important;
+  color: var(--v2-ink) !important;
+  border: 2.5px solid var(--v2-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 0 rgba(59, 37, 24, .35);
+}
+body.v2 .mg.on {
+  background: linear-gradient(180deg, #ffe77a, #f2a928) !important;
+  color: var(--v2-ink) !important;
+}
+body.v2 .msub {
+  background: rgba(59, 37, 24, .18);
+  border-radius: 8px;
+  padding: 3px;
+}
+body.v2 .tab {
+  background: #f5e6c8 !important;
+  color: #5e3b24 !important;
+  border: 2px solid var(--v2-ink) !important;
+}
+body.v2 .tab.on {
+  background: linear-gradient(180deg, #fffaf0, #f7e6c0) !important;
+  color: #8a3818 !important;
+  box-shadow: inset 0 -2px 0 #d9822b;
+}
+body.v2 #mbody,
+body.v2 #rankList,
+body.v2 #pvpList,
+body.v2 #aucBody,
+body.v2 #raidBody,
+body.v2 #towerBody,
+body.v2 #dbossBody,
+body.v2 #dailyBody,
+body.v2 #notesBody {
+  color: var(--v2-ink);
+}
+body.v2 .card,
+body.v2 .jobc,
+body.v2 .rrow,
+body.v2 .rpod,
+body.v2 .trow,
+body.v2 .eqp,
+body.v2 .bcell,
+body.v2 .lk,
+body.v2 .hair {
+  background: linear-gradient(180deg, #fffaf0, #f5e5c6) !important;
+  border: 2.5px solid var(--v2-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 0 rgba(59, 37, 24, .22) !important;
+  color: var(--v2-ink);
+}
+body.v2 .eqp.on,
+body.v2 .jobc.on,
+body.v2 .lk.on,
+body.v2 .hair.on {
+  background: linear-gradient(180deg, #fff5cc, #f7dc88) !important;
+  border-color: #b86a18 !important;
+  box-shadow: 0 0 0 2px #f2a928 inset, 0 2px 0 rgba(59, 37, 24, .28) !important;
+}
+body.v2 .gbar,
+body.v2 .wallet {
+  background: linear-gradient(180deg, #6b462c, #4a2d1b) !important;
+  color: #fff6dc !important;
+  border: 2.5px solid var(--v2-ink) !important;
+  border-radius: 9px;
+}
+body.v2 .btn {
+  border: 2.5px solid var(--v2-ink) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .38), 0 3px 0 rgba(59, 37, 24, .42) !important;
+  font-weight: 900;
+}
+body.v2 .btn.pk,
+body.v2 .tstart {
+  background: linear-gradient(180deg, #ff8f5e, #e45a3c) !important;
+  color: #fffaf0 !important;
+  text-shadow: 1px 1px 0 var(--v2-ink);
+}
+body.v2 .btn.wh {
+  background: linear-gradient(180deg, #fff9ec, #e8d2ac) !important;
+  color: var(--v2-ink) !important;
+}
+body.v2 .btn.gr {
+  background: linear-gradient(180deg, #7cd466, #499c3c) !important;
+  color: #fffaf0 !important;
+  text-shadow: 1px 1px 0 var(--v2-ink);
+}
+body.v2 .tch,
+body.v2 .ticon {
+  background: linear-gradient(180deg, #fdf3de, #e6cea3) !important;
+  border: 2.5px solid var(--v2-ink) !important;
+  color: var(--v2-ink) !important;
+  box-shadow: 0 3px 0 rgba(59, 37, 24, .38) !important;
+}
+body.v2 .tch.on {
+  background: linear-gradient(180deg, #ffe77a, #f2a928) !important;
+}
+body.v2 .tcur span {
+  background: linear-gradient(180deg, #6b462c, #4a2d1b) !important;
+  border: 2px solid var(--v2-ink) !important;
+  color: #ffe46b !important;
+}
+body.v2 .tnv.on {
+  background: linear-gradient(180deg, #ffe77a, #f2a928) !important;
+  border: 2px solid var(--v2-ink);
+  border-radius: 10px;
+}
+
+/* 메뉴 > 내 희수 (꾸미기) 16비트 햇살 공원 미리보기 스테이지 */
+body.v2 .lookprev,
+body.v2 .lprev {
+  background: linear-gradient(180deg, #a8deff 0%, #dcf4ff 48%, #79b856 48%, #79b856 64%, #decba8 64%, #cfb893 100%) !important;
+  border: 3px solid var(--v2-ink) !important;
+  border-radius: 12px !important;
+  padding: 10px 8px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 3px 0 rgba(59, 37, 24, .32) !important;
+}
+body.v2 .lookprev img,
+body.v2 .lprev img {
+  height: 112px !important;
+  width: auto !important;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+/* 메뉴 > 전직 탭 5대 전직 16비트 초상화 + 전신 프리뷰 배지 */
+.v2jprev {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+.v2jprev img.v2jp {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 8px;
+  border: 2.5px solid var(--v2-ink);
+  background: #f4e0c2;
+  image-rendering: pixelated;
+  object-fit: cover;
+}
+.v2jprev img.v2js {
+  width: 34px !important;
+  height: 44px !important;
+  image-rendering: pixelated;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 rgba(59, 37, 24, .3));
+}
+body.v2 .rpod img,
+body.v2 .rrow img {
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+body.v2 #plazaBar {
+  background: linear-gradient(180deg, var(--v2-wood), var(--v2-wood-dk)) !important;
+  border: 3px solid var(--v2-ink) !important;
+}
+body.v2 #toasts .toast {
+  border: 2.5px solid var(--v2-ink) !important;
+  box-shadow: 0 3px 0 rgba(59, 37, 24, .4) !important;
+}
+
 @media (max-width: 520px) {
   body.v2 #hudL .pf img { width: 46px; height: 46px; }
   body.v2 #hudL .pf { width: 46px; }
   body.v2 #hudL .bars { min-width: 114px; }
+  body.v2 #quest { top: calc(var(--sat) + 126px); font-size: 11px; padding: 3px 9px; }
+  body.v2 #bossBar { top: calc(var(--sat) + 158px); }
+  body.v2 #keyHint { display: none !important; }
   #v2Minimap { width: 78px; height: 56px; }
-  body.v2 #ctrl { width: 204px; height: 205px; }
-  body.v2 #ctrl .atk { width: 68px; height: 68px; }
-  body.v2 #ctrl .atk img { width: 38px; height: 38px; }
+  body.v2 #ctrl { width: 204px; height: 225px; }
+  body.v2 #ctrl .atk { width: 68px !important; height: 68px !important; }
+  body.v2 #ctrl .atk img { width: 38px !important; height: 38px !important; }
   body.v2 #ctrl .sk { width: 52px; height: 52px; }
-  body.v2 #ctrl .sk img { width: 28px; height: 28px; }
+  body.v2 #ctrl .sk img { width: 28px !important; height: 28px !important; }
   body.v2 #bS1 { right: 76px; bottom: 2px; }
   body.v2 #bS2 { right: 64px; bottom: 62px; width: 54px; height: 54px; }
   body.v2 #bS3 { right: 4px;  bottom: 78px; width: 54px; height: 54px; }
-  body.v2 #bULT { right: 122px; bottom: 48px; width: 46px; height: 46px; }
+  body.v2 #bULT { right: 122px; bottom: 48px; width: 46px !important; height: 46px !important; }
   body.v2 #bJob { right: 64px;  bottom: 124px; width: 46px; height: 46px; }
-  body.v2 #bHP { right: 10px; bottom: 142px; width: 40px; height: 40px; }
-  body.v2 #bMP { right: 10px; bottom: 188px; width: 40px; height: 40px; }
+  body.v2 #bHP { right: 10px; bottom: 142px; width: 40px !important; height: 40px !important; }
+  body.v2 #bMP { right: 10px; bottom: 188px; width: 40px !important; height: 40px !important; }
   body.v2 #bAuto { right: 58px; bottom: 182px; }
   body.v2 #bBuddy { right: 116px; bottom: 108px; }
 }

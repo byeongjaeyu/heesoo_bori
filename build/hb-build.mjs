@@ -120,7 +120,8 @@ export function wrapJs(js) {
 
 const V2_HOOKS = [
   'drawHeeAt', 'drawBoriAt', 'drawEnemy', 'drawDrop', 'drawFx', 'renderScreen', 'drawPark',
-  'renderTitle', 'buildWorld', 'faceURL', 'showHUD', 'setHudImages', 'updateHUD', 'showTitle'
+  'renderTitle', 'buildWorld', 'faceURL', 'showHUD', 'setHudImages', 'updateHUD', 'showTitle',
+  'fighterURL', 'pvpFaceURL', 'drawRival', 'raidBossURL', 'jobHtml', 'renderMenu'
 ];
 
 /** 에디션 하나의 완성 HTML. globals = 이름을 전역에 둔 판(개발 서버·e2e 용 dist-test) */
@@ -131,9 +132,11 @@ export async function renderEdition(name, { globals = false } = {}) {
   let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
   if (e.v2) {
     for (const fn of V2_HOOKS) {
-      const re = new RegExp(`^function ${fn}\\(`, 'm');
-      if (!re.test(js)) throw new Error(`v2 hook missing: ${fn}`);
-      js = js.replace(re, `function __orig_${fn}(`);
+      const reFn = new RegExp(`^function ${fn}\\(`, 'm');
+      const reConst = new RegExp(`^const ${fn} =`, 'm');
+      if (reFn.test(js)) js = js.replace(reFn, `function __orig_${fn}(`);
+      else if (reConst.test(js)) js = js.replace(reConst, `const __orig_${fn} =`);
+      else throw new Error(`v2 hook missing: ${fn}`);
     }
     const v2Js = fs.readFileSync(path.join(ROOT, 'src-v2', 'v2-runtime.js'), 'utf8');
     // main.js 의 init() 직전에 v2-runtime 을 주입하여 초기화 시점부터 V2가 활성화되게
