@@ -71,7 +71,6 @@ export function idleClaim() {
   setSmNext(() => showTitle()); seasonModalShow();
 }
 export function idleBoot() {
-  if (FORCE_EASY) return;
   setTimeout(awayLobby, 900);
   setInterval(() => { try { if (G.state === 'title' && $('#tIdle') && !$('#title').hidden) { const pd = TITLE_PD; if (pd) { const box = document.createElement('div'); box.innerHTML = idleTileHtml(pd); $('#tIdle').replaceWith(box.firstChild); $('#tIdle').onclick = () => { audioInit(); idleClaim(); }; } } } catch (e) { } }, 20000);
 }
@@ -115,7 +114,7 @@ export function awayEnd() {
 }
 /** 화면이 꺼진 채 앱이 닫혔다가 다시 켰을 때 (로비) */
 export function awayLobby() {
-  if (FORCE_EASY || G.state !== 'title') return; const pd = loadGame(); if (!pd || !pd.autoAway) return;
+  if (G.state !== 'title') return; const pd = loadGame(); if (!pd || !pd.autoAway) return;
   const A = pd.autoAway, sec = (Date.now() - A.t) / 1000; G.pd = pd;
   if (sec < AWAY_MIN) { delete pd.autoAway; saveGame(); return; }
   const { r, up, sec: used } = awayGrant(pd, sec, A.kph, A.z, false); saveGame();

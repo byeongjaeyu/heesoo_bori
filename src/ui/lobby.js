@@ -17,6 +17,7 @@ import { towerBest } from '../core/progress.js';
 import { AUTO_REVIVE, respawn, startZone } from '../play/zone.js';
 import { JOBS, JOB_LV, jobOf } from '../core/job.js';
 import { jobTag, jobTileHtml } from '../features/job.js';
+import { faceURL } from './common.js';
 import { dlgTap, fadeTo, toast } from './dialog.js';
 import { showHUD } from './hud.js';
 import { lobbyMenu, menuClick, openMenu, updateSndBtn } from './menu.js';
@@ -38,7 +39,6 @@ import { plazaLeave, plazaOpen } from '../net/plaza.js';
 import { boardBadge, boardOpen } from '../net/board.js';
 import { npcHint, questReady } from '../features/dadq.js';
 import { endCut, playCut } from '../story/story.js';
-import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
 import { XCH_MAX } from '../core/refine.js';
 import { dbossLeft, dbossLobby, dbossLvOk, dbossOpen } from '../play/dboss.js';
@@ -48,7 +48,7 @@ export let TITLE_PD = /** @type {any} */ (null);
 export function setTitlePd(pd) { TITLE_PD = pd; }
 /** 로비 오른쪽 버튼 줄(패키지·보상함)은 프로필 아래, 로고는 그 줄과 안 겹치게 글자 크기를 줄임 */
 function titleLayout() {
-  if (FORCE_EASY || $('#title').hidden) return;
+  if ($('#title').hidden) return;
   const top0 = $('#title').getBoundingClientRect().top, tb = $('#tbar').getBoundingClientRect().bottom - top0;
   const R0 = $('#tsideR'); R0.style.transform = ''; R0.classList.remove('tight'); R0.style.top = Math.round(tb + 8) + 'px';
   { const h1 = $('.ttl h1'); h1.style.fontSize = ''; const lr = h1.getBoundingClientRect(), cx = lr.left + lr.width / 2, rr = R0.getBoundingClientRect();
@@ -94,24 +94,17 @@ export function showTitle() {
   if (typeof rankSync === 'function') { rankSync(); entryRegister(); dailyAutoOpen(); }
   if (G.plaza) plazaLeave(true);
   if (typeof accGateShow === 'function') setTimeout(accGateShow, 0);
-  G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.auto = false; G.autoMove = null; G.state = 'title'; showHUD(false); if (typeof e2HideAll === 'function') e2HideAll(); $('#title').hidden = false; $('#endScr').hidden = true; $('#death').hidden = true; $('#dlg').hidden = true; $('#skip').hidden = true; $('#mission').hidden = true;
+  G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.auto = false; G.autoMove = null; G.state = 'title'; showHUD(false); $('#title').hidden = false; $('#endScr').hidden = true; $('#death').hidden = true; $('#dlg').hidden = true; $('#skip').hidden = true; $('#mission').hidden = true;
   const saved = hasSave() ? loadGame() : null;
-  let e2s = null; try { e2s = JSON.parse(localStorage.getItem(E2KEY) || 'null'); } catch (e) { }
-  const e2n = e2s ? (e2s.stars || []).reduce((a, b) => a + (b || 0), 0) : 0;
-  if (FORCE_EASY) {
-    $('#tbar').innerHTML = $('#tsideR').innerHTML = $('#tnav').innerHTML = $('#tsheet').innerHTML = ''; $('#tsheet').hidden = true;
-    $('#tbtns').innerHTML = tt('ui/lobby.33', { v1: e2s ? tt('ui/lobby.1') : tt('ui/lobby.2'), v2: e2s ? tt('ui/lobby.3') + e2n + '/24' : tt('ui/lobby.4'), v3: SND.on ? tt('ui/lobby.5') : tt('ui/lobby.6') });
-    $('#tEp2').onclick = () => { audioInit(); e2Open(); };
-    $('#tSnd').onclick = () => { audioInit(); setSound(!SND.on); showTitle(); };
-    playBgm('story'); return;
-  }
   if (saved) { packSeen(saved); pack2Seen(saved); }
   TITLE_PD = saved; const I = (k, ic) => `<img src="${iconURL('i_' + k, ICONS[ic || k])}" alt="">`;
   // 상단: 내 희수(누르면 내 정보) · ⚙ 설정 / 골드·강화석
   let prof = '';
   if (saved) { let pw = 0; const keep = G.pd; try { G.pd = saved; pw = pvpSnap().power; } catch (e) { } G.pd = keep; G.st = null;
     const nick = (typeof PV !== 'undefined' && PV.me && PV.me.nickname) || tt('ui/lobby.7');
-    prof = tt('ui/lobby.34', { v1: pvpFaceURL(visEq(saved), saved.look && saved.look.hair), v2: saved.title && (saved.ach || {})[saved.title] ? achTag(saved.title) : '', v3: jobTag(jobOf(saved)), v4: esc(nick), lv: saved.lv, v5: saved.aw ? ' ★' + saved.aw : '', v6: saved.cleared ? ' · ' + (saved.cleared + 1) + tt('ui/lobby.8') : '', v7: pw.toLocaleString() }); }
+    const hasCustomLook = saved.look && Object.keys(saved.look).some(k => saved.look[k]);
+    const profImg = hasCustomLook ? pvpFaceURL(visEq(saved), saved.look && saved.look.hair) : faceURL('hee');
+    prof = tt('ui/lobby.34', { v1: profImg, v2: saved.title && (saved.ach || {})[saved.title] ? achTag(saved.title) : '', v3: jobTag(jobOf(saved)), v4: esc(nick), lv: saved.lv, v5: saved.aw ? ' ★' + saved.aw : '', v6: saved.cleared ? ' · ' + (saved.cleared + 1) + tt('ui/lobby.8') : '', v7: pw.toLocaleString() }); }
   $('#tbar').innerHTML = prof + `<button class="ticon tgear" id="tGear" aria-label="${tt('ui/lobby.45')}">${I('gear')}</button>`
     + (saved ? `<div class="tcur"><span>${I('gcoin')}${fmtGold(saved.gold)}</span><span>${I('stone')}${(saved.stones || 0).toLocaleString()}</span></div>` : '');
   // 오른쪽: 기간 한정(패키지·전직 가능) + 보상함
@@ -143,16 +136,16 @@ export function showTitle() {
     + `<div class="tsp" data-nav="soc" hidden>${head(tt('ui/lobby.51'))}`
     + row('tRank', I('trophy'), tt('ui/lobby.59'), tt('ui/lobby.60'))
     + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), nh.sub || tt('ui/lobby.62'), nh.tag ? `<i class="tget">${nh.tag}</i>` : undefined) + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
-    + (FORCE_EASY ? '' : row('tBoard', I('bubble'), tt('ui/lobby.79'), tt('ui/lobby.80'))) + '</div>'
+    + row('tBoard', I('bubble'), tt('ui/lobby.79'), tt('ui/lobby.80')) + '</div>'
     + `<div class="tsp" data-nav="set" hidden>${head(tt('ui/lobby.45'))}`
     + row('tSnd', I('sound'), tt('ui/lobby.65'), tt('ui/lobby.66'), `<i class="tget${SND.on ? '' : ' off'}">${SND.on ? 'ON' : 'OFF'}</i>`)
     + `<button class="trow" id="tLang"><b class="tlg">${langNext().code}</b><span><b>${langNext().name}</b><small>${tt('ui/lobby.67')}</small></span><i class="tget off">›</i></button>`
     + row('tCloud', I('phone'), tt('ui/lobby.68'), tt('ui/lobby.69'))
-    + (saved ? row('tInfo', I('cal'), tt('ui/lobby.70'), tt('ui/lobby.71')) : '') + (FORCE_EASY ? '' : row('tNotes', I('bubble'), tt('ui/lobby.88'), NOTES[0].date + tt('ui/lobby.89'))) + '</div>'
+    + (saved ? row('tInfo', I('cal'), tt('ui/lobby.70'), tt('ui/lobby.71')) : '') + row('tNotes', I('bubble'), tt('ui/lobby.88'), NOTES[0].date + tt('ui/lobby.89')) + '</div>'
     + (saved ? `<div class="tsp" data-nav="rew" hidden>${head(tt('ui/lobby.44'), rn ? tt('ui/lobby.72', { rn }) : '')}`
       + row('tDaily', I('cal'), tt('ui/lobby.73'), dn ? tt('ui/lobby.74', { dn }) : tt('ui/lobby.75'), dn ? `<i class="tget">${tt('ui/lobby.76')}</i>` : undefined)
       + idleTileHtml(saved) + msTileHtml(saved)
-      + (FORCE_EASY ? '' : row('tQuest', I('bubble'), tt('ui/lobby.82'), questReady(saved) ? tt('ui/lobby.83') : tt('ui/lobby.84'), questReady(saved) ? tt('ui/lobby.85') : undefined))
+      + row('tQuest', I('bubble'), tt('ui/lobby.82'), questReady(saved) ? tt('ui/lobby.83') : tt('ui/lobby.84'), questReady(saved) ? tt('ui/lobby.85') : undefined)
       + `<button class="btn pk trall" id="tRewAll"${rn ? '' : ' disabled'}>${rn ? tt('ui/lobby.77', { rn }) : tt('ui/lobby.78')}</button></div>` : '')
     + '</div>';
   sheetShow(TSHEET && $(`#tsheet .tsp[data-nav="${TSHEET}"]`) ? TSHEET : '');
@@ -192,7 +185,7 @@ export function showTitle() {
   if ($('#tNew')) $('#tNew').onclick = () => { audioInit(); newGame(); };
   $('#tSnd').onclick = () => { audioInit(); setSound(!SND.on); showTitle(); };
   titleLayout(); requestAnimationFrame(() => titleLayout()); setTimeout(() => { try { titleLayout(); } catch (e) { } }, 400); if (document.fonts) document.fonts.ready.then(() => { try { titleLayout(); } catch (e) { } });
-  playBgm('story');
+  playBgm('home');
 }
 export function newGame() { G.pd = newPD(); saveGame(); $('#title').hidden = true; G.world = null; calcStats(); playCut(INTRO, () => startZone(0)); }
 export function showDeath() {
@@ -224,9 +217,4 @@ export function setupUI() {
   $('#reviveBtn').addEventListener('click', () => { clearInterval(G.reviveTimer); $('#death').hidden = true; respawn(); });
   $('#title').addEventListener('pointerdown', () => audioInit());
   updateSndBtn();
-  $('#e2menu').addEventListener('click', e2MenuClick);
-  $('#e2res').addEventListener('click', e2ResClick);
-  $('#e2pauseBox').addEventListener('click', e2PauseClick);
-  $('#e2start').addEventListener('click', () => { audioInit(); e2Go(); });
-  $('#e2pause').addEventListener('click', () => e2Pause(true));
 }

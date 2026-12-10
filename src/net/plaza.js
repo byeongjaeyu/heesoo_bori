@@ -62,7 +62,7 @@ function plazaMeta() {
 
 // ---------- 들어가기 · 나가기 ----------
 export async function plazaOpen(rg) {
-  if (FORCE_EASY || PZ.busy) return; const saved = loadGame(); if (!saved) { toast(tt('net/plaza.2'), 'warn'); return; }
+  if (PZ.busy) return; const saved = loadGame(); if (!saved) { toast(tt('net/plaza.2'), 'warn'); return; }
   PZ.busy = true; toast(tt('net/plaza.3'), 'sub');
   try {
     await sbInit(); if (!PV.me) await pvpLoadMe();
@@ -258,7 +258,6 @@ export function plazaOverlay(U) {
 }
 
 export function plazaBoot() {
-  if (FORCE_EASY) return;
   for (const n of PLAZA_NPCS()) {
     const mt = document.createElement('button'); mt.id = n.btn; mt.className = 'btn pk npctalk'; mt.hidden = true; mt.textContent = n.label; mt.setAttribute('data-key', 'F');
     mt.onclick = () => n.open(); $('#plazaUI').insertBefore(mt, $('#plazaLog'));

@@ -39,7 +39,7 @@ function guideApply(pd, r) {
   if (r.g) pd.gold += r.g; if (r.s) pd.stones = (pd.stones || 0) + r.s; if (r.a) pd.autoBonus = (pd.autoBonus || 0) + r.a;
   if (r.f) for (const id in r.f) pd.foods[id] = (pd.foods[id] || 0) + r.f[id];
 }
-const guideOn = pd => !FORCE_EASY && !!pd && (pd.guide || 0) < GUIDE_DONE && !G.pvp && !G.inf && !G.raid;
+const guideOn = pd => !!pd && (pd.guide || 0) < GUIDE_DONE && !G.pvp && !G.inf && !G.raid;
 
 /** 단계 완료 처리 → 보상 → 다음 단계 (여러 단계가 이미 충족이면 연달아) */
 function guideCheck() {
@@ -92,7 +92,6 @@ function guideHighlight(sel) {
   guideHl = sel; if (sel) for (const e of document.querySelectorAll(sel)) e.classList.add('gpulse');
 }
 export function guideBoot() {
-  if (FORCE_EASY) return;
   // 상태로 끝나는 단계(스킬 배움·무기 착용·보리 합류)와 화면 표시를 주기적으로 확인
   setInterval(() => { try { guideCheck(); } catch (e) { } }, 500);
 }

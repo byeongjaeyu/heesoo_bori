@@ -100,7 +100,7 @@ export function dadHtml(pd, justGot) {
 const dadPeek = pd => dadReady(pd); // 12/3 심부름 탭: 아빠 심부름은 날이 바뀌면 저절로 시작(광장에 안 가도 됨)
 /** 로비 광장 줄: { dot, sub, tag } — dot = 소셜 탭 점 */
 export function npcHint(pd) {
-  if (FORCE_EASY || !pd) return { dot: false, sub: '', tag: '' };
+  if (!pd) return { dot: false, sub: '', tag: '' };
   const mom = momReady(pd), dad = dadPeek(pd), m = pd.momq || {}, d = pd.dadq || {};
   const left = d.day === todayKey() ? Math.max(0, DAD_PER_DAY - (d.n || 0)) : DAD_PER_DAY;
   if (mom || dad) return { dot: true, sub: mom && dad ? tt('features/dadq.30') : mom ? tt('features/dadq.31') : tt('features/dadq.32'), tag: tt('features/dadq.33') };
@@ -111,14 +111,14 @@ export function npcHint(pd) {
 const NPC_TOLD = { mom: false, dad: false };
 /** 필드에서 심부름을 다 하면 한 번 알림 (광장 밖, 랭킹 등록한 희수) */
 export function npcWatch() {
-  if (FORCE_EASY || G.state !== 'play' || G.plaza || G.pvp || !G.pd) return;
+  if (G.state !== 'play' || G.plaza || G.pvp || !G.pd) return;
   const pd = G.pd;
   for (const [k, ok, msg] of [['mom', momReady(pd) && momCur(pd).q.kind !== 'talk', tt('features/dadq.36')], ['dad', dadPeek(pd), tt('features/dadq.37')]]) {
     if (ok && !NPC_TOLD[k]) { NPC_TOLD[k] = true; toast(msg, 'lvl'); }
     else if (!ok) NPC_TOLD[k] = false;
   }
 }
-export function npcBoot() { if (FORCE_EASY) return; setInterval(() => { try { npcWatch(); } catch (e) { } }, 1000); }
+export function npcBoot() { setInterval(() => { try { npcWatch(); } catch (e) { } }, 1000); }
 
 // ===================== 메뉴 「심부름」 탭 (12/3 사용자 「퀘스트를 따로 들어가서 받는 게 번거로움」 게시판 5번) =====================
 // 엄마·아빠 심부름을 어디서나(필드·로비 메뉴) 보고 받기. 광장 NPC 창도 그대로(같은 카드).
@@ -130,4 +130,4 @@ export function questTabHtml(pd) {
 }
 const mq0 = pd => { pd.momq = pd.momq || /** @type {any} */ ({}); pd.momq.hi = 1; };
 /** 메뉴 탭 배지 */
-export const questReady = pd => !FORCE_EASY && !!pd && (momReady(pd) || dadReady(pd));
+export const questReady = pd => !!pd && (momReady(pd) || dadReady(pd));

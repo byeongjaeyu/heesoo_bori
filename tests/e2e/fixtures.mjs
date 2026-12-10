@@ -5,9 +5,7 @@ import { fileURLToPath } from 'node:url';
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dist-test');
 const PROD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dist');
 export const URL_MAIN = 'file://' + path.join(DIST, 'index.html');
-export const URL_ONETOUCH = 'file://' + path.join(DIST, 'onetouch/index.html');
 export const URL_PROD = 'file://' + path.join(PROD, 'index.html');
-export const URL_PROD_ONETOUCH = 'file://' + path.join(PROD, 'onetouch/index.html');
 
 /** 가짜 Supabase (메모리). page.evaluate 로 주입 */
 export const MOCK_SB = `(() => {

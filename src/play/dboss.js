@@ -128,7 +128,6 @@ function dbossResAct(a) {
   if (a === 'plaza') { showTitle(); plazaOpen(def ? def.rg || id : undefined); } else showTitle();
 }
 export function dbossBoot() {
-  if (FORCE_EASY) return;
   $('#dboss').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-db]'); if (!b) return; const a = b.getAttribute('data-db');
     if (a === 'go') dbossGo(); else if (a === 'close') $('#dboss').hidden = true; });
   $('#dbossRes').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-dr]'); if (b) dbossResAct(b.getAttribute('data-dr')); });

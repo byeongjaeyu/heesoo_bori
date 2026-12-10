@@ -69,7 +69,7 @@ const achDone = (pd, a) => { try { return a.v(pd) >= achGoal(a, pd); } catch (e)
 export const achTag = id => { const a = id && ACH_BY[id]; return a ? `<span class="ttag t${a.tier}">${a.t}</span>` : ''; };
 /** 새로 깬 업적 등록 + 강화석 지급. 여러 개면 한 번에 알림 */
 function achvCheck() {
-  const pd = G.pd; if (FORCE_EASY || !pd || !pd.stats) return;
+  const pd = G.pd; if (!pd || !pd.stats) return;
   pd.ach = pd.ach || {}; const got = [];
   for (const a of ACH) if (!pd.ach[a.id] && achDone(pd, a)) { pd.ach[a.id] = Date.now(); pd.stones = (pd.stones || 0) + (a.sp ? 0 : ACH_REW[a.tier]); got.push(a); }
   if (!got.length) return;
@@ -92,4 +92,4 @@ export function achvHtml(pd) {
   }
   return h;
 }
-export function achvBoot() { if (FORCE_EASY) return; setInterval(() => { try { if (G.state === 'play' || G.state === 'menu' || G.state === 'lobbyMenu') achvCheck(); } catch (e) { } }, 1000); }
+export function achvBoot() { setInterval(() => { try { if (G.state === 'play' || G.state === 'menu' || G.state === 'lobbyMenu') achvCheck(); } catch (e) { } }, 1000); }

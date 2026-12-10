@@ -20,11 +20,11 @@ import { tt } from '../sys/i18n.js';
 const PACK_MS = 24 * 3600 * 1000, PACK = { auto: 3 * 3600, stones: 300, hair: 'lavender', title: 'beta', price: '₩1,000' };
 ICONS.gift = ['..KK...KK..', '.KQQK.KQQK.', '.KQQQKQQQK.', 'KKKKKKKKKKK', 'KQQQQRQQQQK', 'KKKKKRKKKKK', '.KQQQRQQQK.', '.KQQQRQQQK.', '.KQQQRQQQK.', '.KKKKKKKKK.'];
 /** 남은 시간(ms). 이미 받았거나 끝났으면 0 */
-const packLeft = pd => { if (FORCE_EASY || !pd) return 0; const p = pd.pack || {}; if (p.got) return 0; if (!p.seen) return PACK_MS; return Math.max(0, p.seen + PACK_MS - Date.now()); };
+const packLeft = pd => { if (!pd) return 0; const p = pd.pack || {}; if (p.got) return 0; if (!p.seen) return PACK_MS; return Math.max(0, p.seen + PACK_MS - Date.now()); };
 const packLeftTxt = ms => { const m = Math.ceil(ms / 60000); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 /** 로비에서 처음 보는 순간을 기록 (세이브에 바로 저장) */
 export function packSeen(saved) {
-  if (FORCE_EASY || !saved || (saved.pack && saved.pack.seen)) return;
+  if (!saved || (saved.pack && saved.pack.seen)) return;
   saved.pack = Object.assign({}, saved.pack, { seen: Date.now() });
   try { localStorage.setItem(SAVEKEY, JSON.stringify(saved)); } catch (e) { }
   if (G.pd && G.pd !== saved && G.pd.sid === saved.sid) G.pd.pack = Object.assign({}, saved.pack);
@@ -51,7 +51,6 @@ function packClaim() {
   $('#packBody').innerHTML = tt('features/pack.6', { v1: PXI('gift'), v2: packItemsHtml() });
 }
 export function packBoot() {
-  if (FORCE_EASY) return;
   $('#packX').onclick = () => { $('#pack').hidden = true; showTitle(); };
   setInterval(() => { try { const b = $('#tPack'); if (b && G.state === 'title' && TITLE_PD) { const ms = packLeft(TITLE_PD); if (ms <= 0) b.remove(); else b.querySelector('.tpt').textContent = packLeftTxt(ms); } } catch (e) { } }, 30000);
 }
@@ -60,9 +59,9 @@ export function packBoot() {
 // 1장을 깨거나 Lv10이 되면(첫 패키지가 끝난 뒤) 48시간. 첫 벽(1장 4회차 보스 근처)을 넘게 도와주는 영웅 무기 +10 · 강화석 · 골드
 const PACK2_MS = 48 * 3600 * 1000, PACK2 = { weapon: 'lightstick', enh: 10, stones: 500, gold: 300000, price: '₩3,300' };
 const pack2Open_ = pd => !!pd && (pd.lv >= 10 || (pd.cleared || 0) >= 1) && packLeft(pd) <= 0;
-const pack2Left = pd => { if (FORCE_EASY || !pack2Open_(pd)) return 0; const p = pd.pack2 || {}; if (p.got) return 0; if (!p.seen) return PACK2_MS; return Math.max(0, p.seen + PACK2_MS - Date.now()); };
+const pack2Left = pd => { if (!pack2Open_(pd)) return 0; const p = pd.pack2 || {}; if (p.got) return 0; if (!p.seen) return PACK2_MS; return Math.max(0, p.seen + PACK2_MS - Date.now()); };
 export function pack2Seen(saved) {
-  if (FORCE_EASY || !pack2Open_(saved) || (saved.pack2 && saved.pack2.seen)) return;
+  if (!pack2Open_(saved) || (saved.pack2 && saved.pack2.seen)) return;
   saved.pack2 = Object.assign({}, saved.pack2, { seen: Date.now() });
   try { localStorage.setItem(SAVEKEY, JSON.stringify(saved)); } catch (e) { }
   if (G.pd && G.pd !== saved && G.pd.sid === saved.sid) G.pd.pack2 = Object.assign({}, saved.pack2);

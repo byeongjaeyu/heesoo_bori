@@ -14,7 +14,6 @@ import { toast } from '../ui/dialog.js';
 import { confirmBox } from '../ui/menu.js';
 import { PV, SB, SB_KEY, SB_URL, pvErr, sbInit, setSBP } from './pvp.js';
 import { CLOUD, cloudSync } from './cloud.js';
-import { E2KEY } from '../minigame/ep2core.js';
 import { tt } from '../sys/i18n.js';
 
 const ACC_KEY = 'hb_acc_pending', ACC_PREV = 'hb_acc_prev', ACC_LOADED = 'hb_acc_loaded';
@@ -87,16 +86,14 @@ function accLogin(p) {
 function accApply(row, nick, why) {
   try {
     if (row.data) localStorage.setItem(SAVEKEY, JSON.stringify(row.data));
-    if (row.ep2) localStorage.setItem(E2KEY, JSON.stringify(row.ep2));
     if (nick) localStorage.setItem('heesu_bori_pvp_reg', '1');
     sessionStorage.setItem(ACC_LOADED, why);
   } catch (e) { }
   location.replace(accRedirect());
 }
 // ---------- 계정 연결 필수 (11/24): 로비에 들어온 희수가 구글·카카오에 연결 안 돼 있으면 닫을 수 없는 창 ----------
-// 서버에 못 붙거나(오프라인·차단) 켜진 로그인 방법이 없으면 막지 않음. 원터치판(FORCE_EASY)은 서버 기능이 없어서 제외.
+// 서버에 못 붙거나(오프라인·차단) 켜진 로그인 방법이 없으면 막지 않음.
 async function accGate() {
-  if (FORCE_EASY) return false;
   try {
     if (!ACC.prov) ACC.prov = await accFetchProv();
     if (!ACC.prov.length || await accState()) { ACC.need = false; $('#accGate').hidden = true; return false; }
@@ -117,7 +114,6 @@ export function accGateShow() {
 }
 const accUrlErr = () => { const s = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1)); return s.get('error_description') || s.get('error') || ''; };
 export async function accBoot() {
-  if (FORCE_EASY) return;
   let done = null; try { done = sessionStorage.getItem(ACC_LOADED); sessionStorage.removeItem(ACC_LOADED); } catch (e) { }
   if (done) setTimeout(() => toast(done === 'sync' ? tt('net/account.27') : tt('net/account.28'), 'lvl'), 300);
   let pend = null; try { pend = JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); } catch (e) { }

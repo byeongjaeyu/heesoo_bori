@@ -6,7 +6,6 @@ import { $ } from './dom.js';
 import { audioInit } from './audio.js';
 import { G } from '../core/state.js';
 import { dlgTap } from '../ui/dialog.js';
-import { EP2, e2Ptr } from '../minigame/ep2core.js';
 
 export const INP = { k: {}, atk: false, act: new Set(), joy: { on: false, id: -1, ox: 0, oy: 0, dx: 0, dy: 0 } };
 const KEYMOVE = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
@@ -38,8 +37,7 @@ export function setupTouch() {
   layer.addEventListener('pointerdown', e => {
     audioInit();
     if (G.state === 'cut' || G.state === 'dialog' || G.state === 'event') { if (!$('#dlg').hidden) dlgTap(); return; }
-    if (G.state === 'ep2') { if (!$('#dlg').hidden) { dlgTap(); return; } if (!EP2.useJoy) { e2Ptr('down', e); try { layer.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault(); return; } }
-    else if (G.state !== 'play') return;
+    if (G.state !== 'play') return;
     if (INP.joy.on) return;
     INP.joy.on = true; INP.joy.id = e.pointerId; INP.joy.ox = e.clientX; INP.joy.oy = e.clientY; INP.joy.dx = 0; INP.joy.dy = 0;
     try { layer.setPointerCapture(e.pointerId); } catch (_) { }
@@ -48,7 +46,6 @@ export function setupTouch() {
     e.preventDefault();
   });
   layer.addEventListener('pointermove', e => {
-    if (G.state === 'ep2' && !EP2.useJoy) { e2Ptr('move', e); e.preventDefault(); return; }
     if (!INP.joy.on || e.pointerId !== INP.joy.id) return;
     let dx = e.clientX - INP.joy.ox, dy = e.clientY - INP.joy.oy; const m = Math.hypot(dx, dy);
     if (m > JOYR) { dx = dx / m * JOYR; dy = dy / m * JOYR; }
@@ -56,7 +53,7 @@ export function setupTouch() {
     $('#joyKnob').style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
     e.preventDefault();
   });
-  const end = e => { if (G.state === 'ep2' && !EP2.useJoy) { e2Ptr('up', e); } if (e.pointerId !== INP.joy.id) return; INP.joy.on = false; INP.joy.id = -1; INP.joy.dx = INP.joy.dy = 0; hideJoy(); };
+  const end = e => { if (e.pointerId !== INP.joy.id) return; INP.joy.on = false; INP.joy.id = -1; INP.joy.dx = INP.joy.dy = 0; hideJoy(); };
   layer.addEventListener('pointerup', end); layer.addEventListener('pointercancel', end);
   document.querySelectorAll('[data-act]').forEach((/** @type {HTMLElement} */ btn) => {
     const act = btn.dataset.act;

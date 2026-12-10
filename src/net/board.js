@@ -36,7 +36,7 @@ function boardEl() {
   return el;
 }
 export async function boardOpen() {
-  if (FORCE_EASY) return; boardEl().hidden = false; BD.write = false; BD.err = '';
+  boardEl().hidden = false; BD.write = false; BD.err = '';
   try { localStorage.setItem(BOARD_SEEN, new Date().toISOString()); } catch (e) { }
   boardDot(0); boardLoad();
 }
@@ -76,7 +76,7 @@ function boardRender() {
     + (BD.more ? tt('net/board.34') : '');
 }
 function boardMeta() {
-  const pd = G.pd || loadGame(); const m = { ed: FORCE_EASY ? 'onetouch' : 'main', w: innerWidth, h: innerHeight, ua: navigator.userAgent.slice(0, 180), st: G.state || '' };
+  const pd = G.pd || loadGame(); const m = { ed: 'main', w: innerWidth, h: innerHeight, ua: navigator.userAgent.slice(0, 180), st: G.state || '' };
   if (pd) Object.assign(m, { lv: pd.lv, aw: pd.aw || 0, job: pd.job || '', ch: pd.chap || 1, z: curZone(pd), cl: pd.cleared || 0 });
   try { m.lang = localStorage.getItem('hb_lang') || ''; } catch (e) { }
   return m;
@@ -114,7 +114,6 @@ async function boardClick(e) {
 /** 로비: 내 글에 새 답변이 있으면 소셜 탭·게시판 줄에 점 */
 function boardDot(n) { for (const el of document.querySelectorAll('#tnav [data-nav="soc"], #tBoard')) el.classList.toggle('bddot', n > 0); }
 export async function boardBadge() {
-  if (FORCE_EASY) return;
   try { let since = null; try { since = localStorage.getItem(BOARD_SEEN); } catch (e) { }
     await sbInit(); const { data, error } = await SB.rpc('hb_post_news', { p_since: since }); if (!error) boardDot(+data || 0); } catch (e) { }
 }

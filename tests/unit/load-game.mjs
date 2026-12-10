@@ -25,12 +25,12 @@ function setupDom() {
 
 let cached = null;
 /** 테스트 파일 하나당 한 번 로드 (vitest 는 파일마다 새 jsdom 전역) */
-export function loadGame({ forceEasy = false } = {}) {
+export function loadGame() {
   if (cached) return cached;
   setupDom();
   const js = fs.readFileSync(GAME_JS, 'utf8');
   const pick = NAMES.map(n => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(',');
   // 간접 eval = 전역 스코프 실행 (실제 배포본처럼 파일끼리 전역 공유)
-  cached = (0, eval)(js.replace("'use strict';\n", `'use strict';\nconst FORCE_EASY = ${forceEasy};\n`) + `\n;({ ${pick} })`);
+  cached = (0, eval)(js + `\n;({ ${pick} })`);
   return cached;
 }

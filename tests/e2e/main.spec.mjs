@@ -1,10 +1,9 @@
-import { test, expect, URL_MAIN, URL_ONETOUCH, MOCK_SB, withSave, enterZone, openTab, tap } from './fixtures.mjs';
+import { test, expect, URL_MAIN, MOCK_SB, withSave, enterZone, openTab, tap } from './fixtures.mjs';
 
 test('타이틀이 뜨고 폰트가 로드됨', async ({ page }) => {
   await page.goto(URL_MAIN);
   await expect(page.locator('#title')).toBeVisible();
   expect(await page.evaluate(() => document.fonts.check('16px HB'))).toBe(true);
-  expect(await page.evaluate(() => FORCE_EASY)).toBe(false);
 });
 
 test('이어하기는 누르는 순간의 최신 세이브를 씀 (타이틀 뒤에 바뀐 선물 반영)', async ({ page }) => {
@@ -27,7 +26,7 @@ test('메뉴 탭이 모두 열리고 강화 버튼이 동작', async ({ page }) 
 });
 
 test('장비 화면: 부위 고르기 → 강화석 스위치 켜면 강화석 쓰는 강화, 재련 탭·가방 정리는 접힘', async ({ page }) => {
-  await withSave(page, URL_MAIN, { lv: 30, gold: 1e6, stones: 200, zone: 1 });
+  await withSave(page, URL_MAIN, { lv: 30, gold: 1e6, stones: 200, zone: 1, ach: { e15: 1, e20: 1 } });
   await enterZone(page, 1);
   await page.evaluate(() => { G.pd.inv.starstick = 1; G.pd.eq.weapon = 'starstick'; G.pd.enh = { starstick: 21 }; calcStats(); }); // 등급 한도(일반 +10) 때문에 초월 무기로
   await openTab(page, 'equip');
@@ -84,12 +83,6 @@ test('선물함: 목표 레벨·초월 장비 전 부위(자동 착용)', async 
   expect([d.lv, d.sp, d.xp]).toEqual([50, 34, 0]);
   expect(d.eq).toEqual({ weapon: 'starstick', hat: 'cap_tiara', armor: 'aurorapad', shoes: 'wingshoes', bag: 'aurorabag', lens: 'lens_aurora', glove: 'glove_aurora' });
   expect(d.beq).toEqual({ bcloth: 'b_royal', btoy: 'toy_carp' }); expect(d.inv.starstick).toBe(1);
-});
-
-test('원터치 에디션: 큰 글씨 모드로 열림', async ({ page }) => {
-  await page.goto(URL_ONETOUCH);
-  await expect(page.locator('#title')).toBeVisible();
-  expect(await page.evaluate(() => [FORCE_EASY, document.documentElement.classList.contains('big')])).toEqual([true, true]);
 });
 
 test('랭킹 등록: 다른 기기로 옮겨진 희수면 안내 문구', async ({ page }) => {
@@ -640,7 +633,7 @@ test('광장 자동 분리: 1번 광장이 30명 이상이면 2번 광장으로,
 });
 
 test('한계 돌파: +25 무기는 돌파 카드 → 성공하면 +26, 강화석 1,000 소모', async ({ page }) => {
-  await withSave(page, URL_MAIN, { lv: 50, gold: 1e7, stones: 1500, zone: 1 });
+  await withSave(page, URL_MAIN, { lv: 50, gold: 1e7, stones: 1500, zone: 1, ach: { lv50: 1, e15: 1, e20: 1, e25: 1 } });
   await enterZone(page, 1);
   await page.evaluate(() => { G.pd.inv.starstick = 1; G.pd.eq.weapon = 'starstick'; G.pd.enh = { starstick: 25 }; calcStats(); }); // 돌파는 신화·초월만
   await openTab(page, 'equip');
@@ -884,16 +877,6 @@ test('이야기 다시보기: 본 장면만 열리고, 보고 나면 메뉴 「�
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.state === 'lobbyMenu' && MTAB === 'story' && !document.querySelector('#menu').hidden, null, { timeout: 5000 });
   expect(errs).toEqual([]);
-});
-
-test('미니게임 「보리 주세요」: 메인 로비엔 없고 원터치판엔 있음', async ({ page }) => {
-  await withSave(page, URL_MAIN, { lv: 20 });
-  await expect(page.locator('#title')).toBeVisible();
-  await expect(page.locator('#tEp2')).toHaveCount(0);
-  await expect(page.locator('#tsideR')).not.toContainText('보리 주세요');
-  await page.screenshot({ path: 'test-results/lobby-nomini.png' });
-  await page.goto(URL_ONETOUCH);
-  await expect(page.locator('#tEp2')).toBeVisible();
 });
 
 test('등급별 강화 한도: 희귀 장우산은 +15까지, 예전에 올린 +25도 그대로 두고 돌파 카드는 안 나옴', async ({ page }) => {

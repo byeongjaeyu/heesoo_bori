@@ -31,8 +31,7 @@ import { goalBoot } from './features/goal.js';
 import { towerBoot } from './play/tower.js';
 import { plazaBoot } from './net/plaza.js';
 import { renderCut, renderTitle, updateCut } from './story/story.js';
-import { e2Frame, e2RenderMenuBg } from './minigame/ep2core.js';
-import { tt } from './sys/i18n.js';
+import { artPreload } from './draw/assets.js';
 import { dbossBoot } from './play/dboss.js';
 import { notesBoot } from './features/notes.js';
 
@@ -47,8 +46,6 @@ function frame(now) {
     switch (G.state) {
       case 'title': G.time += dt; renderTitle(); INP.act.clear(); break;
       case 'lobbyMenu': G.time += dt; renderTitle(); if (INP.act.has('esc') || INP.act.has('menu')) closeMenu(); INP.act.clear(); break;
-      case 'e2menu': G.time += dt; e2RenderMenuBg(); INP.act.clear(); break;
-      case 'ep2': G.time += dt; e2Frame(dt); break;
       case 'cut': G.time += dt; updateCut(dt); if (G.state === 'cut') renderCut(); else if (G.world) renderGame(); INP.act.clear(); break;
       case 'end': G.time += dt; renderCut(); INP.act.clear(); break;
       case 'play': update(dt); if (G.world) renderGame(); updateHUD(); break;
@@ -71,6 +68,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function init() {
+  artPreload();
   resize(); window.addEventListener('resize', resize);
   try { SND.on = localStorage.getItem('hb_sound') !== '0'; } catch (e) { }
   setupTouch(); setupUI();
@@ -99,6 +97,4 @@ dbossBoot();
 notesBoot();
 plazaBoot();
 
-if (FORCE_EASY) { document.documentElement.classList.add('big'); const t = document.querySelector('.ttl'); if (t) t.innerHTML = tt('main.1'); }
-
-if (!FORCE_EASY && location.hash === '#ranking') setTimeout(() => { try { rankOpen('link'); } catch (e) { } }, 400);
+if (location.hash === '#ranking') setTimeout(() => { try { rankOpen('link'); } catch (e) { } }, 400);

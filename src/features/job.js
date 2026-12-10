@@ -7,6 +7,7 @@
 import { ICONS } from '../draw/sprites.js';
 import { numF } from '../sys/dom.js';
 import { iconURL } from '../draw/sprite.js';
+import { ART_CHAR, artURL } from '../draw/assets.js';
 import { sfx } from '../sys/audio.js';
 import { ITEMS, SLOTS, defOf } from '../core/data.js';
 import { G } from '../core/state.js';
@@ -42,7 +43,8 @@ export function jobHtml(pd) {
       return `<span class="jsi${eq ? ' eq' : own ? ' own' : ''}" title="${it.name}"><img src="${itemURL(i)}" alt=""><small>${it.name}</small><em>${eq ? tt('features/job.16') : own ? tt('features/job.17') : (JOB_GIFT[id] || []).includes(i) ? tt('features/job.18') : tt('features/job.19')}</em></span>`; }).join('');
     const btn = !lvOk ? tt('features/job.20', { JOB_LV }) : on ? tt('features/job.21')
       : `<button class="btn pk sm" data-m="job" data-v="${id}">${cur ? tt('features/job.22') : tt('features/job.23')}</button>`;
-    h += `<div class="jobc${on ? ' on' : ''}" style="--jc:${J.color}"><div class="jhd"><img src="${iconURL('jb_' + id, ICONS[J.icon])}" alt=""><div><b>${J.full}</b><small>「${J.flavor}」</small></div>${btn}</div>`
+    const jimg = ART_CHAR[id] ? artURL('chars/' + ART_CHAR[id] + '.png') : iconURL('jb_' + id, ICONS[J.icon]);
+    h += `<div class="jobc${on ? ' on' : ''}" style="--jc:${J.color}"><div class="jhd"><img src="${jimg}" alt=""><div><b>${J.full}</b><small>「${J.flavor}」</small></div>${btn}</div>`
       + tt('features/job.30', { sk: JOB_SK[id].sk, skTxt: JOB_SK[id].skTxt, mp: JOB_SK[id].mp, cd: JOB_SK[id].cd })
       + tt('features/job.31', { sys: JOB_SK[id].sys, sysTxt: JOB_SK[id].sysTxt })
       + tt('features/job.24', { always: J.always })

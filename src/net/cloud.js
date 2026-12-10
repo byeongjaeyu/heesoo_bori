@@ -13,21 +13,18 @@ import { confirmBox } from '../ui/menu.js';
 import { PV, SB, pvErr, pvpNickBox, sbInit } from './pvp.js';
 import { rankSync } from './rank.js';
 import { accRender } from './account.js';
-import { E2KEY } from '../minigame/ep2core.js';
 import { tt } from '../sys/i18n.js';
 
 export const CLOUD = { from: '', t: 0, p: /** @type {Promise<boolean>|null} */ (null), last: '', has: /** @type {boolean|null} */ (null), timer: 0 };
 const CLOUD_LOADED_FLAG = 'heesu_bori_cloud_loaded';
 
 function cloudPayload() {
-  const data = G.pd || loadGame(); let ep2 = null;
-  try { const s = localStorage.getItem(E2KEY); if (s) ep2 = JSON.parse(s); } catch (e) { }
-  return { data, ep2 };
+  const data = G.pd || loadGame();
+  return { data, ep2: null };
 }
 async function cloudPushNow() {
-  if (FORCE_EASY) return false;
-  const { data, ep2 } = cloudPayload(); if (!data && !ep2) return false;
-  const body = JSON.stringify({ data, ep2 }); if (body === CLOUD.last) return true; // 바뀐 게 없으면 안 보냄
+  const { data, ep2 } = cloudPayload(); if (!data) return false;
+  const body = JSON.stringify({ data }); if (body === CLOUD.last) return true; // 바뀐 게 없으면 안 보냄
   await sbInit();
   // 서버가 지난 세이브와 비교해서 검사 (hb_save_push). 설명 안 되는 증가면 거절 + 마지막 정상 세이브를 돌려줌
   const { data: r, error } = await SB.rpc('hb_save_push', { p_data: data, p_ep2: ep2 }); if (error) throw error;
@@ -39,14 +36,13 @@ const CLOUD_REVERT_FLAG = 'heesu_bori_cloud_revert';
 function cloudRevert(r) {
   setSaveLock(true); // 새로고침 전에 지금 값이 다시 저장되지 않게
   try {
-    localStorage.setItem(SAVEKEY, JSON.stringify(r.data)); if (r.ep2) localStorage.setItem(E2KEY, JSON.stringify(r.ep2));
+    localStorage.setItem(SAVEKEY, JSON.stringify(r.data));
     sessionStorage.setItem(CLOUD_REVERT_FLAG, '1');
   } catch (e) { }
   location.reload();
 }
 /** 백업 (1분에 한 번으로 제한, force 면 바로) */
 export function cloudSync(force) {
-  if (FORCE_EASY) return Promise.resolve(false);
   if (!force && Date.now() - CLOUD.t < 60000) { if (!CLOUD.timer) CLOUD.timer = setTimeout(() => { CLOUD.timer = 0; cloudSync(); }, 60000 - (Date.now() - CLOUD.t)); return CLOUD.p || Promise.resolve(false); }
   CLOUD.t = Date.now(); CLOUD.p = cloudPushNow().catch(() => false).finally(() => { CLOUD.p = null; }); return CLOUD.p;
 }
@@ -55,7 +51,6 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // ---------- 기기 옮기기 화면 ----------
 let cloudCodeT = 0;
 export function cloudOpen(from) {
-  if (FORCE_EASY) return;
   CLOUD.from = from; const has = !!loadGame();
   $('#cloudMk').disabled = !has; $('#cloudMkMsg').textContent = has ? tt('net/cloud.1') : tt('net/cloud.2');
   $('#cloudCode').hidden = true; $('#cloudIn').value = ''; $('#cloudUseMsg').textContent = '';
@@ -86,7 +81,6 @@ async function cloudUseCode() {
       if (!data || !data.ok) { msg.textContent = data && data.reason === 'same' ? tt('net/cloud.10') : tt('net/cloud.11'); return; }
       try {
         if (data.data) localStorage.setItem(SAVEKEY, JSON.stringify(data.data));
-        if (data.ep2) localStorage.setItem(E2KEY, JSON.stringify(data.ep2));
         if (data.nickname) localStorage.setItem('heesu_bori_pvp_reg', '1');
         sessionStorage.setItem(CLOUD_LOADED_FLAG, data.nickname || '1');
       } catch (e) { }
@@ -96,7 +90,6 @@ async function cloudUseCode() {
   if (here) confirmBox(tt('net/cloud.18', { lv: here.lv, v1: here.cleared ? ' · ' + (here.cleared + 1) + tt('net/cloud.14') : '' }), go); else go();
 }
 export function cloudBoot() {
-  if (FORCE_EASY) return;
   let nick = null; try { nick = sessionStorage.getItem(CLOUD_LOADED_FLAG); sessionStorage.removeItem(CLOUD_LOADED_FLAG); } catch (e) { }
   let rv = null; try { rv = sessionStorage.getItem(CLOUD_REVERT_FLAG); sessionStorage.removeItem(CLOUD_REVERT_FLAG); } catch (e) { }
   if (rv) setTimeout(() => toast(tt('net/cloud.15'), 'warn'), 300);

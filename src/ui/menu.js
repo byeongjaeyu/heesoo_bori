@@ -5,7 +5,7 @@
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
 import { choice, fmtTime } from '../core/util.js';
-import { iconURL, mkCanvas, spr, sprBlit } from '../draw/sprite.js';
+import { iconURL } from '../draw/sprite.js';
 import { SND, setSound, sfx } from '../sys/audio.js';
 import { INP, hideJoy } from '../sys/input.js';
 import { AWK, awkNeed, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, bookIds, BSLOTS, defOf, EQ_SETS, FOOD_ORDER, FOODS, HAIRS, ITEMS, LOOK_SLOTS, RARITY, SKILL_EVO, SKILL_EVO2, SKILL_TYPE, SKILLS, SLOTNAME, SLOTS } from '../core/data.js';
@@ -21,7 +21,8 @@ import { eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js
 import { MAX_LV, awkLv } from '../core/progress.js';
 import { JOBS, JOB_LV } from '../core/job.js';
 import { jobAsk, jobHtml } from '../features/job.js';
-import { boriSpr, itemURL } from '../draw/render.js';
+import { itemURL } from '../draw/render.js';
+import { faceURL } from './common.js';
 import { toast } from './dialog.js';
 import { WOOD, WOOD_PRICE, buyWood, ch5WeaponLocked, woodBuyable } from '../chapters/ch5.js';
 import { setHudImages } from './hud.js';
@@ -275,11 +276,7 @@ const MREN = {
     return tt('ui/menu.145', { v1: fmtTime(s.time), kills: s.kills, ults: s.ults, eaten: s.eaten, deaths: s.deaths, v2: SND.on ? tt('ui/menu.83') : tt('ui/menu.84'), v3: G.inf ? tt('ui/menu.85') : '' });
   }
 };
-function boriPreviewURL() {
-  const c = mkCanvas(32, 32), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(2, 2); const s = boriSpr('sit'); sprBlit(g, s, 2, 3);
-  const toy = G.pd.beq && G.pd.beq.btoy; if (toy && ITEMS[toy]) { const ts = spr('t_' + toy, ICONS[ITEMS[toy].icon]); const bottom = 15 - 4 + Math.ceil(ts.H / 2); g.drawImage(ts.n, Math.round(8 - ts.W / 2), bottom - ts.H); }
-  const o = mkCanvas(96, 96), og = o.getContext('2d'); og.imageSmoothingEnabled = false; og.drawImage(c, 0, 0, 96, 96); return o.toDataURL();
-}
+function boriPreviewURL() { return faceURL('bori'); }
 export function confirmBox(text, yes) { $('#confirmT').textContent = text; $('#confirm').hidden = false; $('#cfYes').onclick = () => { $('#confirm').hidden = true; yes(); }; $('#cfNo').onclick = () => { $('#confirm').hidden = true; }; }
 export function menuClick(e) {
   const t = e.target.closest('[data-m]'); if (!t || t.disabled) return;

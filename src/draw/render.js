@@ -6,9 +6,11 @@ import { ICONS, MONSPR } from './sprites.js';
 import { DPR, S, VH, VW, ctx, cv, fmtNumText } from '../sys/dom.js';
 import { clamp, lerp, rand, shadeHex } from '../core/util.js';
 import { SPRC, drawSpr, iconURL, makeSpr, mkCanvas, monSpr, pCirc, pEll, spr, sprFn } from './sprite.js';
+import { ART_BOSS, ART_CHAR, artSpr } from './assets.js';
 import { HR, boriPaint, broPaint, dadPaint, heeLook, momPaint, papaPaint, heePaint, husPaint, kidPaint } from './hee2.js';
 import { FOODS, ITEMS, SLOTS, ZONES, defOf } from '../core/data.js';
 import { isChLast, kidNow } from '../core/chapter.js';
+import { jobOf } from '../core/job.js';
 import { THEME, dGate } from './world.js';
 import { G } from '../core/state.js';
 import { newPD } from '../core/save.js';
@@ -75,6 +77,7 @@ export function heeSet(over) {
   SPRC[key] = set; return set;
 }
 export const husSpr = () => sprFn('hus2', () => husPaint(), 2);
+export const husArtSpr = () => artSpr('chars/hus.png', 25) || husSpr();
 /** 5장 어린 희수 (희수와 같은 꼴의 세트: down/up/right ×3, phone 은 down 으로) */
 export function kidSet() {
   if (SPRC.kid2) return SPRC.kid2;
@@ -90,6 +93,7 @@ const husSleepSpr = () => sprFn('husZ2', () => husPaint({ sleep: true }), 2);
 /** 오빠의 찌낚시대 (항상 들고 다님): 손잡이·릴·대·낚싯줄·찌(빨강·흰색, 위에 노란 케미) */
 function drawFloat(x, y) { x = Math.round(x); y = Math.round(y); fr(x, y - 3, 1, 2, '#ffd84a'); fr(x - 1, y - 1, 3, 2, '#e8414f'); fr(x - 1, y + 1, 3, 2, '#ffffff'); fr(x, y + 3, 1, 1, '#2b1b24'); }
 export function drawHusRod(hx, gy, T, lying) {
+  if (!lying && artSpr('chars/hus.png', 25)) return; // 새 16비트 오빠 도트에 찌낚시대가 이미 그려져 있음
   if (lying) { pxLine(hx + 6, gy - 1, hx + 34, gy - 5, '#3a3a46', 1); fr(hx + 5, gy - 2, 4, 2, '#c98a3a'); pxLine(hx + 34, gy - 5, hx + 38, gy - 1, '#e8e8f0'); drawFloat(hx + 39, gy - 2); return; }
   const tx = hx + 15, ty = gy - 46, bob = Math.round(Math.sin(T * 3) * 1);
   pxLine(hx + 6, gy - 6, tx, ty, '#3a3a46', 1); fr(hx + 4, gy - 9, 3, 6, '#c98a3a'); fr(hx + 7, gy - 10, 2, 2, '#9aa0aa');
@@ -97,9 +101,32 @@ export function drawHusRod(hx, gy, T, lying) {
 }
 export function drawHusSleep(x, y, t) { drawHusRod(x, y, t, true); drawSpr(husSleepSpr(), x, y + (Math.sin(t * 1.6) > 0.6 ? 1 : 0)); }
 
+/** 16비트 픽셀 희수 스프라이트 선택 (꾸미기 커스텀이 없을 때 기본/직업/웨딩 아트 사용) */
+function heeArtSpr(o) {
+  if (o.pal && (o.pal.hat === 'veil' || o.pal.cloth === 'gown')) return artSpr('chars/job_bride.png', 24);
+  if (o.pal) return null;
+  const pd = G.pd || (G.state === 'title' ? TITLE_PD : null);
+  const lk = pd && pd.look;
+  const customLook = lk && Object.keys(lk).some(k => k === 'hair' ? (lk.hair && lk.hair !== 'base') : !!lk[k]);
+  if (customLook) return null;
+  const j = pd && jobOf(pd);
+  if (j && ART_CHAR[j]) return artSpr('chars/' + ART_CHAR[j] + '.png', 24);
+  return artSpr('chars/hee.png', 24);
+}
 // draw heesu at x,y (feet). opts: pose, dir, t, flash, alpha
 export function drawHeeAt(x, y, pose, dir, t, o) {
-  o = o || {}; const set = (o.kid != null ? o.kid : kidNow()) ? kidSet() : heeSet(o.pal); let s, flip = false, bob = 0;
+  o = o || {}; const isKid = o.kid != null ? o.kid : kidNow();
+  if (!isKid) {
+    const as = heeArtSpr(o);
+    if (as) {
+      const flip = dir === 'left';
+      const bob = pose === 'walk' ? -Math.round(Math.abs(Math.sin(t * 10)) * 2) : pose === 'atk' ? -1 : pose === 'phone' ? (Math.sin(t * 2.4) > 0.7 ? -1 : 0) : 0;
+      drawSpr(as, x, y + bob, { flip, white: o.white, alpha: o.alpha });
+      if (pose === 'phone' && Math.floor(t * 3) % 4 === 0) drawSpr(pspr('phone'), x + (flip ? -6 : 6), y - 10 + bob);
+      return;
+    }
+  }
+  const set = isKid ? kidSet() : heeSet(o.pal); let s, flip = false, bob = 0;
   if (pose === 'phone') { s = set.phone[Math.floor(t * 1.3) % 2]; }
   else {
     const d = dir === 'left' ? 'right' : (dir || 'down'); flip = dir === 'left'; const arr = set[d];
@@ -115,12 +142,19 @@ export function boriSpr(kind) {
   return SPRC[key] = makeSpr(boriPaint(kind, cl && ITEMS[cl] ? cl : null), 2);
 }
 export function drawBoriAt(x, y, pose, face, t, o) {
-  o = o || {}; let s; const j = o.jump || 0;
-  if (pose === 'run') s = boriSpr(Math.floor(t * 10) % 2 ? 'runA' : 'runB');
-  else s = boriSpr((o.pant && Math.floor(t * 4) % 2) ? 'sitT' : 'sit');
-  drawSpr(s, x, y - j, { flip: pose === 'run' && face < 0, alpha: o.alpha });
+  o = o || {}; const j = o.jump || 0;
+  const ab = artSpr('chars/bori.png', 16);
+  if (ab) {
+    const hop = pose === 'run' ? Math.round(Math.abs(Math.sin(t * 11)) * 2.5) : (o.pant && Math.floor(t * 3) % 2 ? 1 : 0);
+    drawSpr(ab, x, y - j - hop, { flip: face < 0, alpha: o.alpha });
+  } else {
+    let s;
+    if (pose === 'run') s = boriSpr(Math.floor(t * 10) % 2 ? 'runA' : 'runB');
+    else s = boriSpr((o.pant && Math.floor(t * 4) % 2) ? 'sitT' : 'sit');
+    drawSpr(s, x, y - j, { flip: pose === 'run' && face < 0, alpha: o.alpha });
+  }
   const toy = G.pd && G.pd.beq ? G.pd.beq.btoy : null;
-  if (toy && ITEMS[toy]) { const ts = spr('t_' + toy, ICONS[ITEMS[toy].icon]); if (pose === 'run') drawSpr(ts, x + (face < 0 ? -6 : 6), y - j - 3.5 + ts.H / 2, { flip: face < 0, alpha: o.alpha }); else drawSpr(ts, x, y - j - 4 + Math.ceil(ts.H / 2), { alpha: o.alpha }); }
+  if (toy && ITEMS[toy]) { const ts = spr('t_' + toy, ICONS[ITEMS[toy].icon]); if (pose === 'run') drawSpr(ts, x + (face < 0 ? -7 : 7), y - j - 4 + ts.H / 2, { flip: face < 0, alpha: o.alpha }); else drawSpr(ts, x, y - j - 4 + Math.ceil(ts.H / 2), { alpha: o.alpha }); }
 }
 
 // ---------- world render ----------
@@ -211,19 +245,20 @@ function drawPlayer() {
 }
 function drawEnemy(e) {
   if (e.rival) return drawRival(e);
-  const s = monSpr(e.m.spr); const hy = Math.round(e.hopY || 0);
-  if (!e.fly || true) shadow(e.x, e.y, Math.max(8, e.w * 0.7));
+  const ab = e.boss && ART_BOSS[e.type] ? artSpr('bosses/' + ART_BOSS[e.type] + '.png', Math.round(clamp(e.h * 1.15, 44, 62))) : null;
+  const s = ab || monSpr(e.m.spr), sc = ab ? 1 : e.sc; const hy = Math.round(e.hopY || 0);
+  if (!e.fly || true) shadow(e.x, e.y, Math.max(8, (ab ? ab.W * 0.72 : e.w * 0.7)));
   if (e.elite && !e.dead) { ctx.globalAlpha = 0.45 + 0.25 * Math.sin(G.time * 6); pEll(ctx, Math.round(e.x), Math.round(e.y), Math.round(e.w * 0.5), 3, '#ffd84a'); ctx.globalAlpha = 1; }
-  if (e.spawnT > 0 && !e.boss) { const p = 1 - e.spawnT / 0.45; drawSpr(s, e.x, e.y - hy, { alpha: p, white: true, scale: e.sc }); return; }
-  if (e.spawnT > 0 && e.boss) { const p = 1 - e.spawnT / 1.3; drawSpr(s, e.x, e.y - hy - (1 - p) * 40, { alpha: p, scale: e.sc, white: Math.floor(G.time * 12) % 2 === 0 }); return; }
-  const dy = e.dead ? (1 - e.deadT / 0.25) * 4 : 0;
+  if (e.spawnT > 0 && !e.boss) { const p = 1 - e.spawnT / 0.45; drawSpr(s, e.x, e.y - hy, { alpha: p, white: true, scale: sc }); return; }
+  if (e.spawnT > 0 && e.boss) { const p = 1 - e.spawnT / 1.3; drawSpr(s, e.x, e.y - hy - (1 - p) * 40, { alpha: p, scale: sc, white: Math.floor(G.time * 12) % 2 === 0 }); return; }
+  const dy = e.dead ? (1 - e.deadT / 0.25) * 4 : (ab ? Math.sin(G.time * 3.5 + e.id) * 1.2 : 0);
   const sq = e.m.ai === 'hop' && hy === 0 && (e.t % 1.1) > 1.0;
   if (e.type === 'horse') { fr(e.x - 1, e.y - hy - e.h - 6, 2, e.h + 8, '#d9a520'); fr(e.x - 1, e.y - hy - e.h - 6, 1, e.h + 8, '#ffd84a'); }
   const flip = e.m.ai === 'boss2' ? e.face < 0 : e.face < 0;
-  drawSpr(s, e.x, e.y - hy + dy + (sq ? 1 : 0), { flip, white: e.flash > 0 || e.dead, alpha: e.dead ? e.deadT / 0.25 : e.ghost != null ? e.ghost : 1, scale: e.sc });
+  drawSpr(s, e.x, e.y - hy + dy + (sq ? 1 : 0), { flip, white: e.flash > 0 || e.dead, alpha: e.dead ? e.deadT / 0.25 : e.ghost != null ? e.ghost : 1, scale: sc });
   if (e.m.stick && !e.dead) { const k = e.sc || 1, hx = e.x + (e.face > 0 ? 5 : -6) * k; fr(hx, e.y - hy - 13 * k, 2 * k, 10 * k, '#2b1b24'); fr(hx, e.y - hy - 12 * k, k, 8 * k, '#d8a868'); }
   if (e.type === 'soldier') { const hx = e.x + (e.face > 0 ? 5 : -6); fr(hx, e.y - hy - 13, 2, 9, '#2b1b24'); fr(hx, e.y - hy - 12, 1, 7, '#c98a3a'); }
-  if (e.m.crown || e.elite) { const cs = Math.max(1, e.sc - 1); drawSpr(spr('m_crown', MONSPR.crown), e.x, e.y - hy - e.h + 3 * cs, { scale: cs }); }
+  if (!ab && (e.m.crown || e.elite)) { const cs = Math.max(1, e.sc - 1); drawSpr(spr('m_crown', MONSPR.crown), e.x, e.y - hy - e.h + 3 * cs, { scale: cs }); }
   if (!e.boss && !e.dead && e.hp < e.maxHp) { const w = 12, x = Math.round(e.x - w / 2), y = Math.round(e.y - hy - e.h - 4); fr(x - 1, y - 1, w + 2, 4, '#2b1b24'); fr(x, y, w, 2, '#5a2030'); fr(x, y, Math.max(1, Math.round(w * e.hp / e.maxHp)), 2, '#ff5a6e'); }
   if (e.bug > 0 && !e.dead) { const by = Math.round(e.y - hy - e.h - 9); for (let i = 0; i < e.bug; i++) { const bx = Math.round(e.x - 6 + i * 3); fr(bx - 1, by - 1, 3, 3, '#2b1b24'); fr(bx, by, 1, 1, '#6fe0a0'); } } // 개발자 버그 스택
   if (e.stun > 0 && !e.dead) { for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * 2.1; fr(e.x + Math.cos(a) * 6, e.y - hy - e.h - 2 + Math.sin(a) * 2, 1, 1, '#ffd84a'); } }
@@ -251,7 +286,7 @@ function drawProj(p) {
   else if (p.k === 'ticket') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 3, y - 2, 7, 5, '#2b1b24'); fr(x - 2, y - 1, 5, 3, '#ffffff'); fr(x - 2, y, 5, 1, '#e8414f'); }
   else if (p.k === 'water') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 2, y - 2, 4, 4, '#2b1b24'); fr(x - 1, y - 3, 2, 1, '#2b1b24'); fr(x - 1, y - 1, 2, 2, '#6fb8ff'); fr(x - 1, y - 2, 1, 1, '#d6f0ff'); }
   else if (p.k === 'bolt') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 2, y - 2, 5, 5, '#2b1b24'); fr(x - 1, y - 1, 3, 3, '#6fe0a0'); fr(x, y - 1, 1, 1, '#e0fff0'); }
-  else if (p.k === 'hus') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y) + 10); ctx.rotate(p.rot * 1.4); drawSpr(husSpr(), 0, 10); ctx.restore(); }
+  else if (p.k === 'hus') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y) + 10); ctx.rotate(p.rot * 1.4); drawSpr(husArtSpr(), 0, 10); ctx.restore(); }
   else if (p.k === 'card') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-4, -3, 8, 6); ctx.fillStyle = '#ffffff'; ctx.fillRect(-3, -2, 6, 4); ctx.fillStyle = '#6fb8ff'; ctx.fillRect(-3, 1, 6, 1); ctx.fillStyle = '#ffdcc2'; ctx.fillRect(-2, -1, 2, 2); ctx.restore(); }
   else if (p.k === 'churro') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-4, -2, 8, 4); ctx.fillStyle = '#c98a3a'; ctx.fillRect(-3, -1, 6, 2); ctx.restore(); }
   else if (p.k === 'confetti') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-2, -2, 4, 4); ctx.fillStyle = p.col; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
@@ -281,7 +316,7 @@ function drawFx(f) {
     case 'bite': { ctx.globalAlpha = 1 - p; for (const ox of [-3, 1]) { fr(f.x + ox, f.y - 2, 3, 1, '#ffffff'); fr(f.x + ox + 1, f.y - 1, 1, 1, '#ffffff'); fr(f.x + ox, f.y + 2, 3, 1, '#ffffff'); fr(f.x + ox + 1, f.y + 1, 1, 1, '#ffffff'); } ctx.globalAlpha = 1; break; }
     case 'lvl': { const a = 1 - p; ctx.fillStyle = `rgba(255,240,150,${a * 0.5})`; const w = Math.round(16 * (1 - p * 0.6)); ctx.fillRect(Math.round(f.x - w / 2), Math.round(f.y - 70), w, 70); for (let i = 0; i < 10; i++) fr(f.x + Math.sin(i * 7.3) * 10, f.y - ((f.t * 60 + i * 9) % 60), 1, 2, '#fff6b0'); break; }
     case 'dad': { const a = p < 0.15 ? p / 0.15 : p > 0.8 ? (1 - p) / 0.2 : 1, hx = f.x - (1 - Math.min(1, p * 4)) * 30; drawSpr(dadSpr(), hx, f.y, { alpha: a }); break; }
-    case 'hus': { const a = p < 0.15 ? p / 0.15 : p > 0.8 ? (1 - p) / 0.2 : 1; { const hx = f.x - (1 - Math.min(1, p * 4)) * 30; ctx.globalAlpha = a; drawHusRod(hx, f.y, G.time); ctx.globalAlpha = 1; drawSpr(husSpr(), hx, f.y, { alpha: a }); } break; }
+    case 'hus': { const a = p < 0.15 ? p / 0.15 : p > 0.8 ? (1 - p) / 0.2 : 1; { const hx = f.x - (1 - Math.min(1, p * 4)) * 30; ctx.globalAlpha = a; drawHusRod(hx, f.y, G.time); ctx.globalAlpha = 1; drawSpr(husArtSpr(), hx, f.y, { alpha: a }); } break; }
     case 'rodswing': { // 월척 스매싱: 낚싯대 크게 휘두르기 + 줄 끝 찌
       const e = 1 - Math.pow(1 - p, 2), a = f.a - 1.6 + 3.2 * e, L = f.r * 0.75, tx = f.x + Math.cos(a) * L, ty = f.y + Math.sin(a) * L * 0.8;
       for (let k = 0; k < 16; k++) { const aa = a - k * 0.08; ctx.globalAlpha = (1 - k / 16) * (1 - p * 0.6) * 0.8; fr(f.x + Math.cos(aa) * f.r, f.y + Math.sin(aa) * f.r * 0.8, 2, 2, k % 3 ? '#d6f0ff' : '#7ec8ff'); } ctx.globalAlpha = 1;

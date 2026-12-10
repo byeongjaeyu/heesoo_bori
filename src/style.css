@@ -16,7 +16,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;padding:0;c
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none}
 #hudL{position:absolute;top:calc(var(--sat) + 8px);left:calc(var(--sal) + 8px);display:flex;gap:6px;align-items:flex-start}
 .pf{position:relative;width:46px;height:46px;background:var(--cream);border:3px solid var(--ink);border-radius:8px;overflow:hidden}
-.pf img{width:100%;height:100%}
+.pf img{width:100%;height:100%;object-fit:cover}
 .pf span{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#ffd84a;font-size:10px;text-align:center;line-height:13px;font-weight:bold}
 .bars{display:flex;flex-direction:column;gap:3px;width:128px;padding-top:1px}
 .bar{position:relative;height:15px;background:#3a2a3a;border:2px solid var(--ink);border-radius:4px;overflow:hidden}
@@ -26,9 +26,9 @@ button{font-family:inherit;color:inherit;border:none;background:none;padding:0;c
 .bar.xp{height:8px}.bar.xp i{background:linear-gradient(#fff3a0,#e0a820)}
 .bar span{position:absolute;inset:0;text-align:center;font-size:10px;line-height:11px;color:#fff;text-shadow:1px 0 var(--ink),-1px 0 var(--ink),0 1px var(--ink),0 -1px var(--ink);font-weight:bold}
 #boriHud{position:absolute;top:calc(var(--sat) + 60px);left:calc(var(--sal) + 8px);display:flex;align-items:center;gap:4px;background:rgba(255,246,232,.9);border:2px solid var(--ink);border-radius:12px;padding:1px 8px 1px 2px;font-size:11px}
-#boriHud img{width:22px;height:22px}
+#boriHud img{width:24px;height:24px;border-radius:50%;object-fit:cover}
 #buffHud{position:absolute;top:calc(var(--sat) + 54px);right:calc(var(--sar) + 8px);background:#ffd84a;border:2px solid var(--ink);border-radius:10px;padding:1px 8px;font-size:11px;font-weight:bold}
-.bprev{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:12px;line-height:1.5}.bprev img{width:84px;height:84px;background:#ffe6f0;border-radius:10px;border:2px solid var(--ink)}.bprev b{font-size:16px;color:#c0306a}
+.bprev{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:12px;line-height:1.5}.bprev img{width:84px;height:84px;object-fit:contain;background:#ffe6f0;border-radius:10px;border:2px solid var(--ink)}.bprev b{font-size:16px;color:#c0306a}
 .card.enh{background:#fff3f8;border-color:#c0306a;margin:10px 0}
 #boriHud b{color:#e0508a;font-size:10px}
 #hudR{position:absolute;top:calc(var(--sat) + 8px);right:calc(var(--sar) + 8px);display:flex;gap:6px;align-items:center;pointer-events:auto}
@@ -599,7 +599,7 @@ body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHi
 .jobhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.jobhead b{font-size:16px}.jobhead small{flex-basis:100%;color:#7a5a6a;font-size:12px}
 .jobc{background:#fff;border:3px solid var(--ink);border-left:8px solid var(--jc);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
 .jobc.on{background:#fffaf0;box-shadow:0 0 0 3px var(--jc) inset}
-.jhd{display:flex;align-items:center;gap:8px}.jhd>img{width:28px;height:28px;image-rendering:pixelated}.jhd>div{flex:1;min-width:0;display:flex;flex-direction:column}.jhd b{font-size:14px;color:var(--jc)}.jhd small{font-size:11px;color:#8a6a7a}
+.jhd{display:flex;align-items:center;gap:10px}.jhd>img{width:46px;height:54px;object-fit:contain;image-rendering:pixelated;flex:none;background:#fff6fb;border:2px solid var(--jc);border-radius:10px;padding:2px}.jhd>div{flex:1;min-width:0;display:flex;flex-direction:column}.jhd b{font-size:14px;color:var(--jc)}.jhd small{font-size:11px;color:#8a6a7a}
 .jnow{font-size:11px;font-weight:bold;color:#fff;background:var(--jc);border-radius:8px;padding:3px 8px}
 .jrow{display:flex;gap:8px;font-size:12px;line-height:1.45}.jrow .lb{flex:none;width:52px;font-size:11px;font-weight:bold;color:#8a2f5c}.jcnt{color:var(--jc)}
 .jrow.jsk{background:#fff6fb;border-radius:8px;padding:4px 6px;margin:0 -4px}.jrow.jsk b{color:var(--jc)}.jrow.jsk small{color:#8a6a7a;font-size:10px;white-space:nowrap}

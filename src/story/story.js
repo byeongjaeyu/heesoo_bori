@@ -9,10 +9,9 @@ import { playBgm } from '../sys/audio.js';
 import { CHAPTERS } from '../core/chapter.js';
 import { WED_PAL, husTuxSpr } from '../chapters/ch4.js';
 import { G } from '../core/state.js';
-import { CUTK, cutScale, drawBoriAt, drawEscape, drawHeeAt, drawHome, drawHusRod, drawPark, drawStars, fr, husSpr, ispr, pc, pxLine, setCUTK, shadow, txt } from '../draw/render.js';
+import { CUTK, cutScale, drawBoriAt, drawEscape, drawHeeAt, drawHome, drawHusRod, drawPark, drawStars, fr, husArtSpr, ispr, pc, pxLine, setCUTK, shadow, txt } from '../draw/render.js';
 import { DLG, dialog, dlgAuto } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
-import { e2DrawActors, e2DrawLake } from '../minigame/ep2story.js';
 import { tt } from '../sys/i18n.js';
 
 export const CUT = { steps: null, i: -1, t: 0, st: null, A: {}, scene: 'park', linesDone: true, started: false, onEnd: null, light: 0, autoT: 0 };
@@ -51,7 +50,7 @@ function drawActors(A, mid, gy, T) {
     const hx = mid + A.hus.x * CUTK; shadow(hx, gy, 12);
     if (A.hus.rodUp) { pxLine(hx + 6, gy - 7, hx + 30, gy - 52, '#3a3a46', 1); pxLine(hx + 5, gy - 6, hx + 9, gy - 12, '#c98a3a', 2); const tx = hx + 30, ty = gy - 52; for (let i = 0; i < 20; i++) fr(tx + i * 0.5, ty + i * 1.6 + Math.sin(i * 0.3) * 1, 1, 1, '#e8e8f0'); fr(tx + 9, ty + 30, 3, 2, '#e8414f'); fr(tx + 9, ty + 32, 3, 2, '#ffffff'); if (A.sparkle) for (let i = 0; i < 4; i++) { const a = T * 4 + i * 1.57; fr(tx + Math.cos(a) * 6, ty + Math.sin(a) * 6, 1, 1, '#ffd84a'); fr(tx + Math.cos(a) * 9, ty + Math.sin(a) * 9, 1, 1, '#fff6b0'); } }
     else drawHusRod(hx, gy, T); // 오빠는 언제나 찌낚시대를 들고 있음
-    drawSpr(A.hus.tux ? husTuxSpr() : husSpr(), hx, gy);
+    drawSpr(A.hus.tux ? husTuxSpr() : husArtSpr(), hx, gy);
   }
   if (A.bori && A.bori.x < 400) { const bx = mid + A.bori.x * CUTK, by = gy + (A.bori.y || 2); shadow(bx, by, 10); drawBoriAt(bx, by, A.bori.pose, A.bori.face || 1, T, { pant: A.bori.pant, jump: A.bori.jump ? Math.round(Math.abs(Math.sin(T * 9)) * 5) : 0 }); }
   if (A.leash && A.hee && A.bori) pxLine(mid + A.hee.x * CUTK + 5, gy - 7, mid + A.bori.x * CUTK - 3, gy + (A.bori.y || 2) - 7, '#e8414f');
@@ -71,11 +70,8 @@ export function renderCut() {
   else if (CUT.scene === 'gate') drawPark(SW, SH, mid, gy, 1, true, T);
   else if (CUT.scene === 'home') drawHome(SW, SH, mid, gy, T, A);
   else if (CUT.scene === 'escape') drawEscape(SW, SH, mid, gy, T);
-  else if (CUT.scene === 'ep2home') drawHome(SW, SH, mid, gy, T, A);
-  else if (CUT.scene === 'e2lake') e2DrawLake(SW, SH, mid, gy, T);
   else { const ch = CHAPTERS.find(c => c && c.cut && c.cut.scenes.includes(CUT.scene)); if (ch) ch.cut.draw(SW, SH, mid, gy, T, CUT.scene); else drawStars(SW, SH, T); } // 장 컷신 장면 (장 파일 cut.draw)
   drawActors(A, mid, gy, T); for (const ch of CHAPTERS) if (ch && ch.cut) ch.cut.actors(A, mid, gy, T);
-  if (A.b2 || A.cat || A.fish) e2DrawActors(A, mid, gy, T);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const cw = cv.width, ch = cv.height;
   if (A.dark) { ctx.fillStyle = `rgba(60,10,90,${A.dark * 0.16})`; ctx.fillRect(0, 0, cw, ch); }
@@ -96,7 +92,7 @@ export function renderTitle() {
   const CS = cutScale(), SW = cv.width / CS, SH = cv.height / CS; ctx.setTransform(CS, 0, 0, CS, 0, 0);
   const mid = Math.round(SW / 2), gy = Math.round(SH * 0.56), T = G.time;
   drawPark(SW, SH, mid, gy, 0, false, T);
-  const k = FORCE_EASY ? 1 : 1.5; ctx.setTransform(CS * k, 0, 0, CS * k, CS * mid * (1 - k), CS * (gy + 12) * (1 - k)); // 로비: 희수·보리 크게
+  const k = 1.5; ctx.setTransform(CS * k, 0, 0, CS * k, CS * mid * (1 - k), CS * (gy + 12) * (1 - k)); // 로비: 희수·보리 크게
   shadow(mid - 8, gy + 12, 12); drawHeeAt(mid - 8, gy + 12, 'phone', 'down', T, {});
   shadow(mid + 11, gy + 13, 10); drawBoriAt(mid + 11, gy + 13, 'sit', 1, T, { pant: true });
   for (let i = 0; i < 3; i++) { const p = ((T * 0.5 + i / 3) % 1); ctx.globalAlpha = 1 - p; drawSpr(ispr('heart'), mid - 4 + Math.sin(p * 6 + i) * 6, gy - 14 - p * 20); } ctx.globalAlpha = 1;

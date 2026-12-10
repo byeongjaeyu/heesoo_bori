@@ -1,13 +1,12 @@
 import { test, expect, URL_MAIN, MOCK_SB, withSave, enterZone, tap } from './fixtures.mjs';
 
-test('게임 저장 시 서버에 백업 (1탄 + 2탄)', async ({ page }) => {
+test('게임 저장 시 서버에 백업', async ({ page }) => {
   await withSave(page, URL_MAIN, { lv: 17, gold: 4321, zone: 1 });
   await page.evaluate(MOCK_SB);
-  await page.evaluate(() => localStorage.setItem(E2KEY, JSON.stringify({ mode: 'normal', stars: [3, 3], unlocked: 2, prologue: true, cleared: false, own: {}, cloth: null, toy: null })));
   await enterZone(page, 1);
   await page.evaluate(() => cloudSync(true));
   const row = await page.evaluate(() => __db.hb_saves[0]);
-  expect(row.user_id).toBe('u-me'); expect(row.data.lv).toBe(17); expect(row.ep2.stars[1]).toBe(3);
+  expect(row.user_id).toBe('u-me'); expect(row.data.lv).toBe(17);
   // 바뀐 게 없으면 다시 안 보냄, 바뀌면 update
   await page.evaluate(() => { G.pd.gold = 9999; return cloudSync(true); });
   expect(await page.evaluate(() => [__db.hb_saves.length, __db.hb_saves[0].data.gold])).toEqual([1, 9999]);
@@ -27,7 +26,7 @@ test('새 기기: 코드로 불러오면 세이브가 바뀌고 새로고침', a
   await withSave(page, URL_MAIN, { lv: 3 });
   await page.evaluate(MOCK_SB);
   await page.evaluate(() => { __rpc.hb_use_transfer_code = ({ p_code }) => p_code === 'ABCD2345'
-    ? { ok: true, nickname: '원조희수', data: Object.assign(newPD(), { lv: 50, gold: 123456, cleared: 49, boriJoined: true }), ep2: { mode: 'normal', stars: [3, 2, 3], unlocked: 3, prologue: true, cleared: false, own: {}, cloth: null, toy: null } } : { ok: false, reason: 'invalid' }; });
+    ? { ok: true, nickname: '원조희수', data: Object.assign(newPD(), { lv: 50, gold: 123456, cleared: 49, boriJoined: true }), ep2: null } : { ok: false, reason: 'invalid' }; });
   await tap(page, '#tCloud');
   await page.fill('#cloudIn', 'abcd 2344'); await page.click('#cloudUse');
   await expect(page.locator('#confirm')).toBeVisible(); await page.click('#cfYes');
@@ -35,8 +34,8 @@ test('새 기기: 코드로 불러오면 세이브가 바뀌고 새로고침', a
   await page.fill('#cloudIn', 'abcd 2345'); await page.click('#cloudUse');
   await Promise.all([page.waitForEvent('load'), page.click('#cfYes')]);
   await page.waitForTimeout(500);
-  const d = await page.evaluate(() => [loadGame().lv, loadGame().gold, JSON.parse(localStorage.getItem(E2KEY)).stars[2]]);
-  expect(d).toEqual([50, 123456, 3]);
+  const d = await page.evaluate(() => [loadGame().lv, loadGame().gold]);
+  expect(d).toEqual([50, 123456]);
   await expect(page.locator('#tCont')).toContainText('50회차');
   await expect(page.locator('#toasts')).toContainText('원조희수 희수를 불러왔어요');
 });

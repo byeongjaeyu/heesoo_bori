@@ -80,7 +80,6 @@ async function shareCardMake(info) {
 }
 
 export async function shareOpen() {
-  if (FORCE_EASY) return;
   const box = $('#share'); $('#shareImg').removeAttribute('src'); $('#shareMsg').textContent = tt('features/share.15'); box.hidden = false;
   try {
     const info = await shareInfo(); if (!info) { $('#shareMsg').textContent = tt('features/share.16'); return; }
@@ -106,7 +105,6 @@ async function shareCopy() {
 }
 /** 공유 링크로 들어온 경우: ?from=닉네임 */
 export function shareBoot() {
-  if (FORCE_EASY) return;
   $('#shareGo').onclick = shareGo; $('#shareSave').onclick = shareSave; $('#shareCopy').onclick = shareCopy; $('#shareX').onclick = () => { $('#share').hidden = true; };
   const from = new URLSearchParams(location.search).get('from');
   if (from) {

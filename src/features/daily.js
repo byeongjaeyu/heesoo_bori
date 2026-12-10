@@ -64,7 +64,7 @@ function dailyCommit(pd) { if (G.pd === pd) saveGame(); else try { localStorage.
 
 /** 미션 진행 +n (처치·강화 등에서 호출) */
 export function dailyAdd(kind, n = 1) {
-  if (FORCE_EASY || !hasSave()) return; const pd = dailyPD(); if (!pd) return;
+  if (!hasSave()) return; const pd = dailyPD(); if (!pd) return;
   const d = dailyState(pd); if (!d.picks.includes(kind) || d.got.includes(kind)) return;
   const M = MISSIONS[kind], before = d.prog[kind] || 0; if (before >= M.n) return;
   d.prog[kind] = Math.min(M.n, before + n);
@@ -125,12 +125,11 @@ export function dailyScrollToday() {
 function dailyClose() { $('#daily').hidden = true; if (G.state === 'title') showTitle(); }
 /** 타이틀에서 그날 처음이면 출석 창 자동으로 (닉네임 창이 떠 있으면 다음에) */
 export function dailyAutoOpen() {
-  if (FORCE_EASY || !hasSave()) return; let seen = ''; try { seen = sessionStorage.getItem('hb_daily_seen') || ''; } catch (e) { }
+  if (!hasSave()) return; let seen = ''; try { seen = sessionStorage.getItem('hb_daily_seen') || ''; } catch (e) { }
   const pd = loadGame(); if (!pd || (pd.att && pd.att.last === todayKey()) || seen === todayKey()) return;
   setTimeout(() => { if (G.state !== 'title' || !$('#pvpNick').hidden || !$('#cloud').hidden || !$('#daily').hidden) return; try { sessionStorage.setItem('hb_daily_seen', todayKey()); } catch (e) { } dailyOpen(); }, 900);
 }
 export function dailyBoot() {
-  if (FORCE_EASY) return;
   $('#daily').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-d]'); if (!b) return; if (dailyAct(b.getAttribute('data-d'), b.getAttribute('data-v'))) { $('#dailyBody').innerHTML = dailyHtml(dailyPD()); dailyScrollToday(); } });
   $('#dailyX').onclick = dailyClose;
   // 메뉴 '미션' 탭 버튼

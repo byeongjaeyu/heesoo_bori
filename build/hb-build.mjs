@@ -12,8 +12,8 @@ const SRC = path.join(ROOT, 'src');
 
 /** 이어 붙이는 순서 (앞 파일의 전역을 뒤 파일이 씀). 확장자 없이, .ts 가 있으면 .ts 우선 */
 export const ORDER = [
-  'sys/i18n', 'draw/sprites', 'draw/sprites2',
-  'sys/dom', 'core/util', 'core/rules', 'core/events', 'draw/sprite', 'sys/audio', 'sys/input',
+  'sys/i18n', 'draw/sprites',
+  'sys/dom', 'core/util', 'core/rules', 'core/events', 'draw/sprite', 'draw/assets', 'sys/audio', 'sys/input',
   'draw/hee2', 'core/data', 'core/chapter', 'play/chapter-flow',
   'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6', 'chapters/dg1', 'chapters/dg2',
   'draw/world', 'core/refine', 'features/refine',
@@ -22,21 +22,15 @@ export const ORDER = [
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby',
   'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/goal', 'features/notes', 'features/momq', 'features/dadq',
-  'play/tower', 'play/dboss', 'net/plaza', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
+  'play/tower', 'play/dboss', 'net/plaza', 'net/board', 'story/story', 'story/replay', 'main'];
 
 export const BASE_URL = 'https://heesoo.online/';
 export const EDITIONS = {
   main: {
-    forceEasy: false, out: 'index.html', title: '희수와 보리의 대모험 · 무료 도트 RPG 웹게임',
+    out: 'index.html', title: '희수와 보리의 대모험 · 무료 도트 RPG 웹게임',
     desc: '강아지 보리와 함께하는 무료 도트 액션 RPG 웹게임. 설치 없이 브라우저에서 바로! 놀이공원 대탈출부터 바다낚시터·야구장·결혼식·유럽 신혼여행까지 6장 스토리, 자동사냥·강화·PvP·월드 보스.',
     url: BASE_URL, img: BASE_URL + 'og.png',
     noscript: '<h1>희수와 보리의 대모험</h1><p>아내 희수와 강아지 보리가 주인공인 무료 도트 액션 RPG 웹게임이에요. 휴대폰·PC 브라우저에서 설치 없이 바로 할 수 있어요.</p><ul><li>1장 놀이공원 대탈출 · 2장 바다낚시터 대소동 · 3장 야구장 직관 대소동 · 4장 결혼 대작전 · 5장 신혼여행 전날 밤의 꿈 · 6장 신혼여행 대작전(런던·파리·피렌체·로마)</li><li>자동사냥·방치 보상·장비 강화와 한계 돌파·재련·전직</li><li>PvP 아레나·랭킹·월드 보스·보스 타워·온라인 광장·경매장</li></ul><p>게임을 하려면 자바스크립트를 켜 주세요. <a href="' + BASE_URL + 'landing/">게임 소개 보기</a></p>'
-  },
-  onetouch: {
-    forceEasy: true, out: 'onetouch/index.html', title: '보리 주세요 · 원터치 에디션',
-    desc: '탭 한 번이면 끝! 강아지 보리가 사라진 뼈다구를 찾아 떠나는 원터치 미니게임. 큰 글씨로 누구나 쉽게, 설치 없이 브라우저에서 바로.',
-    url: BASE_URL + 'onetouch/', img: BASE_URL + 'og_onetouch.png',
-    noscript: '<h1>보리 주세요 · 원터치 에디션</h1><p>탭 한 번으로 즐기는 강아지 보리 미니게임이에요. 게임을 하려면 자바스크립트를 켜 주세요. <a href="' + BASE_URL + '">희수와 보리의 대모험 본편</a></p>'
   }
 };
 /** 검색 키워드(네이버는 아직 봄) */
@@ -113,13 +107,13 @@ export function wrapJs(js) {
 }
 
 /** 에디션 하나의 완성 HTML. globals = 이름을 전역에 둔 판(개발 서버·e2e 용 dist-test) */
-export async function renderEdition(name, { globals = false } = {}) {
+export async function renderEdition(name = 'main', { globals = false } = {}) {
   const e = EDITIONS[name]; if (!e) throw new Error('unknown edition ' + name);
   const js = await buildJs();
   const css = fs.readFileSync(path.join(SRC, 'style.css'), 'utf8');
   let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
   const font = await buildFontCss(js + css + html);
-  const jsG = js.replace("'use strict';\n", `'use strict';\nconst FORCE_EASY = ${e.forceEasy};\n`), jsE = globals ? jsG : wrapJs(jsG);
+  const jsE = globals ? js : wrapJs(js);
   html = html.replace('/*@@FONT@@*/', () => font.css).replace('/*@@CSS@@*/', () => css).replace('/*@@JS@@*/', () => jsE);
   html = html.replace('<title>희수와 보리의 에버랜드 대탈출</title>', `<title>${e.title}</title>`);
   html = html.replace('<meta name="theme-color"', ogTags(e) + '<meta name="theme-color"');
@@ -129,22 +123,18 @@ export async function renderEdition(name, { globals = false } = {}) {
 
 /** Vite 플러그인: web/*.html 요청/빌드 시 완성 HTML 로 바꿔치기 + src 바뀌면 새로고침 */
 export function hbPlugin() {
-  const editionOf = p => (p.replace(/\\/g, '/').includes('onetouch') ? 'onetouch' : 'main');
   const KEEP = '<!--@@HB:%s@@-->';
   let pending = {};
   return {
     name: 'heesoo-bori',
-    // pre: Vite 가 HTML 을 건드리기 전에 자리표시자만 남긴 껍데기를 넘기고
     transformIndexHtml: {
       order: 'pre',
-      async handler(_html, ctx) {
-        const ed = editionOf(ctx.filename || ctx.path); const { html } = await renderEdition(ed);
-        const id = crypto.randomUUID(); pending[id] = { html, ed };
+      async handler() {
+        const { html } = await renderEdition('main');
+        const id = crypto.randomUUID(); pending[id] = { html, ed: 'main' };
         return `<!DOCTYPE html><html><head><title>hb</title></head><body>${KEEP.replace('%s', id)}</body></html>`;
       }
     },
-    // post: Vite 가 파일을 다 쓴 뒤 통째로 완성 HTML 로 교체 (인라인 CSS/JS 를 Vite 가 변형하지 않게)
-    // + e2e 용으로 이름을 전역에 둔 판을 dist-test/ 에 (배포 안 됨 — tests/e2e 가 page.evaluate 로 G 등을 씀)
     async writeBundle(opts, bundle) {
       for (const f of Object.values(bundle)) {
         if (f.type !== 'asset' || !f.fileName.endsWith('.html')) continue;
@@ -153,16 +143,17 @@ export function hbPlugin() {
         const t = path.join(ROOT, 'dist-test', f.fileName); fs.mkdirSync(path.dirname(t), { recursive: true });
         fs.writeFileSync(t, (await renderEdition(pending[m[1]].ed, { globals: true })).html);
       }
+      const artSrc = path.join(ROOT, 'public', 'art'), artDst = path.join(ROOT, 'dist-test', 'art');
+      if (fs.existsSync(artSrc)) fs.cpSync(artSrc, artDst, { recursive: true });
       pending = {};
     },
     configureServer(server) {
       server.watcher.add(path.join(SRC, '**')); server.watcher.add(path.join(ROOT, 'texts', '**'));
       server.watcher.on('change', f => { if (f.startsWith(SRC) || f.startsWith(path.join(ROOT, 'texts'))) server.ws.send({ type: 'full-reload' }); });
-      // dev: 껍데기 대신 완성 HTML 바로 응답
       server.middlewares.use(async (req, res, next) => {
         const u = (req.url || '/').split('?')[0];
-        if (u !== '/' && u !== '/index.html' && u !== '/onetouch/' && u !== '/onetouch/index.html') return next();
-        try { const { html } = await renderEdition(editionOf(u), { globals: true }); res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html.replace('</body>', '<script type="module" src="/@vite/client"></script></body>')); }
+        if (u !== '/' && u !== '/index.html') return next();
+        try { const { html } = await renderEdition('main', { globals: true }); res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html.replace('</body>', '<script type="module" src="/@vite/client"></script></body>')); }
         catch (err) { next(err); }
       });
     }
