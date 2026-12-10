@@ -22,6 +22,7 @@ import { jobAbsorb, jobOnHit, jobRate, jobSpd } from './jobskill.js';
 import { boriChargeBond } from './bori.js';
 import { boriAddXp } from '../core/bori-core.js';
 import { skEvo, skEvo2 } from '../core/chapter.js';
+import { coopOnDamage } from '../net/coop.js';
 
 export function newPlayer(x, y) { return { x, y, hp: G.st.hp, mp: G.st.mp, fx: 0, fy: 1, dir: 'down', walkT: 0, moving: false, idleT: 1, atkCd: 0, atkAnim: 0, punch: 0, inv: 0, flash: 0, cds: {}, buffs: {}, eatCd: 0, castT: 0, kbx: 0, kby: 0, phoneT: 0.5, wasPhone: false }; }
 export function newBori(x, y) { return { x, y, t: 0, face: 1, biteCd: 0, barkCd: 3, zoomCd: 6, target: null, run: false, zoom: null, jump: 0, bond: 0, giantT: 0, pleaseT: 0, healT: 4 }; }
@@ -46,6 +47,7 @@ export function word(x, y, txt, col, size) { G.fx.push({ k: 'word', x, y, txt, c
 
 // ---------- player ----------
 export function updatePlayer(dt) {
+  if (G.coop && G.coop.active && G.coop.respawnT > 0) return;
   jobTick(dt);
   const P = G.P, st = G.st;
   const [mx, my] = moveVec(); const mag = Math.hypot(mx, my);
@@ -113,6 +115,7 @@ export function dealDamage(e, raw, o) {
   if (e.boss && !e.rival) dmg *= G.st.bossMul || 1;
   dmg *= rand(0.9, 1.1); if (crit) dmg *= G.st.critMul; dmg = Math.max(1, Math.round(dmg));
   e.hp -= dmg; e.flash = 0.12; if (e.raid) raidHit(e, dmg);
+  if (G.coop && G.coop.active && e === G.boss) coopOnDamage(dmg, crit, o.botId);
   if (o.kb && !e.boss) { e.kbx += Math.cos(o.ang) * o.kb; e.kby += Math.sin(o.ang) * o.kb; }
   if (o.stun) e.stun = Math.max(e.stun, e.boss ? o.stun * 0.35 : o.stun);
   if (o.slow) e.slow = Math.max(e.slow, o.slow);
@@ -125,13 +128,13 @@ export function dealDamage(e, raw, o) {
     killEnemy(e);
     if (G.bori && !G.bori.hidden && !G.pvp && G.pd && G.pd.boriJoined) boriAddXp(G.pd, e.boss ? 15 : 1);
   }
-  if (!o.jobFx && !e.rival) boriChargeBond(o.bori ? 4 : o.sk ? 2.5 : 1.5);
-  jobOnHit(e, dmg, o); // 직업 전용 시스템 (버그 스택·결재 도장·응원 콤보·손맛)
+  if (!o.jobFx && !o.coopBot && !e.rival) boriChargeBond(o.bori ? 4 : o.sk ? 2.5 : 1.5);
+  if (!o.coopBot) jobOnHit(e, dmg, o); // 직업 전용 시스템 (버그 스택·결재 도장·응원 콤보·손맛)
   return dmg;
 }
 
 export function hurtPlayer(raw, src) {
-  const P = G.P; if (P.inv > 0 || G.state !== 'play' || G.ult) return;
+  const P = G.P; if (P.inv > 0 || G.state !== 'play' || G.ult || (G.coop && G.coop.respawnT > 0)) return;
   if (G.pvp) raw *= PVP_MUL;
   let dmg = raw * 60 / (60 + G.st.def);
   if (G.st.dmgRed) dmg *= (1 - G.st.dmgRed);

@@ -22,7 +22,7 @@ export const ORDER = [
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby',
   'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/goal', 'features/notes', 'features/momq', 'features/dadq',
-  'play/tower', 'play/dboss', 'net/plaza', 'net/board', 'story/story', 'story/replay', 'main'];
+  'play/tower', 'net/coop', 'play/dboss', 'net/plaza', 'net/board', 'story/story', 'story/replay', 'main'];
 
 export const BASE_URL = 'https://heesoo.online/';
 export const EDITIONS = {
