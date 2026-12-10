@@ -155,12 +155,16 @@ const XP_EXP = 2.5;
 export const AWK = {
   atk:   { name: tt('core/data.187'),   icon: 'fist',   per: 3,     fmt: v => `+${v}` },
   def:   { name: tt('core/data.188'),   icon: 'house',  per: 2,     fmt: v => `+${v}` },
-  hp:    { name: tt('core/data.189'),  icon: 'heart',  per: 25,    fmt: v => `+${v}` },
-  mp:    { name: tt('core/data.190'),  icon: 'sound',  per: 8,     fmt: v => `+${v}` },
-  crit:  { name: tt('core/data.191'),   icon: 'bolt',   per: 0.003, max: 50, fmt: v => `+${(v * 100).toFixed(1).replace('.0', '')}%` },
+  // 12/10 게시판 8번 「HP·MP 올릴 이유가 없음 → 퍼센트로」: 1pt당 최대 HP·MP +0.5% (예전 고정값 25·8 보다 작으면 고정값 — 소급해서 깎지 않게), MP 는 스킬 쿨타임 -0.1%(최대 15%)
+  hp:    { name: tt('core/data.189'),  icon: 'heart',  per: 0.005, flat: 25, pct: 1, fmt: v => `+${(v * 100).toFixed(1).replace('.0', '')}%`, desc: tt('core/data.266') },
+  mp:    { name: tt('core/data.190'),  icon: 'sound',  per: 0.005, flat: 8, pct: 1, fmt: v => `+${(v * 100).toFixed(1).replace('.0', '')}%`, desc: tt('core/data.267') },
+  // 12/10 게시판 8번 「치명타 100% 넘으면 추가 효과」: 넘친 치명타 1%당 치명 피해 +0.8% (CRIT_OVER, calcStats) → 한도 50 → 100pt
+  crit:  { name: tt('core/data.191'),   icon: 'bolt',   per: 0.003, max: 100, fmt: v => `+${(v * 100).toFixed(1).replace('.0', '')}%`, desc: tt('core/data.268') },
   skill: { name: tt('core/data.192'), icon: 'bubble', per: 0.02,  fmt: v => `+${Math.round(v * 100)}%`, desc: tt('core/data.193') },
   bori:  { name: tt('core/data.194'), icon: 'paw',   per: 0.02,  bori: 1, fmt: v => `+${Math.round(v * 100)}%`, desc: tt('core/data.195') }
 };
+/** 넘친 치명타(100% 초과) 1당 치명 피해 배수 · MP 각성 1pt당 쿨타임 감소 · 최대 */
+export const CRIT_OVER = 0.8, AWK_CDR = 0.001, AWK_CDR_MAX = 0.15;
 export const awkNeed = aw => Math.round(AWK_BASE * (1 + AWK_STEP * aw));
 const AWK_BASE = 60000, AWK_STEP = 0.25;
 

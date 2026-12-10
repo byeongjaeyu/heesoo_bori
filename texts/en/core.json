@@ -351,5 +351,8 @@
  "core/util.3": "s",
  "core/data.263": "Honeymoon Back Smack",
  "core/data.264": "Smack!!",
- "core/data.265": "Basic attack damage +{v1}% · attack speed +{v2}% · every 4th attack, SMACK Oppa on the back — he flies forward and pierces every enemy in a line (damage ×2.2 · guaranteed crit · big knockback)"
+ "core/data.265": "Basic attack damage +{v1}% · attack speed +{v2}% · every 4th attack, SMACK Oppa on the back — he flies forward and pierces every enemy in a line (damage ×2.2 · guaranteed crit · big knockback)",
+ "core/data.266": "0.5% of max HP each (at least 25 per pt)",
+ "core/data.267": "0.5% of max MP each + skill cooldown -0.1% per pt (up to 15%)",
+ "core/data.268": "Crit Rate above 100% turns into +0.8% Crit Damage per 1%"
 }

@@ -234,7 +234,7 @@
  "ui/menu.129": "Dismantled {n}! Enhance Stones +{s}",
  "ui/menu.130": "Really start over? Your level, gear, gold and chapter progress will all be lost.",
  "ui/menu.131": "<br><b class=\"ilv\">Gear Lv.{lv}</b> · Material {x}/{ILV_NEED}{v1}{v2}",
- "ui/menu.132": "<div class=\"awkr{v1}\"><img src=\"{v2}\"><span><em>{name} <b>{v3}</b></em><small>{lv}pt · per pt {v4}{v5}{v6}</small></span><button class=\"btn pk sm\" data-m=\"awk\" data-v=\"{k}\" {v7}>{v8}</button></div>",
+ "ui/menu.132": "<div class=\"awkr{v1}\"><img src=\"{v2}\"><span><em>{name} <b>{v3}</b></em><small>{lv}pt · per pt {v4}{v5}{v6}</small></span><button class=\"btn pk sm\" data-m=\"awk\" data-v=\"{k}\" {v7}>{v8}</button><button class=\"btn pk sm awk10\" data-m=\"awk10\" data-v=\"{k}\" {v9}>+{v10}</button></div>",
  "ui/menu.133": "<div class=\"card enh col\">{chips}<div class=\"ds\">Equip a {v1} {v2}to enhance it.</div></div>",
  "ui/menu.134": "<br><b>+{en} → +{v1}</b> Success <b class=\"ok\">{v2}</b>{v3}{v4}",
  "ui/menu.135": "<div class=\"ds\">Now {v1}{v2}{v3}</div>",

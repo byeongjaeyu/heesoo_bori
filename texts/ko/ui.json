@@ -242,7 +242,7 @@
  "ui/menu.129": "{n}개 분해! 강화석 +{s}",
  "ui/menu.130": "정말 처음부터 다시 할까요? 레벨·장비·골드·장 진행이 전부 사라져요.",
  "ui/menu.131": "<br><b class=\"ilv\">장비 Lv.{lv}</b> · 재료 {x}/{ILV_NEED}{v1}{v2}",
- "ui/menu.132": "<div class=\"awkr{v1}\"><img src=\"{v2}\"><span><em>{name} <b>{v3}</b></em><small>{lv}pt · 1pt당 {v4}{v5}{v6}</small></span><button class=\"btn pk sm\" data-m=\"awk\" data-v=\"{k}\" {v7}>{v8}</button></div>",
+ "ui/menu.132": "<div class=\"awkr{v1}\"><img src=\"{v2}\"><span><em>{name} <b>{v3}</b></em><small>{lv}pt · 1pt당 {v4}{v5}{v6}</small></span><button class=\"btn pk sm\" data-m=\"awk\" data-v=\"{k}\" {v7}>{v8}</button><button class=\"btn pk sm awk10\" data-m=\"awk10\" data-v=\"{k}\" {v9}>+{v10}</button></div>",
  "ui/menu.133": "<div class=\"card enh col\">{chips}<div class=\"ds\">{v1}을(를) {v2}착용하면 강화할 수 있어요.</div></div>",
  "ui/menu.134": "<br><b>+{en} → +{v1}</b> 성공 <b class=\"ok\">{v2}</b>{v3}{v4}",
  "ui/menu.135": "<div class=\"ds\">현재 {v1}{v2}{v3}</div>",

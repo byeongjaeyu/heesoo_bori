@@ -67,7 +67,7 @@ export function updateHUD() {
   const bt = Object.values(P.buffs || {}).map(b => tt('ui/hud.18', { name: b.name, v1: Math.ceil(b.t) })).join(' · ');
   hset('buff', v => { const el = $('#buffHud'); el.hidden = !v; el.textContent = v; }, bt);
   for (const [id, bid] of SKBTN) {
-    const S = SKILLS[id], lv = sk(id), cd = Math.max(0, P.cds[id] || 0), tot = lv ? S.cd(lv) : 1;
+    const S = SKILLS[id], lv = sk(id), cd = Math.max(0, P.cds[id] || 0), tot = lv ? S.cd(lv) * ((G.st && G.st.cdMul) || 1) : 1;
     const locked = !lv, nomp = !!lv && P.mp < S.mp, ready = id === 'menhera' && lv && cd <= 0 && !nomp;
     hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : '') + (skEvo(pd, id) ? ' evo' : ''));
     hset(bid + 'l', v => $('#' + bid + ' .lock').textContent = v, locked ? (pd.lv < S.req ? 'Lv' + S.req : tt('ui/hud.19')) : '');

@@ -19,7 +19,7 @@ export function trySkill(id) {
   if (!lv) { toast(tt('play/skills.1', { name: S.name }), 'warn'); sfx('warn'); return; }
   if ((P.cds[id] || 0) > 0) return;
   if (P.mp < S.mp) { toast(tt('play/skills.2'), 'warn'); sfx('warn'); return; }
-  P.mp -= S.mp; P.cds[id] = S.cd(lv); P.idleT = 0;
+  P.mp -= S.mp; P.cds[id] = S.cd(lv) * ((G.st && G.st.cdMul) || 1); P.idleT = 0;
   const keepAtk = G.st.atk; G.st.atk = Math.round(keepAtk * (G.st.skillMul || 1)); try { (skEvo(G.pd, id) && EVO_CAST[id] ? EVO_CAST[id] : CAST[id])(lv); } finally { G.st.atk = keepAtk; } guideEv('skill:' + id);
 }
 function aimNearest(range) { const P = G.P; const t = nearestEnemy(P.x, P.y - 6, range); if (t) { const a = Math.atan2((t.y - t.h * 0.35) - (P.y - 8), t.x - P.x); P.fx = Math.cos(a); P.fy = Math.sin(a); P.dir = dirOf(P.fx, P.fy); } return Math.atan2(P.fy, P.fx); }

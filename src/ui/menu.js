@@ -105,7 +105,7 @@ function awkPanel() {
   if (pd.lv < MAX_LV) return tt('ui/menu.28', { MAX_LV });
   const ap = pd.ap || 0, aw = pd.aw || 0, spent = Object.values(pd.awp || {}).reduce((a, b) => a + b, 0), pct = Math.min(100, Math.round(pd.xp / awkNeed(aw) * 100));
   const rows = Object.keys(AWK).map(k => { const A = AWK[k], lv = awkLv(k), full = A.max && lv >= A.max, lock = A.bori && !pd.boriJoined;
-    return tt('ui/menu.132', { v1: lock ? ' dim' : '', v2: iconURL('sk_' + A.icon, ICONS[A.icon]), name: A.name, v3: A.fmt(A.per * lv), lv, v4: A.fmt(A.per), v5: A.max ? tt('ui/menu.29', { max: A.max }) : '', v6: A.desc ? '<br>' + A.desc : '', k, v7: ap > 0 && !full && !lock ? '' : 'disabled', v8: full ? 'MAX' : '+1' }); }).join('');
+    return tt('ui/menu.132', { v1: lock ? ' dim' : '', v2: iconURL('sk_' + A.icon, ICONS[A.icon]), name: A.name, v3: A.fmt(A.per * lv), lv, v4: A.fmt(A.per), v5: A.max ? tt('ui/menu.29', { max: A.max }) : '', v6: A.desc ? '<br>' + A.desc : '', k, v7: ap > 0 && !full && !lock ? '' : 'disabled', v8: full ? 'MAX' : '+1', v9: full ? 'hidden' : ap > 1 && !lock ? '' : 'disabled', v10: Math.max(1, Math.min(10, ap > 1 ? ap : 10, A.max ? A.max - lv : 10)) }); }).join('');
   return tt('ui/menu.30', { aw, pct, ap, v1: spent ? '' : 'disabled', rows });
 }
 export let ENH_SEL = { h: 'weapon', b: 'btoy' };
@@ -301,7 +301,7 @@ export function menuClick(e) {
   if (m === 'look') { const [sl, id] = v.split(':'); pd.look = Object.assign({}, pd.look); if (id) pd.look[sl] = id; else delete pd.look[sl]; sfx('ding'); renderMenu(); setHudImages(); saveGame(); return; }
   if (m === 'evo') { pd.evoOff = pd.evoOff || {}; if (pd.evoOff[v]) delete pd.evoOff[v]; else pd.evoOff[v] = 1; sfx('select'); renderMenu(); if (G.P) setHudImages(); saveGame(); return; }
   if (m === 'learn') { const s = SKILLS[v], lv = sk(v); if (pd.sp <= 0 || lv >= s.max || pd.lv < s.req) return; pd.sp--; pd.skills[v] = lv + 1; calcStats(); sfx('ding'); if (!lv && s.btn) toast(tt('ui/menu.88', { name: s.name }), 'item r2'); renderMenu(); saveGame(); return; }
-  if (m === 'awk') { const A = AWK[v], lv = awkLv(v); if (!A || !(pd.ap > 0) || (A.max && lv >= A.max) || (A.bori && !pd.boriJoined)) return; pd.ap--; pd.awp = pd.awp || {}; pd.awp[v] = lv + 1; calcStats(); sfx('ding'); renderMenu(); saveGame(); return; }
+  if (m === 'awk' || m === 'awk10') { const A = AWK[v], lv = awkLv(v); if (!A || !(pd.ap > 0) || (A.max && lv >= A.max) || (A.bori && !pd.boriJoined)) return; const n = Math.min(m === 'awk10' ? 10 : 1, pd.ap, A.max ? A.max - lv : 1e9); pd.ap -= n; pd.awp = pd.awp || {}; pd.awp[v] = lv + n; calcStats(); sfx('ding'); renderMenu(); saveGame(); return; }
   if (m === 'awkReset') { confirmBox(tt('ui/menu.89'), () => { const n = Object.values(pd.awp || {}).reduce((a, b) => a + b, 0); pd.ap = (pd.ap || 0) + n; pd.awp = {}; calcStats(); renderMenu(); sfx('select'); saveGame(); }); return; }
   if (m === 'reset') { confirmBox(tt('ui/menu.90'), () => { const used = Object.values(pd.skills).reduce((a, b) => a + b, 0); pd.sp += used; pd.skills = {}; if (G.P) G.P.cds = {}; calcStats(); renderMenu(); sfx('select'); saveGame(); }); return; }
   if (m === 'buyWood') { if (buyWood(pd)) { sfx('ding'); toast(tt('ui/menu.166'), 'item'); saveGame(); } renderMenu(); return; }

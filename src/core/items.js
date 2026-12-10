@@ -6,7 +6,7 @@
 
 import { emit } from './events.js';
 import { sfx } from '../sys/audio.js';
-import { AWK, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, BSLOTS, EQ_SETS, HAIRS, ITEMS, LOOK_SLOTS, SLOTS, bookIds, defOf } from './data.js';
+import { AWK, AWK_CDR, AWK_CDR_MAX, BOOK_ALL, CRIT_OVER, BOOK_PER_HP, BOOK_SETS, BSLOTS, EQ_SETS, HAIRS, ITEMS, LOOK_SLOTS, SLOTS, bookIds, defOf } from './data.js';
 import { chClr, kidNow } from './chapter.js';
 import { refSum } from './refine.js';
 import { G } from './state.js';
@@ -92,7 +92,7 @@ export function calcStats() {
   st.spd += 0.05 * sk('shop'); st.goldMul = 1 + 0.15 * sk('shop');
   st.hp = Math.round(st.hp * (1 + 0.05 * sk('mukbang'))); st.foodMul = 1 + 0.2 * sk('mukbang');
   st.enhs = {}; for (const sl of SLOTS) { const en = (pd.enh || {})[eqk(sl)] || 0; st.enhs[sl] = en; const f = ENH_FX[sl]; for (const k in f) if (k !== 'txt') st[k] += f[k] * en; } st.enh = st.enhs.weapon;
-  st.atk += AWK.atk.per * awkLv('atk'); st.def += AWK.def.per * awkLv('def'); st.hp += AWK.hp.per * awkLv('hp'); st.mp += AWK.mp.per * awkLv('mp'); st.crit += AWK.crit.per * awkLv('crit');
+  st.atk += AWK.atk.per * awkLv('atk'); st.def += AWK.def.per * awkLv('def'); st.crit += AWK.crit.per * awkLv('crit');
   st.skillMul = 1 + AWK.skill.per * awkLv('skill');
   const bk = bookStats(pd); st.book = bk.n;
   st.hp += BOOK_PER_HP * bk.n + (bk.done.r0 ? 80 : 0); if (bk.done.r1) st.atk += 12; if (bk.done.r2) st.def += 12; if (bk.done.r3) st.crit += 0.03;
@@ -106,12 +106,15 @@ export function calcStats() {
   for (const S of EQ_SETS) if (S.tiers) { const n = eqSetN(pd, S); for (const [need, m] of S.tiers) if (n >= need) { st.atk *= 1 + (m.atk || 0); st.def *= 1 + (m.def || 0); st.hp = Math.round(st.hp * (1 + (m.hp || 0))); st.critMul += m.cd || 0; st.bossMul += m.boss || 0; st.crit += m.crit || 0; } }
   // 탑의 기운: 보스 타워 10층마다 +1%
   { const ta = towerAura(pd); st.towerAura = ta; if (ta) { st.atk *= 1 + ta; st.def *= 1 + ta; st.hp = Math.round(st.hp * (1 + ta)); } }
+  // 각성 HP·MP: 1pt당 +0.5% (고정값보다 작으면 고정값), MP 는 스킬 쿨타임도 줄임
+  { const h = awkLv('hp'), m = awkLv('mp'); st.hp = Math.round(st.hp + Math.max(AWK.hp.flat * h, st.hp * AWK.hp.per * h)); st.mp += Math.max(AWK.mp.flat * m, st.mp * AWK.mp.per * m); st.cdMul = 1 - Math.min(AWK_CDR_MAX, AWK_CDR * m); }
   st.atk = Math.round(st.atk); st.def = Math.round(st.def); st.mp = Math.round(st.mp);
   st.weapon = ITEMS[pd.eq.weapon].w; st.moveSpd = 66 * st.spd;
   st.boriMul = 1 + AWK.bori.per * awkLv('bori'); for (const sl of BSLOTS) { const it = ITEMS[(pd.beq || {})[sl]]; if (it) st.boriMul += (it.bdmg || 0) * ilvMul(pd.beq[sl]); }
   for (const sl of BSLOTS) { const en = (pd.enh || {})[(pd.beq || {})[sl]] || 0; st.enhs[sl] = en; st.boriMul += ENH_FX[sl].boriMul * en; } st.toyEnh = st.enhs.btoy; st.clothEnh = st.enhs.bcloth; if (bk.done.bori) st.boriMul += 0.15; st.boriMul += st.refBori || 0;
   jobApply(pd, st);
-  st.crit = Math.min(1, st.crit); // 치명타 100% 넘으면 의미 없음 + 랭킹 서버 상한(snapMax.crit 1) — 렌즈로 넘을 수 있어서 11/29
+  if (st.crit > 1) { st.critOver = st.crit - 1; st.critMul += st.critOver * CRIT_OVER; } // 넘친 치명타 → 치명 피해 (12/10)
+  st.crit = Math.min(1, st.crit); // 치명타는 100%까지 + 랭킹 서버 상한(snapMax.crit 1) — 렌즈로 넘을 수 있어서 11/29
   if (G.P && G.P.buffs) { let bb = 0, bd = 0; for (const k in G.P.buffs) { bb += G.P.buffs[k].bori || 0; bd += G.P.buffs[k].buddy || 0; } st.boriMul *= 1 + bb; st.buddyMul = (st.buddyMul || 1) * (1 + bd); } // 응원단장 떼창
   G.st = st;
   if (G.P) { G.P.hp = Math.min(G.P.hp, st.hp); G.P.mp = Math.min(G.P.mp, st.mp); }

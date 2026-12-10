@@ -360,5 +360,12 @@
  "features/share.21": "공유를 열지 못했어요. 이미지 저장을 이용해 주세요",
  "features/share.22": "링크를 복사했어요",
  "features/share.23": "이 링크를 복사하세요",
- "features/share.24": "💌 {v1}님이 초대했어요! 친구의 희수를 구경해 보세요"
+ "features/share.24": "💌 {v1}님이 초대했어요! 친구의 희수를 구경해 보세요",
+ "features/notes.28": "12월 10일",
+ "features/notes.29": "각성 포인트 10개씩",
+ "features/notes.30": "각성 탭 줄마다 「+10」 버튼이 생겼어요",
+ "features/notes.31": "넘친 치명타 → 치명 피해",
+ "features/notes.32": "치명타가 100%를 넘으면 넘친 1%당 치명 피해 +0.8%, 각성 치명 한도 100pt",
+ "features/notes.33": "HP·MP 각성이 퍼센트로",
+ "features/notes.34": "1pt당 최대 HP·MP +0.5% (예전보다 줄지 않아요), MP는 스킬 쿨타임도 줄여 줘요"
 }

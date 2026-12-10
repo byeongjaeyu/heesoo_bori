@@ -360,5 +360,12 @@
  "features/notes.24": "Auto-hunt eats food better",
  "features/notes.25": "Auto-hunt now eats by itself even with Bori's \"Sis, eat!\", so you don't go down while Bori is on cooldown",
  "features/notes.26": "Sell food",
- "features/notes.27": "Sell food you don't need from the Food tab for 80% of the shop price"
+ "features/notes.27": "Sell food you don't need from the Food tab for 80% of the shop price",
+ "features/notes.28": "Dec 10",
+ "features/notes.29": "Awakening points by 10",
+ "features/notes.30": "Each Awakening row now has a \"+10\" button",
+ "features/notes.31": "Overflow Crit → Crit Damage",
+ "features/notes.32": "Crit Rate above 100% gives +0.8% Crit Damage per 1%; Awakening Crit cap is now 100 pt",
+ "features/notes.33": "HP·MP Awakening in percent",
+ "features/notes.34": "+0.5% max HP·MP per pt (never less than before); MP also shortens skill cooldowns"
 }
