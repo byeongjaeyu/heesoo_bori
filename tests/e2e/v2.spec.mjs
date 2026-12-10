@@ -35,9 +35,13 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   await expect(page.locator('.v2inv-detail')).toContainText('장우산');
   await page.locator('.v2inv-detail [data-m="equip"][data-v="umbrella"]').click();
   expect(await page.evaluate(() => G.pd.eq.weapon)).toBe('umbrella');
-  // 부위 필터 탭 클릭 검증
+  // 부위 필터 탭 클릭 시 스크롤이 위로 초기화되지 않고 유지되는지 검증
+  await page.evaluate(() => { const b = document.querySelector('#mbody'); b.scrollTop = b.scrollHeight; });
+  const beforeY = await page.evaluate(() => document.querySelector('#mbody').scrollTop);
   await page.locator('.v2inv-tab[data-v2f="weapon"]').click();
   await expect(page.locator('.v2inv-cell[data-v2id]')).toHaveCount(3);
+  const afterY = await page.evaluate(() => document.querySelector('#mbody').scrollTop);
+  expect(afterY).toBeGreaterThanOrEqual(Math.max(0, beforeY - 40));
 
   // 2-b. 메뉴 > 내 희수: V2에서는 구 '꾸미기(look)' 탭이 완전히 제거되고 도감·칭호·이야기만 표시됨
   await page.evaluate(() => { setMTab('book'); renderMenu(true); });

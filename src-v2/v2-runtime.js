@@ -678,9 +678,12 @@ if (typeof TABS !== 'undefined') {
 
 function renderMenu(top) {
   if (typeof MTAB !== 'undefined' && MTAB === 'look' && typeof setMTab === 'function') setMTab('book');
+  const mb = $('#mbody');
+  const prevScroll = (!top && mb) ? mb.scrollTop : 0;
   __orig_renderMenu(top);
   if ($('#pfImg')) $('#pfImg').src = faceURL('hee');
   v2EnhanceMenuUI();
+  if (!top && mb) mb.scrollTop = prevScroll;
 }
 
 /** 모험 수첩(Adventure Journal) 메뉴 상단 히어로 배너 + 탭 아이콘 + 장비 3×2 스탯 그리드 */
@@ -765,38 +768,12 @@ function v2InvDetailHtml(pd, id) {
     + `<div class="v2id-acts">${acts}</div></div>`;
 }
 
-function v2RenderMapleEquip() {
-  const body = $('#mbody');
-  const pd = G.pd, st = G.st;
-  if (!body || !pd || !st) return;
+function v2BuildInvHtml(pd) {
   const isEn = typeof LANG !== 'undefined' && LANG === 'en';
-
-  // 기존 DOM에서 스탯(.stats), 강화/재련(.eqdet), 세트효과(.eqset), 정리(.eqtidy) 재사용
-  const statsEl = body.querySelector('.stats');
-  const eqdetEl = body.querySelector('.eqdet');
-  const setEls = [...body.querySelectorAll('.eqset')];
   const tidyInner = (typeof mergeListHtml === 'function' && typeof keepDupHtml === 'function')
     ? `<div class="v2tidy-in"><div class="gbar"><span>💎 ${(pd.stones || 0).toLocaleString()}</span></div>${mergeListHtml(pd, SLOTS)}${keepDupHtml(pd)}</div>`
     : '';
 
-  const curSel = (typeof ENH_SEL !== 'undefined' && SLOTS.includes(ENH_SEL.h)) ? ENH_SEL.h : SLOTS[0];
-  const j = v2ActiveJob(pd);
-  const heeSrc = v2Url(v2HeeRel('down_0', j));
-  const boriSrc = pd.boriJoined ? v2Url('bori/down_1.png') : '';
-  const jTag = j && typeof jobTag === 'function' ? jobTag(j) : '';
-
-  // 1) 메이플식 착용 장비 페이퍼돌 (좌 3슬롯 · 중앙 캐릭터 · 우 4슬롯)
-  const leftSlots = ['hat', 'armor', 'shoes'].filter(s => SLOTS.includes(s));
-  const rightSlots = ['weapon', 'glove', 'bag', 'lens'].filter(s => SLOTS.includes(s));
-  const dollHtml = `<div class="v2eq-doll">`
-    + `<div class="v2eq-hd"><b>🛡 ${isEn ? 'Equipped Gear' : '착용 장비'}</b><small>${isEn ? 'Tap a slot to enhance or reforge' : '부위를 누르면 아래에서 바로 강화·재련'}</small></div>`
-    + `<div class="v2eq-stage">`
-    + `<div class="v2eq-col">${leftSlots.map(s => v2EqSlotBtn(pd, s, curSel)).join('')}</div>`
-    + `<div class="v2eq-center"><div class="v2eq-av"><img class="v2eq-hee" src="${heeSrc}" alt="">${boriSrc ? `<img class="v2eq-bori" src="${boriSrc}" alt="">` : ''}</div>${jTag ? `<div class="v2eq-jtag">${jTag}</div>` : ''}</div>`
-    + `<div class="v2eq-col">${rightSlots.map(s => v2EqSlotBtn(pd, s, curSel)).join('')}</div>`
-    + `</div></div>`;
-
-  // 2) 보유 장비 전체 수집 & 필터 정렬
   const allOwned = Object.keys(pd.inv).filter(id => ITEMS[id] && SLOTS.includes(ITEMS[id].slot));
   if (V2_INV_FILTER !== 'all' && !SLOTS.includes(V2_INV_FILTER)) V2_INV_FILTER = 'all';
   const filtered = allOwned.filter(id => V2_INV_FILTER === 'all' || ITEMS[id].slot === V2_INV_FILTER).sort((a, b) => {
@@ -814,14 +791,12 @@ function v2RenderMapleEquip() {
     V2_INV_SEL = filtered.find(id => pd.eq[ITEMS[id].slot] !== id) || filtered[0] || null;
   }
 
-  // 필터 탭
   const counts = { all: allOwned.length };
   for (const sl of SLOTS) counts[sl] = 0;
   for (const id of allOwned) counts[ITEMS[id].slot] = (counts[ITEMS[id].slot] || 0) + 1;
   const fTabs = `<button class="v2inv-tab${V2_INV_FILTER === 'all' ? ' on' : ''}" data-v2f="all">${isEn ? 'All' : '전체'}<b>${counts.all}</b></button>`
     + SLOTS.map(sl => `<button class="v2inv-tab${V2_INV_FILTER === sl ? ' on' : ''}" data-v2f="${sl}">${SLOTNAME[sl]}<b>${counts[sl] || 0}</b></button>`).join('');
 
-  // 5열 그리드 셀 (최소 15칸, 5의 배수로 빈 슬롯 채워 메이플 인벤토리 감성!)
   const minCells = Math.max(15, Math.ceil(filtered.length / 5) * 5);
   let cellsHtml = '';
   for (let i = 0; i < minCells; i++) {
@@ -841,7 +816,7 @@ function v2RenderMapleEquip() {
       + `</button>`;
   }
 
-  const invHtml = `<div class="v2inv-wrap">`
+  return `<div class="v2inv-wrap">`
     + `<div class="v2inv-hd"><b>🎒 ${isEn ? 'Inventory' : '장비 인벤토리'} <span>${allOwned.length}</span></b>`
     + `<button class="v2inv-tidy-btn${V2_TIDY_OPEN ? ' on' : ''}" data-v2tidy="1">⚙ ${isEn ? 'Merge / Tidy' : '합성 · 정리'}</button></div>`
     + (V2_TIDY_OPEN ? tidyInner : '')
@@ -849,23 +824,53 @@ function v2RenderMapleEquip() {
     + `<div class="v2inv-grid">${cellsHtml}</div>`
     + v2InvDetailHtml(pd, V2_INV_SEL)
     + `</div>`;
+}
+
+function v2RenderMapleEquip() {
+  const body = $('#mbody');
+  const pd = G.pd, st = G.st;
+  if (!body || !pd || !st) return;
+  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
+
+  const statsEl = body.querySelector('.stats');
+  const eqdetEl = body.querySelector('.eqdet');
+  const setEls = [...body.querySelectorAll('.eqset')];
+
+  const curSel = (typeof ENH_SEL !== 'undefined' && SLOTS.includes(ENH_SEL.h)) ? ENH_SEL.h : SLOTS[0];
+  const j = v2ActiveJob(pd);
+  const heeSrc = v2Url(v2HeeRel('down_0', j));
+  const boriSrc = pd.boriJoined ? v2Url('bori/down_1.png') : '';
+  const jTag = j && typeof jobTag === 'function' ? jobTag(j) : '';
+
+  const leftSlots = ['hat', 'armor', 'shoes'].filter(s => SLOTS.includes(s));
+  const rightSlots = ['weapon', 'glove', 'bag', 'lens'].filter(s => SLOTS.includes(s));
+  const dollHtml = `<div class="v2eq-doll">`
+    + `<div class="v2eq-hd"><b>🛡 ${isEn ? 'Equipped Gear' : '착용 장비'}</b><small>${isEn ? 'Tap a slot to enhance or reforge' : '부위를 누르면 아래에서 바로 강화·재련'}</small></div>`
+    + `<div class="v2eq-stage">`
+    + `<div class="v2eq-col">${leftSlots.map(s => v2EqSlotBtn(pd, s, curSel)).join('')}</div>`
+    + `<div class="v2eq-center"><div class="v2eq-av"><img class="v2eq-hee" src="${heeSrc}" alt="">${boriSrc ? `<img class="v2eq-bori" src="${boriSrc}" alt="">` : ''}</div>${jTag ? `<div class="v2eq-jtag">${jTag}</div>` : ''}</div>`
+    + `<div class="v2eq-col">${rightSlots.map(s => v2EqSlotBtn(pd, s, curSel)).join('')}</div>`
+    + `</div></div>`;
 
   body.innerHTML = dollHtml
     + (statsEl ? statsEl.outerHTML : '')
     + (eqdetEl ? eqdetEl.outerHTML : '')
     + setEls.map(e => e.outerHTML).join('')
-    + invHtml;
+    + v2BuildInvHtml(pd);
 
-  // 그리드/필터/정리 위임 클릭 핸들러 1회 바인딩
+  // 그리드/필터/정리 위임 클릭 핸들러 1회 바인딩 (스크롤 위치 유지!)
   if (!body.dataset.v2invBound) {
     body.dataset.v2invBound = '1';
     body.addEventListener('click', (ev) => {
       const fBtn = ev.target.closest('[data-v2f]');
       if (fBtn) {
+        const prevY = body.scrollTop;
         V2_INV_FILTER = fBtn.getAttribute('data-v2f') || 'all';
         V2_INV_SEL = null;
         if (typeof sfx === 'function') sfx('ui');
-        renderMenu(true);
+        const wrap = body.querySelector('.v2inv-wrap');
+        if (wrap && G.pd) wrap.outerHTML = v2BuildInvHtml(G.pd);
+        body.scrollTop = prevY;
         return;
       }
       const cBtn = ev.target.closest('[data-v2id]');
@@ -880,9 +885,12 @@ function v2RenderMapleEquip() {
       }
       const tBtn = ev.target.closest('[data-v2tidy]');
       if (tBtn) {
+        const prevY = body.scrollTop;
         V2_TIDY_OPEN = !V2_TIDY_OPEN;
         if (typeof sfx === 'function') sfx('ui');
-        renderMenu(true);
+        const wrap = body.querySelector('.v2inv-wrap');
+        if (wrap && G.pd) wrap.outerHTML = v2BuildInvHtml(G.pd);
+        body.scrollTop = prevY;
       }
     });
   }
