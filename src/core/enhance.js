@@ -54,17 +54,33 @@ export function canDismantle(id) { const it = ITEMS[id], pd = G.pd; return !!(it
 export function dismantle(ids) { let s = 0, n = 0; for (const id of ids) { if (!canDismantle(id)) continue; s += stoneYield(id); n++; dropItem(G.pd, id); } G.pd.stones = (G.pd.stones || 0) + s; return { n, s }; }
 export function enhOdds(lv, useStone) { let p = ENH_P[lv], dn = ENH_DOWN[lv], ds = ENH_DEST[lv]; if (useStone) { const add = Math.min(0.1, 1 - p); p += add; const take = Math.min(add, dn); dn -= take; } return { p, dn, ds, protect: !!useStone }; }
 const enhTarget = slot => BSLOTS.includes(slot) ? (G.pd.beq || {})[slot] : G.pd.eq[slot || 'weapon'];
+/** 강화 장인의 기운 (0~100, 100 도달 시 다음 강화·돌파 100% 확정 성공) */
+export const PITY_MAX = 100;
+export const enhPityOf = (pd, id) => Math.min(PITY_MAX, Math.max(0, (pd && pd.pity && pd.pity[id]) || 0));
+export const GEAR_TIERS = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'];
+/** 장비 계층 정보 (T1~T6 · 강화 한도 · 돌파 가능 여부) */
+export function gearTierOf(id) {
+  const it = ITEMS[id], r = it ? Math.min(5, Math.max(0, it.rar || 0)) : 0;
+  const eff = capRar(id);
+  return { t: r + 1, tag: GEAR_TIERS[r] || 'T1', rar: r, cap: enhCap(id), top: enhTop(id), brk: eff >= BRK_RAR };
+}
+
 export function tryEnhance(useStone, slot) {
   const pd = G.pd, wid = enhTarget(slot); if (!wid) return null; pd.enh = pd.enh || {}; const en = pd.enh[wid] || 0; if (en >= enhCap(wid)) return null;
   const cost = enhCost(en), sc = enhStoneCost(en); if (pd.gold < cost || (useStone && (pd.stones || 0) < sc)) return null;
   pd.gold -= cost; if (useStone) pd.stones -= sc; pd.stats.enhTry = (pd.stats.enhTry || 0) + 1;
+  pd.pity = pd.pity || {};
+  const pityFull = enhPityOf(pd, wid) >= PITY_MAX;
   const o = enhOdds(en, useStone), r = Math.random(); let res;
-  if (r < o.p) { pd.enh[wid] = en + 1; res = 'up'; }
-  else if (r < o.p + o.dn) { pd.enh[wid] = Math.max(0, en - 1); res = 'down'; }
-  else if (r < o.p + o.dn + o.ds) { if (o.protect) { pd.enh[wid] = Math.max(0, en - 1); res = 'saved'; } else { pd.enh[wid] = Math.min(en, enhReset(en)); res = 'boom'; } }
-  else res = 'keep';
+  if (pityFull || r < o.p) { pd.enh[wid] = en + 1; pd.pity[wid] = 0; res = 'up'; }
+  else {
+    pd.pity[wid] = Math.min(PITY_MAX, enhPityOf(pd, wid) + (en >= 20 ? 25 : 20));
+    if (r < o.p + o.dn) { pd.enh[wid] = Math.max(0, en - 1); res = 'down'; }
+    else if (r < o.p + o.dn + o.ds) { if (o.protect) { pd.enh[wid] = Math.max(0, en - 1); res = 'saved'; } else { pd.enh[wid] = Math.min(en, enhReset(en)); res = 'boom'; } }
+    else res = 'keep';
+  }
   emit('daily', 'enh'); if (res === 'up') emit('guide', 'enh');
-  calcStats(); saveGame(); return { res, from: en, to: pd.enh[wid], id: wid };
+  calcStats(); saveGame(); return { res, from: en, to: pd.enh[wid], id: wid, pity: pd.pity[wid] || 0 };
 }
 // ---------- 한계 돌파 (+26~+30): +25 장비만. 강화석이 많이 들고 성공률 낮음, 실패해도 하락·파괴 없음. 단계마다 장비 기본 능력치 +3% ----------
 export const BRK_MAX = 30, BRK_STONE = RULES.enh.brkStone, BRK_P = [0.09, 0.07, 0.05, 0.04, 0.03], BRK_STEP = 0.03;
@@ -74,11 +90,58 @@ export function tryBreak(slot) {
   const pd = G.pd, wid = enhTarget(slot); if (!wid) return null; pd.enh = pd.enh || {}; const en = pd.enh[wid] || 0;
   if (en < ENH_MAX || en >= BRK_MAX || !brkOk(wid)) return null; const c = brkCost(en);
   if (pd.gold < c.gold || (pd.stones || 0) < c.stones) return null;
-  pd.gold -= c.gold; pd.stones -= c.stones; const up = Math.random() < c.p; if (up) pd.enh[wid] = en + 1;
+  pd.gold -= c.gold; pd.stones -= c.stones;
+  pd.pity = pd.pity || {};
+  const pityFull = enhPityOf(pd, wid) >= PITY_MAX;
+  const up = pityFull || Math.random() < c.p;
+  if (up) { pd.enh[wid] = en + 1; pd.pity[wid] = 0; }
+  else pd.pity[wid] = Math.min(PITY_MAX, enhPityOf(pd, wid) + 15);
   pd.stats.brkTry = (pd.stats.brkTry || 0) + 1; emit('daily', 'enh');
-  calcStats(); saveGame(); return { res: up ? 'up' : 'keep', from: en, to: pd.enh[wid], id: wid };
+  calcStats(); saveGame(); return { res: up ? 'up' : 'keep', from: en, to: pd.enh[wid], id: wid, pity: pd.pity[wid] || 0 };
 }
 export const sellPrice = id => { const it = ITEMS[id]; return it.price ? Math.floor(it.price * 0.3) : [40, 150, 400, 800, 1600, 3200][it.rar]; };
+
+// ---------- 강화 계승 (Phase 4: 하위 티어 장비의 강화를 같은 부위 상위/새 장비로 계단식 이전) ----------
+/** 강화 계승 계획: fromId → toId (같은 부위, 등급 차이에 따라 -1~-3 패널티, 최소 +1 보존) */
+export function transferPlan(/** @type {SaveData} */ pd, fromId, toId) {
+  if (!pd || !fromId || !toId || fromId === toId) return null;
+  const a = ITEMS[fromId], b = ITEMS[toId];
+  if (!a || !b || a.slot !== b.slot || !pd.inv[fromId] || !pd.inv[toId]) return null;
+  const fromEnh = (pd.enh || {})[fromId] || 0, toEnh = (pd.enh || {})[toId] || 0;
+  if (fromEnh <= 0) return null;
+  const gap = Math.max(0, (b.rar || 0) - (a.rar || 0));
+  const pen = gap === 0 ? 1 : gap === 1 ? 2 : 3;
+  const cap = enhTop(toId);
+  const nextEnh = Math.min(cap, Math.max(1, fromEnh - pen));
+  if (nextEnh <= toEnh) return null;
+  const gold = Math.round(enhCost(Math.min(nextEnh, ENH_MAX - 1)) * 2);
+  const stones = Math.max(5, nextEnh * 2);
+  const canPay = (pd.gold || 0) >= gold && (pd.stones || 0) >= stones;
+  return { fromId, toId, fromEnh, toEnh, nextEnh, pen, gold, stones, canPay };
+}
+/** 현재 착용 중인 toId 에 계승할 수 있는 같은 부위 장비 후보 목록 (결과 단계 높은 순) */
+export function transferList(/** @type {SaveData} */ pd, toId) {
+  if (!pd || !toId || !ITEMS[toId]) return [];
+  const sl = ITEMS[toId].slot, out = [];
+  for (const k of Object.keys(pd.inv || {})) {
+    if (k === toId || !ITEMS[k] || ITEMS[k].slot !== sl) continue;
+    const p = transferPlan(pd, k, toId);
+    if (p) out.push(p);
+  }
+  return out.sort((x, y) => y.nextEnh - x.nextEnh || y.fromEnh - x.fromEnh);
+}
+/** 강화 계승 실행 (fromId 강화 → 0, toId 강화 → nextEnh, 골드·강화석 소모) */
+export function transferDo(/** @type {SaveData} */ pd, fromId, toId) {
+  const p = transferPlan(pd, fromId, toId);
+  if (!p || !p.canPay) return null;
+  pd.gold -= p.gold; pd.stones = (pd.stones || 0) - p.stones;
+  pd.enh = pd.enh || {};
+  pd.enh[toId] = p.nextEnh;
+  pd.enh[fromId] = 0;
+  if (pd.pity) { pd.pity[fromId] = 0; pd.pity[toId] = 0; }
+  if (G.pd === pd) { calcStats(); saveGame(); }
+  return p;
+}
 
 // ---------- 같은 장비 합치기 (12/7 게시판 7번 이신모찌 「거래소에서 산 무기가 가진 무기와 합쳐지지 않음 → 강화 높은 쪽으로 귀속, 쓴 강화석·골드 돌려주기」) ----------
 // 같은 장비 여러 개 → 강화가 가장 높은 하나(같으면 레벨 높은 것·착용 중인 것)만 남김. 나머지는:

@@ -314,5 +314,13 @@
  "ui/menu.211": "Bori Bond reached Lv.{lv}! Bori wags happily ♥",
  "ui/menu.212": "Petted Bori! Bond XP +{xp} ♥",
  "ui/menu.213": "Fed {name} to Bori! Bond XP +{xp} ♥",
- "ui/menu.214": "Bori style changed: {name}"
+ "ui/menu.214": "Bori style changed: {name}",
+ "ui/menu.215": "Artisan Energy (Pity)",
+ "ui/menu.216": "100% · Next attempt guaranteed!",
+ "ui/menu.217": "Enhance Transfer",
+ "ui/menu.218": "Transfer level from same-slot gear (donor resets to +0)",
+ "ui/menu.219": "Cost: {gold}G · {stones} Stones",
+ "ui/menu.220": "Transfer",
+ "ui/menu.221": "Transfer +{fromEnh} from \"{from}\" to \"{to}\" (+{nextEnh})?\nCost: {gold}G + {stones} Stones (donor resets to +0)",
+ "ui/menu.222": "Enhance transferred! \"{to}\" +{nextEnh}"
 }

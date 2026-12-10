@@ -61,6 +61,7 @@ const ACH = [
   { id: 'tw50', t: tt('features/achv.71'), d: tt('features/achv.72'), tier: 4, v: pd => towerBest(pd), g: 50 },
   // 한정 칭호 (가진 사람만 목록에 보임, 업적 보상 없음)
   { id: 'beta', t: tt('features/achv.73'), d: tt('features/achv.74'), tier: 4, sp: 1, v: pd => pd.pack && pd.pack.got ? 1 : 0, g: 1 },
+  { id: 's2pioneer', t: tt('features/achv.85'), d: tt('features/achv.86'), tier: 4, sp: 1, v: pd => pd.s2Gift ? 1 : 0, g: 1 },
 ];
 export const ACH_BY = Object.fromEntries(ACH.map(a => [a.id, a]));
 const achGoal = (a, pd) => typeof a.g === 'function' ? a.g(pd) : a.g;

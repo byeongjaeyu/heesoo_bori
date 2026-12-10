@@ -32,7 +32,7 @@ import { shareOpen } from '../features/share.js';
 import { RAID, raidBossURL, raidOpen } from '../net/raid.js';
 import { achTag } from '../features/achv.js';
 import { idleClaim, idleReady, idleTake, idleTileHtml } from '../features/idle.js';
-import { pack2Open, pack2Seen, packOpen, packSeen, packTileHtml } from '../features/pack.js';
+import { pack2Open, pack2Seen, packOpen, packSeen, packTileHtml, s2GiftOpen } from '../features/pack.js';
 import { msOpen, msReady, msTake, msTileHtml } from '../features/goal.js';
 import { towerOpen } from '../play/tower.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
@@ -157,6 +157,7 @@ export function showTitle() {
   if ($('#tPack')) $('#tPack').onclick = () => { audioInit(); packOpen(); };
   if ($('#tJob')) $('#tJob').onclick = () => { audioInit(); lobbyMenu('job'); };
   if ($('#tPack2')) $('#tPack2').onclick = () => { audioInit(); pack2Open(); };
+  if ($('#tS2Gift')) $('#tS2Gift').onclick = () => { audioInit(); s2GiftOpen(); };
   if ($('#tIdle')) $('#tIdle').onclick = () => { audioInit(); idleClaim(); };
   if ($('#tQuest')) $('#tQuest').onclick = () => { audioInit(); sfx('select'); sheetShow(''); lobbyMenu('quest'); };
   if ($('#tGoal')) $('#tGoal').onclick = () => { audioInit(); sfx('select'); msOpen(); };

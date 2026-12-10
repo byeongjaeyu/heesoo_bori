@@ -66,7 +66,7 @@ export function pack2Seen(saved) {
   try { localStorage.setItem(SAVEKEY, JSON.stringify(saved)); } catch (e) { }
   if (G.pd && G.pd !== saved && G.pd.sid === saved.sid) G.pd.pack2 = Object.assign({}, saved.pack2);
 }
-function pack2TileHtml(pd) { const ms = pack2Left(pd); return ms > 0 ? tt('features/pack.7', { v1: iconURL('px_gift', ICONS.gift), v2: packLeftTxt(ms) }) : ''; }
+function pack2TileHtml(pd) { const ms = pack2Left(pd); if (ms > 0) return tt('features/pack.7', { v1: iconURL('px_gift', ICONS.gift), v2: packLeftTxt(ms) }); return s2GiftTileHtml(pd); }
 function pack2ItemsHtml() {
   const it = ITEMS[PACK2.weapon];
   return tt('features/pack.8', { v1: itemURL(PACK2.weapon), rar: it.rar, name: it.name, enh: PACK2.enh })
@@ -86,4 +86,33 @@ function pack2Claim() {
   pd.pack2 = Object.assign({}, pd.pack2, { got: Date.now() });
   G.pd = pd; saveGame(); sfx('lvl');
   $('#packBody').innerHTML = tt('features/pack.12', { v1: PXI('gift'), v2: pack2ItemsHtml(), v3: defOf(pd.eq.weapon) === id ? tt('features/pack.10') : tt('features/pack.11') });
+}
+
+// ===================== 시즌 2 리뉴얼 감사 선물 (기존·복귀 모험가 1회 무료) =====================
+export const S2_GIFT = { stones: 2000, gold: 3000000, auto: 2 * 3600, food: 'eel', foodN: 5, title: 's2pioneer' };
+export const s2GiftReady = pd => !!(pd && !pd.s2Gift && (pd.lv >= 10 || (pd.cleared || 0) >= 1));
+export function s2GiftTileHtml(pd) {
+  return s2GiftReady(pd) ? `<button class="ticon tpack" id="tS2Gift"><img src="${iconURL('px_gift', ICONS.gift)}" alt=""><small>${tt('features/pack.13')}</small><em class="tpt">S2</em></button>` : '';
+}
+function s2GiftItemsHtml() {
+  return rewardCards([{ kind: 'stones', amount: S2_GIFT.stones }, { kind: 'gold', amount: S2_GIFT.gold }, { kind: 'auto', amount: S2_GIFT.auto }], true)
+    + `<div class="pkit">${tt('features/pack.14', { n: S2_GIFT.foodN, v1: achTag(S2_GIFT.title) })}</div>`;
+}
+export function s2GiftOpen() {
+  const pd = loadGame(); if (!s2GiftReady(pd)) { showTitle(); return; }
+  $('#packBody').innerHTML = `<div class="pkhd">${PXI('gift')}<b>${tt('features/pack.15')}</b><small>${tt('features/pack.16')}</small></div>${s2GiftItemsHtml()}`
+    + `<button class="btn pk" id="packGo">${tt('features/pack.17')}</button>`;
+  $('#packGo').onclick = s2GiftClaim; $('#pack').hidden = false; sfx('select');
+}
+export function s2GiftClaim() {
+  const pd = loadGame(); if (!s2GiftReady(pd)) { $('#pack').hidden = true; showTitle(); return; }
+  pd.stones = (pd.stones || 0) + S2_GIFT.stones;
+  pd.gold = (pd.gold || 0) + S2_GIFT.gold;
+  pd.autoBonus = (pd.autoBonus || 0) + S2_GIFT.auto;
+  pd.foods = pd.foods || {}; pd.foods[S2_GIFT.food] = (pd.foods[S2_GIFT.food] || 0) + S2_GIFT.foodN;
+  pd.ach = Object.assign({}, pd.ach, { [S2_GIFT.title]: Date.now() });
+  if (!pd.title) pd.title = S2_GIFT.title;
+  pd.s2Gift = Date.now();
+  G.pd = pd; saveGame(); sfx('lvl');
+  $('#packBody').innerHTML = `<div class="pkhd">${PXI('gift')}<b>${tt('features/pack.18')}</b></div>${s2GiftItemsHtml()}`;
 }

@@ -924,7 +924,7 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .cooppings{display:flex;gap:4px;flex-wrap:wrap}.cooppings .btn{font-size:11px;padding:4px 7px;flex:1}
 .cooplog{background:#3a2318;color:#fdf3dc;border-radius:8px;padding:6px 8px;font-size:11px;line-height:1.45}
 .coopacts{display:flex;gap:6px}.coopacts .btn:first-child{flex:2}.coopacts .btn:last-child{flex:1}
-#coopHud{position:absolute;top:calc(var(--sat) + 112px);left:calc(var(--sal) + 8px);width:154px;background:rgba(58,35,24,.88);border:2.5px solid #c99968;border-radius:8px;padding:5px 6px;color:#fdf3dc;font-size:10px;box-shadow:0 0 0 2px var(--ink),0 3px 0 rgba(20,10,5,.38)}
+#coopHud{position:absolute;top:calc(var(--sat) + 164px);left:calc(var(--sal) + 8px);width:154px;background:rgba(58,35,24,.88);border:2.5px solid #c99968;border-radius:8px;padding:5px 6px;color:#fdf3dc;font-size:10px;box-shadow:0 0 0 2px var(--ink),0 3px 0 rgba(20,10,5,.38)}
 .chhd{font-weight:bold;color:#ffd84a;margin-bottom:3px;font-size:10px;text-align:center}
 .chrow{display:flex;align-items:center;gap:4px;margin-top:2px}.chrow.me{color:#ffe88a;font-weight:bold}.chrow.dead{opacity:.55}
 .chnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:3px}.chnm i{width:6px;height:6px;border-radius:50%;flex:none}
@@ -934,3 +934,31 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .coopmvp>b{display:block;color:#b83862;margin-bottom:5px;text-align:center}
 .coopmvp>small{display:block;margin-top:5px;color:#2c6aa8;font-weight:bold;text-align:center}
 .cmr{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 4px;border-radius:5px}.cmr.me{background:#fff3cc;font-weight:bold}
+
+/* Phase 4: 장비 계층 배지(T1~T6) · 장인의 기운 천장 게이지 · 강화 계승 · 시즌 2 감사 선물 */
+.gtier{display:inline-block;padding:1px 5px;margin-right:4px;border-radius:5px;font-size:9.5px;font-weight:900;line-height:1.25;vertical-align:middle;border:1.5px solid var(--ink);letter-spacing:.3px}
+.gtier.t1{background:#e7dfd2;color:#5a463a}
+.gtier.t2{background:#d4f0dc;color:#1e6b3a}
+.gtier.t3{background:#d6e9ff;color:#1d5490}
+.gtier.t4{background:#ebd8ff;color:#5a248c}
+.gtier.t5{background:#ffe8b8;color:#8c4a00}
+.gtier.t6{background:linear-gradient(135deg,#ffd84a,#ff6b9d);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.pitybar{width:100%;margin-top:6px;padding:5px 7px;background:#fdf4e3;border:2px solid #c99968;border-radius:7px}
+.pityhd{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#5a463a;margin-bottom:3px}
+.pityhd b{color:#8a3818}.pityhd span{font-weight:bold;color:#b8581a}
+.pitytr{height:7px;background:#3a2318;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.pitytr i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ffd84a);transition:width .25s}
+.pitybar.full{background:#fff6cc;border-color:#d49000;box-shadow:0 0 0 2px rgba(255,216,74,.45) inset}
+.pitybar.full .pityhd span{color:#b83862}
+.pitybar.full .pitytr i{background:linear-gradient(90deg,#ff6b9d,#ffd84a)}
+.trbox{margin-top:7px;padding:8px 9px;background:#fdf4e3;border:2.5px solid var(--ink);border-radius:9px}
+.trhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11.5px}
+.trhd b{color:#7a3818}.trhd small{font-size:10px;color:#6a5442}
+.trrow{display:flex;align-items:center;gap:7px;padding:5px 6px;background:#fffaf0;border:2px solid #d4bfa0;border-radius:7px;margin-top:4px}
+.trrow img{width:28px;height:28px;image-rendering:pixelated;object-fit:contain;flex:none}
+.trmid{flex:1;min-width:0}.trmid b{display:block;font-size:11.5px;color:#3a2318;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trmid small{display:block;font-size:10px;color:#6a5442}
+.pkhd{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:8px;text-align:center}
+.pkhd b{font-size:17px;color:#b83862}.pkhd small{font-size:11.5px;color:#5a463a}
+.pkit{margin:6px 0 10px;padding:7px 9px;background:#fffaf0;border:2px solid #d4bfa0;border-radius:8px;font-size:12px;text-align:center;color:#3a2318}
+

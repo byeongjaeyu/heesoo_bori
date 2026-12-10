@@ -80,3 +80,108 @@ describe('tryEnhance', () => {
     pd.inv[id] = 1; expect(g.canDismantle(id)).toBe(true); pd.enh[id] = 1; expect(g.canDismantle(id)).toBe(false);
   });
 });
+
+describe('Phase 4: 장비 계층(T1~T6) · 장인의 기운 천장 · 강화 계승 · 6장 허니문 세트 · 시즌 2 선물', () => {
+  test('gearTierOf: 등급별 T1~T6 계층 및 최대 강화/돌파 정보 반환', () => {
+    const r2 = Object.keys(g.ITEMS).find(k => g.ITEMS[k].rar === 2);
+    expect(g.gearTierOf('fist')).toMatchObject({ t: 1, tag: 'T1', cap: 10, top: 10, brk: false });
+    expect(g.gearTierOf('umbrella')).toMatchObject({ t: 2, tag: 'T2', cap: 15, top: 15, brk: false });
+    expect(g.gearTierOf(r2)).toMatchObject({ t: 3, tag: 'T3', cap: 20, top: 20, brk: false });
+    expect(g.gearTierOf('lightstick')).toMatchObject({ t: 4, tag: 'T4', cap: 25, top: 25, brk: false });
+    expect(g.gearTierOf('hm_beret')).toMatchObject({ t: 5, tag: 'T5', cap: 25, top: 30, brk: true });
+    expect(g.gearTierOf('hm_selfie')).toMatchObject({ t: 6, tag: 'T6', cap: 25, top: 30, brk: true });
+  });
+
+  test('장인의 기운(Pity): 강화 실패 시 누적(+20/+25), 100% 시 랜덤 0.9999에도 확정 성공 후 0 리셋', () => {
+    const pd = fresh({ gold: 1e9, stones: 1e5 });
+    pd.inv.hm_selfie = 1; pd.eq.weapon = 'hm_selfie'; pd.enh.hm_selfie = 10;
+    // 5연패 → +20 × 5 = 100%
+    for (let i = 0; i < 5; i++) {
+      pd.enh.hm_selfie = 10;
+      const r = withRandom(0.9999, () => g.tryEnhance(false, 'weapon'));
+      expect(r.res).toBe('keep');
+    }
+    expect(g.enhPityOf(pd, 'hm_selfie')).toBe(g.PITY_MAX);
+    // 100% 상태에서는 r = 0.9999 여도 확정 성공 & pity 0 리셋
+    const ok = withRandom(0.9999, () => g.tryEnhance(false, 'weapon'));
+    expect(ok.res).toBe('up');
+    expect(ok.to).toBe(11);
+    expect(g.enhPityOf(pd, 'hm_selfie')).toBe(0);
+  });
+
+  test('한계 돌파(+25→+26)에도 장인의 기운(+15/실패) 누적 및 100% 확정 적용', () => {
+    const pd = fresh({ gold: 1e9, stones: 1e6 });
+    pd.inv.hm_selfie = 1; pd.eq.weapon = 'hm_selfie'; pd.enh.hm_selfie = 25;
+    pd.pity = { hm_selfie: 85 };
+    const f = withRandom(0.9999, () => g.tryBreak('weapon'));
+    expect(f.res).toBe('keep');
+    expect(g.enhPityOf(pd, 'hm_selfie')).toBe(100);
+    const ok = withRandom(0.9999, () => g.tryBreak('weapon'));
+    expect(ok.res).toBe('up');
+    expect(ok.to).toBe(26);
+    expect(g.enhPityOf(pd, 'hm_selfie')).toBe(0);
+  });
+
+  test('강화 계승(transferPlan / transferList / transferDo): 같은 부위 계단식 이전, 원본 +0, 비용 차감', () => {
+    const pd = fresh({ gold: 1e8, stones: 5000 });
+    pd.inv.lightstick = 1; pd.enh.lightstick = 18; // rar 2 (T3)
+    pd.inv.hm_selfie = 1; pd.eq.weapon = 'hm_selfie'; // rar 5 (T6), gap 3 → penalty -3 → +15
+    const list = g.transferList(pd, 'hm_selfie');
+    expect(list.length).toBeGreaterThanOrEqual(1);
+    const p = list[0];
+    expect(p.fromId).toBe('lightstick');
+    expect(p.nextEnh).toBe(15);
+    expect(p.pen).toBe(3);
+    expect(p.canPay).toBe(true);
+    const g0 = pd.gold, s0 = pd.stones;
+    const res = g.transferDo(pd, 'lightstick', 'hm_selfie');
+    expect(res).toBeTruthy();
+    expect(pd.enh.hm_selfie).toBe(15);
+    expect(pd.enh.lightstick).toBe(0);
+    expect(pd.gold).toBe(g0 - p.gold);
+    expect(pd.stones).toBe(s0 - p.stones);
+    // 이미 +15인데 원본이 +0이면 재계승 불가
+    expect(g.transferPlan(pd, 'lightstick', 'hm_selfie')).toBeNull();
+  });
+
+  test('6장 유럽 허니문 5종 세트: 보스 드롭·도감(hm6)·단계별 세트 보너스(hm_set) 연동', () => {
+    const ids = ['hm_selfie', 'hm_beret', 'hm_trench', 'hm_loafer', 'hm_carrier'];
+    for (const id of ids) {
+      expect(g.ITEMS[id]).toBeTruthy();
+      expect(g.ITEMS[id].bossOnly).toBe(1);
+      expect(g.ITEMS[id].ch).toBe(6);
+    }
+    const hmBook = g.BOOK_SETS.find(s => s.k === 'hm6');
+    expect(hmBook).toBeTruthy();
+    expect(g.bookIds(hmBook).sort()).toEqual(ids.slice().sort());
+    const hmSet = g.EQ_SETS.find(s => s.k === 'hm_set');
+    expect(hmSet).toBeTruthy();
+    const pd = fresh();
+    g.calcStats(); const baseAtk = g.G.st.atk;
+    for (const id of ids) { pd.inv[id] = 1; pd.eq[g.ITEMS[id].slot] = id; }
+    expect(g.eqSetN(pd, hmSet)).toBe(5);
+    g.calcStats();
+    expect(g.G.st.atk).toBeGreaterThan(baseAtk * 1.5);
+  });
+
+  test('시즌 2 리뉴얼 감사 선물(S2_GIFT): 1회 수령·재화/장어/칭호 지급·중복 불가', () => {
+    const pd = fresh({ lv: 15, gold: 1000, stones: 50 });
+    expect(g.s2GiftReady(pd)).toBe(true);
+    g.saveGame();
+    g.s2GiftClaim();
+    const after = g.loadGame();
+    expect(after.s2Gift).toBeGreaterThan(0);
+    expect(after.stones).toBe(50 + g.S2_GIFT.stones);
+    expect(after.gold).toBe(1000 + g.S2_GIFT.gold);
+    expect(after.foods[g.S2_GIFT.food]).toBe(g.S2_GIFT.foodN);
+    expect(after.ach[g.S2_GIFT.title]).toBeGreaterThan(0);
+    expect(g.s2GiftReady(after)).toBe(false);
+    // 재호출 시 중복 지급 없음
+    const g1 = after.gold, s1 = after.stones;
+    g.s2GiftClaim();
+    const after2 = g.loadGame();
+    expect(after2.gold).toBe(g1);
+    expect(after2.stones).toBe(s1);
+  });
+});
+

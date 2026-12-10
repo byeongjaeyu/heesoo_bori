@@ -42,6 +42,10 @@ interface SaveData {
   foods: Record<FoodId, number>;
   /** 장비별 강화 단계 (+0 ~ +ENH_MAX) */
   enh: Record<ItemId, number>;
+  /** 강화·돌파 장인의 기운 천장 게이지 (0~100, 100이면 다음 시도 확정 성공) */
+  pity?: Record<ItemId, number>;
+  /** 시즌 2 감사 선물 수령 시각 */
+  s2Gift?: number;
   /** 장비 레벨 (같은 부위·등급 5개마다 +1) */
   ilv: Record<ItemId, number>;
   /** 장비 레벨 재료 진행도 (0~4) */
