@@ -435,6 +435,7 @@ function renderScreen() {
     ctx.restore();
   }
   v2DrawMinimap();
+  if (V2_CUTIN.active && G.state === 'dialog') v2DrawCutCard(G.time);
 }
 
 // ---------- 7. 햇살 공원 타일·분수·아치 게이트·튤립 화단·관람차 월드 리뉴얼 ----------
@@ -665,12 +666,375 @@ function jobHtml(pd) {
 
 function renderMenu(top) {
   __orig_renderMenu(top);
-  // 메뉴에서 전직 변경 시 HUD/로비 초상화도 즉시 갱신되도록 보장
   if ($('#pfImg')) $('#pfImg').src = faceURL('hee');
+  v2EnhanceMenuUI();
 }
 
-// ---------- 10. HUD & 로비 UI 패치 ----------
+/** 모험 수첩(Adventure Journal) 메뉴 상단 히어로 배너 + 탭 아이콘 + 장비 3×2 스탯 그리드 */
+function v2EnhanceMenuUI() {
+  const pd = G.pd;
+  if (!pd) return;
+  const panel = $('#menu .panel');
+  if (!panel) return;
+  // 1) 상단 그룹 탭 아이콘 부여
+  const gIcons = { grow: '⚔', me: '✨', shop: '🛒', etc: '📜' };
+  for (const b of panel.querySelectorAll('.mgrp .mg')) {
+    const g = b.getAttribute('data-g');
+    if (g && gIcons[g] && !b.dataset.v2ic) {
+      b.dataset.v2ic = '1';
+      b.innerHTML = `<i class="v2gic">${gIcons[g]}</i>` + b.innerHTML;
+    }
+  }
+  // 2) 모험가 상태 배너 (#v2MenuHero) — 전직 통일 초상화 · Lv · 전투력 · 골드 · 강화석 한눈에!
+  let hero = $('#v2MenuHero');
+  if (!hero) {
+    hero = document.createElement('div');
+    hero.id = 'v2MenuHero';
+    const mhead = panel.querySelector('.mhead');
+    if (mhead && mhead.nextSibling) panel.insertBefore(hero, mhead.nextSibling);
+    else panel.appendChild(hero);
+  }
+  let pw = 0;
+  try { pw = pvpSnap().power; } catch (e) { }
+  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
+  const j = v2ActiveJob(pd);
+  const nick = (typeof PV !== 'undefined' && PV.me && PV.me.nickname) || (isEn ? 'Heesu' : '희수');
+  const jTag = j && typeof jobTag === 'function' ? jobTag(j) : '';
+  hero.innerHTML = `<img class="v2mh-pf" src="${faceURL('hee')}" alt="">`
+    + `<div class="v2mh-info"><div class="v2mh-top"><b>${esc(nick)}</b>${jTag}<span class="v2mh-lv">Lv.${pd.lv}${pd.aw ? ' ★' + pd.aw : ''}</span></div>`
+    + `<div class="v2mh-sub">${isEn ? 'Power' : '전투력'} <b>${pw.toLocaleString()}</b></div></div>`
+    + `<div class="v2mh-cur"><span><img src="${v2Url('ui/coin.png')}" alt="">${hudGold(pd.gold)}</span><span>💎 ${(pd.stones || 0).toLocaleString()}</span></div>`;
+}
+
+// ---------- 10. 일러스트 스토리 앨범 (메뉴 > 내 희수 > 이야기) ----------
+const V2_CH_THUMB = {
+  1: { img: 'props/gate.png', bg: 'linear-gradient(135deg,#9fe0ff,#79b856)', tag: '에버랜드', tagEn: 'Everland' },
+  2: { img: 'bosses/kingbream.png', bg: 'linear-gradient(135deg,#66b8ff,#2a6cb0)', tag: '바다낚시터', tagEn: 'Sea Pier' },
+  3: { img: 'jobs/cheer/down_0.png', bg: 'linear-gradient(135deg,#ff94a0,#e45a3c)', tag: '야구장', tagEn: 'Stadium' },
+  4: { img: 'jobs/bride/down_0.png', bg: 'linear-gradient(135deg,#ffd6eb,#ff9ec7)', tag: '결혼식', tagEn: 'Wedding' },
+  5: { img: 'bori/down_1.png', bg: 'linear-gradient(135deg,#d8b8ff,#8a62c8)', tag: '꿈속', tagEn: 'Dream' },
+  6: { img: 'props/fountain.png', bg: 'linear-gradient(135deg,#ffe29a,#e09854)', tag: '유럽여행', tagEn: 'Europe' }
+};
+
+function replayHtml(pd) {
+  if (typeof REPLAY === 'undefined') return __orig_replayHtml(pd);
+  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
+  let totalOpen = 0, totalAll = 0;
+  const sections = REPLAY.map(ch => {
+    const open = ch.c === 1 || chOpen(pd, ch.c) || ch.list.some(it => it[2](pd));
+    if (!open) return '';
+    let got = 0;
+    const th = V2_CH_THUMB[ch.c] || V2_CH_THUMB[1];
+    const cards = ch.list.map((it, i) => {
+      totalAll++;
+      const ok = it[2](pd);
+      if (ok) { got++; totalOpen++; }
+      const kind = i === 0 ? 'PROLOGUE' : (i === ch.list.length - 1 ? 'ENDING' : `SCENE ${i}`);
+      const iconRel = i === ch.list.length - 1 ? 'bori/bark_0.png' : (i === 0 ? th.img : (ch.c === 1 && i === 3 ? 'bosses/mascot.png' : th.img));
+      const playTxt = isEn ? '▶ Watch Cutscene' : '▶ 컷신 감상하기';
+      const lockTxt = isEn ? '🔒 Undiscovered Story' : '🔒 아직 만나지 못한 이야기';
+      return `<button class="v2scard${ok ? '' : ' lock'}" data-m="replay" data-v="${ch.c}:${i}" ${ok ? '' : 'disabled'}>`
+        + `<div class="v2sth" style="background:${th.bg}"><img src="${v2Url(iconRel)}" alt=""><em>${kind}</em></div>`
+        + `<div class="v2sinfo"><b>${esc(it[0])}</b><small>${ok ? playTxt : lockTxt}</small></div></button>`;
+    }).join('');
+    const pct = Math.round(got / Math.max(1, ch.list.length) * 100);
+    return `<div class="v2ssec"><div class="v2shd"><div><span class="v2stag">${isEn ? th.tagEn : th.tag}</span><b>${esc(ch.name)}</b></div><small>${got} / ${ch.list.length}</small></div>`
+      + `<div class="v2sprog"><i style="width:${pct}%"></i></div><div class="v2sgrid">${cards}</div></div>`;
+  }).join('');
+  const hdTitle = isEn ? '📖 Heesu & Bori Story Album' : '📖 희수와 보리의 이야기 앨범';
+  const hdSub = isEn ? 'Replay unlocked cutscenes with 16-bit illustrations' : '모험 중 본 컷신을 일러스트와 함께 다시 감상하세요';
+  return `<div class="v2salbum-hd"><div><b>${hdTitle}</b><small>${hdSub}</small></div><span>${totalOpen} / ${Math.max(1, totalAll)}</span></div>` + sections;
+}
+
+// ---------- 11. 이야기 중간중간 나오는 시네마틱 컷신 & 일러스트 컷인 패널 ----------
+const V2_CUTIN = { theme: 'park', title: '', sub: '', t: 0, active: false };
+
+function v2EnsureCinemaDom() {
+  if (!$('#v2CinemaTop')) {
+    const top = document.createElement('div');
+    top.id = 'v2CinemaTop';
+    top.hidden = true;
+    top.innerHTML = `<div class="v2ct-l"><span class="v2ct-badge">📖 STORY</span><b id="v2CinemaTitle">희수와 보리의 이야기</b></div><div id="v2CinemaDots" class="v2ct-dots"></div>`;
+    document.body.appendChild(top);
+  }
+  if (!$('#v2CutCard')) {
+    const card = document.createElement('div');
+    card.id = 'v2CutCard';
+    card.hidden = true;
+    card.innerHTML = `<div class="v2cc-frame"><canvas id="v2CutCanvas" width="320" height="132"></canvas><div class="v2cc-cap"><b id="v2CutCap"></b><small id="v2CutSub"></small></div></div>`;
+    document.body.appendChild(card);
+  }
+}
+
+function v2PickCutTheme(who, txtStr) {
+  const sc = (typeof CUT !== 'undefined' && G.state === 'cut') ? CUT.scene : '';
+  const A = (typeof CUT !== 'undefined' && CUT.A) ? CUT.A : {};
+  if (who === 'master' || who === 'mon' || sc === 'gate' || (A.dark && A.dark > 0.45)) {
+    return { theme: 'danger', title: '✦ 어둠이 드리운 놀이공원', sub: '보랏빛 마스코트 대마왕의 위협!' };
+  }
+  if (who === 'kingbream' || sc === 'sea' || sc === 'dock') {
+    return { theme: 'sea', title: '✦ 바다낚시터의 전설', sub: '대왕 돌돔이 수면 위로 떠오른다!' };
+  }
+  if (who === 'bori' || who === 'bori2') {
+    return { theme: 'bori', title: '✦ 용감한 포메라니안 보리!', sub: '언니는 내가 지킬 거야, 멍멍!' };
+  }
+  if (who === 'hus') {
+    return { theme: 'hus', title: '✦ 오빠의 등장!', sub: '찌낚시대 하나면 뭐든 해결된다구!' };
+  }
+  if (sc === 'escape') {
+    return { theme: 'sunset', title: '✦ 노을빛 대탈출', sub: '집으로 돌아가는 길, 둘이 함께!' };
+  }
+  if (sc === 'home' || sc === 'ep2home') {
+    return { theme: 'home', title: '✦ 포근한 우리 집', sub: '희수 · 오빠 · 보리의 행복한 저녁' };
+  }
+  if (A.hee && A.hee.wed || v2ActiveJob() === 'bride') {
+    return { theme: 'wedding', title: '✦ 반짝이는 꽃길 모험', sub: '장미 꽃잎이 흩날리는 순간' };
+  }
+  if (txtStr && (txtStr.includes('보스') || txtStr.includes('대마왕') || txtStr.includes('도망'))) {
+    return { theme: 'danger', title: '✦ 긴장되는 순간!', sub: '강력한 적이 앞을 가로막는다' };
+  }
+  return { theme: 'park', title: '✦ 햇살 가득한 놀이공원', sub: '희수와 보리의 즐거운 대모험' };
+}
+
+function v2SetCinema(on, mode) {
+  v2EnsureCinemaDom();
+  const top = $('#v2CinemaTop'), card = $('#v2CutCard');
+  if (!on) {
+    V2_CUTIN.active = false;
+    if (top) top.hidden = true;
+    if (card) card.hidden = true;
+    return;
+  }
+  V2_CUTIN.active = true;
+  const pick = v2PickCutTheme('', '');
+  V2_CUTIN.theme = pick.theme;
+  V2_CUTIN.title = pick.title;
+  V2_CUTIN.sub = pick.sub;
+  if ($('#v2CinemaTitle')) $('#v2CinemaTitle').textContent = pick.title;
+  if ($('#v2CutCap')) $('#v2CutCap').textContent = pick.title;
+  if ($('#v2CutSub')) $('#v2CutSub').textContent = pick.sub;
+  if (top) {
+    top.hidden = false;
+    const badge = top.querySelector('.v2ct-badge');
+    if (badge) badge.textContent = mode === 'cut' ? '🎬 CUTSCENE' : '📖 STORY';
+  }
+  if (card) card.hidden = false;
+  v2UpdateCinemaDots();
+  v2DrawCutCard(G.time || 0);
+}
+
+function v2UpdateCinemaDots() {
+  const dots = $('#v2CinemaDots');
+  if (!dots) return;
+  if (G.state === 'cut' && typeof CUT !== 'undefined' && CUT.steps) {
+    const n = Math.min(10, CUT.steps.length);
+    const cur = Math.min(n - 1, Math.max(0, CUT.i));
+    dots.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i === cur ? 'on' : i < cur ? 'done' : ''}"></i>`).join('');
+  } else {
+    dots.innerHTML = '<i class="on"></i>';
+  }
+}
+
+/** 컷신/이야기 대화 중 상단에 살아 움직이는 16비트 일러스트 컷인 그리기 */
+function v2DrawCutCard(T) {
+  const card = $('#v2CutCard'), c = $('#v2CutCanvas');
+  if (!card || card.hidden || !c) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height;
+  g.imageSmoothingEnabled = false;
+  const th = V2_CUTIN.theme;
+  const drawIm = (rel, cx, by, h, flip) => {
+    const im = v2Img(rel); if (!im) return;
+    const w = Math.round(h * im.naturalWidth / im.naturalHeight);
+    g.save();
+    g.translate(Math.round(cx), Math.round(by));
+    if (flip) g.scale(-1, 1);
+    g.drawImage(im, Math.round(-w / 2), Math.round(-h), w, h);
+    g.restore();
+  };
+
+  if (th === 'danger') {
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#2a123e'); gr.addColorStop(0.68, '#6e286e'); gr.addColorStop(1, '#3b2518');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // 극적인 집중선(스피드 라인)
+    g.strokeStyle = 'rgba(255,216,74,0.22)'; g.lineWidth = 2;
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2 + T * 0.4;
+      g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * 42, H / 2 + Math.sin(a) * 26);
+      g.lineTo(W / 2 + Math.cos(a) * 180, H / 2 + Math.sin(a) * 120); g.stroke();
+    }
+    g.fillStyle = '#4e3c5a'; g.fillRect(0, H - 26, W, 26);
+    drawIm('props/gate.png', W / 2, H - 18, 86);
+    drawIm('bosses/mascot.png', W / 2 + Math.sin(T * 3) * 4, H - 10, 92 + Math.sin(T * 5) * 2);
+    drawIm('mons/slime_0.png', 74, H - 16 + Math.sin(T * 4) * 3, 42);
+    drawIm('mons/soldier_0.png', W - 72, H - 14, 56, true);
+  } else if (th === 'bori') {
+    const gr = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, 165);
+    gr.addColorStop(0, '#fff7cc'); gr.addColorStop(0.55, '#ffd4e6'); gr.addColorStop(1, '#f090b8');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 8; i++) {
+      const sx = (i * 47 + T * 24) % W, sy = 16 + ((i * 31) % (H - 36));
+      drawIm('ui/crit_star.png', sx, sy + 10, 14);
+    }
+    const hop = Math.abs(Math.sin(T * 7)) * 10;
+    g.fillStyle = 'rgba(59,37,24,0.2)'; g.beginPath(); g.ellipse(W / 2, H - 16, 36, 7, 0, 0, Math.PI * 2); g.fill();
+    drawIm('bori/bark_0.png', W / 2, H - 16 - hop, 78);
+    drawIm('ui/paw.png', 56, H - 30 + Math.sin(T * 4) * 5, 34);
+    drawIm('ui/paw.png', W - 56, H - 30 - Math.sin(T * 4) * 5, 34);
+  } else if (th === 'hus') {
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#72c2ff'); gr.addColorStop(0.65, '#bfe8ff'); gr.addColorStop(1, '#3b7fc4');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = 'rgba(255,255,255,0.45)';
+      g.fillRect(((i * 64 + T * 28) % (W + 40)) - 20, H - 22 + (i % 2) * 8, 28, 3);
+    }
+    drawIm('bosses/hus.png', W / 2 - 22, H - 12, 92);
+    drawIm('bosses/kingbream.png', W / 2 + 64, H - 14 + Math.sin(T * 4) * 6, 62);
+  } else if (th === 'sea') {
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#50a6f0'); gr.addColorStop(0.6, '#9fdcff'); gr.addColorStop(1, '#2568a8');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    drawIm('bosses/kingbream.png', W / 2 + Math.sin(T * 2.5) * 8, H - 14 + Math.sin(T * 4) * 5, 88);
+    drawIm(v2HeeRel('down_0', v2ActiveJob() || 'fish'), 66, H - 14, 72);
+  } else if (th === 'sunset') {
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#6a3a8a'); gr.addColorStop(0.5, '#f0866a'); gr.addColorStop(0.82, '#ffd080'); gr.addColorStop(1, '#c89b6e');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fff0a8'; g.beginPath(); g.arc(W / 2, H - 36, 26, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#decba8'; g.fillRect(0, H - 24, W, 24);
+    const f = V2_WALK_SEQ[Math.floor(T * 7) % 4];
+    drawIm(v2HeeRel(`right_${f}`, v2ActiveJob()), W / 2 - 18, H - 10, 74);
+    drawIm(`bori/run_${Math.floor(T * 9) % 3}.png`, W / 2 + 28, H - 10 - Math.abs(Math.sin(T * 8)) * 5, 38);
+  } else if (th === 'home') {
+    g.fillStyle = '#f8ead4'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#d4a376'; g.fillRect(0, H - 28, W, 28);
+    g.fillStyle = '#5e3b24'; g.fillRect(0, H - 30, W, 3);
+    // 창문 노을
+    g.fillStyle = '#3b2518'; g.fillRect(W - 86, 16, 60, 44);
+    g.fillStyle = '#ffb580'; g.fillRect(W - 83, 19, 54, 38);
+    g.fillStyle = '#fff5e4'; g.fillRect(W - 58, 19, 4, 38); g.fillRect(W - 83, 36, 54, 4);
+    drawIm(v2HeeRel('win_0', v2ActiveJob()), W / 2 - 36, H - 10, 74);
+    drawIm('bosses/hus.png', W / 2 + 34, H - 10, 78);
+    drawIm('bori/down_1.png', W / 2, H - 8, 38);
+  } else if (th === 'wedding') {
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#ffd8ec'); gr.addColorStop(0.7, '#fff4fa'); gr.addColorStop(1, '#e6d0b0');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 14; i++) {
+      const px = (i * 33 + T * 18) % W, py = (i * 23 + T * 22) % H;
+      g.fillStyle = i % 2 ? '#ff9ac8' : '#ffd84a'; g.fillRect(px, py, 4, 3);
+    }
+    drawIm('props/gate.png', W / 2, H - 14, 84);
+    drawIm('jobs/bride/win_0.png', W / 2 - 22, H - 10, 76);
+    drawIm('bori/down_1.png', W / 2 + 24, H - 10, 38);
+  } else {
+    // 햇살 가득한 놀이공원 (image.png 무드!)
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#8ad2ff'); gr.addColorStop(0.55, '#dff5ff'); gr.addColorStop(0.55, '#79b856'); gr.addColorStop(0.74, '#79b856'); gr.addColorStop(0.74, '#decba8'); gr.addColorStop(1, '#cfb893');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    drawIm('props/tree.png', 36, H - 24, 72);
+    drawIm('props/tree.png', W - 36, H - 24, 72);
+    drawIm('props/gate.png', W / 2, H - 24, 74);
+    drawIm('props/fountain.png', W / 2 + 76, H - 16, 46);
+    drawIm('mons/balloon_0.png', 74, 48 + Math.sin(T * 2.5) * 4, 30);
+    drawIm('mons/balloonb_1.png', W - 74, 44 + Math.sin(T * 2.8 + 1) * 4, 30);
+    drawIm(v2HeeRel('down_0', v2ActiveJob()), W / 2 - 24, H - 8, 72);
+    drawIm(`bori/run_${Math.floor(T * 8) % 3}.png`, W / 2 + 18, H - 8 - Math.abs(Math.sin(T * 6)) * 4, 36);
+  }
+}
+
+function drawActors(A, mid, gy, T) {
+  if (A.balloon) {
+    v2DrawPng('mons/balloon_0.png', mid + A.balloon.x * CUTK, gy + A.balloon.y + 12, 22);
+  }
+  if (A.mons) {
+    for (const m of A.mons) {
+      const p = clamp((T - m.t0) * 4, 0, 1); if (p <= 0) continue;
+      const spec = V2_MON_ANIM[m.type];
+      const by = gy + m.y - Math.abs(Math.sin(T * 3 + m.x)) * 3 - (1 - p) * 10;
+      shadow(mid + m.x * CUTK, gy + m.y, 10);
+      if (spec) {
+        const frames = spec.frames || spec.framesA;
+        v2DrawPng(frames[Math.floor(T * 4) % frames.length], mid + m.x * CUTK, by, spec.h * (m.sc || 1), { alpha: p, white: p < 0.6 });
+      } else {
+        drawSpr(monSpr(m.type), mid + m.x * CUTK, by, { alpha: p, white: p < 0.6, scale: m.sc || 1 });
+      }
+    }
+  }
+  if (A.hus) {
+    const hx = mid + A.hus.x * CUTK; shadow(hx, gy, 12);
+    if (!v2DrawPng('bosses/hus.png', hx, gy, 32)) {
+      drawSpr(A.hus.tux ? husTuxSpr() : husSpr(), hx, gy);
+    }
+  }
+  if (A.bori && A.bori.x < 400) {
+    const bx = mid + A.bori.x * CUTK, by = gy + (A.bori.y || 2); shadow(bx, by, 7);
+    drawBoriAt(bx, by, A.bori.pose, A.bori.face || 1, T, { pant: A.bori.pant, jump: A.bori.jump ? Math.round(Math.abs(Math.sin(T * 9)) * 4) : 0 });
+  }
+  if (A.leash && A.hee && A.bori) pxLine(mid + A.hee.x * CUTK + 5, gy - 7, mid + A.bori.x * CUTK - 3, gy + (A.bori.y || 2) - 6, '#e8414f');
+  if (A.hee) {
+    const hx = mid + A.hee.x * CUTK + (A.hee.shake ? Math.round(Math.sin(T * 50)) : 0), hy = gy + (A.hee.y || 0);
+    if (A.aura) { for (let i = 0; i < 10; i++) { const a = T * 2 + i * 0.63, r = 10 + Math.sin(T * 5 + i) * 2; fr(hx + Math.cos(a) * r, hy - 10 + Math.sin(a) * r * 0.9, 2, 2, i % 2 ? '#b45cff' : '#ff7ab8'); } }
+    shadow(hx, hy, 12);
+    drawHeeAt(hx, hy, A.hee.pose, A.hee.dir, T, { job: A.hee.wed ? 'bride' : v2ActiveJob(), kid: !!A.hee.kid });
+    if (A.hee.sweat) { fr(hx + 7, hy - 24, 2, 3, '#7ec8ff'); fr(hx + 7, hy - 25, 1, 1, '#7ec8ff'); }
+  }
+}
+
+function playCut(steps, onEnd) {
+  if ($('#title')) $('#title').hidden = true;
+  v2SetCinema(true, 'cut');
+  __orig_playCut(steps, onEnd);
+}
+
+function endCut() {
+  v2SetCinema(false);
+  __orig_endCut();
+}
+
+function renderCut() {
+  __orig_renderCut();
+  if (V2_CUTIN.active) {
+    v2UpdateCinemaDots();
+    v2DrawCutCard(G.time);
+  }
+}
+
+function dialog(lines, cb) {
+  v2SetCinema(true, G.state === 'cut' ? 'cut' : 'dialog');
+  __orig_dialog(lines, () => {
+    if (G.state !== 'cut') v2SetCinema(false);
+    if (cb) cb();
+  });
+}
+
+function nextLine() {
+  __orig_nextLine();
+  if (!DLG.cur) {
+    if (G.state !== 'cut') v2SetCinema(false);
+    return;
+  }
+  const pick = v2PickCutTheme(DLG.cur.who, DLG.cur.text || '');
+  V2_CUTIN.theme = pick.theme;
+  V2_CUTIN.title = pick.title;
+  V2_CUTIN.sub = pick.sub;
+  if ($('#v2CinemaTitle')) $('#v2CinemaTitle').textContent = pick.title;
+  if ($('#v2CutCap')) $('#v2CutCap').textContent = pick.title;
+  if ($('#v2CutSub')) $('#v2CutSub').textContent = pick.sub;
+  const card = $('#v2CutCard');
+  if (card) {
+    card.hidden = false;
+    card.classList.remove('pop');
+    void card.offsetWidth;
+    card.classList.add('pop');
+  }
+  v2DrawCutCard(G.time);
+}
+
+// ---------- 12. HUD & 로비 UI 패치 ----------
 function v2EnsureDom() {
+  v2EnsureCinemaDom();
   const bars = $('#hudL .bars');
   if (bars && !$('#v2SubSlots')) {
     const sub = document.createElement('div');
@@ -684,13 +1048,6 @@ function v2EnsureDom() {
     wrap.hidden = true;
     wrap.innerHTML = '<canvas id="v2Minimap" width="96" height="70"></canvas>';
     document.body.appendChild(wrap);
-  }
-  if (!$('#v2SwitchV1')) {
-    const a = document.createElement('a');
-    a.id = 'v2SwitchV1';
-    a.href = '../';
-    a.textContent = '← V1 기존 버전';
-    document.body.appendChild(a);
   }
 }
 
@@ -733,7 +1090,6 @@ function showHUD(on) {
   v2EnsureDom();
   __orig_showHUD(on);
   const mw = $('#v2MinimapWrap'); if (mw) mw.hidden = !on;
-  const sw = $('#v2SwitchV1'); if (sw) sw.hidden = !!on;
 }
 
 function setHudImages() {
@@ -763,9 +1119,8 @@ function updateHUD() {
 
 function showTitle() {
   v2EnsureDom();
+  v2SetCinema(false);
   __orig_showTitle();
-  const sw = $('#v2SwitchV1'); if (sw) sw.hidden = false;
-  // 로비 좌상단 프로필 초상화도 현재 전직에 맞춰 100% 통일!
   const pImg = $('.tprof img');
   if (pImg) pImg.src = faceURL('hee');
   const h1 = $('.ttl h1');
@@ -774,5 +1129,20 @@ function showTitle() {
     b.id = 'v2Badge';
     b.textContent = 'V2';
     h1.appendChild(b);
+  }
+  // 로비 상단 바에 깔끔하게 통합된 V1 돌아가기 칩 (떠다니는 고아 버튼 제거!)
+  const tcur = $('#tbar .tcur');
+  if (tcur && !$('#v2SwitchV1')) {
+    const a = document.createElement('a');
+    a.id = 'v2SwitchV1';
+    a.href = '../';
+    a.textContent = '← V1';
+    tcur.appendChild(a);
+  } else if (!$('#v2SwitchV1') && $('#tbar')) {
+    const a = document.createElement('a');
+    a.id = 'v2SwitchV1';
+    a.href = '../';
+    a.textContent = '← V1';
+    $('#tbar').appendChild(a);
   }
 }

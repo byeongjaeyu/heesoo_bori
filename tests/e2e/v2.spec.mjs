@@ -23,11 +23,24 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   const lobbyPortrait = await page.locator('.tprof img').getAttribute('src');
   expect(lobbyPortrait).toContain('v2-art/jobs/bride/portrait.png');
 
-  // 2. 메뉴 > 내 희수 (look 탭): 옛날 도트가 아닌 V2 16비트 미리보기 출력 확인
+  // 2. 메뉴 > 내 희수 (look 탭): 모험 수첩 상단 히어로 배너 + 옛날 도트가 아닌 V2 16비트 미리보기
   await page.evaluate(() => lobbyMenu('look'));
   await expect(page.locator('#menu')).toBeVisible();
+  await expect(page.locator('#v2MenuHero')).toBeVisible();
   const lookSrc = await page.locator('#mbody img').first().getAttribute('src');
   expect(lookSrc && (lookSrc.includes('v2-art/jobs/bride') || lookSrc.startsWith('data:image/png'))).toBe(true);
+
+  // 2-b. 메뉴 > 이야기 (story 앨범): 일러스트 스토리 카드 렌더링 + 컷신 재생 시 시네마틱 컷인 카드 출력
+  await page.evaluate(() => { setMTab('story'); renderMenu(true); });
+  await expect(page.locator('.v2salbum-hd')).toBeVisible();
+  await expect(page.locator('.v2scard').first()).toBeVisible();
+  await page.evaluate(() => {
+    dialog([{ who: 'bori', text: '멍멍! 언니 여기 봐!' }], () => {});
+  });
+  await expect(page.locator('#v2CinemaTop')).toBeVisible();
+  await expect(page.locator('#v2CutCard')).toBeVisible();
+  await expect(page.locator('#v2CutCap')).toContainText('보리');
+  await page.evaluate(() => { dlgTap(); dlgTap(); });
 
   // 3. 메뉴 > 전직 (job 탭): 5대 전직 모두 16비트 초상화 + 전신 스프라이트 표시 확인
   await page.evaluate(() => { setMTab('job'); renderMenu(true); });

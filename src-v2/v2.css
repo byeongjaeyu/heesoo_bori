@@ -446,22 +446,391 @@ body.v2 #dlg .face img {
   object-fit: cover;
 }
 #v2SwitchV1 {
-  position: fixed;
-  left: calc(var(--sal) + 10px);
-  top: calc(var(--sat) + 94px);
-  z-index: 45;
-  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
   font: inherit;
   font-size: 11px;
   font-weight: 900;
   color: #fff6dc;
   background: linear-gradient(180deg, #7a543c, #523522);
-  border: 2.5px solid var(--v2-ink);
+  border: 2px solid var(--v2-ink);
   border-radius: 99px;
   text-decoration: none;
-  box-shadow: 0 3px 0 rgba(59, 37, 24, .45);
+  box-shadow: 0 2px 0 rgba(59, 37, 24, .45);
 }
-#v2SwitchV1:active { transform: translateY(2px); }
+#v2SwitchV1:active { transform: translateY(1px); }
+
+/* ---------- 모험 수첩 (Adventure Journal) 메뉴 UX 리디자인 ---------- */
+body.v2 #menu .mgrp .mg {
+  padding: 6px 3px !important;
+  font-size: 11px !important;
+  white-space: nowrap;
+}
+.v2gic {
+  font-style: normal;
+  margin-right: 2px;
+  font-size: 10.5px;
+}
+#v2MenuHero {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  background: linear-gradient(180deg, #6b462c, #4e311d);
+  border-bottom: 3px solid var(--v2-ink);
+  color: #fff6dc;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 178, .25);
+}
+#v2MenuHero .v2mh-pf {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 2.5px solid var(--v2-ink);
+  background: #f4e0c2;
+  image-rendering: pixelated;
+  object-fit: cover;
+  flex: none;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+#v2MenuHero .v2mh-info {
+  flex: 1;
+  min-width: 0;
+}
+#v2MenuHero .v2mh-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+#v2MenuHero .v2mh-lv {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  background: #331e14;
+  border: 1.5px solid #c89a6f;
+  border-radius: 99px;
+  color: #ffe46b;
+  font-weight: 900;
+}
+#v2MenuHero .v2mh-sub {
+  font-size: 11px;
+  color: #e9d2b0;
+  margin-top: 2px;
+}
+#v2MenuHero .v2mh-sub b { color: #ffd84a; }
+#v2MenuHero .v2mh-cur {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffe46b;
+}
+#v2MenuHero .v2mh-cur span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(36, 20, 12, .55);
+  border: 1.5px solid rgba(200, 154, 111, .5);
+  border-radius: 99px;
+  padding: 1px 7px;
+}
+#v2MenuHero .v2mh-cur img { width: 13px; height: 13px; image-rendering: pixelated; }
+
+/* 장비 탭: 평면 스탯 바(.stats)를 깔끔한 3×2 목재/양피지 RPG 스탯 타일 그리드로 */
+body.v2 #mbody .wallet { display: none; }
+body.v2 #mbody .stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 6px !important;
+  padding: 8px !important;
+  background: linear-gradient(180deg, #5e3b24, #442817) !important;
+  border: 2.5px solid var(--v2-ink) !important;
+  border-radius: 10px !important;
+  margin-bottom: 9px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 178, .22), 0 3px 0 rgba(59, 37, 24, .32) !important;
+}
+body.v2 #mbody .stats > div {
+  background: linear-gradient(180deg, #fdf3de, #ebd4ac) !important;
+  border: 2px solid var(--v2-ink) !important;
+  border-radius: 7px !important;
+  padding: 4px 6px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  font-size: 9.5px !important;
+  color: #7a543c !important;
+  font-weight: bold !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+body.v2 #mbody .stats > div b {
+  font-size: 13px !important;
+  color: #3b2518 !important;
+  font-weight: 900 !important;
+  margin-top: 1px;
+}
+
+/* ---------- 일러스트 스토리 앨범 (메뉴 > 이야기) ---------- */
+.v2salbum-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: linear-gradient(180deg, #7a543c, #523522);
+  border: 3px solid var(--v2-ink);
+  border-radius: 10px;
+  color: #fff6dc;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 178, .3), 0 3px 0 rgba(59, 37, 24, .35);
+}
+.v2salbum-hd b { display: block; font-size: 13.5px; color: #ffe46b; }
+.v2salbum-hd small { display: block; font-size: 10.5px; color: #edd7b6; margin-top: 2px; }
+.v2salbum-hd span {
+  flex: none;
+  padding: 3px 9px;
+  background: #331e14;
+  border: 2px solid #d4a66a;
+  border-radius: 99px;
+  color: #ffe46b;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+.v2ssec {
+  margin-bottom: 12px;
+  padding: 9px;
+  background: rgba(255, 250, 238, .65);
+  border: 2.5px solid var(--v2-ink);
+  border-radius: 11px;
+}
+.v2shd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+  font-size: 12.5px;
+}
+.v2stag {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 1px 6px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #fff6dc;
+  background: #8a5e3c;
+  border: 1.5px solid var(--v2-ink);
+  border-radius: 5px;
+}
+.v2sprog {
+  height: 7px;
+  background: #3b2518;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.v2sprog i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ff8f5e, #ffd84a);
+}
+.v2sgrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+.v2scard {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  text-align: left;
+  background: linear-gradient(180deg, #fffaf0, #f3e0bc);
+  border: 2.5px solid var(--v2-ink);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 3px 0 rgba(59, 37, 24, .3);
+  cursor: pointer;
+}
+.v2scard:active:not(:disabled) { transform: translateY(2px); }
+.v2scard.lock { opacity: .62; filter: grayscale(.65); cursor: default; }
+.v2sth {
+  position: relative;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 2.5px solid var(--v2-ink);
+  overflow: hidden;
+}
+.v2sth img {
+  height: 50px;
+  width: auto;
+  image-rendering: pixelated;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 rgba(59, 37, 24, .35));
+}
+.v2sth em {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #fff6dc;
+  background: rgba(59, 37, 24, .82);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.v2sinfo {
+  padding: 6px 7px;
+}
+.v2sinfo b {
+  display: block;
+  font-size: 11px;
+  color: var(--v2-ink);
+  line-height: 1.3;
+  word-break: keep-all;
+}
+.v2sinfo small {
+  display: block;
+  margin-top: 3px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #c85228;
+}
+.v2scard.lock .v2sinfo small { color: #7a6858; }
+
+/* ---------- 시네마틱 컷신 레터박스 & 이야기 중간중간 일러스트 컷인 패널 ---------- */
+#v2CinemaTop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 48;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: calc(var(--sat) + 7px) 112px 7px 12px;
+  background: linear-gradient(180deg, rgba(36, 20, 12, .96), rgba(59, 37, 24, .9));
+  border-bottom: 2.5px solid #d4a66a;
+  color: #fff6dc;
+  pointer-events: none;
+}
+.v2ct-l {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  min-width: 0;
+}
+.v2ct-l b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v2ct-badge {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ffe76e, #f2a928);
+  color: #3b2518;
+  font-size: 9px;
+  font-weight: 900;
+  border: 1.5px solid var(--v2-ink);
+}
+.v2ct-dots {
+  flex: none;
+  display: flex;
+  gap: 3px;
+}
+.v2ct-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 246, 220, .28);
+  border: 1px solid rgba(255, 224, 140, .5);
+}
+.v2ct-dots i.done { background: #d4a66a; }
+.v2ct-dots i.on { width: 15px; border-radius: 99px; background: #ffd84a; }
+
+#v2CutCard {
+  position: fixed;
+  top: calc(var(--sat) + 46px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 47;
+  width: min(352px, calc(100vw - 24px));
+  pointer-events: none;
+}
+#v2CutCard.pop {
+  animation: v2cutpop .32s cubic-bezier(.22, 1.28, .36, 1);
+}
+@keyframes v2cutpop {
+  from { opacity: 0; transform: translate(-50%, -14px) scale(.94); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.v2cc-frame {
+  padding: 5px;
+  background: linear-gradient(180deg, var(--v2-wood-hi), var(--v2-wood) 30%, var(--v2-wood-dk));
+  border: 3.5px solid var(--v2-ink);
+  border-radius: 13px;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 198, .4), 0 8px 22px rgba(24, 12, 6, .55);
+}
+#v2CutCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 320 / 132;
+  border: 2.5px solid var(--v2-ink);
+  border-radius: 8px;
+  image-rendering: pixelated;
+}
+.v2cc-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 2px;
+  color: #fff6dc;
+}
+.v2cc-cap b { font-size: 11.5px; color: #ffe46b; text-shadow: 1px 1px 0 var(--v2-ink); }
+.v2cc-cap small { font-size: 10px; color: #efd9b8; text-align: right; }
+
+/* 비주얼 노벨 스타일 대화창 업그레이드 */
+body.v2 #dlg {
+  z-index: 50;
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .65), 0 6px 0 rgba(59, 37, 24, .5), 0 12px 28px rgba(20, 10, 5, .45) !important;
+}
+body.v2 #dlg #dlgName {
+  display: inline-block;
+  padding: 1px 9px;
+  margin-bottom: 4px;
+  background: linear-gradient(180deg, #7a543c, #523522);
+  color: #ffe46b !important;
+  border: 2px solid var(--v2-ink);
+  border-radius: 6px;
+  font-size: 11.5px;
+  text-shadow: 1px 1px 0 var(--v2-ink);
+}
+body.v2 #dlg #dlgName:empty { display: none; }
+body.v2 #skip {
+  top: calc(var(--sat) + 5px) !important;
+  right: 10px !important;
+  padding: 3px 10px !important;
+  font-size: 11px !important;
+  z-index: 51 !important;
+  background: linear-gradient(180deg, #fdf3de, #e2c598) !important;
+  color: var(--v2-ink) !important;
+  border: 2px solid var(--v2-ink) !important;
+  border-radius: 99px !important;
+  font-weight: 900;
+  box-shadow: 0 2px 0 rgba(59, 37, 24, .45);
+}
 
 /* ---------- 모든 메뉴 · 탭 · 카드 · 버튼 · 팝업 16비트 목재/양피지 RPG 전면 통일 ---------- */
 body.v2 .panel,

@@ -121,7 +121,8 @@ export function wrapJs(js) {
 const V2_HOOKS = [
   'drawHeeAt', 'drawBoriAt', 'drawEnemy', 'drawDrop', 'drawFx', 'renderScreen', 'drawPark',
   'renderTitle', 'buildWorld', 'faceURL', 'showHUD', 'setHudImages', 'updateHUD', 'showTitle',
-  'fighterURL', 'pvpFaceURL', 'drawRival', 'raidBossURL', 'jobHtml', 'renderMenu'
+  'fighterURL', 'pvpFaceURL', 'drawRival', 'raidBossURL', 'jobHtml', 'renderMenu',
+  'playCut', 'endCut', 'drawActors', 'renderCut', 'dialog', 'nextLine', 'replayHtml'
 ];
 
 /** 에디션 하나의 완성 HTML. globals = 이름을 전역에 둔 판(개발 서버·e2e 용 dist-test) */
