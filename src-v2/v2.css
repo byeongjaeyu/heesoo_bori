@@ -1,0 +1,485 @@
+/* ===================== 희수와 보리의 대모험 V2 · 16비트 목재/양피지 RPG 테마 ===================== */
+/* image.png 목업 100% 충실 스타일 (기존 v1 스타일에 영향 없음 — body.v2 전용) */
+
+body.v2 {
+  --v2-wood-hi: #b5855c;
+  --v2-wood: #8a5e3c;
+  --v2-wood-dk: #5e3b24;
+  --v2-ink: #3b2518;
+  --v2-parch: #f7e9cf;
+  --v2-parch-dk: #dfcaa4;
+  --v2-gold: #ffd84a;
+  background: #5b8c43;
+}
+
+/* ---------- 좌측 상단 프로필 + HP / MP / LV 목재 RPG 프레임 (image.png 동일 구조) ---------- */
+body.v2 #hudL {
+  top: calc(var(--sat) + 10px);
+  left: calc(var(--sal) + 10px);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: linear-gradient(180deg, var(--v2-wood-hi), var(--v2-wood) 22%, var(--v2-wood-dk));
+  border: 3px solid var(--v2-ink);
+  border-radius: 10px;
+  padding: 6px 9px 6px 6px;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 198, .35), 0 4px 0 rgba(59, 37, 24, .5);
+}
+
+body.v2 #hudL .pf {
+  position: relative;
+  width: 56px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+
+body.v2 #hudL .pf img {
+  width: 56px;
+  height: 56px;
+  border-radius: 7px;
+  background: #f4e0c2;
+  border: 3px solid var(--v2-ink);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .45);
+  image-rendering: pixelated;
+  object-fit: cover;
+  display: block;
+}
+
+body.v2 #hudL .pf #lv {
+  position: static;
+  width: 100%;
+  text-align: center;
+  background: linear-gradient(180deg, #6b462c, #4a2d1b);
+  color: #fff6dc;
+  border: 2px solid var(--v2-ink);
+  border-radius: 5px;
+  padding: 1px 3px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: .3px;
+  text-shadow: 1px 1px 0 var(--v2-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 178, .25);
+}
+
+body.v2 #hudL .bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 138px;
+  padding-top: 1px;
+}
+
+body.v2 #hudL .bar {
+  position: relative;
+  height: 15px;
+  background: #331e14;
+  border: 2.5px solid var(--v2-ink);
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 2px rgba(0, 0, 0, .45);
+}
+
+body.v2 #hudL .bar::before {
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  font-size: 9px;
+  font-weight: 900;
+  color: #fff8e4;
+  text-shadow: 1px 1px 0 var(--v2-ink), -1px -1px 0 var(--v2-ink), 1px -1px 0 var(--v2-ink), -1px 1px 0 var(--v2-ink);
+  letter-spacing: .3px;
+  pointer-events: none;
+}
+
+body.v2 #hudL .bar.hp::before { content: 'HP'; }
+body.v2 #hudL .bar.mp::before { content: 'MP'; }
+body.v2 #hudL .bar.xp { height: 11px; }
+body.v2 #hudL .bar.xp::before { content: 'LV.'; font-size: 8px; }
+
+body.v2 #hudL .bar.hp i {
+  background: linear-gradient(180deg, #ff8590 0%, #ef4a58 35%, #c72e3b 100%);
+}
+body.v2 #hudL .bar.mp i {
+  background: linear-gradient(180deg, #8fd4ff 0%, #3ca6f5 35%, #206fc2 100%);
+}
+body.v2 #hudL .bar.xp i {
+  background: linear-gradient(180deg, #fff18a 0%, #ffd23f 50%, #e59a18 100%);
+}
+
+body.v2 #hudL .bar span {
+  position: absolute;
+  right: 5px;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 1px 1px 0 var(--v2-ink), -1px -1px 0 var(--v2-ink);
+  z-index: 3;
+}
+
+/* HUD 좌상단 하단 미니 슬롯 (장착 무기 + 코인 — image.png 재현) */
+#v2SubSlots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+.v2ms {
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(180deg, #5e3b24, #432818);
+  border: 2px solid var(--v2-ink);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 178, .22);
+}
+.v2ms img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+.v2gmini {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 6px 0 4px;
+  background: linear-gradient(180deg, #5e3b24, #432818);
+  border: 2px solid var(--v2-ink);
+  border-radius: 5px;
+  color: #ffe46b;
+  font-size: 10.5px;
+  font-weight: 900;
+  text-shadow: 1px 1px 0 var(--v2-ink);
+}
+.v2gmini img {
+  width: 15px;
+  height: 15px;
+  image-rendering: pixelated;
+}
+
+/* 보리 미니 배지 */
+body.v2 #boriHud {
+  top: calc(var(--sat) + 104px);
+  left: calc(var(--sal) + 10px);
+  background: linear-gradient(180deg, var(--v2-parch), var(--v2-parch-dk));
+  border: 2.5px solid var(--v2-ink);
+  border-radius: 99px;
+  padding: 2px 9px 2px 3px;
+  box-shadow: 0 3px 0 rgba(59, 37, 24, .38);
+  color: var(--v2-ink);
+}
+body.v2 #boriHud img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--v2-ink);
+  background: #f4e0c2;
+  image-rendering: pixelated;
+}
+
+/* ---------- 우측 상단 컨트롤(골드·사운드·메뉴) ---------- */
+body.v2 #hudR {
+  top: calc(var(--sat) + 10px);
+  right: calc(var(--sar) + 10px);
+  gap: 5px;
+}
+body.v2 #gold {
+  display: none; /* 좌상단 목재 패널 안으로 통합 (image.png 레이아웃) */
+}
+body.v2 .hb {
+  background: linear-gradient(180deg, var(--v2-parch), var(--v2-parch-dk));
+  color: var(--v2-ink);
+  border: 3px solid var(--v2-ink);
+  border-radius: 9px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 3px 0 rgba(59, 37, 24, .45);
+  font-weight: 900;
+}
+body.v2 .hb:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(59, 37, 24, .45); }
+
+/* 중앙 상단 존·퀘스트 배너 */
+body.v2 #quest {
+  top: calc(var(--sat) + 10px);
+  background: linear-gradient(180deg, rgba(94, 59, 36, .92), rgba(66, 40, 24, .92));
+  border: 2.5px solid var(--v2-ink);
+  border-radius: 9px;
+  color: #fff6dc;
+  box-shadow: 0 3px 0 rgba(59, 37, 24, .4);
+  padding: 4px 12px;
+}
+body.v2 #quest b { color: #ffe169; text-shadow: 1px 1px 0 var(--v2-ink); }
+
+/* 보스 체력바 */
+body.v2 #bossBar {
+  top: calc(var(--sat) + 60px);
+}
+body.v2 #bossBar #bossName {
+  color: #fff6dc;
+  text-shadow: 2px 2px 0 var(--v2-ink), -1px -1px 0 var(--v2-ink);
+}
+body.v2 #bossBar .bb {
+  background: #331e14;
+  border: 3px solid var(--v2-ink);
+  border-radius: 7px;
+  box-shadow: 0 3px 0 rgba(59, 37, 24, .45);
+}
+
+/* ---------- 좌측 하단 픽셀 미니맵 (image.png 동일) ---------- */
+#v2MinimapWrap {
+  position: fixed;
+  left: calc(var(--sal) + 12px);
+  bottom: calc(var(--sab) + 12px);
+  z-index: 18;
+  padding: 4px;
+  background: linear-gradient(180deg, var(--v2-wood-hi), var(--v2-wood) 30%, var(--v2-wood-dk));
+  border: 3px solid var(--v2-ink);
+  border-radius: 9px;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 198, .35), 0 4px 0 rgba(59, 37, 24, .5);
+  pointer-events: none;
+}
+#v2Minimap {
+  display: block;
+  width: 96px;
+  height: 70px;
+  border: 2px solid var(--v2-ink);
+  border-radius: 5px;
+  image-rendering: pixelated;
+  background: #77b357;
+}
+
+/* ---------- 우측 하단 원형 목재-양피지 액션 메달리온 (image.png 아크 배치) ---------- */
+body.v2 #ctrl {
+  top: auto;
+  left: auto;
+  right: calc(var(--sar) + 14px);
+  bottom: calc(var(--sab) + 14px);
+  width: 220px;
+  height: 245px;
+}
+
+body.v2 #keyHint {
+  left: calc(var(--sal) + 124px);
+  bottom: calc(var(--sab) + 14px);
+}
+
+/* 메인 공격 버튼 (우측 하단 대형 원형 메달리온) */
+body.v2 #ctrl .atk {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 78px !important;
+  height: 78px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 38% 32%, #fff5dc 0%, #e8c99a 58%, #bc8f5e 100%) !important;
+  border: 4px solid var(--v2-ink);
+  box-shadow: inset 0 0 0 4px #8a5e3c, inset 0 0 0 6px #3b2518, 0 5px 0 rgba(59, 37, 24, .52);
+  padding: 0;
+}
+body.v2 #ctrl .atk img {
+  width: 44px !important;
+  height: 44px !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  image-rendering: pixelated;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 rgba(59, 37, 24, .35));
+}
+body.v2 #ctrl .atk:active { transform: scale(.93) translateY(2px); }
+
+/* 스킬 원형 메달리온 공통 */
+body.v2 #ctrl .sk {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #f8e8c8 0%, #d8b588 62%, #a87b4e 100%);
+  border: 3.5px solid var(--v2-ink);
+  box-shadow: inset 0 0 0 3px #7a543c, inset 0 0 0 5px #3b2518, 0 4px 0 rgba(59, 37, 24, .48);
+}
+body.v2 #ctrl .sk img {
+  width: 32px !important;
+  height: 32px !important;
+  left: 50% !important;
+  top: 48% !important;
+  transform: translate(-50%, -50%) !important;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+body.v2 #ctrl .sk small {
+  bottom: -6px;
+  background: #4a2d1b;
+  color: #fff6dc;
+  border: 1.5px solid var(--v2-ink);
+  border-radius: 6px;
+  padding: 0 5px;
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+body.v2 #ctrl .sk.ready {
+  box-shadow: inset 0 0 0 3px #ffd84a, inset 0 0 0 5px #3b2518, 0 0 12px rgba(255, 216, 74, .75), 0 4px 0 rgba(59, 37, 24, .48);
+}
+
+/* image.png 4버튼 아크 배치: bS1(좌), bS2(좌상 발바닥), bS3(상단 츄러스), bULT(좌상단), bJob(상단 우측) */
+body.v2 #bS1 { right: 86px; bottom: 4px; }
+body.v2 #bS2 { right: 72px; bottom: 72px; width: 60px; height: 60px; }
+body.v2 #bS3 { right: 6px;  bottom: 88px; width: 60px; height: 60px; }
+body.v2 #bULT {
+  right: 140px;
+  bottom: 56px;
+  width: 54px !important;
+  height: 54px !important;
+  background: radial-gradient(circle at 38% 32%, #fff0f8 0%, #e4c2e8 58%, #a678b8 100%) !important;
+}
+body.v2 #bJob { right: 74px;  bottom: 140px; width: 52px; height: 52px; }
+
+/* 물약·AUTO·동료 버튼 (우측 상단 호 위) */
+body.v2 #ctrl .food {
+  position: absolute;
+  border-radius: 50% !important;
+  width: 44px !important;
+  height: 44px !important;
+  background: radial-gradient(circle at 38% 32%, #f8e8c8, #cca574) !important;
+  border: 3px solid var(--v2-ink);
+  box-shadow: inset 0 0 0 2px #7a543c, 0 3px 0 rgba(59, 37, 24, .45);
+  color: var(--v2-ink);
+}
+body.v2 #ctrl .food img { width: 24px !important; height: 24px !important; left: 50% !important; top: 48% !important; transform: translate(-50%, -50%) !important; image-rendering: pixelated; }
+body.v2 #ctrl .food small { font-size: 8px; font-weight: 900; color: #fff6dc; background: #4a2d1b; border-radius: 4px; padding: 0 3px; }
+body.v2 #ctrl .food span { background: #3b2518; color: #ffe46b; border-radius: 6px; padding: 0 4px; font-size: 9px; }
+body.v2 #bHP { right: 12px; bottom: 160px; }
+body.v2 #bMP { right: 12px; bottom: 210px; }
+body.v2 #bAuto {
+  right: 66px;
+  bottom: 204px;
+  width: auto !important;
+  min-width: 56px;
+  height: 34px !important;
+  border-radius: 10px !important;
+  padding: 2px 7px;
+  background: linear-gradient(180deg, #f8e8c8, #d8b588) !important;
+}
+body.v2 #bAuto.on {
+  background: linear-gradient(180deg, #ffe97a, #f0a828) !important;
+}
+body.v2 #bBuddy {
+  right: 132px;
+  bottom: 120px;
+  width: auto !important;
+  min-width: 48px;
+  height: 34px !important;
+  border-radius: 10px !important;
+  padding: 2px 7px;
+  background: linear-gradient(180deg, #f8e8c8, #d8b588) !important;
+}
+
+/* ---------- 로비(타이틀) 목재/양피지 16비트 룩 ---------- */
+body.v2 #title .tprof {
+  background: linear-gradient(180deg, var(--v2-parch), var(--v2-parch-dk));
+  border: 3px solid var(--v2-ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 4px 0 rgba(59, 37, 24, .4);
+}
+body.v2 #title .tprof img {
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
+  border: 2.5px solid var(--v2-ink);
+  background: #f4e0c2;
+  image-rendering: pixelated;
+  object-fit: cover;
+}
+body.v2 #title .ttl h1 {
+  color: #fffaf0;
+  text-shadow: 0 4px 0 var(--v2-ink), 3px 0 0 var(--v2-ink), -3px 0 0 var(--v2-ink), 0 -3px 0 var(--v2-ink), 0 6px 14px rgba(59, 37, 24, .45);
+}
+#v2Badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 900;
+  vertical-align: middle;
+  color: #3b2518;
+  background: linear-gradient(180deg, #ffe76e, #f5a623);
+  border: 2.5px solid var(--v2-ink);
+  border-radius: 99px;
+  box-shadow: 0 2px 0 var(--v2-ink);
+  text-shadow: none;
+}
+body.v2 #title .tadv,
+body.v2 #title .tnav,
+body.v2 #menu .panel,
+body.v2 .dbox {
+  background: linear-gradient(180deg, #fdf3de, #eedab7);
+  border: 3px solid var(--v2-ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .55), 0 5px 0 rgba(59, 37, 24, .42);
+}
+body.v2 #dlg {
+  background: linear-gradient(180deg, #fdf3de, #ebd4ac);
+  border: 3.5px solid var(--v2-ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 5px 0 rgba(59, 37, 24, .48);
+  color: var(--v2-ink);
+}
+body.v2 #dlg .face {
+  background: #f4e0c2;
+  border: 3px solid var(--v2-ink);
+  border-radius: 8px;
+}
+body.v2 #dlg .face img {
+  image-rendering: pixelated;
+  object-fit: cover;
+}
+#v2SwitchV1 {
+  position: fixed;
+  left: calc(var(--sal) + 10px);
+  top: calc(var(--sat) + 94px);
+  z-index: 45;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff6dc;
+  background: linear-gradient(180deg, #7a543c, #523522);
+  border: 2.5px solid var(--v2-ink);
+  border-radius: 99px;
+  text-decoration: none;
+  box-shadow: 0 3px 0 rgba(59, 37, 24, .45);
+}
+#v2SwitchV1:active { transform: translateY(2px); }
+
+@media (max-width: 520px) {
+  body.v2 #hudL .pf img { width: 46px; height: 46px; }
+  body.v2 #hudL .pf { width: 46px; }
+  body.v2 #hudL .bars { min-width: 114px; }
+  #v2Minimap { width: 78px; height: 56px; }
+  body.v2 #ctrl { width: 204px; height: 205px; }
+  body.v2 #ctrl .atk { width: 68px; height: 68px; }
+  body.v2 #ctrl .atk img { width: 38px; height: 38px; }
+  body.v2 #ctrl .sk { width: 52px; height: 52px; }
+  body.v2 #ctrl .sk img { width: 28px; height: 28px; }
+  body.v2 #bS1 { right: 76px; bottom: 2px; }
+  body.v2 #bS2 { right: 64px; bottom: 62px; width: 54px; height: 54px; }
+  body.v2 #bS3 { right: 4px;  bottom: 78px; width: 54px; height: 54px; }
+  body.v2 #bULT { right: 122px; bottom: 48px; width: 46px; height: 46px; }
+  body.v2 #bJob { right: 64px;  bottom: 124px; width: 46px; height: 46px; }
+  body.v2 #bHP { right: 10px; bottom: 142px; width: 40px; height: 40px; }
+  body.v2 #bMP { right: 10px; bottom: 188px; width: 40px; height: 40px; }
+  body.v2 #bAuto { right: 58px; bottom: 182px; }
+  body.v2 #bBuddy { right: 116px; bottom: 108px; }
+}

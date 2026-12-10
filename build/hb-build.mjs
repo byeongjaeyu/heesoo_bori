@@ -37,6 +37,12 @@ export const EDITIONS = {
     desc: '탭 한 번이면 끝! 강아지 보리가 사라진 뼈다구를 찾아 떠나는 원터치 미니게임. 큰 글씨로 누구나 쉽게, 설치 없이 브라우저에서 바로.',
     url: BASE_URL + 'onetouch/', img: BASE_URL + 'og_onetouch.png',
     noscript: '<h1>보리 주세요 · 원터치 에디션</h1><p>탭 한 번으로 즐기는 강아지 보리 미니게임이에요. 게임을 하려면 자바스크립트를 켜 주세요. <a href="' + BASE_URL + '">희수와 보리의 대모험 본편</a></p>'
+  },
+  v2: {
+    forceEasy: false, v2: true, out: 'v2/index.html', title: '희수와 보리의 대모험 V2 · 16비트 리뉴얼',
+    desc: '16비트 도트 그래픽·4방향 애니메이션·통일 초상화·목재 RPG HUD로 새롭게 단장한 희수와 보리의 대모험 V2! 기존 계정·세이브·랭킹·광장과 100% 연동.',
+    url: BASE_URL + 'v2/', img: BASE_URL + 'og.png',
+    noscript: '<h1>희수와 보리의 대모험 V2</h1><p>16비트 리뉴얼 버전이에요. 게임을 하려면 자바스크립트를 켜 주세요. <a href="' + BASE_URL + '">기존 버전으로 가기</a></p>'
   }
 };
 /** 검색 키워드(네이버는 아직 봄) */
@@ -112,24 +118,48 @@ export function wrapJs(js) {
   return "'use strict';\n(() => {\n'use strict';\n" + body + '\nObject.assign(window, { ' + inlineHandlerNames().join(', ') + ' });\n})();';
 }
 
+const V2_HOOKS = [
+  'drawHeeAt', 'drawBoriAt', 'drawEnemy', 'drawDrop', 'drawFx', 'renderScreen', 'drawPark',
+  'renderTitle', 'buildWorld', 'faceURL', 'showHUD', 'setHudImages', 'updateHUD', 'showTitle'
+];
+
 /** 에디션 하나의 완성 HTML. globals = 이름을 전역에 둔 판(개발 서버·e2e 용 dist-test) */
 export async function renderEdition(name, { globals = false } = {}) {
   const e = EDITIONS[name]; if (!e) throw new Error('unknown edition ' + name);
-  const js = await buildJs();
-  const css = fs.readFileSync(path.join(SRC, 'style.css'), 'utf8');
+  let js = await buildJs();
+  let css = fs.readFileSync(path.join(SRC, 'style.css'), 'utf8');
   let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
+  if (e.v2) {
+    for (const fn of V2_HOOKS) {
+      const re = new RegExp(`^function ${fn}\\(`, 'm');
+      if (!re.test(js)) throw new Error(`v2 hook missing: ${fn}`);
+      js = js.replace(re, `function __orig_${fn}(`);
+    }
+    const v2Js = fs.readFileSync(path.join(ROOT, 'src-v2', 'v2-runtime.js'), 'utf8');
+    // main.js 의 init() 직전에 v2-runtime 을 주입하여 초기화 시점부터 V2가 활성화되게
+    const initMarker = '\ninit();\n';
+    if (!js.includes(initMarker)) throw new Error('v2: init() marker not found');
+    js = js.replace(initMarker, '\n' + v2Js + '\ninit();\n');
+    css = css + '\n' + fs.readFileSync(path.join(ROOT, 'src-v2', 'v2.css'), 'utf8');
+    html = html.replace('<body>', '<body class="v2">');
+  }
   const font = await buildFontCss(js + css + html);
   const jsG = js.replace("'use strict';\n", `'use strict';\nconst FORCE_EASY = ${e.forceEasy};\n`), jsE = globals ? jsG : wrapJs(jsG);
   html = html.replace('/*@@FONT@@*/', () => font.css).replace('/*@@CSS@@*/', () => css).replace('/*@@JS@@*/', () => jsE);
   html = html.replace('<title>희수와 보리의 에버랜드 대탈출</title>', `<title>${e.title}</title>`);
   html = html.replace('<meta name="theme-color"', ogTags(e) + '<meta name="theme-color"');
-  html = html.replace('<body>', () => `<body>\n<noscript><div style="padding:24px;font:16px/1.6 sans-serif;color:#2b1b24;background:#fff6fb">${e.noscript}</div></noscript>`);
+  html = html.replace(/<body([^>]*)>/, (_, a) => `<body${a}>\n<noscript><div style="padding:24px;font:16px/1.6 sans-serif;color:#2b1b24;background:#fff6fb">${e.noscript}</div></noscript>`);
   return { html, font };
 }
 
 /** Vite 플러그인: web/*.html 요청/빌드 시 완성 HTML 로 바꿔치기 + src 바뀌면 새로고침 */
 export function hbPlugin() {
-  const editionOf = p => (p.replace(/\\/g, '/').includes('onetouch') ? 'onetouch' : 'main');
+  const editionOf = p => {
+    const u = p.replace(/\\/g, '/');
+    if (u.includes('onetouch')) return 'onetouch';
+    if (/(^|\/)v2(\/|$)/.test(u)) return 'v2';
+    return 'main';
+  };
   const KEEP = '<!--@@HB:%s@@-->';
   let pending = {};
   return {
@@ -156,12 +186,12 @@ export function hbPlugin() {
       pending = {};
     },
     configureServer(server) {
-      server.watcher.add(path.join(SRC, '**')); server.watcher.add(path.join(ROOT, 'texts', '**'));
-      server.watcher.on('change', f => { if (f.startsWith(SRC) || f.startsWith(path.join(ROOT, 'texts'))) server.ws.send({ type: 'full-reload' }); });
+      server.watcher.add(path.join(SRC, '**')); server.watcher.add(path.join(ROOT, 'texts', '**')); server.watcher.add(path.join(ROOT, 'src-v2', '**'));
+      server.watcher.on('change', f => { if (f.startsWith(SRC) || f.startsWith(path.join(ROOT, 'texts')) || f.startsWith(path.join(ROOT, 'src-v2'))) server.ws.send({ type: 'full-reload' }); });
       // dev: 껍데기 대신 완성 HTML 바로 응답
       server.middlewares.use(async (req, res, next) => {
         const u = (req.url || '/').split('?')[0];
-        if (u !== '/' && u !== '/index.html' && u !== '/onetouch/' && u !== '/onetouch/index.html') return next();
+        if (u !== '/' && u !== '/index.html' && u !== '/onetouch/' && u !== '/onetouch/index.html' && u !== '/v2/' && u !== '/v2/index.html') return next();
         try { const { html } = await renderEdition(editionOf(u), { globals: true }); res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html.replace('</body>', '<script type="module" src="/@vite/client"></script></body>')); }
         catch (err) { next(err); }
       });
