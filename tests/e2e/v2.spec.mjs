@@ -10,37 +10,70 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   page.on('pageerror', e => errs.push(e.message));
 
   await withSave(page, URL_V2, {
-    lv: 55, gold: 45200, stones: 320, boriJoined: true, job: 'bride',
-    inv: { fist: 1, churros: 1, cap_grey: 1, fleece: 1, sneakers: 1, silverbag: 1 },
+    lv: 55, gold: 45200, stones: 320, boriJoined: true, job: 'career', cleared: 2,
+    inv: { fist: 1, churros: 1, umbrella: 1, cap_grey: 1, fleece: 1, sneakers: 1, silverbag: 1 },
     eq: { weapon: 'churros', hat: 'cap_grey', armor: 'fleece', shoes: 'sneakers', bag: 'silverbag' },
     skills: { smash: 3, nag: 3, flash: 2, menhera: 1, bark: 3, zoomies: 2 }
   });
 
-  // 1. 로비: V2 배지 + 새신부(bride) 통일 초상화 확인
+  // 1. 로비: V2 배지 + 커리어우먼(career) 정장 통일 초상화 확인
   await expect(page.locator('body.v2')).toBeVisible();
   await expect(page.locator('#v2Badge')).toHaveText('V2');
   await expect(page.locator('#v2SwitchV1')).toBeVisible();
   const lobbyPortrait = await page.locator('.tprof img').getAttribute('src');
-  expect(lobbyPortrait).toContain('v2-art/jobs/bride/portrait.png');
+  expect(lobbyPortrait).toContain('v2-art/jobs/career/portrait.png');
 
-  // 2. 메뉴 > 내 희수 (look 탭): 모험 수첩 상단 히어로 배너 + 옛날 도트가 아닌 V2 16비트 미리보기
-  await page.evaluate(() => lobbyMenu('look'));
+  // 2. 메뉴 > 장비: 메이플식 착용장비창(.v2eq-doll) + 5열 그리드 인벤토리(.v2inv-grid) + 클릭 장착 검증
+  await page.evaluate(() => lobbyMenu('equip'));
   await expect(page.locator('#menu')).toBeVisible();
   await expect(page.locator('#v2MenuHero')).toBeVisible();
-  const lookSrc = await page.locator('#mbody img').first().getAttribute('src');
-  expect(lookSrc && (lookSrc.includes('v2-art/jobs/bride') || lookSrc.startsWith('data:image/png'))).toBe(true);
+  await expect(page.locator('.v2eq-doll')).toBeVisible();
+  await expect(page.locator('.v2eq-slot')).toHaveCount(7);
+  await expect(page.locator('.v2inv-grid')).toBeVisible();
+  // 미착용 무기(umbrella) 그리드 셀 클릭 → 상세 툴팁 표시 → 장착하기 클릭 → 실제 착용 반영!
+  await page.locator('.v2inv-cell[data-v2id="umbrella"]').click();
+  await expect(page.locator('.v2inv-detail')).toContainText('장우산');
+  await page.locator('.v2inv-detail [data-m="equip"][data-v="umbrella"]').click();
+  expect(await page.evaluate(() => G.pd.eq.weapon)).toBe('umbrella');
+  // 부위 필터 탭 클릭 검증
+  await page.locator('.v2inv-tab[data-v2f="weapon"]').click();
+  await expect(page.locator('.v2inv-cell[data-v2id]')).toHaveCount(3);
 
-  // 2-b. 메뉴 > 이야기 (story 앨범): 일러스트 스토리 카드 렌더링 + 컷신 재생 시 시네마틱 컷인 카드 출력
+  // 2-b. 메뉴 > 내 희수 (look 탭): 옛날 도트가 아닌 V2 16비트 미리보기
+  await page.evaluate(() => { setMTab('look'); renderMenu(true); });
+  const lookSrc = await page.locator('#mbody img').first().getAttribute('src');
+  expect(lookSrc && (lookSrc.includes('v2-art/jobs/career') || lookSrc.startsWith('data:image/png'))).toBe(true);
+
+  // 2-c. 메뉴 > 이야기 (story 앨범) & 리프레시 전용 컷인 검증:
+  // 일반 대사에서는 컷인 카드가 억지로 뜨지 않고 숨겨져 있어야 하며, 핵심 화자(보리/보스) 때만 1회 리프레시 컷인 출력 후 일반 대사에서 다시 숨김!
   await page.evaluate(() => { setMTab('story'); renderMenu(true); });
   await expect(page.locator('.v2salbum-hd')).toBeVisible();
   await expect(page.locator('.v2scard').first()).toBeVisible();
   await page.evaluate(() => {
-    dialog([{ who: 'bori', text: '멍멍! 언니 여기 봐!' }], () => {});
+    dialog([
+      { who: 'hee', text: '오늘 날씨가 참 좋네!' },
+      { who: 'bori', text: '멍멍! 언니 여기 봐!' },
+      { who: 'hee', text: '그래, 같이 가자!' }
+    ], () => {});
   });
-  await expect(page.locator('#v2CinemaTop')).toBeVisible();
+  // 첫 줄(일반 희수 대사): 컷인 숨김!
+  await expect(page.locator('#v2CutCard')).toBeHidden();
+  // 두 번째 줄(보리 핵심 비트): 1회 리프레시 컷인 표시!
+  await page.evaluate(() => { dlgTap(); dlgTap(); });
   await expect(page.locator('#v2CutCard')).toBeVisible();
   await expect(page.locator('#v2CutCap')).toContainText('보리');
+  // 세 번째 줄(일반 대사 복귀): 컷인 자동 숨김!
   await page.evaluate(() => { dlgTap(); dlgTap(); });
+  await expect(page.locator('#v2CutCard')).toBeHidden();
+  await page.evaluate(() => { dlgTap(); dlgTap(); });
+
+  // 실제 스토리 앨범 카드 클릭 → 컷신 재생 → 종료 시 이야기 탭 정상 복귀!
+  await page.locator('.v2scard[data-v="1:0"]').click();
+  await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 });
+  await expect(page.locator('#v2CinemaTop')).toBeVisible();
+  await expect(page.locator('#v2CutCard')).toBeHidden();
+  await page.evaluate(() => endCut());
+  await page.waitForFunction(() => G.state === 'lobbyMenu' && MTAB === 'story' && !document.querySelector('#menu').hidden, null, { timeout: 5000 });
 
   // 3. 메뉴 > 전직 (job 탭): 5대 전직 모두 16비트 초상화 + 전신 스프라이트 표시 확인
   await page.evaluate(() => { setMTab('job'); renderMenu(true); });
@@ -48,11 +81,11 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   const jobImgs = await page.locator('.v2jprev img.v2jp').evaluateAll(els => els.map(e => e.getAttribute('src')));
   expect(jobImgs.every(s => s && s.includes('v2-art/jobs/') && s.endsWith('/portrait.png'))).toBe(true);
 
-  // 4. 필드 진입 → 좌상단 초상화 새신부 통일 · 미니맵 · 원형 버튼 · 4방향 이동/공격 확인
+  // 4. 필드 진입 → 좌상단 초상화 커리어우먼 통일 · 미니맵 · 원형 버튼 · 4방향 이동/공격 확인
   await page.evaluate(() => closeMenu());
   await enterZone(page, 0);
   const hudPortrait = await page.locator('#pfImg').getAttribute('src');
-  expect(hudPortrait).toContain('v2-art/jobs/bride/portrait.png');
+  expect(hudPortrait).toContain('v2-art/jobs/career/portrait.png');
   await expect(page.locator('#v2MinimapWrap')).toBeVisible();
   await expect(page.locator('#v2SubSlots')).toBeVisible();
   const atkSrc = await page.locator('#atkImg').getAttribute('src');
