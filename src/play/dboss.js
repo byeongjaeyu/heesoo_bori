@@ -119,6 +119,7 @@ export function dbossEnd(win, why) {
     body = tt('play/dboss.20', { v1: Math.ceil(hp * 100), v2: dbossLeft(pd, V.id), party: def.party || tt('play/dboss.25') });
   }
   $('#dbossResS').innerHTML = body;
+  $('#dbossRes [data-dr="plaza"]').textContent = tt('play/dboss.26', { region: def.region }); // 12/10 돌돔인데 「에버랜드 광장으로」라고 나오던 것
   setTimeout(() => { $('#dbossRes').hidden = false; }, win ? 900 : 300);
 }
 function dbossResAct(a) {

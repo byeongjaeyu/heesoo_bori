@@ -49,6 +49,7 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
   await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResS')).toContainText('첫 클리어');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('에버랜드 광장으로');
   expect(await page.evaluate(() => G.pd.dboss.clr.ev)).toBe(1);
   expect(await page.evaluate(() => G.pd.stones)).toBeGreaterThanOrEqual(st0 + 250);
   await page.screenshot({ path: 'test-results/shots/dboss-res.png' });
@@ -127,6 +128,7 @@ test('보스 던전 2: 희수 광장 오른쪽 문 → 바다낚시터 광장 �
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResT')).toContainText('전설의 대왕 돌돔 클리어');
   expect(await page.evaluate(() => G.pd.dboss.clr.sea)).toBe(1);
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('바다낚시터 광장으로');
   await page.screenshot({ path: 'test-results/shots/dboss2-res.png' });
   await page.click('[data-dr="plaza"]');
   await page.waitForFunction(() => G.plaza && G.plaza.rg === 'sea', null, { timeout: 8000 });

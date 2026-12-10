@@ -242,5 +242,6 @@
  "play/dboss.22": "<p>Defeated in {used}s!{v1}</p>{gotHtml}{v2}",
  "play/dboss.23": "Clear Chapter {ch} once",
  "play/dboss.24": "Clear Chapter {ch} once to challenge",
- "play/dboss.25": "Lv30 Heesu"
+ "play/dboss.25": "Lv30 Heesu",
+ "play/dboss.26": "To {region}"
 }
