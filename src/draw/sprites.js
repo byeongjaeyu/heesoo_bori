@@ -369,7 +369,9 @@ Object.assign(MONSPR, {
   stripe: fishRows({ B: 'W', b: 'w', F: '4', S: 'W', x: 'e' }, [5, 8, 11]),
   rockfish: fishRows({ B: 'j', b: 'J', F: '4', S: '4', x: 'A' }),
   bass: fishRows({ B: 'G', b: 'O', F: 'g', S: 'j', x: 'e' }),
-  grouper: fishRows({ B: 'D', b: '5', F: 'd', S: '4', x: 'A' }, [4, 9])
+  grouper: fishRows({ B: 'D', b: '5', F: 'd', S: '4', x: 'A' }, [4, 9]),
+  // 보스 던전 2 「전설의 대왕 돌돔」(12/10): 흰 몸에 검은 줄무늬 다섯 줄 (물총 줄돔은 세 줄)
+  kingbream: fishRows({ B: 'W', b: 'G', F: '4', S: 'W', x: 'e' }, [4, 6, 8, 10, 12])
 });
 
 // ---------- ICONS ----------
@@ -970,6 +972,8 @@ export const ICONS = {
 "KIKKKKIK",
 "KIIIIIIK",
 "KK....KK"],
+  // 대왕 돌돔 갯바위 낚싯대 (12/10): 대·릴·찌
+  rod:['..........KK', '.........KDK', '........KDKe', '.......KDK.e', '......KDK..e', '.....KDK...e', '....KDK...KK', '..KKAK....KR', '.KAaAK....Ke', '..KKDK.....K', '.KdK........', 'KdK.........'],
   net:[
 "....KKKK....",
 "..KKGeGeKK..",

@@ -22,18 +22,42 @@ describe('보스 던전 · 에버랜드 본체', () => {
     expect(s2.bossMul).toBeCloseTo(b.bossMul || 1, 5);
     void base; void d;
   });
-  test('보상 굴리기: 신화 4% · 전설 16% · 첫 클리어는 전설 확정(안 가진 것부터)', () => {
+  test('보상 굴리기: 신화 1% · 전설 4% (12/10 낮춤, 첫 클리어 확정 없음) · 안 가진 것부터', () => {
     const pd = fresh({ lv: 30 }), d = D();
-    expect(g.ITEMS[g.dbossRoll(pd, 'ev', 0.01, false)].rar).toBe(4);
-    expect(g.ITEMS[g.dbossRoll(pd, 'ev', 0.1, false)].rar).toBe(3);
-    expect(g.dbossRoll(pd, 'ev', 0.5, false)).toBe(null);
-    expect(g.ITEMS[g.dbossRoll(pd, 'ev', 0.9, true)].rar).toBe(3);
+    expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    expect(g.ITEMS[g.dbossRoll(pd, 'ev', 0.005)].rar).toBe(4);
+    expect(g.ITEMS[g.dbossRoll(pd, 'ev', 0.03)].rar).toBe(3);
+    expect(g.dbossRoll(pd, 'ev', 0.06)).toBe(null);
     for (const k of Object.keys(d.items)) if (g.ITEMS[k].rar === 3 && k !== 'ev_lens') g.addItem(pd, k);
-    expect(g.dbossRoll(pd, 'ev', 0.9, true)).toBe('ev_lens');
+    expect(g.dbossRoll(pd, 'ev', 0.03)).toBe('ev_lens');
   });
   test('하루 2번 · 날짜가 바뀌면 다시 2번 · 레벨 30 (각성하면 통과)', () => {
     const pd = fresh({ lv: 29 }); expect(g.dbossLvOk(pd, 'ev')).toBe(false); pd.aw = 1; expect(g.dbossLvOk(pd, 'ev')).toBe(true);
     expect(g.dbossLeft(pd, 'ev')).toBe(2); pd.dboss.t.ev = 2; expect(g.dbossLeft(pd, 'ev')).toBe(0);
     pd.dboss.day = '2000-1-1'; expect(g.dbossLeft(pd, 'ev')).toBe(2);
+  });
+});
+
+describe('보스 던전 2 · 전설의 대왕 돌돔 (12/10)', () => {
+  const D = () => g.DUNGEONS.sea;
+  test('등록: Lv50 + 2장 1번 클리어 · 4인 기준 능력치 · 돌돔 줄무늬 7종 · 도감·단계 세트', () => {
+    const d = D(); expect(d.lv).toBe(50); expect(d.chNeed).toBe(2); expect(d.tries).toBe(2);
+    expect(d.stat).toEqual({ hp: 14000000, atk: 1500, def: 100 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
+    const ids = Object.keys(d.items); expect(ids.length).toBe(7);
+    expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
+    for (const k of ids) { expect(g.ITEMS[k].bossOnly).toBe(1); expect(g.ITEMS[k].dg).toBe('sea'); }
+    const bs = g.BOOK_SETS.find(s => s.dg === 'sea'); expect(g.bookIds(bs).sort()).toEqual(ids.sort());
+    for (const s of g.BOOK_SETS.filter(s => s.dg !== 'sea')) for (const k of ids) expect(g.bookIds(s)).not.toContain(k);
+    expect(g.EQ_SETS.find(s => s.k === 'sb_set').tiers.length).toBe(4);
+  });
+  test('들어가기: 2장을 안 깼으면 Lv50 이어도 못 들어감', () => {
+    const pd = fresh({ lv: 50 }); expect(g.dbossLvOk(pd, 'sea')).toBe(true); expect(g.dbossOpen(pd, 'sea')).toBe(false);
+    pd.ch2 = { zone: 4, cleared: 1 }; expect(g.dbossOpen(pd, 'sea')).toBe(true);
+    const low = fresh({ lv: 49, ch2: { zone: 4, cleared: 3 } }); expect(g.dbossOpen(low, 'sea')).toBe(false);
+  });
+  test('보스 던전 장비는 서버가 경매장에 올리는 장비(npcGear)에 안 들어감', () => {
+    const pool = [...g.RULES.auc.npcGear.pool[3], ...g.RULES.auc.npcGear.pool[4]];
+    for (const id of Object.keys(g.ITEMS)) if (g.ITEMS[id].dg) expect(pool).not.toContain(id);
   });
 });

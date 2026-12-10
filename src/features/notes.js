@@ -13,6 +13,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-10b', date: tt('features/notes.35'), items: [
+    ['boss', tt('features/notes.36'), tt('features/notes.37')],
+    ['set', tt('features/notes.38'), tt('features/notes.39')],
+    ['ui', tt('features/notes.40'), tt('features/notes.41')]
+  ] },
   { v: '2026-12-10', date: tt('features/notes.28'), items: [
     ['skill', tt('features/notes.29'), tt('features/notes.30')],
     ['crit', tt('features/notes.31'), tt('features/notes.32')],

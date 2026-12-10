@@ -367,5 +367,12 @@
  "features/notes.31": "Overflow Crit → Crit Damage",
  "features/notes.32": "Crit Rate above 100% gives +0.8% Crit Damage per 1%; Awakening Crit cap is now 100 pt",
  "features/notes.33": "HP·MP Awakening in percent",
- "features/notes.34": "+0.5% max HP·MP per pt (never less than before); MP also shortens skill cooldowns"
+ "features/notes.34": "+0.5% max HP·MP per pt (never less than before); MP also shortens skill cooldowns",
+ "features/notes.35": "Dec 10 · Boss Dungeon 2",
+ "features/notes.36": "Boss Dungeon \"Legendary King Rock Bream\"",
+ "features/notes.37": "Right door in Heesu Plaza → Sea Fishing Plaza. Lv50 + clear Ch.2, a 4-player boss",
+ "features/notes.38": "Rock Bream Stripe Set",
+ "features/notes.39": "5 Legendary · 2 Mythic, bonuses for each piece worn",
+ "features/notes.40": "Boss dungeon drop rates",
+ "features/notes.41": "Both dungeons: Mythic 1% · Legendary 4%, no guaranteed Legendary on first clear"
 }

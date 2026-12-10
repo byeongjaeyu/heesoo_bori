@@ -9,6 +9,7 @@
  "ui/common.8": "아빠",
  "ui/common.9": "동네 형들",
  "ui/common.10": "보랏빛 마스코트",
+ "ui/common.11": "대왕 돌돔",
  "ui/hud.1": "PvP 아레나",
  "ui/hud.2": "희수 광장 {no}",
  "ui/hud.3": "월드 보스 레이드",
@@ -109,8 +110,8 @@
  "ui/lobby.83": "엄마·아빠 심부름 보상을 받을 수 있어요!",
  "ui/lobby.84": "희수 엄마·아빠 심부름 — 어디서나 받기",
  "ui/lobby.85": "<i class=\"tget\">받기</i>",
- "ui/lobby.86": "보스 던전 · 에버랜드 본체",
- "ui/lobby.87": "광장 → 에버랜드 광장 · Lv{lv} · 하루 {tries}번",
+ "ui/lobby.86": "보스 던전 · {name}",
+ "ui/lobby.87": "광장 → {region} · Lv{lv}{ch} · 하루 {tries}번",
  "ui/lobby.88": "업데이트 소식",
  "ui/lobby.89": " 업데이트 내용 보기",
  "ui/menu.1": "스킬",
@@ -306,5 +307,7 @@
  "ui/menu.193": "모자란 만큼 맞는 음식부터 먹고 최고급은 아껴요.",
  "ui/menu.194": "{name} {n}개를 모두 팔까요? 개당 {each}G (배달앱 값의 80%) → {sum}G",
  "ui/menu.195": "<p class=\"potnote\">{v1} HP 25% 아래로 떨어지면 방식과 상관없이 가장 많이 차는 음식부터 먹어요. 자동사냥·보리 「언니줘!」 모두 같은 기준이에요.</p></div>",
- "ui/menu.196": "{name} {n}개를 팔았어요 +{sum}G"
+ "ui/menu.196": "{name} {n}개를 팔았어요 +{sum}G",
+ "ui/lobby.90": " · {ch}장 클리어",
+ "ui/lobby.91": "{ch}장"
 }

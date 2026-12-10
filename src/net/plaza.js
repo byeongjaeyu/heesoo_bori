@@ -27,8 +27,10 @@ const PLAZA_NPCS = () => [
 /** 광장 지역 (12/7 보스 던전): 희수 광장(main) → 문 → 지역 광장(던전 id). 지역마다 따로 Realtime 채널(plaza-<지역>-N), 지역 광장 위쪽에 보스 문.
  *  문 at: 'gate' = 맵 위쪽 가운데(스테이지 출구 자리) · 'back' = 시작 위치 아래. to = 갈 지역 / boss = 보스 던전 입장 창 */
 export const PLAZA_REG = () => ({
-  main: { map: 0, name: tt('net/plaza.8'), npcs: true, doors: [{ to: 'ev', at: 'gate', label: tt('net/plaza.41'), col: '#b45cff' }] },
-  ev: { map: 3, name: tt('net/plaza.42'), doors: [{ boss: 'ev', at: 'gate', label: tt('net/plaza.43'), col: '#7a2fc0' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] }
+  main: { map: 0, name: tt('net/plaza.8'), npcs: true, doors: [{ to: 'ev', at: 'gate', dx: -46, label: tt('net/plaza.41'), col: '#b45cff' }, { to: 'sea', at: 'gate', dx: 46, label: tt('net/plaza.48'), col: '#3a78c0' }] },
+  ev: { map: 3, name: tt('net/plaza.42'), doors: [{ boss: 'ev', at: 'gate', label: tt('net/plaza.43'), col: '#7a2fc0' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
+  // 12/10 보스 던전 2 (전설의 대왕 돌돔): 2장 낮낚시 맵
+  sea: { map: 5, name: tt('net/plaza.49'), doors: [{ boss: 'sea', at: 'gate', label: tt('net/plaza.50'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] }
 });
 import { dbossInfo } from '../play/dboss.js';
 import { banner, fadeTo, toast } from '../ui/dialog.js';
@@ -84,7 +86,7 @@ function startPlaza(saved, rg = 'main') {
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
   G.plaza = { others: /** @type {Record<string, any>} */ ({}), log: [], sendT: 0, last: null, chatT: 0, lastTxt: '', rep: 0, me: null, ok: false, ch: null, no: 1,
     npcs: R.npcs ? PLAZA_NPCS().map(n => Object.assign(n, { x: W.start.x + n.dx, y: W.start.y + n.dy, t: Math.random() * 3, say: null, sayT: 0, near: false })) : [], mom: null, dad: null,
-    rg, rgName: R.name, doors: R.doors.map(d => Object.assign({}, d, d.at === 'gate' ? { x: W.gate.x, y: W.gate.y + 36 } : { x: W.start.x, y: Math.min(W.H - 24, W.start.y + 34) }, { near: false })), door: null };
+    rg, rgName: R.name, doors: R.doors.map(d => Object.assign({}, d, d.at === 'gate' ? { x: W.gate.x + (d.dx || 0), y: W.gate.y + 36 } : { x: W.start.x, y: Math.min(W.H - 24, W.start.y + 34) }, { near: false })), door: null };
   G.plaza.mom = G.plaza.npcs[0] || null; G.plaza.dad = G.plaza.npcs[1] || null;
   $('#title').hidden = true; G.state = 'play'; showHUD(true); document.body.classList.add('inPlaza'); $('#plazaUI').hidden = false; $('#plazaLog').innerHTML = ''; $('#plazaIn').value = '';
   playBgm('home'); banner(R.name, rg === 'main' ? tt('net/plaza.10') : tt('net/plaza.45'), 'lvl');

@@ -218,8 +218,8 @@
  "play/player.8": "SMACK!",
  "play/player.9": "OUCH!!",
  "play/auto.17": "Auto-hunt doesn't work on this boss — dodge and fight yourself!",
- "play/dboss.1": "<div class=\"dbsec\"><b>Requirements</b><ul class=\"dbcond\"><li class=\"{v1}\">Lv {lv}+ (now Lv.{lv2}{v2})</li><li class=\"{v3}\">Tries left today {left}/{tries}</li><li>Time limit {v4} min · no auto-hunt · originally a 4-player boss</li></ul></div>",
- "play/dboss.2": "<div class=\"dbsec\"><b>Rewards</b><p>Every clear: gold {v1} · stones {stones} · first clear: stones {first} + a guaranteed Legendary piece</p><p>Set gear chance: Mythic {v2}% · Legendary {v3}%</p></div>",
+ "play/dboss.1": "<div class=\"dbsec\"><b>Requirements</b><ul class=\"dbcond\"><li class=\"{v1}\">Lv {lv}+ (now Lv.{lv2}{v2})</li>{v5}<li class=\"{v3}\">Tries left today {left}/{tries}</li><li>Time limit {v4} min · no auto-hunt · originally a 4-player boss</li></ul></div>",
+ "play/dboss.2": "<div class=\"dbsec\"><b>Rewards</b><p>Every clear: gold {v1} · stones {stones} · first clear: stones {first}</p><p>Set gear chance: Mythic {v2}% · Legendary {v3}%</p></div>",
  "play/dboss.3": "Cleared {clr} times",
  "play/dboss.4": "No clears yet",
  "play/dboss.5": "Available from Lv {lv}",
@@ -237,7 +237,10 @@
  "play/dboss.17": " <b>First clear!</b>",
  "play/dboss.18": "{name} Cleared!",
  "play/dboss.19": "Failed",
- "play/dboss.20": "<p>Boss HP {v1}% left · tries left today {v2}</p><p class=\"smsub\">This boss is meant for four Lv30 Heesus. Grow your gear and come back!</p>",
+ "play/dboss.20": "<p>Boss HP {v1}% left · tries left today {v2}</p><p class=\"smsub\">This boss is meant for four {party}s. Grow your gear and come back!</p>",
  "play/dboss.21": "Available from Lv {lv}",
- "play/dboss.22": "<p>Defeated in {used}s!{v1}</p>{gotHtml}{v2}"
+ "play/dboss.22": "<p>Defeated in {used}s!{v1}</p>{gotHtml}{v2}",
+ "play/dboss.23": "Clear Chapter {ch} once",
+ "play/dboss.24": "Clear Chapter {ch} once to challenge",
+ "play/dboss.25": "Lv30 Heesu"
 }

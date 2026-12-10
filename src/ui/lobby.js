@@ -41,7 +41,7 @@ import { endCut, playCut } from '../story/story.js';
 import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
 import { XCH_MAX } from '../core/refine.js';
-import { dbossLeft, dbossLobby, dbossLvOk } from '../play/dboss.js';
+import { dbossLeft, dbossLobby, dbossLvOk, dbossOpen } from '../play/dboss.js';
 import { NOTES, notesOpen } from '../features/notes.js';
 
 export let TITLE_PD = /** @type {any} */ (null);
@@ -135,7 +135,7 @@ export function showTitle() {
       + tt('ui/lobby.19', { v1: I('swords') })
       + tt('ui/lobby.20', { v1: raidBossURL(rb) })
       + tt('ui/lobby.37', { v1: I('tower'), v2: towerBest(saved) ? tt('ui/lobby.21') + towerBest(saved) + tt('ui/lobby.22') : tt('ui/lobby.23') })
-      + row('tDboss', `<img class="tdbimg" src="${raidBossURL('evmaster')}" alt="">`, tt('ui/lobby.86'), tt('ui/lobby.87', { lv: DUNGEONS.ev.lv, tries: DUNGEONS.ev.tries }), `<i class="tget${dbossLvOk(saved, 'ev') && dbossLeft(saved, 'ev') ? '' : ' off'}">${dbossLvOk(saved, 'ev') ? dbossLeft(saved, 'ev') + '/' + DUNGEONS.ev.tries : 'Lv' + DUNGEONS.ev.lv}</i>`) + '</div>'
+      + ['ev', 'sea'].map((id, n) => { const D = DUNGEONS[id], ok = dbossOpen(saved, id), left = dbossLeft(saved, id); return row(n ? 'tDboss' + (n + 1) : 'tDboss', `<img class="tdbimg" src="${raidBossURL(D.boss)}" alt="">`, tt('ui/lobby.86', { name: D.name }), tt('ui/lobby.87', { region: D.region, lv: D.lv, ch: D.chNeed ? tt('ui/lobby.90', { ch: D.chNeed }) : '', tries: D.tries }), `<i class="tget${ok && left ? '' : ' off'}">${ok ? left + '/' + D.tries : dbossLvOk(saved, id) ? tt('ui/lobby.91', { ch: D.chNeed }) : 'Lv' + D.lv}</i>`); }).join('') + '</div>'
       + `<div class="tsp" data-nav="shop" hidden>${head(tt('ui/lobby.50'))}`
       + row('tXch', I('stone'), tt('ui/lobby.53'), tt('ui/lobby.54', { max: XCH_MAX.toLocaleString() }))
       + row('tAuc', I('auc'), tt('ui/lobby.55'), tt('ui/lobby.56'))
@@ -170,7 +170,8 @@ export function showTitle() {
   if ($('#tGoal')) $('#tGoal').onclick = () => { audioInit(); sfx('select'); msOpen(); };
   if ($('#tTower')) $('#tTower').onclick = () => { audioInit(); towerOpen(); };
   if ($('#tNotes')) $('#tNotes').onclick = () => { audioInit(); sfx('select'); notesOpen(); };
-  if ($('#tDboss')) $('#tDboss').onclick = () => { audioInit(); dbossLobby(); };
+  if ($('#tDboss')) $('#tDboss').onclick = () => { audioInit(); dbossLobby('ev'); };
+  if ($('#tDboss2')) $('#tDboss2').onclick = () => { audioInit(); dbossLobby('sea'); };
   if ($('#tXch')) $('#tXch').onclick = () => { audioInit(); sfx('select'); lobbyMenu('shop'); };
   if ($('#tXc')) $('#tXc').onclick = () => { audioInit(); aucOpen('xchg'); };
   if ($('#tInfo')) $('#tInfo').onclick = () => { audioInit(); sfx('select'); lobbyMenu('info'); };

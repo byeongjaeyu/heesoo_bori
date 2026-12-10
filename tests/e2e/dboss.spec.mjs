@@ -11,7 +11,7 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 1]);
+  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 2]);
   // 위쪽 보랏빛 문 → 에버랜드 광장 (따로 채널)
   await page.evaluate(() => { const D = G.plaza.doors[0]; G.P.x = D.x; G.P.y = D.y + 10; });
   await expect(page.locator('#doorGo')).toHaveText('에버랜드 광장으로');
@@ -44,12 +44,12 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
   await page.evaluate(() => { G.boss.hp = G.boss.maxHp * 0.2; });
   await page.waitForFunction(() => G.dboss.phase === 2, null, { timeout: 5000 });
   await page.waitForTimeout(1500); await page.screenshot({ path: 'test-results/shots/dboss-fight.png' });
-  // 쓰러뜨리면 → 첫 클리어: 강화석 250 + 전설 장비 확정
+  // 쓰러뜨리면 → 첫 클리어: 강화석 250 (12/10부터 전설 확정 없음)
   const st0 = await page.evaluate(() => G.pd.stones);
   await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResS')).toContainText('첫 클리어');
-  expect(await page.evaluate(() => [G.pd.dboss.clr.ev, Object.keys(G.pd.inv).some(k => k.startsWith('ev_'))])).toEqual([1, true]);
+  expect(await page.evaluate(() => G.pd.dboss.clr.ev)).toBe(1);
   expect(await page.evaluate(() => G.pd.stones)).toBeGreaterThanOrEqual(st0 + 250);
   await page.screenshot({ path: 'test-results/shots/dboss-res.png' });
   // 결과 창 여백: 보상 카드 ↔ 버튼, 상자 테두리 ↔ 버튼 (12/8)
@@ -84,4 +84,50 @@ test('보스 던전: 레벨 30 아래면 도전 못 함 · 로비 도전 탭 바
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResT')).toHaveText('시간 초과!');
   await expect(page.locator('#dbossResS')).toContainText('남은 도전 1번');
+});
+
+test('보스 던전 2: 희수 광장 오른쪽 문 → 바다낚시터 광장 → 대왕 돌돔 (Lv50 + 2장 클리어) · 이야기 · 단계 전환 · 클리어', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: { zone: 4, cleared: 0 } });
+  await plazaIn(page);
+  await tap(page, '#tPlaza');
+  await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
+  const dd = await page.evaluate(() => G.plaza.doors.map(d => [d.to, Math.round(d.x - G.world.gate.x)]));
+  expect(dd).toEqual([['ev', -46], ['sea', 46]]);
+  await page.evaluate(() => { const D = G.plaza.doors[1]; G.P.x = D.x; G.P.y = D.y + 10; });
+  await expect(page.locator('#doorGo')).toHaveText('바다낚시터 광장으로');
+  await page.click('#doorGo');
+  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'sea' && G.plaza.ok, null, { timeout: 8000 });
+  expect(await page.evaluate(() => [G.plaza.ch.topic || G.plaza.ch.name || '', G.zone])).toEqual([expect.stringContaining('sea-1'), 5]);
+  await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss2-plaza.png' });
+  // 2장을 안 깼으면 막힘
+  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
+  await page.click('#doorGo');
+  await expect(page.locator('#dbossBody')).toContainText('2장 1번 클리어');
+  await expect(page.locator('[data-db="go"]')).toBeDisabled();
+  await expect(page.locator('[data-db="go"]')).toContainText('2장을 1번 깨야');
+  await page.evaluate(() => { G.pd.ch2.cleared = 1; saveGame(); dbossInfo('sea'); });
+  await expect(page.locator('[data-db="go"]')).toBeEnabled();
+  await expect(page.locator('#dbossBody')).toContainText('신화 1% · 전설 4%');
+  const gap = await page.evaluate(() => { const h = document.querySelector('#dboss .mhead').getBoundingClientRect(), b = document.querySelector('#dbossBody').firstElementChild.getBoundingClientRect(), p = document.querySelector('#dboss .panel').getBoundingClientRect(); return [b.top - h.bottom, b.left - p.left, p.right - b.right]; });
+  expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
+  await page.screenshot({ path: 'test-results/shots/dboss2-info.png' });
+  await page.click('[data-db="go"]');
+  await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 });
+  await page.waitForTimeout(3500); await page.screenshot({ path: 'test-results/shots/dboss2-story.png' });
+  await page.evaluate(() => endCut());
+  await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.m.name, G.zone])).toEqual([14000000, 1500, '전설의 대왕 돌돔', 7]);
+  await page.evaluate(() => { G.P.inv = 99; G.boss.spawnT = 0; G.boss.hp = G.boss.maxHp * 0.5; });
+  await page.waitForFunction(() => G.dboss.phase === 1, null, { timeout: 5000 });
+  await page.evaluate(() => { G.boss.hp = G.boss.maxHp * 0.2; });
+  await page.waitForFunction(() => G.dboss.phase === 2, null, { timeout: 5000 });
+  await page.waitForTimeout(2500); await page.screenshot({ path: 'test-results/shots/dboss2-fight.png' });
+  await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
+  await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#dbossResT')).toContainText('전설의 대왕 돌돔 클리어');
+  expect(await page.evaluate(() => G.pd.dboss.clr.sea)).toBe(1);
+  await page.screenshot({ path: 'test-results/shots/dboss2-res.png' });
+  await page.click('[data-dr="plaza"]');
+  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'sea', null, { timeout: 8000 });
 });
