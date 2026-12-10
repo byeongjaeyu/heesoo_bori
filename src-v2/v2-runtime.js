@@ -664,7 +664,20 @@ function jobHtml(pd) {
   return h;
 }
 
+// V2에서는 전직별 전용 16비트 의상을 사용하므로 구 '꾸미기(look)' 탭 완전 제거
+if (typeof MGROUPS !== 'undefined') {
+  for (const g of MGROUPS) {
+    const idx = g[2].indexOf('look');
+    if (idx >= 0) g[2].splice(idx, 1);
+  }
+}
+if (typeof TABS !== 'undefined') {
+  const ti = TABS.findIndex(t => t[0] === 'look');
+  if (ti >= 0) TABS.splice(ti, 1);
+}
+
 function renderMenu(top) {
+  if (typeof MTAB !== 'undefined' && MTAB === 'look' && typeof setMTab === 'function') setMTab('book');
   __orig_renderMenu(top);
   if ($('#pfImg')) $('#pfImg').src = faceURL('hee');
   v2EnhanceMenuUI();
@@ -1260,6 +1273,8 @@ function showTitle() {
   __orig_showTitle();
   const pImg = $('.tprof img');
   if (pImg) pImg.src = faceURL('hee');
+  const prof = $('.tprof');
+  if (prof) prof.onclick = () => { if (typeof audioInit === 'function') audioInit(); if (typeof sfx === 'function') sfx('select'); lobbyMenu('equip'); };
   const h1 = $('.ttl h1');
   if (h1 && !$('#v2Badge')) {
     const b = document.createElement('span');

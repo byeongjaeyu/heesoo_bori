@@ -39,10 +39,11 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   await page.locator('.v2inv-tab[data-v2f="weapon"]').click();
   await expect(page.locator('.v2inv-cell[data-v2id]')).toHaveCount(3);
 
-  // 2-b. 메뉴 > 내 희수 (look 탭): 옛날 도트가 아닌 V2 16비트 미리보기
+  // 2-b. 메뉴 > 내 희수: V2에서는 구 '꾸미기(look)' 탭이 완전히 제거되고 도감·칭호·이야기만 표시됨
+  await page.evaluate(() => { setMTab('book'); renderMenu(true); });
+  await expect(page.locator('#tabs [data-v="look"]')).toHaveCount(0);
   await page.evaluate(() => { setMTab('look'); renderMenu(true); });
-  const lookSrc = await page.locator('#mbody img').first().getAttribute('src');
-  expect(lookSrc && (lookSrc.includes('v2-art/jobs/career') || lookSrc.startsWith('data:image/png'))).toBe(true);
+  expect(await page.evaluate(() => MTAB)).toBe('book');
 
   // 2-c. 메뉴 > 이야기 (story 앨범) & 리프레시 전용 컷인 검증:
   // 일반 대사에서는 컷인 카드가 억지로 뜨지 않고 숨겨져 있어야 하며, 핵심 화자(보리/보스) 때만 1회 리프레시 컷인 출력 후 일반 대사에서 다시 숨김!
