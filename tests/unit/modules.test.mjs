@@ -30,7 +30,7 @@ describe('모듈 구조', () => {
     const RULE = { sys: ['sys', 'core'], core: ['core', 'sys'], draw: ['draw', 'core', 'sys'] };
     // 남아 있는 예외: render.js 는 모든 화면을 한 프레임에 합치는 곳 · input.js 는 터치를 대화창·미니게임에 넘김
     const ALLOW = ['draw/render -> play/player', 'draw/render -> ui/lobby', 'draw/render -> net/pvp', 'draw/render -> features/achv', 'draw/render -> net/plaza',
-      'sys/input -> ui/dialog'];
+      'sys/input -> ui/dialog', 'sys/input -> minigame/ep2core'];
     const bad = [];
     for (const n of ALL) { const L = layer(n); if (!RULE[L]) continue;
       for (const m of fs.readFileSync(path.join(SRC, n + '.js'), 'utf8').matchAll(/^import \{[^}]*\} from '([^']+)';/gm)) {

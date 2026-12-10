@@ -33,6 +33,7 @@ export function tradeWithPd(fn) {
 }
 /** 맡기기: kind 'gold'|'stones' (v = 수량) 또는 'item' (v = 장비 키). ref = 어느 거래인지(나중에) */
 async function tradePut(kind, v, ref) {
+  if (FORCE_EASY) return { ok: false, reason: 'kind' };
   const pd = G.pd || loadGame(); if (!pd) return { ok: false, reason: 'no_save' };
   if (kind === 'item') {
     if (!pd.inv[v]) return { ok: false, reason: 'missing' };
@@ -53,6 +54,7 @@ async function tradePut(kind, v, ref) {
 }
 /** 맡긴 것 취소 → 돈은 선물함으로, 장비는 받을 장비로 돌아옴 */
 async function tradeCancel(id) {
+  if (FORCE_EASY) return { ok: false };
   await sbInit(); const { data, error } = await SB.rpc('hb_escrow_cancel', { p_id: id }); if (error) throw error;
   if (data && data.ok) { await claimGifts(G.pd || loadGame()).catch(() => { }); await tradeClaim(); }
   return data;
@@ -61,7 +63,7 @@ async function tradeCancel(id) {
 async function tradeMine() { await sbInit(); const { data, error } = await SB.rpc('hb_escrow_mine'); if (error) throw error; return data || []; }
 /** 받을 장비를 세이브에 넣음 (이미 있는 키는 건너뜀 → 여러 번 불러도 안전) */
 export async function tradeClaim() {
-  if (!SB) return 0;
+  if (FORCE_EASY || !SB) return 0;
   const { data, error } = await SB.rpc('hb_claim_items'); if (error || !Array.isArray(data) || !data.length) return 0;
   let n = 0;
   tradeWithPd(pd => {

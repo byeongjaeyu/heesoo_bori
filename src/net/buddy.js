@@ -22,7 +22,7 @@ export const buddyActive = pd => !!(pd && pd.buddy && pd.buddy.day === todayKey(
 export const buddyUsedToday = pd => !!(pd && pd.buddy && pd.buddy.day === todayKey());
 /** 필드(스테이지·할로윈·레이드)에 동료 세우기 */
 export function buddySpawn() {
-  G.buddy = null; const pd = G.pd; if (!buddyActive(pd) || G.pvp || !G.P) return;
+  G.buddy = null; const pd = G.pd; if (FORCE_EASY || !buddyActive(pd) || G.pvp || !G.P) return;
   G.buddy = { x: G.P.x - 18, y: G.P.y + 6, t: 0, ang: -Math.PI / 2, mv: 0, atkCd: 1, side: 0, snap: pd.buddy.snap, nick: pd.buddy.nick, flash: 0, spawnT: 0.8, stun: 0, dead: false, cast: null };
 }
 export function buddyUpdate(dt) {
@@ -47,7 +47,7 @@ export const buddyLeftTxt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 
 
 // ---------- 친구 고르기 ----------
 export async function buddyOpen() {
-  if (G.pvp) return;
+  if (FORCE_EASY || G.pvp) return;
   if (G.state === 'play') { G.state = 'menu'; BUDDY.paused = true; INP.atk = false; }
   const box = $('#buddy'); box.hidden = false; const pd = G.pd;
   if (buddyUsedToday(pd)) {
@@ -77,6 +77,7 @@ async function buddyPick(i) {
 }
 function buddyClose() { $('#buddy').hidden = true; if (BUDDY.paused && G.state === 'menu' && $('#menu').hidden) G.state = 'play'; BUDDY.paused = false; }
 export function buddyBoot() {
+  if (FORCE_EASY) return;
   $('#buddy').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-bd]'); if (b) buddyPick(+b.getAttribute('data-bd')); });
   $('#buddyX').onclick = buddyClose;
 }

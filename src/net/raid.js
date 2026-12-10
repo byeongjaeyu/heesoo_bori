@@ -7,7 +7,6 @@
 import { $, VH, VW } from '../sys/dom.js';
 import { choice, clamp } from '../core/util.js';
 import { mkCanvas, monSpr } from '../draw/sprite.js';
-import { ART_BOSS, artURL } from '../draw/assets.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { MONS } from '../core/data.js';
@@ -38,11 +37,11 @@ async function raidLoad() {
   try { await sbInit(); const { data, error } = await SB.rpc('hb_raid_info'); if (error) throw error; RAID.info = data; } catch (e) { RAID.info = null; throw e; }
   return RAID.info;
 }
-export const raidBossURL = boss => { try { if (ART_BOSS[boss]) return artURL('bosses/' + ART_BOSS[boss] + '.png'); const m = MONS[boss], s = monSpr(m.spr), k = 6, c = mkCanvas(s.W * k, s.H * k), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(s.n, 0, 0, s.W * k, s.H * k); return c.toDataURL(); } catch (e) { return ''; } };
+export const raidBossURL = boss => { try { const m = MONS[boss], s = monSpr(m.spr), k = 6, c = mkCanvas(s.W * k, s.H * k), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(s.n, 0, 0, s.W * k, s.H * k); return c.toDataURL(); } catch (e) { return ''; } };
 const raidLeft = I => { const s = Math.max(0, (new Date(I.ends_at).getTime() - Date.now()) / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return d ? tt('net/raid.5', { d, h }) : tt('net/raid.6', { h, v1: Math.floor(s % 3600 / 60) }); };
 
 export function raidOpen() {
-  const saved = loadGame(); if (!saved) { toast(tt('net/raid.7'), 'warn'); return; }
+  if (FORCE_EASY) return; const saved = loadGame(); if (!saved) { toast(tt('net/raid.7'), 'warn'); return; }
   G.pd = saved; G.P = null; calcStats(); G.pvp = null; G.raid = null;
   $('#title').hidden = true; showHUD(false); G.state = 'raidLobby'; playBgm('boss');
   $('#raid').hidden = false; $('#raidBody').innerHTML = tt('net/raid.8');
@@ -126,6 +125,7 @@ function raidResAct(a) {
   else showTitle();
 }
 export function raidBoot() {
+  if (FORCE_EASY) return;
   $('#raid').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-rd]'); if (!b) return; const a = b.getAttribute('data-rd');
     if (a === 'go') raidGo(); else if (a === 'rw') raidRewardsOpen(); else if (a === 'join') rankJoin(); else if (a === 'close') { $('#raid').hidden = true; showTitle(); } });
   $('#raidRes').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-rr]'); if (b) raidResAct(b.getAttribute('data-rr')); });

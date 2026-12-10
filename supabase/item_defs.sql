@@ -1,4 +1,4 @@
--- 자동 생성 (tests/unit/itemdefs.test.mjs) — 손으로 고치지 말 것. 장비 108종
+-- 자동 생성 (tests/unit/itemdefs.test.mjs) — 손으로 고치지 말 것. 장비 103종
 insert into public.hb_item_defs (id, rar, slot, bori, tradable) values
   ('airshoes', 4, 'shoes', false, true),
   ('aurorabag', 5, 'bag', false, true),
@@ -52,11 +52,6 @@ insert into public.hb_item_defs (id, rar, slot, bori, tradable) values
   ('goosepad', 4, 'armor', false, true),
   ('handbag', 3, 'weapon', false, true),
   ('heels', 4, 'shoes', false, true),
-  ('hm_beret', 4, 'hat', false, true),
-  ('hm_carrier', 5, 'bag', false, true),
-  ('hm_loafer', 4, 'shoes', false, true),
-  ('hm_selfie', 5, 'weapon', false, true),
-  ('hm_trench', 4, 'armor', false, true),
   ('hoodie', 0, 'armor', false, false),
   ('lens_aurora', 5, 'lens', false, true),
   ('lens_blue', 2, 'lens', false, false),
@@ -109,4 +104,4 @@ insert into public.hb_item_defs (id, rar, slot, bori, tradable) values
   ('woodplank', 0, 'weapon', false, false),
   ('woodsword', 5, 'weapon', false, false)
 on conflict (id) do update set rar = excluded.rar, slot = excluded.slot, bori = excluded.bori, tradable = excluded.tradable;
-delete from public.hb_item_defs where id not in ('airshoes', 'aurorabag', 'aurorapad', 'b_blanket', 'b_cheer', 'b_jump', 'b_knit', 'b_life', 'b_pad', 'b_royal', 'b_tux', 'b_xmas', 'backpack', 'bat', 'bouquet', 'bucket', 'cap_black', 'cap_gold', 'cap_grey', 'cap_pink', 'cap_rainbow', 'cap_sky', 'cap_tiara', 'cheerbag', 'cheercap', 'churros', 'clutch', 'coat', 'crossbag', 'dress2', 'ecobag', 'envbag', 'ev_bag', 'ev_band', 'ev_baton', 'ev_boots', 'ev_glove', 'ev_lens', 'ev_suit', 'fist', 'fleece', 'glove_aurora', 'glove_bare', 'glove_bat', 'glove_cotton', 'glove_knit', 'glove_lace', 'glove_leather', 'goldpan', 'goosepad', 'handbag', 'heels', 'hm_beret', 'hm_carrier', 'hm_loafer', 'hm_selfie', 'hm_trench', 'hoodie', 'lens_aurora', 'lens_blue', 'lens_brown', 'lens_clear', 'lens_grey', 'lens_heart', 'lens_violet', 'lightstick', 'limitbag', 'longpad', 'net', 'padding', 'pan', 'pearlpin', 'rainboot', 'ringbox', 'running', 'sb_bag', 'sb_glove', 'sb_hat', 'sb_lens', 'sb_rod', 'sb_shoes', 'sb_suit', 'selfie', 'silverbag', 'skates', 'slipon', 'sneakers', 'spike', 'starstick', 'tackle', 'toy_ball', 'toy_bone', 'toy_carp', 'toy_doll', 'toy_duck', 'toy_goldbone', 'toy_lure', 'toy_melon', 'toy_ring', 'ugly', 'umbrella', 'uniform', 'veil', 'vest', 'wdress', 'wingshoes', 'woodplank', 'woodsword');
+delete from public.hb_item_defs where id not in ('airshoes', 'aurorabag', 'aurorapad', 'b_blanket', 'b_cheer', 'b_jump', 'b_knit', 'b_life', 'b_pad', 'b_royal', 'b_tux', 'b_xmas', 'backpack', 'bat', 'bouquet', 'bucket', 'cap_black', 'cap_gold', 'cap_grey', 'cap_pink', 'cap_rainbow', 'cap_sky', 'cap_tiara', 'cheerbag', 'cheercap', 'churros', 'clutch', 'coat', 'crossbag', 'dress2', 'ecobag', 'envbag', 'ev_bag', 'ev_band', 'ev_baton', 'ev_boots', 'ev_glove', 'ev_lens', 'ev_suit', 'fist', 'fleece', 'glove_aurora', 'glove_bare', 'glove_bat', 'glove_cotton', 'glove_knit', 'glove_lace', 'glove_leather', 'goldpan', 'goosepad', 'handbag', 'heels', 'hoodie', 'lens_aurora', 'lens_blue', 'lens_brown', 'lens_clear', 'lens_grey', 'lens_heart', 'lens_violet', 'lightstick', 'limitbag', 'longpad', 'net', 'padding', 'pan', 'pearlpin', 'rainboot', 'ringbox', 'running', 'sb_bag', 'sb_glove', 'sb_hat', 'sb_lens', 'sb_rod', 'sb_shoes', 'sb_suit', 'selfie', 'silverbag', 'skates', 'slipon', 'sneakers', 'spike', 'starstick', 'tackle', 'toy_ball', 'toy_bone', 'toy_carp', 'toy_doll', 'toy_duck', 'toy_goldbone', 'toy_lure', 'toy_melon', 'toy_ring', 'ugly', 'umbrella', 'uniform', 'veil', 'vest', 'wdress', 'wingshoes', 'woodplank', 'woodsword');

@@ -51,7 +51,7 @@ export async function rankTab(t) {
   $('#rankSum').innerHTML = ''; $('#rankList').innerHTML = tt('net/rank.1');
   try {
     await sbInit(); if (!RK.synced) { RK.synced = true; await Promise.race([rankSync(true), new Promise(r => setTimeout(r, 4000))]); }
-    if (!PV.me && !PV.notReg) await pvpLoadMe().catch(() => { });
+    if (!FORCE_EASY && !PV.me && !PV.notReg) await pvpLoadMe().catch(() => { });
     if (t === 'pvp') await seasonLoad(); // 정산이 먼저 돌아야 점수가 맞음
     const col = 'user_id,nickname,snap,power,rating,wins,losses';
     const q = SB.from('hb_fighters').select(col).eq('played', true).limit(50); // 플레이 안 한 Lv1 은 숨김
@@ -63,7 +63,7 @@ export async function rankTab(t) {
 }
 export function rankJoin() { RK.joining = true; pvpNickBox(true); $('#pvpNickMsg').textContent = tt('net/rank.3'); }
 function rankJoinBar() {
-  if (PV.me || !PV.notReg) return '';
+  if (FORCE_EASY || PV.me || !PV.notReg) return '';
   const has = !!(G.pd || loadGame());
   return `<div class="rjoin">${has ? tt('net/rank.4') : tt('net/rank.5')}</div>`;
 }
@@ -87,7 +87,7 @@ function rankRender(rows, total) {
 // 서버에 내 희수가 등록돼 있으면 최신 스펙을 올림 (게임 중 자동 저장 때 1분에 한 번, 타이틀·랭킹 열 때)
 let rankSyncT = 0, rankSyncP = null;
 async function rankSyncNow() {
-  const pd = G.pd || loadGame(); if (!pd) return false;
+  if (FORCE_EASY) return false; const pd = G.pd || loadGame(); if (!pd) return false;
   if (PV.notReg || PV.moved) return false;
   await sbInit(); const me = PV.me || await pvpLoadMe(); if (!me) { PV.notReg = true; return false; }
   const keep = G.pd; G.pd = pd;
@@ -97,14 +97,14 @@ async function rankSyncNow() {
   return true;
 }
 export function rankSync(force) {
-  if ((!force && Date.now() - rankSyncT < 60000)) return rankSyncP || Promise.resolve(false);
+  if (FORCE_EASY || (!force && Date.now() - rankSyncT < 60000)) return rankSyncP || Promise.resolve(false);
   rankSyncT = Date.now(); rankSyncP = rankSyncNow().catch(() => false).finally(() => { rankSyncP = null; }); return rankSyncP;
 }
 
 // 처음 들어오면 바로 닉네임 등록 (원터치 에디션 제외, 서버 연결 실패 시엔 그냥 넘어감)
 let entryRegDone = false;
 export async function entryRegister() {
-  if (entryRegDone) return;
+  if (FORCE_EASY || entryRegDone) return;
   // 처음 온 사람은 바로 게임부터: 첫 걸음 가이드를 끝냈거나(Lv5·2회차 이상 포함) 했을 때만 닉네임을 물어봄
   const pd = loadGame(); if (!pd || ((pd.guide || 0) < GUIDE_DONE && (pd.lv || 1) < 5 && !pd.cleared)) return;
   entryRegDone = true;
@@ -128,7 +128,7 @@ function giftItems(pd, r) {
 }
 // 운영자 선물(hb_grants) 받기: 서버에서 받은 표시를 남기고 세이브에 더함
 export async function claimGifts(pd) {
-  if (!pd || !SB) return;
+  if (FORCE_EASY || !pd || !SB) return;
   const { data, error } = await SB.rpc('hb_claim_grants', { p_kinds: ['auto', 'gold', 'stage', 'awaken', 'stones', 'level', 'items'] }); if (error || !data || !data.length) return;
   const tgt = G.pd || pd; // 그 사이 게임을 시작했으면 실제 플레이 중인 세이브에 넣음
   const season = { rank: 0, items: /** @type {any[]} */ ([]) }, raid = { rank: 0, killed: false, items: /** @type {any[]} */ ([]) };
@@ -186,6 +186,7 @@ export async function claimGifts(pd) {
 // ---------- 주간 PvP 시즌 (서버 hb_season_info: 부르면 필요 시 정산까지) ----------
 let SEASON = /** @type {any} */ (null);
 export async function seasonLoad() {
+  if (FORCE_EASY) return null;
   try { await sbInit(); const { data, error } = await SB.rpc('hb_season_info'); if (!error && data) SEASON = data; } catch (e) { }
   return SEASON;
 }

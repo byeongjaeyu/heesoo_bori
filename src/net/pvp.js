@@ -5,7 +5,6 @@
 import { $, VH, VW } from '../sys/dom.js';
 import { choice, clamp, rand } from '../core/util.js';
 import { drawSpr, mkCanvas } from '../draw/sprite.js';
-import { ART_CHAR, artSpr } from '../draw/assets.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { ITEMS, defOf } from '../core/data.js';
@@ -17,7 +16,7 @@ import { calcStats, visEq, visEqRaw } from '../core/items.js';
 import { addText, bubble, burst, dirOf, hurtPlayer, moveToward, newPlayer, word } from '../play/player.js';
 import { AI, shootAt } from '../play/enemies.js';
 import { playerDie, startZone } from '../play/zone.js';
-import { jobOf, jobTalOf } from '../core/job.js';
+import { jobOf } from '../core/job.js';
 import { jobTag } from '../features/job.js';
 import { enhAura, fr, heeSet, shadow } from '../draw/render.js';
 import { banner, fadeTo, toast } from '../ui/dialog.js';
@@ -58,7 +57,7 @@ export function pvpSnap() {
   const skl = {}; for (const id of ['fist', 'smash', 'nag', 'flash', 'menhera', 'mukbang', 'shop']) skl[id] = sk(id);
   const snap = { v: 1, lv: pd.lv, aw: pd.aw || 0, hp: st.hp, atk: st.atk, def: st.def, crit: Math.round(st.crit * 1000) / 1000, critMul: st.critMul, spd: Math.round(st.spd * 100) / 100, enh: st.enh || 0, tenh: st.toyEnh || 0,
     w: { id: defOf(pd.eq.weapon), mul: w.mul, rate: w.rate, reach: w.reach, arc: w.arc, style: w.style }, eq: visEqRaw(pd), sk: skl,
-    job: jobOf(pd), tal: jobTalOf(pd), bori: !!pd.boriJoined, beq: pd.boriJoined ? { bcloth: defOf(pd.beq.bcloth) || null, btoy: defOf(pd.beq.btoy) || null } : null, boriMul: Math.round((st.boriMul || 1) * 100) / 100, cleared: pd.cleared || 0, infBest: pd.infBest || 0, ttl: pd.title && pd.ach && pd.ach[pd.title] ? pd.title : null, achN: Object.keys(pd.ach || {}).length, skm: Math.round((st.skillMul || 1) * 100) / 100, sid: pd.sid || null, book: st.book || 0, vis: visEq(pd), hair: (pd.look && pd.look.hair) || 'base' };
+    job: jobOf(pd), bori: !!pd.boriJoined, beq: pd.boriJoined ? { bcloth: defOf(pd.beq.bcloth) || null, btoy: defOf(pd.beq.btoy) || null } : null, boriMul: Math.round((st.boriMul || 1) * 100) / 100, cleared: pd.cleared || 0, infBest: pd.infBest || 0, ttl: pd.title && pd.ach && pd.ach[pd.title] ? pd.title : null, achN: Object.keys(pd.ach || {}).length, skm: Math.round((st.skillMul || 1) * 100) / 100, sid: pd.sid || null, book: st.book || 0, vis: visEq(pd), hair: (pd.look && pd.look.hair) || 'base' };
   const power = powerOf({ atk: st.atk, hp: st.hp, def: st.def, crit: st.crit, spd: st.spd, bori: pd.boriJoined, boriMul: st.boriMul, sk: skl, skm: st.skillMul }); // 서버 hb_power 와 같은 식 (core/rules.js)
   if (keepP) calcStats();
   return { snap, power };
@@ -156,40 +155,16 @@ function spawnRival(opp, x, y) {
   const S = opp.snap; const m = { name: tt('net/pvp.35', { nickname: opp.nickname }), ai: 'rival', boss: true, xp: 0, gold: [0, 0], col: '#ff7ab8', drops: [] };
   const e = { type: 'rival', rival: true, snap: S, nick: opp.nickname, m, x, y, hp: Math.round(S.hp * 1.6), maxHp: Math.round(S.hp * 1.6), atk: S.atk, def: S.def, spd: 58 * (S.spd || 1), r: 6, h: 22, w: 14, sc: 1, boss: true, col: '#ff7ab8',
     t: 0, atkCd: 1e9, kbx: 0, kby: 0, stun: 0, slow: 0, fear: 0, confuse: 0, mental: 0, flash: 0, wx: 0, wy: 0, wT: 0, st: 'idle', stT: 0, spawnT: 1.3, id: ++G.eid, fly: false, face: 1, hopY: 0,
-    cdS: 1.5, cdN: 3, cdF: 6, cdU: 20, cdJ: 5, swCd: 1, cast: null, mv: 0, ang: -Math.PI / 2, lx: x, ly: y, ultUsed: 0 };
+    cdS: 1.5, cdN: 3, cdF: 6, cdU: 20, swCd: 1, cast: null, mv: 0, ang: -Math.PI / 2, lx: x, ly: y, ultUsed: 0 };
   G.enemies.push(e); return e;
 }
 function rivalHit(e, mul) { const S = e.snap; let raw = S.atk * mul * 1.25 * rand(0.9, 1.1); if (Math.random() < S.crit) { raw *= S.critMul; addText(G.P.x, G.P.y - 32, tt('net/pvp.39'), 'crit'); } return raw; }
 AI.rival = function (e, dt, sp, dP) {
   const S = e.snap, sk2 = S.sk || {}, w = S.w || { mul: 1, rate: 1.5, reach: 14, arc: 100 }, P = G.P;
-  e.cdS -= dt; e.cdN -= dt; e.cdF -= dt; e.cdU -= dt; e.cdJ = (e.cdJ == null ? 5 : e.cdJ) - dt; e.swCd -= dt;
-  if (e.otT > 0) e.otT -= dt;
+  e.cdS -= dt; e.cdN -= dt; e.cdF -= dt; e.cdU -= dt; e.swCd -= dt;
   if (e.cast) { e.cast.t -= dt; if (e.cast.t <= 0) { const c = e.cast; e.cast = null; c.go(); } return; }
   const a = Math.atan2(P.y - e.y, P.x - e.x); e.ang = a; e.face = Math.cos(a) > 0 ? 1 : -1;
   const reach = (w.reach || 14) + 6;
-  // 직업 전용 스킬 (PvP 직업 활성화)
-  if (S.job && e.cdJ <= 0 && dP < 170) {
-    e.cdJ = 14;
-    if (S.job === 'dev') {
-      bubble(e, tt('net/pvp.60'), 1.2); G.fx.push({ k: 'ring', x: e.x, y: e.y - 8, r: 46, col: '#6fe0a0', t: 0, dur: 0.45 });
-      for (let i = 0; i < 3; i++) { shootAt(e, 'note', a + (i - 1) * 0.2, 120); G.projs[G.projs.length - 1].dmg = S.atk * 1.15; }
-      sfx('pop'); return;
-    } else if (S.job === 'career') {
-      e.otT = 6; bubble(e, tt('net/pvp.61'), 1.2); G.fx.push({ k: 'ring', x: e.x, y: e.y - 8, r: 28, col: '#c0306a', t: 0, dur: 0.4 }); sfx('lvl'); return;
-    } else if (S.job === 'cheer') {
-      bubble(e, tt('net/pvp.62'), 1.2); G.fx.push({ k: 'ring', x: e.x, y: e.y - 8, r: 44, col: '#e8414f', t: 0, dur: 0.45 });
-      e.otT = 5; sfx('ult'); return;
-    } else if (S.job === 'bride') {
-      const heal = Math.round(e.maxHp * 0.08); e.hp = Math.min(e.maxHp, e.hp + heal); addText(e.x, e.y - 26, '+' + heal, 'heal');
-      bubble(e, tt('net/pvp.63'), 1.2); G.fx.push({ k: 'ring', x: e.x, y: e.y - 8, r: 44, col: '#ffb3d9', t: 0, dur: 0.45 });
-      if (dP < 50) hurtPlayer(rivalHit(e, 1.6), e);
-      sfx('ding'); return;
-    } else if (S.job === 'fish') {
-      bubble(e, tt('net/pvp.64'), 1.2); G.fx.push({ k: 'ring', x: P.x, y: P.y - 8, r: 30, col: '#7ec8ff', t: 0, dur: 0.45 });
-      e.cast = { t: 0.5, go: () => { sfx('smash'); if (Math.hypot(P.x - e.x, P.y - e.y) < 165) hurtPlayer(rivalHit(e, 1.9), e); } };
-      return;
-    }
-  }
   if (sk2.menhera && e.cdU <= 0 && (e.hp < e.maxHp * 0.55 || e.t > 30)) {
     e.cdU = [40, 35, 30, 25][sk2.menhera - 1] || 40; bubble(e, tt('net/pvp.40'), 1.4); G.fx.push({ k: 'ring', x: e.x, y: e.y - 10, r: 60, col: '#b45cff', t: 0, dur: 1.3 });
     e.cast = { t: 1.4, go: () => { G.flash = 0.25; G.shake = 8; word(e.x, e.y - 30, tt('net/pvp.41'), '#b45cff', 2); const dmg = Math.round(G.st.hp * (0.12 + 0.05 * sk2.menhera)); pvpTrueHurt(dmg); for (let i = 0; i < 20; i++) G.parts.push({ x: G.cam.x + rand(0, VW), y: G.cam.y + rand(-20, VH * 0.6), vx: rand(-10, 10), vy: rand(30, 70), life: rand(1, 1.6), max: 1.6, col: choice(['#b45cff', '#ff7ab8']), sz: 3, grav: 20, heart: true }); } };
@@ -254,18 +229,11 @@ export function pvpFaceURL(eq, hair) {
   try { const set = heeSetFor(eq && ITEMS[eq.hat] && ITEMS[eq.armor] && ITEMS[eq.shoes] && ITEMS[eq.bag] ? eq : newPD().eq, hair); const s = set.down[0]; const o = mkCanvas(s.W * 4, s.H * 4), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(s.n, 0, 0, s.W * 4, s.H * 4); return o.toDataURL(); } catch (e) { return ''; }
 }
 export function drawRival(e) {
-  const j = e.snap && e.snap.job && ART_CHAR[e.snap.job] ? ART_CHAR[e.snap.job] : 'hee';
-  const as = artSpr('chars/' + j + '.png', 30);
-  const d = dirOf(Math.cos(e.ang), Math.sin(e.ang));
-  let s = as;
-  if (!s) {
-    let eq = e.snap.vis || e.snap.eq; if (!eq || !ITEMS[eq.hat] || !ITEMS[eq.armor] || !ITEMS[eq.shoes] || !ITEMS[eq.bag]) eq = newPD().eq;
-    const set = heeSetFor(eq, e.snap.hair); const arr = set[d === 'left' ? 'right' : d];
-    s = arr[0]; if (e.mv > 8 && !e.cast) { const fi = Math.floor(e.t * 8) % 4; s = arr[[1, 0, 2, 0][fi]]; }
-  }
-  const bob = as && e.mv > 8 && !e.cast ? -Math.round(Math.abs(Math.sin((e.t || G.time) * 10)) * 2.5) : 0;
-  shadow(e.x, e.y, 14); if (e.snap && !e.dead) enhAura(e.x, e.y, Math.max(e.snap.enh || 0, e.snap.tenh || 0), e.t || G.time);
+  let eq = e.snap.vis || e.snap.eq; if (!eq || !ITEMS[eq.hat] || !ITEMS[eq.armor] || !ITEMS[eq.shoes] || !ITEMS[eq.bag]) eq = newPD().eq;
+  const set = heeSetFor(eq, e.snap.hair); const d = dirOf(Math.cos(e.ang), Math.sin(e.ang)); const arr = set[d === 'left' ? 'right' : d];
+  let s = arr[0]; if (e.mv > 8 && !e.cast) { const fi = Math.floor(e.t * 8) % 4; s = arr[[1, 0, 2, 0][fi]]; }
+  shadow(e.x, e.y, 12); if (e.snap && !e.dead) enhAura(e.x, e.y, Math.max(e.snap.enh || 0, e.snap.tenh || 0), e.t || G.time);
   if (e.spawnT > 0) { const p = 1 - e.spawnT / 1.3; drawSpr(s, e.x, e.y - (1 - p) * 30, { alpha: p, white: Math.floor(G.time * 12) % 2 === 0, flip: d === 'left' }); return; }
-  drawSpr(s, e.x, e.y + bob, { flip: d === 'left', white: e.flash > 0 || e.dead, alpha: e.dead ? e.deadT / 0.25 : 1 });
-  if (e.stun > 0 && !e.dead) for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * 2.1; fr(e.x + Math.cos(a) * 6, e.y - 28 + Math.sin(a) * 2, 2, 2, '#ffd84a'); }
+  drawSpr(s, e.x, e.y, { flip: d === 'left', white: e.flash > 0 || e.dead, alpha: e.dead ? e.deadT / 0.25 : 1 });
+  if (e.stun > 0 && !e.dead) for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * 2.1; fr(e.x + Math.cos(a) * 6, e.y - 24 + Math.sin(a) * 2, 1, 1, '#ffd84a'); }
 }

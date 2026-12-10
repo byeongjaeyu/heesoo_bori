@@ -24,20 +24,12 @@ export const DLG = { q: [], cur: null, shown: 0, cb: null };
 let DLG_AUTO_T = 0;
 export function dlgAuto(dt) { if (!G.auto || !DLG.cur || $('#dlg').hidden) { DLG_AUTO_T = 0; return; } if (DLG.shown < DLG.cur.text.length) { DLG_AUTO_T = 0; return; } DLG_AUTO_T += dt; if (DLG_AUTO_T > 2.4) { DLG_AUTO_T = 0; dlgTap(); } }
 export function dialog(lines, cb) { DLG.q = lines.slice(); DLG.cb = cb; if (G.state === 'play') G.state = 'dialog'; INP.atk = false; nextLine(); }
-const HEE_MAD_RE = /뭐\?{2,}|빼\.|멘헤라|당장|진짜 이 남자|화났|다 죽었어|지워|!!!|WHAT\?{2,}|Take it out|Sell /i; // i18n-keep
-const BORI_SHY_RE = /눈치|끼잉|멍…|whimper|awkward/i; // i18n-keep
 function nextLine() {
   const l = DLG.q.shift();
   if (!l) { $('#dlg').hidden = true; DLG.cur = null; if (G.state === 'dialog') G.state = 'play'; const cb = DLG.cb; DLG.cb = null; if (cb) cb(); return; }
   DLG.cur = l; DLG.shown = 0; const sp = SPEAK[l.who] || SPEAK.sys; const el = $('#dlg');
   el.hidden = false; el.className = l.who === 'sys' ? 'sys' : '';
-  $('#dlgName').textContent = sp.name || '';
-  if (sp.face) {
-    let f = sp.face;
-    if (f === 'hee' && HEE_MAD_RE.test(l.text || '')) f = 'heeMad';
-    else if (f === 'bori' && BORI_SHY_RE.test(l.text || '')) f = 'boriShy';
-    $('#dlgFace').src = faceURL(f);
-  }
+  $('#dlgName').textContent = sp.name || ''; if (sp.face) $('#dlgFace').src = faceURL(sp.face);
   $('#dlgText').textContent = ''; if (l.do) l.do(); sfx('select');
 }
 export function dlgTap() { if (!DLG.cur) return; if (DLG.shown < DLG.cur.text.length) { DLG.shown = DLG.cur.text.length; $('#dlgText').textContent = DLG.cur.text; return; } nextLine(); }

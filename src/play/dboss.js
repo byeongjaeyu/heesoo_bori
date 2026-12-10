@@ -28,7 +28,6 @@ import { rewardCards } from '../net/rank.js';
 import { raidBossURL } from '../net/raid.js';
 import { buddySpawn } from '../net/buddy.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
-import { COOP_REW_BONUS, coopCopyCode, coopFinishHtml, coopHost, coopJoin, coopLaunch, coopLeave, coopPing, coopSectionHtml, coopStartAi, coopUpdate } from '../net/coop.js';
 import { playCut } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
 
@@ -59,15 +58,13 @@ export function dbossRoll(pd, id, r) {
 export function dbossInfo(id) {
   const def = DUNGEONS[id], pd = G.pd; if (!def || !pd) return; DB.id = id;
   const left = dbossLeft(pd, id), lvOk = dbossLvOk(pd, id), chOk = dbossChOk(pd, id), clr = dbossClr(pd, id), m = MONS[def.boss], S = def.eqSets[0];
-  const canGo = lvOk && chOk && left > 0;
   const card = k => `<div class="dbit"><img src="${itemURL(k)}" alt=""><small class="r${ITEMS[k].rar}">${esc(ITEMS[k].name)}</small></div>`;
   $('#dbossBody').innerHTML = `<div class="dbtop"><img src="${raidBossURL(def.boss)}" alt=""><div><b>${esc(m.name)}</b><p>${esc(def.desc)}</p></div></div>`
     + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time / 60, v5: def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '' })
     + tt('play/dboss.2', { v1: def.reward.gold.toLocaleString(), stones: def.reward.stones, first: def.reward.first, v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) })
     + `<div class="dbsec"><b>${esc(S.name)}</b><div class="dbitems">${S.ids.map(card).join('')}</div>${S.tierTxt.map(t => `<i class="eqtier">${esc(t)}</i>`).join('')}</div>`
     + `<p class="dbrec">${clr ? tt('play/dboss.3', { clr }) : tt('play/dboss.4')}</p>`
-    + `<button class="btn pk dbgo" data-db="go"${canGo ? '' : ' disabled'}>${!lvOk ? tt('play/dboss.5', { lv: def.lv }) : !chOk ? tt('play/dboss.24', { ch: def.chNeed }) : left ? tt('play/dboss.6', { left }) : tt('play/dboss.7')}</button>`
-    + coopSectionHtml(id, canGo);
+    + `<button class="btn pk dbgo" data-db="go"${lvOk && chOk && left ? '' : ' disabled'}>${!lvOk ? tt('play/dboss.5', { lv: def.lv }) : !chOk ? tt('play/dboss.24', { ch: def.chNeed }) : left ? tt('play/dboss.6', { left }) : tt('play/dboss.7')}</button>`;
   $('#dbossT').textContent = tt('play/dboss.8') + def.name;
   $('#dboss').hidden = false;
 }
@@ -76,27 +73,22 @@ function dbossGo() {
   if (!dbossOpen(pd, id) || !dbossLeft(pd, id)) return;
   DB.busy = true; setTimeout(() => { DB.busy = false; }, 1000);
   const d = dbOf(pd); d.t[id] = (d.t[id] || 0) + 1; const first = !d.seen[id]; d.seen[id] = 1; saveGame();
-  $('#dboss').hidden = true; coopLeave(true); plazaLeave(true);
+  $('#dboss').hidden = true; plazaLeave(true);
   const go = () => fadeTo(() => startDboss(id), def.name);
   if (first && def.story) fadeTo(() => playCut(def.story, go)); else go();
 }
 
 // ---------- 전투 ----------
-export function startDboss(id, coopCfg) {
+function startDboss(id) {
   const def = DUNGEONS[id]; G.pd = loadGame() || G.pd;
-  if (coopCfg) {
-    const d = dbOf(G.pd); d.t[id] = (d.t[id] || 0) + 1; d.seen[id] = 1; saveGame();
-  }
-  G.dboss = { id, t: def.time, over: false, L: def.L, phase: 0, coop: !!coopCfg }; G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.plaza = null; G.husUsed = false; G.auto = false; G.autoMove = null;
-  if (!coopCfg) G.coop = null;
+  G.dboss = { id, t: def.time, over: false, L: def.L, phase: 0 }; G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.plaza = null; G.husUsed = false; G.auto = false; G.autoMove = null;
   G.zone = def.map; G.world = buildWorld(def.map); const W = G.world;
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.exitOpen = false; G.spawnT = 99; G.ult = null; G.pendingEvent = null;
   G.P = null; calcStats(); G.P = newPlayer(W.start.x, W.start.y); G.P.fy = -1; G.P.dir = 'up';
-  G.bori = G.pd.boriJoined ? newBori(W.start.x + 14, W.start.y + 3) : null; if (!coopCfg) buddySpawn();
+  G.bori = G.pd.boriJoined ? newBori(W.start.x + 14, W.start.y + 3) : null; buddySpawn();
   const e = spawnEnemy(def.boss, W.start.x, W.start.y - 160);
-  const hpMul = coopCfg && coopCfg.hpScale ? coopCfg.hpScale : 1;
-  e.maxHp = Math.round(def.stat.hp * hpMul); e.hp = e.maxHp; e.atk = def.stat.atk; e.def = def.stat.def; e.spawnT = 1.5; e.elite = false; e.m = Object.assign({}, MONS[def.boss], { drops: [] }); G.boss = e;
+  e.maxHp = def.stat.hp; e.hp = e.maxHp; e.atk = def.stat.atk; e.def = def.stat.def; e.spawnT = 1.5; e.elite = false; e.m = Object.assign({}, MONS[def.boss], { drops: [] }); G.boss = e;
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
   G.state = 'play'; showHUD(true); playBgm('boss'); banner(tt('play/dboss.9'), MONS[def.boss].name, 'boss'); sfx('boss'); G.shake = 6;
   bubble(G.P, tt('play/dboss.10'), 1.6);
@@ -104,56 +96,41 @@ export function startDboss(id, coopCfg) {
 export function dbossUpdate(dt) {
   const V = G.dboss; if (!V || V.over || G.state !== 'play') return;
   if (G.auto) autoOff(tt('play/dboss.11'));
-  if (G.coop && G.coop.active) coopUpdate(dt);
   V.t -= dt; if (V.t <= 0) { V.t = 0; dbossEnd(false, tt('play/dboss.12')); }
 }
 export function dbossEnd(win, why) {
   const V = G.dboss; if (!V || V.over) return; V.over = true; INP.atk = false;
   const pd = G.pd, def = DUNGEONS[V.id], used = Math.round(def.time - V.t), d = dbOf(pd);
-  const isCoop = !!(G.coop && G.coop.active);
-  const mvpHtml = isCoop ? coopFinishHtml(win, why) : '';
   G.state = 'dbossEnd'; let body = '';
   if (win) {
     G.boss = null; for (const o of G.enemies) if (!o.dead) { o.dead = true; o.deadT = 0.25; } G.projs = [];
     const first = !d.clr[V.id]; d.clr[V.id] = (d.clr[V.id] || 0) + 1;
-    const bonusMul = isCoop ? (1 + COOP_REW_BONUS) : 1;
-    const stoneAmt = Math.round(def.reward.stones * bonusMul) + (first ? def.reward.first : 0);
-    const rw = [{ kind: 'gold', amount: def.reward.gold }, { kind: 'stones', amount: stoneAmt }];
-    pd.gold += def.reward.gold; pd.stones = (pd.stones || 0) + stoneAmt;
-    const rollR = isCoop ? Math.random() / (1 + COOP_REW_BONUS) : Math.random();
-    const got = dbossRoll(pd, V.id, rollR); let gotHtml = '';
+    const rw = [{ kind: 'gold', amount: def.reward.gold }, { kind: 'stones', amount: def.reward.stones + (first ? def.reward.first : 0) }];
+    pd.gold += def.reward.gold; pd.stones = (pd.stones || 0) + rw[1].amount;
+    const got = dbossRoll(pd, V.id, Math.random()); let gotHtml = '';
     if (got) { const out = giveItem(got); gotHtml = `<div class="dbgot r${ITEMS[got].rar}"><img src="${itemURL(got)}" alt=""><b>${esc(ITEMS[got].name)}</b><small>${out === 'new' ? tt('play/dboss.13') : out === 'keep' ? tt('play/dboss.14') : tt('play/dboss.15')}</small></div>`; }
     else gotHtml = tt('play/dboss.16', { v1: Math.round(def.drop.myth * 100), v2: Math.round(def.drop.leg * 100) });
-    body = tt('play/dboss.22', { used, v1: first ? tt('play/dboss.17') : '', gotHtml, v2: rewardCards(rw, true) }) + mvpHtml;
+    body = tt('play/dboss.22', { used, v1: first ? tt('play/dboss.17') : '', gotHtml, v2: rewardCards(rw, true) });
     sfx('lvl'); G.shake = 8; calcStats(); saveGame();
     $('#dbossResT').textContent = tt('play/dboss.18', { name: def.name });
   } else {
     saveGame(); const hp = G.boss && !G.boss.dead ? Math.max(0, G.boss.hp / G.boss.maxHp) : 0;
     $('#dbossResT').textContent = why || tt('play/dboss.19');
-    body = tt('play/dboss.20', { v1: Math.ceil(hp * 100), v2: dbossLeft(pd, V.id), party: def.party || tt('play/dboss.25') }) + mvpHtml;
+    body = tt('play/dboss.20', { v1: Math.ceil(hp * 100), v2: dbossLeft(pd, V.id), party: def.party || tt('play/dboss.25') });
   }
-  coopLeave(true);
   $('#dbossResS').innerHTML = body;
   $('#dbossRes [data-dr="plaza"]').textContent = tt('play/dboss.26', { region: def.region }); // 12/10 돌돔인데 「에버랜드 광장으로」라고 나오던 것
   setTimeout(() => { $('#dbossRes').hidden = false; }, win ? 900 : 300);
 }
 function dbossResAct(a) {
   const id = G.dboss ? G.dboss.id : DB.id, def = DUNGEONS[id];
-  $('#dbossRes').hidden = true; G.dboss = null; coopLeave(true); G.enemies = []; G.boss = null; G.bori = null; showHUD(false);
+  $('#dbossRes').hidden = true; G.dboss = null; G.enemies = []; G.boss = null; G.bori = null; showHUD(false);
   if (a === 'plaza') { showTitle(); plazaOpen(def ? def.rg || id : undefined); } else showTitle();
 }
 export function dbossBoot() {
+  if (FORCE_EASY) return;
   $('#dboss').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-db]'); if (!b) return; const a = b.getAttribute('data-db');
-    if (a === 'go') dbossGo();
-    else if (a === 'close') { coopLeave(true); $('#dboss').hidden = true; }
-    else if (a === 'coopHost') coopHost(DB.id);
-    else if (a === 'coopJoin') { const inp = /** @type {HTMLInputElement} */ ($('#coopCodeIn')); coopJoin(DB.id, inp ? inp.value : ''); }
-    else if (a === 'coopAi') coopStartAi(DB.id);
-    else if (a === 'coopGo') coopLaunch();
-    else if (a === 'coopCopy') coopCopyCode();
-    else if (a === 'coopLeave') coopLeave(false);
-    else if (a === 'coopPing') coopPing(b.getAttribute('data-v'));
-  });
+    if (a === 'go') dbossGo(); else if (a === 'close') $('#dboss').hidden = true; });
   $('#dbossRes').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-dr]'); if (b) dbossResAct(b.getAttribute('data-dr')); });
 }
 /** 로비 「도전」 바로가기: 광장의 그 던전 지역 광장으로 (id = 던전 = 지역 광장 키) */

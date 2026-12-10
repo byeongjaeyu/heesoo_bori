@@ -11,7 +11,7 @@ import { saveGame, sk } from '../core/save.js';
 import { bubble, dirOf } from './player.js';
 import { trySkill } from './skills.js';
 import { eatFood, pickQuickFood, POT_EMERG, potBest, potHp } from './food.js';
-import { boriBondReady, boriFeeds, tryBoriUlt } from './bori.js';
+import { boriFeeds } from './bori.js';
 import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
 import { jobAutoWant, tryJob } from './jobskill.js';
@@ -59,7 +59,6 @@ function autoSkills(P, tgt, d) {
   const near = r => G.enemies.filter(e => !e.dead && e.spawnT <= 0 && Math.hypot(e.x - P.x, e.y - P.y) < r).length;
   const bossNear = G.boss && !G.boss.dead && Math.hypot(G.boss.x - P.x, G.boss.y - P.y) < 150;
   if (ok('menhera') && (bossNear || near(160) >= 8)) return trySkill('menhera');
-  if (boriBondReady() && (bossNear || near(140) >= 3)) return tryBoriUlt();
   if (jobAutoWant(tgt, d, near, bossNear, P.hp / G.st.hp)) return tryJob();
   if (ok('flash') && (near(46) >= 3 || (bossNear && d < 46))) return trySkill('flash');
   if (ok('nag') && d < 110 && (near(120) >= 2 || tgt.boss || tgt.elite)) return trySkill('nag');

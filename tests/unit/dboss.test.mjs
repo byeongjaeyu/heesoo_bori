@@ -61,29 +61,3 @@ describe('보스 던전 2 · 전설의 대왕 돌돔 (12/10)', () => {
     for (const id of Object.keys(g.ITEMS)) if (g.ITEMS[id].dg) expect(pool).not.toContain(id);
   });
 });
-
-describe('실시간 2~4인 협동 보스 사냥 (Phase 3)', () => {
-  test('4자리 방 코드 생성 (O/0/I/1 제외) · 보스 HP 스케일 · 파티 공격 시너지', () => {
-    for (let i = 0; i < 20; i++) {
-      const c = g.coopCodeGen();
-      expect(c).toMatch(/^[A-HJ-NP-Z2-9]{4}$/);
-    }
-    expect([g.coopHpScale(1), g.coopHpScale(2), g.coopHpScale(3), g.coopHpScale(4)]).toEqual([1, 1.5, 2.0, 2.4]);
-    expect(g.coopAtkBonus([{ u: 'a', job: 'dev' }])).toBe(0);
-    // 2인 같은 직업: +10% / 2인 다른 직업: +15%
-    expect(g.coopAtkBonus([{ u: 'a', job: 'dev' }, { u: 'b', job: 'dev' }])).toBeCloseTo(0.10);
-    expect(g.coopAtkBonus([{ u: 'a', job: 'dev' }, { u: 'b', job: 'bride' }])).toBeCloseTo(0.15);
-    // 4인 모두 다른 직업: +30% + 15% = +45%
-    expect(g.coopAtkBonus([{ u: '1', job: 'dev' }, { u: '2', job: 'cheer' }, { u: '3', job: 'bride' }, { u: '4', job: 'fish' }])).toBeCloseTo(0.45);
-  });
-  test('호스트 자동 선정 & 이탈 시 이관 · AI 친구 파티원 생성', () => {
-    expect(g.coopHostOf([{ u: 'u-b' }, { u: 'u-a' }, { u: 'ai_0', ai: true }])).toBe('u-a');
-    // u-a 이탈 시 u-b 로 자동 이관
-    expect(g.coopHostOf([{ u: 'u-b' }, { u: 'ai_0', ai: true }])).toBe('u-b');
-    const pd = fresh({ lv: 50, job: 'dev' }); g.G.pd = pd; g.calcStats();
-    const bots = g.coopBuildAiBots(pd, 3);
-    expect(bots.length).toBe(3);
-    expect(bots.every(b => b.ai && b.job !== 'dev')).toBe(true);
-  });
-});
-

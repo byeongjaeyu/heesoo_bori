@@ -129,6 +129,7 @@ function towerResAct(a) {
   else showTitle();
 }
 export function towerBoot() {
+  if (FORCE_EASY) return;
   $('#tower').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-tw]'); if (!b) return; const a = b.getAttribute('data-tw');
     if (a === 'go') towerGo(); else if (a === 'close') { $('#tower').hidden = true; showTitle(); } });
   $('#towerRes').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-tr]'); if (b) towerResAct(b.getAttribute('data-tr')); });

@@ -10,7 +10,7 @@ export default defineConfig({
     outDir: '../dist',
     emptyOutDir: true,
     modulePreload: false,
-    rollupOptions: { input: { main: 'web/index.html' } }
+    rollupOptions: { input: { main: 'web/index.html', onetouch: 'web/onetouch/index.html' } }
   },
   server: { port: 5173, host: true }
 });

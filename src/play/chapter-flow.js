@@ -15,7 +15,7 @@ import { tt } from '../sys/i18n.js';
 
 /** 로비 챕터 고르기: 2장은 1장을 깨면, 그 뒤 장은 앞 장을 깨면 버튼이 보임 */
 export function chapterPickHtml(pd) {
-  if (!pd || !pd.cleared) return '';
+  if (FORCE_EASY || !pd || !pd.cleared) return '';
   const cur = chOpen(pd, pd.chap || 1) ? (pd.chap || 1) : 1;
   const shown = chKeys().filter(c => c <= 2 || chClr(pd, c - 1) >= 1), n = shown.length, sep = n >= 4 ? '<br>' : ' ';
   const btn = c => { const def = CHAPTERS[c], open = chOpen(pd, c), fresh = c > 1 && open && !pd[chKey(c)], label = def.pick[n >= 3 ? 1 : 0];

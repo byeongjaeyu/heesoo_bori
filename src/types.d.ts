@@ -42,10 +42,6 @@ interface SaveData {
   foods: Record<FoodId, number>;
   /** 장비별 강화 단계 (+0 ~ +ENH_MAX) */
   enh: Record<ItemId, number>;
-  /** 강화·돌파 장인의 기운 천장 게이지 (0~100, 100이면 다음 시도 확정 성공) */
-  pity?: Record<ItemId, number>;
-  /** 시즌 2 감사 선물 수령 시각 */
-  s2Gift?: number;
   /** 장비 레벨 (같은 부위·등급 5개마다 +1) */
   ilv: Record<ItemId, number>;
   /** 장비 레벨 재료 진행도 (0~4) */
@@ -85,10 +81,6 @@ interface SaveData {
   keepDup?: number;
   /** 전직 (Lv50): dev·career·cheer·bride·fish */
   job?: string;
-  /** 직업별 3갈래 특성 선택 (직업 id → 'a'|'b'|'c') */
-  jobTal?: Record<string, string>;
-  /** 보리 친밀도 · 쓰다듬기 · 전투 스타일 */
-  bori?: { lv?: number; xp?: number; petDay?: string; petN?: number; style?: 'dps' | 'sup' | 'cc' | null };
   /** 직업 바꾼 횟수 */
   jobN?: number;
   /** 받은 전직 선물 (직업 id → 1) */

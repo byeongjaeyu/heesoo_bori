@@ -43,7 +43,7 @@ export const numVal = (/** @type {string} */ sel) => { const v = String((/** @ty
 const aucSuggest = rar => [0, 0, 0, 10000, 50000, 200000][rar] || 10000;
 
 export async function aucOpen(tab = 'browse') {
-  const pd = aucPd(); if (!pd) return;
+  if (FORCE_EASY) return; const pd = aucPd(); if (!pd) return;
   await sbInit().catch(() => null);
   if (!PV.me) await pvpLoadMe().catch(() => null);
   if (!PV.me) { toast(AUC_ERR.nick, 'warn'); return; }
@@ -196,6 +196,7 @@ async function aucCancel(id) {
   aucLoad();
 }
 export function aucBoot() {
+  if (FORCE_EASY) return;
   // 숫자 입력칸: 치는 동안 쉼표 넣기
   $('#auc').addEventListener('input', e => { const i = /** @type {HTMLInputElement} */ (e.target); if (!i.classList || !i.classList.contains('numin')) return; const d = i.value.replace(/[^\d]/g, '').slice(0, 10); i.value = d ? numF(+d) : ''; });
   $('#auc').addEventListener('input', e => xcInput(/** @type {HTMLInputElement} */ (e.target)));

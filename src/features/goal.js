@@ -98,8 +98,8 @@ function msClaim(n) {
 }
 /** 플레이 중 새 이정표에 닿으면 한 번 알려줌 */
 function msWatch() {
-  const pd = G.pd; if (!pd) return; const t = loopsTotal(pd);
+  const pd = G.pd; if (!pd || FORCE_EASY) return; const t = loopsTotal(pd);
   if (pd.msSeen === undefined) { pd.msSeen = t; return; }
   if (t > pd.msSeen) { const hit = msList(pd).filter(m => m.n > pd.msSeen && m.n <= t); pd.msSeen = t; if (hit.length) { toast(tt('features/goal.17', { n: hit[hit.length - 1].n }), 'lvl'); sfx('lvl'); } }
 }
-export function goalBoot() { setInterval(() => { try { if (G.state === 'play' || G.state === 'cut' || G.state === 'end') msWatch(); } catch (e) { } }, 1000); }
+export function goalBoot() { if (FORCE_EASY) return; setInterval(() => { try { if (G.state === 'play' || G.state === 'cut' || G.state === 'end') msWatch(); } catch (e) { } }, 1000); }

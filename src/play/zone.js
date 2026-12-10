@@ -30,7 +30,6 @@ import { towerEnd } from './tower.js';
 import { playCut } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
 import { dbossEnd } from './dboss.js';
-import { coopOnPlayerDie } from '../net/coop.js';
 
 export function updateSpawner(dt) {
   const Z = ZONES[G.zone]; if (G.bossDefeated) return;
@@ -109,7 +108,7 @@ export function playerDie() {
   if (G.pvp) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); pvpEnd(false, tt('play/zone.15')); return; }
   if (G.raid) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); raidEnd(tt('play/zone.16')); return; }
   if (G.tower) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); towerEnd(false, tt('play/zone.16')); return; }
-  if (G.dboss) { if (G.coop && G.coop.active && coopOnPlayerDie()) return; burst(G.P.x, G.P.y - 10, '#ffffff', 20); dbossEnd(false, tt('play/zone.16')); return; }
+  if (G.dboss) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); dbossEnd(false, tt('play/zone.16')); return; }
   G.state = 'dead'; G.pd.stats.deaths++; INP.atk = false;
   burst(G.P.x, G.P.y - 10, '#ffffff', 20);
   // 자동 부활 (12/1): 자동사냥 중이면 3초 뒤 저절로 일어나서 이어 감. 10분 안에 5번 쓰러지면 골드가 계속 깎이지 않게 자동사냥을 멈춤

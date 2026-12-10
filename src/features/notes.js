@@ -57,6 +57,7 @@ export function notesOpen(list) {
 }
 /** 게임을 켤 때 한 번: 세이브가 있고 안 본 업데이트가 있으면 */
 export function notesBoot() {
+  if (FORCE_EASY) return;
   $('#notesX').onclick = () => { $('#notes').hidden = true; };
   if (!hasSave()) { setSeen(); return; } // 처음 시작한 사람은 그동안의 소식 없이
   const nw = notesNew(); if (!nw.length) return;

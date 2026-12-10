@@ -1,4 +1,4 @@
-import { test, expect, withSave, URL_MAIN, URL_PROD } from './fixtures.mjs';
+import { test, expect, withSave, URL_MAIN, URL_PROD, URL_PROD_ONETOUCH } from './fixtures.mjs';
 
 // 배포본(dist)은 함수 하나로 감싸서 콘솔에서 G·pd 같은 이름이 안 보임 (11/30). 다른 e2e 는 이름이 전역에 있는 dist-test 로 돎
 test('배포본: 콘솔에 게임 이름이 없고, 인라인 핸들러만 window 에 있고, 로비·메뉴가 열림', async ({ page }) => {
@@ -15,4 +15,10 @@ test('배포본: 콘솔에 게임 이름이 없고, 인라인 핸들러만 windo
   await page.click('#tBag');
   await expect(page.locator('#menu')).toBeVisible();
   await expect(page.locator('#menu')).toContainText('Lv');
+});
+
+test('배포본 원터치판도 오류 없이 열림', async ({ page }) => {
+  await page.goto(URL_PROD_ONETOUCH);
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => typeof window.G)).toBe('undefined');
 });
