@@ -76,9 +76,10 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.state === 'lobbyMenu' && MTAB === 'story' && !document.querySelector('#menu').hidden, null, { timeout: 5000 });
 
-  // 3. 메뉴 > 전직 (job 탭): 5대 전직 모두 16비트 초상화 + 전신 스프라이트 표시 확인
+  // 3. 메뉴 > 전직 (job 탭): 5대 전직 모두 16비트 초상화만 표시(서 있는 모습 제거) 확인
   await page.evaluate(() => { setMTab('job'); renderMenu(true); });
   await expect(page.locator('.v2jprev')).toHaveCount(5);
+  await expect(page.locator('.v2jprev img.v2js')).toHaveCount(0);
   const jobImgs = await page.locator('.v2jprev img.v2jp').evaluateAll(els => els.map(e => e.getAttribute('src')));
   expect(jobImgs.every(s => s && s.includes('v2-art/jobs/') && s.endsWith('/portrait.png'))).toBe(true);
 

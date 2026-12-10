@@ -656,9 +656,9 @@ function jobHtml(pd) {
   for (const j of V2_JOBS) {
     const J = JOBS[j];
     if (!J) continue;
-    // 각 전직 카드 헤더의 작은 옛날 아이콘을 16비트 전직 초상화 + 전신 프리뷰로 업그레이드!
+    // 각 전직 카드 헤더에는 깔끔한 16비트 전직 초상화만 표시 (서 있는 전신 이미지 제거)
     const oldSrc = iconURL('jb_' + j, ICONS[J.icon]);
-    const v2Head = `<span class="v2jprev"><img class="v2jp" src="${v2Url(`jobs/${j}/portrait.png`)}" alt=""><img class="v2js" src="${v2Url(`jobs/${j}/down_0.png`)}" alt=""></span>`;
+    const v2Head = `<span class="v2jprev"><img class="v2jp" src="${v2Url(`jobs/${j}/portrait.png`)}" alt=""></span>`;
     h = h.replace(`<img src="${oldSrc}" alt="">`, v2Head);
   }
   return h;

@@ -1330,28 +1330,21 @@ body.v2 .lprev img {
   object-fit: contain;
 }
 
-/* 메뉴 > 전직 탭 5대 전직 16비트 초상화 + 전신 프리뷰 배지 */
+/* 메뉴 > 전직 탭 5대 전직 16비트 초상화 배지 */
 .v2jprev {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
   flex: none;
 }
 .v2jprev img.v2jp {
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 8px;
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 9px;
   border: 2.5px solid var(--v2-ink);
   background: #f4e0c2;
   image-rendering: pixelated;
   object-fit: cover;
-}
-.v2jprev img.v2js {
-  width: 34px !important;
-  height: 44px !important;
-  image-rendering: pixelated;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 0 rgba(59, 37, 24, .3));
+  box-shadow: 0 2px 0 rgba(59, 37, 24, .32);
 }
 body.v2 .rpod img,
 body.v2 .rrow img {
