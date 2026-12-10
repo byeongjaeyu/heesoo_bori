@@ -146,6 +146,12 @@ export async function renderEdition(name, { globals = false } = {}) {
     js = js.replace(initMarker, '\n' + v2Js + '\ninit();\n');
     css = css + '\n' + fs.readFileSync(path.join(ROOT, 'src-v2', 'v2.css'), 'utf8');
     html = html.replace('<body>', '<body class="v2">');
+  } else if (name === 'main') {
+    const promoJs = fs.readFileSync(path.join(ROOT, 'src-v2', 'v1-v2-promo.js'), 'utf8');
+    const initMarker = '\ninit();\n';
+    if (!js.includes(initMarker)) throw new Error('v1-promo: init() marker not found');
+    js = js.replace(initMarker, '\n' + promoJs + '\ninit();\n');
+    css = css + '\n' + fs.readFileSync(path.join(ROOT, 'src-v2', 'v1-v2-promo.css'), 'utf8');
   }
   const font = await buildFontCss(js + css + html);
   const jsG = js.replace("'use strict';\n", `'use strict';\nconst FORCE_EASY = ${e.forceEasy};\n`), jsE = globals ? jsG : wrapJs(jsG);

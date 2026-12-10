@@ -120,3 +120,18 @@ test('V2 배포본(dist/v2/index.html): 전역 누출 없이 정상 부팅', asy
   expect(leaked).toEqual(['undefined', 'undefined']);
   expect(errs).toEqual([]);
 });
+
+test('V1 메인페이지(dist/index.html): V2 페이스리프트 소개 모달 & /v2/ 이동 링크 동작', async ({ page }) => {
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  const URL_V1_PROD = pathToFileURL(path.resolve('dist/index.html')).href;
+  await page.goto(URL_V1_PROD);
+  await expect(page.locator('#title')).toBeVisible();
+  await expect(page.locator('#v1ToV2Btn')).toBeVisible();
+  await page.locator('#v1ToV2Btn').click();
+  await expect(page.locator('#v1V2Modal')).toBeVisible();
+  await expect(page.locator('#v1V2GoLink')).toHaveAttribute('href', './v2/');
+  await page.locator('#v1V2Modal button[data-v1v2="close"]').first().click();
+  await expect(page.locator('#v1V2Modal')).toBeHidden();
+  expect(errs).toEqual([]);
+});
