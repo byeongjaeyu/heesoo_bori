@@ -22,15 +22,18 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   await expect(page.locator('#v2SwitchV1')).toBeVisible();
   const lobbyPortrait = await page.locator('.tprof img').getAttribute('src');
   expect(lobbyPortrait).toContain('v2-art/jobs/career/portrait.png');
-  // 1-b. 로비 하단 네비게이션바 5종 아이콘이 모두 V2 16비트 PNG로 교체되었는지 확인
+  // 1-b. 로비 하단 네비게이션바 5종 아이콘 + 좌측 원탭 퀵-숏컷 리본(#v2LobbyLeft) 확인
   const navSrcs = await page.locator('#tnav img').evaluateAll(els => els.map(e => e.getAttribute('src') || ''));
   expect(navSrcs.length).toBe(5);
   for (const s of navSrcs) expect(s).toContain('v2-art/ui/');
+  await expect(page.locator('#v2LobbyLeft .v2lq')).toHaveCount(4);
 
-  // 2. 메뉴 > 장비: 메이플식 착용장비창(.v2eq-doll) + 5열 그리드 인벤토리(.v2inv-grid) + 클릭 장착 검증
+  // 2. 메뉴 > 장비: V2 3-Zone 커맨드 센터(#v2SideRail) + 좌우 스플릿(.v2eq-split) + 페이퍼돌(.v2eq-doll) + 5열 그리드 인벤토리 검증
   await page.evaluate(() => lobbyMenu('equip'));
   await expect(page.locator('#menu')).toBeVisible();
   await expect(page.locator('#v2MenuHero')).toBeVisible();
+  await expect(page.locator('#v2SideRail .v2rail-btn').first()).toBeVisible();
+  await expect(page.locator('.v2eq-split')).toBeVisible();
   await expect(page.locator('.v2eq-doll')).toBeVisible();
   await expect(page.locator('.v2eq-slot')).toHaveCount(7);
   await expect(page.locator('.v2inv-grid')).toBeVisible();

@@ -1635,6 +1635,7 @@ body.v2 .attc,
 body.v2 .msn,
 body.v2 .awk,
 body.v2 .eqdt,
+body.v2 .eqdet,
 body.v2 .eqbox,
 body.v2 .card.enh {
   background: linear-gradient(180deg, #fffaf0, #f3e0bc) !important;
@@ -1668,6 +1669,495 @@ body.v2 .enhsel button.on {
   background: linear-gradient(180deg, #ffe76e, #f2a928) !important;
   color: var(--v2-ink) !important;
   border-color: var(--v2-ink) !important;
+}
+
+/* ==========================================================================================
+   V2 전면 레이아웃 아키텍처 (V1의 옛날 웹/모바일 폼 틀을 완전히 버린 진짜 RPG 레이아웃!)
+   1. 비대칭 살아있는 디오라마 로비 (좌상단 크레스트 · 우상단 재화 · 좌측 원탭 숏컷 · 좌하단 원목 엠블럼 독 · 우하단 PLAY 커맨드 카드)
+   2. 센터 스테이지 일러스트 모드 보드 모달 (#tsheet → 2~3열 포스터 보드)
+   3. 풀뷰포트 3-Zone RPG 커맨드 센터 (#menu → 상단 통합 히어로바 + 좌측 1탭 원목 사이드바 + 우측 2열 스플릿 워크스페이스)
+   ========================================================================================== */
+
+/* --- 1. 비대칭 디오라마 로비 (#title) --- */
+body.v2 #title {
+  display: block !important;
+  padding: 0 !important;
+}
+body.v2 #title[hidden] { display: none !important; }
+body.v2 #title #tbar {
+  position: fixed !important;
+  top: calc(var(--sat) + 12px) !important;
+  left: calc(var(--sal) + 14px) !important;
+  right: calc(var(--sar) + 14px) !important;
+  width: auto !important;
+  max-width: none !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  pointer-events: none;
+  z-index: 14;
+}
+body.v2 #title #tbar > * { pointer-events: auto; }
+body.v2 #title #tbar .tprof {
+  flex: 0 1 auto !important;
+  max-width: 280px !important;
+  padding: 6px 12px 6px 7px !important;
+  margin: 0 !important;
+}
+body.v2 #title #tbar .tcur {
+  order: 2;
+  margin-left: auto !important;
+  margin-top: 2px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  flex: none !important;
+}
+body.v2 #title #tbar .tgear {
+  order: 3;
+  flex: none !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  margin-top: 0 !important;
+}
+body.v2 #title .ttl {
+  position: fixed !important;
+  top: calc(var(--sat) + 14px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 12;
+  pointer-events: none;
+  text-align: center;
+}
+body.v2 #title .ttl h1 {
+  font-size: clamp(20px, 2.8vw, 34px) !important;
+  line-height: 1.15 !important;
+  white-space: nowrap;
+}
+
+/* 좌측 원탭 퀵-숏컷 리본 (#v2LobbyLeft) */
+#v2LobbyLeft {
+  position: fixed;
+  left: calc(var(--sal) + 14px);
+  top: calc(var(--sat) + 84px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 14;
+}
+.v2lq {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 98px;
+  padding: 6px 12px 6px 7px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff6dc;
+  background: linear-gradient(180deg, rgba(116, 76, 46, .95), rgba(74, 45, 25, .96));
+  border: 2.5px solid var(--v2-ink);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 178, .35), 0 4px 0 rgba(36, 18, 8, .48);
+  cursor: pointer;
+  transition: transform .12s ease, filter .12s ease;
+}
+.v2lq:hover { filter: brightness(1.08); transform: translateX(3px); }
+.v2lq:active { transform: translateY(2px); }
+.v2lq img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 1px 0 rgba(36, 18, 8, .45));
+}
+.v2lq span { text-shadow: 1px 1px 0 var(--v2-ink); }
+.v2rdot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff4458;
+  border: 2px solid #fff8e4;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+}
+
+/* 우측 피처 메달리온 (#tsideR) */
+body.v2 #title #tsideR {
+  position: fixed !important;
+  right: calc(var(--sar) + 14px) !important;
+  top: calc(var(--sat) + 74px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  z-index: 14;
+}
+
+/* 좌하단 플로팅 원목 엠블럼 독 (#tnav — V1의 평범한 풀폭 하단바 완전 탈피!) */
+body.v2 #title #tnav {
+  position: fixed !important;
+  left: calc(var(--sal) + 16px) !important;
+  right: auto !important;
+  bottom: calc(var(--sab) + 16px) !important;
+  width: auto !important;
+  max-width: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 7px 10px !important;
+  border: 3.5px solid var(--v2-ink) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #9c6e46 0%, #6f4729 30%, #4b2d18 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 192, .4), 0 6px 0 rgba(36, 18, 8, .55), 0 10px 24px rgba(20, 10, 4, .4) !important;
+  z-index: 16;
+}
+body.v2 #title #tnav .tnv {
+  min-width: 68px !important;
+  padding: 6px 8px 5px !important;
+  border-radius: 12px !important;
+}
+body.v2 #title #tnav .tnv img { width: 30px !important; height: 30px !important; }
+
+/* 우하단 비대칭 영웅 PLAY 커맨드 카드 (#tbtns) */
+body.v2 #title #tbtns {
+  position: fixed !important;
+  right: calc(var(--sar) + 16px) !important;
+  left: auto !important;
+  bottom: calc(var(--sab) + 16px) !important;
+  width: min(370px, 44vw) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 16;
+}
+body.v2 #title #tbtns .tadv {
+  padding: 10px !important;
+  gap: 8px !important;
+}
+body.v2 #title #tbtns .tstart {
+  padding: 13px 16px !important;
+  border-radius: 13px !important;
+  font-size: 17px !important;
+}
+
+/* --- 2. 센터 스테이지 RPG 모드 보드 모달 (#tsheet — 바텀 시트 완전 탈피!) --- */
+body.v2 #tsheet {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 18px !important;
+  z-index: 42 !important;
+}
+body.v2 #tsheet[hidden] { display: none !important; }
+body.v2 #tsheet .tsh-bg {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(24, 13, 6, .68) !important;
+  backdrop-filter: blur(3px);
+}
+body.v2 #tsheet .tsh-box {
+  position: relative !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: min(94vw, 760px) !important;
+  max-height: min(86vh, 620px) !important;
+  overflow-y: auto !important;
+  border-radius: 20px !important;
+  border: 4px solid var(--v2-ink) !important;
+  padding: 14px 16px 16px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 10px 0 rgba(36, 18, 8, .55), 0 20px 44px rgba(12, 6, 2, .6) !important;
+  z-index: 2;
+}
+body.v2 #tsheet .tsh-grab { display: none !important; }
+body.v2 #tsheet .tsh {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 9px 14px !important;
+  margin-bottom: 12px !important;
+  border-radius: 12px !important;
+}
+.v2sh-x {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid var(--v2-ink);
+  background: linear-gradient(180deg, #fff5dc, #e2c08e);
+  color: var(--v2-ink);
+  font-weight: 900;
+  font-size: 14px;
+  cursor: pointer;
+  flex: none;
+}
+body.v2 #tsheet .tmodes {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px !important;
+}
+body.v2 #tsheet .tsp:not([data-nav="play"]) {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 9px !important;
+}
+body.v2 #tsheet .tsp[hidden] { display: none !important; }
+body.v2 #tsheet .tsp .tsh,
+body.v2 #tsheet .tsp .trall { grid-column: 1 / -1; }
+
+/* --- 3. 풀뷰포트 3-Zone RPG 커맨드 센터 (#menu .panel.v2cmd) --- */
+body.v2 #menu {
+  background: rgba(22, 12, 6, .72) !important;
+  backdrop-filter: blur(3px);
+  padding: 12px !important;
+}
+body.v2 #menu .panel.v2cmd {
+  width: min(96vw, 1060px) !important;
+  height: min(92vh, 710px) !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 20px !important;
+  border: 4px solid var(--v2-ink) !important;
+  overflow: hidden !important;
+  display: grid !important;
+  grid-template-columns: 96px 1fr !important;
+  grid-template-rows: auto 1fr !important;
+  grid-template-areas:
+    "hero hero"
+    "rail body" !important;
+  box-shadow: inset 0 2px 0 rgba(255, 240, 210, .45), 0 10px 0 rgba(36, 18, 8, .55), 0 24px 50px rgba(10, 5, 2, .62) !important;
+}
+/* 구 V1 2단 스택 탭 헤더(.mhead) 시각적으로 완전 제거 (DOM은 테스트/호환용 유지) */
+body.v2 #menu .panel.v2cmd > .mhead { display: none !important; }
+
+/* 상단 통합 히어로 바 (#v2MenuHero) */
+body.v2 #menu .panel.v2cmd #v2MenuHero {
+  grid-area: hero;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #8b5d3b 0%, #633e24 45%, #462a16 100%);
+  border-bottom: 3.5px solid var(--v2-ink);
+  box-shadow: inset 0 2px 0 rgba(255, 232, 192, .32);
+}
+body.v2 #v2MenuHero .v2mh-pf { width: 48px; height: 48px; border-radius: 10px; }
+body.v2 #v2MenuHero .v2mh-cur {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+body.v2 #v2MenuHero .v2mh-cur span {
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+}
+body.v2 #v2MenuHero .v2mh-cur img { width: 16px !important; height: 16px !important; }
+.v2mh-x {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 10px;
+  border: 2.5px solid var(--v2-ink);
+  background: linear-gradient(180deg, #fff5dc, #e0be8c);
+  color: var(--v2-ink);
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 3px 0 rgba(36, 18, 8, .48);
+  cursor: pointer;
+}
+.v2mh-x:active { transform: translateY(2px); }
+
+/* 좌측 1탭 원목 아이콘 사이드바 (#v2SideRail) */
+#v2SideRail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 7px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #5c3a22 0%, #442917 100%);
+  border-right: 3.5px solid var(--v2-ink);
+  box-shadow: inset -2px 0 6px rgba(20, 10, 4, .35);
+}
+.v2rail-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px 7px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: rgba(255, 236, 200, .08);
+  color: #edd7b5;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  flex: none;
+  transition: transform .1s ease, background .14s ease;
+}
+.v2rail-btn:hover { background: rgba(255, 236, 200, .18); }
+.v2rail-btn img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: auto !important;
+  filter: drop-shadow(0 2px 0 rgba(24, 12, 4, .5));
+}
+.v2rail-btn.on {
+  background: linear-gradient(180deg, #fff5c4 0%, #f6ca4e 62%, #df9a20 100%);
+  color: var(--v2-ink);
+  border-color: var(--v2-ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .7), 0 3px 0 rgba(24, 12, 4, .5);
+}
+
+/* 우측 풀 워크스페이스 (#mbody) */
+body.v2 #menu .panel.v2cmd #mbody {
+  grid-area: body;
+  padding: 14px 16px 18px !important;
+  overflow-y: auto !important;
+  background: radial-gradient(circle at 20% 0%, #fffbf0 0%, #f5e5c6 65%, #ead2a6 100%);
+}
+
+/* 장비 탭: 진정한 좌우 2단 스플릿 스크린 (착용장비+스탯+강화 | 5열 가방+상세 인스펙터) */
+.v2eq-split {
+  display: grid;
+  grid-template-columns: minmax(320px, 45%) 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.v2eq-left,
+.v2eq-right { min-width: 0; }
+.v2eq-right .v2inv-wrap { margin-top: 0 !important; }
+
+/* 스킬 · 보리 · 전직 · 상점 · 이야기 멀티컬럼 그리드 */
+.v2skill-grid,
+.v2bori-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  margin-top: 10px;
+}
+body.v2 #mbody[data-v2tab="job"] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  align-content: start;
+}
+body.v2 #mbody[data-v2tab="job"] > :not(.jobc) { grid-column: 1 / -1; }
+body.v2 #mbody[data-v2tab="story"] .v2sgrid {
+  grid-template-columns: repeat(3, 1fr);
+}
+body.v2 #mbody[data-v2tab="shop"] .card,
+body.v2 #mbody[data-v2tab="food"] .card {
+  margin-bottom: 6px;
+}
+
+/* --- 태블릿/모바일 반응형 (760px 이하): 썸-리치 하단 1탭 레일 + 컴팩트 비대칭 로비 --- */
+@media (max-width: 760px) {
+  body.v2 #title .ttl { top: calc(var(--sat) + 104px) !important; }
+  body.v2 #title .ttl h1 { font-size: 21px !important; }
+  body.v2 #title #tbar {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  body.v2 #title #tbar .tprof { max-width: calc(100vw - 82px) !important; }
+  body.v2 #title #tbar .tcur { order: 3; width: 100% !important; margin-left: 0 !important; }
+  body.v2 #title #tbar .tgear { order: 2; }
+  #v2LobbyLeft {
+    top: calc(var(--sat) + 168px);
+    left: calc(var(--sal) + 10px);
+    gap: 6px;
+  }
+  .v2lq {
+    min-width: 0;
+    padding: 5px 8px 5px 6px;
+    font-size: 10.5px;
+    gap: 4px;
+  }
+  .v2lq img { width: 22px; height: 22px; }
+  body.v2 #title #tsideR { top: calc(var(--sat) + 168px) !important; right: calc(var(--sar) + 10px) !important; }
+  body.v2 #title #tbtns {
+    left: calc(var(--sal) + 12px) !important;
+    right: calc(var(--sar) + 12px) !important;
+    width: auto !important;
+    bottom: calc(var(--sab) + 84px) !important;
+  }
+  body.v2 #title #tnav {
+    left: calc(var(--sal) + 10px) !important;
+    right: calc(var(--sar) + 10px) !important;
+    bottom: calc(var(--sab) + 10px) !important;
+    justify-content: space-between !important;
+    padding: 5px 6px !important;
+    border-radius: 16px !important;
+  }
+  body.v2 #title #tnav .tnv {
+    min-width: 0 !important;
+    flex: 1 !important;
+    padding: 4px 2px !important;
+  }
+  body.v2 #title #tnav .tnv img { width: 25px !important; height: 25px !important; }
+
+  /* 모바일 풀스크린 커맨드 센터: 하단 스크롤 원목 아이콘 독! */
+  body.v2 #menu { padding: 0 !important; }
+  body.v2 #menu .panel.v2cmd {
+    width: 100vw !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto 1fr auto !important;
+    grid-template-areas:
+      "hero"
+      "body"
+      "rail" !important;
+  }
+  body.v2 #menu .panel.v2cmd #v2MenuHero {
+    padding: calc(var(--sat) + 8px) 10px 8px !important;
+    gap: 8px !important;
+  }
+  body.v2 #v2MenuHero .v2mh-cur { flex-direction: column !important; align-items: flex-end !important; gap: 3px !important; }
+  body.v2 #v2MenuHero .v2mh-cur span { padding: 2px 7px !important; font-size: 10.5px !important; }
+  #v2SideRail {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-top: 3.5px solid var(--v2-ink);
+    padding: 6px 8px calc(var(--sab) + 6px);
+    gap: 5px;
+  }
+  .v2rail-btn {
+    min-width: 58px;
+    padding: 5px 6px;
+    font-size: 10px;
+  }
+  .v2rail-btn img { width: 24px; height: 24px; }
+  .v2eq-split,
+  .v2skill-grid,
+  .v2bori-grid,
+  body.v2 #mbody[data-v2tab="job"],
+  body.v2 #tsheet .tsp:not([data-nav="play"]) {
+    grid-template-columns: 1fr !important;
+  }
+  body.v2 #mbody[data-v2tab="story"] .v2sgrid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 }
 
 @media (max-width: 520px) {

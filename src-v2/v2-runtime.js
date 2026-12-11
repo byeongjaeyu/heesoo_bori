@@ -798,43 +798,104 @@ function renderMenu(top) {
   if (!top && mb) mb.scrollTop = prevScroll;
 }
 
-/** 모험 수첩(Adventure Journal) 메뉴 상단 히어로 배너 + 탭 아이콘 + 장비 3×2 스탯 그리드 */
+/** V2 풀스크린 RPG 커맨드 센터: 상단 통합 히어로 바 + 좌측 1탭 원목 사이드바 + 우측 분할 워크스페이스 */
+const V2_RAIL_TABS = [
+  { id: 'equip', ic: 'ui/sword.png',    ko: '장비',   en: 'Gear' },
+  { id: 'bori',  ic: 'ui/paw.png',      ko: '보리',   en: 'Bori' },
+  { id: 'skill', ic: 'ui/bolt.png',     ko: '스킬',   en: 'Skills' },
+  { id: 'job',   ic: 'ui/jobbadge.png', ko: '전직',   en: 'Jobs' },
+  { id: 'story', ic: 'ui/bubble.png',   ko: '이야기', en: 'Story' },
+  { id: 'book',  ic: 'ui/chest.png',    ko: '도감',   en: 'Book' },
+  { id: 'ach',   ic: 'ui/trophy.png',   ko: '칭호',   en: 'Titles' },
+  { id: 'food',  ic: 'ui/gimbap.png',   ko: '음식',   en: 'Food', fieldOnly: true },
+  { id: 'shop',  ic: 'ui/auc.png',      ko: '상점',   en: 'Shop' },
+  { id: 'quest', ic: 'ui/cal.png',      ko: '퀘스트', en: 'Quests' },
+  { id: 'info',  ic: 'ui/gear.png',     ko: '정보',   en: 'Info' }
+];
+
 function v2EnhanceMenuUI() {
   const pd = G.pd;
   if (!pd) return;
   const panel = $('#menu .panel');
-  if (!panel) return;
-  // 1) 상단 그룹 탭 아이콘 부여
-  const gIcons = { grow: '⚔', me: '✨', shop: '🛒', etc: '📜' };
-  for (const b of panel.querySelectorAll('.mgrp .mg')) {
-    const g = b.getAttribute('data-g');
-    if (g && gIcons[g] && !b.dataset.v2ic) {
-      b.dataset.v2ic = '1';
-      b.innerHTML = `<i class="v2gic">${gIcons[g]}</i>` + b.innerHTML;
-    }
-  }
-  // 2) 모험가 상태 배너 (#v2MenuHero) — 전직 통일 초상화 · Lv · 전투력 · 골드 · 강화석 한눈에!
-  let hero = $('#v2MenuHero');
-  if (!hero) {
-    hero = document.createElement('div');
-    hero.id = 'v2MenuHero';
-    const mhead = panel.querySelector('.mhead');
-    if (mhead && mhead.nextSibling) panel.insertBefore(hero, mhead.nextSibling);
-    else panel.appendChild(hero);
-  }
-  let pw = 0;
-  try { pw = pvpSnap().power; } catch (e) { }
+  const body = $('#mbody');
+  if (!panel || !body) return;
+  panel.classList.add('v2cmd');
+  body.dataset.v2tab = typeof MTAB !== 'undefined' ? MTAB : '';
+
   const isEn = typeof LANG !== 'undefined' && LANG === 'en';
   const j = v2ActiveJob(pd);
   const nick = (typeof PV !== 'undefined' && PV.me && PV.me.nickname) || (isEn ? 'Heesu' : '희수');
   const jTag = j && typeof jobTag === 'function' ? jobTag(j) : '';
+  let pw = 0;
+  try { pw = pvpSnap().power; } catch (e) { }
+
+  // 1) 상단 통합 히어로 바 (#v2MenuHero) — 닫기 버튼까지 1줄로 깔끔 통합!
+  let hero = $('#v2MenuHero');
+  if (!hero) {
+    hero = document.createElement('div');
+    hero.id = 'v2MenuHero';
+    panel.insertBefore(hero, panel.firstChild);
+  }
   hero.innerHTML = `<img class="v2mh-pf" src="${faceURL('hee')}" alt="">`
     + `<div class="v2mh-info"><div class="v2mh-top"><b>${esc(nick)}</b>${jTag}<span class="v2mh-lv">Lv.${pd.lv}${pd.aw ? ' ★' + pd.aw : ''}</span></div>`
-    + `<div class="v2mh-sub">${isEn ? 'Power' : '전투력'} <b>${pw.toLocaleString()}</b></div></div>`
-    + `<div class="v2mh-cur"><span><img src="${v2Url('ui/coin.png')}" alt="">${hudGold(pd.gold)}</span><span>💎 ${(pd.stones || 0).toLocaleString()}</span></div>`;
+    + `<div class="v2mh-sub">⚔ ${isEn ? 'Combat Power' : '전투력'} <b>${pw.toLocaleString()}</b></div></div>`
+    + `<div class="v2mh-cur"><span><img src="${v2Url('ui/coin.png')}" alt="">${hudGold(pd.gold)}</span><span><img src="${v2Url('ui/stone.png')}" alt="">${(pd.stones || 0).toLocaleString()}</span></div>`
+    + `<button class="v2mh-x" data-m="close" aria-label="Close">✕</button>`;
 
-  // 3) 장비 탭: 메이플식 착용장비(페이퍼돌) + 5열 그리드 인벤토리 + 탭 툴팁으로 전면 개편
-  if (MTAB === 'equip') v2RenderMapleEquip();
+  // 2) 좌측 1탭 원목 아이콘 사이드바 (#v2SideRail) — 구 V1 2단 탭 완전 대체!
+  let rail = $('#v2SideRail');
+  if (!rail) {
+    rail = document.createElement('nav');
+    rail.id = 'v2SideRail';
+    panel.insertBefore(rail, body);
+  }
+  const inLobby = G.state === 'lobbyMenu';
+  const dots = {
+    equip: !!pd.newItem,
+    bori: !!pd.newBori,
+    skill: (pd.sp || 0) > 0 || (pd.ap || 0) > 0,
+    job: pd.lv >= JOB_LV && !JOBS[pd.job],
+    ach: !!pd.achNew,
+    quest: typeof questReady === 'function' && questReady(pd)
+  };
+  rail.innerHTML = V2_RAIL_TABS
+    .filter(t => !(t.fieldOnly && inLobby))
+    .map(t => {
+      const on = typeof MTAB !== 'undefined' && MTAB === t.id ? ' on' : '';
+      const dot = dots[t.id] ? '<em class="v2rdot"></em>' : '';
+      return `<button class="v2rail-btn${on}" data-m="tab" data-v="${t.id}"><img src="${v2Url(t.ic)}" alt=""><span>${isEn ? t.en : t.ko}</span>${dot}</button>`;
+    }).join('');
+
+  // 3) 탭별 전용 스플릿/그리드 워크스페이스 구성
+  if (MTAB === 'equip') {
+    v2RenderMapleEquip();
+  } else if (MTAB === 'skill') {
+    v2LayoutSkillSplit(body);
+  } else if (MTAB === 'bori') {
+    v2LayoutBoriSplit(body);
+  }
+}
+
+/** 스킬 탭: 좌측 각성 패널 | 우측 2열 RPG 스킬 카드 그리드 */
+function v2LayoutSkillSplit(body) {
+  const awk = body.querySelector('.awk, .awkbox');
+  const cards = [...body.querySelectorAll(':scope > .card')];
+  if (!cards.length) return;
+  const grid = document.createElement('div');
+  grid.className = 'v2skill-grid';
+  for (const c of cards) grid.appendChild(c);
+  body.appendChild(grid);
+  if (awk) awk.classList.add('v2awk-hero');
+}
+
+/** 보리 탭: 좌측 햇살 초원 보리 스테이지 + 장착/강화 | 우측 보리 옷·장난감 그리드 */
+function v2LayoutBoriSplit(body) {
+  const cards = [...body.querySelectorAll(':scope > .card')];
+  if (!cards.length) return;
+  const grid = document.createElement('div');
+  grid.className = 'v2bori-grid';
+  for (const c of cards) grid.appendChild(c);
+  body.appendChild(grid);
 }
 
 // ---------- 9-b. 메이플식 착용장비창 + 5열 그리드 인벤토리 (메뉴 > 성장 > 장비) ----------
@@ -964,11 +1025,17 @@ function v2RenderMapleEquip() {
     + `<div class="v2eq-col">${rightSlots.map(s => v2EqSlotBtn(pd, s, curSel)).join('')}</div>`
     + `</div></div>`;
 
-  body.innerHTML = dollHtml
+  body.innerHTML = `<div class="v2eq-split">`
+    + `<div class="v2eq-left">`
+    + dollHtml
     + (statsEl ? statsEl.outerHTML : '')
     + (eqdetEl ? eqdetEl.outerHTML : '')
     + setEls.map(e => e.outerHTML).join('')
-    + v2BuildInvHtml(pd);
+    + `</div>`
+    + `<div class="v2eq-right">`
+    + v2BuildInvHtml(pd)
+    + `</div>`
+    + `</div>`;
 
   // 그리드/필터/정리 위임 클릭 핸들러 1회 바인딩 (스크롤 위치 유지!)
   if (!body.dataset.v2invBound) {
@@ -1394,10 +1461,19 @@ function updateHUD() {
   const mpi = $('#bMP img'); if (mpi && !mpi.src.includes('mp_pot.png')) mpi.src = v2Url('ui/mp_pot.png');
 }
 
+/** V2 로비는 자체 비대칭 게임 레이아웃을 쓰므로 V1의 titleLayout 간섭을 비활성화 */
+function titleLayout() {
+  const R0 = $('#tsideR');
+  if (R0) { R0.style.transform = ''; R0.style.top = ''; R0.classList.remove('tight'); }
+  const h1 = $('.ttl h1');
+  if (h1) h1.style.fontSize = '';
+}
+
 function showTitle() {
   v2EnsureDom();
   v2SetCinema(false);
   __orig_showTitle();
+  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
   const pImg = $('.tprof img');
   if (pImg) pImg.src = faceURL('hee');
   const prof = $('.tprof');
@@ -1409,7 +1485,6 @@ function showTitle() {
     b.textContent = 'V2';
     h1.appendChild(b);
   }
-  // 로비 상단 바에 깔끔하게 통합된 V1 돌아가기 칩 (떠다니는 고아 버튼 제거!)
   const tcur = $('#tbar .tcur');
   if (tcur && !$('#v2SwitchV1')) {
     const a = document.createElement('a');
@@ -1423,5 +1498,47 @@ function showTitle() {
     a.href = '../';
     a.textContent = '← V1';
     $('#tbar').appendChild(a);
+  }
+
+  // 센터 모달형 모드 보드(#tsheet) 각 헤더에 닫기(✕) 버튼 추가
+  for (const hd of document.querySelectorAll('#tsheet .tsh')) {
+    if (!hd.querySelector('.v2sh-x')) {
+      const xb = document.createElement('button');
+      xb.className = 'v2sh-x';
+      xb.type = 'button';
+      xb.textContent = '✕';
+      xb.onclick = () => { if (typeof sfx === 'function') sfx('select'); sheetShow(''); };
+      hd.appendChild(xb);
+    }
+  }
+
+  // 로비 좌측 원탭 퀵-숏컷 리본 (#v2LobbyLeft) — 랭킹 · 광장 · 이야기 · 출석 바로가기!
+  const titleEl = $('#title');
+  let leftRail = $('#v2LobbyLeft');
+  const saved = hasSave() ? loadGame() : null;
+  if (titleEl && saved) {
+    if (!leftRail) {
+      leftRail = document.createElement('div');
+      leftRail.id = 'v2LobbyLeft';
+      titleEl.appendChild(leftRail);
+    }
+    const dn = typeof dailyClaimable === 'function' ? dailyClaimable(saved) : 0;
+    leftRail.innerHTML = `<button class="v2lq" data-lq="rank"><img src="${v2Url('ui/trophy.png')}" alt=""><span>${isEn ? 'Rank' : '랭킹'}</span></button>`
+      + `<button class="v2lq" data-lq="plaza"><img src="${v2Url('ui/chat.png')}" alt=""><span>${isEn ? 'Plaza' : '광장'}</span></button>`
+      + `<button class="v2lq" data-lq="story"><img src="${v2Url('ui/bubble.png')}" alt=""><span>${isEn ? 'Story' : '이야기'}</span></button>`
+      + `<button class="v2lq" data-lq="daily"><img src="${v2Url('ui/cal.png')}" alt=""><span>${isEn ? 'Daily' : '출석'}</span>${dn ? `<em class="v2rdot"></em>` : ''}</button>`;
+    leftRail.onclick = (ev) => {
+      const b = ev.target.closest('[data-lq]');
+      if (!b) return;
+      if (typeof audioInit === 'function') audioInit();
+      if (typeof sfx === 'function') sfx('select');
+      const k = b.dataset.lq;
+      if (k === 'rank' && typeof rankOpen === 'function') rankOpen('title');
+      else if (k === 'plaza' && typeof plazaOpen === 'function') plazaOpen();
+      else if (k === 'story') lobbyMenu('story');
+      else if (k === 'daily' && typeof dailyOpen === 'function') dailyOpen();
+    };
+  } else if (leftRail) {
+    leftRail.remove();
   }
 }

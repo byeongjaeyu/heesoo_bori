@@ -121,7 +121,7 @@ export function wrapJs(js) {
 const V2_HOOKS = [
   'drawPlayer', 'drawHeeAt', 'drawBoriAt', 'drawEnemy', 'drawDrop', 'drawFx', 'renderScreen', 'drawPark',
   'renderTitle', 'renderGame', 'doAttack', 'buildWorld', 'faceURL', 'iconURL', 'itemURL', 'boriPreviewURL',
-  'showHUD', 'setHudImages', 'updateHUD', 'showTitle',
+  'showHUD', 'setHudImages', 'updateHUD', 'showTitle', 'titleLayout',
   'fighterURL', 'pvpFaceURL', 'drawRival', 'raidBossURL', 'jobHtml', 'renderMenu',
   'playCut', 'endCut', 'drawActors', 'renderCut', 'dialog', 'nextLine', 'replayHtml'
 ];
