@@ -29,6 +29,9 @@ function v2Img(rel) {
 // 프리로드 (부팅 즉시 로딩 → 깜빡임 없음)
 const V2_PRELOAD = [
   'portraits/hee.png', 'portraits/bori.png', 'portraits/bori_shy.png', 'portraits/hus.png',
+  'portraits/mom.png', 'portraits/papa.png', 'portraits/dad.png', 'portraits/bro.png',
+  'portraits/kid.png', 'portraits/somi.png', 'portraits/cat.png', 'portraits/nurse.png',
+  'npcs/mom.png', 'npcs/papa.png', 'npcs/dad.png', 'npcs/bro.png',
   ...V2_HEE_FRAMES.map(f => `heesu/${f}.png`),
   ...V2_JOBS.flatMap(j => [`jobs/${j}/portrait.png`, ...V2_HEE_FRAMES.map(f => `jobs/${j}/${f}.png`)]),
   'bori/run_0.png', 'bori/run_1.png', 'bori/run_2.png',
@@ -109,17 +112,42 @@ function v2DrawPng(rel, x, y, targetH, o) {
 // ---------- 1. 통일된 초상화 + 전 UI/메뉴/하단바/스킬/장비/보리 16비트 아이콘 전면 교체 ----------
 function faceURL(who) {
   if (who === 'hee' || who === 'heePh') {
-    if (typeof kidNow === 'function' && kidNow()) return __orig_faceURL(who);
+    if (typeof kidNow === 'function' && kidNow()) return v2Url('portraits/kid.png');
     return v2Url(v2HeePortraitRel(v2ActiveJob()));
   }
   if (who === 'bori' || who === 'bori2') return v2Url('portraits/bori.png');
   if (who === 'boriShy') return v2Url('portraits/bori_shy.png');
   if (who === 'hus') return v2Url('portraits/hus.png');
+  if (who === 'mom') return v2Url('portraits/mom.png');
+  if (who === 'papa') return v2Url('portraits/papa.png');
+  if (who === 'dad') return v2Url('portraits/dad.png');
+  if (who === 'bro') return v2Url('portraits/bro.png');
+  if (who === 'kid') return v2Url('portraits/kid.png');
+  if (who === 'somi') return v2Url('portraits/somi.png');
+  if (who === 'cat') return v2Url('portraits/cat.png');
+  if (who === 'nurse') return v2Url('portraits/nurse.png');
   if (who === 'master') return v2Url('bosses/mascot.png');
   if (who === 'kingbream') return v2Url('bosses/kingbream.png');
   if (who === 'mon') return v2Url('mons/slime_0.png');
   return __orig_faceURL(who);
 }
+
+/** 광장·컷신 가족 NPC (엄마·아빠·목공소 아빠·동네 형) 16비트 전신 스프라이트 교체 */
+const V2_NPC_SPR_CACHE = {};
+function v2NpcSpr(rel, targetH, origFn) {
+  const im = v2Img(rel);
+  if (!im) return origFn();
+  if (V2_NPC_SPR_CACHE[rel]) return V2_NPC_SPR_CACHE[rel];
+  const c = mkCanvas(im.naturalWidth, im.naturalHeight);
+  const g = c.getContext('2d');
+  g.drawImage(im, 0, 0);
+  const w = Math.round(targetH * im.naturalWidth / im.naturalHeight);
+  return (V2_NPC_SPR_CACHE[rel] = { n: c, f: null, w: null, wf: null, W: w, H: targetH, R: 1 });
+}
+const momSpr = () => v2NpcSpr('npcs/mom.png', 34, __orig_momSpr);
+const papaSpr = () => v2NpcSpr('npcs/papa.png', 35, __orig_papaSpr);
+const dadSpr = () => v2NpcSpr('npcs/dad.png', 35, __orig_dadSpr);
+const broSpr = v => v2NpcSpr('npcs/bro.png', 30, () => __orig_broSpr(v));
 
 /** V2 16비트 나노바나나 UI · 네비게이션 · 스킬 · 음식 · 장비 아이콘 전체 매핑 */
 const V2_ICON_MAP = {
