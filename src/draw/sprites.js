@@ -1123,6 +1123,8 @@ Object.assign(MONSPR, {
   foul: ['..KKKK..', '.KeeReK.', 'KeReeReK', 'KeEeeEeK', 'KeeeReeK', 'KeReeReK', '.KeReeK.', '..KKKK..'],
   stick: ['.KKKK.', 'KRRRRK', 'KReeRK', 'KRRRRK', 'KERREK', 'KRRRRK', 'KRMMRK', 'KRRRRK', 'KRRRRK', 'KRRRRK', '.KRRK.', '..KK..'],
   flag: ['KK..........', 'KdKKKKKKKKK.', 'KdKNNNNNNNNK', 'KdKNENNNENNK', 'KdKNNNNNNNNK', 'KdKeeeeeeeeK', 'KdKNNMMNNNNK', 'KdKKKKKKKKK.', 'KdK.........', 'KdK.........', 'KdK.........', 'KdK.........', 'KKK.........'],
+  // 보스 던전 3 「9회말의 불펜 대마왕」(12/11): 모자 쓴 성난 야구공
+  bullpen: ['....KKKKKK....', '...KNNNNNNK...', '..KNNNANNNNK..', '.KKKKKKKKKKKKK', '.KeReeeeeeReK.', 'KeRKKeeeeKKReK', 'KeReEEeeEEeReK', 'KReeeeeeeeeeRK', 'KeReeKMMKeeReK', 'KeReeeeeeeeReK', '.KeReeeeeeReK.', '..KeRRRRRReK..', '...KKKKKKKK...'],
   cloud: ['....KKKKK.......', '..KKjjjjjKKKK...', '.KjjJJjjjjjjjKK.', 'KjjJJjjjjjjjjjjK', 'KjjjjEjjjjEjjjjK', 'KjjjjjjMMjjjjjjK', '.KjjjjjjjjjjjjK.', '..KKKKKKKKKKKK..', '...U...U...U....', '..U...U...U.....']
 });
 ICONS.chat = ['.KKKKKKKKK..', 'KLLLLLLLLLK.', 'KLKLLKLLKLK.', 'KLLLLLLLLLK.', 'KLLLLLLLLLK.', '.KKKLLKKKKK.', '...KLK......', '...KK.......'];

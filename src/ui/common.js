@@ -33,10 +33,11 @@ export function faceURL(who) {
   if (who === 'mon') return iconURL('face_mon', MONSPR.slime);
   if (who === 'master') return iconURL('face_master', MONSPR.mascot);
   if (who === 'kingbream') return iconURL('face_kingbream', MONSPR.kingbream);
+  if (who === 'bullpen') return iconURL('face_bullpen', MONSPR.bullpen);
   if (who === 'bori2') return iconURL('face_bori2', BORI2.sit, B2PAL);
   if (who === 'somi') return iconURL('face_somi', BORI2.sit, { F: '#ffffff', f: '#d8d8e0', W: '#ffffff', w: '#e8e8f0', Y: '#ffffff', m: '#ffffff' });
   if (who === 'cat') return iconURL('face_cat', SPR2.cat);
   if (who === 'nurse') return iconURL('face_nurse', [...HS.headF, ...HS.bodyF.slice(0, 4)], { C: '#ffffff', c: '#e0e0e8', N: '#ff7ab8', W: '#bfe6ff', w: '#9cc8e8', G: '#bfe6ff', g: '#9cc8e8', H: '#5a3a2a' });
   return '';
 }
-export const SPEAK = { bori2: { name: tt('ui/common.1'), face: 'bori2' }, cat: { name: tt('ui/common.2'), face: 'cat' }, nurse: { name: tt('ui/common.3'), face: 'nurse' }, somi: { name: tt('ui/common.4'), face: 'somi' }, hee: { name: tt('ui/common.5'), face: 'hee' }, heePh: { name: tt('ui/common.5'), face: 'heePh' }, bori: { name: tt('ui/common.1'), face: 'bori' }, hus: { name: tt('ui/common.6'), face: 'hus' }, kid: { name: tt('ui/common.5'), face: 'kid' }, dad: { name: tt('ui/common.8'), face: 'dad' }, bro: { name: tt('ui/common.9'), face: 'bro' }, mon: { name: tt('ui/common.7'), face: 'mon' }, master: { name: tt('ui/common.10'), face: 'master' }, kingbream: { name: tt('ui/common.11'), face: 'kingbream' }, sys: {} };
+export const SPEAK = { bori2: { name: tt('ui/common.1'), face: 'bori2' }, cat: { name: tt('ui/common.2'), face: 'cat' }, nurse: { name: tt('ui/common.3'), face: 'nurse' }, somi: { name: tt('ui/common.4'), face: 'somi' }, hee: { name: tt('ui/common.5'), face: 'hee' }, heePh: { name: tt('ui/common.5'), face: 'heePh' }, bori: { name: tt('ui/common.1'), face: 'bori' }, hus: { name: tt('ui/common.6'), face: 'hus' }, kid: { name: tt('ui/common.5'), face: 'kid' }, dad: { name: tt('ui/common.8'), face: 'dad' }, bro: { name: tt('ui/common.9'), face: 'bro' }, mon: { name: tt('ui/common.7'), face: 'mon' }, master: { name: tt('ui/common.10'), face: 'master' }, kingbream: { name: tt('ui/common.11'), face: 'kingbream' }, bullpen: { name: tt('ui/common.12'), face: 'bullpen' }, sys: {} };

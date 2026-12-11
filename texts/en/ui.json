@@ -309,5 +309,6 @@
  "ui/menu.196": "Sold {n} {name} +{sum}G",
  "ui/common.11": "King Rock Bream",
  "ui/lobby.90": " · Clear Ch.{ch}",
- "ui/lobby.91": "Ch.{ch}"
+ "ui/lobby.91": "Ch.{ch}",
+ "ui/common.12": "Bullpen Overlord"
 }

@@ -61,3 +61,21 @@ describe('보스 던전 2 · 전설의 대왕 돌돔 (12/10)', () => {
     for (const id of Object.keys(g.ITEMS)) if (g.ITEMS[id].dg) expect(pool).not.toContain(id);
   });
 });
+
+describe('보스 던전 3 · 9회말의 불펜 대마왕 (12/11)', () => {
+  const D = () => g.DUNGEONS.ball;
+  test('등록: Lv50 + 3장 1번 클리어 · 4인 기준 능력치 · 끝내기 홈런 7종 · 도감·단계 세트', () => {
+    const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 3, 2, 11]);
+    expect(d.stat).toEqual({ hp: 46000000, atk: 2200, def: 140 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
+    const ids = Object.keys(d.items); expect(ids.length).toBe(7);
+    expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
+    for (const k of ids) { expect(g.ITEMS[k].bossOnly).toBe(1); expect(g.ITEMS[k].dg).toBe('ball'); }
+    expect(g.bookIds(g.BOOK_SETS.find(s => s.dg === 'ball')).sort()).toEqual(ids.sort());
+    expect(g.EQ_SETS.find(s => s.k === 'wo_set').tiers.length).toBe(4);
+  });
+  test('들어가기: 3장을 안 깼으면 못 들어감', () => {
+    const pd = fresh({ lv: 50, ch2: { zone: 4, cleared: 2 } }); expect(g.dbossOpen(pd, 'ball')).toBe(false);
+    pd.ch3 = { zone: 8, cleared: 1 }; expect(g.dbossOpen(pd, 'ball')).toBe(true);
+  });
+});
