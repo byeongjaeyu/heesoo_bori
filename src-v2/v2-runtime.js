@@ -604,7 +604,6 @@ function renderScreen() {
     ctx.restore();
   }
   v2DrawMinimap();
-  if (V2_CUTIN.active && G.state === 'dialog') v2DrawCutCard(G.time);
 }
 
 // ---------- 7. 16비트 핸드페인팅 아레나 월드 (image.png 1:1 무드 · 무왜곡 HiDPI 렌더링!) ----------
@@ -1103,14 +1102,14 @@ function v2RenderMapleEquip() {
   }
 }
 
-// ---------- 10. 일러스트 스토리 앨범 (메뉴 > 내 희수 > 이야기) ----------
+// ---------- 10. 16비트 스토리북 일러스트 앨범 (메뉴 > 이야기) ----------
 const V2_CH_THUMB = {
-  1: { img: 'props/gate.png', scenes: ['props/gate.png', 'bori/bark_0.png', 'bosses/mascot.png', 'bori/run_0.png'], bg: 'linear-gradient(135deg,#9fe0ff,#79b856)', tag: '에버랜드', tagEn: 'Everland' },
-  2: { img: 'jobs/fish/down_0.png', scenes: ['jobs/fish/down_0.png', 'bosses/hus.png', 'bosses/kingbream.png', 'bori/bark_0.png'], bg: 'linear-gradient(135deg,#66b8ff,#2a6cb0)', tag: '바다낚시터', tagEn: 'Sea Pier' },
-  3: { img: 'jobs/cheer/down_0.png', scenes: ['jobs/cheer/down_0.png', 'jobs/cheer/win_0.png', 'bosses/mascot.png', 'bori/bark_0.png'], bg: 'linear-gradient(135deg,#ff94a0,#e45a3c)', tag: '야구장', tagEn: 'Stadium' },
-  4: { img: 'jobs/bride/down_0.png', scenes: ['jobs/bride/down_0.png', 'jobs/bride/win_0.png', 'bosses/hus.png', 'bori/down_1.png'], bg: 'linear-gradient(135deg,#ffd6eb,#ff9ec7)', tag: '결혼식', tagEn: 'Wedding' },
-  5: { img: 'bori/down_1.png', scenes: ['bori/down_1.png', 'jobs/career/win_0.png', 'jobs/dev/win_0.png', 'bori/bark_0.png'], bg: 'linear-gradient(135deg,#d8b8ff,#8a62c8)', tag: '꿈속', tagEn: 'Dream' },
-  6: { img: 'props/fountain.png', scenes: ['props/fountain.png', 'props/gate.png', 'jobs/bride/win_0.png', 'bori/bark_0.png'], bg: 'linear-gradient(135deg,#ffe29a,#e09854)', tag: '유럽여행', tagEn: 'Europe' }
+  1: { scenes: ['story/ch1_intro.jpg', 'story/ch1_end.jpg'], tag: '에버랜드', tagEn: 'Everland' },
+  2: { scenes: ['story/ch2_day.jpg', 'story/ch2_day.jpg', 'story/ch2_night.jpg', 'story/ch2_night.jpg'], tag: '바다낚시터', tagEn: 'Sea Pier' },
+  3: { scenes: ['story/ch3_day.jpg', 'story/ch3_day.jpg', 'story/ch3_day.jpg', 'story/ch3_night.jpg', 'story/ch3_night.jpg'], tag: '야구장', tagEn: 'Stadium' },
+  4: { scenes: ['story/ch4_studio.jpg', 'story/ch4_studio.jpg', 'story/ch4_studio.jpg', 'story/ch4_wedding.jpg', 'story/ch4_wedding.jpg'], tag: '결혼식', tagEn: 'Wedding' },
+  5: { scenes: ['story/ch5_shop.jpg', 'story/ch5_shop.jpg', 'story/ch5_shop.jpg', 'story/ch5_home.jpg', 'story/ch5_home.jpg'], tag: '꿈속', tagEn: 'Dream' },
+  6: { scenes: ['story/ch6_paris.jpg', 'story/ch6_paris.jpg', 'story/ch6_paris.jpg', 'story/ch6_florence.jpg', 'story/ch6_florence.jpg', 'story/ch6_florence.jpg'], tag: '유럽여행', tagEn: 'Europe' }
 };
 
 function replayHtml(pd) {
@@ -1127,12 +1126,12 @@ function replayHtml(pd) {
       const ok = it[2](pd);
       if (ok) { got++; totalOpen++; }
       const kind = i === 0 ? 'PROLOGUE' : (i === ch.list.length - 1 ? 'ENDING' : `SCENE ${i}`);
-      const pool = th.scenes || [th.img];
-      const iconRel = i === ch.list.length - 1 ? pool[pool.length - 1] : pool[i % Math.max(1, pool.length - 1)];
-      const playTxt = isEn ? '▶ Watch Cutscene' : '▶ 컷신 감상하기';
-      const lockTxt = isEn ? '🔒 Undiscovered Story' : '🔒 아직 만나지 못한 이야기';
+      const pool = th.scenes;
+      const imgRel = i === ch.list.length - 1 ? pool[pool.length - 1] : pool[Math.min(i, pool.length - 1)];
+      const playTxt = isEn ? 'Watch Story' : '이야기 다시보기';
+      const lockTxt = isEn ? 'Undiscovered Story' : '아직 만나지 못한 이야기';
       return `<button class="v2scard${ok ? '' : ' lock'}" data-m="replay" data-v="${ch.c}:${i}" ${ok ? '' : 'disabled'}>`
-        + `<div class="v2sth" style="background:${th.bg}"><img src="${v2Url(iconRel)}" alt=""><em>${kind}</em></div>`
+        + `<div class="v2sth"><img src="${v2Url(imgRel)}" alt=""><em>${kind}</em><i class="v2splay">${ok ? '▶' : '🔒'}</i></div>`
         + `<div class="v2sinfo"><b>${esc(it[0])}</b><small>${ok ? playTxt : lockTxt}</small></div></button>`;
     }).join('');
     const pct = Math.round(got / Math.max(1, ch.list.length) * 100);
@@ -1140,90 +1139,33 @@ function replayHtml(pd) {
       + `<div class="v2sprog"><i style="width:${pct}%"></i></div><div class="v2sgrid">${cards}</div></div>`;
   }).join('');
   const hdTitle = isEn ? '📖 Heesu & Bori Story Album' : '📖 희수와 보리의 이야기 앨범';
-  const hdSub = isEn ? 'Replay unlocked cutscenes with 16-bit illustrations' : '모험 중 본 컷신을 일러스트와 함께 다시 감상하세요';
+  const hdSub = isEn ? 'Replay unlocked chapters with 16-bit storybook illustrations' : '모험의 명장면을 16비트 스토리북 일러스트와 함께 다시 감상하세요';
   return `<div class="v2salbum-hd"><div><b>${hdTitle}</b><small>${hdSub}</small></div><span>${totalOpen} / ${Math.max(1, totalAll)}</span></div>` + sections;
 }
 
-// ---------- 11. 깔끔한 시네마 컷신 + 핵심 순간 리프레시 컷인 (과하지 않게, 화면 가림 없이!) ----------
-const V2_CUTIN = { theme: 'park', title: '', sub: '', active: false, cardUntil: 0, shownBeats: new Set() };
+// ---------- 11. 자연스러운 컷신 연출 (억지 팝업 컷인 제거 · 상단 슬림 진행 바 + 16비트 초상화 대화창만 깔끔하게!) ----------
+const V2_CUTIN = { active: false };
 
 function v2EnsureCinemaDom() {
   if (!$('#v2CinemaTop')) {
     const top = document.createElement('div');
     top.id = 'v2CinemaTop';
     top.hidden = true;
-    top.innerHTML = `<div class="v2ct-l"><span class="v2ct-badge">🎬 CUTSCENE</span><b id="v2CinemaTitle">희수와 보리의 이야기</b></div><div id="v2CinemaDots" class="v2ct-dots"></div>`;
+    top.innerHTML = `<div class="v2ct-l"><span class="v2ct-badge">📖 STORY</span><b id="v2CinemaTitle">희수와 보리의 이야기</b></div><div id="v2CinemaDots" class="v2ct-dots"></div>`;
     document.body.appendChild(top);
   }
-  if (!$('#v2CutCard')) {
-    const card = document.createElement('div');
-    card.id = 'v2CutCard';
-    card.hidden = true;
-    card.innerHTML = `<div class="v2cc-frame"><canvas id="v2CutCanvas" width="280" height="96"></canvas><div class="v2cc-cap"><b id="v2CutCap"></b><small id="v2CutSub"></small></div></div>`;
-    document.body.appendChild(card);
-  }
-}
-
-/**
- * 리프레시 컷인이 뜰 핵심 스토리 비트만 선별!
- * 매 대사마다 억지로 띄우지 않고, 보스 등장·보리/오빠 첫 합류·클라이맥스 전환 때만 1회 짧게(2.4초) 리프레시 연출!
- */
-function v2MatchRefreshBeat(who) {
-  const sc = (typeof CUT !== 'undefined' && G.state === 'cut') ? CUT.scene : '';
-  if (who === 'master') return { key: 'boss_master', theme: 'danger', title: '✦ 대마왕의 위협!', sub: '놀이공원에 어둠이 드리운다' };
-  if (who === 'kingbream') return { key: 'boss_kingbream', theme: 'sea', title: '✦ 대왕 돌돔 출현!', sub: '바다낚시터의 전설이 깨어난다' };
-  if (who === 'bori' || who === 'bori2') return { key: 'beat_bori', theme: 'bori', title: '✦ 용감한 포메라니안 보리!', sub: '언니는 내가 지킬 거야, 멍멍!' };
-  if (who === 'hus') return { key: 'beat_hus', theme: 'hus', title: '✦ 오빠의 등장!', sub: '찌낚시대 하나면 든든해!' };
-  if (sc === 'escape') return { key: 'sc_escape', theme: 'sunset', title: '✦ 노을빛 대탈출!', sub: '집으로 돌아가는 길' };
-  if (sc === 'home' || sc === 'ep2home') return { key: 'sc_home', theme: 'home', title: '✦ 포근한 우리 집', sub: '희수 · 오빠 · 보리의 행복한 저녁' };
-  return null;
-}
-
-function v2HideCutCard() {
-  V2_CUTIN.cardUntil = 0;
-  const card = $('#v2CutCard');
-  if (card) {
-    card.classList.remove('pop', 'fadeout');
-    card.hidden = true;
-  }
-}
-
-function v2FlashRefreshCutin(beat) {
-  if (!beat || V2_CUTIN.shownBeats.has(beat.key)) return;
-  v2EnsureCinemaDom();
-  V2_CUTIN.shownBeats.add(beat.key);
-  V2_CUTIN.theme = beat.theme;
-  V2_CUTIN.title = beat.title;
-  V2_CUTIN.sub = beat.sub;
-  V2_CUTIN.cardUntil = (G.time || 0) + 2.4;
-  if ($('#v2CinemaTitle')) $('#v2CinemaTitle').textContent = beat.title;
-  if ($('#v2CutCap')) $('#v2CutCap').textContent = beat.title;
-  if ($('#v2CutSub')) $('#v2CutSub').textContent = beat.sub;
-  const card = $('#v2CutCard');
-  if (card) {
-    card.hidden = false;
-    card.classList.remove('pop', 'fadeout');
-    void card.offsetWidth;
-    card.classList.add('pop');
-  }
-  v2DrawCutCard(G.time || 0);
 }
 
 function v2SetCinema(on) {
   v2EnsureCinemaDom();
   const top = $('#v2CinemaTop');
-  if (!on) {
-    V2_CUTIN.active = false;
-    if (top) top.hidden = true;
-    v2HideCutCard();
-    return;
+  V2_CUTIN.active = !!on;
+  if (top) top.hidden = !on;
+  if (on) {
+    const isEn = typeof LANG !== 'undefined' && LANG === 'en';
+    if ($('#v2CinemaTitle')) $('#v2CinemaTitle').textContent = isEn ? "Heesu & Bori's Story" : '희수와 보리의 이야기';
+    v2UpdateCinemaDots();
   }
-  V2_CUTIN.active = true;
-  V2_CUTIN.shownBeats = new Set();
-  v2HideCutCard();
-  if ($('#v2CinemaTitle')) $('#v2CinemaTitle').textContent = '희수와 보리의 이야기';
-  if (top) top.hidden = false;
-  v2UpdateCinemaDots();
 }
 
 function v2UpdateCinemaDots() {
@@ -1235,84 +1177,6 @@ function v2UpdateCinemaDots() {
     dots.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i === cur ? 'on' : i < cur ? 'done' : ''}"></i>`).join('');
   } else {
     dots.innerHTML = '<i class="on"></i>';
-  }
-}
-
-/** 핵심 순간에만 짧게 뜨는 16비트 스토리북 리프레시 컷인 */
-function v2DrawCutCard(T) {
-  const card = $('#v2CutCard'), c = $('#v2CutCanvas');
-  if (!card || card.hidden || !c) return;
-  if (V2_CUTIN.cardUntil > 0 && T >= V2_CUTIN.cardUntil) {
-    v2HideCutCard();
-    return;
-  }
-  if (V2_CUTIN.cardUntil > 0 && V2_CUTIN.cardUntil - T < 0.35) {
-    card.classList.add('fadeout');
-  }
-  const g = c.getContext('2d'), W = c.width, H = c.height;
-  g.imageSmoothingEnabled = false;
-  const th = V2_CUTIN.theme;
-  const drawIm = (rel, cx, by, h, flip) => {
-    const im = v2Img(rel); if (!im) return;
-    const w = Math.round(h * im.naturalWidth / im.naturalHeight);
-    g.save();
-    g.translate(Math.round(cx), Math.round(by));
-    if (flip) g.scale(-1, 1);
-    g.drawImage(im, Math.round(-w / 2), Math.round(-h), w, h);
-    g.restore();
-  };
-
-  if (th === 'danger') {
-    const gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#2a123e'); gr.addColorStop(0.7, '#6e286e'); gr.addColorStop(1, '#3b2518');
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(255,216,74,0.22)'; g.lineWidth = 2;
-    for (let i = 0; i < 10; i++) {
-      const a = i / 10 * Math.PI * 2 + T * 0.4;
-      g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * 32, H / 2 + Math.sin(a) * 20);
-      g.lineTo(W / 2 + Math.cos(a) * 160, H / 2 + Math.sin(a) * 100); g.stroke();
-    }
-    drawIm('bosses/mascot.png', W / 2 + Math.sin(T * 3) * 3, H - 6, 74);
-    drawIm('mons/slime_0.png', 62, H - 10 + Math.sin(T * 4) * 2, 34);
-    drawIm('mons/soldier_0.png', W - 62, H - 8, 46, true);
-  } else if (th === 'bori') {
-    const gr = g.createRadialGradient(W / 2, H / 2, 8, W / 2, H / 2, 145);
-    gr.addColorStop(0, '#fff7cc'); gr.addColorStop(0.55, '#ffd4e6'); gr.addColorStop(1, '#f090b8');
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 6; i++) {
-      const sx = (i * 49 + T * 24) % W, sy = 12 + ((i * 27) % (H - 28));
-      drawIm('ui/crit_star.png', sx, sy + 8, 12);
-    }
-    const hop = Math.abs(Math.sin(T * 7)) * 8;
-    drawIm('bori/bark_0.png', W / 2, H - 10 - hop, 60);
-    drawIm('ui/paw.png', 48, H - 20 + Math.sin(T * 4) * 4, 28);
-    drawIm('ui/paw.png', W - 48, H - 20 - Math.sin(T * 4) * 4, 28);
-  } else if (th === 'hus') {
-    const gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#72c2ff'); gr.addColorStop(0.65, '#bfe8ff'); gr.addColorStop(1, '#3b7fc4');
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    drawIm('bosses/hus.png', W / 2 - 20, H - 6, 74);
-    drawIm('bosses/kingbream.png', W / 2 + 56, H - 10 + Math.sin(T * 4) * 5, 48);
-  } else if (th === 'sea') {
-    const gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#50a6f0'); gr.addColorStop(0.6, '#9fdcff'); gr.addColorStop(1, '#2568a8');
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    drawIm('bosses/kingbream.png', W / 2 + Math.sin(T * 2.5) * 6, H - 8 + Math.sin(T * 4) * 4, 72);
-    drawIm(v2HeeRel('down_0', v2ActiveJob() || 'fish'), 58, H - 8, 60);
-  } else if (th === 'sunset') {
-    const gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#6a3a8a'); gr.addColorStop(0.55, '#f0866a'); gr.addColorStop(0.85, '#ffd080'); gr.addColorStop(1, '#c89b6e');
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#fff0a8'; g.beginPath(); g.arc(W / 2, H - 24, 20, 0, Math.PI * 2); g.fill();
-    const f = V2_WALK_SEQ[Math.floor(T * 7) % 4];
-    drawIm(v2HeeRel(`right_${f}`, v2ActiveJob()), W / 2 - 16, H - 6, 62);
-    drawIm(`bori/run_${Math.floor(T * 9) % 3}.png`, W / 2 + 24, H - 6 - Math.abs(Math.sin(T * 8)) * 4, 30);
-  } else {
-    g.fillStyle = '#f8ead4'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#d4a376'; g.fillRect(0, H - 20, W, 20);
-    drawIm(v2HeeRel('win_0', v2ActiveJob()), W / 2 - 32, H - 6, 62);
-    drawIm('bosses/hus.png', W / 2 + 30, H - 6, 64);
-    drawIm('bori/down_1.png', W / 2, H - 5, 30);
   }
 }
 
@@ -1367,34 +1231,15 @@ function endCut() {
 
 function renderCut() {
   __orig_renderCut();
-  if (V2_CUTIN.active) {
-    v2UpdateCinemaDots();
-    v2DrawCutCard(G.time);
-  }
+  if (V2_CUTIN.active) v2UpdateCinemaDots();
 }
 
 function dialog(lines, cb) {
-  // 필드 일반 대화에서는 시네마 상단 바를 억지로 켜지 않고, 핵심 화자 등장 시에만 1회 리프레시 컷인!
-  if (G.state !== 'cut') V2_CUTIN.shownBeats = new Set();
-  __orig_dialog(lines, () => {
-    if (G.state !== 'cut') v2HideCutCard();
-    if (cb) cb();
-  });
+  __orig_dialog(lines, cb);
 }
 
 function nextLine() {
   __orig_nextLine();
-  if (!DLG.cur) {
-    v2HideCutCard();
-    return;
-  }
-  const beat = v2MatchRefreshBeat(DLG.cur.who);
-  if (beat && !V2_CUTIN.shownBeats.has(beat.key)) {
-    v2FlashRefreshCutin(beat);
-  } else {
-    // 일반 대사로 넘어가면 컷인을 치워 본 컷신 화면이 가려지지 않게!
-    v2HideCutCard();
-  }
 }
 
 // ---------- 12. HUD & 로비 UI 패치 ----------

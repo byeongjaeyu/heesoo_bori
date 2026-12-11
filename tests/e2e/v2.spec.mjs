@@ -56,28 +56,21 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   await page.evaluate(() => { setMTab('look'); renderMenu(true); });
   expect(await page.evaluate(() => MTAB)).toBe('book');
 
-  // 2-c. 메뉴 > 이야기 (story 앨범) & 리프레시 전용 컷인 검증:
-  // 일반 대사에서는 컷인 카드가 억지로 뜨지 않고 숨겨져 있어야 하며, 핵심 화자(보리/보스) 때만 1회 리프레시 컷인 출력 후 일반 대사에서 다시 숨김!
+  // 2-c. 메뉴 > 이야기 (16비트 스토리북 일러스트 썸네일) & 억지 팝업 컷인(#v2CutCard) 완전 제거 검증
   await page.evaluate(() => { setMTab('story'); renderMenu(true); });
   await expect(page.locator('.v2salbum-hd')).toBeVisible();
   await expect(page.locator('.v2scard').first()).toBeVisible();
+  const storyThumb = await page.locator('.v2scard .v2sth img').first().getAttribute('src');
+  expect(storyThumb).toContain('v2-art/story/ch1_intro.jpg');
   await page.evaluate(() => {
     dialog([
       { who: 'hee', text: '오늘 날씨가 참 좋네!' },
-      { who: 'bori', text: '멍멍! 언니 여기 봐!' },
-      { who: 'hee', text: '그래, 같이 가자!' }
+      { who: 'bori', text: '멍멍! 언니 여기 봐!' }
     ], () => {});
   });
-  // 첫 줄(일반 희수 대사): 컷인 숨김!
-  await expect(page.locator('#v2CutCard')).toBeHidden();
-  // 두 번째 줄(보리 핵심 비트): 1회 리프레시 컷인 표시!
-  await page.evaluate(() => { dlgTap(); dlgTap(); });
-  await expect(page.locator('#v2CutCard')).toBeVisible();
-  await expect(page.locator('#v2CutCap')).toContainText('보리');
-  // 세 번째 줄(일반 대사 복귀): 컷인 자동 숨김!
-  await page.evaluate(() => { dlgTap(); dlgTap(); });
-  await expect(page.locator('#v2CutCard')).toBeHidden();
-  await page.evaluate(() => { dlgTap(); dlgTap(); });
+  await expect(page.locator('#v2CutCard')).toHaveCount(0);
+  await page.evaluate(() => { dlgTap(); dlgTap(); dlgTap(); dlgTap(); });
+  await expect(page.locator('#v2CutCard')).toHaveCount(0);
 
   // 실제 스토리 앨범 카드 클릭 → 컷신 재생 → 종료 시 이야기 탭 정상 복귀!
   await page.locator('.v2scard[data-v="1:0"]').click();
