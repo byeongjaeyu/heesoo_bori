@@ -37,8 +37,8 @@
       + `<ul class="v1v2-list">`
       + `<li><i>🎨</i><div><b>${en ? '16-Bit Art & Cozy RPG HUD' : '16비트 햇살 공원 & 목재 RPG HUD'}</b><small>${en ? 'Unified portraits, live pixel minimap & circular medallions' : '통일 초상화 · 실시간 픽셀 미니맵 · 원형 스킬 메달리온'}</small></div></li>`
       + `<li><i>👗</i><div><b>${en ? '5 Custom Job Outfits & 4-Dir Motion' : '전직 5종 전용 의상 & 4방향 걷기 모션'}</b><small>${en ? 'Career suit, Bride, Cheer, Angler, Dev + petite Pomeranian Bori' : '커리어우먼 정장 · 새신부 · 응원단장 · 낚시왕 · 개발자 + 아담한 보리'}</small></div></li>`
-      + `<li><i>🎒</i><div><b>${en ? 'Paperdoll + 5-Col Grid Inventory' : '메이플식 착용장비창 & 5열 그리드 인벤토리'}</b><small>${en ? 'Equipped paperdoll, slot filters & instant equip/enhance' : '착용 장비 한눈에 보기 · 부위별 필터 · 그리드 클릭 장착/강화'}</small></div></li>`
-      + `<li><i>📖</i><div><b>${en ? 'Illustrated Story Album & Cut-ins' : '일러스트 스토리 앨범 & 핵심 순간 리프레시 컷신'}</b><small>${en ? 'Clean cinema mode with key-moment storybook cut-ins' : '화면 가림 없는 깔끔한 컷신 + 핵심 장면 스토리북 컷인'}</small></div></li>`
+      + `<li><i>🎒</i><div><b>${en ? 'Equipped Gear + 5-Col Grid Inventory' : '착용장비창 & 5열 그리드 인벤토리'}</b><small>${en ? 'Equipped view, slot filters & instant equip/enhance' : '착용 장비 한눈에 보기 · 부위별 필터 · 그리드 클릭 장착/강화'}</small></div></li>`
+      + `<li><i>📖</i><div><b>${en ? '16-Bit Storybook Album & Natural Cutscenes' : '16비트 스토리북 앨범 & 자연스러운 컷신'}</b><small>${en ? 'Full-bleed 16-bit chapter art & clean visual novel playback' : '장별 16비트 풀일러스트 썸네일 · 화면 가림 없는 깔끔한 컷신'}</small></div></li>`
       + `</ul>`
       + `<div class="v1v2-acts">`
       + `<a class="v1v2-go" id="v1V2GoLink" href="./v2/">${en ? '✨ Play V2 Facelift Now →' : '✨ V2 페이스리프트 바로 가기 →'}</a>`

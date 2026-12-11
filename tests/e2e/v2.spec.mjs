@@ -119,7 +119,7 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   expect(errs).toEqual([]);
 });
 
-test('V2 배포본(dist/v2/index.html): 전역 누출 없이 정상 부팅', async ({ page }) => {
+test('V2 배포본(dist/v2/index.html): 전역 누출 없이 정상 부팅 · 레거시 폰트 완전 제거 · V2 폰트 적용', async ({ page }) => {
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
   await page.goto(URL_V2_PROD);
@@ -127,6 +127,13 @@ test('V2 배포본(dist/v2/index.html): 전역 누출 없이 정상 부팅', asy
   await expect(page.locator('#title')).toBeVisible();
   const leaked = await page.evaluate(() => [typeof window.G, typeof window.pd]);
   expect(leaked).toEqual(['undefined', 'undefined']);
+  const fonts = await page.evaluate(() => ({
+    body: getComputedStyle(document.body).fontFamily,
+    title: getComputedStyle(document.querySelector('#title .ttl h1')).fontFamily
+  }));
+  expect(fonts.body).toContain('V2Game');
+  expect(fonts.body).not.toMatch(/Galmuri11|\bHB\b/);
+  expect(fonts.title).toContain('V2Title');
   expect(errs).toEqual([]);
 });
 
@@ -139,6 +146,7 @@ test('V1 메인페이지(dist/index.html): V2 페이스리프트 소개 모달 &
   await expect(page.locator('#v1ToV2Btn')).toBeVisible();
   await page.locator('#v1ToV2Btn').click();
   await expect(page.locator('#v1V2Modal')).toBeVisible();
+  await expect(page.locator('#v1V2Modal')).not.toContainText('메이플');
   await expect(page.locator('#v1V2GoLink')).toHaveAttribute('href', './v2/');
   await page.locator('#v1V2Modal button[data-v1v2="close"]').first().click();
   await expect(page.locator('#v1V2Modal')).toBeHidden();

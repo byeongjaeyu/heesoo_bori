@@ -925,7 +925,7 @@ function v2LayoutBoriSplit(body) {
   body.appendChild(grid);
 }
 
-// ---------- 9-b. 메이플식 착용장비창 + 5열 그리드 인벤토리 (메뉴 > 성장 > 장비) ----------
+// ---------- 9-b. 착용장비창 + 5열 그리드 인벤토리 (메뉴 > 성장 > 장비) ----------
 let V2_INV_FILTER = 'all';
 let V2_INV_SEL = null;
 let V2_TIDY_OPEN = false;

@@ -10,6 +10,29 @@ body.v2 {
   --v2-parch-dk: #dfcaa4;
   --v2-gold: #ffd84a;
   background: #5b8c43;
+  font-family: "V2Game", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+body.v2 button,
+body.v2 input,
+body.v2 select,
+body.v2 textarea {
+  font-family: "V2Game", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+}
+body.v2 #title .ttl h1,
+body.v2 #title .tstart,
+body.v2 #banner b,
+body.v2 #endScr h1,
+body.v2 .dbox h2,
+body.v2 .mhead b,
+body.v2 #tsheet .tsh b,
+body.v2 .v2salbum-hd b,
+body.v2 .v2eq-hd b,
+body.v2 .v2inv-hd b {
+  font-family: "V2Title", "V2Game", sans-serif !important;
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
 /* ---------- 좌측 상단 프로필 + HP / MP / LV 목재 RPG 프레임 (image.png 동일 구조) ---------- */
@@ -848,7 +871,7 @@ body.v2 #menu .v2sth img {
   image-rendering: pixelated;
 }
 
-/* ---------- 메이플식 착용장비창(페이퍼돌) + 5열 그리드 장비 인벤토리 ---------- */
+/* ---------- 착용장비창(페이퍼돌) + 5열 그리드 장비 인벤토리 ---------- */
 .v2eq-doll {
   margin-bottom: 9px;
   padding: 9px;
@@ -963,7 +986,7 @@ body.v2 #menu .v2sth img {
 }
 .v2eq-jtag { margin-top: 6px; }
 
-/* 메이플식 5열 그리드 인벤토리 */
+/* 5열 그리드 인벤토리 */
 .v2inv-wrap {
   margin-top: 10px;
   padding: 9px;

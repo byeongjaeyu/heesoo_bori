@@ -80,13 +80,29 @@ async function subset(file, text) {
   const out = await subsetFont(fs.readFileSync(path.join(ROOT, 'fonts', file)), text, { targetFormat: 'woff2' });
   fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(cp, out); return out;
 }
-/** 게임에 실제로 쓰인 글자만 남긴 Galmuri 폰트 @font-face */
+/** 게임에 실제로 쓰인 글자만 남긴 Galmuri 폰트 @font-face (V1 / 원터치 전용) */
 export async function buildFontCss(text) {
   const set = new Set(text + EXTRA_CHARS); for (let c = 32; c < 127; c++) set.add(String.fromCharCode(c));
   const chars = [...set].filter(c => c.codePointAt(0) >= 32).sort().join('');
   const [reg, bold] = await Promise.all([subset('Galmuri11.ttf', chars), subset('Galmuri11-Bold.ttf', chars)]);
   const face = (b, w) => `@font-face{font-family:'HB';src:url(data:font/woff2;base64,${b.toString('base64')}) format('woff2');font-weight:${w};font-display:block}`;
   return { css: face(reg, 400) + '\n' + face(bold, 700), chars: chars.length, sizes: [reg.length, bold.length] };
+}
+/** V2 전용 라운드 RPG 폰트 @font-face (나눔스퀘어라운드 + 주아체 — 레거시 도트 폰트 완전 제거) */
+export async function buildV2FontCss(text) {
+  const set = new Set(text + EXTRA_CHARS); for (let c = 32; c < 127; c++) set.add(String.fromCharCode(c));
+  const chars = [...set].filter(c => c.codePointAt(0) >= 32).sort().join('');
+  const [reg, bold, title] = await Promise.all([
+    subset('NanumSquareRoundB.ttf', chars),
+    subset('NanumSquareRoundEB.ttf', chars),
+    subset('Jua-Regular.ttf', chars)
+  ]);
+  const f = (nm, b, w) => `@font-face{font-family:'${nm}';src:url(data:font/woff2;base64,${b.toString('base64')}) format('woff2');font-weight:${w};font-display:swap}`;
+  return {
+    css: f('V2Game', reg, '400 600') + '\n' + f('V2Game', bold, '700 900') + '\n' + f('V2Title', title, '400 900'),
+    chars: chars.length,
+    sizes: [reg.length, bold.length, title.length]
+  };
 }
 
 function ogTags(e) {
@@ -146,6 +162,18 @@ export async function renderEdition(name, { globals = false } = {}) {
     const initMarker = '\ninit();\n';
     if (!js.includes(initMarker)) throw new Error('v2: init() marker not found');
     js = js.replace(initMarker, '\n' + v2Js + '\ninit();\n');
+    // V2 캔버스 텍스트(데미지·말풍선·구역명·컷신·공유카드) 및 CSS에서 레거시 도트 폰트(HB/Galmuri11) 완전 제거!
+    js = js
+      .replace(
+        'const FONT = \'"HB", "Galmuri11", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif\';',
+        'const FONT = \'"V2Game", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif\';'
+      )
+      .replace(/Galmuri11/g, 'V2Game')
+      .replace(/px HB,\s*sans-serif/g, 'px "V2Game", sans-serif')
+      .replace(/px HB'/g, 'px V2Game\'');
+    css = css
+      .replace(/font-family:"HB","Galmuri11",/g, 'font-family:"V2Game",')
+      .replace(/Galmuri11/g, 'V2Game');
     css = css + '\n' + fs.readFileSync(path.join(ROOT, 'src-v2', 'v2.css'), 'utf8');
     html = html.replace('<body>', '<body class="v2">');
   } else if (name === 'main') {
@@ -155,7 +183,7 @@ export async function renderEdition(name, { globals = false } = {}) {
     js = js.replace(initMarker, '\n' + promoJs + '\ninit();\n');
     css = css + '\n' + fs.readFileSync(path.join(ROOT, 'src-v2', 'v1-v2-promo.css'), 'utf8');
   }
-  const font = await buildFontCss(js + css + html);
+  const font = e.v2 ? await buildV2FontCss(js + css + html) : await buildFontCss(js + css + html);
   const jsG = js.replace("'use strict';\n", `'use strict';\nconst FORCE_EASY = ${e.forceEasy};\n`), jsE = globals ? jsG : wrapJs(jsG);
   html = html.replace('/*@@FONT@@*/', () => font.css).replace('/*@@CSS@@*/', () => css).replace('/*@@JS@@*/', () => jsE);
   html = html.replace('<title>희수와 보리의 에버랜드 대탈출</title>', `<title>${e.title}</title>`);
