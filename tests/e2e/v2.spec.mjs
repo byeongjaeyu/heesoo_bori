@@ -22,6 +22,10 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   await expect(page.locator('#v2SwitchV1')).toBeVisible();
   const lobbyPortrait = await page.locator('.tprof img').getAttribute('src');
   expect(lobbyPortrait).toContain('v2-art/jobs/career/portrait.png');
+  // 1-b. 로비 하단 네비게이션바 5종 아이콘이 모두 V2 16비트 PNG로 교체되었는지 확인
+  const navSrcs = await page.locator('#tnav img').evaluateAll(els => els.map(e => e.getAttribute('src') || ''));
+  expect(navSrcs.length).toBe(5);
+  for (const s of navSrcs) expect(s).toContain('v2-art/ui/');
 
   // 2. 메뉴 > 장비: 메이플식 착용장비창(.v2eq-doll) + 5열 그리드 인벤토리(.v2inv-grid) + 클릭 장착 검증
   await page.evaluate(() => lobbyMenu('equip'));

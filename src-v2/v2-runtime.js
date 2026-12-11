@@ -43,7 +43,9 @@ const V2_PRELOAD = [
   'bosses/mascot.png', 'bosses/parade.png', 'bosses/raincloud.png', 'bosses/kingbream.png', 'bosses/hus.png',
   'props/fountain.png', 'props/gate.png', 'props/tree.png', 'props/lamp.png', 'props/bench.png', 'props/planter.png',
   'maps/park.jpg', 'maps/sea.jpg', 'maps/garden.jpg',
-  'ui/sword.png', 'ui/paw.png', 'ui/dash.png', 'ui/churro.png', 'ui/coin.png', 'ui/magic.png', 'ui/hp_pot.png', 'ui/mp_pot.png', 'ui/crit_star.png'
+  'ui/sword.png', 'ui/paw.png', 'ui/dash.png', 'ui/churro.png', 'ui/coin.png', 'ui/magic.png', 'ui/hp_pot.png', 'ui/mp_pot.png', 'ui/crit_star.png',
+  'ui/house.png', 'ui/bag.png', 'ui/swords.png', 'ui/auc.png', 'ui/chat.png', 'ui/gear.png', 'ui/chest.png', 'ui/stone.png',
+  'ui/trophy.png', 'ui/tower.png', 'ui/pumpkin.png', 'ui/cal.png', 'ui/camera.png', 'ui/sound.png', 'ui/phone.png', 'ui/bubble.png'
 ];
 for (const p of V2_PRELOAD) v2Img(p);
 
@@ -104,7 +106,7 @@ function v2DrawPng(rel, x, y, targetH, o) {
   return true;
 }
 
-// ---------- 1. 통일된 초상화 (전직 포함 · 좌상단 HUD · 로비 · 대화창 · PvP · 동료 100% 일치) ----------
+// ---------- 1. 통일된 초상화 + 전 UI/메뉴/하단바/스킬/장비/보리 16비트 아이콘 전면 교체 ----------
 function faceURL(who) {
   if (who === 'hee' || who === 'heePh') {
     if (typeof kidNow === 'function' && kidNow()) return __orig_faceURL(who);
@@ -113,7 +115,76 @@ function faceURL(who) {
   if (who === 'bori' || who === 'bori2') return v2Url('portraits/bori.png');
   if (who === 'boriShy') return v2Url('portraits/bori_shy.png');
   if (who === 'hus') return v2Url('portraits/hus.png');
+  if (who === 'master') return v2Url('bosses/mascot.png');
+  if (who === 'kingbream') return v2Url('bosses/kingbream.png');
+  if (who === 'mon') return v2Url('mons/slime_0.png');
   return __orig_faceURL(who);
+}
+
+/** V2 16비트 나노바나나 UI · 네비게이션 · 스킬 · 음식 · 장비 아이콘 전체 매핑 */
+const V2_ICON_MAP = {
+  // 로비 하단바 · 상단바 · 시트 · 재화 · 시스템
+  house: 'ui/house.png', bag: 'ui/bag.png', swords: 'ui/swords.png', auc: 'ui/auc.png',
+  chat: 'ui/chat.png', gear: 'ui/gear.png', chest: 'ui/chest.png', gift: 'ui/chest.png', stone: 'ui/stone.png',
+  coin: 'ui/coin.png', gcoin: 'ui/coin.png', trophy: 'ui/trophy.png', tower: 'ui/tower.png',
+  pumpkin: 'ui/pumpkin.png', cal: 'ui/cal.png', camera: 'ui/camera.png', sound: 'ui/sound.png',
+  phone: 'ui/phone.png', bubble: 'ui/bubble.png', jobbadge: 'ui/jobbadge.png',
+  // 스킬 · 전투 · 보리
+  fist: 'ui/fist.png', hand: 'ui/hand.png', bolt: 'ui/bolt.png', heart: 'ui/heart.png',
+  bheart: 'ui/bheart.png', bheartDark: 'ui/bheartDark.png', alarm: 'ui/alarm.png',
+  paw: 'ui/paw.png', dash: 'ui/dash.png', sword: 'ui/sword.png', magic: 'ui/magic.png',
+  // 음식 전체
+  gimbap: 'ui/gimbap.png', drink: 'ui/drink.png', persimmon: 'ui/persimmon.png',
+  persimmong: 'ui/persimmon.png', gangjeong: 'ui/gangjeong.png', cake: 'ui/cake.png',
+  watermelon: 'ui/watermelon.png', cornflakes: 'ui/cornflakes.png', popcorn: 'ui/popcorn.png',
+  popcorng: 'ui/popcorn.png', eel: 'ui/eel.png', banhmi: 'ui/banhmi.png', jjukkumi: 'ui/jjukkumi.png',
+  // 무기 · 장비 · 보리 소품
+  churros: 'ui/churro.png', umbrella: 'ui/umbrella.png', handbag: 'ui/handbag.png',
+  rod: 'ui/rod.png', net: 'ui/rod.png', lure: 'ui/rod.png',
+  bat: 'ui/bat.png', cheerstick: 'ui/bat.png', lightstick: 'ui/bat.png', plank: 'ui/bat.png', selfie: 'ui/bat.png', pan: 'ui/sword.png',
+  bouquet: 'ui/bouquet.png', idcard: 'ui/idcard.png', laptop: 'ui/laptop.png',
+  hat: 'ui/hat.png', veil: 'ui/hat.png', jacket: 'ui/jacket.png', dress: 'ui/jacket.png',
+  shoes: 'ui/shoes.png', sandal: 'ui/shoes.png', boots: 'ui/shoes.png', fishshoe: 'ui/shoes.png',
+  ringbox: 'ui/ringbox.png', cushion: 'ui/ringbox.png', glove: 'ui/fist.png', lens: 'ui/stone.png',
+  tbone: 'ui/tbone.png', tdoll: 'ui/tbone.png', tmelon: 'ui/tbone.png',
+  bknit: 'ui/bknit.png', bblanket: 'ui/bknit.png', bpad: 'ui/bknit.png'
+};
+
+function iconURL(key, rows, pal) {
+  if (typeof key === 'string') {
+    if (key.startsWith('jb_')) {
+      const j = key.slice(3);
+      if (V2_JOBS.includes(j)) return v2Url(`jobs/${j}/portrait.png`);
+    }
+    const base = key.replace(/^(i_|sk_|f_|px_|it_)/, '');
+    if (V2_ICON_MAP[key]) return v2Url(V2_ICON_MAP[key]);
+    if (V2_ICON_MAP[base]) return v2Url(V2_ICON_MAP[base]);
+  }
+  return __orig_iconURL(key, rows, pal);
+}
+
+const itemURL = id => {
+  const it = typeof ITEMS !== 'undefined' && ITEMS[id];
+  if (it) {
+    const def = typeof defOf === 'function' ? defOf(id) : id;
+    if (V2_ICON_MAP[def]) return v2Url(V2_ICON_MAP[def]);
+    if (it.icon && V2_ICON_MAP[it.icon]) return v2Url(V2_ICON_MAP[it.icon]);
+    const sl = it.slot;
+    if (sl === 'hat') return v2Url('ui/hat.png');
+    if (sl === 'armor') return v2Url('ui/jacket.png');
+    if (sl === 'shoes') return v2Url('ui/shoes.png');
+    if (sl === 'bag') return v2Url('ui/bag.png');
+    if (sl === 'weapon') return v2Url('ui/sword.png');
+    if (sl === 'ring') return v2Url('ui/ringbox.png');
+    if (sl === 'bcloth') return v2Url('ui/bknit.png');
+    if (sl === 'btoy') return v2Url('ui/tbone.png');
+  }
+  return __orig_itemURL(id);
+};
+
+/** 메뉴 > 보리 탭 미리보기도 옛날 도트 대신 16비트 나노바나나 포메라니안 보리로! */
+function boriPreviewURL() {
+  return v2Url('bori/down_0.png');
 }
 
 function pvpFaceURL(eq, hair) {
