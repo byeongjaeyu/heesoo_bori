@@ -1350,14 +1350,14 @@ body.v2 .lprev img {
   flex: none;
 }
 .v2jprev img.v2jp {
-  width: 48px !important;
-  height: 48px !important;
-  border-radius: 9px;
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 11px;
   border: 2.5px solid var(--v2-ink);
   background: #f4e0c2;
-  image-rendering: pixelated;
+  image-rendering: auto !important;
   object-fit: cover;
-  box-shadow: 0 2px 0 rgba(59, 37, 24, .32);
+  box-shadow: 0 3px 0 rgba(59, 37, 24, .36);
 }
 body.v2 .rpod img,
 body.v2 .rrow img {
