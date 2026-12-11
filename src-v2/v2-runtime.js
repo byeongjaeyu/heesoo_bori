@@ -52,8 +52,11 @@ const V2_PRELOAD = [
 ];
 for (const p of V2_PRELOAD) v2Img(p);
 
-/** 현재 활성 직업 ID (있으면 5대 전직 스프라이트 & 통일 초상화 사용) */
+/** 현재 활성 직업 ID (덕질 외형 코디가 지정돼 있으면 스탯은 그대로 두고 외형 룩만 오버라이드!) */
 function v2ActiveJob(pd) {
+  if (typeof V2_DUCK !== 'undefined' && V2_DUCK.outfit && V2_DUCK.outfit !== 'auto') {
+    return V2_DUCK.outfit === 'base' ? '' : (V2_JOBS.includes(V2_DUCK.outfit) ? V2_DUCK.outfit : '');
+  }
   const src = pd || G.pd || (typeof TITLE_PD !== 'undefined' ? TITLE_PD : null);
   const j = src && typeof jobOf === 'function' ? jobOf(src) : (src && src.job);
   return (j && V2_JOBS.includes(j)) ? j : '';
@@ -394,6 +397,9 @@ function drawHeeAt(x, y, pose, dir, t, o) {
   if (!v2DrawPng(rel, x + lx, y + ly + bob, h, { flip, white: o.white, alpha: o.alpha, sx, sy })) {
     return __orig_drawHeeAt(x, y, pose, dir, t, o);
   }
+  if (o.job === undefined && typeof v2DrawHeeAuraOn === 'function') {
+    v2DrawHeeAuraOn(ctx, x + lx, y + ly + bob, h, G.time || 0);
+  }
 }
 
 /** PvP 상대 · 동료(Buddy) · 광장 다른 유저도 16비트 4방향 애니메이션 + 전직 스프라이트로! */
@@ -462,6 +468,9 @@ function drawBoriAt(x, y, pose, face, t, o) {
 
   if (!v2DrawPng(rel, x, y - j + bob, 16.5, { flip, alpha: o.alpha })) {
     return __orig_drawBoriAt(x, y, pose, face, t, o);
+  }
+  if (typeof v2DrawBoriAccOn === 'function') {
+    v2DrawBoriAccOn(ctx, x, y - j + bob, 16.5, flip, G.time || 0, V2_DUCK.boriAcc, V2_DUCK.boriTag, true);
   }
 }
 
@@ -773,20 +782,36 @@ function renderTitle() {
 
   const k = 1.48;
   ctx.setTransform(CS * k, 0, 0, CS * k, CS * mid * (1 - k), CS * (gy + 16) * (1 - k));
+  const petFx = typeof V2_PET_FX !== 'undefined' && (T - V2_PET_FX.t < V2_PET_FX.dur) ? V2_PET_FX.action : '';
   const stepPhase = Math.floor(T * 0.85) % 4;
-  const heePose = stepPhase === 1 ? 'walk' : (stepPhase === 3 ? 'atk' : 'idle');
-  const heeDir = stepPhase === 1 ? 'right' : 'down';
+  const heePose = petFx === 'hee' ? 'atk' : (stepPhase === 1 ? 'walk' : (stepPhase === 3 ? 'atk' : 'idle'));
+  const heeDir = stepPhase === 1 && !petFx ? 'right' : 'down';
   shadow(mid - 10, gy + 16, 13);
   drawHeeAt(mid - 10, gy + 16, heePose, heeDir, T, {});
-  const bJump = Math.max(0, Math.sin(T * 5.2)) * 2.0;
-  shadow(mid + 14, gy + 17, 7);
-  drawBoriAt(mid + 14, gy + 17, Math.sin(T * 1.4) > 0.3 ? 'run' : 'sit', 1, T, { pant: true, jump: bJump });
+
+  let bX = mid + 14;
+  let bPose = Math.sin(T * 1.4) > 0.3 ? 'run' : 'sit';
+  let bFace = 1;
+  let bJump = Math.max(0, Math.sin(T * 5.2)) * 2.0;
+  if (petFx === 'pet' || petFx === 'treat') {
+    bPose = 'run';
+    bJump = Math.abs(Math.sin((T - V2_PET_FX.t) * 12)) * 6.5;
+  } else if (petFx === 'play') {
+    const p = clamp((T - V2_PET_FX.t) / V2_PET_FX.dur, 0, 1);
+    bX = p < 0.5 ? mid + 14 + p * 44 : mid + 36 - (p - 0.5) * 44;
+    bFace = p < 0.5 ? 1 : -1;
+    bPose = 'run';
+    bJump = Math.abs(Math.sin(p * Math.PI * 6)) * 3.5;
+  }
+  shadow(bX, gy + 17, 7);
+  drawBoriAt(bX, gy + 17, bPose, bFace, T, { pant: true, jump: bJump });
   for (let i = 0; i < 3; i++) {
     const p = ((T * 0.45 + i / 3) % 1);
     ctx.globalAlpha = 1 - p;
     drawSpr(ispr('heart'), mid + 2 + Math.sin(p * 6 + i) * 5, gy - 16 - p * 18);
   }
   ctx.globalAlpha = 1;
+  if (typeof v2RenderLobbyPetOverlay === 'function') v2RenderLobbyPetOverlay(mid, gy, T);
 }
 
 // ---------- 9. 메뉴 > 전직 탭 5대 전직 16비트 캐릭터 초상화 + 전신 미리보기 ----------
@@ -803,7 +828,7 @@ function jobHtml(pd) {
   return h;
 }
 
-// V2에서는 전직별 전용 16비트 의상을 사용하므로 구 '꾸미기(look)' 탭 완전 제거
+// V2에서는 전직별 전용 16비트 의상을 사용하므로 구 '꾸미기(look)' 탭 완전 제거 + V2 전용 덕질 스튜디오(studio) 등록
 if (typeof MGROUPS !== 'undefined') {
   for (const g of MGROUPS) {
     const idx = g[2].indexOf('look');
@@ -813,6 +838,9 @@ if (typeof MGROUPS !== 'undefined') {
 if (typeof TABS !== 'undefined') {
   const ti = TABS.findIndex(t => t[0] === 'look');
   if (ti >= 0) TABS.splice(ti, 1);
+}
+if (typeof MREN !== 'undefined') {
+  MREN.studio = () => '';
 }
 
 function renderMenu(top) {
@@ -827,17 +855,18 @@ function renderMenu(top) {
 
 /** V2 풀스크린 RPG 커맨드 센터: 상단 통합 히어로 바 + 좌측 1탭 원목 사이드바 + 우측 분할 워크스페이스 */
 const V2_RAIL_TABS = [
-  { id: 'equip', ic: 'ui/sword.png',    ko: '장비',   en: 'Gear' },
-  { id: 'bori',  ic: 'ui/paw.png',      ko: '보리',   en: 'Bori' },
-  { id: 'skill', ic: 'ui/bolt.png',     ko: '스킬',   en: 'Skills' },
-  { id: 'job',   ic: 'ui/jobbadge.png', ko: '전직',   en: 'Jobs' },
-  { id: 'story', ic: 'ui/bubble.png',   ko: '이야기', en: 'Story' },
-  { id: 'book',  ic: 'ui/chest.png',    ko: '도감',   en: 'Book' },
-  { id: 'ach',   ic: 'ui/trophy.png',   ko: '칭호',   en: 'Titles' },
-  { id: 'food',  ic: 'ui/gimbap.png',   ko: '음식',   en: 'Food', fieldOnly: true },
-  { id: 'shop',  ic: 'ui/auc.png',      ko: '상점',   en: 'Shop' },
-  { id: 'quest', ic: 'ui/cal.png',      ko: '퀘스트', en: 'Quests' },
-  { id: 'info',  ic: 'ui/gear.png',     ko: '정보',   en: 'Info' }
+  { id: 'equip',  ic: 'ui/sword.png',    ko: '장비',   en: 'Gear' },
+  { id: 'bori',   ic: 'ui/paw.png',      ko: '보리',   en: 'Bori' },
+  { id: 'studio', ic: 'ui/heart.png',    ko: '덕질',   en: 'Studio' },
+  { id: 'skill',  ic: 'ui/bolt.png',     ko: '스킬',   en: 'Skills' },
+  { id: 'job',    ic: 'ui/jobbadge.png', ko: '전직',   en: 'Jobs' },
+  { id: 'story',  ic: 'ui/bubble.png',   ko: '이야기', en: 'Story' },
+  { id: 'book',   ic: 'ui/chest.png',    ko: '도감',   en: 'Book' },
+  { id: 'ach',    ic: 'ui/trophy.png',   ko: '칭호',   en: 'Titles' },
+  { id: 'food',   ic: 'ui/gimbap.png',   ko: '음식',   en: 'Food', fieldOnly: true },
+  { id: 'shop',   ic: 'ui/auc.png',      ko: '상점',   en: 'Shop' },
+  { id: 'quest',  ic: 'ui/cal.png',      ko: '퀘스트', en: 'Quests' },
+  { id: 'info',   ic: 'ui/gear.png',     ko: '정보',   en: 'Info' }
 ];
 
 function v2EnhanceMenuUI() {
@@ -896,6 +925,8 @@ function v2EnhanceMenuUI() {
   // 3) 탭별 전용 스플릿/그리드 워크스페이스 구성
   if (MTAB === 'equip') {
     v2RenderMapleEquip();
+  } else if (MTAB === 'studio' && typeof v2RenderStudioTab === 'function') {
+    v2RenderStudioTab(body);
   } else if (MTAB === 'skill') {
     v2LayoutSkillSplit(body);
   } else if (MTAB === 'bori') {
@@ -1909,4 +1940,5 @@ function showTitle() {
   } else if (leftRail) {
     leftRail.remove();
   }
+  if (typeof v2SyncPetBar === 'function') v2SyncPetBar();
 }

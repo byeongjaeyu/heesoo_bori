@@ -180,6 +180,31 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   expect(audioRes.songName).toBe('dark');
   expect(audioRes.muted).toBe(false);
   expect(audioRes.restored).toBe(true);
+
+  // 7. V2 덕질 포인트: 로비 보리 돌보기(#v2PetBar) 친밀도 상승 + 덕질 스튜디오 코디·보리 소품·폴라로이드 촬영 검증
+  await page.evaluate(() => { G.state = 'title'; showTitle(); });
+  await expect(page.locator('#v2PetBar')).toBeVisible();
+  await page.locator('#v2PetBar [data-v2pet="treat"]').click();
+  expect(await page.evaluate(() => V2_DUCK.bond)).toBeGreaterThanOrEqual(4);
+  await page.locator('#v2PetBar [data-v2pet="studio"]').click();
+  await expect(page.locator('#v2StudioCv')).toBeVisible();
+  await page.locator('[data-v2st="outfit"][data-v="bride"]').click();
+  await page.locator('[data-v2st="aura"][data-v="sakura"]').click();
+  await page.locator('[data-v2st="boriAcc"][data-v="sunglass"]').click();
+  await page.locator('[data-v2st-tag="보리 ♥"]').click();
+  const duckState = await page.evaluate(() => ({
+    outfit: V2_DUCK.outfit,
+    aura: V2_DUCK.aura,
+    boriAcc: V2_DUCK.boriAcc,
+    boriTag: V2_DUCK.boriTag,
+    activeJob: v2ActiveJob()
+  }));
+  expect(duckState).toEqual({ outfit: 'bride', aura: 'sakura', boriAcc: 'sunglass', boriTag: '보리 ♥', activeJob: 'bride' });
+  await page.locator('#v2SnapBtn').click();
+  await expect(page.locator('#v2PhotoModal')).toBeVisible();
+  await expect(page.locator('#v2PhotoImg')).toBeVisible();
+  await page.locator('#v2PhotoModal [data-v2ph="close"]').first().click();
+  await expect(page.locator('#v2PhotoModal')).toBeHidden();
   expect(errs).toEqual([]);
 });
 
