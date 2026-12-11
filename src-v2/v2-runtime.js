@@ -176,7 +176,10 @@ const V2_ICON_MAP = {
   bouquet: 'ui/bouquet.png', idcard: 'ui/idcard.png', laptop: 'ui/laptop.png',
   hat: 'ui/hat.png', veil: 'ui/hat.png', jacket: 'ui/jacket.png', dress: 'ui/jacket.png',
   shoes: 'ui/shoes.png', sandal: 'ui/shoes.png', boots: 'ui/shoes.png', fishshoe: 'ui/shoes.png',
-  ringbox: 'ui/ringbox.png', cushion: 'ui/ringbox.png', glove: 'ui/fist.png', lens: 'ui/stone.png',
+  ringbox: 'ui/ringbox.png', cushion: 'ui/ringbox.png', glove: 'ui/fist.png',
+  lens: 'ui/lens_clear.png', lens_clear: 'ui/lens_clear.png', lens_brown: 'ui/lens_brown.png',
+  lens_grey: 'ui/lens_grey.png', lens_blue: 'ui/lens_blue.png', lens_violet: 'ui/lens_violet.png',
+  lens_heart: 'ui/lens_heart.png', lens_aurora: 'ui/lens_aurora.png', ev_lens: 'ui/ev_lens.png', sb_lens: 'ui/sb_lens.png',
   tbone: 'ui/tbone.png', tdoll: 'ui/tbone.png', tmelon: 'ui/tbone.png',
   bknit: 'ui/bknit.png', bblanket: 'ui/bknit.png', bpad: 'ui/bknit.png'
 };
@@ -207,6 +210,7 @@ const itemURL = id => {
     if (sl === 'bag') return v2Url('ui/bag.png');
     if (sl === 'weapon') return v2Url('ui/sword.png');
     if (sl === 'ring') return v2Url('ui/ringbox.png');
+    if (sl === 'lens') return v2Url('ui/lens_clear.png');
     if (sl === 'bcloth') return v2Url('ui/bknit.png');
     if (sl === 'btoy') return v2Url('ui/tbone.png');
   }

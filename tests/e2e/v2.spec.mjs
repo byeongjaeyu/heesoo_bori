@@ -53,6 +53,12 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   await page.locator('#v2SpecModal [data-v2sp="equip"][data-v="umbrella"]').click();
   await expect(page.locator('#v2SpecModal')).toBeHidden();
   expect(await page.evaluate(() => G.pd.eq.weapon)).toBe('umbrella');
+  const lensUrls = await page.evaluate(() => [itemURL('lens_clear'), itemURL('lens_heart'), itemURL('lens_aurora'), itemURL('ev_lens')]);
+  expect(lensUrls[0]).toContain('ui/lens_clear.png');
+  expect(lensUrls[1]).toContain('ui/lens_heart.png');
+  expect(lensUrls[2]).toContain('ui/lens_aurora.png');
+  expect(lensUrls[3]).toContain('ui/ev_lens.png');
+  for (const u of lensUrls) expect(u).not.toContain('stone.png');
   // 부위 필터 탭 클릭 시 스크롤이 위로 초기화되지 않고 유지되는지 검증
   await page.evaluate(() => { const b = document.querySelector('#mbody'); b.scrollTop = b.scrollHeight; });
   const beforeY = await page.evaluate(() => document.querySelector('#mbody').scrollTop);
