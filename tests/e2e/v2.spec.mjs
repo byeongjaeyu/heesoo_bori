@@ -107,11 +107,14 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
       renderGame();
       out.push(G.P.dir);
     }
-    G.P.atkAnim = 0.18;
+    G.P.atkAnim = 0;
+    doAttack();
+    const atkAfter = G.P.atkAnim;
     renderGame();
-    return { dirs: out, pf: document.querySelector('#pfImg').getAttribute('src') };
+    return { dirs: out, atkAfter, pf: document.querySelector('#pfImg').getAttribute('src') };
   });
   expect(res.dirs).toEqual(['up', 'right', 'left', 'down']);
+  expect(res.atkAfter).toBeGreaterThan(0);
   expect(res.pf).toContain('v2-art/jobs/cheer/portrait.png');
   expect(errs).toEqual([]);
 });

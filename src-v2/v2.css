@@ -275,6 +275,13 @@ body.v2 #ctrl {
 body.v2 #keyHint {
   left: calc(var(--sal) + 124px);
   bottom: calc(var(--sab) + 14px);
+  background: rgba(54, 32, 18, 0.74);
+  border: 1.5px solid var(--v2-ink);
+  border-radius: 7px;
+  padding: 4px 8px;
+  color: #fff6dc;
+  text-shadow: 1px 1px 0 var(--v2-ink);
+  backdrop-filter: blur(2px);
 }
 
 /* 메인 공격 버튼 (우측 하단 대형 원형 메달리온) */
