@@ -915,14 +915,34 @@ function v2LayoutSkillSplit(body) {
   if (awk) awk.classList.add('v2awk-hero');
 }
 
-/** 보리 탭: 좌측 햇살 초원 보리 스테이지 + 장착/강화 | 우측 보리 옷·장난감 그리드 */
+/** 보리 탭: 좌측 햇살 초원 보리 스테이지 + 장착/강화 | 우측 보리 옷·장난감 그리드 + 클릭 시 상세스펙 */
 function v2LayoutBoriSplit(body) {
+  const pd = G.pd;
   const cards = [...body.querySelectorAll(':scope > .card')];
-  if (!cards.length) return;
-  const grid = document.createElement('div');
-  grid.className = 'v2bori-grid';
-  for (const c of cards) grid.appendChild(c);
-  body.appendChild(grid);
+  if (cards.length) {
+    const grid = document.createElement('div');
+    grid.className = 'v2bori-grid';
+    for (const c of cards) {
+      // 보유 보리 장비 카드에 장비 키 매핑 (장착/판매/분해 버튼 data-v 또는 이름 역추적)
+      const actBtn = c.querySelector('[data-m="equip"], [data-m="sell"], [data-m="dis"]');
+      let key = actBtn ? actBtn.getAttribute('data-v') : null;
+      if (!key && pd && pd.beq) {
+        const nmEl = c.querySelector('.nm');
+        const nmTxt = nmEl ? nmEl.textContent : '';
+        for (const sl of BSLOTS) {
+          const bk = pd.beq[sl];
+          if (bk && ITEMS[bk] && nmTxt.includes(ITEMS[bk].name)) { key = bk; break; }
+        }
+      }
+      if (key && ITEMS[key]) {
+        c.setAttribute('data-v2bori-key', key);
+        c.classList.add('v2spec-card');
+      }
+      grid.appendChild(c);
+    }
+    body.appendChild(grid);
+  }
+  v2BindMenuSpecClick(body);
 }
 
 // ---------- 9-b. 착용장비창 + 5열 그리드 인벤토리 (메뉴 > 성장 > 장비) ----------
@@ -930,13 +950,30 @@ let V2_INV_FILTER = 'all';
 let V2_INV_SEL = null;
 let V2_TIDY_OPEN = false;
 
+function v2FullStatSummary(it) {
+  if (!it) return '';
+  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
+  const a = [];
+  if (it.atk) a.push((isEn ? 'ATK' : '공격력') + ` +${it.atk}`);
+  if (it.def) a.push((isEn ? 'DEF' : '방어력') + ` +${it.def}`);
+  if (it.hp) a.push(`HP +${it.hp}`);
+  if (it.mp) a.push(`MP +${it.mp}`);
+  if (it.crit) a.push((isEn ? 'CRIT' : '치명타') + ` +${+(it.crit * 100).toFixed(1)}%`);
+  if (it.cd) a.push((isEn ? 'CRIT DMG' : '치명 피해') + ` +${Math.round(it.cd * 100)}%`);
+  if (it.spd) a.push((isEn ? 'SPD' : '이속') + ` +${Math.round(it.spd * 100)}%`);
+  if (it.aspd) a.push((isEn ? 'ASPD' : '공속') + ` +${Math.round(it.aspd * 100)}%`);
+  if (it.bdmg) a.push((isEn ? 'Bori ATK' : '보리 공격력') + ` +${Math.round(it.bdmg * 100)}%`);
+  if (it.w) a.push((isEn ? `Range ${it.w.reach} · Rate ${it.w.rate}` : `사거리 ${it.w.reach} · 속도 ${it.w.rate}`));
+  return a.join(' · ') || statStr(it);
+}
+
 function v2EqSlotBtn(pd, sl, curSel) {
   const id = pd.eq[sl], it = id && ITEMS[id], en = id ? ((pd.enh || {})[id] || 0) : 0;
   const img = !it ? '' : (id === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(id));
   const rar = it ? it.rar : 0;
   const sel = sl === curSel ? ' on' : '';
   const glow = en >= 25 ? ' g25' : (en >= 20 ? ' g20' : '');
-  return `<button class="v2eq-slot r${rar}${sel}${glow}" data-m="enhSel" data-v="h:${sl}" title="${it ? esc(it.name) : SLOTNAME[sl]}">`
+  return `<button class="v2eq-slot r${rar}${sel}${glow}" data-m="enhSel" data-v="h:${sl}"${id ? ` data-v2eqid="${id}"` : ''} title="${it ? esc(it.name) : SLOTNAME[sl]}">`
     + `<span class="v2eq-lbl">${SLOTNAME[sl]}</span>`
     + (img ? `<img src="${img}" alt="">` : `<i class="v2eq-empty">—</i>`)
     + (en ? `<b class="v2eq-en">+${en}</b>` : '')
@@ -947,22 +984,25 @@ function v2InvDetailHtml(pd, id) {
   const isEn = typeof LANG !== 'undefined' && LANG === 'en';
   const it = id && ITEMS[id];
   if (!it) {
-    return `<div class="v2inv-detail empty">${isEn ? 'Select an item from the grid to inspect.' : '그리드에서 장비를 눌러 상세 정보와 장착/판매/분해를 확인하세요.'}</div>`;
+    return `<div class="v2inv-detail empty">${isEn ? 'Select an item from the grid to inspect.' : '그리드에서 장비를 눌러 상세 스펙과 장착/판매/분해를 확인하세요.'}</div>`;
   }
   const eq = pd.eq[it.slot] === id;
   const en = (pd.enh || {})[id] || 0;
   const img = id === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(id);
+  const specBtn = `<button class="btn wh sm" data-v2spec-open="${id}">🔍 ${isEn ? 'Details' : '상세 스펙'}</button>`;
   const acts = eq
     ? `<span class="v2eq-onbadge">✔ ${isEn ? 'Equipped' : '착용 중'}</span>`
+      + specBtn
       + `<button class="btn sm" data-m="enhSel" data-v="h:${it.slot}">${isEn ? 'Enhance' : '강화 선택'}</button>`
     : `<button class="btn pk sm" data-m="equip" data-v="${id}">${isEn ? 'Equip' : '장착하기'}</button>`
+      + specBtn
       + (it.start ? '' : `<button class="btn wh sm" data-m="sell" data-v="${id}">${isEn ? 'Sell' : '판매'} ${sellPrice(id).toLocaleString()}G</button>`)
-      + (canDismantle(id) ? `<button class="btn wh sm" data-m="dismantle" data-v="${id}">${isEn ? 'Dismantle' : '분해'} +${stoneYield(id)}💎</button>` : '');
+      + (canDismantle(id) ? `<button class="btn wh sm" data-m="dis" data-v="${id}">${isEn ? 'Dismantle' : '분해'} +${stoneYield(id)}💎</button>` : '');
   return `<div class="v2inv-detail r${it.rar}">`
     + `<div class="v2id-top">`
     + `<div class="v2id-ic r${it.rar}"><img src="${img}" alt=""></div>`
     + `<div class="v2id-meta"><div class="v2id-nm"><span class="r${it.rar}">${esc(it.name)}${ilvTag(id)}${en ? ' +' + en : ''}</span><span class="tag">${RARITY[it.rar]}</span><span class="v2id-sl">${SLOTNAME[it.slot]}</span></div>`
-    + `<div class="v2id-st">${statStr(it)}${ilvLine(id, eq)}${refLine(id)}</div>`
+    + `<div class="v2id-st">${v2FullStatSummary(it)}${ilvLine(id, eq)}${refLine(id)}</div>`
     + (it.desc ? `<div class="v2id-ds">${esc(it.desc)}</div>` : '')
     + `</div></div>`
     + `<div class="v2id-acts">${acts}</div></div>`;
@@ -1026,6 +1066,71 @@ function v2BuildInvHtml(pd) {
     + `</div>`;
 }
 
+function v2BindMenuSpecClick(body) {
+  if (!body || body.dataset.v2invBound) return;
+  body.dataset.v2invBound = '1';
+  body.addEventListener('click', (ev) => {
+    const fBtn = ev.target.closest('[data-v2f]');
+    if (fBtn) {
+      const prevY = body.scrollTop;
+      V2_INV_FILTER = fBtn.getAttribute('data-v2f') || 'all';
+      V2_INV_SEL = null;
+      if (typeof sfx === 'function') sfx('ui');
+      const wrap = body.querySelector('.v2inv-wrap');
+      if (wrap && G.pd) wrap.outerHTML = v2BuildInvHtml(G.pd);
+      body.scrollTop = prevY;
+      return;
+    }
+    const cBtn = ev.target.closest('[data-v2id]');
+    if (cBtn) {
+      const id = cBtn.getAttribute('data-v2id');
+      V2_INV_SEL = id;
+      if (typeof sfx === 'function') sfx('ui');
+      for (const el of body.querySelectorAll('.v2inv-cell.sel')) el.classList.remove('sel');
+      cBtn.classList.add('sel');
+      const det = body.querySelector('.v2inv-detail');
+      if (det && G.pd) det.outerHTML = v2InvDetailHtml(G.pd, V2_INV_SEL);
+      if (id && G.pd) v2OpenOwnedSpec(G.pd, id, 'equip');
+      return;
+    }
+    const eqSlot = ev.target.closest('.v2eq-slot[data-v2eqid]');
+    if (eqSlot) {
+      const id = eqSlot.getAttribute('data-v2eqid');
+      if (id && G.pd) setTimeout(() => v2OpenOwnedSpec(G.pd, id, 'equip'), 0);
+      return;
+    }
+    const specOpen = ev.target.closest('[data-v2spec-open]');
+    if (specOpen) {
+      const id = specOpen.getAttribute('data-v2spec-open');
+      if (id && G.pd) v2OpenOwnedSpec(G.pd, id, 'equip');
+      return;
+    }
+    const tBtn = ev.target.closest('[data-v2tidy]');
+    if (tBtn) {
+      const prevY = body.scrollTop;
+      V2_TIDY_OPEN = !V2_TIDY_OPEN;
+      if (typeof sfx === 'function') sfx('ui');
+      const wrap = body.querySelector('.v2inv-wrap');
+      if (wrap && G.pd) wrap.outerHTML = v2BuildInvHtml(G.pd);
+      body.scrollTop = prevY;
+      return;
+    }
+    // 보리 탭: 보리 착용 슬롯(.eqp) 및 보리 보유 장비 카드 클릭 시 상세스펙 팝업
+    const boriSlot = ev.target.closest('.eqpick.b .eqp[data-m="enhSel"]');
+    if (boriSlot && G.pd && G.pd.beq) {
+      const sl = (boriSlot.getAttribute('data-v') || '').split(':')[1];
+      const id = sl && G.pd.beq[sl];
+      if (id && ITEMS[id]) setTimeout(() => v2OpenOwnedSpec(G.pd, id, 'bori'), 0);
+      return;
+    }
+    const boriCard = ev.target.closest('[data-v2bori-key]');
+    if (boriCard && !ev.target.closest('button, input, a') && G.pd) {
+      const id = boriCard.getAttribute('data-v2bori-key');
+      if (id && ITEMS[id]) v2OpenOwnedSpec(G.pd, id, 'bori');
+    }
+  });
+}
+
 function v2RenderMapleEquip() {
   const body = $('#mbody');
   const pd = G.pd, st = G.st;
@@ -1045,7 +1150,7 @@ function v2RenderMapleEquip() {
   const leftSlots = ['hat', 'armor', 'shoes'].filter(s => SLOTS.includes(s));
   const rightSlots = ['weapon', 'glove', 'bag', 'lens'].filter(s => SLOTS.includes(s));
   const dollHtml = `<div class="v2eq-doll">`
-    + `<div class="v2eq-hd"><b>🛡 ${isEn ? 'Equipped Gear' : '착용 장비'}</b><small>${isEn ? 'Tap a slot to enhance or reforge' : '부위를 누르면 아래에서 바로 강화·재련'}</small></div>`
+    + `<div class="v2eq-hd"><b>🛡 ${isEn ? 'Equipped Gear' : '착용 장비'}</b><small>${isEn ? 'Tap any slot for full stats & enhance' : '부위를 누르면 상세 스펙 · 강화 확인'}</small></div>`
     + `<div class="v2eq-stage">`
     + `<div class="v2eq-col">${leftSlots.map(s => v2EqSlotBtn(pd, s, curSel)).join('')}</div>`
     + `<div class="v2eq-center"><div class="v2eq-av"><img class="v2eq-hee" src="${heeSrc}" alt="">${boriSrc ? `<img class="v2eq-bori" src="${boriSrc}" alt="">` : ''}</div>${jTag ? `<div class="v2eq-jtag">${jTag}</div>` : ''}</div>`
@@ -1064,40 +1169,430 @@ function v2RenderMapleEquip() {
     + `</div>`
     + `</div>`;
 
-  // 그리드/필터/정리 위임 클릭 핸들러 1회 바인딩 (스크롤 위치 유지!)
-  if (!body.dataset.v2invBound) {
-    body.dataset.v2invBound = '1';
+  v2BindMenuSpecClick(body);
+}
+
+// ---------- 9-c. 공용 아이템 상세스펙 팝업 (경매장 · 장비창 · 보리 장비 공용) ----------
+let V2_AUC_SPECS = [];
+let V2_SPEC_CUR = null;
+
+function v2ComputeItemSpecs(pd, def, enh, ilv) {
+  const raw = ITEMS[def];
+  if (!raw) return null;
+  const sig = (typeof jobSigDef === 'function' && pd) ? jobSigDef(pd, def) : null;
+  const it = sig || raw;
+  const en = Math.max(0, Number(enh || 0));
+  const lv = Math.max(0, Number(ilv || 0));
+  const ilvBonus = typeof ILV_BONUS !== 'undefined' ? ILV_BONUS : 0.1;
+  const enhMax = typeof ENH_MAX !== 'undefined' ? ENH_MAX : 25;
+  const brkStep = typeof BRK_STEP !== 'undefined' ? BRK_STEP : 0.03;
+  const ilvM = 1 + ilvBonus * lv;
+  const brkM = 1 + brkStep * Math.max(0, en - enhMax);
+  const mul = ilvM * brkM;
+  const efx = (typeof ENH_FX !== 'undefined' && ENH_FX[it.slot]) || {};
+
+  const mk = (base, enhPer) => {
+    const b = base || 0;
+    const scaled = b * mul;
+    const multAdd = scaled - b;
+    const enhAdd = (enhPer || 0) * en;
+    const total = scaled + enhAdd;
+    return { base: b, multAdd, enhAdd, total };
+  };
+  return {
+    raw,
+    it,
+    isSig: !!sig,
+    enh: en,
+    ilv: lv,
+    ilvPct: Math.round((ilvM - 1) * 100),
+    brkPct: Math.round((brkM - 1) * 100),
+    stats: {
+      atk:  mk(it.atk,  efx.atk),
+      def:  mk(it.def,  efx.def),
+      hp:   mk(it.hp,   efx.hp),
+      mp:   mk(it.mp,   efx.mp),
+      crit: mk(it.crit, efx.crit),
+      cd:   mk(it.cd,   0),
+      spd:  mk(it.spd,  efx.spd),
+      aspd: mk(it.aspd, 0),
+      bdmg: mk(it.bdmg, efx.boriMul)
+    }
+  };
+}
+
+function v2FmtStatVal(key, val) {
+  const pct = key === 'crit' || key === 'cd' || key === 'spd' || key === 'aspd' || key === 'bdmg';
+  if (pct) {
+    const p = val * 100;
+    const r = Math.abs(p) < 10 && Math.abs(p - Math.round(p)) > 0.04 ? +p.toFixed(2) : +p.toFixed(1);
+    return (r > 0 ? '+' : '') + r + '%';
+  }
+  const r = Math.abs(val - Math.round(val)) > 0.04 ? +val.toFixed(1) : Math.round(val);
+  return (r > 0 ? '+' : '') + r.toLocaleString();
+}
+
+function v2EnsureSpecModal() {
+  let m = $('#v2SpecModal');
+  if (m) return m;
+  m = document.createElement('div');
+  m.id = 'v2SpecModal';
+  m.className = 'ovl';
+  m.hidden = true;
+  m.innerHTML = `<div class="v2sp-box" role="dialog" aria-modal="true"><div id="v2SpecBody"></div></div>`;
+  m.addEventListener('click', (ev) => {
+    if (ev.target === m) { v2CloseItemSpec(); return; }
+    const act = ev.target.closest('[data-v2sp]');
+    if (!act) return;
+    const cmd = act.getAttribute('data-v2sp');
+    const val = act.getAttribute('data-v') || '';
+    if (cmd === 'close') { v2CloseItemSpec(); return; }
+    const runMenu = (mName, mVal) => {
+      if (typeof menuClick === 'function') {
+        menuClick({ target: { closest: () => ({ dataset: { m: mName, v: mVal }, disabled: false }) } });
+      }
+    };
+    if (cmd === 'equip') {
+      v2CloseItemSpec();
+      runMenu('equip', val);
+      return;
+    }
+    if (cmd === 'sell') {
+      v2CloseItemSpec();
+      runMenu('sell', val);
+      return;
+    }
+    if (cmd === 'dis') {
+      v2CloseItemSpec();
+      runMenu('dis', val);
+      return;
+    }
+    if (cmd === 'enhSel') {
+      v2CloseItemSpec();
+      runMenu('enhSel', val);
+      const det = $('#mbody .eqdet');
+      if (det) det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    if (cmd === 'aucBid' && typeof AUC !== 'undefined') {
+      v2CloseItemSpec();
+      AUC.bidFor = val;
+      aucRender();
+      const inp = $('#aucAmt');
+      if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
+      return;
+    }
+    if (cmd === 'aucBuy') {
+      v2CloseItemSpec();
+      const btn = document.querySelector(`#aucBody [data-auc="buy"][data-v="${val}"]`);
+      if (btn) btn.click();
+      return;
+    }
+    if (cmd === 'aucSellSel' && typeof AUC !== 'undefined') {
+      v2CloseItemSpec();
+      AUC.sel = val;
+      aucRender();
+    }
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && m && !m.hidden) v2CloseItemSpec();
+  });
+  document.body.appendChild(m);
+  return m;
+}
+
+function v2CloseItemSpec() {
+  const m = $('#v2SpecModal');
+  if (m) m.hidden = true;
+  V2_SPEC_CUR = null;
+}
+
+function v2OpenOwnedSpec(pd, key, source) {
+  if (!pd || !key || !ITEMS[key]) return;
+  const def = typeof defOf === 'function' ? defOf(key) : key;
+  v2OpenItemSpec({
+    def,
+    key,
+    rar: ITEMS[key].rar,
+    enh: (pd.enh || {})[key] || 0,
+    ilv: (pd.ilv || {})[key] || 0,
+    iexp: (pd.iexp || {})[key] || 0,
+    ref: typeof refOf === 'function' ? refOf(pd, key) : ((pd.ref || {})[key] || null),
+    source: source || 'equip'
+  });
+}
+
+function v2OpenItemSpec(spec) {
+  if (!spec || !spec.def) return;
+  const pd = G.pd || (typeof aucPd === 'function' ? aucPd() : null);
+  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
+  const m = v2EnsureSpecModal();
+  const body = $('#v2SpecBody');
+  V2_SPEC_CUR = spec;
+  if (typeof sfx === 'function') sfx('ui');
+
+  // 1) 강화석 묶음 전용 뷰
+  if (spec.def === 'stones') {
+    const qty = Number(spec.qty || 0);
+    const a = spec.auc;
+    const per = a && qty ? Math.round((a.buyout || a.bid || a.start || 0) / qty) : 0;
+    let aucHtml = '';
+    if (a) {
+      aucHtml = `<div class="v2sp-auc">`
+        + (a.seller ? `<div><span>${isEn ? 'Seller' : '판매자'}</span><b>${esc(a.seller)}</b></div>` : '')
+        + (a.bid ? `<div><span>${isEn ? 'Current Bid' : '현재가'}</span><b>${aucG(a.bid)} (${a.bids || 0}${isEn ? ' bids' : '건'})</b></div>`
+          : (a.start ? `<div><span>${isEn ? 'Start Price' : '시작가'}</span><b>${aucG(a.start)}</b></div>` : ''))
+        + (a.buyout ? `<div><span>${isEn ? 'Buyout' : '즉시 구매'}</span><b>${aucG(a.buyout)}</b></div>` : '')
+        + (per ? `<div><span>${isEn ? 'Unit Price' : '개당 가격'}</span><b>${per.toLocaleString()}G</b></div>` : '')
+        + (a.ends ? `<div><span>${isEn ? 'Time Left' : '남은 시간'}</span><b>${aucLeft(a.ends)}</b></div>` : '')
+        + `</div>`;
+    }
+    body.innerHTML = `<div class="v2sp-head r3">`
+      + `<div class="v2sp-ic r3"><img src="${v2Url('ui/stone.png')}" alt=""></div>`
+      + `<div class="v2sp-title"><div class="v2sp-nm"><span class="r3">${isEn ? 'Enhance Stones' : '강화석'} × ${qty ? qty.toLocaleString() : ((pd && pd.stones) || 0).toLocaleString()}</span></div>`
+      + `<div class="v2sp-tags"><span class="tag">${isEn ? 'Material' : '강화 재료'}</span></div></div>`
+      + `<button class="v2sp-x" data-v2sp="close" aria-label="Close">✕</button></div>`
+      + `<div class="v2sp-body">`
+      + `<div class="v2sp-desc">${isEn ? 'Protects gear from destruction during enhancement and boosts success rate by +10%. Required for +26~+30 Limit Break.' : '장비 강화 시 파괴를 방지하고 성공률을 +10% 높여줍니다. +26~+30 한계 돌파의 핵심 재료입니다.'}</div>`
+      + aucHtml + `</div>`
+      + `<div class="v2sp-foot">${v2SpecFooterBtns(pd, spec, null, false)}</div>`;
+    m.hidden = false;
+    return;
+  }
+
+  const calc = v2ComputeItemSpecs(pd, spec.def, spec.enh, spec.ilv);
+  if (!calc) return;
+  const it = calc.it;
+  const rar = spec.rar != null ? spec.rar : it.rar;
+  const img = spec.def === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(spec.def);
+  const curKey = pd ? (it.bori ? (pd.beq || {})[it.slot] : (pd.eq || {})[it.slot]) : null;
+  const isSameEq = !!(spec.key && curKey && spec.key === curKey);
+  const curCalc = (!isSameEq && curKey && ITEMS[curKey])
+    ? v2ComputeItemSpecs(pd, defOf(curKey), (pd.enh || {})[curKey] || 0, (pd.ilv || {})[curKey] || 0)
+    : null;
+
+  const STAT_DEFS = [
+    ['atk',  isEn ? 'ATK' : '공격력'],
+    ['def',  isEn ? 'DEF' : '방어력'],
+    ['hp',   isEn ? 'HP' : '체력 (HP)'],
+    ['mp',   isEn ? 'MP' : '마나 (MP)'],
+    ['crit', isEn ? 'Crit Rate' : '치명타'],
+    ['cd',   isEn ? 'Crit DMG' : '치명 피해'],
+    ['spd',  isEn ? 'Move SPD' : '이동 속도'],
+    ['aspd', isEn ? 'Atk SPD' : '공격 속도'],
+    ['bdmg', isEn ? 'Bori ATK' : '보리 공격력']
+  ];
+
+  const statRows = [];
+  for (const [k, label] of STAT_DEFS) {
+    const s = calc.stats[k];
+    const cs = curCalc ? curCalc.stats[k] : null;
+    if (Math.abs(s.total) < 1e-6 && (!cs || Math.abs(cs.total) < 1e-6)) continue;
+    const parts = [];
+    if (s.base) parts.push(`${isEn ? 'Base' : '기본'} ${v2FmtStatVal(k, s.base)}`);
+    if (Math.abs(s.multAdd) >= 0.0005) parts.push(`${isEn ? 'Lv/Brk' : 'Lv·돌파'} ${v2FmtStatVal(k, s.multAdd)}`);
+    if (Math.abs(s.enhAdd) >= 0.0005) parts.push(`${isEn ? 'Enh' : '강화'} ${v2FmtStatVal(k, s.enhAdd)}`);
+    let deltaHtml = '';
+    if (curCalc) {
+      const diff = s.total - (cs ? cs.total : 0);
+      if (Math.abs(diff) >= 0.0005) {
+        const up = diff > 0;
+        deltaHtml = `<em class="v2sp-d ${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${v2FmtStatVal(k, Math.abs(diff))}</em>`;
+      }
+    }
+    statRows.push(
+      `<div class="v2sp-stat">`
+      + `<div class="v2sp-st-top"><span>${label}</span><b>${Math.abs(s.total) < 1e-6 ? '0' : v2FmtStatVal(k, s.total)}</b>${deltaHtml}</div>`
+      + (parts.length > 1 ? `<div class="v2sp-st-sub">${parts.join(' · ')}</div>` : '')
+      + `</div>`
+    );
+  }
+  if (it.w) {
+    statRows.push(
+      `<div class="v2sp-stat">`
+      + `<div class="v2sp-st-top"><span>${isEn ? 'Weapon Motion' : '무기 판정'}</span><b>${isEn ? `Range ${it.w.reach}` : `사거리 ${it.w.reach}`}</b></div>`
+      + `<div class="v2sp-st-sub">${isEn ? `Attack Speed ${it.w.rate}/s` : `공격 속도 초당 ${it.w.rate}회`}</div>`
+      + `</div>`
+    );
+  }
+
+  // 비교 기준 안내 바
+  let cmpHtml = '';
+  if (isSameEq) {
+    cmpHtml = `<div class="v2sp-cmp on">✔ ${isEn ? 'Currently Equipped in this slot' : '현재 이 부위에 착용 중인 장비입니다'}</div>`;
+  } else if (curCalc && curKey) {
+    const curEn = (pd.enh || {})[curKey] || 0;
+    const curLv = (pd.ilv || {})[curKey] || 0;
+    cmpHtml = `<div class="v2sp-cmp">${isEn ? 'Compared vs equipped:' : '착용 중 장비와 비교:'} <b class="r${curCalc.raw.rar}">${esc(curCalc.raw.name)}${curEn ? ' +' + curEn : ''}${curLv ? ' Lv.' + curLv : ''}</b></div>`;
+  }
+
+  // 강화 · 레벨 · 돌파 메타 칩
+  const metaChips = [];
+  const topCap = typeof enhTop === 'function' ? enhTop(spec.key || spec.def) : 25;
+  metaChips.push(`<span>${isEn ? 'Enhance' : '강화'} <b>+${calc.enh}</b> / +${topCap}</span>`);
+  if (calc.ilv > 0 || (spec.iexp || 0) > 0) {
+    const need = typeof ILV_NEED !== 'undefined' ? ILV_NEED : 5;
+    metaChips.push(`<span>${isEn ? 'Gear Lv' : '장비 레벨'} <b>Lv.${calc.ilv}</b>${calc.ilvPct ? ` (+${calc.ilvPct}%)` : ''}${spec.key ? ` · ${spec.iexp || 0}/${need}` : ''}</span>`);
+  }
+  if (calc.brkPct > 0) {
+    metaChips.push(`<span class="brk">⚡ ${isEn ? 'Limit Break' : '한계 돌파'} <b>+${calc.brkPct}%</b></span>`);
+  }
+  if (calc.isSig) {
+    metaChips.push(`<span class="sig">★ ${isEn ? 'Job Signature Boost' : '직업 대표 장비 초월 보정'}</span>`);
+  }
+
+  // 재련 옵션
+  const ref = spec.ref;
+  let refHtml = '';
+  if (ref && ref.lines && ref.lines.length) {
+    refHtml = `<div class="v2sp-sec"><div class="v2sp-sh">✨ ${isEn ? 'Reforge Options' : '재련 추가 옵션'}</div>`
+      + `<div class="v2sp-refs">${ref.lines.map(l => `<span class="v2sp-rchip g${l.g}">${refLineTxt(l)}</span>`).join('')}</div></div>`;
+  } else if (!it.start) {
+    refHtml = `<div class="v2sp-sec muted"><div class="v2sp-sh">✨ ${isEn ? 'Reforge Options' : '재련 추가 옵션'}</div>`
+      + `<div class="v2sp-empty">${isEn ? 'No reforge options' : '부여된 재련 옵션이 없습니다'}</div></div>`;
+  }
+
+  // 소속 세트 효과
+  let setHtml = '';
+  if (typeof EQ_SETS !== 'undefined' && pd) {
+    const mySets = EQ_SETS.filter(S => S.ids && S.ids.includes(spec.def));
+    if (mySets.length) {
+      setHtml = mySets.map(S => {
+        const n = typeof eqSetN === 'function' ? eqSetN(pd, S) : 0;
+        const lines = S.tiers
+          ? S.tiers.map(([need], i) => `<div class="v2sp-stier${n >= need ? ' on' : ''}">${S.tierTxt[i]}</div>`).join('')
+          : `<div class="v2sp-stier${n >= S.ids.length ? ' on' : ''}">${S.ids.length}${isEn ? 'pc' : '세트'}: ${S.txt}</div>`;
+        return `<div class="v2sp-sec"><div class="v2sp-sh">🧩 ${esc(S.name)} <em>(${n}/${S.ids.length})</em></div>${lines}</div>`;
+      }).join('');
+    }
+  }
+
+  // 경매장 정보
+  let aucHtml = '';
+  if (spec.auc) {
+    const a = spec.auc;
+    aucHtml = `<div class="v2sp-auc">`
+      + (a.seller ? `<div><span>${isEn ? 'Seller' : '판매자'}</span><b>${esc(a.seller)}</b></div>` : '')
+      + (a.bid ? `<div><span>${isEn ? 'Current Bid' : '현재가'}</span><b>${aucG(a.bid)} (${a.bids || 0}${isEn ? ' bids' : '건'})</b></div>`
+        : (a.start ? `<div><span>${isEn ? 'Start Price' : '시작가'}</span><b>${aucG(a.start)}</b></div>` : ''))
+      + (a.buyout ? `<div><span>${isEn ? 'Buyout' : '즉시 구매'}</span><b>${aucG(a.buyout)}</b></div>` : '')
+      + (a.ends ? `<div><span>${isEn ? 'Time Left' : '남은 시간'}</span><b>${aucLeft(a.ends)}</b></div>` : '')
+      + `</div>`;
+  }
+
+  body.innerHTML = `<div class="v2sp-head r${rar}">`
+    + `<div class="v2sp-ic r${rar}"><img src="${img}" alt=""></div>`
+    + `<div class="v2sp-title">`
+    + `<div class="v2sp-nm"><span class="r${rar}">${esc(it.name)}${calc.enh ? ' +' + calc.enh : ''}</span>${calc.ilv ? `<small class="v2sp-lv">Lv.${calc.ilv}</small>` : ''}</div>`
+    + `<div class="v2sp-tags"><span class="tag r${rar}">${RARITY[rar] || ''}</span><span class="v2sp-sl">${SLOTNAME[it.slot] || ''}</span>${isSameEq ? `<span class="v2sp-eqb">✔ ${isEn ? 'Equipped' : '착용 중'}</span>` : ''}</div>`
+    + `</div>`
+    + `<button class="v2sp-x" data-v2sp="close" aria-label="Close">✕</button>`
+    + `</div>`
+    + `<div class="v2sp-body">`
+    + cmpHtml
+    + `<div class="v2sp-meta">${metaChips.join('')}</div>`
+    + `<div class="v2sp-stats">${statRows.join('') || `<div class="v2sp-empty">${isEn ? 'No bonus stats' : '기본 능력치 없음'}</div>`}</div>`
+    + refHtml
+    + setHtml
+    + (it.desc ? `<div class="v2sp-desc">💬 ${esc(it.desc)}</div>` : '')
+    + aucHtml
+    + `</div>`
+    + `<div class="v2sp-foot">${v2SpecFooterBtns(pd, spec, it, isSameEq)}</div>`;
+
+  m.hidden = false;
+}
+
+function v2SpecFooterBtns(pd, spec, it, isSameEq) {
+  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
+  const closeBtn = `<button class="btn wh sm" data-v2sp="close">${isEn ? 'Close' : '닫기'}</button>`;
+  if (spec.source === 'auc-browse' && spec.auc) {
+    const a = spec.auc;
+    if (a.mine) return `<span class="v2sp-tag">${isEn ? 'My Listing' : '내가 올린 물건'}</span>` + closeBtn;
+    if (a.top) return `<span class="v2sp-tag top">${isEn ? 'Top Bidder' : '최고 입찰 중'}</span>` + closeBtn;
+    const bidBtn = `<button class="btn pk sm" data-v2sp="aucBid" data-v="${a.id}">${isEn ? 'Bid' : '입찰'} (${aucG(a.min)})</button>`;
+    const buyBtn = a.buyout ? `<button class="btn sm buy" data-v2sp="aucBuy" data-v="${a.id}">${isEn ? 'Buyout' : '즉시 구매'} (${aucG(a.buyout)})</button>` : '';
+    return bidBtn + buyBtn + closeBtn;
+  }
+  if (spec.source === 'auc-sell' && spec.key) {
+    return `<button class="btn pk sm" data-v2sp="aucSellSel" data-v="${spec.key}">${isEn ? 'List for Sale' : '판매 등록하기'}</button>` + closeBtn;
+  }
+  if ((spec.source === 'equip' || spec.source === 'bori') && spec.key && it && pd) {
+    const grp = it.bori ? 'b' : 'h';
+    if (isSameEq) {
+      return `<button class="btn pk sm" data-v2sp="enhSel" data-v="${grp}:${it.slot}">🔨 ${isEn ? 'Enhance / Reforge' : '강화 · 재련하기'}</button>` + closeBtn;
+    }
+    let out = `<button class="btn pk sm" data-v2sp="equip" data-v="${spec.key}">${isEn ? 'Equip' : '장착하기'}</button>`;
+    if (!it.start) out += `<button class="btn wh sm" data-v2sp="sell" data-v="${spec.key}">${isEn ? 'Sell' : '판매'} ${sellPrice(spec.key).toLocaleString()}G</button>`;
+    if (typeof canDismantle === 'function' && canDismantle(spec.key)) {
+      out += `<button class="btn wh sm" data-v2sp="dis" data-v="${spec.key}">${isEn ? 'Dismantle' : '분해'} +${stoneYield(spec.key)}💎</button>`;
+    }
+    return out + closeBtn;
+  }
+  return closeBtn;
+}
+
+/** 경매장 렌더링 훅: 모든 매물·판매·내 경매 카드에 클릭 시 상세스펙 팝업 연결 */
+function aucRender() {
+  __orig_aucRender();
+  const body = $('#aucBody');
+  if (!body || typeof AUC === 'undefined') return;
+  const pd = typeof aucPd === 'function' ? aucPd() : G.pd;
+  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
+  V2_AUC_SPECS = [];
+
+  const cards = [...body.querySelectorAll('.card.aucc')];
+  let specs = [];
+  if (AUC.tab === 'browse') {
+    specs = (AUC.list || []).map(a => ({
+      def: a.def, rar: a.rar, enh: a.enh || 0, ilv: a.ilv || 0, ref: a.ref || null, qty: a.qty || 0,
+      source: 'auc-browse', auc: a
+    }));
+  } else if (AUC.tab === 'sell' && pd) {
+    if (AUC.cat === 'enh') {
+      specs = [{ def: 'stones', qty: pd.stones || 0, source: 'auc-sell' }];
+    } else if (AUC.cat === 'gear') {
+      const eqd = new Set([...Object.values(pd.eq || {}), ...Object.values(pd.beq || {})]);
+      const keys = Object.keys(pd.inv || {})
+        .filter(k => typeof tradableKey === 'function' && tradableKey(k) && !eqd.has(k))
+        .sort((x, y) => ITEMS[y].rar - ITEMS[x].rar || ((pd.enh || {})[y] || 0) - ((pd.enh || {})[x] || 0));
+      specs = keys.map(k => ({
+        def: defOf(k), key: k, rar: ITEMS[k].rar,
+        enh: (pd.enh || {})[k] || 0, ilv: (pd.ilv || {})[k] || 0, iexp: (pd.iexp || {})[k] || 0,
+        ref: (pd.ref || {})[k] || null, source: 'auc-sell'
+      }));
+    }
+  } else if (AUC.tab === 'mine') {
+    const M = AUC.mine || {};
+    const all = [...(M.selling || []), ...(M.bidding || []), ...(M.done || [])];
+    specs = all.map(a => ({
+      def: a.def, rar: a.rar, enh: a.enh || 0, ilv: a.ilv || 0, ref: a.ref || null, qty: a.qty || 0,
+      source: 'auc-mine', auc: a
+    }));
+  }
+
+  cards.forEach((card, idx) => {
+    const sp = specs[idx];
+    if (!sp) return;
+    const regIdx = V2_AUC_SPECS.push(sp) - 1;
+    card.setAttribute('data-v2auc-spec', String(regIdx));
+    card.classList.add('v2auc-click');
+    const nm = card.querySelector('.mid .nm');
+    if (nm && !nm.querySelector('.v2auc-hint')) {
+      const hint = document.createElement('span');
+      hint.className = 'v2auc-hint';
+      hint.textContent = isEn ? 'Inspect' : '스펙 보기';
+      nm.appendChild(hint);
+    }
+  });
+
+  if (!body.dataset.v2aucSpecBound) {
+    body.dataset.v2aucSpecBound = '1';
     body.addEventListener('click', (ev) => {
-      const fBtn = ev.target.closest('[data-v2f]');
-      if (fBtn) {
-        const prevY = body.scrollTop;
-        V2_INV_FILTER = fBtn.getAttribute('data-v2f') || 'all';
-        V2_INV_SEL = null;
-        if (typeof sfx === 'function') sfx('ui');
-        const wrap = body.querySelector('.v2inv-wrap');
-        if (wrap && G.pd) wrap.outerHTML = v2BuildInvHtml(G.pd);
-        body.scrollTop = prevY;
-        return;
-      }
-      const cBtn = ev.target.closest('[data-v2id]');
-      if (cBtn) {
-        V2_INV_SEL = cBtn.getAttribute('data-v2id');
-        if (typeof sfx === 'function') sfx('ui');
-        for (const el of body.querySelectorAll('.v2inv-cell.sel')) el.classList.remove('sel');
-        cBtn.classList.add('sel');
-        const det = body.querySelector('.v2inv-detail');
-        if (det && G.pd) det.outerHTML = v2InvDetailHtml(G.pd, V2_INV_SEL);
-        return;
-      }
-      const tBtn = ev.target.closest('[data-v2tidy]');
-      if (tBtn) {
-        const prevY = body.scrollTop;
-        V2_TIDY_OPEN = !V2_TIDY_OPEN;
-        if (typeof sfx === 'function') sfx('ui');
-        const wrap = body.querySelector('.v2inv-wrap');
-        if (wrap && G.pd) wrap.outerHTML = v2BuildInvHtml(G.pd);
-        body.scrollTop = prevY;
-      }
+      if (ev.target.closest('button, input, a, [data-auc]')) return;
+      const card = ev.target.closest('.card.aucc[data-v2auc-spec]');
+      if (!card) return;
+      const sp = V2_AUC_SPECS[Number(card.getAttribute('data-v2auc-spec'))];
+      if (sp) v2OpenItemSpec(sp);
     });
   }
 }

@@ -139,7 +139,7 @@ const V2_HOOKS = [
   'renderTitle', 'renderGame', 'doAttack', 'buildWorld', 'faceURL', 'iconURL', 'itemURL', 'boriPreviewURL',
   'dadSpr', 'momSpr', 'papaSpr', 'broSpr',
   'showHUD', 'setHudImages', 'updateHUD', 'showTitle', 'titleLayout',
-  'fighterURL', 'pvpFaceURL', 'drawRival', 'raidBossURL', 'jobHtml', 'renderMenu',
+  'fighterURL', 'pvpFaceURL', 'drawRival', 'raidBossURL', 'jobHtml', 'renderMenu', 'aucRender',
   'playCut', 'endCut', 'drawActors', 'renderCut', 'dialog', 'nextLine', 'replayHtml'
 ];
 

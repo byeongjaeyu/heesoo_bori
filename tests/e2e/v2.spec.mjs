@@ -28,7 +28,7 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   for (const s of navSrcs) expect(s).toContain('v2-art/ui/');
   await expect(page.locator('#v2LobbyLeft .v2lq')).toHaveCount(4);
 
-  // 2. 메뉴 > 장비: V2 3-Zone 커맨드 센터(#v2SideRail) + 좌우 스플릿(.v2eq-split) + 페이퍼돌(.v2eq-doll) + 5열 그리드 인벤토리 검증
+  // 2. 메뉴 > 장비: V2 3-Zone 커맨드 센터(#v2SideRail) + 좌우 스플릿(.v2eq-split) + 페이퍼돌(.v2eq-doll) + 5열 그리드 인벤토리 + 아이템 상세스펙 모달 검증
   await page.evaluate(() => lobbyMenu('equip'));
   await expect(page.locator('#menu')).toBeVisible();
   await expect(page.locator('#v2MenuHero')).toBeVisible();
@@ -37,10 +37,21 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   await expect(page.locator('.v2eq-doll')).toBeVisible();
   await expect(page.locator('.v2eq-slot')).toHaveCount(7);
   await expect(page.locator('.v2inv-grid')).toBeVisible();
-  // 미착용 무기(umbrella) 그리드 셀 클릭 → 상세 툴팁 표시 → 장착하기 클릭 → 실제 착용 반영!
+  // 착용 장비 슬롯(churros) 클릭 → 공용 아이템 상세스펙 모달(#v2SpecModal) 표시 + 닫기
+  await page.locator('.v2eq-slot[data-v2eqid="churros"]').click();
+  await expect(page.locator('#v2SpecModal')).toBeVisible();
+  await expect(page.locator('#v2SpecBody')).toContainText('공격력');
+  await expect(page.locator('#v2SpecBody')).toContainText('착용 중');
+  await page.locator('#v2SpecModal [data-v2sp="close"]').first().click();
+  await expect(page.locator('#v2SpecModal')).toBeHidden();
+  // 미착용 무기(umbrella) 그리드 셀 클릭 → 상세스펙 모달(착용 장비 비교 포함) + 하단 요약 동시 갱신 → 모달에서 장착하기 클릭 → 실제 착용 반영!
   await page.locator('.v2inv-cell[data-v2id="umbrella"]').click();
   await expect(page.locator('.v2inv-detail')).toContainText('장우산');
-  await page.locator('.v2inv-detail [data-m="equip"][data-v="umbrella"]').click();
+  await expect(page.locator('#v2SpecModal')).toBeVisible();
+  await expect(page.locator('#v2SpecBody')).toContainText('장우산');
+  await expect(page.locator('#v2SpecBody')).toContainText('착용 중 장비와 비교');
+  await page.locator('#v2SpecModal [data-v2sp="equip"][data-v="umbrella"]').click();
+  await expect(page.locator('#v2SpecModal')).toBeHidden();
   expect(await page.evaluate(() => G.pd.eq.weapon)).toBe('umbrella');
   // 부위 필터 탭 클릭 시 스크롤이 위로 초기화되지 않고 유지되는지 검증
   await page.evaluate(() => { const b = document.querySelector('#mbody'); b.scrollTop = b.scrollHeight; });
@@ -49,6 +60,33 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   await expect(page.locator('.v2inv-cell[data-v2id]')).toHaveCount(3);
   const afterY = await page.evaluate(() => document.querySelector('#mbody').scrollTop);
   expect(afterY).toBeGreaterThanOrEqual(Math.max(0, beforeY - 40));
+
+  // 2-a. 경매장(#auc) 올라온 아이템 클릭 → 상세스펙 모달(#v2SpecModal) 표시 검증 (강화·레벨·재련·비교·판매자)
+  await page.evaluate(() => {
+    $('#menu').hidden = true;
+    $('#auc').hidden = false;
+    AUC.tab = 'browse';
+    AUC.cat = 'gear';
+    AUC.err = '';
+    AUC.list = [{
+      id: 'lot-1', def: 'starstick', rar: 5, enh: 15, ilv: 3, qty: 0,
+      ref: { lines: [{ k: 'atkP', v: 12, g: 3 }, { k: 'crit', v: 5, g: 2 }] },
+      start: 200000, bid: 250000, bids: 2, min: 260000, buyout: 500000,
+      seller: '보리집사', ends: new Date(Date.now() + 7200e3).toISOString(), mine: false, top: false
+    }];
+    aucRender();
+  });
+  await expect(page.locator('#aucBody .card.aucc[data-v2auc-spec="0"]')).toBeVisible();
+  await page.locator('#aucBody .card.aucc[data-v2auc-spec="0"] .mid').click();
+  await expect(page.locator('#v2SpecModal')).toBeVisible();
+  await expect(page.locator('#v2SpecBody')).toContainText('+15');
+  await expect(page.locator('#v2SpecBody')).toContainText('Lv.3');
+  await expect(page.locator('#v2SpecBody')).toContainText('공격력');
+  await expect(page.locator('#v2SpecBody')).toContainText('보리집사');
+  await expect(page.locator('#v2SpecBody .v2sp-rchip')).toHaveCount(2);
+  await page.locator('#v2SpecModal [data-v2sp="close"]').first().click();
+  await expect(page.locator('#v2SpecModal')).toBeHidden();
+  await page.evaluate(() => { $('#auc').hidden = true; $('#menu').hidden = false; });
 
   // 2-b. 메뉴 > 내 희수: V2에서는 구 '꾸미기(look)' 탭이 완전히 제거되고 도감·칭호·이야기만 표시됨
   await page.evaluate(() => { setMTab('book'); renderMenu(true); });
