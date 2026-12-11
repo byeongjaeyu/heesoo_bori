@@ -79,7 +79,7 @@ body.v2 #hudL .bars {
 
 body.v2 #hudL .bar {
   position: relative;
-  height: 15px;
+  height: 18px;
   background: #331e14;
   border: 2.5px solid var(--v2-ink);
   border-radius: 5px;
@@ -89,11 +89,14 @@ body.v2 #hudL .bar {
 
 body.v2 #hudL .bar::before {
   position: absolute;
-  left: 4px;
-  top: 50%;
-  transform: translateY(-50%);
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
   z-index: 3;
   font-size: 9px;
+  line-height: 1;
   font-weight: 900;
   color: #fff8e4;
   text-shadow: 1px 1px 0 var(--v2-ink), -1px -1px 0 var(--v2-ink), 1px -1px 0 var(--v2-ink), -1px 1px 0 var(--v2-ink);
@@ -103,7 +106,7 @@ body.v2 #hudL .bar::before {
 
 body.v2 #hudL .bar.hp::before { content: 'HP'; }
 body.v2 #hudL .bar.mp::before { content: 'MP'; }
-body.v2 #hudL .bar.xp { height: 11px; }
+body.v2 #hudL .bar.xp { height: 12px; }
 body.v2 #hudL .bar.xp::before { content: 'LV.'; font-size: 8px; }
 
 body.v2 #hudL .bar.hp i {
@@ -118,11 +121,14 @@ body.v2 #hudL .bar.xp i {
 
 body.v2 #hudL .bar span {
   position: absolute;
-  right: 5px;
-  left: auto;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 9.5px;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 6px;
+  transform: none;
+  font-size: 10px;
+  line-height: 1;
   font-weight: 900;
   color: #fff;
   text-shadow: 1px 1px 0 var(--v2-ink), -1px -1px 0 var(--v2-ink);
@@ -175,7 +181,7 @@ body.v2 #hudL .bar span {
 
 /* 보리 미니 배지 */
 body.v2 #boriHud {
-  top: calc(var(--sat) + 104px);
+  top: calc(var(--sat) + 114px);
   left: calc(var(--sal) + 10px);
   background: linear-gradient(180deg, var(--v2-parch), var(--v2-parch-dk));
   border: 2.5px solid var(--v2-ink);
