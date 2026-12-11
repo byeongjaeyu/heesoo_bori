@@ -140,7 +140,8 @@ const V2_HOOKS = [
   'dadSpr', 'momSpr', 'papaSpr', 'broSpr',
   'showHUD', 'setHudImages', 'updateHUD', 'showTitle', 'titleLayout',
   'fighterURL', 'pvpFaceURL', 'drawRival', 'raidBossURL', 'jobHtml', 'renderMenu', 'aucRender',
-  'playCut', 'endCut', 'drawActors', 'renderCut', 'dialog', 'nextLine', 'replayHtml'
+  'playCut', 'endCut', 'drawActors', 'renderCut', 'dialog', 'nextLine', 'replayHtml',
+  'audioInit', 'setSound', 'sfx', 'playBgm'
 ];
 
 /** 에디션 하나의 완성 HTML. globals = 이름을 전역에 둔 판(개발 서버·e2e 용 dist-test) */
@@ -157,11 +158,12 @@ export async function renderEdition(name, { globals = false } = {}) {
       else if (reConst.test(js)) js = js.replace(reConst, `const __orig_${fn} =`);
       else throw new Error(`v2 hook missing: ${fn}`);
     }
+    const v2AudioJs = fs.readFileSync(path.join(ROOT, 'src-v2', 'v2-audio.js'), 'utf8');
     const v2Js = fs.readFileSync(path.join(ROOT, 'src-v2', 'v2-runtime.js'), 'utf8');
-    // main.js 의 init() 직전에 v2-runtime 을 주입하여 초기화 시점부터 V2가 활성화되게
+    // main.js 의 init() 직전에 v2-audio·v2-runtime 을 주입하여 초기화 시점부터 V2가 활성화되게
     const initMarker = '\ninit();\n';
     if (!js.includes(initMarker)) throw new Error('v2: init() marker not found');
-    js = js.replace(initMarker, '\n' + v2Js + '\ninit();\n');
+    js = js.replace(initMarker, '\n' + v2AudioJs + '\n' + v2Js + '\ninit();\n');
     // V2 캔버스 텍스트(데미지·말풍선·구역명·컷신·공유카드) 및 CSS에서 레거시 도트 폰트(HB/Galmuri11) 완전 제거!
     js = js
       .replace(

@@ -154,6 +154,32 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   expect(res.dirs).toEqual(['up', 'right', 'left', 'down']);
   expect(res.atkAfter).toBeGreaterThan(0);
   expect(res.pf).toContain('v2-art/jobs/cheer/portrait.png');
+
+  // 6. V2 전용 코지 RPG BGM(5트랙) & 효과음(23종) · 음소거/복구 검증
+  const audioRes = await page.evaluate(() => {
+    audioInit();
+    const sfxList = Object.keys(V2_SFX);
+    for (const k of sfxList) sfx(k);
+    const bgmList = ['story', 'field', 'home', 'boss', 'dark'];
+    for (const b of bgmList) playBgm(b);
+    setSound(false);
+    const muted = SND.on;
+    setSound(true);
+    return {
+      v2: !!SND.v2,
+      hasReverb: !!V2_AUDIO.reverb,
+      sfxCount: sfxList.length,
+      songName: SND.songName,
+      muted,
+      restored: SND.on
+    };
+  });
+  expect(audioRes.v2).toBe(true);
+  expect(audioRes.hasReverb).toBe(true);
+  expect(audioRes.sfxCount).toBeGreaterThanOrEqual(23);
+  expect(audioRes.songName).toBe('dark');
+  expect(audioRes.muted).toBe(false);
+  expect(audioRes.restored).toBe(true);
   expect(errs).toEqual([]);
 });
 
