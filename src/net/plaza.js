@@ -27,12 +27,14 @@ const PLAZA_NPCS = () => [
 /** 광장 지역 (12/7 보스 던전): 희수 광장(main) → 문 → 지역 광장(던전 id). 지역마다 따로 Realtime 채널(plaza-<지역>-N), 지역 광장 위쪽에 보스 문.
  *  문 at: 'gate' = 맵 위쪽 가운데(스테이지 출구 자리) · 'back' = 시작 위치 아래. to = 갈 지역 / boss = 보스 던전 입장 창 */
 export const PLAZA_REG = () => ({
-  main: { map: 0, name: tt('net/plaza.8'), npcs: true, doors: [{ to: 'ev', at: 'gate', dx: -72, label: tt('net/plaza.41'), col: '#b45cff' }, { to: 'sea', at: 'gate', dx: 0, label: tt('net/plaza.48'), col: '#3a78c0' }, { to: 'ball', at: 'gate', dx: 72, label: tt('net/plaza.51'), col: '#e8414f' }] },
+  main: { map: 0, name: tt('net/plaza.8'), npcs: true, doors: [{ to: 'ev', at: 'gate', dx: -96, label: tt('net/plaza.41'), col: '#b45cff' }, { to: 'sea', at: 'gate', dx: -32, label: tt('net/plaza.48'), col: '#3a78c0' }, { to: 'ball', at: 'gate', dx: 32, label: tt('net/plaza.51'), col: '#e8414f' }, { to: 'wed', at: 'gate', dx: 96, label: tt('net/plaza.54'), col: '#f28cc0' }] },
   ev: { map: 3, name: tt('net/plaza.42'), doors: [{ boss: 'ev', at: 'gate', label: tt('net/plaza.43'), col: '#7a2fc0' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
   // 12/10 보스 던전 2 (전설의 대왕 돌돔): 2장 낮낚시 맵
   sea: { map: 5, name: tt('net/plaza.49'), doors: [{ boss: 'sea', at: 'gate', label: tt('net/plaza.50'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
   // 12/11 보스 던전 3 (9회말의 불펜 대마왕): 3장 매표소 맵
-  ball: { map: 8, name: tt('net/plaza.52'), doors: [{ boss: 'ball', at: 'gate', label: tt('net/plaza.53'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] }
+  ball: { map: 8, name: tt('net/plaza.52'), doors: [{ boss: 'ball', at: 'gate', label: tt('net/plaza.53'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
+  // 12/12 보스 던전 4 (7단 웨딩 케이크 대마왕): 4장 웨딩 스튜디오 맵
+  wed: { map: 14, name: tt('net/plaza.55'), doors: [{ boss: 'wed', at: 'gate', label: tt('net/plaza.56'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] }
 });
 import { dbossInfo } from '../play/dboss.js';
 import { banner, fadeTo, toast } from '../ui/dialog.js';

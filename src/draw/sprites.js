@@ -972,6 +972,8 @@ export const ICONS = {
 "KIKKKKIK",
 "KIIIIIIK",
 "KK....KK"],
+  // 케이크 커팅 나이프 (12/12): 은빛 날·금빛 손잡이·분홍 리본
+  knife:['..........KK', '.........KeK', '........KeCK', '.......KeCK.', '......KeCK..', '.....KeCK...', '....KeCK....', '..KKKCK.....', '.KQKKK......', 'KQQKAK......', '.KKAK.......', '..KK........'],
   // 대왕 돌돔 갯바위 낚싯대 (12/10): 대·릴·찌
   rod:['..........KK', '.........KDK', '........KDKe', '.......KDK.e', '......KDK..e', '.....KDK...e', '....KDK...KK', '..KKAK....KR', '.KAaAK....Ke', '..KKDK.....K', '.KdK........', 'KdK.........'],
   net:[
@@ -1123,6 +1125,8 @@ Object.assign(MONSPR, {
   foul: ['..KKKK..', '.KeeReK.', 'KeReeReK', 'KeEeeEeK', 'KeeeReeK', 'KeReeReK', '.KeReeK.', '..KKKK..'],
   stick: ['.KKKK.', 'KRRRRK', 'KReeRK', 'KRRRRK', 'KERREK', 'KRRRRK', 'KRMMRK', 'KRRRRK', 'KRRRRK', 'KRRRRK', '.KRRK.', '..KK..'],
   flag: ['KK..........', 'KdKKKKKKKKK.', 'KdKNNNNNNNNK', 'KdKNENNNENNK', 'KdKNNNNNNNNK', 'KdKeeeeeeeeK', 'KdKNNMMNNNNK', 'KdKKKKKKKKK.', 'KdK.........', 'KdK.........', 'KdK.........', 'KdK.........', 'KKK.........'],
+  // 보스 던전 4 「7단 웨딩 케이크 대마왕」(12/12): 토퍼 꽂은 성난 케이크
+  weddingcake: ['.....KAAK.....', '.....KQQK.....', '....KKKKKK....', '....KWWWWK....', '...KKQQQQKK...', '...KWWWWWWK...', '..KKKKKKKKKK..', '..KWEWWWWEWK..', '.KKQQQQQQQQKK.', '.KWWWKMMKWWWK.', 'KKKKKKKKKKKKKK', 'KWQWWQWWQWWQWK', 'KWWWWWWWWWWWWK', '.KKKKKKKKKKKK.'],
   // 보스 던전 3 「9회말의 불펜 대마왕」(12/11): 모자 쓴 성난 야구공
   bullpen: ['....KKKKKK....', '...KNNNNNNK...', '..KNNNANNNNK..', '.KKKKKKKKKKKKK', '.KeReeeeeeReK.', 'KeRKKeeeeKKReK', 'KeReEEeeEEeReK', 'KReeeeeeeeeeRK', 'KeReeKMMKeeReK', 'KeReeeeeeeeReK', '.KeReeeeeeReK.', '..KeRRRRRReK..', '...KKKKKKKK...'],
   cloud: ['....KKKKK.......', '..KKjjjjjKKKK...', '.KjjJJjjjjjjjKK.', 'KjjJJjjjjjjjjjjK', 'KjjjjEjjjjEjjjjK', 'KjjjjjjMMjjjjjjK', '.KjjjjjjjjjjjjK.', '..KKKKKKKKKKKK..', '...U...U...U....', '..U...U...U.....']

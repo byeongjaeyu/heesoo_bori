@@ -79,3 +79,21 @@ describe('보스 던전 3 · 9회말의 불펜 대마왕 (12/11)', () => {
     pd.ch3 = { zone: 8, cleared: 1 }; expect(g.dbossOpen(pd, 'ball')).toBe(true);
   });
 });
+
+describe('보스 던전 4 · 7단 웨딩 케이크 대마왕 (12/12)', () => {
+  const D = () => g.DUNGEONS.wed;
+  test('등록: Lv50 + 4장 1번 클리어 · 4인 기준 능력치 · 웨딩 케이크 7종 · 도감·단계 세트', () => {
+    const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 4, 2, 12]);
+    expect(d.stat).toEqual({ hp: 70000000, atk: 3000, def: 180 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
+    const ids = Object.keys(d.items); expect(ids.length).toBe(7);
+    expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
+    for (const k of ids) { expect(g.ITEMS[k].bossOnly).toBe(1); expect(g.ITEMS[k].dg).toBe('wed'); }
+    expect(g.bookIds(g.BOOK_SETS.find(s => s.dg === 'wed')).sort()).toEqual(ids.sort());
+    expect(g.EQ_SETS.find(s => s.k === 'wc_set').tiers.length).toBe(4);
+  });
+  test('들어가기: 4장을 안 깼으면 못 들어감', () => {
+    const pd = fresh({ lv: 50, ch3: { zone: 8, cleared: 2 } }); expect(g.dbossOpen(pd, 'wed')).toBe(false);
+    pd.ch4 = { zone: 12, cleared: 1 }; expect(g.dbossOpen(pd, 'wed')).toBe(true);
+  });
+});

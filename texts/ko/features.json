@@ -320,6 +320,11 @@
  "features/notes.39": "전설 5 · 신화 2, 끼는 개수마다 공격·방어·치명 피해·보스 피해",
  "features/notes.40": "보스 던전 장비 확률 조정",
  "features/notes.41": "두 던전 모두 신화 1% · 전설 4%, 첫 클리어 전설 확정은 없어졌어요",
+ "features/notes.42": "12월 11일 · 보스 던전 3",
+ "features/notes.43": "보스 던전 「9회말의 불펜 대마왕」",
+ "features/notes.44": "희수 광장 오른쪽 문 → 야구장 광장. Lv50 + 3장 클리어, 원래 4명이 잡는 보스",
+ "features/notes.45": "끝내기 홈런 세트",
+ "features/notes.46": "전설 5 · 신화 2, 끼는 개수마다 공격·방어·치명 피해·보스 피해",
  "features/pack.1": "<button class=\"ticon tpack\" id=\"tPack\">{v1}<small>뉴비 패키지</small><b class=\"tpt\">{v2}</b><em class=\"dot\"></em></button>",
  "features/pack.2": "<div class=\"rwcs big pkx\"><div class=\"rwc\"><i class=\"hsw\" style=\"background:linear-gradient(135deg,{h},{H})\"></i><b>{name}</b><small>한정 헤어</small></div>",
  "features/pack.3": "<div class=\"rwc\"><span class=\"pkt\">{v1}</span><b>칭호</b><small>한정 레전드</small></div></div>",
@@ -375,9 +380,9 @@
  "features/share.22": "링크를 복사했어요",
  "features/share.23": "이 링크를 복사하세요",
  "features/share.24": "💌 {v1}님이 초대했어요! 친구의 희수를 구경해 보세요",
- "features/notes.42": "12월 11일 · 보스 던전 3",
- "features/notes.43": "보스 던전 「9회말의 불펜 대마왕」",
- "features/notes.44": "희수 광장 오른쪽 문 → 야구장 광장. Lv50 + 3장 클리어, 원래 4명이 잡는 보스",
- "features/notes.45": "끝내기 홈런 세트",
- "features/notes.46": "전설 5 · 신화 2, 끼는 개수마다 공격·방어·치명 피해·보스 피해"
+ "features/notes.47": "12월 12일 · 보스 던전 4",
+ "features/notes.48": "보스 던전 「7단 웨딩 케이크 대마왕」",
+ "features/notes.49": "희수 광장 맨 오른쪽 문 → 웨딩홀 광장. Lv50 + 4장 클리어, 원래 4명이 잡는 보스",
+ "features/notes.50": "웨딩 케이크 세트",
+ "features/notes.51": "전설 5 · 신화 2, 끼는 개수마다 공격·방어·치명 피해·보스 피해"
 }

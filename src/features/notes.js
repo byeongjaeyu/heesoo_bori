@@ -13,6 +13,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-12', date: tt('features/notes.47'), items: [
+    ['boss', tt('features/notes.48'), tt('features/notes.49')],
+    ['set', tt('features/notes.50'), tt('features/notes.51')]
+  ] },
   { v: '2026-12-11', date: tt('features/notes.42'), items: [
     ['boss', tt('features/notes.43'), tt('features/notes.44')],
     ['set', tt('features/notes.45'), tt('features/notes.46')]
