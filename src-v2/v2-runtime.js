@@ -47,6 +47,8 @@ const V2_PRELOAD = [
   'bosses/bullpen.png', 'bosses/weddingcake.png', 'bosses/teacup.png', 'bosses/grouper.png',
   'props/fountain.png', 'props/gate.png', 'props/tree.png', 'props/lamp.png', 'props/bench.png', 'props/planter.png',
   'maps/park.jpg', 'maps/sea.jpg', 'maps/garden.jpg',
+  'maps/stadium.jpg', 'maps/wedding.jpg', 'maps/alley.jpg', 'maps/europe.jpg',
+  'story/ch1_home.jpg',
   'ui/sword.png', 'ui/paw.png', 'ui/dash.png', 'ui/churro.png', 'ui/coin.png', 'ui/magic.png', 'ui/hp_pot.png', 'ui/mp_pot.png', 'ui/crit_star.png',
   'ui/house.png', 'ui/bag.png', 'ui/swords.png', 'ui/auc.png', 'ui/chat.png', 'ui/gear.png', 'ui/chest.png', 'ui/stone.png',
   'ui/trophy.png', 'ui/tower.png', 'ui/pumpkin.png', 'ui/cal.png', 'ui/camera.png', 'ui/sound.png', 'ui/phone.png', 'ui/bubble.png'
@@ -791,6 +793,17 @@ function renderScreen() {
 // ---------- 7. 16비트 핸드페인팅 아레나 월드 (7대 챕터·보스던전 테마별 전용 16비트 아레나!) ----------
 const V2_PARK_THEMES = { plaza: 1, garden: 1, parade: 1, castle: 1 };
 
+/** 7대 아레나 맵별 중심 포컬(cx) · 분수 물방울 좌표(ftn) · 환경 파티클 색상 */
+const V2_MAP_CFG = {
+  'maps/park.jpg':    { cx: 0.625, ftn: [0.50, 0.36], part: '255,248,200' },
+  'maps/garden.jpg':  { cx: 0.50,  ftn: [0.50, 0.49], part: '255,235,210' },
+  'maps/europe.jpg':  { cx: 0.50,  ftn: [0.50, 0.58], part: '255,244,205' },
+  'maps/sea.jpg':     { cx: 0.50,  part: '180,235,255' },
+  'maps/stadium.jpg': { cx: 0.50,  part: '255,248,210' },
+  'maps/wedding.jpg': { cx: 0.50,  part: '255,196,220' },
+  'maps/alley.jpg':   { cx: 0.50,  part: '255,236,190' }
+};
+
 function v2MapRelForWorld(W) {
   const th = (W && W.theme) || '';
   if (th === 'lot') return (typeof G !== 'undefined' && G.zone >= 16) ? 'maps/alley.jpg' : 'maps/sea.jpg';
@@ -803,46 +816,45 @@ function v2MapRelForWorld(W) {
   return 'maps/park.jpg';
 }
 
-/** 1280x720 나노바나나 16비트 아레나 맵을 1:1 비율(왜곡 0%)로 전체 월드(560x760)에 이음새 없이 고해상도 렌더링 */
+/** 560x760 세로형 아레나와 미니맵이 1:1로 공유하는 단일 연속 커버 크롭 계산 (타일 반복·수평 절단선 0%) */
+function v2WorldMapCrop(rel, W, im) {
+  const WW = (W && W.W) || 560, WH = (W && W.H) || 760;
+  const iw = im.naturalWidth, ih = im.naturalHeight;
+  const cfg = V2_MAP_CFG[rel] || { cx: 0.5, part: '255,248,200' };
+  const sw = Math.min(iw, Math.round(WW * (ih / WH) * 1.14));
+  const cx = typeof cfg.cx === 'number' ? cfg.cx : 0.5;
+  const sx = clamp(Math.round(iw * cx - sw / 2), 0, Math.max(0, iw - sw));
+  return { sx, sy: 0, sw, sh: ih, cfg };
+}
+
+/** 1280x720 16비트 아레나 맵을 단 1회 연속 커버 크롭으로 전체 월드(560x760)에 이음새 0% 렌더링 */
 function v2DrawPaintedWorld(W, T) {
   const rel = v2MapRelForWorld(W);
   const im = v2Img(rel);
   if (!im) return false;
   const WW = W.W, WH = W.H;
-  const iw = im.naturalWidth, ih = im.naturalHeight;
-  const scale = WW / iw;
-  const topH = Math.round(ih * scale); // 560 * 720 / 1280 = 315
+  const crop = v2WorldMapCrop(rel, W, im);
+  const cfg = crop.cfg;
 
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  // 상단 메인 배경
-  ctx.drawImage(im, 0, 0, iw, ih, 0, 0, WW, topH);
+  // 단일 연속 풀-월드 렌더링 (타일 이어붙이기·반전·수평 깨짐 원천 차단!)
+  ctx.drawImage(im, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, WW, WH);
 
-  // 하단 연장 (원본 하단 지면을 1:1 비율로 자연스럽게 이어 붙임!)
-  const extSrcY = Math.round(ih * 0.44);
-  const extSrcH = ih - extSrcY;
-  const extDstH = Math.max(80, Math.round(extSrcH * scale));
-  let curY = topH - 2;
-  let flipTile = false;
-  while (curY < WH) {
-    const drawH = Math.min(extDstH, WH - curY + 2);
-    const srcH = Math.round(drawH / scale);
-    ctx.save();
-    if (flipTile) {
-      ctx.translate(WW, 0);
-      ctx.scale(-1, 1);
-    }
-    ctx.drawImage(im, 0, extSrcY, iw, Math.min(extSrcH, srcH), 0, curY, WW, drawH);
-    ctx.restore();
-    curY += extDstH - 2;
-    flipTile = !flipTile;
+  // 밤·노을 스테이지 분위기 틴트 (2장 밤낚시·갯바위, 3장 우천 야간전, 5장 해질녘 골목 등)
+  if (W.dark) {
+    ctx.fillStyle = 'rgba(12, 22, 54, 0.30)';
+    ctx.fillRect(0, 0, WW, WH);
+  } else if (W.theme === 'dusk') {
+    ctx.fillStyle = 'rgba(218, 96, 42, 0.16)';
+    ctx.fillRect(0, 0, WW, WH);
   }
 
-  // 살아 숨쉬는 분수 물방울 반짝임 & 테마별 파티클
-  if (rel === 'maps/park.jpg' || rel === 'maps/garden.jpg' || rel === 'maps/europe.jpg') {
-    const fx = WW * (rel === 'maps/park.jpg' ? 0.625 : 0.50);
-    const fy = topH * (rel === 'maps/park.jpg' ? 0.36 : 0.55);
+  // 살아 숨쉬는 분수 물방울 반짝임 (크롭 좌표와 정확히 일치)
+  if (cfg.ftn) {
+    const fx = WW * cfg.ftn[0];
+    const fy = WH * cfg.ftn[1];
     for (let i = 0; i < 8; i++) {
       const a = i / 8 * 6.283 + T * 1.1;
       const r = 10 + ((T * 8 + i * 3.5) % 14);
@@ -850,7 +862,20 @@ function v2DrawPaintedWorld(W, T) {
       ctx.fillRect(fx + Math.cos(a) * r, fy + Math.sin(a) * r * 0.55, 2, 1.5);
     }
   }
-  const partCol = rel === 'maps/wedding.jpg' ? '255,196,220' : (rel === 'maps/sea.jpg' ? '180,235,255' : '255,248,200');
+
+  // 비 내리는 스테이지 전용 빗줄기 이펙트
+  if (W.rain) {
+    ctx.strokeStyle = 'rgba(204, 232, 255, 0.36)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 36; i++) {
+      const rx = ((i * 47 + T * 90) % (WW + 40)) - 20;
+      const ry = ((i * 61 + T * 240) % (WH + 30)) - 15;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 5, ry + 16); ctx.stroke();
+    }
+  }
+
+  // 테마별 은은한 환경 파티클
+  const partCol = cfg.part || '255,248,200';
   for (let i = 0; i < 14; i++) {
     const mx = ((i * 83 + T * 7) % (WW - 20)) + 10;
     const my = ((i * 97 + Math.sin(T * 1.2 + i) * 18) % (WH - 20)) + 10;
@@ -910,9 +935,10 @@ function buildWorld(zi) {
   W.solids = [];
   W.mainGate = null;
   const rel = v2MapRelForWorld(W);
-  if (rel === 'maps/park.jpg') {
-    W.fountain = { x: W.W * 0.625, y: Math.round(W.W * 720 / 1280 * 0.36) };
-    W.solids.push({ x: W.fountain.x, y: W.fountain.y + 4, r: 24 });
+  const cfg = V2_MAP_CFG[rel];
+  if (rel === 'maps/park.jpg' && cfg && cfg.ftn) {
+    W.fountain = { x: Math.round(W.W * cfg.ftn[0]), y: Math.round(W.H * cfg.ftn[1]) };
+    W.solids.push({ x: W.fountain.x, y: W.fountain.y + 4, r: 26 });
   } else {
     W.fountain = null;
   }
@@ -923,7 +949,7 @@ function buildWorld(zi) {
 function renderGame() {
   const W = G.world; if (!W) return;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#5c8f42';
+  ctx.fillStyle = '#2d2118';
   ctx.fillRect(0, 0, cv.width, cv.height);
   let sx = 0, sy = 0; if (G.shake > 0) { sx = rand(-G.shake, G.shake); sy = rand(-G.shake, G.shake); }
   const cx = Math.round(G.cam.x + sx), cy = Math.round(G.cam.y + sy); G.rcx = cx; G.rcy = cy;
@@ -977,22 +1003,27 @@ function renderGame() {
 
 // ---------- 8. 로비 타이틀 화면 (1280x720 햇살 공원 아레나 풀배경 + 현재 전직 희수 + 아담한 보리) ----------
 function drawPark(SW, SH, mid, gy, dark, withGate, T) {
-  if (dark > 0.35) return __orig_drawPark(SW, SH, mid, gy, dark, withGate, T);
   const im = v2Img('maps/park.jpg');
   if (im) {
     // 1:1 비율 cover-fit (모바일/와이드 어디서도 왜곡 없이 꽉 차는 16비트 햇살 공원!)
     const sc = Math.max(SW / im.naturalWidth, SH / im.naturalHeight);
     const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
-    const dx = (SW - dw) * 0.58; // 핑크 아치 & 돌 분수가 중앙에 오도록!
+    const dx = clamp(SW / 2 - dw * 0.625, SW - dw, 0); // 핑크 아치 & 돌 분수가 중앙에 오도록!
     const dy = (SH - dh) * 0.32;
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(im, dx, dy, dw, dh);
+    if (dark > 0.05) {
+      ctx.fillStyle = `rgba(26, 12, 42, ${Math.min(0.62, dark * 0.62)})`;
+      ctx.fillRect(0, 0, SW, SH);
+    }
     ctx.restore();
     // 떠다니는 파스텔 풍선
-    v2DrawPng('mons/balloon_0.png', mid - 54, gy - 18 + Math.sin(T * 2.2) * 3.5, 20);
-    v2DrawPng('mons/balloonb_1.png', mid + 56, gy - 22 + Math.sin(T * 2.5 + 1) * 3.5, 20);
+    if (dark <= 0.35) {
+      v2DrawPng('mons/balloon_0.png', mid - 54, gy - 18 + Math.sin(T * 2.2) * 3.5, 20);
+      v2DrawPng('mons/balloonb_1.png', mid + 56, gy - 22 + Math.sin(T * 2.5 + 1) * 3.5, 20);
+    }
     return;
   }
   return __orig_drawPark(SW, SH, mid, gy, dark, withGate, T);
@@ -1938,43 +1969,44 @@ function v2UpdateCinemaDots() {
   }
 }
 
-/** 이야기 컷신 35개 장면 전체 16비트 일러스트 배경 + 분위기 효과 + 장소 타이틀 매핑 */
+/** 이야기 컷신 36개 장면 전체 — 1280x720 고해상도 무인(캐릭터 중복 0%) 16비트 배경 + 포컬(cx) + 분위기 틴트/파티클 */
 const V2_SCENE_CFG = {
-  park:     { img: 'maps/park.jpg',        ko: '에버랜드 광장',      en: 'Everland Plaza',     fx: 'sun' },
-  gate:     { img: 'maps/park.jpg',        ko: '에버랜드 정문',      en: 'Everland Gate',      tint: 'rgba(34,14,48,0.28)', fx: 'storm' },
-  escape:   { img: 'story/ch1_end.jpg',    ko: '에버랜드 탈출',      en: 'Everland Escape',    fx: 'sun' },
-  home:     { img: 'story/ch1_home.jpg',   ko: '희수네 집',          en: 'Heesu’s Home',       fx: 'warm' },
-  ep2home:  { img: 'story/ch1_home.jpg',   ko: '희수네 집',          en: 'Heesu’s Home',       fx: 'warm' },
-  e2lake:   { img: 'maps/sea.jpg',         ko: '반짝이는 호수',      en: 'Sparkling Lake',     fx: 'water' },
-  lot:      { img: 'story/ch2_day.jpg',    ko: '바다낚시터 주차장',  en: 'Pier Parking Lot',   fx: 'sun' },
-  sea:      { img: 'maps/sea.jpg',         ko: '바다낚시터 부두',    en: 'Sea Fishing Pier',   fx: 'water' },
-  seaS:     { img: 'story/ch2_day.jpg',    ko: '노을빛 바닷가',      en: 'Sunset Sea Pier',    tint: 'rgba(255,148,72,0.18)', fx: 'warm' },
-  seaN:     { img: 'story/ch2_night.jpg',  ko: '밤바다 낚시터',      en: 'Night Sea Pier',     tint: 'rgba(14,22,56,0.24)', fx: 'stars' },
-  rocks:    { img: 'story/ch2_night.jpg',  ko: '파도 치는 갯바위',   en: 'Rocky Shore',        tint: 'rgba(18,24,52,0.22)', fx: 'water' },
-  pgate:    { img: 'maps/stadium.jpg',     ko: '야구장 매표소',      en: 'Stadium Gate',       fx: 'sun' },
-  pfood:    { img: 'story/ch3_day.jpg',    ko: '야구장 먹거리 존',   en: 'Stadium Food Zone',  fx: 'warm' },
-  pstand:   { img: 'maps/stadium.jpg',     ko: '사직 야구장 관중석', en: 'Stadium Stands',     fx: 'sun' },
-  prain:    { img: 'story/ch3_night.jpg',  ko: '빗속의 야구장',      en: 'Rainy Ballpark',     tint: 'rgba(18,24,48,0.28)', fx: 'rain' },
-  pwin:     { img: 'story/ch3_night.jpg',  ko: '승리의 야구장',      en: 'Victory Stadium',    fx: 'confetti' },
-  whall:    { img: 'maps/wedding.jpg',     ko: '웨딩홀 로비',        en: 'Wedding Hall',       fx: 'petals' },
-  wdress:   { img: 'story/ch4_studio.jpg', ko: '드레스 피팅룸',      en: 'Bridal Boutique',    fx: 'petals' },
-  wstudio:  { img: 'story/ch4_studio.jpg', ko: '웨딩 스튜디오',      en: 'Wedding Studio',     fx: 'warm' },
-  wselect:  { img: 'story/ch4_wedding.jpg',ko: '셀렉 스튜디오',      en: 'Photo Selection',    fx: 'petals' },
-  wwed:     { img: 'maps/wedding.jpg',     ko: '화창한 결혼식장',    en: 'Wedding Ceremony',   fx: 'petals' },
-  kroom:    { img: 'story/ch5_home.jpg',   ko: '신혼여행 전날 밤',   en: 'Night Before Trip',  tint: 'rgba(20,16,44,0.26)', fx: 'stars' },
-  kdream:   { img: 'maps/alley.jpg',       ko: '어린 시절의 꿈',     en: 'Childhood Dream',    tint: 'rgba(255,214,244,0.2)', fx: 'dream' },
-  kalley:   { img: 'maps/alley.jpg',       ko: '추억의 동네 골목',   en: 'Old Neighborhood',   fx: 'warm' },
-  kshop:    { img: 'story/ch5_shop.jpg',   ko: '아빠의 목공소',      en: 'Dad’s Woodshop',     fx: 'warm' },
-  klot:     { img: 'maps/alley.jpg',       ko: '동네 공터 놀이터',   en: 'Old Playground',     fx: 'warm' },
-  kdusk:    { img: 'story/ch5_shop.jpg',   ko: '해 질 녘 골목길',    en: 'Dusk Alley',         tint: 'rgba(220,96,48,0.22)', fx: 'warm' },
-  kmorn:    { img: 'story/ch1_home.jpg',   ko: '눈부신 아침',        en: 'Bright Morning',     tint: 'rgba(255,244,210,0.14)', fx: 'sun' },
-  tairport: { img: 'story/ch6_paris.jpg',  ko: '국제공항 출국장',    en: 'Departure Gate',     fx: 'sun' },
-  tplane:   { img: 'story/ch6_paris.jpg',  ko: '구름 위 비행기',     en: 'Above the Clouds',   tint: 'rgba(130,196,255,0.2)', fx: 'sun' },
-  tlondon:  { img: 'story/ch6_paris.jpg',  ko: '안개 낀 런던 거리',  en: 'London Streets',     tint: 'rgba(42,58,86,0.2)', fx: 'rain' },
-  tparis:   { img: 'story/ch6_paris.jpg',  ko: '낭만의 파리',        en: 'Romantic Paris',     fx: 'petals' },
-  tflor:    { img: 'story/ch6_florence.jpg',ko: '노을빛 피렌체',     en: 'Sunset Florence',    fx: 'warm' },
-  trome:    { img: 'maps/europe.jpg',      ko: '로마 콜로세움 광장', en: 'Rome Colosseum',     fx: 'sun' },
-  thome:    { img: 'story/ch1_home.jpg',   ko: '그리운 우리 집',     en: 'Sweet Home',         fx: 'warm' }
+  park:     { img: 'maps/park.jpg',      cx: 0.62, ko: '에버랜드 광장',      en: 'Everland Plaza',     fx: 'sun' },
+  gate:     { img: 'maps/park.jpg',      cx: 0.62, ko: '에버랜드 정문',      en: 'Everland Gate',      tint: 'rgba(34,14,48,0.32)', fx: 'storm' },
+  escape:   { img: 'maps/park.jpg',      cx: 0.56, ko: '에버랜드 탈출',      en: 'Everland Escape',    tint: 'rgba(255,146,72,0.20)', fx: 'warm' },
+  home:     { img: 'story/ch1_home.jpg', cx: 0.50, ko: '희수네 집',          en: 'Heesu’s Home',       fx: 'warm' },
+  ep2home:  { img: 'story/ch1_home.jpg', cx: 0.50, ko: '희수네 집',          en: 'Heesu’s Home',       fx: 'warm' },
+  e2lake:   { img: 'maps/sea.jpg',       cx: 0.50, ko: '반짝이는 호수',      en: 'Sparkling Lake',     fx: 'water' },
+  stars:    { img: 'maps/sea.jpg',       cx: 0.50, ko: '별빛 밤하늘',        en: 'Starry Night Sky',   tint: 'rgba(10,16,46,0.52)', fx: 'stars' },
+  lot:      { img: 'maps/sea.jpg',       cx: 0.38, ko: '바다낚시터 주차장',  en: 'Pier Parking Lot',   fx: 'sun' },
+  sea:      { img: 'maps/sea.jpg',       cx: 0.50, ko: '바다낚시터 부두',    en: 'Sea Fishing Pier',   fx: 'water' },
+  seaS:     { img: 'maps/sea.jpg',       cx: 0.56, ko: '노을빛 바닷가',      en: 'Sunset Sea Pier',    tint: 'rgba(248,128,62,0.24)', fx: 'warm' },
+  seaN:     { img: 'maps/sea.jpg',       cx: 0.50, ko: '밤바다 낚시터',      en: 'Night Sea Pier',     tint: 'rgba(12,22,58,0.42)', fx: 'stars' },
+  rocks:    { img: 'maps/sea.jpg',       cx: 0.62, ko: '파도 치는 갯바위',   en: 'Rocky Shore',        tint: 'rgba(14,26,56,0.34)', fx: 'water' },
+  pgate:    { img: 'maps/stadium.jpg',   cx: 0.50, ko: '야구장 매표소',      en: 'Stadium Gate',       fx: 'sun' },
+  pfood:    { img: 'maps/stadium.jpg',   cx: 0.44, ko: '야구장 먹거리 존',   en: 'Stadium Food Zone',  tint: 'rgba(255,196,120,0.12)', fx: 'warm' },
+  pstand:   { img: 'maps/stadium.jpg',   cx: 0.56, ko: '사직 야구장 관중석', en: 'Stadium Stands',     fx: 'sun' },
+  prain:    { img: 'maps/stadium.jpg',   cx: 0.50, ko: '빗속의 야구장',      en: 'Rainy Ballpark',     tint: 'rgba(16,24,52,0.38)', fx: 'rain' },
+  pwin:     { img: 'maps/stadium.jpg',   cx: 0.50, ko: '승리의 야구장',      en: 'Victory Stadium',    tint: 'rgba(24,18,52,0.26)', fx: 'confetti' },
+  whall:    { img: 'maps/wedding.jpg',   cx: 0.50, ko: '웨딩홀 로비',        en: 'Wedding Hall',       fx: 'petals' },
+  wdress:   { img: 'maps/wedding.jpg',   cx: 0.42, ko: '드레스 피팅룸',      en: 'Bridal Boutique',    tint: 'rgba(255,224,236,0.14)', fx: 'petals' },
+  wstudio:  { img: 'maps/wedding.jpg',   cx: 0.58, ko: '웨딩 스튜디오',      en: 'Wedding Studio',     tint: 'rgba(255,240,210,0.12)', fx: 'warm' },
+  wselect:  { img: 'maps/garden.jpg',    cx: 0.50, ko: '셀렉 스튜디오',      en: 'Photo Selection',    fx: 'petals' },
+  wwed:     { img: 'maps/wedding.jpg',   cx: 0.50, ko: '화창한 결혼식장',    en: 'Wedding Ceremony',   fx: 'petals' },
+  kroom:    { img: 'story/ch1_home.jpg', cx: 0.50, ko: '신혼여행 전날 밤',   en: 'Night Before Trip',  tint: 'rgba(18,16,46,0.38)', fx: 'stars' },
+  kdream:   { img: 'maps/alley.jpg',     cx: 0.50, ko: '어린 시절의 꿈',     en: 'Childhood Dream',    tint: 'rgba(255,204,242,0.22)', fx: 'dream' },
+  kalley:   { img: 'maps/alley.jpg',     cx: 0.46, ko: '추억의 동네 골목',   en: 'Old Neighborhood',   fx: 'warm' },
+  kshop:    { img: 'maps/alley.jpg',     cx: 0.72, ko: '아빠의 목공소',      en: 'Dad’s Woodshop',     tint: 'rgba(255,210,148,0.12)', fx: 'warm' },
+  klot:     { img: 'maps/alley.jpg',     cx: 0.48, ko: '동네 공터 놀이터',   en: 'Old Playground',     fx: 'warm' },
+  kdusk:    { img: 'maps/alley.jpg',     cx: 0.54, ko: '해 질 녘 골목길',    en: 'Dusk Alley',         tint: 'rgba(220,96,48,0.26)', fx: 'warm' },
+  kmorn:    { img: 'story/ch1_home.jpg', cx: 0.50, ko: '눈부신 아침',        en: 'Bright Morning',     tint: 'rgba(255,244,210,0.16)', fx: 'sun' },
+  tairport: { img: 'maps/europe.jpg',    cx: 0.58, ko: '국제공항 출국장',    en: 'Departure Gate',     tint: 'rgba(190,224,255,0.14)', fx: 'sun' },
+  tplane:   { img: 'maps/europe.jpg',    cx: 0.42, ko: '구름 위 비행기',     en: 'Above the Clouds',   tint: 'rgba(120,192,255,0.28)', fx: 'sun' },
+  tlondon:  { img: 'maps/europe.jpg',    cx: 0.56, ko: '안개 낀 런던 거리',  en: 'London Streets',     tint: 'rgba(36,52,82,0.28)', fx: 'rain' },
+  tparis:   { img: 'maps/garden.jpg',    cx: 0.50, ko: '낭만의 파리',        en: 'Romantic Paris',     tint: 'rgba(255,214,232,0.14)', fx: 'petals' },
+  tflor:    { img: 'maps/europe.jpg',    cx: 0.58, ko: '노을빛 피렌체',      en: 'Sunset Florence',    tint: 'rgba(244,132,68,0.24)', fx: 'warm' },
+  trome:    { img: 'maps/europe.jpg',    cx: 0.46, ko: '로마 콜로세움 광장', en: 'Rome Colosseum',     fx: 'sun' },
+  thome:    { img: 'story/ch1_home.jpg', cx: 0.50, ko: '그리운 우리 집',     en: 'Sweet Home',         fx: 'warm' }
 };
 
 function v2DrawStoryBackdrop(SW, SH, gy, T, scene, A) {
@@ -1985,11 +2017,12 @@ function v2DrawStoryBackdrop(SW, SH, gy, T, scene, A) {
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  // 16:9 풀블리드 커버 렌더링 (화면 비율에 맞춰 왜곡 없이 꽉 채움)
+  // 16:9 풀블리드 커버 렌더링 (장면별 포컬 cx 기준 왜곡 없이 꽉 채움)
   const ar = im.naturalWidth / im.naturalHeight;
   let dw = SW, dh = SW / ar;
   if (dh < SH) { dh = SH; dw = SH * ar; }
-  const dx = (SW - dw) / 2;
+  const cx = typeof cfg.cx === 'number' ? cfg.cx : 0.5;
+  const dx = clamp(SW / 2 - dw * cx, SW - dw, 0);
   const dy = (SH - dh) / 2;
   ctx.drawImage(im, dx, dy, dw, dh);
 
@@ -2185,11 +2218,13 @@ function v2DrawMinimap() {
   if (!wrap || !mc || wrap.hidden || !G.world || !G.P) return;
   const W = G.world, g = mc.getContext('2d'), mw = mc.width, mh = mc.height;
   const sx = mw / W.W, sy = mh / W.H;
-  const mapIm = v2Img(v2MapRelForWorld(W));
+  const mapRel = v2MapRelForWorld(W);
+  const mapIm = v2Img(mapRel);
   if (mapIm) {
+    const crop = v2WorldMapCrop(mapRel, W, mapIm);
     g.imageSmoothingEnabled = true;
-    g.drawImage(mapIm, 0, 0, mw, mh);
-    g.fillStyle = 'rgba(32, 20, 12, 0.14)';
+    g.drawImage(mapIm, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, mw, mh);
+    g.fillStyle = W.dark ? 'rgba(14, 22, 52, 0.32)' : 'rgba(32, 20, 12, 0.14)';
     g.fillRect(0, 0, mw, mh);
   } else {
     g.imageSmoothingEnabled = false;

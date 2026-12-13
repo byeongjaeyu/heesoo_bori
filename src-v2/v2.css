@@ -2234,8 +2234,9 @@ body.v2 #mbody[data-v2tab="food"] .card {
   body.v2 #hudL .pf img { width: 46px; height: 46px; }
   body.v2 #hudL .pf { width: 46px; }
   body.v2 #hudL .bars { min-width: 114px; }
-  body.v2 #quest { top: calc(var(--sat) + 126px); font-size: 11px; padding: 3px 9px; }
-  body.v2 #bossBar { top: calc(var(--sat) + 158px); }
+  body.v2 #boriHud { top: calc(var(--sat) + 106px); }
+  body.v2 #quest { top: calc(var(--sat) + 144px); font-size: 11px; padding: 3px 9px; }
+  body.v2 #bossBar { top: calc(var(--sat) + 178px); }
   body.v2 #keyHint { display: none !important; }
   #v2Minimap { width: 78px; height: 56px; }
   body.v2 #ctrl { width: 204px; height: 225px; }

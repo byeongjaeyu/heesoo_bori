@@ -420,26 +420,43 @@ test('V2 전 보스 16비트 스프라이트(불펜·웨딩케이크·타워·�
   expect(errs).toEqual([]);
 });
 
-test('V2 챕터·던전 7대 16비트 아레나 맵 & 이야기 컷신 35개 장면 맵 업그레이드 검증', async ({ page }) => {
+test('V2 챕터·던전 7대 16비트 아레나 맵(이음새 0%) · 이야기 컷신 36개 무인 고해상도 배경 · 모바일 HUD 겹침 없음 검증', async ({ page }) => {
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
   await withSave(page, URL_V2, { lv: 90, cleared: 2, chClr: { 1: 1, 2: 1, 3: 1, 4: 1 }, job: 'fish', boriJoined: true });
 
-  const mapCheck = await page.evaluate(() => ({
-    park: v2MapRelForWorld({ theme: 'plaza' }),
-    garden: v2MapRelForWorld({ theme: 'pastel' }),
-    sea: v2MapRelForWorld({ theme: 'pier' }),
-    stadium: v2MapRelForWorld({ theme: 'field' }),
-    wedding: v2MapRelForWorld({ theme: 'hall' }),
-    studio: v2MapRelForWorld({ theme: 'studio' }),
-    alley: v2MapRelForWorld({ theme: 'alley' }),
-    europe: v2MapRelForWorld({ theme: 'rome' }),
-    sceneCount: Object.keys(V2_SCENE_CFG).length,
-    bullpenScene: V2_SCENE_CFG.prain?.img,
-    wedScene: V2_SCENE_CFG.wwed?.img,
-    homeScene: V2_SCENE_CFG.home?.img,
-    romeScene: V2_SCENE_CFG.trome?.img
-  }));
+  const mapCheck = await page.evaluate(() => {
+    const allowedScenes = new Set([
+      'maps/park.jpg', 'maps/garden.jpg', 'maps/sea.jpg', 'maps/stadium.jpg',
+      'maps/wedding.jpg', 'maps/alley.jpg', 'maps/europe.jpg', 'story/ch1_home.jpg'
+    ]);
+    const badScenes = Object.entries(V2_SCENE_CFG)
+      .filter(([, v]) => !allowedScenes.has(v.img))
+      .map(([k, v]) => `${k}:${v.img}`);
+    const crops = ['maps/park.jpg', 'maps/garden.jpg', 'maps/sea.jpg', 'maps/stadium.jpg', 'maps/wedding.jpg', 'maps/alley.jpg', 'maps/europe.jpg']
+      .map(rel => {
+        const c = v2WorldMapCrop(rel, { W: 560, H: 760 }, { naturalWidth: 1280, naturalHeight: 720 });
+        return { rel, valid: c.sy === 0 && c.sh === 720 && c.sw >= 520 && c.sw <= 1280 && c.sx >= 0 && c.sx + c.sw <= 1280 };
+      });
+    return {
+      park: v2MapRelForWorld({ theme: 'plaza' }),
+      garden: v2MapRelForWorld({ theme: 'pastel' }),
+      sea: v2MapRelForWorld({ theme: 'pier' }),
+      stadium: v2MapRelForWorld({ theme: 'field' }),
+      wedding: v2MapRelForWorld({ theme: 'hall' }),
+      studio: v2MapRelForWorld({ theme: 'studio' }),
+      alley: v2MapRelForWorld({ theme: 'alley' }),
+      europe: v2MapRelForWorld({ theme: 'rome' }),
+      sceneCount: Object.keys(V2_SCENE_CFG).length,
+      badScenes,
+      allCropsValid: crops.every(x => x.valid),
+      bullpenScene: V2_SCENE_CFG.prain?.img,
+      wedScene: V2_SCENE_CFG.wwed?.img,
+      homeScene: V2_SCENE_CFG.home?.img,
+      romeScene: V2_SCENE_CFG.trome?.img,
+      starsScene: V2_SCENE_CFG.stars?.img
+    };
+  });
   expect(mapCheck).toEqual({
     park: 'maps/park.jpg',
     garden: 'maps/garden.jpg',
@@ -449,26 +466,42 @@ test('V2 챕터·던전 7대 16비트 아레나 맵 & 이야기 컷신 35개 장
     studio: 'maps/wedding.jpg',
     alley: 'maps/alley.jpg',
     europe: 'maps/europe.jpg',
-    sceneCount: 35,
-    bullpenScene: 'story/ch3_night.jpg',
+    sceneCount: 36,
+    badScenes: [],
+    allCropsValid: true,
+    bullpenScene: 'maps/stadium.jpg',
     wedScene: 'maps/wedding.jpg',
     homeScene: 'story/ch1_home.jpg',
-    romeScene: 'maps/europe.jpg'
+    romeScene: 'maps/europe.jpg',
+    starsScene: 'maps/sea.jpg'
   });
 
-  // 실제 컷신(예: 야구장 불펜 대마왕 입장 스토리) 실행 시 시네마 상단 바 장소 타이틀 표시 + 무오류 렌더
+  // 실제 컷신(야구장 · 웨딩홀 · 별빛 밤하늘) 실행 시 시네마 상단 바 장소 타이틀 표시 + 무오류 렌더
   await page.evaluate(() => {
     playCut([
       { scene: 'pstand', init(A) { A.hee = { x: -20, pose: 'idle', dir: 'right' }; A.bori = { x: 8, pose: 'sit', face: 1 }; }, dur: 5 },
-      { scene: 'wwed', init(A) { A.hee = { x: -20, pose: 'idle', dir: 'right', wed: true }; A.mons = [{ type: 'weddingcake', x: 55, y: 0, t0: 0, sc: 2.2 }]; }, dur: 5 }
+      { scene: 'wwed', init(A) { A.hee = { x: -20, pose: 'idle', dir: 'right', wed: true }; A.mons = [{ type: 'weddingcake', x: 55, y: 0, t0: 0, sc: 2.2 }]; }, dur: 5 },
+      { scene: 'stars', init(A) { A.hee = null; A.bori = null; }, dur: 5 }
     ], () => {});
     renderCut();
   });
   await expect(page.locator('#v2CinemaTop')).toBeVisible();
   await expect(page.locator('#v2CinemaTitle')).not.toBeEmpty();
   await page.evaluate(() => { endCut(); });
+
+  // 모바일 뷰포트(390x844) 야구장 먹거리 존 진입 시 #boriHud와 #quest가 수직으로 겹치지 않음 검증
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    G.pd = loadGame(); calcStats(); startZone(9);
+    if (G.state === 'cut') endCut();
+    document.querySelector('#title').hidden = true;
+    showHUD(true); updateHUD();
+  });
+  const hudRects = await page.evaluate(() => {
+    const b = document.querySelector('#boriHud')?.getBoundingClientRect();
+    const q = document.querySelector('#quest')?.getBoundingClientRect();
+    return { bBottom: b ? b.bottom : 0, qTop: q ? q.top : 999 };
+  });
+  expect(hudRects.qTop).toBeGreaterThanOrEqual(hudRects.bBottom);
   expect(errs).toEqual([]);
 });
-
-
-
