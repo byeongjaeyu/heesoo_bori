@@ -1,12 +1,16 @@
-// ===================== 희수와 보리 V2 전용 덕질 시스템 (코디 · 오라 · 보리 돌보기 · 폴라로이드 스튜디오) =====================
+// ===================== 희수와 보리 V2 전용 코디 시스템 (희수 의상 · 보리 의상 · 오라 · 보리 돌보기 · 폴라로이드 스튜디오) =====================
 // - V1 세이브 스키마(heesu_bori_save_v1) 및 Supabase DB를 전혀 건드리지 않고 V2 전용 로컬 키(hb_v2_duck_v1)에 영구 저장
-// - 희수 외형 코디(스탯 유지 룩 오버라이드) + 5종 실시간 오라 파티클 + 보리 소품 5종 + 보리 애칭 이름표
+// - 희수 코디 의상(전용 4종 + 전직 5종, 실제 직업/스킬 유지) + 보리 맞춤 16비트 의상 8종 + 오라 5종 + 보리 애칭 이름표
 // - 로비 인터랙티브 보리 돌보기(쓰다듬기 · 간식 · 공놀이 · 친밀도 Lv) + 16비트 폴라로이드 포토카드 PNG 촬영/저장
 
 const V2_DUCK_KEY = 'hb_v2_duck_v1';
 
 const V2_DUCK_OUTFITS = [
   { id: 'auto',   ko: '내 전직 자동', en: 'Auto (Job)',  img: 'portraits/hee.png' },
+  { id: 'pajama', ko: '딸기 파자마',  en: 'Strawberry PJ', img: 'outfits/pajama/portrait.png', tag: 'NEW' },
+  { id: 'sailor', ko: '세일러 교복',  en: 'Sailor Look',   img: 'outfits/sailor/portrait.png', tag: 'NEW' },
+  { id: 'hanbok', ko: '봄날 한복',    en: 'Spring Hanbok', img: 'outfits/hanbok/portrait.png', tag: 'NEW' },
+  { id: 'hoodie', ko: '곰돌이 후드',  en: 'Bear Hoodie',   img: 'outfits/hoodie/portrait.png', tag: 'NEW' },
   { id: 'base',   ko: '기본 희수',    en: 'Classic',     img: 'portraits/hee.png' },
   { id: 'career', ko: '커리어우먼',   en: 'Career',      img: 'jobs/career/portrait.png' },
   { id: 'dev',    ko: '개발자',       en: 'Developer',   img: 'jobs/dev/portrait.png' },
@@ -25,23 +29,34 @@ const V2_DUCK_AURAS = [
 ];
 
 const V2_BORI_ACCS = [
-  { id: 'none',     ic: '🐾', ko: '기본 포메', en: 'Natural' },
-  { id: 'ribbon',   ic: '🎀', ko: '빨간 리본', en: 'Ribbon' },
-  { id: 'sunglass', ic: '🕶', ko: '선글라스',  en: 'Shades' },
-  { id: 'crown',    ic: '👑', ko: '미니 티아라', en: 'Tiara' },
-  { id: 'scarf',    ic: '🧣', ko: '체크 머플러', en: 'Scarf' },
-  { id: 'angel',    ic: '😇', ko: '천사 링',   en: 'Halo' }
+  { id: 'none',     ko: '기본 포메',    en: 'Natural',      img: 'bori/down_0.png' },
+  { id: 'ribbon',   ko: '체크 리본옷',  en: 'Gingham Bow',  img: 'bori/acc_ribbon.png' },
+  { id: 'sunglass', ko: '선글라스 룩',  en: 'Cool Shades',  img: 'bori/acc_sunglass.png' },
+  { id: 'crown',    ko: '공주 망토',    en: 'Royal Cape',   img: 'bori/acc_crown.png' },
+  { id: 'scarf',    ko: '베레모 목도리', en: 'Plaid Beret', img: 'bori/acc_scarf.png' },
+  { id: 'angel',    ko: '천사 날개',    en: 'Angel Wings',  img: 'bori/acc_angel.png' },
+  { id: 'duck',     ko: '병아리 우비',  en: 'Duck Hoodie',  img: 'bori/acc_duck.png' },
+  { id: 'berry',    ko: '딸기 스웨터',  en: 'Berry Knit',   img: 'bori/acc_berry.png' },
+  { id: 'hanbok',   ko: '꼬까 한복',    en: 'Mini Hanbok',  img: 'bori/acc_hanbok.png' }
 ];
 
+const V2_BORI_COSTUME_IDS = new Set(['ribbon', 'sunglass', 'crown', 'scarf', 'angel', 'duck', 'berry', 'hanbok']);
+function v2BoriCostumeRel(accId) {
+  const acc = accId !== undefined ? accId : (typeof V2_DUCK !== 'undefined' ? V2_DUCK.boriAcc : 'none');
+  return V2_BORI_COSTUME_IDS.has(acc) ? `bori/acc_${acc}.png` : null;
+}
+
 const V2_STUDIO_BGS = [
-  { id: 'maps/park.jpg',   ko: '햇살 공원',     en: 'Sunny Park' },
-  { id: 'maps/sea.jpg',    ko: '바다 부두',     en: 'Sea Pier' },
-  { id: 'maps/garden.jpg', ko: '꽃 정원',       en: 'Flower Garden' },
-  { id: 'proc:sakura',     ko: '벚꽃 피크닉',   en: 'Sakura Picnic',  grad: ['#ffd6e8', '#ffeef5', '#a8e090'] },
-  { id: 'proc:sunset',     ko: '노을빛 산책로', en: 'Golden Sunset',  grad: ['#ff9a6c', '#ffd384', '#c98a5b'] },
-  { id: 'proc:starry',     ko: '별빛 야경',     en: 'Starry Night',   grad: ['#1c1f4a', '#4a3f7a', '#2b2548'] },
-  { id: 'proc:wedding',    ko: '웨딩 아치',     en: 'Wedding Arch',   grad: ['#fff2f8', '#fde4ef', '#f5e2c8'] },
-  { id: 'proc:pastel',     ko: '하트 스튜디오', en: 'Heart Studio',   grad: ['#d9f2ff', '#ffe6f3', '#fff5d9'] }
+  { id: 'maps/park.jpg',     ko: '햇살 공원',   en: 'Sunny Park' },
+  { id: 'maps/sea.jpg',      ko: '바다 부두',   en: 'Sea Pier' },
+  { id: 'maps/stadium.jpg',  ko: '야구장',      en: 'Stadium' },
+  { id: 'maps/wedding.jpg',  ko: '웨딩홀',      en: 'Wedding Hall' },
+  { id: 'maps/alley.jpg',    ko: '추억 골목',   en: 'Old Alley' },
+  { id: 'maps/europe.jpg',   ko: '로마 광장',   en: 'Rome Piazza' },
+  { id: 'story/ch1_home.jpg', ko: '희수네 집',  en: 'Cozy Home' },
+  { id: 'maps/garden.jpg',   ko: '꽃 정원',     en: 'Flower Garden' },
+  { id: 'proc:sakura',       ko: '벚꽃 피크닉', en: 'Sakura Picnic', grad: ['#ffd6e8', '#ffeef5', '#a8e090'] },
+  { id: 'proc:starry',       ko: '별빛 야경',   en: 'Starry Night',  grad: ['#1c1f4a', '#4a3f7a', '#2b2548'] }
 ];
 
 const V2_PHOTO_FRAMES = [
@@ -296,78 +311,23 @@ function v2DrawHeeAuraOn(g, x, y, h, T, auraId) {
   g.restore();
 }
 
-/** 보리 소품 5종 + 친밀도 Lv.3+ 반짝이 + 커스텀 애칭 이름표 */
+/** 보리 의상 반짝이 포인트 + 친밀도 Lv.3+ 하트 + 커스텀 애칭 이름표 (보리 의상 자체는 맞춤 16비트 스프라이트로 직접 렌더링!) */
 function v2DrawBoriAccOn(g, x, y, h, flip, T, accId, tagTxt, showBondFx) {
   const acc = accId !== undefined ? accId : V2_DUCK.boriAcc;
   const tag = tagTxt !== undefined ? tagTxt : V2_DUCK.boriTag;
   const sc = h / 16.5;
-  const dirX = flip ? -1 : 1;
   g.save();
 
-  if (acc === 'ribbon') {
-    const rx = x + dirX * 2.8 * sc, ry = y - 13.8 * sc;
-    g.fillStyle = '#ff4b72';
-    g.strokeStyle = '#5c1427';
-    g.lineWidth = Math.max(0.7, 0.65 * sc);
-    g.beginPath(); g.ellipse(rx - 2.3 * sc, ry, 2.3 * sc, 1.5 * sc, -0.35, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(rx + 2.3 * sc, ry, 2.3 * sc, 1.5 * sc, 0.35, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = '#fff0f4';
-    g.beginPath(); g.arc(rx, ry, 1.15 * sc, 0, Math.PI * 2); g.fill(); g.stroke();
-  } else if (acc === 'sunglass') {
-    const sx = x + dirX * 1.1 * sc, sy = y - 10.6 * sc;
-    g.fillStyle = '#241a29';
-    g.strokeStyle = '#ffd84a';
-    g.lineWidth = Math.max(0.65, 0.6 * sc);
-    g.fillRect(sx - 4.4 * sc, sy - 1.3 * sc, 3.8 * sc, 2.6 * sc);
-    g.strokeRect(sx - 4.4 * sc, sy - 1.3 * sc, 3.8 * sc, 2.6 * sc);
-    g.fillRect(sx + 0.6 * sc, sy - 1.3 * sc, 3.8 * sc, 2.6 * sc);
-    g.strokeRect(sx + 0.6 * sc, sy - 1.3 * sc, 3.8 * sc, 2.6 * sc);
-    g.fillStyle = '#ffd84a';
-    g.fillRect(sx - 0.7 * sc, sy - 0.5 * sc, 1.4 * sc, 0.8 * sc);
-    g.fillStyle = 'rgba(255,255,255,0.65)';
-    g.fillRect(sx - 3.6 * sc, sy - 0.8 * sc, 1.4 * sc, 0.7 * sc);
-    g.fillRect(sx + 1.4 * sc, sy - 0.8 * sc, 1.4 * sc, 0.7 * sc);
-  } else if (acc === 'crown') {
-    const cx = x, cy = y - 15.6 * sc;
-    g.fillStyle = '#ffd84a';
-    g.strokeStyle = '#5c380e';
-    g.lineWidth = Math.max(0.7, 0.65 * sc);
-    g.beginPath();
-    g.moveTo(cx - 3.6 * sc, cy + 0.6 * sc);
-    g.lineTo(cx - 4.2 * sc, cy - 3.0 * sc);
-    g.lineTo(cx - 1.4 * sc, cy - 1.0 * sc);
-    g.lineTo(cx, cy - 4.0 * sc);
-    g.lineTo(cx + 1.4 * sc, cy - 1.0 * sc);
-    g.lineTo(cx + 4.2 * sc, cy - 3.0 * sc);
-    g.lineTo(cx + 3.6 * sc, cy + 0.6 * sc);
-    g.closePath();
-    g.fill(); g.stroke();
-    g.fillStyle = '#ff5478';
-    g.beginPath(); g.arc(cx, cy - 1.0 * sc, 0.85 * sc, 0, Math.PI * 2); g.fill();
-  } else if (acc === 'scarf') {
-    const sy = y - 6.8 * sc;
-    g.fillStyle = '#e84855';
-    g.strokeStyle = '#5c141d';
-    g.lineWidth = Math.max(0.65, 0.6 * sc);
-    g.beginPath();
-    g.roundRect(x - 4.8 * sc, sy - 1.1 * sc, 9.6 * sc, 2.5 * sc, 1.2 * sc);
-    g.fill(); g.stroke();
-    g.fillStyle = '#ffe066';
-    g.fillRect(x - 2.6 * sc, sy - 0.9 * sc, 1.1 * sc, 2.1 * sc);
-    g.fillRect(x + 1.4 * sc, sy - 0.9 * sc, 1.1 * sc, 2.1 * sc);
-    // 머플러 꼬리
-    g.fillStyle = '#e84855';
-    g.beginPath();
-    g.roundRect(x + dirX * 2.5 * sc, sy + 0.8 * sc, 2.4 * sc, 3.6 * sc, 0.8 * sc);
-    g.fill(); g.stroke();
-  } else if (acc === 'angel') {
-    const hy = y - 18.2 * sc + Math.sin(T * 4) * 0.9 * sc;
-    g.strokeStyle = '#ffe56b';
-    g.lineWidth = Math.max(1.2, 1.35 * sc);
-    g.beginPath(); g.ellipse(x, hy, 4.4 * sc, 1.5 * sc, 0, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,0.8)';
-    g.lineWidth = Math.max(0.6, 0.55 * sc);
-    g.beginPath(); g.ellipse(x, hy, 4.4 * sc, 1.5 * sc, 0, 0, Math.PI * 2); g.stroke();
+  // 천사 날개 · 공주 망토 착용 시 은은한 황금빛 반짝이 포인트
+  if (acc === 'angel' || acc === 'crown') {
+    for (let i = 0; i < 2; i++) {
+      const a = T * 2.4 + i * 3.14;
+      const sx = x + Math.cos(a) * 8.5 * sc;
+      const sy = y - (13.5 + Math.sin(a * 1.3) * 2.2) * sc;
+      g.globalAlpha = 0.45 + 0.45 * Math.sin(T * 4.5 + i * 2);
+      v2DrawStar4(g, sx, sy, 1.5 * sc, acc === 'angel' ? '#fff7c2' : '#ffe066');
+    }
+    g.globalAlpha = 1;
   }
 
   // 친밀도 Lv.3 이상이면 보리 옆에 은은한 애정 반짝이
@@ -387,7 +347,7 @@ function v2DrawBoriAccOn(g, x, y, h, flip, T, accId, tagTxt, showBondFx) {
     g.textBaseline = 'middle';
     const tw = g.measureText(txt).width + 5 * sc;
     const th = fs + 2.8 * sc;
-    const ny = y - (acc === 'angel' ? 23.5 : 21) * sc;
+    const ny = y - (acc === 'angel' ? 23 : 20.5) * sc;
     g.fillStyle = 'rgba(59, 37, 24, 0.78)';
     g.strokeStyle = '#ffe39e';
     g.lineWidth = Math.max(0.6, 0.55 * sc);
@@ -494,7 +454,7 @@ function v2SyncPetBar() {
     + `<button type="button" data-v2pet="pet" title="${isEn ? 'Pet Bori' : '쓰다듬기'}">✋<span>${isEn ? 'Pet' : '쓰다듬기'}</span></button>`
     + `<button type="button" data-v2pet="treat" title="${isEn ? 'Give Treat' : '간식 주기'}">🍖<span>${isEn ? 'Treat' : '간식'}</span></button>`
     + `<button type="button" data-v2pet="play" title="${isEn ? 'Play Fetch' : '공놀이'}">🎾<span>${isEn ? 'Fetch' : '공놀이'}</span></button>`
-    + `<button type="button" class="st" data-v2pet="studio" title="${isEn ? 'Dress-up & Photo Studio' : '덕질 코디·스튜디오'}">🎀<span>${isEn ? 'Studio' : '덕질'}</span></button>`
+    + `<button type="button" class="st" data-v2pet="studio" title="${isEn ? 'Dress-Up & Photo Studio' : '코디 · 포토 스튜디오'}">🎀<span>${isEn ? 'Dress-Up' : '코디'}</span></button>`
     + `</div>`;
 
   // 로비 중앙 희수/보리 직접 터치 영역 (투명 클릭존)
@@ -512,7 +472,7 @@ function v2SyncPetBar() {
   }
 }
 
-// ---------- 메뉴 > 「🎀 덕질」 스튜디오 탭 (라이브 프리뷰 · 코디 · 보리 소품 · 폴라로이드 촬영) ----------
+// ---------- 메뉴 > 「🎀 코디」 스튜디오 탭 (라이브 프리뷰 · 희수 코디 · 보리 의상 · 폴라로이드 촬영) ----------
 let V2_STUDIO_RAF = 0;
 
 function v2StudioBondInner() {
@@ -527,11 +487,13 @@ function v2StudioBondInner() {
 
 function v2RenderStudioTab(body) {
   const isEn = typeof LANG !== 'undefined' && LANG === 'en';
-  // 스튜디오 배경 이미지 프리로드 보장
+  // 스튜디오 배경 및 보리 코디 이미지 프리로드 보장
   for (const bg of V2_STUDIO_BGS) if (!bg.id.startsWith('proc:')) v2Img(bg.id);
+  for (const b of V2_BORI_ACCS) if (b.img) v2Img(b.img);
 
   const outfitHtml = V2_DUCK_OUTFITS.map(o =>
     `<button type="button" class="v2st-chip${V2_DUCK.outfit === o.id ? ' on' : ''}" data-v2st="outfit" data-v="${o.id}">`
+    + (o.tag ? `<em class="v2st-new">${o.tag}</em>` : '')
     + `<img src="${v2Url(o.img)}" alt=""><span>${isEn ? o.en : o.ko}</span></button>`
   ).join('');
 
@@ -540,7 +502,8 @@ function v2RenderStudioTab(body) {
   ).join('');
 
   const accHtml = V2_BORI_ACCS.map(a =>
-    `<button type="button" class="v2st-pill${V2_DUCK.boriAcc === a.id ? ' on' : ''}" data-v2st="boriAcc" data-v="${a.id}">${a.ic} ${isEn ? a.en : a.ko}</button>`
+    `<button type="button" class="v2st-bchip${V2_DUCK.boriAcc === a.id ? ' on' : ''}" data-v2st="boriAcc" data-v="${a.id}">`
+    + `<img src="${v2Url(a.img)}" alt=""><span>${isEn ? a.en : a.ko}</span></button>`
   ).join('');
 
   const bgHtml = V2_STUDIO_BGS.map(b => {
@@ -571,13 +534,13 @@ function v2RenderStudioTab(body) {
     const oj = typeof v2ActiveJob === 'function' ? v2ActiveJob() : '';
     if (!rj || V2_DUCK.outfit === 'auto' || oj === rj || typeof JOBS === 'undefined' || !JOBS[rj]) return '';
     const skNm = typeof JOB_SK !== 'undefined' && JOB_SK[rj] ? JOB_SK[rj].short : '';
-    return `<div class="v2st-jobnote"><span>🎀 ${isEn ? `Cosmetic look active · Actual job & skill: <b>${JOBS[rj].name}${skNm ? ` (${skNm})` : ''}</b>` : `외형 코디만 적용 중 · 실제 전직/스킬은 <b>${JOBS[rj].name}${skNm ? `(${skNm})` : ''}</b> 기준`}</span><button type="button" class="btn wh sm" data-v2st="outfit" data-v="auto">${isEn ? 'Match Job' : '전직 의상 복구'}</button></div>`;
+    return `<div class="v2st-jobnote"><span>🎀 ${isEn ? `Cosmetic look active · Actual job & skill: <b>${JOBS[rj].name}${skNm ? ` (${skNm})` : ''}</b>` : `코디 의상 착용 중 · 실제 전직/스킬은 <b>${JOBS[rj].name}${skNm ? `(${skNm})` : ''}</b> 기준`}</span><button type="button" class="btn wh sm" data-v2st="outfit" data-v="auto">${isEn ? 'Match Job' : '전직 의상 복구'}</button></div>`;
   };
 
   body.innerHTML = `<div class="v2st-wrap">`
     + `<div class="v2st-left">`
     + `<div class="v2st-stage-card">`
-    + `<div class="v2st-shd"><b>🎀 ${isEn ? 'Heesu & Bori Live Studio' : '희수 & 보리 덕질 스튜디오'}</b><small>${isEn ? 'Applies live to Lobby & Field!' : '로비 · 사냥 필드 실시간 반영!'}</small></div>`
+    + `<div class="v2st-shd"><b>🎀 ${isEn ? 'Heesu & Bori Dress-Up Studio' : '희수 & 보리 코디 스튜디오'}</b><small>${isEn ? 'Applies live to Lobby & Field!' : '로비 · 사냥 필드 실시간 반영!'}</small></div>`
     + `<canvas id="v2StudioCv" width="440" height="300"></canvas>`
     + `<div class="v2st-posebar"><div class="v2st-grp"><em>${isEn ? 'Pose' : '포즈'}</em>${poseHtml}</div><div class="v2st-grp"><em>${isEn ? 'Frame' : '프레임'}</em>${frameHtml}</div></div>`
     + `<div class="v2st-caprow"><input id="v2StCap" type="text" maxlength="28" value="${esc(V2_DUCK.caption || '')}" placeholder="${isEn ? 'Polaroid caption...' : '폴라로이드 한 줄 코멘트...'}"><button type="button" class="btn pk sm" id="v2SnapBtn">📸 ${isEn ? 'Polaroid' : '포토카드 찍기'}</button></div>`
@@ -585,9 +548,9 @@ function v2RenderStudioTab(body) {
     + `<div class="v2st-bond" id="v2StBond">${v2StudioBondInner()}</div>`
     + `</div>`
     + `<div class="v2st-right">`
-    + `<div class="v2st-sec"><div class="v2st-ttl">👗 ${isEn ? 'Heesu Outfit Look' : '희수 외형 코디'} <small>${isEn ? 'Visual only · keeps job & skill' : '외형만 변경 · 실제 직업/스킬은 유지'}</small></div><div id="v2StJobNote">${jobNoteHtml()}</div><div class="v2st-grid">${outfitHtml}</div></div>`
+    + `<div class="v2st-sec"><div class="v2st-ttl">👗 ${isEn ? 'Heesu Outfits' : '희수 코디 의상'} <small>${isEn ? '4 exclusive looks + job outfits · keeps job & skill' : '전용 코디 4종 + 전직 의상 · 실제 직업/스킬 유지'}</small></div><div id="v2StJobNote">${jobNoteHtml()}</div><div class="v2st-grid">${outfitHtml}</div></div>`
+    + `<div class="v2st-sec"><div class="v2st-ttl">🐾 ${isEn ? 'Bori Tailored Outfits' : '보리 맞춤 코디 의상'} <small>${isEn ? 'Real fitted 16-bit costumes' : '보리에게 딱 맞는 16비트 의상 8종'}</small></div><div class="v2st-bgrid">${accHtml}</div></div>`
     + `<div class="v2st-sec"><div class="v2st-ttl">✨ ${isEn ? 'Heesu Aura Effect' : '희수 오라 이펙트'}</div><div class="v2st-pills">${auraHtml}</div></div>`
-    + `<div class="v2st-sec"><div class="v2st-ttl">🐾 ${isEn ? 'Bori Accessories' : '보리 소품 꾸미기'}</div><div class="v2st-pills">${accHtml}</div></div>`
     + `<div class="v2st-sec"><div class="v2st-ttl">🏷 ${isEn ? 'Bori Name Tag' : '보리 애칭 이름표'}</div>`
     + `<div class="v2st-tagrow"><input id="v2BoriTagIn" type="text" maxlength="10" value="${esc(V2_DUCK.boriTag || '')}" placeholder="${isEn ? 'e.g. Bori ♥' : '예: 보리 ♥ (비우면 숨김)'}">`
     + `<button type="button" class="btn wh sm" data-v2st-tag="">${isEn ? 'Clear' : '지우기'}</button></div>`
@@ -605,7 +568,7 @@ function v2RenderStudioTab(body) {
         V2_DUCK[k] = v;
         v2SaveDuck();
         if (typeof sfx === 'function') sfx('ui');
-        for (const el of wrap.querySelectorAll(`.v2st-grid [data-v2st="${k}"], .v2st-pills [data-v2st="${k}"], .v2st-bgs [data-v2st="${k}"], .v2st-posebar [data-v2st="${k}"]`)) {
+        for (const el of wrap.querySelectorAll(`.v2st-grid [data-v2st="${k}"], .v2st-bgrid [data-v2st="${k}"], .v2st-pills [data-v2st="${k}"], .v2st-bgs [data-v2st="${k}"], .v2st-posebar [data-v2st="${k}"]`)) {
           el.classList.toggle('on', el.getAttribute('data-v') === v);
         }
         if (k === 'outfit') {
@@ -687,30 +650,15 @@ function v2DrawStudioScene(g, W, H, T) {
       g.globalAlpha = 1;
       g.fillStyle = '#fff5b8';
       g.beginPath(); g.arc(W * 0.82, H * 0.2, H * 0.09, 0, Math.PI * 2); g.fill();
-    } else if (bgKey === 'proc:wedding') {
-      g.strokeStyle = '#e8b698';
-      g.lineWidth = H * 0.032;
-      g.beginPath(); g.arc(W * 0.5, H * 0.72, H * 0.52, Math.PI, 0); g.stroke();
-      for (let i = 0; i < 9; i++) {
-        const a = Math.PI + (i / 8) * Math.PI;
-        g.fillStyle = i % 2 ? '#ff99be' : '#fff7d6';
-        g.beginPath(); g.arc(W * 0.5 + Math.cos(a) * H * 0.52, H * 0.72 + Math.sin(a) * H * 0.52, H * 0.035, 0, Math.PI * 2); g.fill();
-      }
-    } else if (bgKey === 'proc:sakura' || bgKey === 'proc:pastel') {
+    } else if (bgKey === 'proc:sakura') {
       for (let i = 0; i < 12; i++) {
         const px = ((i * 89 + T * 18) % (W + 40)) - 20;
         const py = ((i * 47 + T * 24) % (H * 0.85));
         g.globalAlpha = 0.65;
-        if (bgKey === 'proc:pastel') v2DrawMiniHeart(g, px, py, H * 0.025, i % 2 ? '#ff85b3' : '#9ad9ff');
-        else {
-          g.fillStyle = i % 2 ? '#ff9ec4' : '#ffd1e3';
-          g.beginPath(); g.ellipse(px, py, H * 0.022, H * 0.011, T + i, 0, Math.PI * 2); g.fill();
-        }
+        g.fillStyle = i % 2 ? '#ff9ec4' : '#ffd1e3';
+        g.beginPath(); g.ellipse(px, py, H * 0.022, H * 0.011, T + i, 0, Math.PI * 2); g.fill();
       }
       g.globalAlpha = 1;
-    } else if (bgKey === 'proc:sunset') {
-      g.fillStyle = 'rgba(255, 240, 170, 0.78)';
-      g.beginPath(); g.arc(W * 0.5, H * 0.48, H * 0.16, 0, Math.PI * 2); g.fill();
     }
   } else {
     const bgIm = v2Img(bgKey) || v2Img('maps/park.jpg');
@@ -736,22 +684,24 @@ function v2DrawStudioScene(g, W, H, T) {
   const hx = W * (close ? 0.44 : 0.40);
   const bx = W * (close ? 0.59 : 0.63);
   const hh = H * 0.46;
-  const bh = H * 0.23;
+  const bh = H * 0.25;
 
   // 발밑 그림자
   g.fillStyle = 'rgba(42, 24, 12, 0.32)';
   g.beginPath(); g.ellipse(hx, groundY + 2, hh * 0.34, hh * 0.08, 0, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(bx, groundY + 2, bh * 0.45, bh * 0.12, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(bx, groundY + 2, bh * 0.44, bh * 0.11, 0, 0, Math.PI * 2); g.fill();
 
   // 희수 프레임 선택
   const job = typeof v2ActiveJob === 'function' ? v2ActiveJob() : '';
   let hFrame = 'down_0';
   let hBob = Math.sin(T * 3.2) * 2;
+  let hRot = 0;
   if (V2_DUCK.pose === 'walk') {
     const seq = [1, 0, 2, 0];
     const fi = Math.floor(T * 6) % 4;
     hFrame = `down_${seq[fi]}`;
     hBob = fi % 2 ? -5 : 0;
+    hRot = Math.sin(T * 6) * 0.04;
   } else if (V2_DUCK.pose === 'atk') {
     hFrame = Math.floor(T * 1.8) % 2 === 0 ? 'slash_0' : 'jump_0';
     hBob = -Math.abs(Math.sin(T * 4)) * 7;
@@ -763,17 +713,28 @@ function v2DrawStudioScene(g, W, H, T) {
   const hIm = v2Img(v2HeeRel(hFrame, job)) || v2Img('heesu/down_0.png');
   if (hIm) {
     const hw = hh * (hIm.naturalWidth / hIm.naturalHeight);
-    g.drawImage(hIm, hx - hw / 2, groundY - hh + hBob, hw, hh);
+    g.save();
+    g.translate(hx, groundY + hBob);
+    if (hRot) g.rotate(hRot);
+    g.drawImage(hIm, -hw / 2, -hh, hw, hh);
+    g.restore();
   }
   v2DrawHeeAuraOn(g, hx, groundY + hBob, hh, T, V2_DUCK.aura);
 
-  // 보리 프레임
-  const bJump = V2_DUCK.pose === 'happy' || V2_DUCK.pose === 'atk' ? Math.max(0, Math.sin(T * 5)) * 7 : 0;
-  const bFrame = bJump > 3 ? 'bori/bark_0.png' : (V2_DUCK.pose === 'walk' ? `bori/run_${Math.floor(T * 8) % 3}.png` : (Math.floor(T * 3) % 2 ? 'bori/down_1.png' : 'bori/down_0.png'));
+  // 보리 프레임 (맞춤 코디 의상 착용 시 실제 착용 16비트 스프라이트 렌더링!)
+  const bCostume = v2BoriCostumeRel(V2_DUCK.boriAcc);
+  const bJump = V2_DUCK.pose === 'happy' || V2_DUCK.pose === 'atk'
+    ? Math.max(0, Math.sin(T * 5)) * 7
+    : (V2_DUCK.pose === 'walk' ? Math.abs(Math.sin(T * 8)) * 5 : Math.sin(T * 3.2) * 1.2);
+  const bFrame = bCostume || (bJump > 3 ? 'bori/bark_0.png' : (V2_DUCK.pose === 'walk' ? `bori/run_${Math.floor(T * 8) % 3}.png` : (Math.floor(T * 3) % 2 ? 'bori/down_1.png' : 'bori/down_0.png')));
   const bIm = v2Img(bFrame) || v2Img('bori/down_0.png');
   if (bIm) {
     const bw = bh * (bIm.naturalWidth / bIm.naturalHeight);
-    g.drawImage(bIm, bx - bw / 2, groundY - bh - bJump, bw, bh);
+    g.save();
+    g.translate(bx, groundY - bJump);
+    if (bCostume && V2_DUCK.pose === 'walk') g.rotate(Math.sin(T * 8) * 0.06);
+    g.drawImage(bIm, -bw / 2, -bh, bw, bh);
+    g.restore();
   }
   v2DrawBoriAccOn(g, bx, groundY - bJump, bh, false, T, V2_DUCK.boriAcc, V2_DUCK.boriTag, true);
 

@@ -54,6 +54,8 @@ const V2_PRELOAD = [
 for (const p of V2_PRELOAD) v2Img(p);
 
 /** 실제 전직 직업 ID (코디 오버라이드 무시 · 직업 배지·스킬·스탯 표시에만 사용!) */
+const V2_OUTFITS = ['pajama', 'sailor', 'hanbok', 'hoodie'];
+
 function v2RealJob(pd) {
   const src = pd || (typeof G !== 'undefined' && G.state === 'title' && typeof TITLE_PD !== 'undefined' && TITLE_PD ? TITLE_PD : null)
     || (typeof G !== 'undefined' ? G.pd : null)
@@ -62,15 +64,17 @@ function v2RealJob(pd) {
   return (j && V2_JOBS.includes(j)) ? j : '';
 }
 
-/** 현재 외형 표시용 직업 ID (덕질 외형 코디가 지정돼 있으면 외형 스프라이트만 오버라이드) */
+/** 현재 외형 표시용 ID (코디 의상이 지정돼 있으면 전용 코디 4종 또는 전직 의상으로 외형 스프라이트만 오버라이드) */
 function v2ActiveJob(pd) {
   if (typeof V2_DUCK !== 'undefined' && V2_DUCK.outfit && V2_DUCK.outfit !== 'auto') {
-    return V2_DUCK.outfit === 'base' ? '' : (V2_JOBS.includes(V2_DUCK.outfit) ? V2_DUCK.outfit : '');
+    if (V2_DUCK.outfit === 'base') return '';
+    if (V2_OUTFITS.includes(V2_DUCK.outfit) || V2_JOBS.includes(V2_DUCK.outfit)) return V2_DUCK.outfit;
+    return '';
   }
   return v2RealJob(pd);
 }
 
-/** 전직 변경 시 덕질 외형 코디가 이전 직업에 고정돼 혼동되지 않도록 자동으로 새 전직 의상·스킬과 동기화 */
+/** 전직 변경 시 코디 의상이 이전 직업에 고정돼 혼동되지 않도록 자동으로 새 전직 의상·스킬과 동기화 */
 function jobSet(pd, id) {
   const got = __orig_jobSet(pd, id);
   if (got !== false) {
@@ -98,9 +102,18 @@ function v2JobFromEq(eq) {
 }
 
 function v2HeeRel(frame, job) {
+  if (job && V2_OUTFITS.includes(job)) {
+    const f = String(frame || 'down_0');
+    const mapped = f.startsWith('up_') ? 'up_0'
+      : f.startsWith('right_') ? 'right_0'
+      : (f.startsWith('atk_') || f.startsWith('slash_') || f.startsWith('jump_') || f.startsWith('cast_') || f.startsWith('win_') || f.startsWith('hurt_')) ? 'atk_0'
+      : 'down_0';
+    return `outfits/${job}/${mapped}.png`;
+  }
   return (job && V2_JOBS.includes(job)) ? `jobs/${job}/${frame}.png` : `heesu/${frame}.png`;
 }
 function v2HeePortraitRel(job) {
+  if (job && V2_OUTFITS.includes(job)) return `outfits/${job}/portrait.png`;
   return (job && V2_JOBS.includes(job)) ? `jobs/${job}/portrait.png` : 'portraits/hee.png';
 }
 
@@ -205,13 +218,14 @@ const V2_ICON_MAP = {
   churros: 'ui/churro.png', umbrella: 'ui/umbrella.png', handbag: 'ui/handbag.png',
   rod: 'ui/rod.png', net: 'ui/rod.png', lure: 'ui/rod.png',
   bat: 'ui/bat.png', cheerstick: 'ui/bat.png', lightstick: 'ui/bat.png', plank: 'ui/bat.png', selfie: 'ui/bat.png', pan: 'ui/sword.png',
-  bouquet: 'ui/bouquet.png', idcard: 'ui/idcard.png', laptop: 'ui/laptop.png',
+  bouquet: 'ui/bouquet.png', idcard: 'ui/idcard.png', laptop: 'ui/laptop.png', knife: 'ui/sword.png',
   hat: 'ui/hat.png', veil: 'ui/hat.png', jacket: 'ui/jacket.png', dress: 'ui/jacket.png',
   shoes: 'ui/shoes.png', sandal: 'ui/shoes.png', boots: 'ui/shoes.png', fishshoe: 'ui/shoes.png',
   ringbox: 'ui/ringbox.png', cushion: 'ui/ringbox.png', glove: 'ui/fist.png',
   lens: 'ui/lens_clear.png', lens_clear: 'ui/lens_clear.png', lens_brown: 'ui/lens_brown.png',
   lens_grey: 'ui/lens_grey.png', lens_blue: 'ui/lens_blue.png', lens_violet: 'ui/lens_violet.png',
   lens_heart: 'ui/lens_heart.png', lens_aurora: 'ui/lens_aurora.png', ev_lens: 'ui/ev_lens.png', sb_lens: 'ui/sb_lens.png',
+  wo_lens: 'ui/lens_blue.png', wc_lens: 'ui/lens_heart.png',
   tbone: 'ui/tbone.png', tdoll: 'ui/tbone.png', tmelon: 'ui/tbone.png',
   bknit: 'ui/bknit.png', bblanket: 'ui/bknit.png', bpad: 'ui/bknit.png'
 };
@@ -249,9 +263,10 @@ const itemURL = id => {
   return __orig_itemURL(id);
 };
 
-/** 메뉴 > 보리 탭 미리보기도 옛날 도트 대신 16비트 나노바나나 포메라니안 보리로! */
+/** 메뉴 > 보리 탭 미리보기도 맞춤 16비트 코디 의상 착용 보리로! */
 function boriPreviewURL() {
-  return v2Url('bori/down_0.png');
+  const c = typeof v2BoriCostumeRel === 'function' ? v2BoriCostumeRel() : null;
+  return v2Url(c || 'bori/down_0.png');
 }
 
 function pvpFaceURL(eq, hair) {
@@ -268,7 +283,7 @@ function fighterURL(snap, scale) {
     : (v2JobFromEq(snap.vis || snap.eq) || v2ActiveJob());
   const withBori = !!snap.bori;
   const hRel = v2HeeRel('down_0', j);
-  const bRel = 'bori/down_0.png';
+  const bRel = (typeof v2BoriCostumeRel === 'function' && v2BoriCostumeRel()) || 'bori/down_0.png';
   const hIm = v2Img(hRel), bIm = withBori ? v2Img(bRel) : null;
   // 아직 프리로드 전이면 직접 PNG URL 반환 (옛날 도트 절대 안 나오게!)
   if (!hIm || (withBori && !bIm)) return v2Url(hRel);
@@ -538,8 +553,25 @@ function drawBoriAt(x, y, pose, face, t, o) {
   let rel = 'bori/down_0.png';
   let flip = false;
   let bob = 0;
+  let rot = 0;
+  let sx = 1, sy = 1;
+  const costumeRel = typeof v2BoriCostumeRel === 'function' ? v2BoriCostumeRel() : null;
 
-  if (j > 1) {
+  if (costumeRel) {
+    rel = costumeRel;
+    flip = (pose === 'run' && (dir === 'left' || dir === 'right')) ? (dir === 'left') : (face < 0);
+    if (j > 1) {
+      sx = 0.94; sy = 1.08;
+    } else if (pose === 'run') {
+      const cyc = (t || 0) * 11;
+      bob = -Math.abs(Math.sin(cyc)) * 2.4;
+      rot = Math.sin(cyc) * 0.08 * (flip ? -1 : 1);
+      sx = 1 + Math.abs(Math.sin(cyc)) * 0.06;
+      sy = 1 - Math.abs(Math.sin(cyc)) * 0.05;
+    } else if (o.pant) {
+      bob = Math.sin((t || 0) * 4.5) * 0.6;
+    }
+  } else if (j > 1) {
     rel = 'bori/bark_0.png';
     flip = face < 0;
   } else if (pose === 'run') {
@@ -552,15 +584,16 @@ function drawBoriAt(x, y, pose, face, t, o) {
     rel = (o.pant && Math.floor((t || 0) * 3.5) % 2) ? 'bori/down_1.png' : 'bori/down_0.png';
   }
 
-  if (!v2DrawPng(rel, x, y - j + bob, 16.5, { flip, alpha: o.alpha })) {
+  const targetH = costumeRel ? 18 : 16.5;
+  if (!v2DrawPng(rel, x, y - j + bob, targetH, { flip, alpha: o.alpha, rot, sx, sy })) {
     return __orig_drawBoriAt(x, y, pose, face, t, o);
   }
   if (G.state === 'play' && G.bori && G.bori.zoom && Math.abs(x - G.bori.x) < 2 && typeof v2PushGhost === 'function' && (G.time - V2_ACT.lastBoriGhostT > 0.055)) {
     V2_ACT.lastBoriGhostT = G.time;
-    v2PushGhost(rel, x, y - j + bob, 16.5, flip, 0);
+    v2PushGhost(rel, x, y - j + bob, targetH, flip, rot);
   }
   if (typeof v2DrawBoriAccOn === 'function') {
-    v2DrawBoriAccOn(ctx, x, y - j + bob, 16.5, flip, G.time || 0, V2_DUCK.boriAcc, V2_DUCK.boriTag, true);
+    v2DrawBoriAccOn(ctx, x, y - j + bob, targetH, flip, G.time || 0, V2_DUCK.boriAcc, V2_DUCK.boriTag, true);
   }
 }
 
@@ -755,13 +788,18 @@ function renderScreen() {
   v2DrawMinimap();
 }
 
-// ---------- 7. 16비트 핸드페인팅 아레나 월드 (image.png 1:1 무드 · 무왜곡 HiDPI 렌더링!) ----------
+// ---------- 7. 16비트 핸드페인팅 아레나 월드 (7대 챕터·보스던전 테마별 전용 16비트 아레나!) ----------
 const V2_PARK_THEMES = { plaza: 1, garden: 1, parade: 1, castle: 1 };
 
 function v2MapRelForWorld(W) {
   const th = (W && W.theme) || '';
-  if (/sea|dock|pier|beach|boat|water|fish/i.test(th)) return 'maps/sea.jpg';
-  if (/wed|dream|euro|paris|rome|london|florence|church|hall|garden|stadium/i.test(th)) return 'maps/garden.jpg';
+  if (th === 'lot') return (typeof G !== 'undefined' && G.zone >= 16) ? 'maps/alley.jpg' : 'maps/sea.jpg';
+  if (/^(sea|dock|pier|beach|boat|water|fish|night|rock)$/i.test(th)) return 'maps/sea.jpg';
+  if (/^(gate|food|stand|field|stadium)$/i.test(th)) return 'maps/stadium.jpg';
+  if (/^(hall|dress|studio|select|wed|church)$/i.test(th)) return 'maps/wedding.jpg';
+  if (/^(alley|woodshop|dusk|dream)$/i.test(th)) return 'maps/alley.jpg';
+  if (/^(airport|london|paris|florence|rome|euro)$/i.test(th)) return 'maps/europe.jpg';
+  if (/^(pastel|grass|garden)$/i.test(th)) return 'maps/garden.jpg';
   return 'maps/park.jpg';
 }
 
@@ -778,10 +816,10 @@ function v2DrawPaintedWorld(W, T) {
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  // 상단 메인 광장 (관람차 · 핑크 아치 게이트 · 3단 돌 분수 · 원형 코블스톤 · 튤립 화단 · 울창한 나무)
+  // 상단 메인 배경
   ctx.drawImage(im, 0, 0, iw, ih, 0, 0, WW, topH);
 
-  // 하단 광장 연장 (원본 하단 코블스톤 · 튤립 · 나무 구역을 1:1 비율로 자연스럽게 이어 붙임!)
+  // 하단 연장 (원본 하단 지면을 1:1 비율로 자연스럽게 이어 붙임!)
   const extSrcY = Math.round(ih * 0.44);
   const extSrcH = ih - extSrcY;
   const extDstH = Math.max(80, Math.round(extSrcH * scale));
@@ -801,10 +839,10 @@ function v2DrawPaintedWorld(W, T) {
     flipTile = !flipTile;
   }
 
-  // 살아 숨쉬는 분수 물방울 반짝임 & 따뜻한 햇살 꽃가루 파티클
-  if (rel === 'maps/park.jpg' || rel === 'maps/garden.jpg') {
+  // 살아 숨쉬는 분수 물방울 반짝임 & 테마별 파티클
+  if (rel === 'maps/park.jpg' || rel === 'maps/garden.jpg' || rel === 'maps/europe.jpg') {
     const fx = WW * (rel === 'maps/park.jpg' ? 0.625 : 0.50);
-    const fy = topH * (rel === 'maps/park.jpg' ? 0.36 : 0.50);
+    const fy = topH * (rel === 'maps/park.jpg' ? 0.36 : 0.55);
     for (let i = 0; i < 8; i++) {
       const a = i / 8 * 6.283 + T * 1.1;
       const r = 10 + ((T * 8 + i * 3.5) % 14);
@@ -812,25 +850,72 @@ function v2DrawPaintedWorld(W, T) {
       ctx.fillRect(fx + Math.cos(a) * r, fy + Math.sin(a) * r * 0.55, 2, 1.5);
     }
   }
-  // 햇살 떠다니는 황금빛 빛알갱이
+  const partCol = rel === 'maps/wedding.jpg' ? '255,196,220' : (rel === 'maps/sea.jpg' ? '180,235,255' : '255,248,200');
   for (let i = 0; i < 14; i++) {
     const mx = ((i * 83 + T * 7) % (WW - 20)) + 10;
     const my = ((i * 97 + Math.sin(T * 1.2 + i) * 18) % (WH - 20)) + 10;
-    ctx.fillStyle = `rgba(255,248,200,${0.25 + 0.25 * Math.sin(T * 2.5 + i)})`;
+    ctx.fillStyle = `rgba(${partCol},${0.25 + 0.25 * Math.sin(T * 2.5 + i)})`;
     ctx.fillRect(mx, my, 2, 2);
   }
   ctx.restore();
   return true;
 }
 
+/** 광장 보스 던전 포털 (에버랜드 · 돌돔 · 야구장 불펜 · 7단 웨딩케이크) — 16비트 황금 마법 아치 + 미니 보스 엠블럼! */
+const V2_DOOR_BOSS = {
+  ev: 'bosses/mascot.png',
+  sea: 'bosses/kingbream.png',
+  ball: 'bosses/bullpen.png',
+  wed: 'bosses/weddingcake.png'
+};
+function drawDoor(D) {
+  const t = (typeof G !== 'undefined' && G.time) || D.t || 0;
+  const x = D.x, y = D.y;
+  const bossRel = V2_DOOR_BOSS[D.boss] || V2_DOOR_BOSS[D.to] || null;
+  shadow(x, y, 18);
+  ctx.save();
+  // 바깥 원목·황금 아치 프레임
+  ctx.fillStyle = '#3b2518';
+  ctx.beginPath(); ctx.ellipse(x, y - 22, 19, 25, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#f2c249';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.ellipse(x, y - 22, 17, 23, 0, 0, Math.PI * 2); ctx.stroke();
+  // 안쪽 빛나는 소용돌이 포털
+  const gr = ctx.createRadialGradient(x, y - 22, 2, x, y - 22, 20);
+  gr.addColorStop(0, '#fff7d6');
+  gr.addColorStop(0.55, D.col || '#d9822b');
+  gr.addColorStop(1, '#2a160c');
+  ctx.fillStyle = gr;
+  ctx.beginPath(); ctx.ellipse(x, y - 22, 15, 21, 0, 0, Math.PI * 2); ctx.fill();
+  for (let i = 0; i < 3; i++) {
+    const k = ((t * 0.65 + i / 3) % 1);
+    ctx.globalAlpha = 0.65 * (1 - k);
+    ctx.strokeStyle = '#fff5cc';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(x, y - 22, 14 * k, 20 * k, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  // 보스 던전 포털이면 위쪽에 둥둥 떠 있는 16비트 보스 엠블럼!
+  if (bossRel) {
+    const bob = Math.sin(t * 3.4 + x * 0.1) * 2.2;
+    v2DrawPng(bossRel, x, y - 12 + bob, 20);
+  }
+}
+
 function buildWorld(zi) {
   const W = __orig_buildWorld(zi);
-  // 페인팅 아레나 위에 중복으로 겹쳐 보일 수 있는 구 프로시저럴 평면 소품 제거 (충돌체·분수·게이트 로직은 유지!)
+  // 페인팅 아레나 위에 중복으로 겹쳐 보일 수 있는 구 프로시저럴 평면 소품 제거 (충돌체·게이트 로직은 유지!)
   W.decor = [];
   W.solids = [];
   W.mainGate = null;
-  W.fountain = { x: W.W * 0.625, y: Math.round(W.W * 720 / 1280 * 0.36) };
-  W.solids.push({ x: W.fountain.x, y: W.fountain.y + 4, r: 24 });
+  const rel = v2MapRelForWorld(W);
+  if (rel === 'maps/park.jpg') {
+    W.fountain = { x: W.W * 0.625, y: Math.round(W.W * 720 / 1280 * 0.36) };
+    W.solids.push({ x: W.fountain.x, y: W.fountain.y + 4, r: 24 });
+  } else {
+    W.fountain = null;
+  }
   return W;
 }
 
@@ -968,7 +1053,7 @@ function jobHtml(pd) {
   return h;
 }
 
-// V2에서는 전직별 전용 16비트 의상을 사용하므로 구 '꾸미기(look)' 탭 완전 제거 + V2 전용 덕질 스튜디오(studio) 등록
+// V2에서는 전직별 전용 16비트 의상을 사용하므로 구 '꾸미기(look)' 탭 완전 제거 + V2 전용 코디 스튜디오(studio) 등록
 if (typeof MGROUPS !== 'undefined') {
   for (const g of MGROUPS) {
     const idx = g[2].indexOf('look');
@@ -997,7 +1082,7 @@ function renderMenu(top) {
 const V2_RAIL_TABS = [
   { id: 'equip',  ic: 'ui/sword.png',    ko: '장비',   en: 'Gear' },
   { id: 'bori',   ic: 'ui/paw.png',      ko: '보리',   en: 'Bori' },
-  { id: 'studio', ic: 'ui/heart.png',    ko: '덕질',   en: 'Studio' },
+  { id: 'studio', ic: 'ui/heart.png',    ko: '코디',   en: 'Dress-Up' },
   { id: 'skill',  ic: 'ui/bolt.png',     ko: '스킬',   en: 'Skills' },
   { id: 'job',    ic: 'ui/jobbadge.png', ko: '전직',   en: 'Jobs' },
   { id: 'story',  ic: 'ui/bubble.png',   ko: '이야기', en: 'Story' },
@@ -1319,7 +1404,8 @@ function v2RenderMapleEquip() {
   const realJ = v2RealJob(pd);
   const outfitJ = v2ActiveJob(pd);
   const heeSrc = v2Url(v2HeeRel('down_0', outfitJ));
-  const boriSrc = pd.boriJoined ? v2Url('bori/down_1.png') : '';
+  const boriCostume = typeof v2BoriCostumeRel === 'function' ? v2BoriCostumeRel() : null;
+  const boriSrc = pd.boriJoined ? v2Url(boriCostume || 'bori/down_1.png') : '';
   const jTag = realJ && typeof jobTag === 'function' ? jobTag(realJ) : '';
   const hasCodi = typeof V2_DUCK !== 'undefined' && V2_DUCK.outfit && V2_DUCK.outfit !== 'auto' && outfitJ !== realJ;
   const codiBadge = hasCodi ? `<span class="v2mh-codi">🎀 ${isEn ? 'Look' : '코디'}</span>` : '';
@@ -1852,6 +1938,118 @@ function v2UpdateCinemaDots() {
   }
 }
 
+/** 이야기 컷신 35개 장면 전체 16비트 일러스트 배경 + 분위기 효과 + 장소 타이틀 매핑 */
+const V2_SCENE_CFG = {
+  park:     { img: 'maps/park.jpg',        ko: '에버랜드 광장',      en: 'Everland Plaza',     fx: 'sun' },
+  gate:     { img: 'maps/park.jpg',        ko: '에버랜드 정문',      en: 'Everland Gate',      tint: 'rgba(34,14,48,0.28)', fx: 'storm' },
+  escape:   { img: 'story/ch1_end.jpg',    ko: '에버랜드 탈출',      en: 'Everland Escape',    fx: 'sun' },
+  home:     { img: 'story/ch1_home.jpg',   ko: '희수네 집',          en: 'Heesu’s Home',       fx: 'warm' },
+  ep2home:  { img: 'story/ch1_home.jpg',   ko: '희수네 집',          en: 'Heesu’s Home',       fx: 'warm' },
+  e2lake:   { img: 'maps/sea.jpg',         ko: '반짝이는 호수',      en: 'Sparkling Lake',     fx: 'water' },
+  lot:      { img: 'story/ch2_day.jpg',    ko: '바다낚시터 주차장',  en: 'Pier Parking Lot',   fx: 'sun' },
+  sea:      { img: 'maps/sea.jpg',         ko: '바다낚시터 부두',    en: 'Sea Fishing Pier',   fx: 'water' },
+  seaS:     { img: 'story/ch2_day.jpg',    ko: '노을빛 바닷가',      en: 'Sunset Sea Pier',    tint: 'rgba(255,148,72,0.18)', fx: 'warm' },
+  seaN:     { img: 'story/ch2_night.jpg',  ko: '밤바다 낚시터',      en: 'Night Sea Pier',     tint: 'rgba(14,22,56,0.24)', fx: 'stars' },
+  rocks:    { img: 'story/ch2_night.jpg',  ko: '파도 치는 갯바위',   en: 'Rocky Shore',        tint: 'rgba(18,24,52,0.22)', fx: 'water' },
+  pgate:    { img: 'maps/stadium.jpg',     ko: '야구장 매표소',      en: 'Stadium Gate',       fx: 'sun' },
+  pfood:    { img: 'story/ch3_day.jpg',    ko: '야구장 먹거리 존',   en: 'Stadium Food Zone',  fx: 'warm' },
+  pstand:   { img: 'maps/stadium.jpg',     ko: '사직 야구장 관중석', en: 'Stadium Stands',     fx: 'sun' },
+  prain:    { img: 'story/ch3_night.jpg',  ko: '빗속의 야구장',      en: 'Rainy Ballpark',     tint: 'rgba(18,24,48,0.28)', fx: 'rain' },
+  pwin:     { img: 'story/ch3_night.jpg',  ko: '승리의 야구장',      en: 'Victory Stadium',    fx: 'confetti' },
+  whall:    { img: 'maps/wedding.jpg',     ko: '웨딩홀 로비',        en: 'Wedding Hall',       fx: 'petals' },
+  wdress:   { img: 'story/ch4_studio.jpg', ko: '드레스 피팅룸',      en: 'Bridal Boutique',    fx: 'petals' },
+  wstudio:  { img: 'story/ch4_studio.jpg', ko: '웨딩 스튜디오',      en: 'Wedding Studio',     fx: 'warm' },
+  wselect:  { img: 'story/ch4_wedding.jpg',ko: '셀렉 스튜디오',      en: 'Photo Selection',    fx: 'petals' },
+  wwed:     { img: 'maps/wedding.jpg',     ko: '화창한 결혼식장',    en: 'Wedding Ceremony',   fx: 'petals' },
+  kroom:    { img: 'story/ch5_home.jpg',   ko: '신혼여행 전날 밤',   en: 'Night Before Trip',  tint: 'rgba(20,16,44,0.26)', fx: 'stars' },
+  kdream:   { img: 'maps/alley.jpg',       ko: '어린 시절의 꿈',     en: 'Childhood Dream',    tint: 'rgba(255,214,244,0.2)', fx: 'dream' },
+  kalley:   { img: 'maps/alley.jpg',       ko: '추억의 동네 골목',   en: 'Old Neighborhood',   fx: 'warm' },
+  kshop:    { img: 'story/ch5_shop.jpg',   ko: '아빠의 목공소',      en: 'Dad’s Woodshop',     fx: 'warm' },
+  klot:     { img: 'maps/alley.jpg',       ko: '동네 공터 놀이터',   en: 'Old Playground',     fx: 'warm' },
+  kdusk:    { img: 'story/ch5_shop.jpg',   ko: '해 질 녘 골목길',    en: 'Dusk Alley',         tint: 'rgba(220,96,48,0.22)', fx: 'warm' },
+  kmorn:    { img: 'story/ch1_home.jpg',   ko: '눈부신 아침',        en: 'Bright Morning',     tint: 'rgba(255,244,210,0.14)', fx: 'sun' },
+  tairport: { img: 'story/ch6_paris.jpg',  ko: '국제공항 출국장',    en: 'Departure Gate',     fx: 'sun' },
+  tplane:   { img: 'story/ch6_paris.jpg',  ko: '구름 위 비행기',     en: 'Above the Clouds',   tint: 'rgba(130,196,255,0.2)', fx: 'sun' },
+  tlondon:  { img: 'story/ch6_paris.jpg',  ko: '안개 낀 런던 거리',  en: 'London Streets',     tint: 'rgba(42,58,86,0.2)', fx: 'rain' },
+  tparis:   { img: 'story/ch6_paris.jpg',  ko: '낭만의 파리',        en: 'Romantic Paris',     fx: 'petals' },
+  tflor:    { img: 'story/ch6_florence.jpg',ko: '노을빛 피렌체',     en: 'Sunset Florence',    fx: 'warm' },
+  trome:    { img: 'maps/europe.jpg',      ko: '로마 콜로세움 광장', en: 'Rome Colosseum',     fx: 'sun' },
+  thome:    { img: 'story/ch1_home.jpg',   ko: '그리운 우리 집',     en: 'Sweet Home',         fx: 'warm' }
+};
+
+function v2DrawStoryBackdrop(SW, SH, gy, T, scene, A) {
+  const cfg = V2_SCENE_CFG[scene];
+  if (!cfg) return false;
+  const im = v2Img(cfg.img);
+  if (!im) return false;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  // 16:9 풀블리드 커버 렌더링 (화면 비율에 맞춰 왜곡 없이 꽉 채움)
+  const ar = im.naturalWidth / im.naturalHeight;
+  let dw = SW, dh = SW / ar;
+  if (dh < SH) { dh = SH; dw = SH * ar; }
+  const dx = (SW - dw) / 2;
+  const dy = (SH - dh) / 2;
+  ctx.drawImage(im, dx, dy, dw, dh);
+
+  // 장면별 분위기 틴트
+  if (cfg.tint) {
+    ctx.fillStyle = cfg.tint;
+    ctx.fillRect(0, 0, SW, SH);
+  }
+  // 캐릭터 발밑 가독성·입체감을 위한 부드러운 하단 그라데이션 & 시네마틱 비네팅
+  const fg = ctx.createLinearGradient(0, gy - 26, 0, SH);
+  fg.addColorStop(0, 'rgba(32, 18, 10, 0)');
+  fg.addColorStop(0.55, 'rgba(32, 18, 10, 0.16)');
+  fg.addColorStop(1, 'rgba(24, 13, 6, 0.42)');
+  ctx.fillStyle = fg;
+  ctx.fillRect(0, gy - 26, SW, SH - (gy - 26));
+
+  // 장면별 살아있는 환경 파티클 (비·꽃잎·별빛·햇살·폭죽)
+  if (cfg.fx === 'rain' || cfg.fx === 'storm') {
+    ctx.strokeStyle = 'rgba(206, 232, 255, 0.45)';
+    ctx.lineWidth = 0.7;
+    for (let i = 0; i < 24; i++) {
+      const rx = ((i * 31 + T * 48) % (SW + 30)) - 15;
+      const ry = ((i * 23 + T * 135) % (SH + 20)) - 10;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3.5, ry + 11); ctx.stroke();
+    }
+  } else if (cfg.fx === 'petals') {
+    for (let i = 0; i < 14; i++) {
+      const px = ((i * 29 + T * 12) % (SW + 20)) - 10;
+      const py = ((i * 19 + T * 14) % SH);
+      ctx.fillStyle = i % 2 ? 'rgba(255, 186, 214, 0.85)' : 'rgba(255, 232, 242, 0.85)';
+      ctx.beginPath(); ctx.ellipse(px, py, 2.2, 1.1, T * 2 + i, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (cfg.fx === 'stars' || cfg.fx === 'dream') {
+    for (let i = 0; i < 16; i++) {
+      const sx = ((i * 37) % 94) / 100 * SW + SW * 0.03;
+      const sy = ((i * 17) % 45) / 100 * SH + SH * 0.05;
+      const a = 0.35 + 0.55 * Math.sin(T * 3 + i * 1.7);
+      ctx.fillStyle = cfg.fx === 'dream' ? `rgba(255,214,248,${a})` : `rgba(255,246,196,${a})`;
+      ctx.fillRect(sx, sy, 1.5, 1.5);
+    }
+  } else if (cfg.fx === 'confetti') {
+    const cols = ['#ff6b8b', '#ffd84a', '#6fe0a0', '#6fb8ff'];
+    for (let i = 0; i < 18; i++) {
+      const cx = ((i * 27 + Math.sin(T * 2 + i) * 12) % SW + SW) % SW;
+      const cy = ((i * 17 + T * 22) % SH);
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillRect(cx, cy, 2, 1.5);
+    }
+  } else {
+    for (let i = 0; i < 10; i++) {
+      const mx = ((i * 41 + T * 5) % SW);
+      const my = ((i * 23 + Math.sin(T * 1.4 + i) * 6) % (SH * 0.75));
+      ctx.fillStyle = `rgba(255,248,214,${0.2 + 0.25 * Math.sin(T * 2.5 + i)})`;
+      ctx.fillRect(mx, my, 1.6, 1.6);
+    }
+  }
+  ctx.restore();
+  return true;
+}
+
 function drawActors(A, mid, gy, T) {
   if (A.balloon) {
     v2DrawPng('mons/balloon_0.png', mid + A.balloon.x * CUTK, gy + A.balloon.y + 12, 22);
@@ -1859,12 +2057,14 @@ function drawActors(A, mid, gy, T) {
   if (A.mons) {
     for (const m of A.mons) {
       const p = clamp((T - m.t0) * 4, 0, 1); if (p <= 0) continue;
-      const spec = V2_MON_ANIM[m.type];
+      const spec = V2_MON_ANIM[m.type] || V2_BOSS_ANIM[m.type];
       const by = gy + m.y - Math.abs(Math.sin(T * 3 + m.x)) * 3 - (1 - p) * 10;
-      shadow(mid + m.x * CUTK, gy + m.y, 10);
+      shadow(mid + m.x * CUTK, gy + m.y, spec && spec.boss ? 22 : 10);
       if (spec) {
         const frames = spec.frames || spec.framesA;
-        v2DrawPng(frames[Math.floor(T * 4) % frames.length], mid + m.x * CUTK, by, spec.h * (m.sc || 1), { alpha: p, white: p < 0.6 });
+        // 보스는 이미 54~64px 풀스케일이므로 V1 컷신 sc(2.2)를 중복 곱하지 않고 균형 잡힌 54~60px로 렌더!
+        const drawH = spec.boss ? Math.min(62, spec.h * 0.96) : spec.h * (m.sc || 1);
+        v2DrawPng(frames[Math.floor(T * 4) % frames.length], mid + m.x * CUTK, by, drawH, { alpha: p, white: p < 0.6 });
       } else {
         drawSpr(monSpr(m.type), mid + m.x * CUTK, by, { alpha: p, white: p < 0.6, scale: m.sc || 1 });
       }
@@ -1902,8 +2102,55 @@ function endCut() {
 }
 
 function renderCut() {
+  const A = CUT.A;
+  const sc = CUT.scene || 'park';
+  const cfg = V2_SCENE_CFG[sc];
+  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
+  if (V2_CUTIN.active) {
+    const ct = $('#v2CinemaTitle');
+    const wantTitle = cfg ? (isEn ? cfg.en : cfg.ko) : (isEn ? "Heesu & Bori's Story" : '희수와 보리의 이야기');
+    if (ct && ct.textContent !== wantTitle) ct.textContent = wantTitle;
+    v2UpdateCinemaDots();
+  }
+
+  // V2 16비트 스토리 맵이 존재하면 V1 평면 사각형 배경 대신 풀블리드 16비트 일러스트 씬으로 렌더링!
+  if (cfg && v2Img(cfg.img)) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    const CS = cutScale(), SW = cv.width / CS, SH = cv.height / CS;
+    ctx.setTransform(CS, 0, 0, CS, 0, 0);
+    const mid = Math.round(SW / 2), gy = Math.round(SH * 0.62), T = G.time;
+    setCUTK(clamp(SW / 220, 0.6, 1));
+    v2DrawStoryBackdrop(SW, SH, gy, T, sc, A);
+    drawActors(A, mid, gy, T);
+    for (const ch of CHAPTERS) if (ch && ch.cut && ch.cut.actors) ch.cut.actors(A, mid, gy, T);
+    if ((A.b2 || A.cat || A.fish) && typeof e2DrawActors === 'function') e2DrawActors(A, mid, gy, T);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const cw = cv.width, ch = cv.height;
+    if (A.dark) { ctx.fillStyle = `rgba(38,14,48,${A.dark * 0.28})`; ctx.fillRect(0, 0, cw, ch); }
+    if (A.dim) { ctx.fillStyle = `rgba(8,10,30,${A.dim * 0.58})`; ctx.fillRect(0, 0, cw, ch); }
+    if (A.dream) {
+      const a = A.dream * (0.48 + Math.sin(G.time * 1.5) * 0.08);
+      const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.22, cw / 2, ch / 2, Math.max(cw, ch) * 0.65);
+      vg.addColorStop(0, 'rgba(255,220,250,0)');
+      vg.addColorStop(0.6, `rgba(230,170,240,${a * 0.32})`);
+      vg.addColorStop(1, `rgba(255,210,245,${a})`);
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch);
+    }
+    if (A.haze) { ctx.fillStyle = `rgba(255,246,255,${Math.min(1, A.haze)})`; ctx.fillRect(0, 0, cw, ch); }
+    if (A.sign) { const x = (mid + 36 * CUTK) * CS, y = (gy + 6 - 54 + 5) * CS; txt(tt('story/story.1'), x, y, CS * 6, '#e8414f', '#ffffff'); }
+    if (A.hee && A.hee.alert) { const x = (mid + A.hee.x * CUTK) * CS, y = (gy - 30) * CS; txt('!', x, y - Math.abs(Math.sin(G.time * 8)) * CS * 2, CS * 10, '#ff4d6d', '#ffffff'); }
+    if (A.aura) {
+      const a = 0.16 + Math.sin(G.time * 4) * 0.06;
+      const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.25, cw / 2, ch / 2, Math.max(cw, ch) * 0.7);
+      vg.addColorStop(0, 'rgba(120,30,160,0)');
+      vg.addColorStop(1, `rgba(120,30,160,${a + 0.2})`);
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch);
+    }
+    if (CUT.light > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.9, CUT.light)})`; ctx.fillRect(0, 0, cw, ch); }
+    return;
+  }
   __orig_renderCut();
-  if (V2_CUTIN.active) v2UpdateCinemaDots();
 }
 
 function dialog(lines, cb) {

@@ -2640,7 +2640,7 @@ body.v2 .v2sp-tag.top {
   }
 }
 
-/* ---------- V2 덕질 포인트: 로비 보리 돌보기 바(#v2PetBar) · 덕질 스튜디오(.v2st-*) · 폴라로이드 모달 ---------- */
+/* ---------- V2 코디 시스템: 로비 보리 돌보기 바(#v2PetBar) · 코디 스튜디오(.v2st-*) · 폴라로이드 모달 ---------- */
 body.v2 #v2PetBar {
   position: fixed;
   left: 50%;
@@ -2722,7 +2722,7 @@ body.v2 .v2pb-acts button.st {
   text-shadow: 0 1px 0 rgba(59, 20, 35, .5);
 }
 
-/* 덕질 스튜디오 2분할 워크스페이스 */
+/* 코디 스튜디오 2분할 워크스페이스 */
 body.v2 .v2st-wrap {
   display: grid;
   grid-template-columns: minmax(290px, 430px) 1fr;
@@ -2735,6 +2735,10 @@ body.v2 .v2st-right {
   flex-direction: column;
   gap: 11px;
   min-width: 0;
+}
+body.v2 .v2st-left {
+  position: sticky;
+  top: 0;
 }
 body.v2 .v2st-stage-card {
   padding: 10px;
@@ -3540,6 +3544,79 @@ body.v2 #tsheet .tdbimg {
   body.v2 #bossBar #bossName { font-size: 12px; }
 }
 body.v2 #title:has(#tsheet:not([hidden])) #v2PetBar { display: none !important; }
+
+/* ===================== 코디 스튜디오: 희수 NEW 배지 & 보리 맞춤 16비트 의상 카드 그리드 ===================== */
+body.v2 .v2st-chip { position: relative; }
+body.v2 .v2st-new {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff6c96, #d93066);
+  color: #fff;
+  border: 1.5px solid var(--v2-ink);
+  box-shadow: 0 1px 0 rgba(59, 37, 24, .4);
+  letter-spacing: .2px;
+}
+body.v2 .v2st-bgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 7px;
+}
+body.v2 .v2st-bchip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px 5px;
+  border-radius: 11px;
+  border: 2px solid #c5a277;
+  background: linear-gradient(180deg, #fffdf6, #f4e3c4);
+  color: var(--v2-ink);
+  cursor: pointer;
+  transition: transform .1s ease, border-color .12s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 2px 0 rgba(59, 37, 24, .2);
+}
+body.v2 .v2st-bchip:active { transform: translateY(1px); }
+body.v2 .v2st-bchip img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 2px rgba(45, 24, 10, .28));
+}
+body.v2 .v2st-bchip span {
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+body.v2 .v2st-bchip.on {
+  background: linear-gradient(180deg, #fff4c4, #f7d576);
+  border: 2.5px solid #b85e10;
+  box-shadow: 0 0 0 2px #f2a928 inset, 0 2px 0 rgba(59, 37, 24, .32);
+}
+
+/* ===================== 이야기 컷신 UI 폴리싱 (#v2CinemaTop · #dlg · #skip) ===================== */
+body.v2 #v2CinemaTop {
+  background: linear-gradient(180deg, rgba(66, 38, 20, .92), rgba(44, 24, 12, .94)) !important;
+  border: 2.5px solid #e6b652 !important;
+  box-shadow: 0 5px 16px rgba(18, 9, 4, .45), inset 0 1px 0 rgba(255, 236, 194, .35) !important;
+}
+body.v2 #skip {
+  background: linear-gradient(180deg, #fff6df, #e6c692) !important;
+  border: 2.5px solid var(--v2-ink) !important;
+  color: var(--v2-ink) !important;
+  font-weight: 900 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 3px 0 rgba(36, 18, 8, .45) !important;
+}
+
 
 
 

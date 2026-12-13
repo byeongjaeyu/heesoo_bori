@@ -225,25 +225,34 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   expect(audioRes.muted).toBe(false);
   expect(audioRes.restored).toBe(true);
 
-  // 7. V2 덕질 포인트: 로비 보리 돌보기(#v2PetBar) 친밀도 상승 + 덕질 스튜디오 코디·보리 소품·폴라로이드 촬영 검증
+  // 7. V2 코디 스튜디오: '덕질' 문구 완전 제거 · 로비 보리 돌보기(#v2PetBar) · 전용 코디 의상 4종 · 보리 맞춤 의상 8종 · 폴라로이드 검증
   await page.evaluate(() => { G.state = 'title'; showTitle(); });
   await expect(page.locator('#v2PetBar')).toBeVisible();
+  await expect(page.locator('#v2PetBar [data-v2pet="studio"]')).not.toContainText('덕질');
   await page.locator('#v2PetBar [data-v2pet="treat"]').click();
   expect(await page.evaluate(() => V2_DUCK.bond)).toBeGreaterThanOrEqual(4);
   await page.locator('#v2PetBar [data-v2pet="studio"]').click();
   await expect(page.locator('#v2StudioCv')).toBeVisible();
-  await page.locator('[data-v2st="outfit"][data-v="bride"]').click();
+  await expect(page.locator('#menu')).not.toContainText('덕질');
+  await page.locator('[data-v2st="outfit"][data-v="pajama"]').click();
   await page.locator('[data-v2st="aura"][data-v="sakura"]').click();
-  await page.locator('[data-v2st="boriAcc"][data-v="sunglass"]').click();
+  await page.locator('[data-v2st="boriAcc"][data-v="duck"]').click();
   await page.locator('[data-v2st-tag="보리 ♥"]').click();
-  const duckState = await page.evaluate(() => ({
+  const codiState = await page.evaluate(() => ({
     outfit: V2_DUCK.outfit,
     aura: V2_DUCK.aura,
     boriAcc: V2_DUCK.boriAcc,
     boriTag: V2_DUCK.boriTag,
-    activeJob: v2ActiveJob()
+    activeJob: v2ActiveJob(),
+    heeRel: v2HeeRel('down_0', v2ActiveJob()),
+    heePortrait: v2HeePortraitRel(v2ActiveJob()),
+    boriCostume: v2BoriCostumeRel()
   }));
-  expect(duckState).toEqual({ outfit: 'bride', aura: 'sakura', boriAcc: 'sunglass', boriTag: '보리 ♥', activeJob: 'bride' });
+  expect(codiState).toEqual({
+    outfit: 'pajama', aura: 'sakura', boriAcc: 'duck', boriTag: '보리 ♥',
+    activeJob: 'pajama', heeRel: 'outfits/pajama/down_0.png',
+    heePortrait: 'outfits/pajama/portrait.png', boriCostume: 'bori/acc_duck.png'
+  });
   await page.locator('#v2SnapBtn').click();
   await expect(page.locator('#v2PhotoModal')).toBeVisible();
   await expect(page.locator('#v2PhotoImg')).toBeVisible();
@@ -410,5 +419,56 @@ test('V2 전 보스 16비트 스프라이트(불펜·웨딩케이크·타워·�
   await expect(page.locator('#v2BossPct')).toHaveText('100%');
   expect(errs).toEqual([]);
 });
+
+test('V2 챕터·던전 7대 16비트 아레나 맵 & 이야기 컷신 35개 장면 맵 업그레이드 검증', async ({ page }) => {
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await withSave(page, URL_V2, { lv: 90, cleared: 2, chClr: { 1: 1, 2: 1, 3: 1, 4: 1 }, job: 'fish', boriJoined: true });
+
+  const mapCheck = await page.evaluate(() => ({
+    park: v2MapRelForWorld({ theme: 'plaza' }),
+    garden: v2MapRelForWorld({ theme: 'pastel' }),
+    sea: v2MapRelForWorld({ theme: 'pier' }),
+    stadium: v2MapRelForWorld({ theme: 'field' }),
+    wedding: v2MapRelForWorld({ theme: 'hall' }),
+    studio: v2MapRelForWorld({ theme: 'studio' }),
+    alley: v2MapRelForWorld({ theme: 'alley' }),
+    europe: v2MapRelForWorld({ theme: 'rome' }),
+    sceneCount: Object.keys(V2_SCENE_CFG).length,
+    bullpenScene: V2_SCENE_CFG.prain?.img,
+    wedScene: V2_SCENE_CFG.wwed?.img,
+    homeScene: V2_SCENE_CFG.home?.img,
+    romeScene: V2_SCENE_CFG.trome?.img
+  }));
+  expect(mapCheck).toEqual({
+    park: 'maps/park.jpg',
+    garden: 'maps/garden.jpg',
+    sea: 'maps/sea.jpg',
+    stadium: 'maps/stadium.jpg',
+    wedding: 'maps/wedding.jpg',
+    studio: 'maps/wedding.jpg',
+    alley: 'maps/alley.jpg',
+    europe: 'maps/europe.jpg',
+    sceneCount: 35,
+    bullpenScene: 'story/ch3_night.jpg',
+    wedScene: 'maps/wedding.jpg',
+    homeScene: 'story/ch1_home.jpg',
+    romeScene: 'maps/europe.jpg'
+  });
+
+  // 실제 컷신(예: 야구장 불펜 대마왕 입장 스토리) 실행 시 시네마 상단 바 장소 타이틀 표시 + 무오류 렌더
+  await page.evaluate(() => {
+    playCut([
+      { scene: 'pstand', init(A) { A.hee = { x: -20, pose: 'idle', dir: 'right' }; A.bori = { x: 8, pose: 'sit', face: 1 }; }, dur: 5 },
+      { scene: 'wwed', init(A) { A.hee = { x: -20, pose: 'idle', dir: 'right', wed: true }; A.mons = [{ type: 'weddingcake', x: 55, y: 0, t0: 0, sc: 2.2 }]; }, dur: 5 }
+    ], () => {});
+    renderCut();
+  });
+  await expect(page.locator('#v2CinemaTop')).toBeVisible();
+  await expect(page.locator('#v2CinemaTitle')).not.toBeEmpty();
+  await page.evaluate(() => { endCut(); });
+  expect(errs).toEqual([]);
+});
+
 
 
