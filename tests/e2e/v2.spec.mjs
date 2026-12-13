@@ -26,7 +26,7 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   const navSrcs = await page.locator('#tnav img').evaluateAll(els => els.map(e => e.getAttribute('src') || ''));
   expect(navSrcs.length).toBe(5);
   for (const s of navSrcs) expect(s).toContain('v2-art/ui/');
-  await expect(page.locator('#v2LobbyLeft .v2lq')).toHaveCount(4);
+  await expect(page.locator('#v2LobbyLeft .v2lq')).toHaveCount(5);
 
   // 2. 메뉴 > 장비: V2 3-Zone 커맨드 센터(#v2SideRail) + 좌우 스플릿(.v2eq-split) + 페이퍼돌(.v2eq-doll) + 5열 그리드 인벤토리 + 아이템 상세스펙 모달 검증
   await page.evaluate(() => lobbyMenu('equip'));
@@ -225,14 +225,14 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   expect(audioRes.muted).toBe(false);
   expect(audioRes.restored).toBe(true);
 
-  // 7. V2 코디 스튜디오: '덕질' 문구 완전 제거 · 로비 보리 돌보기(#v2PetBar) · 전용 코디 의상 4종 · 보리 맞춤 의상 8종 · 폴라로이드 검증
+  // 7. V2 코디 스튜디오: 로비 보리 돌보기 바(#v2PetBar) 완전 제거 · 좌측 퀵메뉴 '코디' 진입 · 전용 코디 의상 4종 · 보리 맞춤 의상 8종 · 폴라로이드 검증
   await page.evaluate(() => { G.state = 'title'; showTitle(); });
-  await expect(page.locator('#v2PetBar')).toBeVisible();
-  await expect(page.locator('#v2PetBar [data-v2pet="studio"]')).not.toContainText('덕질');
-  await page.locator('#v2PetBar [data-v2pet="treat"]').click();
-  expect(await page.evaluate(() => V2_DUCK.bond)).toBeGreaterThanOrEqual(4);
-  await page.locator('#v2PetBar [data-v2pet="studio"]').click();
+  await expect(page.locator('#v2PetBar')).toHaveCount(0);
+  await expect(page.locator('#v2LobbyLeft [data-lq="studio"]')).toBeVisible();
+  await expect(page.locator('#v2LobbyLeft [data-lq="studio"]')).not.toContainText('덕질');
+  await page.locator('#v2LobbyLeft [data-lq="studio"]').click();
   await expect(page.locator('#v2StudioCv')).toBeVisible();
+  await expect(page.locator('#v2StBond')).toHaveCount(0);
   await expect(page.locator('#menu')).not.toContainText('덕질');
   await page.locator('[data-v2st="outfit"][data-v="pajama"]').click();
   await page.locator('[data-v2st="aura"][data-v="sakura"]').click();
@@ -503,5 +503,23 @@ test('V2 챕터·던전 7대 16비트 아레나 맵(이음새 0%) · 이야기 �
     return { bBottom: b ? b.bottom : 0, qTop: q ? q.top : 999 };
   });
   expect(hudRects.qTop).toBeGreaterThanOrEqual(hudRects.bBottom);
+
+  // 모바일 로비(390x844): #v2PetBar 완전 제거 + 상단 재화바(#tbar)와 타이틀(.ttl) 및 좌측 퀵메뉴(#v2LobbyLeft)와 플레이카드(#tbtns) 비겹침 검증
+  await page.evaluate(() => { G.state = 'title'; showTitle(); });
+  await expect(page.locator('#v2PetBar')).toHaveCount(0);
+  const lobbyRects = await page.evaluate(() => {
+    const tbar = document.querySelector('#title #tbar')?.getBoundingClientRect();
+    const ttl = document.querySelector('#title .ttl')?.getBoundingClientRect();
+    const lrail = document.querySelector('#v2LobbyLeft')?.getBoundingClientRect();
+    const tbtns = document.querySelector('#title #tbtns')?.getBoundingClientRect();
+    return {
+      tbarBottom: tbar ? tbar.bottom : 0,
+      ttlTop: ttl ? ttl.top : 999,
+      lrailBottom: lrail ? lrail.bottom : 0,
+      tbtnsTop: tbtns ? tbtns.top : 999
+    };
+  });
+  expect(lobbyRects.ttlTop).toBeGreaterThanOrEqual(lobbyRects.tbarBottom - 2);
+  expect(lobbyRects.tbtnsTop).toBeGreaterThanOrEqual(lobbyRects.lrailBottom);
   expect(errs).toEqual([]);
 });

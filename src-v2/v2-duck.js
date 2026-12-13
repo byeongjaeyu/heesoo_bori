@@ -148,48 +148,20 @@ const V2_PET_FX = {
 
 function v2TriggerPetAction(kind) {
   if (typeof audioInit === 'function') audioInit();
-  const prevLv = v2BondInfo().lv;
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   const now = (typeof G !== 'undefined' && G.time) || 0;
 
   if (kind === 'pet') {
-    V2_DUCK.bond = (V2_DUCK.bond || 0) + 2;
-    V2_DUCK.pets = (V2_DUCK.pets || 0) + 1;
     V2_PET_FX.action = 'pet'; V2_PET_FX.t = now; V2_PET_FX.dur = 1.25;
     V2_PET_FX.bubbleWho = 'bori'; V2_PET_FX.bubbleTxt = pick(V2_BORI_LINES.pet); V2_PET_FX.bubbleT = now + 2.4;
     if (typeof sfx === 'function') sfx('bark');
     v2SpawnLobbyHearts(14, 0, 7, '#ff6fa8');
-  } else if (kind === 'treat') {
-    V2_DUCK.bond = (V2_DUCK.bond || 0) + 4;
-    V2_DUCK.treats = (V2_DUCK.treats || 0) + 1;
-    V2_PET_FX.action = 'treat'; V2_PET_FX.t = now; V2_PET_FX.dur = 1.65;
-    V2_PET_FX.bubbleWho = 'bori'; V2_PET_FX.bubbleTxt = pick(V2_BORI_LINES.treat); V2_PET_FX.bubbleT = now + 2.6;
-    if (typeof sfx === 'function') sfx('eat');
-    v2SpawnLobbyHearts(14, -4, 9, '#ffb84d');
-  } else if (kind === 'play') {
-    V2_DUCK.bond = (V2_DUCK.bond || 0) + 3;
-    V2_DUCK.plays = (V2_DUCK.plays || 0) + 1;
-    V2_PET_FX.action = 'play'; V2_PET_FX.t = now; V2_PET_FX.dur = 2.0;
-    V2_PET_FX.bubbleWho = 'bori'; V2_PET_FX.bubbleTxt = pick(V2_BORI_LINES.play); V2_PET_FX.bubbleT = now + 2.6;
-    if (typeof sfx === 'function') { sfx('pop'); setTimeout(() => sfx('bark'), 220); }
-    v2SpawnLobbyHearts(22, -2, 7, '#7cd96a');
   } else if (kind === 'hee') {
-    V2_DUCK.bond = (V2_DUCK.bond || 0) + 1;
     V2_PET_FX.action = 'hee'; V2_PET_FX.t = now; V2_PET_FX.dur = 1.1;
     V2_PET_FX.bubbleWho = 'hee'; V2_PET_FX.bubbleTxt = pick(V2_BORI_LINES.hee); V2_PET_FX.bubbleT = now + 2.4;
     if (typeof sfx === 'function') sfx('ding');
     v2SpawnLobbyHearts(-10, -10, 6, '#ff85b3');
   }
-
-  v2SaveDuck();
-  const newInfo = v2BondInfo();
-  if (newInfo.lv > prevLv) {
-    if (typeof sfx === 'function') sfx('lvl');
-    if (typeof toast === 'function') toast(`🐾 보리 친밀도 Lv.${newInfo.lv} 「${newInfo.ko}」 달성!`, 'lvl');
-  }
-  // 스튜디오가 열려 있으면 친밀도 수치 갱신
-  const stBond = document.querySelector('#v2StBond');
-  if (stBond) stBond.innerHTML = v2StudioBondInner();
 }
 
 function v2SpawnLobbyHearts(ox, oy, count, col) {
@@ -416,48 +388,13 @@ function v2RenderLobbyPetOverlay(mid, gy, T) {
   }
 }
 
-/** 로비 하단 「🐾 보리 돌보기」 미니 인터랙션 바 생성/동기화 */
+/** 로비 보리 돌보기 바(#v2PetBar) 제거 — 메인 플레이 카드 겹침 해소 및 무의미한 무한 쓰다듬기 UI 정리 */
 function v2SyncPetBar() {
+  const bar = $('#v2PetBar');
+  if (bar) bar.remove();
   const titleEl = $('#title');
   if (!titleEl) return;
-  const saved = typeof hasSave === 'function' && hasSave();
-  let bar = $('#v2PetBar');
-  if (!saved) {
-    if (bar) bar.remove();
-    return;
-  }
-  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
-  const bi = v2BondInfo();
-  if (!bar) {
-    bar = document.createElement('div');
-    bar.id = 'v2PetBar';
-    titleEl.appendChild(bar);
-    bar.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('[data-v2pet]');
-      if (!btn) return;
-      const act = btn.getAttribute('data-v2pet');
-      if (act === 'studio') {
-        if (typeof audioInit === 'function') audioInit();
-        if (typeof sfx === 'function') sfx('select');
-        lobbyMenu('studio');
-        return;
-      }
-      v2TriggerPetAction(act);
-    });
-  }
-  bar.innerHTML = `<div class="v2pb-bond" title="${isEn ? 'Bori Bond Level' : '보리 친밀도'}">`
-    + `<span class="v2pb-lv">♥ Lv.${bi.lv}</span>`
-    + `<span class="v2pb-nm">${isEn ? bi.en : bi.ko}</span>`
-    + `<i class="v2pb-bar"><b style="width:${bi.pct}%"></b></i>`
-    + `</div>`
-    + `<div class="v2pb-acts">`
-    + `<button type="button" data-v2pet="pet" title="${isEn ? 'Pet Bori' : '쓰다듬기'}">✋<span>${isEn ? 'Pet' : '쓰다듬기'}</span></button>`
-    + `<button type="button" data-v2pet="treat" title="${isEn ? 'Give Treat' : '간식 주기'}">🍖<span>${isEn ? 'Treat' : '간식'}</span></button>`
-    + `<button type="button" data-v2pet="play" title="${isEn ? 'Play Fetch' : '공놀이'}">🎾<span>${isEn ? 'Fetch' : '공놀이'}</span></button>`
-    + `<button type="button" class="st" data-v2pet="studio" title="${isEn ? 'Dress-Up & Photo Studio' : '코디 · 포토 스튜디오'}">🎀<span>${isEn ? 'Dress-Up' : '코디'}</span></button>`
-    + `</div>`;
-
-  // 로비 중앙 희수/보리 직접 터치 영역 (투명 클릭존)
+  // 로비 중앙 희수/보리 직접 터치 시 가벼운 점프·말풍선 리액션만 유지 (무한 친밀도 게이지 없음)
   if (!titleEl.dataset.v2TapBound) {
     titleEl.dataset.v2TapBound = '1';
     titleEl.addEventListener('click', (ev) => {
@@ -465,7 +402,7 @@ function v2SyncPetBar() {
       const r = titleEl.getBoundingClientRect();
       const rx = (ev.clientX - r.left) / Math.max(1, r.width);
       const ry = (ev.clientY - r.top) / Math.max(1, r.height);
-      if (ry > 0.34 && ry < 0.78 && rx > 0.32 && rx < 0.68) {
+      if (ry > 0.34 && ry < 0.74 && rx > 0.32 && rx < 0.68) {
         v2TriggerPetAction(rx >= 0.5 ? 'pet' : 'hee');
       }
     });
@@ -474,16 +411,6 @@ function v2SyncPetBar() {
 
 // ---------- 메뉴 > 「🎀 코디」 스튜디오 탭 (라이브 프리뷰 · 희수 코디 · 보리 의상 · 폴라로이드 촬영) ----------
 let V2_STUDIO_RAF = 0;
-
-function v2StudioBondInner() {
-  const isEn = typeof LANG !== 'undefined' && LANG === 'en';
-  const bi = v2BondInfo();
-  return `<div class="v2st-btop"><b>🐾 ${isEn ? 'Bori Bond' : '보리 친밀도'} <span>Lv.${bi.lv} · ${isEn ? bi.en : bi.ko}</span></b><em>♥ ${bi.bond}</em></div>`
-    + `<div class="v2st-bbar"><i style="width:${bi.pct}%"></i></div>`
-    + `<div class="v2st-bstat"><span>✋ ${V2_DUCK.pets || 0}</span><span>🍖 ${V2_DUCK.treats || 0}</span><span>🎾 ${V2_DUCK.plays || 0}</span>`
-    + `<button type="button" class="btn pk sm" data-v2st-pet="pet">✋ ${isEn ? 'Pet' : '쓰다듬기'}</button>`
-    + `<button type="button" class="btn sm" data-v2st-pet="treat">🍖 ${isEn ? 'Treat' : '간식'}</button></div>`;
-}
 
 function v2RenderStudioTab(body) {
   const isEn = typeof LANG !== 'undefined' && LANG === 'en';
@@ -545,7 +472,6 @@ function v2RenderStudioTab(body) {
     + `<div class="v2st-posebar"><div class="v2st-grp"><em>${isEn ? 'Pose' : '포즈'}</em>${poseHtml}</div><div class="v2st-grp"><em>${isEn ? 'Frame' : '프레임'}</em>${frameHtml}</div></div>`
     + `<div class="v2st-caprow"><input id="v2StCap" type="text" maxlength="28" value="${esc(V2_DUCK.caption || '')}" placeholder="${isEn ? 'Polaroid caption...' : '폴라로이드 한 줄 코멘트...'}"><button type="button" class="btn pk sm" id="v2SnapBtn">📸 ${isEn ? 'Polaroid' : '포토카드 찍기'}</button></div>`
     + `</div>`
-    + `<div class="v2st-bond" id="v2StBond">${v2StudioBondInner()}</div>`
     + `</div>`
     + `<div class="v2st-right">`
     + `<div class="v2st-sec"><div class="v2st-ttl">👗 ${isEn ? 'Heesu Outfits' : '희수 코디 의상'} <small>${isEn ? '4 exclusive looks + job outfits · keeps job & skill' : '전용 코디 4종 + 전직 의상 · 실제 직업/스킬 유지'}</small></div><div id="v2StJobNote">${jobNoteHtml()}</div><div class="v2st-grid">${outfitHtml}</div></div>`
@@ -591,11 +517,6 @@ function v2RenderStudioTab(body) {
             }
           }
         }
-        return;
-      }
-      const petBtn = ev.target.closest('[data-v2st-pet]');
-      if (petBtn) {
-        v2TriggerPetAction(petBtn.getAttribute('data-v2st-pet'));
         return;
       }
       const tagBtn = ev.target.closest('[data-v2st-tag]');
@@ -819,7 +740,7 @@ function v2OpenPolaroidModal() {
   g.fillStyle = fr.accent;
   g.font = '800 25px "V2Game", sans-serif';
   const lvTxt = pd ? `Lv.${pd.lv}` : 'Lv.1';
-  const subTxt = `${nick} (${lvTxt})  ·  🐾 ${isEn ? bi.en : bi.ko} Lv.${bi.lv} (♥ ${bi.bond})`;
+  const subTxt = `${nick} (${lvTxt})  ·  🐾 ${isEn ? 'Heesu & Bori V2' : '희수와 보리의 대모험 V2'}`;
   g.fillText(subTxt, W / 2, 948);
 
   // 하단 미니 하트 장식

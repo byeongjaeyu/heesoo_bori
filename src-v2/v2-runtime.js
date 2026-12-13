@@ -2407,7 +2407,8 @@ function showTitle() {
     leftRail.innerHTML = `<button class="v2lq" data-lq="rank"><img src="${v2Url('ui/trophy.png')}" alt=""><span>${isEn ? 'Rank' : '랭킹'}</span></button>`
       + `<button class="v2lq" data-lq="plaza"><img src="${v2Url('ui/chat.png')}" alt=""><span>${isEn ? 'Plaza' : '광장'}</span></button>`
       + `<button class="v2lq" data-lq="story"><img src="${v2Url('ui/bubble.png')}" alt=""><span>${isEn ? 'Story' : '이야기'}</span></button>`
-      + `<button class="v2lq" data-lq="daily"><img src="${v2Url('ui/cal.png')}" alt=""><span>${isEn ? 'Daily' : '출석'}</span>${dn ? `<em class="v2rdot"></em>` : ''}</button>`;
+      + `<button class="v2lq" data-lq="daily"><img src="${v2Url('ui/cal.png')}" alt=""><span>${isEn ? 'Daily' : '출석'}</span>${dn ? `<em class="v2rdot"></em>` : ''}</button>`
+      + `<button class="v2lq" data-lq="studio"><img src="${v2Url('ui/heart.png')}" alt=""><span>${isEn ? 'Dress-Up' : '코디'}</span></button>`;
     leftRail.onclick = (ev) => {
       const b = ev.target.closest('[data-lq]');
       if (!b) return;
@@ -2418,6 +2419,7 @@ function showTitle() {
       else if (k === 'plaza' && typeof plazaOpen === 'function') plazaOpen();
       else if (k === 'story') lobbyMenu('story');
       else if (k === 'daily' && typeof dailyOpen === 'function') dailyOpen();
+      else if (k === 'studio') lobbyMenu('studio');
     };
   } else if (leftRail) {
     leftRail.remove();

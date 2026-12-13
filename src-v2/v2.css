@@ -2140,8 +2140,8 @@ body.v2 #mbody[data-v2tab="food"] .card {
 
 /* --- 태블릿/모바일 반응형 (760px 이하): 썸-리치 하단 1탭 레일 + 컴팩트 비대칭 로비 --- */
 @media (max-width: 760px) {
-  body.v2 #title .ttl { top: calc(var(--sat) + 104px) !important; }
-  body.v2 #title .ttl h1 { font-size: 21px !important; }
+  body.v2 #title .ttl { top: calc(var(--sat) + 144px) !important; }
+  body.v2 #title .ttl h1 { font-size: 20px !important; }
   body.v2 #title #tbar {
     flex-wrap: wrap !important;
     gap: 6px !important;
@@ -2150,7 +2150,7 @@ body.v2 #mbody[data-v2tab="food"] .card {
   body.v2 #title #tbar .tcur { order: 3; width: 100% !important; margin-left: 0 !important; }
   body.v2 #title #tbar .tgear { order: 2; }
   #v2LobbyLeft {
-    top: calc(var(--sat) + 168px);
+    top: calc(var(--sat) + 206px);
     left: calc(var(--sal) + 10px);
     gap: 6px;
   }
@@ -2161,7 +2161,7 @@ body.v2 #mbody[data-v2tab="food"] .card {
     gap: 4px;
   }
   .v2lq img { width: 22px; height: 22px; }
-  body.v2 #title #tsideR { top: calc(var(--sat) + 168px) !important; right: calc(var(--sar) + 10px) !important; }
+  body.v2 #title #tsideR { top: calc(var(--sat) + 206px) !important; right: calc(var(--sar) + 10px) !important; }
   body.v2 #title #tbtns {
     left: calc(var(--sal) + 12px) !important;
     right: calc(var(--sar) + 12px) !important;
