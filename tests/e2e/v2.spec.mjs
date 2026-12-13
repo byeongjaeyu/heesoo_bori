@@ -285,3 +285,130 @@ test('V1 메인페이지(dist/index.html): V2 페이스리프트 소개 모달 &
   await expect(page.locator('#v1V2Modal')).toBeHidden();
   expect(errs).toEqual([]);
 });
+
+test('V2 직업 스킬(#bJob) 실제 전직 엄격 동기화 · 코디 오버라이드 분리 · 전직 변경 시 자동 리셋', async ({ page }) => {
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await withSave(page, URL_V2, { lv: 60, job: 'fish', boriJoined: true });
+  await page.evaluate(() => {
+    V2_DUCK.outfit = 'cheer';
+    v2SaveDuck();
+  });
+  await enterZone(page, 0);
+  await page.evaluate(() => { updateHUD(); });
+
+  // 외형은 응원단장 코디여도 실제 전직이 낚시왕이면 #bJob은 반드시 챔질 + fish 초상화!
+  const hudJob = await page.evaluate(() => ({
+    realJob: v2RealJob(G.pd),
+    outfitJob: v2ActiveJob(G.pd),
+    btnText: document.querySelector('#bJob small')?.textContent,
+    btnImg: document.querySelector('#bJob img')?.getAttribute('src')
+  }));
+  expect(hudJob.realJob).toBe('fish');
+  expect(hudJob.outfitJob).toBe('cheer');
+  expect(hudJob.btnText).toBe('챔질');
+  expect(hudJob.btnImg).toContain('jobs/fish/portrait.png');
+
+  // 메뉴 히어로 바 & 장비창에도 실제 직업(낚시왕) + 🎀 코디 배지로 명확히 표시
+  await page.evaluate(() => { openMenu('equip'); });
+  const heroInfo = await page.evaluate(() => ({
+    jtag: document.querySelector('#v2MenuHero .jtag')?.textContent,
+    codi: document.querySelector('#v2MenuHero .v2mh-codi')?.textContent,
+    eqJtag: document.querySelector('.v2eq-jtag .jtag')?.textContent
+  }));
+  expect(heroInfo.jtag).toBe('낚시왕');
+  expect(heroInfo.codi).toContain('코디');
+  expect(heroInfo.eqJtag).toBe('낚시왕');
+
+  // 전직 변경(jobSet → cheer) 시 코디가 자동으로 auto 리셋되고 #bJob도 떼창으로 즉시 동기화!
+  await page.evaluate(() => {
+    jobSet(G.pd, 'cheer');
+    closeMenu();
+    updateHUD();
+  });
+  const afterSwitch = await page.evaluate(() => ({
+    outfit: V2_DUCK.outfit,
+    realJob: v2RealJob(G.pd),
+    btnText: document.querySelector('#bJob small')?.textContent,
+    btnImg: document.querySelector('#bJob img')?.getAttribute('src')
+  }));
+  expect(afterSwitch.outfit).toBe('auto');
+  expect(afterSwitch.realJob).toBe('cheer');
+  expect(afterSwitch.btnText).toBe('떼창');
+  expect(afterSwitch.btnImg).toContain('jobs/cheer/portrait.png');
+  expect(errs).toEqual([]);
+});
+
+test('V2 전 보스 16비트 스프라이트(불펜·웨딩케이크·타워·레이드) & 보스 UI(#dboss·#tower·#bossBar) 검증', async ({ page }) => {
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await withSave(page, URL_V2, {
+    lv: 90, cleared: 2, chClr: { 1: 1, 2: 1, 3: 1, 4: 1 }, job: 'fish', boriJoined: true
+  });
+
+  // 1) 주요 보스 16비트 V2 URL 매핑 검증 (구 도트 data:image 폴백 0개!)
+  const urls = await page.evaluate(() => ({
+    evmaster: raidBossURL('evmaster'),
+    kingbream: raidBossURL('kingbream'),
+    bullpen: raidBossURL('bullpen'),
+    weddingcake: raidBossURL('weddingcake'),
+    boss2: raidBossURL('boss2'),
+    grouper: raidBossURL('grouper'),
+    truck: raidBossURL('truck'),
+    chickboss: raidBossURL('chickboss'),
+    cheerleader: raidBossURL('cheerleader'),
+    raincloud: raidBossURL('raincloud'),
+    gladiator: raidBossURL('gladiator'),
+    snooze: raidBossURL('snooze')
+  }));
+  expect(urls.evmaster).toContain('bosses/mascot.png');
+  expect(urls.kingbream).toContain('bosses/kingbream.png');
+  expect(urls.bullpen).toContain('bosses/bullpen.png');
+  expect(urls.weddingcake).toContain('bosses/weddingcake.png');
+  expect(urls.boss2).toContain('bosses/teacup.png');
+  expect(urls.grouper).toContain('bosses/grouper.png');
+  expect(urls.truck).toContain('bosses/truck.png');
+  expect(urls.chickboss).toContain('bosses/chickbox.png');
+  expect(urls.cheerleader).toContain('bosses/leader.png');
+  expect(urls.raincloud).toContain('bosses/raincloud.png');
+  expect(urls.gladiator).toContain('bosses/gladiator.png');
+  expect(urls.snooze).toContain('bosses/clock.png');
+
+  // 2) 로비 도전 시트 4개 보스 던전 아이콘 모두 V2 PNG
+  await page.locator('#tPlay').click();
+  const sheetImgs = await page.evaluate(() =>
+    [...document.querySelectorAll('#tsheet .tdbimg')].map(i => i.getAttribute('src'))
+  );
+  expect(sheetImgs.length).toBe(4);
+  for (const s of sheetImgs) expect(s).toContain('v2-art/bosses/');
+
+  // 3) 보스 던전 모달(#dboss) — 3번(불펜), 4번(웨딩케이크) 정상 렌더
+  await page.evaluate(() => { G.pd = loadGame(); dbossInfo('ball'); });
+  await expect(page.locator('#dboss')).toBeVisible();
+  await expect(page.locator('#dboss .dbtop img')).toHaveAttribute('src', /bosses\/bullpen\.png/);
+  await page.evaluate(() => { dbossInfo('wed'); });
+  await expect(page.locator('#dboss .dbtop img')).toHaveAttribute('src', /bosses\/weddingcake\.png/);
+  await page.evaluate(() => { $('#dboss').hidden = true; });
+
+  // 4) 보스 타워(#tower) V2 UI 정상 렌더
+  await page.evaluate(() => { towerOpen(); });
+  await expect(page.locator('#tower')).toBeVisible();
+  const twSrc = await page.locator('#tower .twboss img').getAttribute('src');
+  expect(twSrc).toContain('v2-art/');
+  await page.evaluate(() => { $('#tower').hidden = true; });
+
+  // 5) 인게임 보스 체력바(#bossBar) — V2 보스 초상화 메달리온 + HP% 표시 검증
+  await enterZone(page, 0);
+  await page.evaluate(() => {
+    const e = spawnEnemy('bullpen', G.P.x, G.P.y - 80);
+    e.spawnT = 0;
+    G.boss = e;
+    updateHUD();
+  });
+  await expect(page.locator('#bossBar')).toBeVisible();
+  await expect(page.locator('#v2BossThumb')).toHaveAttribute('src', /bosses\/bullpen\.png/);
+  await expect(page.locator('#v2BossPct')).toHaveText('100%');
+  expect(errs).toEqual([]);
+});
+
+

@@ -44,6 +44,7 @@ const V2_PRELOAD = [
   'mons/bear_0.png', 'mons/bear_1.png',
   'mons/clown_0.png', 'mons/raccoon_0.png',
   'bosses/mascot.png', 'bosses/parade.png', 'bosses/raincloud.png', 'bosses/kingbream.png', 'bosses/hus.png',
+  'bosses/bullpen.png', 'bosses/weddingcake.png', 'bosses/teacup.png', 'bosses/grouper.png',
   'props/fountain.png', 'props/gate.png', 'props/tree.png', 'props/lamp.png', 'props/bench.png', 'props/planter.png',
   'maps/park.jpg', 'maps/sea.jpg', 'maps/garden.jpg',
   'ui/sword.png', 'ui/paw.png', 'ui/dash.png', 'ui/churro.png', 'ui/coin.png', 'ui/magic.png', 'ui/hp_pot.png', 'ui/mp_pot.png', 'ui/crit_star.png',
@@ -52,14 +53,37 @@ const V2_PRELOAD = [
 ];
 for (const p of V2_PRELOAD) v2Img(p);
 
-/** 현재 활성 직업 ID (덕질 외형 코디가 지정돼 있으면 스탯은 그대로 두고 외형 룩만 오버라이드!) */
+/** 실제 전직 직업 ID (코디 오버라이드 무시 · 직업 배지·스킬·스탯 표시에만 사용!) */
+function v2RealJob(pd) {
+  const src = pd || (typeof G !== 'undefined' && G.state === 'title' && typeof TITLE_PD !== 'undefined' && TITLE_PD ? TITLE_PD : null)
+    || (typeof G !== 'undefined' ? G.pd : null)
+    || (typeof TITLE_PD !== 'undefined' ? TITLE_PD : null);
+  const j = src && typeof jobOf === 'function' ? jobOf(src) : (src && src.job);
+  return (j && V2_JOBS.includes(j)) ? j : '';
+}
+
+/** 현재 외형 표시용 직업 ID (덕질 외형 코디가 지정돼 있으면 외형 스프라이트만 오버라이드) */
 function v2ActiveJob(pd) {
   if (typeof V2_DUCK !== 'undefined' && V2_DUCK.outfit && V2_DUCK.outfit !== 'auto') {
     return V2_DUCK.outfit === 'base' ? '' : (V2_JOBS.includes(V2_DUCK.outfit) ? V2_DUCK.outfit : '');
   }
-  const src = pd || G.pd || (typeof TITLE_PD !== 'undefined' ? TITLE_PD : null);
-  const j = src && typeof jobOf === 'function' ? jobOf(src) : (src && src.job);
-  return (j && V2_JOBS.includes(j)) ? j : '';
+  return v2RealJob(pd);
+}
+
+/** 전직 변경 시 덕질 외형 코디가 이전 직업에 고정돼 혼동되지 않도록 자동으로 새 전직 의상·스킬과 동기화 */
+function jobSet(pd, id) {
+  const got = __orig_jobSet(pd, id);
+  if (got !== false) {
+    if (typeof V2_DUCK !== 'undefined' && V2_DUCK.outfit && V2_DUCK.outfit !== 'auto') {
+      V2_DUCK.outfit = 'auto';
+      if (typeof v2SaveDuck === 'function') v2SaveDuck();
+    }
+    if (typeof V2_FIGHTER_CACHE === 'object') {
+      for (const k in V2_FIGHTER_CACHE) delete V2_FIGHTER_CACHE[k];
+    }
+    if (typeof v2SyncJobSkillBtn === 'function') v2SyncJobSkillBtn(pd);
+  }
+  return got;
 }
 
 /** 장비(eq)만으로 직업을 추정 (PvP/동료 초상화용) */
@@ -131,6 +155,14 @@ function faceURL(who) {
   if (who === 'nurse') return v2Url('portraits/nurse.png');
   if (who === 'master') return v2Url('bosses/mascot.png');
   if (who === 'kingbream') return v2Url('bosses/kingbream.png');
+  if (who === 'bullpen') return v2Url('bosses/bullpen.png');
+  if (who === 'cake' || who === 'weddingcake') return v2Url('bosses/weddingcake.png');
+  if (who === 'grouper') return v2Url('bosses/grouper.png');
+  if (who === 'teacup') return v2Url('bosses/teacup.png');
+  if (who === 'gladiator') return v2Url('bosses/gladiator.png');
+  if (who === 'clock' || who === 'snooze') return v2Url('bosses/clock.png');
+  if (who === 'gphone' || who === 'gamelord') return v2Url('bosses/gphone.png');
+  if (who === 'parrot') return v2Url('bosses/parrot.png');
   if (who === 'mon') return v2Url('mons/slime_0.png');
   return __orig_faceURL(who);
 }
@@ -264,12 +296,45 @@ function fighterURL(snap, scale) {
   }
 }
 
-/** 월드보스 · 보스 던전 · 로비 도전 시트 보스 초상화 (16비트 V2 보스 이미지 적용) */
+/** 월드보스 · 보스 던전 · 보스 타워 · 로비 도전 시트 보스 초상화 (전 보스 16비트 V2 이미지 적용!) */
 const V2_BOSS_MAP = {
-  mascot: 'bosses/mascot.png', boss4: 'bosses/mascot.png', ev_boss: 'bosses/mascot.png',
+  // 보스 던전 1~4 (에버랜드 · 돌돔 · 야구장 불펜 · 7단 웨딩케이크)
+  evmaster: 'bosses/mascot.png', mascot: 'bosses/mascot.png', ev_boss: 'bosses/mascot.png',
+  kingbream: 'bosses/kingbream.png', sea_boss: 'bosses/kingbream.png',
+  bullpen: 'bosses/bullpen.png', ball_boss: 'bosses/bullpen.png',
+  weddingcake: 'bosses/weddingcake.png', cake: 'bosses/weddingcake.png', wed_boss: 'bosses/weddingcake.png',
+  // 1장 & 보스 타워 1~4층
+  boss1: 'mons/balloon_0.png', balloon: 'mons/balloon_0.png',
+  boss2: 'bosses/teacup.png', teacup: 'bosses/teacup.png',
+  boss3: 'mons/bear_0.png', bear: 'mons/bear_0.png',
+  boss4: 'bosses/mascot.png', clown: 'bosses/mascot.png',
   parade: 'bosses/parade.png',
-  raincloud: 'bosses/raincloud.png',
-  kingbream: 'bosses/kingbream.png', sea_boss: 'bosses/kingbream.png'
+  // 2장 & 보스 타워 5~8층
+  truck: 'bosses/truck.png',
+  breamking: 'bosses/bream.png', bream: 'bosses/bream.png',
+  bassgen: 'bosses/kingbream.png', bass: 'bosses/kingbream.png',
+  grouper: 'bosses/grouper.png',
+  // 3장 & 보스 타워 9~12층
+  cutking: 'bosses/cutking.png', cutter: 'bosses/cutking.png',
+  chickboss: 'bosses/chickbox.png', chickbox: 'bosses/chickbox.png',
+  cheerleader: 'bosses/leader.png', leader: 'bosses/leader.png',
+  raincloud: 'bosses/raincloud.png', cloud: 'bosses/raincloud.png',
+  // 4장 (웨딩 준비)
+  feeking: 'bosses/gphone.png', addon: 'bosses/gphone.png',
+  parrot: 'bosses/parrot.png',
+  tuxboss: 'bosses/tux.png', tux: 'bosses/tux.png',
+  gamelord: 'bosses/gphone.png', gphone: 'bosses/gphone.png',
+  // 5장 (어린 시절 꿈)
+  tagger: 'bosses/tux.png', shadowkid: 'bosses/tux.png',
+  fishdream: 'bosses/ghostfish.png', ghostfish: 'bosses/ghostfish.png',
+  bigbro: 'npcs/bro.png',
+  snooze: 'bosses/clock.png', clock: 'bosses/clock.png',
+  // 6장 (유럽 신혼여행)
+  overweight: 'bosses/carrier.png', carrier: 'bosses/carrier.png',
+  thamescod: 'bosses/bream.png', cod: 'bosses/bream.png',
+  badshot: 'bosses/gphone.png', photo: 'bosses/gphone.png',
+  stairboss: 'bosses/carrier.png', stairs: 'bosses/carrier.png',
+  gladiator: 'bosses/gladiator.png'
 };
 const raidBossURL = boss => {
   const sprKey = (typeof MONS !== 'undefined' && MONS[boss] && MONS[boss].spr) || boss;
@@ -499,7 +564,7 @@ function drawBoriAt(x, y, pose, face, t, o) {
   }
 }
 
-// ---------- 4. 16비트 애니메이션 몬스터 & 보스 ----------
+// ---------- 4. 16비트 애니메이션 몬스터 & 전 보스(던전 1~4 · 타워 · 레이드 · 1~6장) ----------
 const V2_MON_ANIM = {
   slime:   { frames: ['mons/slime_0.png', 'mons/slime_1.png'], h: 23, fps: 4.2, float: 2.2 },
   balloon: { framesA: ['mons/balloon_0.png', 'mons/balloon_1.png'], framesB: ['mons/balloonb_0.png', 'mons/balloonb_1.png'], h: 28, fps: 3.4, float: 3.2 },
@@ -507,15 +572,60 @@ const V2_MON_ANIM = {
   bear:    { frames: ['mons/bear_0.png', 'mons/bear_1.png'], h: 30, fps: 5.5, float: 0 },
   clown:   { frames: ['mons/clown_0.png'], h: 30, fps: 4.5, float: 1.5 },
   raccoon: { frames: ['mons/raccoon_0.png'], h: 27, fps: 6, float: 1.2 },
-  mascot:  { frames: ['bosses/mascot.png'], h: 56, fps: 3, float: 0, boss: 1 },
-  parade:  { frames: ['bosses/parade.png'], h: 58, fps: 3, float: 0, boss: 1 },
-  raincloud: { frames: ['bosses/raincloud.png'], h: 50, fps: 3, float: 3, boss: 1 },
-  kingbream: { frames: ['bosses/kingbream.png'], h: 56, fps: 3, float: 2, boss: 1 }
+  mascot:  { frames: ['bosses/mascot.png'], h: 58, fps: 3, float: 0, boss: 1 },
+  parade:  { frames: ['bosses/parade.png'], h: 60, fps: 3, float: 0, boss: 1 },
+  raincloud: { frames: ['bosses/raincloud.png'], h: 54, fps: 3, float: 3, boss: 1 },
+  cloud:   { frames: ['bosses/raincloud.png'], h: 54, fps: 3, float: 3, boss: 1 },
+  kingbream: { frames: ['bosses/kingbream.png'], h: 58, fps: 3, float: 2.2, boss: 1 },
+  bullpen: { frames: ['bosses/bullpen.png'], h: 60, fps: 3.6, float: 1.5, boss: 1 },
+  weddingcake: { frames: ['bosses/weddingcake.png'], h: 64, fps: 3.2, float: 0, boss: 1 },
+  teacup:  { frames: ['bosses/teacup.png'], h: 52, fps: 4, float: 1.5, boss: 1 },
+  grouper: { frames: ['bosses/grouper.png'], h: 58, fps: 3.2, float: 2.5, boss: 1 },
+  truck:   { frames: ['bosses/truck.png'], h: 56, fps: 4.5, float: 0, boss: 1 },
+  leader:  { frames: ['bosses/leader.png'], h: 56, fps: 3.8, float: 0, boss: 1 },
+  gphone:  { frames: ['bosses/gphone.png'], h: 60, fps: 3.5, float: 3.2, boss: 1 },
+  parrot:  { frames: ['bosses/parrot.png'], h: 56, fps: 4.2, float: 3.5, boss: 1 },
+  tux:     { frames: ['bosses/tux.png'], h: 56, fps: 3.5, float: 2.6, boss: 1 },
+  clock:   { frames: ['bosses/clock.png'], h: 58, fps: 5, float: 1.2, boss: 1 },
+  gladiator: { frames: ['bosses/gladiator.png'], h: 58, fps: 3.6, float: 0, boss: 1 },
+  ghostfish: { frames: ['bosses/ghostfish.png'], h: 54, fps: 3.4, float: 3.4, boss: 1 }
+};
+
+/** 보스 전용 매핑 (일반 몹과 같은 spr을 쓰는 중간 보스도 보스 체격·전용 16비트 아트로 렌더링!) */
+const V2_BOSS_ANIM = {
+  boss1: { frames: ['mons/balloon_0.png', 'mons/balloon_1.png'], h: 54, fps: 3.4, float: 3.5, boss: 1 },
+  boss2: { frames: ['bosses/teacup.png'], h: 52, fps: 4, float: 1.5, boss: 1 },
+  boss3: { frames: ['mons/bear_0.png', 'mons/bear_1.png'], h: 56, fps: 4.5, float: 0, boss: 1 },
+  boss4: { frames: ['bosses/mascot.png'], h: 58, fps: 3, float: 0, boss: 1 },
+  breamking: { frames: ['bosses/bream.png'], h: 56, fps: 3.4, float: 2.2, boss: 1 },
+  bream: { frames: ['bosses/bream.png'], h: 56, fps: 3.4, float: 2.2, boss: 1 },
+  bassgen: { frames: ['bosses/kingbream.png'], h: 56, fps: 3.2, float: 2.2, boss: 1 },
+  bass: { frames: ['bosses/kingbream.png'], h: 56, fps: 3.2, float: 2.2, boss: 1 },
+  cutking: { frames: ['bosses/cutking.png'], h: 56, fps: 3.6, float: 0, boss: 1 },
+  cutter: { frames: ['bosses/cutking.png'], h: 56, fps: 3.6, float: 0, boss: 1 },
+  chickboss: { frames: ['bosses/chickbox.png'], h: 58, fps: 3.8, float: 1.2, boss: 1 },
+  chickbox: { frames: ['bosses/chickbox.png'], h: 58, fps: 3.8, float: 1.2, boss: 1 },
+  cheerleader: { frames: ['bosses/leader.png'], h: 56, fps: 3.8, float: 0, boss: 1 },
+  feeking: { frames: ['bosses/gphone.png'], h: 56, fps: 3.5, float: 2.8, boss: 1 },
+  addon: { frames: ['bosses/gphone.png'], h: 56, fps: 3.5, float: 2.8, boss: 1 },
+  tagger: { frames: ['bosses/tux.png'], h: 56, fps: 3.5, float: 2.2, boss: 1 },
+  shadowkid: { frames: ['bosses/tux.png'], h: 56, fps: 3.5, float: 2.2, boss: 1 },
+  bigbro: { frames: ['npcs/bro.png'], h: 54, fps: 3.5, float: 0, boss: 1 },
+  overweight: { frames: ['bosses/carrier.png'], h: 56, fps: 3.5, float: 0, boss: 1 },
+  carrier: { frames: ['bosses/carrier.png'], h: 56, fps: 3.5, float: 0, boss: 1 },
+  thamescod: { frames: ['bosses/bream.png'], h: 54, fps: 3.4, float: 2.5, boss: 1 },
+  cod: { frames: ['bosses/bream.png'], h: 54, fps: 3.4, float: 2.5, boss: 1 },
+  badshot: { frames: ['bosses/gphone.png'], h: 56, fps: 3.5, float: 2.5, boss: 1 },
+  photo: { frames: ['bosses/gphone.png'], h: 56, fps: 3.5, float: 2.5, boss: 1 },
+  stairboss: { frames: ['bosses/carrier.png'], h: 56, fps: 3.2, float: 0, boss: 1 },
+  stairs: { frames: ['bosses/carrier.png'], h: 56, fps: 3.2, float: 0, boss: 1 }
 };
 
 function drawEnemy(e) {
   if (e.rival) return drawRival(e);
-  const spec = V2_MON_ANIM[e.m && e.m.spr];
+  const sprKey = e.m && e.m.spr;
+  const eid = (typeof e.id === 'string' && e.id) ? e.id : '';
+  const spec = (e.boss && (V2_BOSS_ANIM[eid] || V2_BOSS_ANIM[sprKey])) || V2_MON_ANIM[sprKey];
   if (!spec) return __orig_drawEnemy(e);
 
   const hy = Math.round(e.hopY || 0);
@@ -909,9 +1019,12 @@ function v2EnhanceMenuUI() {
   body.dataset.v2tab = typeof MTAB !== 'undefined' ? MTAB : '';
 
   const isEn = typeof LANG !== 'undefined' && LANG === 'en';
-  const j = v2ActiveJob(pd);
+  const realJ = v2RealJob(pd);
+  const outfitJ = v2ActiveJob(pd);
   const nick = (typeof PV !== 'undefined' && PV.me && PV.me.nickname) || (isEn ? 'Heesu' : '희수');
-  const jTag = j && typeof jobTag === 'function' ? jobTag(j) : '';
+  const jTag = realJ && typeof jobTag === 'function' ? jobTag(realJ) : '';
+  const hasCodi = typeof V2_DUCK !== 'undefined' && V2_DUCK.outfit && V2_DUCK.outfit !== 'auto' && outfitJ !== realJ;
+  const codiBadge = hasCodi ? `<span class="v2mh-codi" title="${isEn ? 'Cosmetic outfit override active' : '외형 코디 적용 중 (실제 스킬은 전직 기준)'}">🎀 ${isEn ? 'Look' : '코디'}</span>` : '';
   let pw = 0;
   try { pw = pvpSnap().power; } catch (e) { }
 
@@ -923,7 +1036,7 @@ function v2EnhanceMenuUI() {
     panel.insertBefore(hero, panel.firstChild);
   }
   hero.innerHTML = `<img class="v2mh-pf" src="${faceURL('hee')}" alt="">`
-    + `<div class="v2mh-info"><div class="v2mh-top"><b>${esc(nick)}</b>${jTag}<span class="v2mh-lv">Lv.${pd.lv}${pd.aw ? ' ★' + pd.aw : ''}</span></div>`
+    + `<div class="v2mh-info"><div class="v2mh-top"><b>${esc(nick)}</b>${jTag}${codiBadge}<span class="v2mh-lv">Lv.${pd.lv}${pd.aw ? ' ★' + pd.aw : ''}</span></div>`
     + `<div class="v2mh-sub">⚔ ${isEn ? 'Combat Power' : '전투력'} <b>${pw.toLocaleString()}</b></div></div>`
     + `<div class="v2mh-cur"><span><img src="${v2Url('ui/coin.png')}" alt="">${hudGold(pd.gold)}</span><span><img src="${v2Url('ui/stone.png')}" alt="">${(pd.stones || 0).toLocaleString()}</span></div>`
     + `<button class="v2mh-x" data-m="close" aria-label="Close">✕</button>`;
@@ -1203,10 +1316,13 @@ function v2RenderMapleEquip() {
   const setEls = [...body.querySelectorAll('.eqset')];
 
   const curSel = (typeof ENH_SEL !== 'undefined' && SLOTS.includes(ENH_SEL.h)) ? ENH_SEL.h : SLOTS[0];
-  const j = v2ActiveJob(pd);
-  const heeSrc = v2Url(v2HeeRel('down_0', j));
+  const realJ = v2RealJob(pd);
+  const outfitJ = v2ActiveJob(pd);
+  const heeSrc = v2Url(v2HeeRel('down_0', outfitJ));
   const boriSrc = pd.boriJoined ? v2Url('bori/down_1.png') : '';
-  const jTag = j && typeof jobTag === 'function' ? jobTag(j) : '';
+  const jTag = realJ && typeof jobTag === 'function' ? jobTag(realJ) : '';
+  const hasCodi = typeof V2_DUCK !== 'undefined' && V2_DUCK.outfit && V2_DUCK.outfit !== 'auto' && outfitJ !== realJ;
+  const codiBadge = hasCodi ? `<span class="v2mh-codi">🎀 ${isEn ? 'Look' : '코디'}</span>` : '';
 
   const leftSlots = ['hat', 'armor', 'shoes'].filter(s => SLOTS.includes(s));
   const rightSlots = ['weapon', 'glove', 'bag', 'lens'].filter(s => SLOTS.includes(s));
@@ -1214,7 +1330,7 @@ function v2RenderMapleEquip() {
     + `<div class="v2eq-hd"><b>🛡 ${isEn ? 'Equipped Gear' : '착용 장비'}</b><small>${isEn ? 'Tap any slot for full stats & enhance' : '부위를 누르면 상세 스펙 · 강화 확인'}</small></div>`
     + `<div class="v2eq-stage">`
     + `<div class="v2eq-col">${leftSlots.map(s => v2EqSlotBtn(pd, s, curSel)).join('')}</div>`
-    + `<div class="v2eq-center"><div class="v2eq-av"><img class="v2eq-hee" src="${heeSrc}" alt="">${boriSrc ? `<img class="v2eq-bori" src="${boriSrc}" alt="">` : ''}</div>${jTag ? `<div class="v2eq-jtag">${jTag}</div>` : ''}</div>`
+    + `<div class="v2eq-center"><div class="v2eq-av"><img class="v2eq-hee" src="${heeSrc}" alt="">${boriSrc ? `<img class="v2eq-bori" src="${boriSrc}" alt="">` : ''}</div>${(jTag || codiBadge) ? `<div class="v2eq-jtag">${jTag}${codiBadge}</div>` : ''}</div>`
     + `<div class="v2eq-col">${rightSlots.map(s => v2EqSlotBtn(pd, s, curSel)).join('')}</div>`
     + `</div></div>`;
 
@@ -1866,6 +1982,55 @@ function showHUD(on) {
   const mw = $('#v2MinimapWrap'); if (mw) mw.hidden = !on;
 }
 
+/** 직업 스킬 버튼(#bJob)이 실제 전직(jobOf)과 항상 100% 일치하도록 보정 (코디 오버라이드와 완전 분리!) */
+function v2SyncJobSkillBtn(pd) {
+  const src = pd || (typeof G !== 'undefined' ? G.pd : null);
+  const bJob = $('#bJob');
+  if (!bJob || !src || typeof jobOf !== 'function' || typeof JOBS === 'undefined' || typeof JOB_SK === 'undefined') return;
+  const rj = jobOf(src);
+  if (!rj || !JOBS[rj] || !JOB_SK[rj]) return;
+  const wantSm = JOB_SK[rj].short;
+  const sm = bJob.querySelector('small');
+  if (sm && sm.textContent !== wantSm) sm.textContent = wantSm;
+  const im = bJob.querySelector('img');
+  const wantSrc = v2Url(`jobs/${rj}/portrait.png`);
+  if (im && im.getAttribute('src') !== wantSrc) im.src = wantSrc;
+  bJob.style.setProperty('--jc', JOBS[rj].color);
+}
+
+/** 인게임 보스 체력바(#bossBar)에 16비트 보스 초상화 메달리온 + HP% 표시 주입 */
+let V2_LAST_BOSS_KEY = '';
+function v2SyncBossBar() {
+  const bar = $('#bossBar');
+  if (!bar || bar.hidden) return;
+  const b = (typeof G !== 'undefined' && G.boss && !G.boss.dead) ? G.boss : null;
+  if (!b) return;
+  let wrap = bar.querySelector('.v2bb-row');
+  if (!wrap) {
+    const nm = $('#bossName');
+    const bb = bar.querySelector('.bb');
+    wrap = document.createElement('div');
+    wrap.className = 'v2bb-row';
+    wrap.innerHTML = `<div class="v2bb-av"><img id="v2BossThumb" alt=""></div><div class="v2bb-col"><div class="v2bb-top"><span class="v2bb-crown">👑</span><span class="v2bb-nm-slot"></span><span id="v2BossPct">100%</span></div><div class="v2bb-bar-slot"></div></div>`;
+    bar.innerHTML = '';
+    bar.appendChild(wrap);
+    if (nm) wrap.querySelector('.v2bb-nm-slot').appendChild(nm);
+    if (bb) wrap.querySelector('.v2bb-bar-slot').appendChild(bb);
+  }
+  const spr = b.m && b.m.spr;
+  const key = (typeof b.id === 'string' && b.id) ? b.id : (spr || 'boss4');
+  const th = $('#v2BossThumb');
+  if (th && (key !== V2_LAST_BOSS_KEY || !th.getAttribute('src'))) {
+    V2_LAST_BOSS_KEY = key;
+    th.src = raidBossURL(key);
+  }
+  const pctEl = $('#v2BossPct');
+  if (pctEl) {
+    const pct = b.raidDone ? 'CLEAR!' : (b.maxHp > 0 ? Math.max(0, Math.ceil(b.hp / b.maxHp * 100)) + '%' : '0%');
+    if (pctEl.textContent !== pct) pctEl.textContent = pct;
+  }
+}
+
 function setHudImages() {
   v2EnsureDom();
   __orig_setHudImages();
@@ -1881,6 +2046,7 @@ function setHudImages() {
     const w = G.pd.eq && G.pd.eq.weapon;
     wm.src = (!w || w === 'fist' || w === 'churros') ? v2Url('ui/churro.png') : itemURL(w);
   }
+  v2SyncJobSkillBtn(G.pd);
 }
 
 function updateHUD() {
@@ -1889,6 +2055,8 @@ function updateHUD() {
   if (gm && G.pd) gm.textContent = hudGold(G.pd.gold);
   const hpi = $('#bHP img'); if (hpi && !hpi.src.includes('hp_pot.png')) hpi.src = v2Url('ui/hp_pot.png');
   const mpi = $('#bMP img'); if (mpi && !mpi.src.includes('mp_pot.png')) mpi.src = v2Url('ui/mp_pot.png');
+  v2SyncJobSkillBtn(G.pd);
+  v2SyncBossBar();
   if (typeof v2UpdateDashHud === 'function') v2UpdateDashHud();
 }
 

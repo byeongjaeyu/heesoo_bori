@@ -566,6 +566,14 @@ function v2RenderStudioTab(body) {
 
   const tagPresets = ['보리 ♥', '솜뭉치', '우리집 막내', '에버랜드 짱'];
 
+  const jobNoteHtml = () => {
+    const rj = typeof v2RealJob === 'function' ? v2RealJob() : '';
+    const oj = typeof v2ActiveJob === 'function' ? v2ActiveJob() : '';
+    if (!rj || V2_DUCK.outfit === 'auto' || oj === rj || typeof JOBS === 'undefined' || !JOBS[rj]) return '';
+    const skNm = typeof JOB_SK !== 'undefined' && JOB_SK[rj] ? JOB_SK[rj].short : '';
+    return `<div class="v2st-jobnote"><span>🎀 ${isEn ? `Cosmetic look active · Actual job & skill: <b>${JOBS[rj].name}${skNm ? ` (${skNm})` : ''}</b>` : `외형 코디만 적용 중 · 실제 전직/스킬은 <b>${JOBS[rj].name}${skNm ? `(${skNm})` : ''}</b> 기준`}</span><button type="button" class="btn wh sm" data-v2st="outfit" data-v="auto">${isEn ? 'Match Job' : '전직 의상 복구'}</button></div>`;
+  };
+
   body.innerHTML = `<div class="v2st-wrap">`
     + `<div class="v2st-left">`
     + `<div class="v2st-stage-card">`
@@ -577,7 +585,7 @@ function v2RenderStudioTab(body) {
     + `<div class="v2st-bond" id="v2StBond">${v2StudioBondInner()}</div>`
     + `</div>`
     + `<div class="v2st-right">`
-    + `<div class="v2st-sec"><div class="v2st-ttl">👗 ${isEn ? 'Heesu Outfit Look' : '희수 외형 코디'} <small>${isEn ? 'Visual only · keeps job stats' : '스탯 그대로 · 원하는 전직 의상 자유 착용'}</small></div><div class="v2st-grid">${outfitHtml}</div></div>`
+    + `<div class="v2st-sec"><div class="v2st-ttl">👗 ${isEn ? 'Heesu Outfit Look' : '희수 외형 코디'} <small>${isEn ? 'Visual only · keeps job & skill' : '외형만 변경 · 실제 직업/스킬은 유지'}</small></div><div id="v2StJobNote">${jobNoteHtml()}</div><div class="v2st-grid">${outfitHtml}</div></div>`
     + `<div class="v2st-sec"><div class="v2st-ttl">✨ ${isEn ? 'Heesu Aura Effect' : '희수 오라 이펙트'}</div><div class="v2st-pills">${auraHtml}</div></div>`
     + `<div class="v2st-sec"><div class="v2st-ttl">🐾 ${isEn ? 'Bori Accessories' : '보리 소품 꾸미기'}</div><div class="v2st-pills">${accHtml}</div></div>`
     + `<div class="v2st-sec"><div class="v2st-ttl">🏷 ${isEn ? 'Bori Name Tag' : '보리 애칭 이름표'}</div>`
@@ -597,7 +605,29 @@ function v2RenderStudioTab(body) {
         V2_DUCK[k] = v;
         v2SaveDuck();
         if (typeof sfx === 'function') sfx('ui');
-        for (const el of wrap.querySelectorAll(`[data-v2st="${k}"]`)) el.classList.toggle('on', el === opt);
+        for (const el of wrap.querySelectorAll(`.v2st-grid [data-v2st="${k}"], .v2st-pills [data-v2st="${k}"], .v2st-bgs [data-v2st="${k}"], .v2st-posebar [data-v2st="${k}"]`)) {
+          el.classList.toggle('on', el.getAttribute('data-v') === v);
+        }
+        if (k === 'outfit') {
+          const jn = $('#v2StJobNote');
+          if (jn) jn.innerHTML = jobNoteHtml();
+          if (typeof v2EnhanceMenuUI === 'function' && G.pd) {
+            const heroCodi = document.querySelector('#v2MenuHero .v2mh-top');
+            if (heroCodi) {
+              const oldC = heroCodi.querySelector('.v2mh-codi');
+              const rj = typeof v2RealJob === 'function' ? v2RealJob(G.pd) : '';
+              const oj = typeof v2ActiveJob === 'function' ? v2ActiveJob(G.pd) : '';
+              const want = V2_DUCK.outfit !== 'auto' && oj !== rj;
+              if (want && !oldC) {
+                const sp = document.createElement('span');
+                sp.className = 'v2mh-codi';
+                sp.textContent = isEn ? '🎀 Look' : '🎀 코디';
+                const lv = heroCodi.querySelector('.v2mh-lv');
+                heroCodi.insertBefore(sp, lv || null);
+              } else if (!want && oldC) oldC.remove();
+            }
+          }
+        }
         return;
       }
       const petBtn = ev.target.closest('[data-v2st-pet]');

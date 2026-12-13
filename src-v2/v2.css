@@ -3109,5 +3109,439 @@ body.v2 #v2DashBtn.cd .v2dash-cd { display: flex; }
   body.v2 #v2DashBtn img { width: 22px; height: 22px; }
 }
 
+/* ===================== 직업/코디 구분 배지 (.v2mh-codi · .v2st-jobnote) ===================== */
+body.v2 .v2mh-codi {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe8f2, #f7bfd9);
+  border: 1.5px solid var(--v2-ink);
+  color: #7b2248;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.3;
+  box-shadow: 0 1px 0 rgba(59, 37, 24, .3);
+}
+body.v2 .v2eq-jtag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+body.v2 .v2st-jobnote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fff6e0, #f7e1b2);
+  border: 2px solid #c67a28;
+  color: #4f2a10;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+body.v2 .v2st-jobnote b { color: #b83d20; font-weight: 900; }
+body.v2 .v2st-jobnote .btn { flex: none; font-size: 11px !important; padding: 4px 8px !important; }
+
+/* ===================== V2 보스 UI 전면 리뉴얼 (#bossBar · #dboss · #raid · #tower · 도전 시트) ===================== */
+/* 1) 인게임 보스 체력바 (#bossBar) — 원목 명판 + 16비트 보스 초상화 메달리온 + HP% */
+body.v2 #bossBar {
+  top: calc(var(--sat) + 56px);
+  width: min(86vw, 410px);
+  padding: 6px 10px 7px 8px;
+  background: linear-gradient(180deg, #6d452a 0%, #4d2f1b 55%, #372011 100%);
+  border: 3px solid var(--v2-ink);
+  border-radius: 14px;
+  box-shadow: inset 0 2px 0 rgba(255, 228, 178, .35), 0 5px 0 rgba(36, 18, 8, .55), 0 8px 18px rgba(0, 0, 0, .35);
+  text-align: left;
+}
+body.v2 #bossBar .v2bb-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+body.v2 #bossBar .v2bb-av {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 10px;
+  border: 2.5px solid #f2c249;
+  background: radial-gradient(circle at 50% 45%, #fff3d2 0%, #d4a66a 65%, #7c4d26 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 2px 0 var(--v2-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px;
+}
+body.v2 #bossBar .v2bb-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 2px rgba(45, 22, 10, .45));
+}
+body.v2 #bossBar .v2bb-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+body.v2 #bossBar .v2bb-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+body.v2 #bossBar .v2bb-crown {
+  font-size: 13px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 0 var(--v2-ink));
+}
+body.v2 #bossBar .v2bb-nm-slot {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.v2 #bossBar #bossName {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #fff6dc;
+  letter-spacing: -.2px;
+  text-shadow: 1.5px 1.5px 0 var(--v2-ink), -1px -1px 0 var(--v2-ink);
+}
+body.v2 #bossBar #v2BossPct {
+  flex: none;
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffe46b;
+  background: rgba(28, 14, 6, .62);
+  border: 1.5px solid #d49635;
+  border-radius: 999px;
+  padding: 1px 7px;
+  line-height: 1.3;
+}
+body.v2 #bossBar .bb {
+  height: 13px;
+  background: #2b180e;
+  border: 2.5px solid var(--v2-ink);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, .55);
+}
+body.v2 #bossBar #bossF {
+  background: linear-gradient(180deg, #ff7961 0%, #e53935 55%, #b71c1c 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 224, 210, .55);
+  border-radius: 999px;
+  transition: width .12s ease-out;
+}
+body.v2 #bossBar.done #bossF {
+  background: linear-gradient(180deg, #fff08a 0%, #f5b324 60%, #c87b0a 100%) !important;
+}
+body.v2 #bossBar.done #bossName { color: #ffe46b; }
+
+/* 2) 보스 던전 · 월드보스 레이드 · 보스 타워 모달 백드롭 & 공통 패널 */
+body.v2 #dboss,
+body.v2 #dbossRes,
+body.v2 #raid,
+body.v2 #raidRes,
+body.v2 #tower,
+body.v2 #towerRes {
+  background: rgba(24, 13, 6, .72) !important;
+  backdrop-filter: blur(3px);
+}
+body.v2 #dboss .panel,
+body.v2 #raid .panel,
+body.v2 #tower .panel {
+  border-radius: 18px !important;
+  border: 3.5px solid var(--v2-ink) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 240, 210, .45), 0 10px 0 rgba(36, 18, 8, .55), 0 20px 44px rgba(10, 5, 2, .55) !important;
+}
+body.v2 #dbossBody,
+body.v2 #raidBody,
+body.v2 #towerBody {
+  padding: 12px 14px 16px !important;
+  gap: 10px !important;
+}
+
+/* 3) 보스 던전 입장 창 (#dboss) & 결과 창 (#dbossRes) */
+body.v2 .dbtop {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: linear-gradient(135deg, #6b4125 0%, #4a2a16 58%, #341d0f 100%) !important;
+  color: #fff8ea !important;
+  border: 3px solid var(--v2-ink) !important;
+  border-radius: 14px !important;
+  padding: 12px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 224, 178, .3), 0 4px 0 rgba(36, 18, 8, .42) !important;
+}
+body.v2 .dbtop img {
+  width: 88px !important;
+  height: 88px !important;
+  padding: 6px;
+  border-radius: 13px;
+  border: 2.5px solid #e5b34b;
+  background: radial-gradient(circle at 50% 45%, #fff5d8 0%, #e0ba82 70%, #8c5a2f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 3px 0 rgba(28, 14, 6, .55);
+  image-rendering: auto !important;
+  object-fit: contain;
+  flex: none;
+}
+body.v2 .dbtop b {
+  font-size: 17px !important;
+  color: #ffe47a !important;
+  text-shadow: 1.5px 1.5px 0 var(--v2-ink);
+}
+body.v2 .dbtop p {
+  margin: 5px 0 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+  color: #f7e8ce !important;
+}
+body.v2 .dbsec {
+  background: linear-gradient(180deg, #fffaf0, #f4e2c2) !important;
+  border: 2.5px solid var(--v2-ink) !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 0 rgba(59, 37, 24, .22) !important;
+}
+body.v2 .dbsec > b {
+  display: block;
+  margin-bottom: 6px !important;
+  font-size: 13.5px;
+  color: #7c3b16 !important;
+  border-bottom: 1.5px dashed #d6b68a;
+  padding-bottom: 4px;
+}
+body.v2 .dbsec p {
+  margin: 3px 0 !important;
+  font-size: 12.5px !important;
+  color: #4d301d !important;
+}
+body.v2 .dbcond {
+  font-size: 12.5px !important;
+  color: #4a2d1b;
+}
+body.v2 .dbcond li { margin: 4px 0 !important; font-weight: 700; }
+body.v2 .dbcond li.ok::before { color: #2d8638 !important; }
+body.v2 .dbcond li.no { color: #c03224 !important; }
+body.v2 .dbitems {
+  gap: 8px !important;
+  margin: 8px 0 !important;
+}
+body.v2 .dbit {
+  background: linear-gradient(180deg, #fffdf8, #f3e4c8);
+  border: 2px solid #c5a173;
+  border-radius: 10px;
+  padding: 6px 4px;
+  gap: 4px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75);
+}
+body.v2 .dbit img {
+  width: 38px !important;
+  height: 38px !important;
+  image-rendering: auto !important;
+  object-fit: contain;
+}
+body.v2 .dbit small {
+  font-size: 10.5px !important;
+  font-weight: 800;
+  line-height: 1.25;
+}
+body.v2 .eqtier { color: #8c725a !important; font-size: 11.5px; }
+body.v2 .eqtier.on { color: #b85410 !important; font-weight: 900 !important; }
+body.v2 .dbrec {
+  font-size: 12.5px !important;
+  font-weight: 800;
+  color: #6b472b !important;
+  background: rgba(255, 248, 232, .75);
+  border: 1.5px dashed #caa87b;
+  border-radius: 9px;
+  padding: 5px 10px;
+}
+body.v2 .dbgot {
+  background: linear-gradient(180deg, #fff6d2, #f5dc96) !important;
+  border: 2.5px solid #b57118 !important;
+  border-radius: 13px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .7), 0 3px 0 rgba(59, 37, 24, .32) !important;
+}
+body.v2 .dbgot img {
+  width: 54px !important;
+  height: 54px !important;
+  image-rendering: auto !important;
+}
+
+/* 4) 월드 보스 레이드 (#raid · #raidRes) */
+body.v2 .rdboss {
+  background: linear-gradient(135deg, #742c22 0%, #4d1e18 58%, #341310 100%) !important;
+  border: 3px solid var(--v2-ink) !important;
+  border-radius: 14px !important;
+  padding: 12px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 214, 178, .3), 0 4px 0 rgba(36, 18, 8, .44) !important;
+}
+body.v2 .rdboss img {
+  width: 96px !important;
+  height: 96px !important;
+  padding: 6px;
+  border-radius: 13px;
+  border: 2.5px solid #f0be4a;
+  background: radial-gradient(circle at 50% 45%, #fff2d6 0%, #dca96f 70%, #804825 100%);
+  box-shadow: 0 3px 0 rgba(28, 14, 6, .55);
+  image-rendering: auto !important;
+}
+body.v2 .rdboss small { color: #ffd4b8 !important; font-weight: 800; }
+body.v2 .rdboss b { color: #ffe680 !important; text-shadow: 1.5px 1.5px 0 var(--v2-ink); }
+body.v2 .rdboss span { color: #ffe399 !important; font-weight: 800; }
+body.v2 .rdhp {
+  height: 28px !important;
+  background: #2f1a12 !important;
+  border: 3px solid var(--v2-ink) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55);
+}
+body.v2 .rdhp i {
+  background: linear-gradient(180deg, #ff7d57 0%, #e43f35 55%, #b4201c 100%) !important;
+}
+body.v2 .rdhp.dead {
+  background: linear-gradient(180deg, #64b854, #3a8032) !important;
+}
+body.v2 .rdmine {
+  background: linear-gradient(180deg, #fffaf0, #f3e0bc);
+  border: 2px solid var(--v2-ink);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-weight: 800;
+  color: #4d2e18;
+}
+body.v2 .rdrow {
+  background: linear-gradient(180deg, #fffcf4, #f5e6ca) !important;
+  border: 2px solid #cfa97b !important;
+  border-radius: 10px !important;
+  padding: 7px 11px !important;
+  color: var(--v2-ink);
+}
+body.v2 .rdrow.mine {
+  background: linear-gradient(180deg, #fff3c2, #f7d97a) !important;
+  border-color: #c2781a !important;
+}
+body.v2 .rdbig { color: #c84020 !important; text-shadow: 1px 1px 0 rgba(255, 255, 255, .6); }
+
+/* 5) 보스 타워 (#tower · #towerRes) */
+body.v2 .twtop { gap: 10px !important; }
+body.v2 .twfl {
+  min-width: 96px !important;
+  background: linear-gradient(160deg, #8e5a2c 0%, #5e3819 60%, #3e230e 100%) !important;
+  border: 3px solid var(--v2-ink) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 224, 178, .35), 0 4px 0 rgba(36, 18, 8, .44) !important;
+}
+body.v2 .twfl small { color: #f6dec0 !important; font-weight: 800; }
+body.v2 .twfl b { color: #ffe46b !important; text-shadow: 2px 2px 0 var(--v2-ink); }
+body.v2 .twfl span { color: #ffd98a !important; font-weight: 800; }
+body.v2 .twboss {
+  background: linear-gradient(135deg, #6b4125 0%, #462815 60%, #2f1a0d 100%) !important;
+  border: 3px solid var(--v2-ink) !important;
+  border-radius: 14px !important;
+  padding: 10px 8px !important;
+  gap: 4px;
+  box-shadow: inset 0 2px 0 rgba(255, 224, 178, .3), 0 4px 0 rgba(36, 18, 8, .44) !important;
+}
+body.v2 .twboss img {
+  width: 84px !important;
+  height: 84px !important;
+  padding: 5px;
+  border-radius: 12px;
+  border: 2.5px solid #e8b84b;
+  background: radial-gradient(circle at 50% 45%, #fff5d8 0%, #e0ba82 70%, #8c5a2f 100%);
+  image-rendering: auto !important;
+  object-fit: contain;
+}
+body.v2 .twboss b { color: #ffe682 !important; font-size: 15px !important; text-shadow: 1.5px 1.5px 0 var(--v2-ink); }
+body.v2 .twboss small { color: #f6dcba !important; font-weight: 700; }
+body.v2 .twaura {
+  background: linear-gradient(180deg, #fff7d6, #f7df9c) !important;
+  border: 2.5px solid #c27c20 !important;
+  border-radius: 12px !important;
+  padding: 9px 12px !important;
+}
+body.v2 .twaura b { color: #6e350c !important; }
+body.v2 .twaura small { color: #7a522c !important; }
+body.v2 .twm {
+  background: linear-gradient(180deg, #fffaf0, #f3e2c2) !important;
+  border: 2px solid var(--v2-ink) !important;
+  border-radius: 10px !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  color: var(--v2-ink);
+}
+body.v2 .twm i {
+  background: linear-gradient(180deg, #8b5628, #5a3416) !important;
+  border: 1.5px solid var(--v2-ink);
+  color: #ffe475 !important;
+  font-weight: 900;
+}
+body.v2 .twx { color: #b84418 !important; }
+body.v2 .twtip { color: #7a5534 !important; font-weight: 700; }
+
+/* 6) 로비 도전 시트 (.tmode 카드 4종 & 보스 던전 리스트 아이콘 .tdbimg) */
+body.v2 #tsheet .tmode {
+  border: 2.5px solid var(--v2-ink) !important;
+  border-radius: 14px !important;
+  padding: 10px 6px 9px !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .32), 0 4px 0 rgba(36, 18, 8, .48) !important;
+  transition: transform .1s ease;
+}
+body.v2 #tsheet .tmode:active { transform: translateY(2px); }
+body.v2 #tsheet .tmode img {
+  width: 44px !important;
+  height: 44px !important;
+  image-rendering: auto !important;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(28, 12, 4, .45)) !important;
+}
+body.v2 #tsheet .tmode.m-inf {
+  background: linear-gradient(160deg, #f59f3d 0%, #c85824 100%) !important;
+}
+body.v2 #tsheet .tmode.m-pvp {
+  background: linear-gradient(160deg, #d87a4e 0%, #8c3834 100%) !important;
+}
+body.v2 #tsheet .tmode.m-raid {
+  background: linear-gradient(160deg, #e85848 0%, #8e2128 100%) !important;
+}
+body.v2 #tsheet .tmode.m-tower {
+  background: linear-gradient(160deg, #5c8cc6 0%, #2f4d7a 100%) !important;
+}
+body.v2 #tsheet .tdbimg {
+  width: 44px !important;
+  height: 44px !important;
+  padding: 3px;
+  border-radius: 10px;
+  border: 2px solid #c99a56;
+  background: radial-gradient(circle at 50% 45%, #fff7e2 0%, #e6c690 100%);
+  image-rendering: auto !important;
+  object-fit: contain;
+  flex: none;
+  box-shadow: 0 2px 0 rgba(59, 37, 24, .28);
+}
+@media (max-width: 520px) {
+  body.v2 #bossBar {
+    width: min(92vw, 370px);
+    padding: 5px 8px 6px 6px;
+  }
+  body.v2 #bossBar .v2bb-av { width: 36px; height: 36px; }
+  body.v2 #bossBar #bossName { font-size: 12px; }
+}
+body.v2 #title:has(#tsheet:not([hidden])) #v2PetBar { display: none !important; }
+
+
+
 
 
