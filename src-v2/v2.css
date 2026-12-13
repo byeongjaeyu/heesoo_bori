@@ -2736,9 +2736,11 @@ body.v2 .v2st-right {
   gap: 11px;
   min-width: 0;
 }
-body.v2 .v2st-left {
-  position: sticky;
-  top: 0;
+@media (min-width: 821px) {
+  body.v2 .v2st-left {
+    position: sticky;
+    top: 0;
+  }
 }
 body.v2 .v2st-stage-card {
   padding: 10px;
