@@ -141,7 +141,7 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
   const atkSrc = await page.locator('#atkImg').getAttribute('src');
   expect(atkSrc).toContain('v2-art/ui/sword.png');
 
-  // 5. 전직 변경(cheer) → 초상화 즉시 응원단장으로 변경 + 4방향 이동/공격 오류 없음
+  // 5. 전직 변경(cheer) → 초상화 즉시 응원단장으로 변경 + 4방향 이동 · 4단 콤보 · 스킬/직업/피격/대시 다중 액션 검증
   const res = await page.evaluate(() => {
     G.pd.job = 'cheer';
     setHudImages();
@@ -151,14 +151,52 @@ test('V2 에디션(/v2/): 로비·HUD 통일 초상화 · 5대 전직 4방향/�
       renderGame();
       out.push(G.P.dir);
     }
-    G.P.atkAnim = 0;
-    doAttack();
+    const combos = [];
+    for (let i = 0; i < 4; i++) {
+      G.P.atkCd = 0; G.P.castT = 0; G.time += 0.35;
+      doAttack();
+      combos.push(V2_ACT.combo);
+      renderGame();
+    }
     const atkAfter = G.P.atkAnim;
+    G.P.mp = 999; G.P.cds = {}; G.time += 0.5;
+    trySkill('smash');
+    const smashMode = V2_ACT.mode;
     renderGame();
-    return { dirs: out, atkAfter, pf: document.querySelector('#pfImg').getAttribute('src') };
+    G.P.cds = {}; G.time += 0.5;
+    trySkill('nag');
+    const nagMode = V2_ACT.mode;
+    renderGame();
+    G.P.cds = {}; G.time += 0.5;
+    tryJob();
+    const jobMode = V2_ACT.mode;
+    renderGame();
+    G.P.inv = 0; G.P.hp = 500; G.st.hp = 500; G.time += 0.5;
+    hurtPlayer(20, { x: G.P.x + 10, y: G.P.y });
+    const hurtMode = V2_ACT.mode;
+    renderGame();
+    G.time += 2.0; G.P.castT = 0;
+    const preX = G.P.x, preY = G.P.y;
+    const dashed = v2TriggerDash();
+    const dashMoved = Math.hypot(G.P.x - preX, G.P.y - preY);
+    renderGame();
+    return {
+      dirs: out, atkAfter, combos, smashMode, nagMode, jobMode, hurtMode,
+      dashed, dashMoved, ghostCount: V2_ACT.ghosts.length,
+      pf: document.querySelector('#pfImg').getAttribute('src')
+    };
   });
   expect(res.dirs).toEqual(['up', 'right', 'left', 'down']);
   expect(res.atkAfter).toBeGreaterThan(0);
+  expect(res.combos).toEqual([1, 2, 3, 4]);
+  expect(res.smashMode).toBe('smash');
+  expect(res.nagMode).toBe('nag');
+  expect(res.jobMode).toBe('job_cheer');
+  expect(res.hurtMode).toBe('hurt');
+  expect(res.dashed).toBe(true);
+  expect(res.dashMoved).toBeGreaterThan(10);
+  expect(res.ghostCount).toBeGreaterThan(0);
+  await expect(page.locator('#v2DashBtn')).toBeVisible();
   expect(res.pf).toContain('v2-art/jobs/cheer/portrait.png');
 
   // 6. V2 전용 코지 RPG BGM(5트랙) & 효과음(23종) · 음소거/복구 검증

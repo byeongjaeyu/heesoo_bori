@@ -723,8 +723,8 @@ function v2DrawStudioScene(g, W, H, T) {
     hFrame = `down_${seq[fi]}`;
     hBob = fi % 2 ? -5 : 0;
   } else if (V2_DUCK.pose === 'atk') {
-    hFrame = 'atk_0';
-    hBob = -Math.abs(Math.sin(T * 4)) * 5;
+    hFrame = Math.floor(T * 1.8) % 2 === 0 ? 'slash_0' : 'jump_0';
+    hBob = -Math.abs(Math.sin(T * 4)) * 7;
   } else if (V2_DUCK.pose === 'happy') {
     hFrame = Math.floor(T * 1.4) % 3 === 0 ? 'win_0' : 'down_0';
     hBob = -Math.abs(Math.sin(T * 3.5)) * 4;

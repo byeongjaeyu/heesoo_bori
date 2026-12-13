@@ -12,7 +12,7 @@ const V2_BASE = (typeof location !== 'undefined' && location.protocol === 'file:
 const V2_IMGS = {};
 const V2_WHITE = {};
 const V2_JOBS = ['bride', 'cheer', 'fish', 'career', 'dev'];
-const V2_HEE_FRAMES = ['down_0', 'down_1', 'down_2', 'up_0', 'up_1', 'up_2', 'right_0', 'right_1', 'right_2', 'atk_0', 'win_0'];
+const V2_HEE_FRAMES = ['down_0', 'down_1', 'down_2', 'up_0', 'up_1', 'up_2', 'right_0', 'right_1', 'right_2', 'atk_0', 'slash_0', 'jump_0', 'cast_0', 'hurt_0', 'win_0'];
 
 function v2Url(rel) { return V2_BASE + rel; }
 function v2Img(rel) {
@@ -278,37 +278,24 @@ const raidBossURL = boss => {
   return __orig_raidBossURL(boss);
 };
 
-// ---------- 2. 희수 4방향 걷기·뒤돌기·실제 공격 모션(전직 5종 나노바나나 시트 전면 적용!) ----------
+// ---------- 2. 희수 4방향 걷기·뒤돌기·다중 액션 모션(slash/jump/cast/hurt/atk × 전직 5종!) ----------
 const V2_WALK_SEQ = [1, 0, 2, 0];
 let V2_HEE_DUST = 0;
 
-/** V1 src/play/player.js 의 주석 처리된 P.atkAnim 누락을 V2에서 정상화하여 모든 기본 공격에 역동적 공격 모션 + 황금 궤적 부여! */
-function doAttack() {
-  const beforeFx = G.fx.length;
-  __orig_doAttack();
-  if (G.P) {
-    G.P.atkAnim = 0.28;
-    G.P.punch ^= 1;
-    G.P.idleT = 0;
-    const fx = G.P.fx || 0, fy = G.P.fy || 1;
-    const swing = G.fx.slice(beforeFx).find(f => f.k === 'swing');
-    if (swing) {
-      swing.dur = Math.max(swing.dur, 0.24);
-    } else {
-      // 사원증 투척(throw) 등 원거리 기본 공격에도 16비트 황금 시전 아크 추가!
-      G.fx.push({ k: 'swing', x: G.P.x, y: G.P.y - 8, a: Math.atan2(fy, fx), reach: 20, arc: 1.9, t: 0, dur: 0.22, style: 'throw', side: G.P.punch });
-    }
-    // 발밑 공격 추진 흙먼지 & 황금 스파크
-    G.parts.push({ x: G.P.x - fx * 6, y: G.P.y - 2, vx: -fx * 26 + rand(-8, 8), vy: -10, life: 0.26, max: 0.26, col: '#f5ead6', sz: 3, grav: -6 });
-    G.parts.push({ x: G.P.x + fx * 12, y: G.P.y - 12 + fy * 6, vx: fx * 28 + rand(-12, 12), vy: -18, life: 0.22, max: 0.22, col: '#ffe86b', sz: 2, grav: 20 });
-  }
-}
-
-/** V2 플레이어 렌더러: 공격 모션(atkAnim > 0)을 이동/대기보다 최우선 처리하여 걷는 중 공격에도 역동적 모션 유지 */
+/** V2 플레이어 렌더러: 잔상 트레일 + 4단 콤보·스킬·전직·피격·대시 모션 통합 렌더링 */
 function drawPlayer() {
   const P = G.P;
+  if (typeof v2DrawGhosts === 'function') v2DrawGhosts();
   shadow(P.x, P.y, 14);
   if (G.pd && G.state !== 'dead') enhAura(P.x, P.y, topEnh(G.pd), G.time);
+  // 커리어우먼 야근 모드 버프 중 이동 시 고속 잔상 자동 생성
+  if (P.moving && P.buffs && P.buffs.overtime && typeof v2PushGhost === 'function' && (G.time - V2_ACT.lastGhostT > 0.11)) {
+    V2_ACT.lastGhostT = G.time;
+    const j = v2ActiveJob();
+    const flip = P.dir === 'left';
+    const frRel = P.dir === 'up' ? 'up_1' : (P.dir === 'down' ? 'down_1' : 'right_1');
+    v2PushGhost(v2HeeRel(frRel, j), P.x, P.y, 34, flip, 0);
+  }
   const phone = isOnPhone() || G.state === 'menu';
   const pose = P.atkAnim > 0 ? 'atk' : (P.moving ? 'walk' : (phone ? 'phone' : 'idle'));
   const blink = P.inv > 0 && P.flash <= 0 && Math.floor(G.time * 20) % 2 === 0;
@@ -316,7 +303,7 @@ function drawPlayer() {
     ctx.save();
     ctx.translate(Math.round(P.x), Math.round(P.y - 4));
     ctx.rotate(-Math.PI / 2);
-    drawHeeAt(0, 10, 'idle', 'down', 0, {});
+    drawHeeAt(0, 10, 'hurt', 'down', 0, {});
     ctx.restore();
     for (let i = 0; i < 3; i++) {
       const a = G.time * 3 + i * 2.1;
@@ -351,18 +338,48 @@ function drawHeeAt(x, y, pose, dir, t, o) {
 
   const job = o.job !== undefined ? o.job : v2ActiveJob();
   const d = dir || 'down';
-  const isPlayer = G.state === 'play' && G.P && Math.abs(x - G.P.x) < 3 && Math.abs(y - G.P.y) < 3;
-  const attacking = pose === 'atk' || (isPlayer && G.P.atkAnim > 0);
+  const isPlayer = G.state === 'play' && G.P && o.job === undefined && Math.abs(x - G.P.x) < 3 && Math.abs(y - G.P.y) < 3;
 
+  // 1) 플레이어 본인 전용 다중 액션 상태 머신(4단 콤보·스킬·전직·대시·피격·궁극기!) 최우선 적용
+  if (isPlayer && typeof v2ResolvePlayerMotion === 'function') {
+    const act = v2ResolvePlayerMotion(G.P, G.time || 0, job);
+    if (act) {
+      const rel = v2HeeRel(act.frame, job);
+      if (v2DrawPng(rel, x + act.lx, y + act.ly - act.jumpZ, act.h || 37, {
+        flip: act.flip, white: o.white, alpha: o.alpha, rot: act.rot || 0, sx: act.sx || 1, sy: act.sy || 1
+      })) {
+        if (typeof v2DrawHeeAuraOn === 'function') {
+          v2DrawHeeAuraOn(ctx, x + act.lx, y + act.ly - act.jumpZ, act.h || 37, G.time || 0);
+        }
+        return;
+      }
+    }
+  }
+
+  const attacking = pose === 'atk' || pose === 'slash' || pose === 'jump' || pose === 'cast' || (isPlayer && G.P.atkAnim > 0);
   let frame = 'down_0';
   let flip = false;
   let bob = 0;
   let lx = 0, ly = 0;
   let sx = 1, sy = 1;
+  let rot = 0;
 
-  if (attacking) {
-    // 모든 방향 공격 시 나노바나나 전용 다이내믹 공격 스프라이트(atk_0) + 전방 런지!
-    frame = 'atk_0';
+  if (pose === 'hurt') {
+    frame = 'hurt_0';
+    flip = d === 'left';
+  } else if (pose === 'slash') {
+    frame = 'slash_0';
+    flip = d === 'left';
+    bob = -1.5;
+  } else if (pose === 'jump') {
+    frame = 'jump_0';
+    flip = d === 'left';
+    bob = -5;
+  } else if (pose === 'cast') {
+    frame = 'cast_0';
+    flip = d === 'left';
+  } else if (attacking) {
+    frame = (Math.floor((t || 0) * 3) % 2) ? 'slash_0' : 'atk_0';
     const fx = isPlayer ? (G.P.fx || 0) : (d === 'left' ? -1 : d === 'right' ? 1 : 0);
     const fy = isPlayer ? (G.P.fy || 0) : (d === 'up' ? -1 : d === 'down' ? 1 : 0);
     flip = d === 'left' || fx < -0.15;
@@ -398,7 +415,7 @@ function drawHeeAt(x, y, pose, dir, t, o) {
 
   const rel = v2HeeRel(frame, job);
   const h = attacking ? 37 : 34;
-  if (!v2DrawPng(rel, x + lx, y + ly + bob, h, { flip, white: o.white, alpha: o.alpha, sx, sy })) {
+  if (!v2DrawPng(rel, x + lx, y + ly + bob, h, { flip, white: o.white, alpha: o.alpha, rot, sx, sy })) {
     return __orig_drawHeeAt(x, y, pose, dir, t, o);
   }
   if (o.job === undefined && typeof v2DrawHeeAuraOn === 'function') {
@@ -472,6 +489,10 @@ function drawBoriAt(x, y, pose, face, t, o) {
 
   if (!v2DrawPng(rel, x, y - j + bob, 16.5, { flip, alpha: o.alpha })) {
     return __orig_drawBoriAt(x, y, pose, face, t, o);
+  }
+  if (G.state === 'play' && G.bori && G.bori.zoom && Math.abs(x - G.bori.x) < 2 && typeof v2PushGhost === 'function' && (G.time - V2_ACT.lastBoriGhostT > 0.055)) {
+    V2_ACT.lastBoriGhostT = G.time;
+    v2PushGhost(rel, x, y - j + bob, 16.5, flip, 0);
   }
   if (typeof v2DrawBoriAccOn === 'function') {
     v2DrawBoriAccOn(ctx, x, y - j + bob, 16.5, flip, G.time || 0, V2_DUCK.boriAcc, V2_DUCK.boriTag, true);
@@ -554,35 +575,40 @@ function drawDrop(d) {
 
 function drawFx(f) {
   if (f.k === 'icon' && f.icon === 'phonePop') return;
+  if (typeof v2DrawActionFx === 'function' && v2DrawActionFx(f)) return;
   if (f.k === 'swing') {
     const p = f.t / f.dur, O = f.ent || G.P;
     const e = 1 - Math.pow(1 - p, 2);
-    const arc = Math.max(1.85, f.arc || 2.1);
+    const combo = f.v2Combo || 1;
+    const pal = f.v2Pal || (typeof v2WeaponPalette === 'function' ? v2WeaponPalette(f.wpn) : { outer: '#ff8c14', mid: '#ffe04e', core: '#fffdf0', spark: '#ffd84a' });
+    const arc = Math.max(1.85, (f.arc || 2.1) * (combo >= 3 ? 1.22 : 1.0));
     const aStart = f.side ? f.a - arc * 0.58 : f.a + arc * 0.58;
-    const aCur = f.side ? aStart + arc * 1.15 * e : aStart - arc * 1.15 * e;
-    const r = Math.max(17, (f.reach || 22) * 0.96);
+    const aCur = f.side ? aStart + arc * 1.18 * e : aStart - arc * 1.18 * e;
+    const r = Math.max(17, (f.reach || 22) * (combo === 4 ? 1.16 : combo === 3 ? 1.06 : 0.96));
     const ox = O.x, oy = O.y - 13;
     ctx.save();
     ctx.lineCap = 'round';
     const ccw = !f.side;
-    const a0 = f.side ? Math.max(aStart, aCur - 1.55) : Math.min(aStart, aCur + 1.55);
-    // 3중 황금 베기 아크 (image.png 타격감 1:1 재현!)
-    ctx.globalAlpha = (1 - p) * 0.5;
-    ctx.strokeStyle = '#ff8c14'; ctx.lineWidth = 8.5;
+    const a0 = f.side ? Math.max(aStart, aCur - 1.65) : Math.min(aStart, aCur + 1.65);
+    const thick = combo >= 3 ? 1.24 : 1;
+    // 무기 테마 3중 베기 아크 (콤보 단계별 두께·반경·별빛 확장!)
+    ctx.globalAlpha = (1 - p) * 0.54;
+    ctx.strokeStyle = pal.outer; ctx.lineWidth = 8.5 * thick;
     ctx.beginPath(); ctx.arc(ox, oy, r, a0, aCur, ccw); ctx.stroke();
-    ctx.globalAlpha = (1 - p) * 0.95;
-    ctx.strokeStyle = '#ffe04e'; ctx.lineWidth = 4.6;
+    ctx.globalAlpha = (1 - p) * 0.96;
+    ctx.strokeStyle = pal.mid; ctx.lineWidth = 4.6 * thick;
     ctx.beginPath(); ctx.arc(ox, oy, r, a0, aCur, ccw); ctx.stroke();
     ctx.globalAlpha = (1 - p);
-    ctx.strokeStyle = '#fffdf0'; ctx.lineWidth = 1.9;
+    ctx.strokeStyle = pal.core; ctx.lineWidth = 2.0 * thick;
     ctx.beginPath(); ctx.arc(ox, oy, r + 0.6, a0, aCur, ccw); ctx.stroke();
-    // 4각 황금 반짝이 별
-    for (let i = 0; i < 5; i++) {
-      const spA = a0 + (aCur - a0) * (i / 4);
-      const sx = ox + Math.cos(spA) * (r + (i % 2 ? 5 : -4));
-      const sy = oy + Math.sin(spA) * (r + (i % 2 ? 5 : -4));
-      fr(sx - 2.5, sy, 6, 1.2, '#fffbe4');
-      fr(sx, sy - 2.5, 1.2, 6, '#ffd84a');
+    // 4각 반짝이 별
+    const spCount = combo >= 3 ? 7 : 5;
+    for (let i = 0; i < spCount; i++) {
+      const spA = a0 + (aCur - a0) * (i / Math.max(1, spCount - 1));
+      const sx = ox + Math.cos(spA) * (r + (i % 2 ? 5.5 : -4.5));
+      const sy = oy + Math.sin(spA) * (r + (i % 2 ? 5.5 : -4.5));
+      fr(sx - 2.5, sy, 6, 1.2, pal.core);
+      fr(sx, sy - 2.5, 1.2, 6, pal.spark);
     }
     ctx.restore();
     return;
@@ -787,8 +813,8 @@ function renderTitle() {
   const k = 1.48;
   ctx.setTransform(CS * k, 0, 0, CS * k, CS * mid * (1 - k), CS * (gy + 16) * (1 - k));
   const petFx = typeof V2_PET_FX !== 'undefined' && (T - V2_PET_FX.t < V2_PET_FX.dur) ? V2_PET_FX.action : '';
-  const stepPhase = Math.floor(T * 0.85) % 4;
-  const heePose = petFx === 'hee' ? 'atk' : (stepPhase === 1 ? 'walk' : (stepPhase === 3 ? 'atk' : 'idle'));
+  const stepPhase = Math.floor(T * 0.72) % 5;
+  const heePose = petFx === 'hee' ? 'jump' : (stepPhase === 1 ? 'walk' : (stepPhase === 3 ? 'slash' : (stepPhase === 4 ? 'cast' : 'idle')));
   const heeDir = stepPhase === 1 && !petFx ? 'right' : 'down';
   shadow(mid - 10, gy + 16, 13);
   drawHeeAt(mid - 10, gy + 16, heePose, heeDir, T, {});
@@ -1835,6 +1861,7 @@ function v2DrawMinimap() {
 
 function showHUD(on) {
   v2EnsureDom();
+  if (typeof v2EnsureDashControls === 'function') v2EnsureDashControls();
   __orig_showHUD(on);
   const mw = $('#v2MinimapWrap'); if (mw) mw.hidden = !on;
 }
@@ -1862,6 +1889,7 @@ function updateHUD() {
   if (gm && G.pd) gm.textContent = hudGold(G.pd.gold);
   const hpi = $('#bHP img'); if (hpi && !hpi.src.includes('hp_pot.png')) hpi.src = v2Url('ui/hp_pot.png');
   const mpi = $('#bMP img'); if (mpi && !mpi.src.includes('mp_pot.png')) mpi.src = v2Url('ui/mp_pot.png');
+  if (typeof v2UpdateDashHud === 'function') v2UpdateDashHud();
 }
 
 /** V2 로비는 자체 비대칭 게임 레이아웃을 쓰므로 V1의 titleLayout 간섭을 비활성화 */
