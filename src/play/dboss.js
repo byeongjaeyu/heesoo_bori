@@ -60,7 +60,7 @@ export function dbossInfo(id) {
   const left = dbossLeft(pd, id), lvOk = dbossLvOk(pd, id), chOk = dbossChOk(pd, id), clr = dbossClr(pd, id), m = MONS[def.boss], S = def.eqSets[0];
   const card = k => `<div class="dbit"><img src="${itemURL(k)}" alt=""><small class="r${ITEMS[k].rar}">${esc(ITEMS[k].name)}</small></div>`;
   $('#dbossBody').innerHTML = `<div class="dbtop"><img src="${raidBossURL(def.boss)}" alt=""><div><b>${esc(m.name)}</b><p>${esc(def.desc)}</p></div></div>`
-    + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time / 60, v5: def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '' })
+    + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time / 60, v5: (def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '') + (def.stat.pct ? `<li>${tt('play/dboss.27', { p: Math.round(def.stat.pct * 100) })}</li>` : '') })
     + tt('play/dboss.2', { v1: def.reward.gold.toLocaleString(), stones: def.reward.stones, first: def.reward.first, v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) })
     + `<div class="dbsec"><b>${esc(S.name)}</b><div class="dbitems">${S.ids.map(card).join('')}</div>${S.tierTxt.map(t => `<i class="eqtier">${esc(t)}</i>`).join('')}</div>`
     + `<p class="dbrec">${clr ? tt('play/dboss.3', { clr }) : tt('play/dboss.4')}</p>`
@@ -88,7 +88,7 @@ function startDboss(id) {
   G.P = null; calcStats(); G.P = newPlayer(W.start.x, W.start.y); G.P.fy = -1; G.P.dir = 'up';
   G.bori = G.pd.boriJoined ? newBori(W.start.x + 14, W.start.y + 3) : null; buddySpawn();
   const e = spawnEnemy(def.boss, W.start.x, W.start.y - 160);
-  e.maxHp = def.stat.hp; e.hp = e.maxHp; e.atk = def.stat.atk; e.def = def.stat.def; e.spawnT = 1.5; e.elite = false; e.m = Object.assign({}, MONS[def.boss], { drops: [] }); G.boss = e;
+  e.maxHp = def.stat.hp; e.hp = e.maxHp; e.atk = def.stat.atk; e.def = def.stat.def; e.pct = def.stat.pct || 0; e.spawnT = 1.5; e.elite = false; e.m = Object.assign({}, MONS[def.boss], { drops: [] }); G.boss = e;
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
   G.state = 'play'; showHUD(true); playBgm('boss'); banner(tt('play/dboss.9'), MONS[def.boss].name, 'boss'); sfx('boss'); G.shake = 6;
   bubble(G.P, tt('play/dboss.10'), 1.6);

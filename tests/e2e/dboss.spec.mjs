@@ -11,7 +11,7 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 4]);
+  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 5]);
   // 위쪽 보랏빛 문 → 에버랜드 광장 (따로 채널)
   await page.evaluate(() => { const D = G.plaza.doors[0]; G.P.x = D.x; G.P.y = D.y + 10; });
   await expect(page.locator('#doorGo')).toHaveText('에버랜드 광장으로');
@@ -94,7 +94,7 @@ test('보스 던전 2: 희수 광장 오른쪽 문 → 바다낚시터 광장 �
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
   const dd = await page.evaluate(() => G.plaza.doors.map(d => [d.to, Math.round(d.x - G.world.gate.x)]));
-  expect(dd).toEqual([['ev', -96], ['sea', -32], ['ball', 32], ['wed', 96]]);
+  expect(dd).toEqual([['ev', -112], ['sea', -56], ['ball', 0], ['wed', 56], ['snore', 112]]);
   await page.evaluate(() => { const D = G.plaza.doors[1]; G.P.x = D.x; G.P.y = D.y + 10; });
   await expect(page.locator('#doorGo')).toHaveText('바다낚시터 광장으로');
   await page.click('#doorGo');
@@ -162,6 +162,11 @@ test('보스 던전 3: 희수 광장 오른쪽 문 → 야구장 광장 → 불�
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
   expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.m.name, G.zone])).toEqual([46000000, 2200, '9회말의 불펜 대마왕', 11]);
+  // 12/14 퍼센트 피해: 기본 한 대(배수 1) = 최대 HP 6% · 피해 배수 2면 12% (방어력 무시, ±10%)
+  const pd = await page.evaluate(() => { const P = G.P, mx = G.st.hp, out = []; for (const k of [1, 2]) { P.hp = mx; P.inv = 0; hurtPlayer(G.boss.atk * k, G.boss); out.push((mx - P.hp) / mx); } P.hp = mx; return out; });
+  expect(pd[0]).toBeGreaterThan(0.06 * 0.89); expect(pd[0]).toBeLessThan(0.06 * 1.11);
+  expect(pd[1]).toBeGreaterThan(0.12 * 0.89); expect(pd[1]).toBeLessThan(0.12 * 1.11);
+  await expect(page.locator('#dbossBody')).toHaveCount(1);
   await page.evaluate(() => { G.P.inv = 99; G.boss.spawnT = 0; G.boss.hp = G.boss.maxHp * 0.5; });
   await page.waitForFunction(() => G.dboss.phase === 1, null, { timeout: 5000 });
   await page.evaluate(() => { G.boss.hp = G.boss.maxHp * 0.2; });
@@ -213,4 +218,47 @@ test('보스 던전 4: 희수 광장 맨 오른쪽 문 → 웨딩홀 광장 → 
   await expect(page.locator('#dbossResT')).toContainText('7단 웨딩 케이크 대마왕 클리어');
   await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('웨딩홀 광장으로');
   expect(await page.evaluate(() => G.pd.dboss.clr.wed)).toBe(1);
+});
+
+test('보스 던전 5: 희수 광장 맨 오른쪽 문 → 꿈나라 광장 → 오빠 코골이 대마왕 (Lv50 + 5장 클리어) · 퍼센트 피해 · 이야기 · 클리어', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: { zone: 4, cleared: 1 }, ch3: { zone: 8, cleared: 1 }, ch4: { zone: 12, cleared: 1 }, ch5: { zone: 16, cleared: 0, sword: 1 } });
+  await plazaIn(page);
+  await tap(page, '#tPlaza');
+  await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
+  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'snore'); G.P.x = D.x; G.P.y = D.y + 10; });
+  await expect(page.locator('#doorGo')).toHaveText('꿈나라 광장으로');
+  await page.click('#doorGo');
+  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'snore' && G.plaza.ok, null, { timeout: 8000 });
+  expect(await page.evaluate(() => G.zone)).toBe(18);
+  await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss5-plaza.png' });
+  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
+  await page.click('#doorGo');
+  await expect(page.locator('#dbossBody')).toContainText('5장 1번 클리어');
+  await expect(page.locator('#dbossBody')).toContainText('최대 HP의 %');
+  await expect(page.locator('[data-db="go"]')).toBeDisabled();
+  await page.evaluate(() => { G.pd.ch5.cleared = 1; saveGame(); dbossInfo('snore'); });
+  await expect(page.locator('[data-db="go"]')).toBeEnabled();
+  const gap = await page.evaluate(() => { const h = document.querySelector('#dboss .mhead').getBoundingClientRect(), b = document.querySelector('#dbossBody').firstElementChild.getBoundingClientRect(), p = document.querySelector('#dboss .panel').getBoundingClientRect(); return [b.top - h.bottom, b.left - p.left, p.right - b.right]; });
+  expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
+  await page.screenshot({ path: 'test-results/shots/dboss5-info.png' });
+  await page.click('[data-db="go"]');
+  await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 });
+  await page.waitForTimeout(3000); await page.screenshot({ path: 'test-results/shots/dboss5-story.png' });
+  await page.evaluate(() => endCut());
+  await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([90000000, 3600, 0.08, '오빠 코골이 대마왕', 19]);
+  // 보스 탄도 퍼센트 피해 (탄 배수 0.8 → 최대 HP 6.4%)
+  const pr = await page.evaluate(() => { const P = G.P, mx = G.st.hp; P.hp = mx; P.inv = 0; G.projs.length = 0; shootAt(G.boss, 'zzz', 0, 1); const p = G.projs[G.projs.length - 1]; hurtPlayer(p.dmg, { pct: p.pct, atk: p.patk, noKb: 1 }); const r = (mx - P.hp) / mx; P.hp = mx; G.projs.length = 0; return r; });
+  expect(pr).toBeGreaterThan(0.064 * 0.89); expect(pr).toBeLessThan(0.064 * 1.11);
+  await page.evaluate(() => { G.P.inv = 99; G.boss.spawnT = 0; G.boss.hp = G.boss.maxHp * 0.5; });
+  await page.waitForFunction(() => G.dboss.phase === 1, null, { timeout: 5000 });
+  await page.evaluate(() => { G.boss.hp = G.boss.maxHp * 0.2; });
+  await page.waitForFunction(() => G.dboss.phase === 2, null, { timeout: 5000 });
+  await page.waitForTimeout(2500); await page.screenshot({ path: 'test-results/shots/dboss5-fight.png' });
+  await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
+  await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#dbossResT')).toContainText('오빠 코골이 대마왕 클리어');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('꿈나라 광장으로');
+  expect(await page.evaluate(() => G.pd.dboss.clr.snore)).toBe(1);
 });

@@ -127,11 +127,12 @@ export function dealDamage(e, raw, o) {
 export function hurtPlayer(raw, src) {
   const P = G.P; if (P.inv > 0 || G.state !== 'play' || G.ult) return;
   if (G.pvp) raw *= PVP_MUL;
-  let dmg = raw * 60 / (60 + G.st.def); dmg = Math.max(1, Math.round(dmg * rand(0.9, 1.1)));
+  // 12/14 사용자 「3번 던전부터 보스는 고정 피해 말고 퍼센트 피해로」: 보스(src.pct)는 최대 HP × pct × (피해 배수 = raw / 보스 공격) — 방어력 무시
+  let dmg = src && src.pct && src.atk ? G.st.hp * src.pct * (raw / src.atk) : raw * 60 / (60 + G.st.def); dmg = Math.max(1, Math.round(dmg * rand(0.9, 1.1)));
   dmg = jobAbsorb(dmg); if (dmg <= 0) { P.inv = 0.4; return; } // 새신부 서약 보호막
   P.hp -= dmg; P.inv = 0.5; P.flash = 0.15;
   addText(P.x, P.y - 24, dmg, 'hurt'); G.shake = Math.max(G.shake, 3); sfx('hurt');
-  if (src) { const a = Math.atan2(P.y - src.y, P.x - src.x); P.kbx += Math.cos(a) * 70; P.kby += Math.sin(a) * 70; }
+  if (src && !src.noKb) { const a = Math.atan2(P.y - src.y, P.x - src.x); P.kbx += Math.cos(a) * 70; P.kby += Math.sin(a) * 70; }
   if (Math.random() < 0.15) bubble(P, choice([tt('play/player.2'), tt('play/player.3'), tt('play/player.4'), tt('play/player.5'), tt('play/player.6')]), 1);
   if (P.hp <= 0) { P.hp = 0; playerDie(); }
 }

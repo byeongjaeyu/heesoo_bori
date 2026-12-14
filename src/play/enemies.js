@@ -56,7 +56,7 @@ export function shootAt(e, kind, ang, spd) {
   const sy = e.y - e.h * 0.5 - (e.hopY || 0);
   const a = ang != null ? ang : Math.atan2(G.P.y - 8 - sy, G.P.x - e.x);
   const sp = spd || 92;
-  G.projs.push({ k: kind, x: e.x, y: sy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3, dmg: e.atk * 0.8, life: 3.2, enemy: true, rot: rand(0, 6), col: choice(['#ff7ab8', '#ffd84a', '#6fb8ff', '#7ccf5a', '#b45cff']) });
+  G.projs.push({ k: kind, x: e.x, y: sy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3, dmg: e.atk * 0.8, life: 3.2, enemy: true, rot: rand(0, 6), col: choice(['#ff7ab8', '#ffd84a', '#6fb8ff', '#7ccf5a', '#b45cff']), pct: e.pct || 0, patk: e.atk });
 }
 export function updateEnemy(e, dt) {
   e.t += dt; if (e.flash > 0) e.flash -= dt;

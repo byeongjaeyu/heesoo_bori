@@ -243,5 +243,6 @@
  "play/dboss.23": "Clear Chapter {ch} once",
  "play/dboss.24": "Clear Chapter {ch} once to challenge",
  "play/dboss.25": "Lv30 Heesu",
- "play/dboss.26": "To {region}"
+ "play/dboss.26": "To {region}",
+ "play/dboss.27": "Boss hits deal % of max HP ({p}% per basic hit · ignores DEF)"
 }

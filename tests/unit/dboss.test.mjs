@@ -66,7 +66,7 @@ describe('보스 던전 3 · 9회말의 불펜 대마왕 (12/11)', () => {
   const D = () => g.DUNGEONS.ball;
   test('등록: Lv50 + 3장 1번 클리어 · 4인 기준 능력치 · 끝내기 홈런 7종 · 도감·단계 세트', () => {
     const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 3, 2, 11]);
-    expect(d.stat).toEqual({ hp: 46000000, atk: 2200, def: 140 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    expect(d.stat).toEqual({ hp: 46000000, atk: 2200, def: 140, pct: 0.06 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
     expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
     const ids = Object.keys(d.items); expect(ids.length).toBe(7);
     expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
@@ -84,7 +84,7 @@ describe('보스 던전 4 · 7단 웨딩 케이크 대마왕 (12/12)', () => {
   const D = () => g.DUNGEONS.wed;
   test('등록: Lv50 + 4장 1번 클리어 · 4인 기준 능력치 · 웨딩 케이크 7종 · 도감·단계 세트', () => {
     const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 4, 2, 12]);
-    expect(d.stat).toEqual({ hp: 70000000, atk: 3000, def: 180 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    expect(d.stat).toEqual({ hp: 70000000, atk: 3000, def: 180, pct: 0.07 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
     expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
     const ids = Object.keys(d.items); expect(ids.length).toBe(7);
     expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
@@ -95,5 +95,25 @@ describe('보스 던전 4 · 7단 웨딩 케이크 대마왕 (12/12)', () => {
   test('들어가기: 4장을 안 깼으면 못 들어감', () => {
     const pd = fresh({ lv: 50, ch3: { zone: 8, cleared: 2 } }); expect(g.dbossOpen(pd, 'wed')).toBe(false);
     pd.ch4 = { zone: 12, cleared: 1 }; expect(g.dbossOpen(pd, 'wed')).toBe(true);
+  });
+});
+
+describe('보스 던전 5 · 오빠 코골이 대마왕 (12/14)', () => {
+  const D = () => g.DUNGEONS.snore;
+  test('등록: Lv50 + 5장 1번 클리어 · 퍼센트 피해 · 꿀잠 7종 · 도감·단계 세트', () => {
+    const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 5, 2, 19]);
+    expect(d.stat).toEqual({ hp: 90000000, atk: 3600, def: 220, pct: 0.08 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
+    const ids = Object.keys(d.items); expect(ids.length).toBe(7);
+    for (const k of ids) { expect(g.ITEMS[k].bossOnly).toBe(1); expect(g.ITEMS[k].dg).toBe('snore'); }
+    expect(g.bookIds(g.BOOK_SETS.find(s => s.dg === 'snore')).sort()).toEqual(ids.sort());
+    expect(g.EQ_SETS.find(s => s.k === 'sn_set').tiers.length).toBe(4);
+  });
+  test('퍼센트 피해는 3번 던전부터 (1·2번은 예전처럼 고정 피해)', () => {
+    expect([g.DUNGEONS.ev.stat.pct, g.DUNGEONS.sea.stat.pct, g.DUNGEONS.ball.stat.pct, g.DUNGEONS.wed.stat.pct, g.DUNGEONS.snore.stat.pct]).toEqual([undefined, undefined, 0.06, 0.07, 0.08]);
+  });
+  test('들어가기: 5장을 안 깼으면 못 들어감', () => {
+    const pd = fresh({ lv: 50, ch4: { zone: 12, cleared: 2 } }); expect(g.dbossOpen(pd, 'snore')).toBe(false);
+    pd.ch5 = { zone: 16, cleared: 1 }; expect(g.dbossOpen(pd, 'snore')).toBe(true);
   });
 });

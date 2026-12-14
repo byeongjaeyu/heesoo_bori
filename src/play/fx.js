@@ -32,7 +32,7 @@ function updateProjs(dt) {
   for (const p of G.projs) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.rot += dt * 8;
     if (p.x < 0 || p.x > G.world.W || p.y < 0 || p.y > G.world.H) p.life = 0;
-    if (p.enemy) { if (Math.hypot(P.x - p.x, P.y - 9 - p.y) < p.r + 5) { hurtPlayer(p.dmg, null); p.life = 0; burst(p.x, p.y, p.col || '#fff', 4); } }
+    if (p.enemy) { if (Math.hypot(P.x - p.x, P.y - 9 - p.y) < p.r + 5) { hurtPlayer(p.dmg, p.pct ? { pct: p.pct, atk: p.patk, noKb: 1 } : null); p.life = 0; burst(p.x, p.y, p.col || '#fff', 4); } }
     else {
       for (const e of G.enemies) { if (e.dead || e.spawnT > 0 || p.hit.has(e.id)) continue; if (Math.hypot(e.x - p.x, (e.y - e.h * 0.4) - p.y) < e.r + p.r) { p.hit.add(e.id); dealDamage(e, p.dmg, { slow: p.slow || 2, kb: p.kb || 40, ang: Math.atan2(p.vy, p.vx), hee: p.hee, confuse: p.confuse, critAdd: p.critAdd }); if (p.okBird && !e.dead && !e.rival && Math.random() < 0.35) bubble(e, choice([tt('play/fx.2'), tt('play/fx.3'), tt('play/fx.4')]), 1); if (--p.pierce <= 0) { p.life = 0; break; } } }
     }

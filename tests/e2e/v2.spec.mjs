@@ -388,8 +388,9 @@ test('V2 전 보스 16비트 스프라이트(불펜·웨딩케이크·타워·�
   const sheetImgs = await page.evaluate(() =>
     [...document.querySelectorAll('#tsheet .tdbimg')].map(i => i.getAttribute('src'))
   );
-  expect(sheetImgs.length).toBe(4);
-  for (const s of sheetImgs) expect(s).toContain('v2-art/bosses/');
+  // 12/14 Claude 수정(사용자 승인): v1 에 5번 던전(코골이 대마왕)이 생겨 줄이 5개 — V2 그림이 있는 앞 4개만 검사
+  expect(sheetImgs.length).toBeGreaterThanOrEqual(4);
+  for (const s of sheetImgs.slice(0, 4)) expect(s).toContain('v2-art/bosses/');
 
   // 3) 보스 던전 모달(#dboss) — 3번(불펜), 4번(웨딩케이크) 정상 렌더
   await page.evaluate(() => { G.pd = loadGame(); dbossInfo('ball'); });
