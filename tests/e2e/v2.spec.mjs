@@ -523,3 +523,57 @@ test('V2 챕터·던전 7대 16비트 아레나 맵(이음새 0%) · 이야기 �
   expect(lobbyRects.tbtnsTop).toBeGreaterThanOrEqual(lobbyRects.lrailBottom);
   expect(errs).toEqual([]);
 });
+
+test('V2 전직별 6종 전용 필살기(#bULT 동기화 · 4컷 애니메이션 컷인 · 스킬 탭 미리보기) 검증', async ({ page }) => {
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await withSave(page, URL_V2, {
+    lv: 70, cleared: 2, chClr: { 1: 1, 2: 1, 3: 1, 4: 1 }, job: 'bride', boriJoined: true,
+    skills: { smash: 3, nag: 3, flash: 3, menhera: 3 }
+  });
+
+  await enterZone(page, 0);
+
+  // 1) 5대 전직별 #bULT 버튼 문구·아이콘 동기화 + drawUlt 무오류 렌더 검증
+  const expected = [
+    ['bride', '부케폭풍', 'jobs/bride/portrait.png'],
+    ['cheer', '만루홈런', 'jobs/cheer/portrait.png'],
+    ['fish', '해일챔질', 'jobs/fish/portrait.png'],
+    ['career', '칼퇴승인', 'jobs/career/portrait.png'],
+    ['dev', '긴급배포', 'jobs/dev/portrait.png']
+  ];
+  for (const [jobId, shortTxt, iconPart] of expected) {
+    const info = await page.evaluate((j) => {
+      jobSet(G.pd, j);
+      G.P.mp = 999; G.P.cds = {};
+      updateHUD();
+      trySkill('menhera');
+      if (G.ult) {
+        G.ult.t = 0.72;
+        drawUlt();
+        G.ult.t = 1.15;
+        drawUlt();
+      }
+      const res = {
+        btnText: document.querySelector('#bULT small')?.textContent,
+        btnImg: document.querySelector('#bULT img')?.getAttribute('src') || '',
+        ultJob: G.ult?._v2Job || null
+      };
+      G.ult = null;
+      return res;
+    }, jobId);
+    expect(info.btnText).toBe(shortTxt);
+    expect(info.btnImg).toContain(iconPart);
+    expect(info.ultJob).toBe(jobId);
+  }
+
+  // 2) 스킬 탭: 직업별 필살기 배지 + 🎬 컷인 미리보기 모달 동작 검증
+  await page.evaluate(() => { jobSet(G.pd, 'cheer'); openMenu('skill'); });
+  await expect(page.locator('.v2ult-badge')).toContainText('응원단장 필살기');
+  await page.locator('.v2ult-prev-btn').click();
+  await expect(page.locator('#v2UltPrevModal')).toBeVisible();
+  await page.locator('#v2UltPrevModal .v2up-x').click();
+  await expect(page.locator('#v2UltPrevModal')).toBeHidden();
+  expect(errs).toEqual([]);
+});
+

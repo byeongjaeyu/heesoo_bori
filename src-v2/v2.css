@@ -3620,6 +3620,88 @@ body.v2 #skip {
   box-shadow: 0 3px 0 rgba(36, 18, 8, .45) !important;
 }
 
+/* ===================== V2 전직별 전용 필살기(#bULT 테마 발광 · 스킬 탭 배지 · 컷인 미리보기 모달) ===================== */
+body.v2 #bULT {
+  border-color: var(--ult-c, #c07bff) !important;
+  box-shadow: 0 0 0 2.5px var(--v2-ink), 0 4px 12px rgba(30, 12, 24, .45), inset 0 0 12px color-mix(in srgb, var(--ult-c, #c07bff) 45%, transparent) !important;
+}
+body.v2 #bULT.ready {
+  box-shadow: 0 0 0 2.5px var(--v2-ink), 0 0 16px 3px var(--ult-c, #c07bff), 0 0 24px 2px var(--ult-c2, #ffd84a) !important;
+}
+body.v2 #bULT img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+body.v2 .v2ult-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1.5px dashed rgba(94, 59, 36, .28);
+}
+body.v2 .v2ult-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(90deg, var(--uc1, #b45cff), var(--uc2, #ff7ab8));
+  border: 1.5px solid var(--v2-ink);
+  text-shadow: 0 1px 1px rgba(24, 10, 18, .65);
+}
+body.v2 .v2ult-meta small {
+  font-size: 11px;
+  line-height: 1.38;
+  color: #5b3b24;
+  font-weight: 700;
+}
+body.v2 .v2ult-prev-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+#v2UltPrevModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(14, 7, 14, .82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+#v2UltPrevModal[hidden] { display: none !important; }
+#v2UltPrevModal .v2up-box {
+  position: relative;
+  width: min(94vw, 660px);
+  border-radius: 16px;
+  border: 3px solid #f2c249;
+  background: #1a0c16;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .65);
+}
+#v2UltPrevModal canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#v2UltPrevModal .v2up-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #fff3d2;
+  background: rgba(34, 16, 24, .85);
+  color: #fff3d2;
+  font-weight: 900;
+  cursor: pointer;
+}
+
 
 
 

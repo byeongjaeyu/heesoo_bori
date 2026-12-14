@@ -794,7 +794,50 @@ const V2_SFX = {
   },
   ult: () => {
     const t = SND.ac.currentTime;
-    // 드라마틱 차징 + 오케스트라 히트 + 잔향
+    const job = typeof v2RealJob === 'function' ? v2RealJob() : '';
+    if (job === 'bride') {
+      // 새신부: 성당 하프 아르페지오 + 황금 웨딩벨 + 빛 폭발
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => v2InstBell(f, 0.55, 0.16, t + i * 0.085, V2_AUDIO.sfxBus));
+      v2InstPluck(1046.5, 0.45, 0.14, t + 0.55, V2_AUDIO.sfxBus);
+      v2InstBrass(523.25, 0.85, 0.18, t + 0.72, V2_AUDIO.sfxBus);
+      v2SfxNoise(0.55, 0.18, 0.72, 2600, 'highpass', 900);
+      return;
+    }
+    if (job === 'cheer') {
+      // 응원단장: 야구장 오르간 차징 + 배트 강타 CRACK + 폭죽 폭발!
+      [392, 493.88, 587.33, 783.99].forEach((f, i) => v2InstBrass(f, 0.18, 0.18, t + i * 0.11, V2_AUDIO.sfxBus));
+      v2SfxNoise(0.14, 0.38, 0.56, 2200, 'bandpass', 600);
+      v2SfxTone(180, 52, 0.45, 'sine', 0.42, 0.58);
+      v2SfxNoise(0.75, 0.34, 0.82, 900, 'lowpass', 220);
+      [1046.5, 1318.5, 1568].forEach((f, i) => v2InstBell(f, 0.4, 0.14, t + 0.85 + i * 0.09, V2_AUDIO.sfxBus));
+      return;
+    }
+    if (job === 'fish') {
+      // 낚시왕: 해일 파도 스웰 + 릴링 상승음 + 거대 물보라 임팩트!
+      v2SfxNoise(0.65, 0.24, 0.04, 480, 'bandpass', 2400);
+      [440, 554.37, 659.25, 880, 1108.7].forEach((f, i) => v2InstPluck(f, 0.24, 0.15, t + 0.1 + i * 0.08, V2_AUDIO.sfxBus));
+      v2SfxTone(140, 46, 0.55, 'sine', 0.4, 0.65);
+      v2SfxNoise(0.78, 0.32, 0.65, 1400, 'lowpass', 260);
+      return;
+    }
+    if (job === 'career') {
+      // 커리어우먼: 샤프 차임 + 결재 도장 쾅! + 브라스 화음
+      [659.25, 880, 1318.5].forEach((f, i) => v2InstBell(f, 0.28, 0.15, t + i * 0.1, V2_AUDIO.sfxBus));
+      v2SfxTone(165, 42, 0.36, 'sine', 0.48, 0.58);
+      v2SfxNoise(0.22, 0.36, 0.58, 900, 'lowpass', 180);
+      v2InstBrass(261.63, 0.78, 0.22, t + 0.62, V2_AUDIO.sfxBus);
+      v2InstBrass(392.0, 0.78, 0.2, t + 0.62, V2_AUDIO.sfxBus);
+      return;
+    }
+    if (job === 'dev') {
+      // 개발자: 고속 키보드 타이핑 연타 + 신스 라이저 + 배포 베이스 드롭!
+      for (let i = 0; i < 8; i++) v2SfxNoise(0.03, 0.16, 0.04 + i * 0.055, 3400 + (i % 3) * 600, 'bandpass', 2000);
+      v2SfxTone(220, 880, 0.45, 'sawtooth', 0.12, 0.22, 2400);
+      v2SfxTone(120, 36, 0.58, 'sine', 0.44, 0.66);
+      [523.25, 783.99, 1046.5].forEach((f, i) => v2InstBell(f, 0.42, 0.15, t + 0.68 + i * 0.06, V2_AUDIO.sfxBus));
+      return;
+    }
+    // 기본 희수(미전직): 드라마틱 멘헤라 차징 + 오케스트라 히트 + 잔향
     v2SfxTone(110, 330, 0.55, 'sawtooth', 0.14, 0, 1200);
     v2SfxNoise(0.55, 0.18, 0.05, 600, 'bandpass', 3200);
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => v2InstBell(f, 0.45, 0.16, t + 0.18 + i * 0.11, V2_AUDIO.sfxBus));

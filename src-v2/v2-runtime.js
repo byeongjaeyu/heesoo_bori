@@ -49,6 +49,8 @@ const V2_PRELOAD = [
   'maps/park.jpg', 'maps/sea.jpg', 'maps/garden.jpg',
   'maps/stadium.jpg', 'maps/wedding.jpg', 'maps/alley.jpg', 'maps/europe.jpg',
   'story/ch1_home.jpg',
+  'ults/bride_0.jpg', 'ults/bride_1.jpg', 'ults/bride_2.jpg', 'ults/bride_3.jpg',
+  'ults/cheer_0.jpg', 'ults/cheer_1.jpg', 'ults/cheer_2.jpg', 'ults/cheer_3.jpg',
   'ui/sword.png', 'ui/paw.png', 'ui/dash.png', 'ui/churro.png', 'ui/coin.png', 'ui/magic.png', 'ui/hp_pot.png', 'ui/mp_pot.png', 'ui/crit_star.png',
   'ui/house.png', 'ui/bag.png', 'ui/swords.png', 'ui/auc.png', 'ui/chat.png', 'ui/gear.png', 'ui/chest.png', 'ui/stone.png',
   'ui/trophy.png', 'ui/tower.png', 'ui/pumpkin.png', 'ui/cal.png', 'ui/camera.png', 'ui/sound.png', 'ui/phone.png', 'ui/bubble.png'
@@ -76,7 +78,7 @@ function v2ActiveJob(pd) {
   return v2RealJob(pd);
 }
 
-/** 전직 변경 시 코디 의상이 이전 직업에 고정돼 혼동되지 않도록 자동으로 새 전직 의상·스킬과 동기화 */
+/** 전직 변경 시 코디 의상이 이전 직업에 고정돼 혼동되지 않도록 자동으로 새 전직 의상·스킬·필살기와 동기화 */
 function jobSet(pd, id) {
   const got = __orig_jobSet(pd, id);
   if (got !== false) {
@@ -88,6 +90,7 @@ function jobSet(pd, id) {
       for (const k in V2_FIGHTER_CACHE) delete V2_FIGHTER_CACHE[k];
     }
     if (typeof v2SyncJobSkillBtn === 'function') v2SyncJobSkillBtn(pd);
+    if (typeof v2SyncUltBtn === 'function') v2SyncUltBtn(pd);
   }
   return got;
 }
@@ -1203,6 +1206,7 @@ function v2LayoutSkillSplit(body) {
   for (const c of cards) grid.appendChild(c);
   body.appendChild(grid);
   if (awk) awk.classList.add('v2awk-hero');
+  if (typeof v2EnhanceSkillUltCard === 'function') v2EnhanceSkillUltCard(body);
 }
 
 /** 보리 탭: 좌측 햇살 초원 보리 스테이지 + 장착/강화 | 우측 보리 옷·장난감 그리드 + 클릭 시 상세스펙 */
@@ -2322,7 +2326,8 @@ function setHudImages() {
   const s1 = $('#bS1 img'); if (s1) s1.src = v2Url('ui/dash.png');
   const s2 = $('#bS2 img'); if (s2) s2.src = v2Url('ui/paw.png');
   const s3 = $('#bS3 img'); if (s3) s3.src = v2Url('ui/churro.png');
-  const ult = $('#bULT img'); if (ult) ult.src = v2Url('ui/magic.png');
+  if (typeof v2SyncUltBtn === 'function') v2SyncUltBtn(G.pd);
+  else { const ult = $('#bULT img'); if (ult) ult.src = v2Url('ui/magic.png'); }
   const wm = $('#v2WpnMini');
   if (wm && G.pd) {
     const w = G.pd.eq && G.pd.eq.weapon;
@@ -2338,6 +2343,7 @@ function updateHUD() {
   const hpi = $('#bHP img'); if (hpi && !hpi.src.includes('hp_pot.png')) hpi.src = v2Url('ui/hp_pot.png');
   const mpi = $('#bMP img'); if (mpi && !mpi.src.includes('mp_pot.png')) mpi.src = v2Url('ui/mp_pot.png');
   v2SyncJobSkillBtn(G.pd);
+  if (typeof v2SyncUltBtn === 'function') v2SyncUltBtn(G.pd);
   v2SyncBossBar();
   if (typeof v2UpdateDashHud === 'function') v2UpdateDashHud();
 }
