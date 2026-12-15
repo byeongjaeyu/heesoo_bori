@@ -886,3 +886,13 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .invdet{grid-column:1/-1;margin:2px 0 4px}.invdet .ds{text-shadow:none}
 .invdet .tag.sl{background:#f2ecf6;color:#7a5a8a}
 .invnone{grid-column:1/-1;text-align:center;color:#a090a8;font-size:12px;padding:8px 0}
+
+/* 자동 재련 (12/15) */
+.refauto{margin-top:12px;padding:10px;border:2px dashed #e2cfe0;border-radius:10px;background:#fffafc}
+.refauto .ratit{display:block;font-size:13px;margin-bottom:6px}
+.rarow{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.rarow>span{flex:none;width:56px;font-size:11px;color:#8a6a7a;padding-top:5px}
+.rarow>div{display:flex;flex-wrap:wrap;gap:5px}
+.rarow .invchip{font-size:11px;padding:3px 8px}
+.refauto>.btn{width:100%;margin-top:2px}
+.refauto>.ds{margin-top:6px;font-size:11px}

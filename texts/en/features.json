@@ -403,5 +403,15 @@
  "features/notes.67": "Developer ATK +20% now works with any weapon",
  "features/notes.68": "No MacBook needed — Immortal weapons get ATK +20% too",
  "features/notes.69": "Gear & Bori bags are now grids",
- "features/notes.70": "Filter by slot chips, tap a cell to equip, sell or dismantle right below"
+ "features/notes.70": "Filter by slot chips, tap a cell to equip, sell or dismantle right below",
+ "features/refine.22": "<div class=\"refauto\"><b class=\"ratit\">Auto Reforge</b>",
+ "features/refine.23": "Any",
+ "features/refine.24": "<div class=\"rarow\"><span>Min grade</span><div>{v1}</div></div>",
+ "features/refine.25": "x",
+ "features/refine.26": "<button class=\"btn\" data-m=\"refAuto\" data-v=\"{id}\">Until target · up to {v1}G</button>",
+ "features/refine.27": "<div class=\"ds\">Stops as soon as a target line appears. Lock it if you like it and aim for the next line.</div></div>",
+ "features/refine.28": "<div class=\"rarow\"><span>Target</span><div>{v1}{v2}</div></div>",
+ "features/refine.29": "<div class=\"rarow\"><span>Max tries</span><div>{v1}</div></div>",
+ "features/notes.71": "Auto Reforge",
+ "features/notes.72": "Pick a target option & grade and it rolls until it appears (up to 50·200·1,000 tries)"
 }

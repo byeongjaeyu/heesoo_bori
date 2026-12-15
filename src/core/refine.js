@@ -52,4 +52,10 @@ export function refSum(pd) {
   for (const id of ids) { const r = id && refOf(pd, id); if (r) for (const l of r.lines) { refUp(l); s[l.k] = (s[l.k] || 0) + l.v; } } // 거래로 받은 예전 줄도 여기서 올림
   return s;
 }
+/** 자동 재련 목표 (기본: 아무 옵션 · 전설↑ · 최대 200번) */
+export const REF_AUTO_N = [50, 200, 1000];
+export const refAim = pd => Object.assign({ k: 'any', g: 2, n: 200 }, pd.refAim || {});
+/** 잠그지 않은 줄 중 목표(옵션·최소 등급)에 맞는 줄 */
+export const refHit = (lines, aim) => (lines || []).find(l => !l.lk && l.g >= aim.g && (aim.k === 'any' || l.k === aim.k)) || null;
+export const refOptName = k => REF_OPT[k].n;
 export const refLineTxt = l => `${REF_OPT[l.k].n} +${l.v}%`;

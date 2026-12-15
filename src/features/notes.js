@@ -13,7 +13,8 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
-  { v: '2026-12-15d', date: tt('features/notes.62'), items: [ // 12/15 재련 격차(b) + 중복 옵션(c) + 장비 가방 격자(d) — 한 묶음으로, v 를 올려서 다시 보이게
+  { v: '2026-12-15e', date: tt('features/notes.62'), items: [ // 12/15 재련 격차(b) + 중복 옵션(c) + 장비 가방 격자(d) + 자동 재련(e) — 한 묶음으로, v 를 올려서 다시 보이게
+    ['set', tt('features/notes.71'), tt('features/notes.72')],
     ['set', tt('features/notes.69'), tt('features/notes.70')],
     ['set', tt('features/notes.63'), tt('features/notes.64')],
     ['set', tt('features/notes.65'), tt('features/notes.66')],

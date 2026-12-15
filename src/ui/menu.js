@@ -9,8 +9,8 @@ import { iconURL, mkCanvas, spr, sprBlit } from '../draw/sprite.js';
 import { SND, setSound, sfx } from '../sys/audio.js';
 import { INP, hideJoy } from '../sys/input.js';
 import { AWK, awkNeed, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, bookIds, BSLOTS, defOf, EQ_SETS, FOOD_ORDER, FOODS, HAIRS, ITEMS, LOOK_SLOTS, RARITY, SKILL_EVO, SKILL_EVO2, SKILL_TYPE, SKILLS, SLOTNAME, SLOTS } from '../core/data.js';
-import { REF_GRADE, refLineTxt, refOf, xchPlan } from '../core/refine.js';
-import { refCardHtml, refLock, refine, xchBuy, xchCardHtml } from '../features/refine.js';
+import { REF_AUTO_N, REF_GRADE, refAim, refLineTxt, refOf, xchPlan } from '../core/refine.js';
+import { refCardHtml, refLock, refine, refineAuto, xchBuy, xchCardHtml } from '../features/refine.js';
 import { G } from '../core/state.js';
 import { ILV_BONUS, ILV_NEED, loadGame, saveGame, sk } from '../core/save.js';
 import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, hairOk, ilvOf, ownsDef, visEq } from '../core/items.js';
@@ -316,6 +316,11 @@ export function menuClick(e) {
     xchBuy(v === 'max' ? Infinity : +v); renderMenu(); return;
   }
   if (m === 'refine') { if (refine(v)) { const r = refOf(pd, v); const best = r.lines.filter(l => !l.lk).sort((a, b) => b.g - a.g)[0]; if (best && best.g >= 2) toast(tt('ui/menu.87', { n: REF_GRADE[best.g].n, v1: refLineTxt(best) }), 'lvl'); } renderMenu(); return; }
+  if (m === 'refAimK' || m === 'refAimG' || m === 'refAimN') { const a = refAim(pd); if (m === 'refAimK') a.k = v; else if (m === 'refAimG') a.g = Math.max(1, Math.min(3, +v)); else if (REF_AUTO_N.includes(+v)) a.n = +v; pd.refAim = a; sfx('select'); saveGame(); renderMenu(); return; }
+  if (m === 'refAuto') { const r = refineAuto(v); if (r && r.already) toast(tt('ui/menu.199'), 'sub');
+    else if (r && r.hit) toast(tt('ui/menu.200', { n: r.n, n2: REF_GRADE[r.hit.g].n, v1: refLineTxt(r.hit), v2: r.spent.toLocaleString() }), 'lvl');
+    else if (r) toast(r.broke ? tt('ui/menu.201', { n: r.n, v1: r.spent.toLocaleString() }) : tt('ui/menu.202', { n: r.n, v1: r.spent.toLocaleString() }), 'sub');
+    renderMenu(); return; }
   if (m === 'refLock') { const [id, i] = v.split(':'); refLock(id, +i); renderMenu(); return; }
   if (m === 'ttl') { if (v && !(pd.ach || {})[v]) return; pd.title = v || undefined; sfx('ding'); saveGame(); renderMenu(); if (typeof rankSync === 'function') rankSync(true); return; }
   if (m === 'hair') { const hr = HAIRS.find(x => x.k === v); if (!hr || !hairOk(pd, hr)) return; pd.look = Object.assign({}, pd.look, { hair: v }); sfx('ding'); renderMenu(); setHudImages(); saveGame(); return; }

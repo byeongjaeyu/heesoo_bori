@@ -90,6 +90,8 @@ interface SaveData {
   /** 마지막 저장 시각 (로그인 계정: 서버 세이브가 더 최근이면 받아옴) */
   svT?: number;
   ref?: Record<string, { lines: { k: string; v: number; g: number; lk?: number; x?: number }[]; n: number }>;
+  /** 자동 재련 목표 (12/15): 옵션(any = 아무거나)·최소 등급(1 희귀·2 전설·3 신화)·최대 횟수 */
+  refAim?: { k: string; g: number; n: number };
   /** 2장 진행도 (zone 4~7) */
   ch2?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   /** 3장 진행도 (zone 8~11) */

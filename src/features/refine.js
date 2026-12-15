@@ -10,7 +10,7 @@ import { todayKey } from '../core/util.js';
 import { iconURL } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
 import { BSLOTS, ITEMS, SLOTNAME } from '../core/data.js';
-import { REF_GRADE, REF_POOL_B, REF_POOL_H, XCH_MAX, refCost, refLineN, refLineTxt, refOf, refRoll, xchCost, xchPlan, xchPriceNow, xchTierLeft, xchToday } from '../core/refine.js';
+import { REF_AUTO_N, REF_GRADE, REF_POOL_B, REF_POOL_H, XCH_MAX, refAim, refCost, refHit, refLineN, refLineTxt, refOf, refOptName, refRoll, xchCost, xchPlan, xchPriceNow, xchTierLeft, xchToday } from '../core/refine.js';
 import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
 import { calcStats } from '../core/items.js';
@@ -42,10 +42,38 @@ export function xchCardHtml(pd) {
 export function refine(id) {
   const pd = G.pd, it = ITEMS[id]; if (!it || it.start) return false;
   const cost = refCost(pd, id); if (pd.gold < cost) { toast(tt('features/refine.2'), 'warn'); sfx('hurt'); return false; }
-  pd.gold -= cost; pd.ref = pd.ref || {}; const r = pd.ref[id] = pd.ref[id] || { lines: [], n: 0 }, N = refLineN(it), pool = it.bori ? REF_POOL_B : REF_POOL_H;
+  const lines = refRollOnce(pd, id, cost);
+  calcStats(); saveGame(); sfx(lines.some(l => l.g >= 2 && !l.lk) ? 'lvl' : 'coin'); return true;
+}
+/** 골드를 내고 잠그지 않은 줄만 한 번 다시 굴림 (저장·능력치 계산은 부르는 쪽에서) */
+function refRollOnce(pd, id, cost) {
+  const it = ITEMS[id]; pd.gold -= cost; pd.ref = pd.ref || {}; const r = pd.ref[id] = pd.ref[id] || { lines: [], n: 0 }, N = refLineN(it), pool = it.bori ? REF_POOL_B : REF_POOL_H;
   const lines = [];
   for (let i = 0; i < N; i++) { const old = r.lines[i]; if (old && old.lk) { lines.push(old); continue; } lines.push(refRoll(pool, [])); } // 12/15 사용자 「중복 옵션 뜨게 — 공공공 가능하게」: 같은 옵션도 여러 줄
-  r.lines = lines; r.n++; calcStats(); saveGame(); sfx(lines.some(l => l.g >= 2 && !l.lk) ? 'lvl' : 'coin'); return true;
+  r.lines = lines; r.n++; return lines;
+}
+/** 자동 재련 (12/15 사용자 「한 번씩 몇백 번 누르기 너무 불편」): 목표 줄(옵션·최소 등급)이 나오거나 최대 횟수·골드가 다 될 때까지 한 번에 굴림.
+ *  지금 잠그지 않은 줄이 이미 목표면 안 굴림(좋은 줄을 날리지 않게) */
+export function refineAuto(id) {
+  const pd = G.pd, it = ITEMS[id]; if (!it || it.start) return null;
+  const aim = refAim(pd), r0 = refOf(pd, id);
+  if (r0 && refHit(r0.lines, aim)) return { already: true };
+  const cost = refCost(pd, id); let n = 0, spent = 0, hit = null;
+  while (n < aim.n && pd.gold >= cost) { const lines = refRollOnce(pd, id, cost); n++; spent += cost; hit = refHit(lines, aim); if (hit) break; }
+  if (!n) { toast(tt('features/refine.2'), 'warn'); sfx('hurt'); return null; }
+  calcStats(); saveGame(); sfx(hit ? 'lvl' : 'coin');
+  return { n, spent, hit, broke: !hit && n < aim.n };
+}
+/** 자동 재련 설정 줄 (목표 옵션 · 최소 등급 · 최대 횟수) */
+function refAutoHtml(pd, id, it, cost) {
+  const aim = refAim(pd), pool = it.bori ? REF_POOL_B : REF_POOL_H, k = aim.k === 'any' || pool.includes(aim.k) ? aim.k : 'any';
+  const chip = (m, v, on, t) => `<button class="invchip${on ? ' on' : ''}" data-m="${m}" data-v="${v}">${t}</button>`;
+  return tt('features/refine.22')
+    + tt('features/refine.28', { v1: chip('refAimK', 'any', k === 'any', tt('features/refine.23')), v2: pool.map(o => chip('refAimK', o, k === o, refOptName(o))).join('') })
+    + tt('features/refine.24', { v1: [1, 2, 3].map(g => chip('refAimG', g, aim.g === g, REF_GRADE[g].n + (g < 3 ? '↑' : ''))).join('') })
+    + tt('features/refine.29', { v1: REF_AUTO_N.map(n => chip('refAimN', n, aim.n === n, n + tt('features/refine.25'))).join('') })
+    + tt('features/refine.26', { id, v1: (cost * aim.n).toLocaleString() })
+    + tt('features/refine.27');
 }
 export function refLock(id, i) { const r = refOf(G.pd, id); if (!r || !r.lines[i]) return; if (!r.lines[i].lk && r.lines.filter(l => l.lk).length >= r.lines.length - 1) { toast(tt('features/refine.8'), 'warn'); return; } r.lines[i].lk = r.lines[i].lk ? 0 : 1; saveGame(); }
 export function refCardHtml(pd, slots) {
@@ -56,5 +84,5 @@ export function refCardHtml(pd, slots) {
   const rows = Array.from({ length: N }, (_, i) => { const l = r && r.lines[i]; return l ? `<div class="refl g${l.g}"><span>${refLineTxt(l)}</span><em>${REF_GRADE[l.g].n}</em><button class="lk${l.lk ? ' on' : ''}" data-m="refLock" data-v="${id}:${i}">${l.lk ? tt('features/refine.10') : tt('features/refine.11')}</button></div>` : tt('features/refine.12'); }).join('');
   return tt('features/refine.13', { v1: SLOTNAME[sl], rar: it.rar, name: it.name, N, rows })
     + tt('features/refine.17', { v1: r ? tt('features/refine.14', { n: r.n }) : '' })
-    + `<button class="btn pk" data-m="refine" data-v="${id}">${r ? tt('features/refine.15') : tt('features/refine.16')} · ${cost.toLocaleString()}G</button></div>`;
+    + `<button class="btn pk" data-m="refine" data-v="${id}">${r ? tt('features/refine.15') : tt('features/refine.16')} · ${cost.toLocaleString()}G</button>` + refAutoHtml(pd, id, it, cost) + '</div>';
 }

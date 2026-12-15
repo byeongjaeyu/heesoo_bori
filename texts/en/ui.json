@@ -313,5 +313,9 @@
  "ui/common.14": "Snore Overlord",
  "ui/common.15": "Card Bill Overlord",
  "ui/menu.197": "All",
- "ui/menu.198": "<div class=\"invnone\">No gear for this slot</div>"
+ "ui/menu.198": "<div class=\"invnone\">No gear for this slot</div>",
+ "ui/menu.199": "An unlocked line already hits the target · lock it or change the target",
+ "ui/menu.200": "{n2} {v1} after {n} tries! · {v2}G",
+ "ui/menu.201": "Out of gold, stopped at {n} tries · {v1}G",
+ "ui/menu.202": "No target after {n} tries · {v1}G"
 }
