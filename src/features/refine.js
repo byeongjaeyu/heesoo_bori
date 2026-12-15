@@ -43,8 +43,8 @@ export function refine(id) {
   const pd = G.pd, it = ITEMS[id]; if (!it || it.start) return false;
   const cost = refCost(pd, id); if (pd.gold < cost) { toast(tt('features/refine.2'), 'warn'); sfx('hurt'); return false; }
   pd.gold -= cost; pd.ref = pd.ref || {}; const r = pd.ref[id] = pd.ref[id] || { lines: [], n: 0 }, N = refLineN(it), pool = it.bori ? REF_POOL_B : REF_POOL_H;
-  const keep = r.lines.slice(0, N).filter(l => l.lk), lines = [];
-  for (let i = 0; i < N; i++) { const old = r.lines[i]; if (old && old.lk) { lines.push(old); continue; } lines.push(refRoll(pool, [...keep.map(l => l.k), ...lines.map(l => l.k)])); }
+  const lines = [];
+  for (let i = 0; i < N; i++) { const old = r.lines[i]; if (old && old.lk) { lines.push(old); continue; } lines.push(refRoll(pool, [])); } // 12/15 사용자 「중복 옵션 뜨게 — 공공공 가능하게」: 같은 옵션도 여러 줄
   r.lines = lines; r.n++; calcStats(); saveGame(); sfx(lines.some(l => l.g >= 2 && !l.lk) ? 'lvl' : 'coin'); return true;
 }
 export function refLock(id, i) { const r = refOf(G.pd, id); if (!r || !r.lines[i]) return; if (!r.lines[i].lk && r.lines.filter(l => l.lk).length >= r.lines.length - 1) { toast(tt('features/refine.8'), 'warn'); return; } r.lines[i].lk = r.lines[i].lk ? 0 : 1; saveGame(); }

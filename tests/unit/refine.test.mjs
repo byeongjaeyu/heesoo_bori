@@ -27,7 +27,10 @@ describe('장비 재련', () => {
     g.refLock('starstick', 0); expect(g.refCost(pd, 'starstick')).toBe(c0 * 2);
     for (let i = 0; i < 5; i++) g.refine('starstick');
     expect(pd.ref.starstick.lines[0]).toMatchObject({ k: 'atkP', v: 10 });
-    const ks = pd.ref.starstick.lines.map(l => l.k); expect(new Set(ks).size).toBe(3); // 같은 옵션 중복 없음
+    // 같은 옵션도 여러 줄 나옴 (12/15 「공공공 가능하게」) — 난수를 고정하면 세 줄이 같은 옵션
+    g.refLock('starstick', 0); withRandom(0.01, () => g.refine('starstick'));
+    const ks = pd.ref.starstick.lines.map(l => l.k); expect(new Set(ks).size).toBe(1);
+    const st1 = g.G.st.atk; pd.ref.starstick.lines = [{ k: 'atkP', v: 10, g: 2, x: 1 }, { k: 'atkP', v: 10, g: 2, x: 1 }, { k: 'atkP', v: 10, g: 2, x: 1 }]; g.calcStats(); expect(g.refSum(pd).atkP).toBe(30); expect(g.G.st.atk).toBeGreaterThan(st1);
   });
   test('옵션 등급마다 값이 겹치지 않고 크게 벌어짐 (12/15): 공격 일반 2~4.4 · 희귀 5~7.4 · 전설 8.3~11 · 신화 12.8~17', () => {
     const G2 = g.REF_GRADE; for (let i = 1; i < G2.length; i++) expect(G2[i].a).toBeGreaterThan(G2[i - 1].b);
