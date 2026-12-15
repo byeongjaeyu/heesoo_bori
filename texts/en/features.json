@@ -305,7 +305,7 @@
  "features/refine.14": " · Reforged {n}×",
  "features/refine.15": "Reforge Again",
  "features/refine.16": "Reforge",
- "features/refine.17": "<div class=\"ds\">Option tiers: Common 70% · Rare 22% · Legendary 7% · Mythic 1% (exceeds max). Each locked line adds +1× cost{v1}</div>",
+ "features/refine.17": "<div class=\"ds\">Option tiers: Common 70% · Rare 22% · Legendary 7% · Mythic 1% — big gaps between tiers (ATK: Common 2–4% · Rare 5–7% · Legendary 8–11% · Mythic 13–17%). Each locked line adds +1× cost{v1}</div>",
  "features/refine.18": "Now <b>{v1}G</b> each · price goes up after {v2} more",
  "features/refine.19": "<div class=\"xchbtns\"><button class=\"btn sm pk\" data-m=\"xch\" data-v=\"10\" {v1}>10 · {v2}G</button>",
  "features/refine.20": "<button class=\"btn sm pk\" data-m=\"xch\" data-v=\"100\" {v1}>100 · {v2}G</button>",
@@ -394,5 +394,8 @@
  "features/notes.58": "New grade: Immortal",
  "features/notes.59": "0.5% from Dungeon 4 on — stronger in Dungeon 4 < 5 < 6",
  "features/notes.60": "Boss Dungeon 6: Honeymoon Card Bill Overlord",
- "features/notes.61": "Lv50 after clearing Chapter 6 · Plaza → Paris Plaza"
+ "features/notes.61": "Lv50 after clearing Chapter 6 · Plaza → Paris Plaza",
+ "features/notes.62": "Dec 15 · Reforge",
+ "features/notes.63": "Bigger gaps between Reforge tiers",
+ "features/notes.64": "Rare·Legendary·Mythic values are much higher (Mythic ATK 13–17%) · options you already rolled go up too"
 }

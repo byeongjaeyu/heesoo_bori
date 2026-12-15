@@ -5,6 +5,7 @@
 import { emit } from './events.js';
 import { ITEMS, SLOTS } from './data.js';
 import { G } from './state.js';
+import { refUpAll } from './refine.js';
 
 export const SAVEKEY = 'heesu_bori_save_v1';
 /** @returns {SaveData} */
@@ -32,6 +33,7 @@ export function loadGame() {
     const d = JSON.parse(s); const pd = newPD();
     for (const k in d) pd[k] = d[k];
     pd.stats = Object.assign(newPD().stats, d.stats || {});
+    refUpAll(pd); // 12/15 재련 등급 격차 — 예전 표로 뽑은 줄을 새 표 값으로
     pd.beq = Object.assign({ bcloth: null, btoy: null }, d.beq || {}); pd.enh = d.enh || {}; pd.ilv = d.ilv || {}; pd.iexp = d.iexp || {}; pd.stones = d.stones || 0;
     for (const sl of SLOTS) if (!ITEMS[pd.eq[sl]]) { const k = newPD().eq[sl]; pd.eq[sl] = k; if (!pd.inv[k]) pd.inv[k] = 1; } // 11/29 렌즈·장갑: 예전 세이브엔 칸이 없음 → 시작 장비
     // 가이드가 생기기 전 세이브: 초반을 지났으면 건너뜀

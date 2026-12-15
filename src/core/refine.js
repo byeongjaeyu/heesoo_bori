@@ -24,7 +24,10 @@ const REF_OPT = {
   bossP: { n: tt('core/refine.7'), lo: 3, hi: 12 }, goldP: { n: tt('core/refine.8'), lo: 5, hi: 20 }, boriP: { n: tt('core/refine.9'), lo: 3, hi: 12 }
 };
 export const REF_POOL_H = ['atkP', 'defP', 'hpP', 'crit', 'critD', 'spdP', 'bossP', 'goldP'], REF_POOL_B = ['boriP', 'hpP', 'bossP', 'goldP'];
-export const REF_GRADE = [{ n: tt('core/refine.10'), p: 0.70, a: 0, b: 0.4 }, { n: tt('core/refine.11'), p: 0.22, a: 0.4, b: 0.7 }, { n: tt('core/refine.12'), p: 0.07, a: 0.7, b: 0.95 }, { n: tt('core/refine.13'), p: 0.01, a: 1, b: 1.5 }];
+/** 옵션 등급 (확률 p · 값 = lo + (hi - lo) × [a, b]) — 12/15 사용자 「등급마다 격차를 좀 둬」: 일반은 그대로, 희귀·전설·신화를 크게 벌림 (공격 기준 일반 2~4.4 · 희귀 5~7.4 · 전설 8.3~11 · 신화 12.8~17) */
+export const REF_GRADE = [{ n: tt('core/refine.10'), p: 0.70, a: 0, b: 0.4 }, { n: tt('core/refine.11'), p: 0.22, a: 0.5, b: 0.9 }, { n: tt('core/refine.12'), p: 0.07, a: 1.05, b: 1.5 }, { n: tt('core/refine.13'), p: 0.01, a: 1.8, b: 2.5 }];
+/** 12/15 전 표 — 그때 뽑은 줄(x 없음)을 같은 자리 비율로 새 표 값으로 올림(`refUp`, 내려가지는 않음) */
+const REF_GRADE_V1 = [{ a: 0, b: 0.4 }, { a: 0.4, b: 0.7 }, { a: 0.7, b: 0.95 }, { a: 1, b: 1.5 }];
 const REF_COST = [50000, 100000, 200000, 400000, 800000, 1500000, 3000000];
 export const refLineN = it => it.rar <= 1 ? 1 : it.rar <= 3 ? 2 : 3;
 export const refOf = (pd, id) => (pd.ref && pd.ref[id]) || null;
@@ -33,12 +36,20 @@ export function refRoll(pool, used) {
   const ks = pool.filter(k => !used.includes(k)), k = ks[Math.floor(Math.random() * ks.length)], o = REF_OPT[k];
   let u = Math.random(), gi = 0; for (; gi < REF_GRADE.length - 1; gi++) { if (u < REF_GRADE[gi].p) break; u -= REF_GRADE[gi].p; }
   const G2 = REF_GRADE[gi], f = G2.a + Math.random() * (G2.b - G2.a);
-  return { k, v: Math.round((o.lo + (o.hi - o.lo) * f) * 10) / 10, g: gi };
+  return /** @type {{ k: string, v: number, g: number, lk?: number, x?: number }} */ ({ k, v: Math.round((o.lo + (o.hi - o.lo) * f) * 10) / 10, g: gi, x: 1 });
 }
+/** 예전 표로 뽑은 줄(x 없음)을 새 표로 한 번 올림 — 그 등급 안에서의 자리(비율)는 그대로, 값은 내려가지 않음 */
+export function refUp(l) {
+  if (!l || l.x) return; const o = REF_OPT[l.k], G1 = REF_GRADE_V1[l.g], G2 = REF_GRADE[l.g]; l.x = 1; if (!o || !G1 || !G2) return;
+  const f = (l.v - o.lo) / (o.hi - o.lo), t = Math.max(0, Math.min(1, (f - G1.a) / (G1.b - G1.a)));
+  l.v = Math.max(l.v, Math.round((o.lo + (o.hi - o.lo) * (G2.a + t * (G2.b - G2.a))) * 10) / 10);
+}
+/** 세이브의 모든 재련 줄을 새 표로 (loadGame) */
+export function refUpAll(pd) { for (const r of Object.values(pd.ref || {})) for (const l of (r && r.lines) || []) refUp(l); }
 /** 착용 장비의 추가 옵션 합계 */
 export function refSum(pd) {
   const s = {}; const ids = [...SLOTS.map(sl => pd.eq[sl]), ...(pd.boriJoined ? BSLOTS.map(sl => (pd.beq || {})[sl]) : [])];
-  for (const id of ids) { const r = id && refOf(pd, id); if (r) for (const l of r.lines) s[l.k] = (s[l.k] || 0) + l.v; }
+  for (const id of ids) { const r = id && refOf(pd, id); if (r) for (const l of r.lines) { refUp(l); s[l.k] = (s[l.k] || 0) + l.v; } } // 거래로 받은 예전 줄도 여기서 올림
   return s;
 }
 export const refLineTxt = l => `${REF_OPT[l.k].n} +${l.v}%`;

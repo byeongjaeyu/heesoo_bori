@@ -23,11 +23,26 @@ describe('장비 재련', () => {
     const atk0 = g.G.st.atk, c0 = g.refCost(pd, 'starstick');
     expect(g.refine('starstick')).toBe(true); expect(pd.gold).toBe(1e9 - c0); expect(pd.ref.starstick.lines.length).toBe(3);
     // 공격 옵션을 직접 넣어 반영 확인
-    pd.ref.starstick.lines[0] = { k: 'atkP', v: 10, g: 2 }; g.calcStats(); expect(g.G.st.atk).toBeGreaterThan(atk0 * 1.08);
+    pd.ref.starstick.lines[0] = { k: 'atkP', v: 10, g: 2, x: 1 }; g.calcStats(); expect(g.G.st.atk).toBeGreaterThan(atk0 * 1.08);
     g.refLock('starstick', 0); expect(g.refCost(pd, 'starstick')).toBe(c0 * 2);
     for (let i = 0; i < 5; i++) g.refine('starstick');
     expect(pd.ref.starstick.lines[0]).toMatchObject({ k: 'atkP', v: 10 });
     const ks = pd.ref.starstick.lines.map(l => l.k); expect(new Set(ks).size).toBe(3); // 같은 옵션 중복 없음
+  });
+  test('옵션 등급마다 값이 겹치지 않고 크게 벌어짐 (12/15): 공격 일반 2~4.4 · 희귀 5~7.4 · 전설 8.3~11 · 신화 12.8~17', () => {
+    const G2 = g.REF_GRADE; for (let i = 1; i < G2.length; i++) expect(G2[i].a).toBeGreaterThan(G2[i - 1].b);
+    const rng = gi => [2 + 6 * G2[gi].a, 2 + 6 * G2[gi].b].map(v => Math.round(v * 10) / 10);
+    expect([0, 1, 2, 3].map(rng)).toEqual([[2, 4.4], [5, 7.4], [8.3, 11], [12.8, 17]]);
+    expect(G2.map(x => x.p)).toEqual([0.7, 0.22, 0.07, 0.01]);
+    const l = withRandom(0.999, () => g.refRoll(['atkP'], [])); expect(l.x).toBe(1);
+  });
+  test('예전 표로 뽑은 줄은 같은 자리 비율로 새 표 값으로 한 번 올라감 (내려가지 않음)', () => {
+    const L = [{ k: 'atkP', v: 7.7, g: 2 }, { k: 'atkP', v: 12, g: 3 }, { k: 'atkP', v: 4.4, g: 1 }, { k: 'atkP', v: 3, g: 0 }, { k: 'atkP', v: 9, g: 2, x: 1 }];
+    for (const l of L) g.refUp(l);
+    expect(L.map(l => l.v)).toEqual([11, 17, 5, 3, 9]); expect(L.every(l => l.x === 1)).toBe(true);
+    g.refUp(L[0]); expect(L[0].v).toBe(11); // 두 번 안 올림
+    const pd = fresh({ lv: 50 }); pd.inv.starstick = 1; pd.eq.weapon = 'starstick'; pd.ref = { starstick: { n: 1, lines: [{ k: 'critD', v: 18.25, g: 2 }] } }; g.calcStats();
+    expect(pd.ref.starstick.lines[0]).toMatchObject({ v: 25.7, x: 1 }); // 장착 장비는 calcStats 에서도 올림(거래로 받은 예전 줄)
   });
   test('골드 부족하면 안 됨, 시작 장비는 재련 불가', () => {
     const pd = fresh({ gold: 10 }); pd.inv.starstick = 1; pd.eq.weapon = 'starstick';

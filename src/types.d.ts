@@ -89,7 +89,7 @@ interface SaveData {
   tkeys?: string[];
   /** 마지막 저장 시각 (로그인 계정: 서버 세이브가 더 최근이면 받아옴) */
   svT?: number;
-  ref?: Record<string, { lines: { k: string; v: number; g: number; lk?: number }[]; n: number }>;
+  ref?: Record<string, { lines: { k: string; v: number; g: number; lk?: number; x?: number }[]; n: number }>;
   /** 2장 진행도 (zone 4~7) */
   ch2?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   /** 3장 진행도 (zone 8~11) */
