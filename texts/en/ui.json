@@ -167,7 +167,6 @@
  "ui/menu.61": "<div class=\"gbar\" style=\"margin-top:8px\"><span>Bori's outfits·toys are in the 'Bori' tab</span><button class=\"btn\" data-m=\"tab\" data-v=\"bori\" style=\"padding:3px 9px;font-size:12px\">Bori Tab</button></div>",
  "ui/menu.62": "<h3 style=\"margin-top:16px\">Heesu's Gear</h3>",
  "ui/menu.63": "<div class=\"gbar dis\"><span>Enhance Stones <b>{v1}</b></span><span class=\"disb\">Bulk dismantle <button class=\"btn sm\" data-m=\"bulk\" data-v=\"0\">Common</button><button class=\"btn sm\" data-m=\"bulk\" data-v=\"1\">Rare↓</button><button class=\"btn sm\" data-m=\"bulk\" data-v=\"2\">Epic↓</button></span></div>",
- "ui/menu.64": "<h3>{v1} <small>{length} owned</small></h3>",
  "ui/menu.65": "<span class=\"badge-eq\">Equipped</span>",
  "ui/menu.66": "<button class=\"btn wh\" data-m=\"sell\" data-v=\"{id}\">Sell {v1}G</button>",
  "ui/menu.67": "<button class=\"btn sm stone\" data-m=\"dis\" data-v=\"{id}\">Dismantle +{v1}</button>",
@@ -313,5 +312,7 @@
  "ui/common.12": "Bullpen Overlord",
  "ui/common.13": "Wedding Cake Overlord",
  "ui/common.14": "Snore Overlord",
- "ui/common.15": "Card Bill Overlord"
+ "ui/common.15": "Card Bill Overlord",
+ "ui/menu.197": "All",
+ "ui/menu.198": "<div class=\"invnone\">No gear for this slot</div>"
 }

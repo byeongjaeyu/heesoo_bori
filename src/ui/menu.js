@@ -69,6 +69,33 @@ export function renderMenu(top) {
 /** 장비·보리 탭 맨 위: 보유 골드·강화석 */
 const walletHtml = pd => tt('ui/menu.13', { v1: iconURL('i_coin', ICONS.coin), v2: pd.gold.toLocaleString(), v3: iconURL('i_stone', ICONS.stone), v4: (pd.stones || 0).toLocaleString() });
 const ilvTag = id => ilvOf(id) ? ` Lv.${ilvOf(id)}` : '';
+/** 장비 가방 격자 (12/15 사용자 「V2 의 그리드식 필터 장비창 좋다」 — v1 도트로 새로 만듦): 부위 필터 칩(개수) · 5칸 격자(등급 테두리·E·+강화·Lv) · 누른 칸 바로 아래 줄에 상세(장착·판매·분해) */
+let INV_F = 'all', INV_SEL = null;
+function invGridHtml(/** @type {SaveData} */ pd) {
+  const own = Object.keys(pd.inv).filter(id => ITEMS[id] && SLOTS.includes(ITEMS[id].slot) && !ITEMS[id].bori);
+  if (INV_F !== 'all' && !SLOTS.includes(INV_F)) INV_F = 'all';
+  const isEq = id => pd.eq[ITEMS[id].slot] === id ? 1 : 0, en = id => (pd.enh || {})[id] || 0;
+  const list = own.filter(id => INV_F === 'all' || ITEMS[id].slot === INV_F)
+    .sort((a, b) => (isEq(b) - isEq(a)) || (ITEMS[b].rar - ITEMS[a].rar) || (en(b) - en(a)) || ((ITEMS[b].tier || 0) - (ITEMS[a].tier || 0)) || (a < b ? -1 : 1));
+  if (!INV_SEL || !list.includes(INV_SEL)) INV_SEL = list.find(id => !isEq(id)) || list[0] || null;
+  const cnt = { all: own.length }; for (const id of own) cnt[ITEMS[id].slot] = (cnt[ITEMS[id].slot] || 0) + 1;
+  const chip = (v, nm) => `<button class="invchip${INV_F === v ? ' on' : ''}" data-m="invf" data-v="${v}">${nm}<b>${cnt[v] || 0}</b></button>`;
+  let h = `<div class="invg" id="eqgrid"><div class="invchips">${chip('all', tt('ui/menu.197'))}${SLOTS.map(sl => chip(sl, SLOTNAME[sl])).join('')}</div><div class="invcells">`;
+  const cols = 5, total = Math.max(cols * 2, Math.ceil(list.length / cols) * cols), selAt = list.indexOf(INV_SEL), rowEnd = selAt < 0 ? -1 : Math.min(total, (Math.floor(selAt / cols) + 1) * cols) - 1;
+  for (let i = 0; i < total; i++) {
+    const id = list[i];
+    if (!id) h += '<i class="invc empty"></i>';
+    else { const it = ITEMS[id], e = en(id), lv = ilvOf(id);
+      h += `<button class="invc r${it.rar}${isEq(id) ? ' eq' : ''}${id === INV_SEL ? ' sel' : ''}" data-m="invsel" data-v="${id}" title="${it.name}"><img src="${itemURL(id)}">${isEq(id) ? '<i class="ive">E</i>' : ''}${e ? `<b class="ivn">+${e}</b>` : ''}${lv ? `<em class="ivl">Lv${lv}</em>` : ''}</button>`; }
+    if (i === rowEnd) h += invDetHtml(pd, INV_SEL); // 누른 칸이 있는 줄 바로 아래에 상세
+  }
+  if (!list.length) h += tt('ui/menu.198');
+  return h + '</div></div>';
+}
+function invDetHtml(/** @type {SaveData} */ pd, id) {
+  const it = ITEMS[id], eq = pd.eq[it.slot] === id, e = (pd.enh || {})[id] || 0;
+  return `<div class="card invdet"><div class="ic"><img src="${itemURL(id)}"></div><div class="mid"><div class="nm"><span class="r${it.rar}">${it.name}${ilvTag(id)}${e ? ' +' + e : ''}</span><span class="tag">${RARITY[it.rar]}</span><span class="tag sl">${SLOTNAME[it.slot]}</span></div><div class="ds">${statStr(it)}${ilvLine(id, eq)}${refLine(id)}${it.desc ? `<br><small>${it.desc}</small>` : ''}</div></div>${eq ? tt('ui/menu.65') : tt('ui/menu.138', { id, v1: it.start ? '' : tt('ui/menu.66', { id, v1: sellPrice(id) }), v2: canDismantle(id) ? tt('ui/menu.67', { id, v1: stoneYield(id) }) : '' })}</div>`;
+}
 /** 가방 정리 (일괄 분해·중복 보관) — 접어 둠 */
 const tidyHtml = inner => tt('ui/menu.155', { v1: EQ_TIDY ? ' open' : '', v2: EQ_TIDY ? '▲' : '▼', v3: EQ_TIDY ? `<div class="eqtb">${inner}</div>` : '' });
 /** 같은 장비가 또 나오면: 강화석(기본) / 등급 이상 가방에 보관 */
@@ -221,14 +248,7 @@ const MREN = {
     h += eqSetHtml(pd);
     h += tt('ui/menu.61');
     h += tt('ui/menu.62') + tidyHtml(tt('ui/menu.63', { v1: pd.stones || 0 }) + mergeListHtml(pd, SLOTS) + keepDupHtml(pd));
-    for (const sl of SLOTS) {
-      const ids = Object.keys(pd.inv).filter(id => ITEMS[id] && ITEMS[id].slot === sl).sort((a, b) => (ITEMS[a].rar - ITEMS[b].rar) || ((ITEMS[a].tier || 0) - (ITEMS[b].tier || 0)));
-      h += `<a id="eqsl-${sl}"></a>` + tt('ui/menu.64', { v1: SLOTNAME[sl], length: ids.length });
-      for (const id of ids) {
-        const it = ITEMS[id], eq = pd.eq[sl] === id;
-        h += `<div class="card"><div class="ic"><img src="${itemURL(id)}"></div><div class="mid"><div class="nm"><span class="r${it.rar}">${it.name}${ilvTag(id)}${(pd.enh || {})[id] ? ' +' + pd.enh[id] : ''}</span><span class="tag">${RARITY[it.rar]}</span></div><div class="ds">${statStr(it)}${ilvLine(id, eq)}${refLine(id)}${it.desc ? `<br><small>${it.desc}</small>` : ''}</div></div>${eq ? tt('ui/menu.65') : tt('ui/menu.138', { id, v1: it.start ? '' : tt('ui/menu.66', { id, v1: sellPrice(id) }), v2: canDismantle(id) ? tt('ui/menu.67', { id, v1: stoneYield(id) }) : '' })}</div>`;
-      }
-    }
+    h += invGridHtml(pd);
     return h;
   },
   bori() {
@@ -324,7 +344,9 @@ export function menuClick(e) {
   if (m === 'enhMode') { const [g, md] = v.split(':'); ENH_MODE[g] = md; sfx('select'); renderMenu(); return; }
   if (m === 'enhStone') { ENH_STONE = !ENH_STONE; sfx('select'); renderMenu(); return; }
   if (m === 'tidy') { EQ_TIDY = !EQ_TIDY; sfx('select'); renderMenu(); return; }
-  if (m === 'eqJump') { const a = $('#eqsl-' + v); if (a) try { a.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { } return; }
+  if (m === 'invf') { INV_F = v; INV_SEL = null; sfx('select'); renderMenu(); return; }
+  if (m === 'invsel') { INV_SEL = v; sfx('select'); renderMenu(); return; }
+  if (m === 'eqJump') { if (SLOTS.includes(v)) { INV_F = v; INV_SEL = null; renderMenu(); } const a = $(SLOTS.includes(v) ? '#eqgrid' : '#eqsl-' + v); if (a) try { a.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { } return; }
   if (m === 'brk') {
     const toy = BSLOTS.includes(v), r = tryBreak(v || 'weapon'); if (!r) return; const nm = ITEMS[r.id].name, P = toy && G.bori ? G.bori : G.P;
     if (r.res === 'up') { sfx('lvl'); G.shake = 6; enhFx('brk', tt('ui/menu.97', { to: r.to }), nm); toast(tt('ui/menu.98', { nm, to: r.to }), 'lvl'); if (P) { G.fx.push({ k: 'lvl', x: P.x, y: P.y, t: 0, dur: 1.2 }); bubble(P, toy ? tt('ui/menu.99') : choice([tt('ui/menu.100'), tt('ui/menu.101')]), 1.5); } }

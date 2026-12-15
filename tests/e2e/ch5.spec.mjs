@@ -22,6 +22,7 @@ test('5장: 나무자재 없으면 배달앱으로 → 사서 들고 출발 → 
   const s = await page.evaluate(() => ({ kid: kidNow(), bori: !!G.bori, w: defOf(G.pd.eq.weapon), boriHud: document.querySelector('#boriHud') ? document.querySelector('#boriHud').hidden : true }));
   expect(s).toEqual({ kid: true, bori: false, w: 'woodplank', boriHud: true });
   await page.evaluate(() => { G.pd.inv.starstick = 1; openMenu('equip'); });
+  await page.click('[data-m="invsel"][data-v="starstick"]');
   await page.click('[data-m="equip"][data-v="starstick"]');
   expect(await page.evaluate(() => defOf(G.pd.eq.weapon))).toBe('woodplank'); // 나무칼 받기 전엔 무기 못 바꿈
 });
@@ -34,6 +35,7 @@ test('5장 STAGE 19: 아빠가 나무자재를 나무칼로 (이야기 · 착용
   await page.click('#skip');
   await page.waitForFunction(() => G.state === 'play' && G.zone === 18);
   await page.evaluate(() => openMenu('equip'));
+  await page.click('[data-m="invsel"][data-v="starstick"]');
   await page.click('[data-m="equip"][data-v="starstick"]');
   expect(await page.evaluate(() => defOf(G.pd.eq.weapon))).toBe('starstick');
 });

@@ -865,3 +865,24 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .potchips{display:flex;flex-wrap:wrap;gap:6px}
 .potnote{margin:0;font-size:11.5px;line-height:1.5;color:#6a5a64}
 .fbtns{display:flex;flex-direction:column;gap:6px;flex:none}.fbtns .btn{min-width:64px}.fdrop{font-size:11px;padding:4px 8px}
+
+/* 장비 가방 격자 (12/15) */
+.invg{margin-top:8px}
+.invchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.invchip{font:inherit;font-size:12px;padding:4px 9px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.invchip b{margin-left:4px;font-size:11px;color:#a07a98}
+.invchip.on{background:var(--ink);color:#fff}.invchip.on b{color:#ffd0e4}
+.invcells{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.invc{text-shadow:none;position:relative;aspect-ratio:1;border-radius:10px;border:3px solid #cfc6d4;background:#fff;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.invc img{width:62%;height:62%;image-rendering:pixelated}
+.invc.empty{background:#f4eef4;border-style:dashed;border-color:#e2d6e2}
+.invc.r1{border-color:#2a78c0;background:#eef6ff}.invc.r2{border-color:#8a3ac0;background:#f6eeff}.invc.r3{border-color:#d09a1a;background:#fff8e6}
+.invc.r4{border-color:#e0306a;background:#fff0f5}.invc.r5{border-color:#0aa0b0;background:#e8fbff;box-shadow:0 0 6px rgba(120,230,255,.7)}
+.invc.r6{border-color:#ffb43a;background:linear-gradient(135deg,#fff3d6,#ffd9d0);box-shadow:0 0 0 2px #d0182a inset,0 0 8px rgba(255,90,40,.7)}
+.invc.sel{outline:3px solid var(--ink);outline-offset:2px;transform:scale(1.04)}
+.invc .ive{position:absolute;left:2px;top:2px;font-style:normal;font-size:10px;line-height:1;padding:2px 3px;border-radius:5px;background:#3a9a4a;color:#fff;font-weight:bold}
+.invc .ivn{position:absolute;right:2px;top:2px;font-size:10px;line-height:1;padding:2px 3px;border-radius:5px;background:var(--ink);color:#fff}
+.invc .ivl{position:absolute;left:2px;bottom:2px;font-style:normal;font-size:9px;line-height:1;padding:1px 3px;border-radius:5px;background:#fff;color:#7a5a8a;border:1px solid #d8c8e0}
+.invdet{grid-column:1/-1;margin:2px 0 4px}.invdet .ds{text-shadow:none}
+.invdet .tag.sl{background:#f2ecf6;color:#7a5a8a}
+.invnone{grid-column:1/-1;text-align:center;color:#a090a8;font-size:12px;padding:8px 0}

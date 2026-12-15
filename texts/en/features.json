@@ -401,5 +401,7 @@
  "features/notes.65": "Same option on several lines",
  "features/notes.66": "One item can roll the same option more than once, like ATK·ATK·ATK",
  "features/notes.67": "Developer ATK +20% now works with any weapon",
- "features/notes.68": "No MacBook needed — Immortal weapons get ATK +20% too"
+ "features/notes.68": "No MacBook needed — Immortal weapons get ATK +20% too",
+ "features/notes.69": "Gear bag is now a grid",
+ "features/notes.70": "Filter by slot chips, tap a cell to equip, sell or dismantle right below"
 }

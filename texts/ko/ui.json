@@ -182,7 +182,6 @@
  "ui/menu.61": "<div class=\"gbar\" style=\"margin-top:8px\"><span>보리 옷·장난감은 '보리' 탭에 있어요</span><button class=\"btn\" data-m=\"tab\" data-v=\"bori\" style=\"padding:3px 9px;font-size:12px\">보리 탭</button></div>",
  "ui/menu.62": "<h3 style=\"margin-top:16px\">희수 장비 목록</h3>",
  "ui/menu.63": "<div class=\"gbar dis\"><span>강화석 <b>{v1}</b>개</span><span class=\"disb\">일괄 분해 <button class=\"btn sm\" data-m=\"bulk\" data-v=\"0\">일반</button><button class=\"btn sm\" data-m=\"bulk\" data-v=\"1\">희귀↓</button><button class=\"btn sm\" data-m=\"bulk\" data-v=\"2\">영웅↓</button></span></div>",
- "ui/menu.64": "<h3>{v1} <small>{length}개 보유</small></h3>",
  "ui/menu.65": "<span class=\"badge-eq\">장착중</span>",
  "ui/menu.66": "<button class=\"btn wh\" data-m=\"sell\" data-v=\"{id}\">판매 {v1}G</button>",
  "ui/menu.67": "<button class=\"btn sm stone\" data-m=\"dis\" data-v=\"{id}\">분해 +{v1}</button>",
@@ -313,5 +312,7 @@
  "ui/menu.193": "모자란 만큼 맞는 음식부터 먹고 최고급은 아껴요.",
  "ui/menu.194": "{name} {n}개를 모두 팔까요? 개당 {each}G (배달앱 값의 80%) → {sum}G",
  "ui/menu.195": "<p class=\"potnote\">{v1} HP 25% 아래로 떨어지면 방식과 상관없이 가장 많이 차는 음식부터 먹어요. 자동사냥·보리 「언니줘!」 모두 같은 기준이에요.</p></div>",
- "ui/menu.196": "{name} {n}개를 팔았어요 +{sum}G"
+ "ui/menu.196": "{name} {n}개를 팔았어요 +{sum}G",
+ "ui/menu.197": "전체",
+ "ui/menu.198": "<div class=\"invnone\">이 부위 장비가 없어요</div>"
 }
