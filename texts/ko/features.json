@@ -347,7 +347,7 @@
  "features/notes.66": "한 장비에 공격·공격·공격처럼 같은 옵션이 겹쳐 나올 수 있어요",
  "features/notes.67": "개발자 공격 +20%가 모든 무기로",
  "features/notes.68": "맥북이 아니어도(불멸 무기도) 공격 +20%를 받아요",
- "features/notes.69": "장비 가방이 격자로",
+ "features/notes.69": "장비·보리 가방이 격자로",
  "features/notes.70": "부위 칩으로 걸러 보고, 칸을 누르면 바로 아래에서 장착·판매·분해",
  "features/pack.1": "<button class=\"ticon tpack\" id=\"tPack\">{v1}<small>뉴비 패키지</small><b class=\"tpt\">{v2}</b><em class=\"dot\"></em></button>",
  "features/pack.2": "<div class=\"rwcs big pkx\"><div class=\"rwc\"><i class=\"hsw\" style=\"background:linear-gradient(135deg,{h},{H})\"></i><b>{name}</b><small>한정 헤어</small></div>",

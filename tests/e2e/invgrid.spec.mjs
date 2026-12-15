@@ -40,3 +40,20 @@ test('장비 가방 격자: 부위 필터 개수 · 등급 테두리·E·+강화
   await page.click('.eqjump');
   await expect(page.locator('#eqgrid .invchip.on')).toHaveAttribute('data-v', jv);
 });
+
+test('보리 탭도 격자: 보리 옷·장난감 칩 · 낀 것 E · 칸 누르면 상세 → 장착', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 50, gold: 0 });
+  await page.evaluate(() => { const pd = loadGame(); pd.boriJoined = true; const toys = Object.keys(ITEMS).filter(k => ITEMS[k].bori && ITEMS[k].slot === 'btoy').slice(0, 2); toys.forEach(t => addItem(pd, t)); pd.beq = Object.assign({}, pd.beq, { btoy: keysOf(pd, toys[0])[0] }); localStorage.setItem(SAVEKEY, JSON.stringify(pd)); showTitle(); });
+  await page.evaluate(() => lobbyMenu('bori'));
+  const g = page.locator('#eqgrid');
+  await expect(g.locator('.invchip')).toHaveCount(3);
+  await g.locator('.invchip[data-v="btoy"]').click();
+  await expect(page.locator('#eqgrid .invc.eq')).toHaveCount(1);
+  const other = await page.evaluate(() => Object.keys(G.pd.inv).find(k => ITEMS[k].slot === 'btoy' && G.pd.beq.btoy !== k));
+  await page.click(`#eqgrid .invc[data-v="${other}"]`);
+  await expect(page.locator('#eqgrid .invdet')).toContainText('보리 공격');
+  await page.screenshot({ path: 'test-results/invgrid-bori.png' });
+  await page.locator('#eqgrid .invdet [data-m="equip"]').click();
+  expect(await page.evaluate(() => G.pd.beq.btoy)).toBe(other);
+});
