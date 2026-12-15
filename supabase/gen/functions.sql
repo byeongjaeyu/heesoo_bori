@@ -280,7 +280,7 @@ begin
   select * into h from hb_raid_hits where user_id = me and open_at is not null and open_at > now() - interval '3 minutes' order by open_at desc limit 1 for update;
   if not found then return jsonb_build_object('ok', false, 'reason', 'no_open'); end if;
   select power into pw from hb_fighters where user_id = me;
-  cap := coalesce(pw, 0)::bigint * 250 + 50000;
+  cap := coalesce(pw, 0)::bigint * 8000 + 1000000;
   d := least(greatest(coalesce(p_damage, 0), 0), cap);
   if p_damage > cap then insert into hb_flags(user_id, kind, detail) values (me, 'raid_cap', jsonb_build_object('sent', p_damage, 'cap', cap, 'power', pw)); end if;
   update hb_raid_hits set damage = damage + d, open_at = null, last_at = now() where week = h.week and user_id = me returning damage into tot;

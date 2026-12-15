@@ -17,7 +17,7 @@ import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, hairOk, ilvOf
 import { bubble } from '../play/player.js';
 import { bookNotify } from '../play/drops.js';
 import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance } from '../core/enhance.js';
-import { eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js';
+import { FOOD_CAP, eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js';
 import { MAX_LV, awkLv } from '../core/progress.js';
 import { JOBS, JOB_LV } from '../core/job.js';
 import { jobAsk, jobHtml } from '../features/job.js';
@@ -282,7 +282,7 @@ const MREN = {
     let h = tt('ui/menu.75', { v1: pd.gold.toLocaleString() }) + xchCardHtml(pd);
     if (woodBuyable(pd)) h += tt('ui/menu.165', { v1: itemURL(WOOD), name: ITEMS[WOOD].name, v2: pd.gold >= WOOD_PRICE ? '' : ' disabled', v3: WOOD_PRICE.toLocaleString() });
     h += tt('ui/menu.76');
-    h += FOOD_ORDER.filter(id => !FOODS[id].noShop).map(id => { const f = FOODS[id]; return tt('ui/menu.143', { v1: iconURL('f_' + id, ICONS[f.icon]), v2: f.rar ? 'r' + f.rar : '', name: f.name, v3: f.rar === 3 ? tt('ui/menu.73') : '', v4: pd.foods[id] || 0, desc: f.desc, id, v5: pd.gold >= f.price ? '' : 'disabled', price: f.price }); }).join('');
+    h += FOOD_ORDER.filter(id => !FOODS[id].noShop).map(id => { const f = FOODS[id]; return tt('ui/menu.143', { v1: iconURL('f_' + id, ICONS[f.icon]), v2: f.rar ? 'r' + f.rar : '', name: f.name, v3: f.rar === 3 ? tt('ui/menu.73') : '', v4: pd.foods[id] || 0, desc: f.desc, id, v5: pd.gold >= f.price ? '' : 'disabled', price: f.price, v6: pd.gold >= f.price * 10 ? '' : 'disabled', v7: (f.price * 10).toLocaleString() }); }).join('');
     const bitems = Object.keys(ITEMS).filter(id => ITEMS[id].bori && ITEMS[id].price && (ITEMS[id].tier || 0) <= G.zone + 1 && !ownsDef(pd, id)).sort((a, b) => ITEMS[a].price - ITEMS[b].price);
     h += tt('ui/menu.144', { v1: pd.boriJoined ? tt('ui/menu.77') : tt('ui/menu.78') });
     h += bitems.length ? bitems.map(id => { const it = ITEMS[id]; return tt('ui/menu.79', { v1: pd.boriJoined ? '' : 'dim', v2: itemURL(id), rar: it.rar, name: it.name, v3: SLOTNAME[it.slot], v4: Math.round(it.bdmg * 100), desc: it.desc, id, v5: pd.boriJoined && pd.gold >= it.price ? '' : 'disabled', v6: it.price.toLocaleString() }); }).join('') : tt('ui/menu.80');
@@ -344,7 +344,7 @@ export function menuClick(e) {
   if (m === 'pothp') { pd.potHp = +v; saveGame(); sfx('select'); renderMenu(); return; }
   if (m === 'potmode') { pd.potMode = v === 'best' ? 'best' : 'save'; saveGame(); sfx('select'); renderMenu(); return; }
   if (m === 'dropfood') { const n = pd.foods[v] || 0; if (!n) return; const each = foodSellPrice(v), sum = each * n; confirmBox(tt('ui/menu.194', { name: FOODS[v].name, n, each: each.toLocaleString(), sum: sum.toLocaleString() }), () => { pd.foods[v] = 0; pd.gold += sum; saveGame(); sfx('coin'); toast(tt('ui/menu.196', { name: FOODS[v].name, n, sum: sum.toLocaleString() }), 'lvl'); renderMenu(); }); return; }
-  if (m === 'buy') { const f = FOODS[v]; if (pd.gold < f.price) return; pd.gold -= f.price; pd.foods[v] = (pd.foods[v] || 0) + 1; sfx('coin'); renderMenu(); return; }
+  if (m === 'buy' || m === 'buy10') { const f = FOODS[v], k = Math.min(m === 'buy10' ? 10 : 1, FOOD_CAP - (pd.foods[v] || 0)); if (k <= 0) { toast(tt('ui/menu.203', { name: f.name, FOOD_CAP }), 'sub'); return; } if (pd.gold < f.price * k) return; pd.gold -= f.price * k; pd.foods[v] = (pd.foods[v] || 0) + k; sfx('coin'); renderMenu(); return; }
   if (m === 'buyItem') { const it = ITEMS[v]; if (pd.gold < it.price || ownsDef(pd, v)) return; const isNewBook = !(pd.book || {})[v]; pd.gold -= it.price; const k = addItem(pd, v); sfx('ding'); if (isNewBook) bookNotify(v); if (it.bori) { pd.beq[it.slot] = k; calcStats(); toast(tt('ui/menu.146', { name: it.name, v1: it.slot === 'btoy' ? tt('ui/menu.94') : tt('ui/menu.95') }), 'item r' + it.rar); if (G.bori) bubble(G.bori, tt('ui/menu.92'), 1.4); } else toast(tt('ui/menu.96', { name: it.name }), 'item r' + it.rar); renderMenu(); saveGame(); return; }
   if (m === 'enhSel') { const [g, s2] = v.split(':'); ENH_SEL[g] = s2; sfx('select'); renderMenu(); return; }
   if (m === 'enhMode') { const [g, md] = v.split(':'); ENH_MODE[g] = md; sfx('select'); renderMenu(); return; }

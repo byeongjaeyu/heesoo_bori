@@ -11,7 +11,7 @@ select x.name from (values
   ('hb_borrow_friend', '00d86241bf01e7f064e68c4b2c455ada'),
   ('hb_power', '0396c5729699d9d0ece60f117fbcdfe2'),
   ('hb_raid_info', '29bfb16642e33976130823efd1fe20a1'),
-  ('hb_raid_report', '276e243b96b95e505b0d42c19397e981'),
+  ('hb_raid_report', 'c36dcc5e933d7a39222d0ce5b16bd40d'),
   ('hb_raid_settle', '7319fac6e5a549df62462a5fc7253b72'),
   ('hb_raid_start', '1c4b4b29b903bb13c615b79fba4ec4b7'),
   ('hb_save_push', 'b488953dbc980680c7e286c71d2cfe42'),

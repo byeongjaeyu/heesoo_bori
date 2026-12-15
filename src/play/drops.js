@@ -11,6 +11,7 @@ import { addText, bubble, moveToward } from './player.js';
 import { dupStones } from '../core/enhance.js';
 import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
+import { FOOD_CAP, foodSellPrice } from './food.js';
 
 export function spawnDrop(kind, id, amt, x, y) { const a = rand(0, 6.28), s = rand(15, 45); G.drops.push({ kind, id, amt, x, y, z: 4, vz: rand(40, 70), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6, t: 0 }); }
 export function updateDrops(dt) {
@@ -29,6 +30,7 @@ function pickup(d) {
   const pd = G.pd, P = G.P;
   if (d.kind === 'gold') { pd.gold += d.amt; addText(P.x, P.y - 28, '+' + d.amt + 'G', 'gold'); sfx('coin'); }
   else if (d.kind === 'stone') { pd.stones = (pd.stones || 0) + d.amt; addText(P.x, P.y - 32, tt('play/drops.1') + d.amt, 'mana'); sfx('ding'); }
+  else if (d.kind === 'food' && (pd.foods[d.id] || 0) >= FOOD_CAP) { const g = foodSellPrice(d.id); pd.gold += g; addText(P.x, P.y - 28, '+' + g + 'G', 'gold'); sfx('coin'); } // 999개 넘으면 바로 판매
   else if (d.kind === 'food') { pd.foods[d.id] = (pd.foods[d.id] || 0) + 1; addText(P.x, P.y - 30, '+' + FOODS[d.id].name, 'food'); sfx('ding'); if (PREMIUM.includes(d.id)) toast(tt('play/drops.2', { name: FOODS[d.id].name }), 'lvl'); }
   else if (d.kind === 'item') giveItem(d.id);
 }

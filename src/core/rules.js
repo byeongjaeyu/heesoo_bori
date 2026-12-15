@@ -21,7 +21,7 @@ export const RULES = {
   /** 월드 보스 (서버 hb_raid_start·hb_raid_report·hb_raid_settle) */
   raid: {
     tries: 3, // 하루 도전 횟수
-    capPower: 250, capBase: 50000, // 한 번 피해 상한 = 전투력 × capPower + capBase (넘으면 hb_flags 'raid_cap')
+    capPower: 8000, capBase: 1000000, // 한 번 피해 상한 = 전투력 × capPower + capBase (넘으면 hb_flags 'raid_cap') — 12/15 게시판 11번: 250·5만이면 각성 스킬 위력 쌓은 희수(전투력 1.6만·실제 6,600만)가 400만으로 잘림 → 8,000·100만
     top1: { s: 100, g: 1500000 }, top3: { s: 60, g: 800000 }, // 처치했을 때 피해량 1위 / 2~3위 추가 보상
     kill: { s: 40, g: 500000 }, // 처치했을 때 참가자 전원
     fail: { s: 15 }, // 못 잡았을 때 참가자
