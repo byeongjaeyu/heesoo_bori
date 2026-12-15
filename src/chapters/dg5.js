@@ -95,7 +95,7 @@ regDungeon({
   stat: { hp: 90000000, atk: 3600, def: 220, pct: 0.08 },
   reward: { gold: 1000000, stones: 300, first: 1000 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
-  drop: { myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.005, myth: 0.01, leg: 0.04 }, // 12/15 불멸 0.5% (4번 < 5번 < 6번)
   story: DG5_STORY,
   mons: {
     snorer: { name: tt('chapters/dg5.26'), spr: 'snorer', scale: 3.4, crown: 1, hp: 90000000, atk: 3600, def: 220, spd: 32, xp: 500000, gold: [50000, 60000], r: 27, ai: 'snorer', boss: 1, col: '#b9a8ff', drops: [] }
@@ -108,7 +108,10 @@ regDungeon({
     sn_slipper: { slot: 'shoes', name: tt('chapters/dg5.36'), rar: 3, spd: 0.32, def: 10, color: '#fff0f6', icon: 'shoes', tier: 4, desc: tt('chapters/dg5.37') },
     sn_bag: { slot: 'bag', name: tt('chapters/dg5.38'), rar: 3, atk: 13, mp: 85, crit: 0.065, color: '#f6f2e8', icon: 'bag', tier: 4, desc: tt('chapters/dg5.39') },
     sn_lens: { slot: 'lens', acc: 1, name: tt('chapters/dg5.40'), rar: 3, atk: 16, crit: 0.065, hp: 110, cd: 0.22, color: '#9a7cff', icon: 'lens', tier: 4, desc: tt('chapters/dg5.41') },
-    sn_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg5.42'), rar: 3, atk: 31, def: 15, aspd: 0.095, color: '#b9a8ff', icon: 'glove', tier: 4, desc: tt('chapters/dg5.43') }
+    sn_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg5.42'), rar: 3, atk: 31, def: 15, aspd: 0.095, color: '#b9a8ff', icon: 'glove', tier: 4, desc: tt('chapters/dg5.43') },
+    // 불멸 (12/15): 4번 던전 불멸보다 셈
+    sn_pillow_im: { slot: 'weapon', name: tt('chapters/dg5.52'), rar: 6, base: 'sn_pillow', atk: 116, crit: 0.13, cd: 0.18, icon: 'pillow', tier: 8, w: { reach: 116, arc: 0, mul: 1.22, rate: 2.1, kb: 80, style: 'throw' }, desc: tt('chapters/dg5.53') },
+    sn_pajama_im: { slot: 'armor', name: tt('chapters/dg5.54'), rar: 6, base: 'sn_pajama', def: 66, hp: 720, crit: 0.035, color: '#ffd8f0', icon: 'jacket', tier: 8, desc: tt('chapters/dg5.55') }
   },
   book: { k: 'dg_snore', name: tt('chapters/dg5.44'), txt: tt('chapters/dg5.45'), mul: 1.08 },
   eqSets: [{ k: 'sn_set', name: tt('chapters/dg5.46'), ids: ['sn_pillow', 'sn_pajama', 'sn_cap', 'sn_slipper', 'sn_bag', 'sn_lens', 'sn_glove'],

@@ -45,9 +45,9 @@ export const ENH_FX = {
   btoy:   { boriMul: 0.03, txt: en => tt('core/enhance.6', { v1: 3 * en }) }
 };
 // 분해 강화석 (등급별, 화면에 숫자로 보임)
-const STONE_YIELD = [1, 2, 4, 10, 25, 60];
+const STONE_YIELD = [1, 2, 4, 10, 25, 60, 150];
 // 사냥 중 주운 중복 장비 강화석 (평균값, 소수는 확률: 0.5 = 50%로 1개). 엔드급 자동사냥 시간당 약 350개 → 강화석으로 +25 1개 ≈ 사냥 8시간
-const DUP_YIELD = [0.5, 1.5, 4, 10, 25, 60];
+const DUP_YIELD = [0.5, 1.5, 4, 10, 25, 60, 150];
 export const dupStones = id => { const v = DUP_YIELD[ITEMS[id].rar] || 1, w = Math.floor(v); return w + (Math.random() < v - w ? 1 : 0); };
 export const stoneYield = id => STONE_YIELD[ITEMS[id].rar] || 1;
 export function canDismantle(id) { const it = ITEMS[id], pd = G.pd; return !!(it && !it.start && !it.job && !it.quest && pd.inv[id] && pd.eq[it.slot] !== id && (pd.beq || {})[it.slot] !== id && !((pd.enh || {})[id] > 0) && !ilvOf(id) && !((pd.iexp || {})[id] > 0)); }
@@ -78,7 +78,7 @@ export function tryBreak(slot) {
   pd.stats.brkTry = (pd.stats.brkTry || 0) + 1; emit('daily', 'enh');
   calcStats(); saveGame(); return { res: up ? 'up' : 'keep', from: en, to: pd.enh[wid], id: wid };
 }
-export const sellPrice = id => { const it = ITEMS[id]; return it.price ? Math.floor(it.price * 0.3) : [40, 150, 400, 800, 1600, 3200][it.rar]; };
+export const sellPrice = id => { const it = ITEMS[id]; return it.price ? Math.floor(it.price * 0.3) : [40, 150, 400, 800, 1600, 3200, 6400][it.rar]; };
 
 // ---------- 같은 장비 합치기 (12/7 게시판 7번 이신모찌 「거래소에서 산 무기가 가진 무기와 합쳐지지 않음 → 강화 높은 쪽으로 귀속, 쓴 강화석·골드 돌려주기」) ----------
 // 같은 장비 여러 개 → 강화가 가장 높은 하나(같으면 레벨 높은 것·착용 중인 것)만 남김. 나머지는:

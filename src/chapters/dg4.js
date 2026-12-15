@@ -100,7 +100,7 @@ regDungeon({
   stat: { hp: 70000000, atk: 3000, def: 180, pct: 0.07 }, // 12/14 공격은 최대 HP 비례 (한 대 = 7%)
   reward: { gold: 800000, stones: 240, first: 800 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
-  drop: { myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.005, myth: 0.01, leg: 0.04 }, // 12/15 불멸 0.5% (4번 던전부터 — 4번 < 5번 < 6번)
   story: DG4_STORY,
   mons: {
     weddingcake: { name: tt('chapters/dg4.26'), spr: 'weddingcake', scale: 3.4, crown: 1, hp: 70000000, atk: 3000, def: 180, spd: 34, xp: 380000, gold: [40000, 48000], r: 27, ai: 'weddingcake', boss: 1, col: '#ffb3d9', drops: [] }
@@ -113,7 +113,10 @@ regDungeon({
     wc_heel: { slot: 'shoes', name: tt('chapters/dg4.36'), rar: 3, spd: 0.3, def: 9, color: '#fff6e0', icon: 'shoes', tier: 4, desc: tt('chapters/dg4.37') },
     wc_bag: { slot: 'bag', name: tt('chapters/dg4.38'), rar: 3, atk: 12, mp: 80, crit: 0.06, color: '#f0d8a8', icon: 'handbag', tier: 4, desc: tt('chapters/dg4.39') },
     wc_lens: { slot: 'lens', acc: 1, name: tt('chapters/dg4.40'), rar: 3, atk: 15, crit: 0.06, hp: 105, cd: 0.21, color: '#ff9fa8', icon: 'lens', tier: 4, desc: tt('chapters/dg4.41') },
-    wc_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg4.42'), rar: 3, atk: 29, def: 14, aspd: 0.09, color: '#fff6fb', icon: 'glove', tier: 4, desc: tt('chapters/dg4.43') }
+    wc_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg4.42'), rar: 3, atk: 29, def: 14, aspd: 0.09, color: '#fff6fb', icon: 'glove', tier: 4, desc: tt('chapters/dg4.43') },
+    // 불멸 (12/15): 세트 조각 자리(base)로 같이 셈 — 4번 던전 불멸이 가장 약하고 5번·6번으로 갈수록 셈
+    wc_knife_im: { slot: 'weapon', name: tt('chapters/dg4.52'), rar: 6, base: 'wc_knife', atk: 104, crit: 0.12, cd: 0.15, icon: 'knife', tier: 8, w: { reach: 30, arc: 150, mul: 1.18, rate: 2.0, kb: 120, style: 'swing' }, desc: tt('chapters/dg4.53') },
+    wc_dress_im: { slot: 'armor', name: tt('chapters/dg4.54'), rar: 6, base: 'wc_dress', def: 60, hp: 640, crit: 0.03, color: '#ffe6a8', icon: 'dress', tier: 8, desc: tt('chapters/dg4.55') }
   },
   book: { k: 'dg_wed', name: tt('chapters/dg4.44'), txt: tt('chapters/dg4.45'), mul: 1.07 },
   eqSets: [{ k: 'wc_set', name: tt('chapters/dg4.46'), ids: ['wc_knife', 'wc_dress', 'wc_tiara', 'wc_heel', 'wc_bag', 'wc_lens', 'wc_glove'],

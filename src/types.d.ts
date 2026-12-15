@@ -141,8 +141,10 @@ interface ItemDef {
   memory?: number;
   slot: EquipSlot;
   name: string;
-  /** 0 일반 · 1 희귀 · 2 영웅 · 3 전설 · 4 신화 · 5 초월 */
+  /** 0 일반 · 1 희귀 · 2 영웅 · 3 전설 · 4 신화 · 5 초월 · 6 불멸(12/15, 4번 던전부터) */
   rar: number;
+  /** 불멸 장비: 착용 세트에서 이 장비(원래 세트 조각) 자리로 셈 */
+  base?: string;
   tier?: number;
   price?: number;
   desc?: string;

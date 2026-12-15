@@ -330,6 +330,16 @@
  "features/notes.49": "희수 광장 맨 오른쪽 문 → 웨딩홀 광장. Lv50 + 4장 클리어, 원래 4명이 잡는 보스",
  "features/notes.50": "웨딩 케이크 세트",
  "features/notes.51": "전설 5 · 신화 2, 끼는 개수마다 공격·방어·치명 피해·보스 피해",
+ "features/notes.52": "12월 14일 · 보스 던전 5",
+ "features/notes.53": "보스 던전 「오빠 코골이 대마왕」",
+ "features/notes.54": "희수 광장 맨 오른쪽 문 → 꿈나라 광장. Lv50 + 5장 클리어, 원래 4명이 잡는 보스",
+ "features/notes.55": "보스 공격이 퍼센트 피해로",
+ "features/notes.56": "3번 던전부터 보스 공격은 최대 HP의 %만큼 들어와요 (방어력 무시)",
+ "features/notes.57": "12월 15일",
+ "features/notes.58": "새 등급 「불멸」",
+ "features/notes.59": "4번 던전부터 0.5% 확률 — 4번 < 5번 < 6번 던전 순으로 더 세요",
+ "features/notes.60": "6번 보스 던전 「신혼여행 카드값 대마왕」",
+ "features/notes.61": "6장을 깬 Lv50부터 · 광장 → 파리 광장",
  "features/pack.1": "<button class=\"ticon tpack\" id=\"tPack\">{v1}<small>뉴비 패키지</small><b class=\"tpt\">{v2}</b><em class=\"dot\"></em></button>",
  "features/pack.2": "<div class=\"rwcs big pkx\"><div class=\"rwc\"><i class=\"hsw\" style=\"background:linear-gradient(135deg,{h},{H})\"></i><b>{name}</b><small>한정 헤어</small></div>",
  "features/pack.3": "<div class=\"rwc\"><span class=\"pkt\">{v1}</span><b>칭호</b><small>한정 레전드</small></div></div>",
@@ -384,10 +394,5 @@
  "features/share.21": "공유를 열지 못했어요. 이미지 저장을 이용해 주세요",
  "features/share.22": "링크를 복사했어요",
  "features/share.23": "이 링크를 복사하세요",
- "features/share.24": "💌 {v1}님이 초대했어요! 친구의 희수를 구경해 보세요",
- "features/notes.52": "12월 14일 · 보스 던전 5",
- "features/notes.53": "보스 던전 「오빠 코골이 대마왕」",
- "features/notes.54": "희수 광장 맨 오른쪽 문 → 꿈나라 광장. Lv50 + 5장 클리어, 원래 4명이 잡는 보스",
- "features/notes.55": "보스 공격이 퍼센트 피해로",
- "features/notes.56": "3번 던전부터 보스 공격은 최대 HP의 %만큼 들어와요 (방어력 무시)"
+ "features/share.24": "💌 {v1}님이 초대했어요! 친구의 희수를 구경해 보세요"
 }

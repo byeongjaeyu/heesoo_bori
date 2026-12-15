@@ -84,9 +84,9 @@ describe('보스 던전 4 · 7단 웨딩 케이크 대마왕 (12/12)', () => {
   const D = () => g.DUNGEONS.wed;
   test('등록: Lv50 + 4장 1번 클리어 · 4인 기준 능력치 · 웨딩 케이크 7종 · 도감·단계 세트', () => {
     const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 4, 2, 12]);
-    expect(d.stat).toEqual({ hp: 70000000, atk: 3000, def: 180, pct: 0.07 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    expect(d.stat).toEqual({ hp: 70000000, atk: 3000, def: 180, pct: 0.07 }); expect(d.drop).toEqual({ imm: 0.005, myth: 0.01, leg: 0.04 });
     expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
-    const ids = Object.keys(d.items); expect(ids.length).toBe(7);
+    const ids = Object.keys(d.items).filter(k => g.ITEMS[k].rar < 6); expect(ids.length).toBe(7); expect(g.immIds(d).length).toBe(2);
     expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
     for (const k of ids) { expect(g.ITEMS[k].bossOnly).toBe(1); expect(g.ITEMS[k].dg).toBe('wed'); }
     expect(g.bookIds(g.BOOK_SETS.find(s => s.dg === 'wed')).sort()).toEqual(ids.sort());
@@ -102,18 +102,71 @@ describe('보스 던전 5 · 오빠 코골이 대마왕 (12/14)', () => {
   const D = () => g.DUNGEONS.snore;
   test('등록: Lv50 + 5장 1번 클리어 · 퍼센트 피해 · 꿀잠 7종 · 도감·단계 세트', () => {
     const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 5, 2, 19]);
-    expect(d.stat).toEqual({ hp: 90000000, atk: 3600, def: 220, pct: 0.08 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    expect(d.stat).toEqual({ hp: 90000000, atk: 3600, def: 220, pct: 0.08 }); expect(d.drop).toEqual({ imm: 0.005, myth: 0.01, leg: 0.04 });
     expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
-    const ids = Object.keys(d.items); expect(ids.length).toBe(7);
+    const ids = Object.keys(d.items).filter(k => g.ITEMS[k].rar < 6); expect(ids.length).toBe(7); expect(g.immIds(d).length).toBe(2);
     for (const k of ids) { expect(g.ITEMS[k].bossOnly).toBe(1); expect(g.ITEMS[k].dg).toBe('snore'); }
     expect(g.bookIds(g.BOOK_SETS.find(s => s.dg === 'snore')).sort()).toEqual(ids.sort());
     expect(g.EQ_SETS.find(s => s.k === 'sn_set').tiers.length).toBe(4);
   });
   test('퍼센트 피해는 3번 던전부터 (1·2번은 예전처럼 고정 피해)', () => {
-    expect([g.DUNGEONS.ev.stat.pct, g.DUNGEONS.sea.stat.pct, g.DUNGEONS.ball.stat.pct, g.DUNGEONS.wed.stat.pct, g.DUNGEONS.snore.stat.pct]).toEqual([undefined, undefined, 0.06, 0.07, 0.08]);
+    expect([g.DUNGEONS.ev.stat.pct, g.DUNGEONS.sea.stat.pct, g.DUNGEONS.ball.stat.pct, g.DUNGEONS.wed.stat.pct, g.DUNGEONS.snore.stat.pct, g.DUNGEONS.bill.stat.pct]).toEqual([undefined, undefined, 0.06, 0.07, 0.08, 0.09]);
   });
   test('들어가기: 5장을 안 깼으면 못 들어감', () => {
     const pd = fresh({ lv: 50, ch4: { zone: 12, cleared: 2 } }); expect(g.dbossOpen(pd, 'snore')).toBe(false);
     pd.ch5 = { zone: 16, cleared: 1 }; expect(g.dbossOpen(pd, 'snore')).toBe(true);
+  });
+});
+
+describe('보스 던전 6 · 신혼여행 카드값 대마왕 (12/15)', () => {
+  const D = () => g.DUNGEONS.bill;
+  test('등록: Lv50 + 6장 1번 클리어 · 퍼센트 피해 9% · 일시불 7종 + 불멸 2종 · 도감·단계 세트', () => {
+    const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 6, 2, 20]);
+    expect(d.stat).toEqual({ hp: 110000000, atk: 4200, def: 260, pct: 0.09 }); expect(d.drop).toEqual({ imm: 0.005, myth: 0.01, leg: 0.04 });
+    expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
+    const ids = Object.keys(d.items).filter(k => g.ITEMS[k].rar < 6); expect(ids.length).toBe(7); expect(g.immIds(d).length).toBe(2);
+    expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
+    for (const k of ids) { expect(g.ITEMS[k].bossOnly).toBe(1); expect(g.ITEMS[k].dg).toBe('bill'); }
+    expect(g.bookIds(g.BOOK_SETS.find(s => s.dg === 'bill')).sort()).toEqual(ids.sort());
+    expect(g.EQ_SETS.find(s => s.k === 'cb_set').tiers.length).toBe(4);
+  });
+  test('들어가기: 6장을 안 깼으면 못 들어감', () => {
+    const pd = fresh({ lv: 50, ch5: { zone: 16, cleared: 2 } }); expect(g.dbossOpen(pd, 'bill')).toBe(false);
+    pd.ch6 = { zone: 20, cleared: 1 }; expect(g.dbossOpen(pd, 'bill')).toBe(true);
+  });
+});
+
+describe('불멸 등급 (12/15)', () => {
+  const IMM = ['wed', 'snore', 'bill'];
+  test('등급 6 = 불멸 · 4번 던전부터만 (1~3번 던전·일반 드롭엔 없음)', () => {
+    expect(g.RARITY.length).toBe(7);
+    const all = Object.keys(g.ITEMS).filter(k => g.ITEMS[k].rar === 6);
+    expect(all.length).toBe(6); for (const k of all) expect(IMM).toContain(g.ITEMS[k].dg);
+    for (const id of ['ev', 'sea', 'ball']) { expect(g.immIds(g.DUNGEONS[id]).length).toBe(0); expect(g.DUNGEONS[id].drop.imm).toBeUndefined(); }
+  });
+  test('4번 < 5번 < 6번: 무기 공격·옷 방어·HP 가 던전마다 셈, 신화·초월보다 셈', () => {
+    const w = IMM.map(id => g.ITEMS[g.immIds(g.DUNGEONS[id]).find(k => g.ITEMS[k].slot === 'weapon')]);
+    const a = IMM.map(id => g.ITEMS[g.immIds(g.DUNGEONS[id]).find(k => g.ITEMS[k].slot === 'armor')]);
+    expect(w[0].atk < w[1].atk && w[1].atk < w[2].atk).toBe(true);
+    expect(a[0].def < a[1].def && a[1].def < a[2].def && a[0].hp < a[1].hp && a[1].hp < a[2].hp).toBe(true);
+    const topAtk = Math.max(...Object.keys(g.ITEMS).filter(k => g.ITEMS[k].rar <= 5 && g.ITEMS[k].slot === 'weapon').map(k => g.ITEMS[k].atk || 0));
+    expect(w[0].atk).toBeGreaterThan(topAtk);
+  });
+  test('강화 +25 → 한계 돌파 · 거래 가능 · 도감은 「불멸 장비」 세트로 따로 (던전 도감이 안 풀림)', () => {
+    const k = 'wc_knife_im'; expect(g.enhCap(k)).toBe(25); expect(g.brkOk(k)).toBe(true); expect(g.tradableKey(k)).toBe(true);
+    const imm = g.BOOK_SETS.find(s => s.k === 'imm'); expect(g.bookIds(imm).length).toBe(6);
+    for (const s of g.BOOK_SETS.filter(s => s.k !== 'imm')) for (const id of g.bookIds(imm)) expect(g.bookIds(s)).not.toContain(id);
+  });
+  test('착용 세트: 불멸 장비는 원래 세트 조각 자리로 같이 셈', () => {
+    const S = g.EQ_SETS.find(s => s.k === 'wc_set'), pd = fresh({ lv: 50 });
+    for (const k of ['wc_knife_im', 'wc_dress_im', 'wc_tiara']) { g.addItem(pd, k); pd.eq[g.ITEMS[k].slot] = k; }
+    expect(g.eqSetN(pd, S)).toBe(3);
+  });
+  test('드롭: 0.5% 안이면 불멸, 그다음 신화 1% · 전설 4%', () => {
+    for (const id of IMM) { const pd = fresh({ lv: 50 }), d = g.DUNGEONS[id];
+      expect(g.ITEMS[g.dbossRoll(pd, id, 0.004)].rar).toBe(6);
+      expect(g.ITEMS[g.dbossRoll(pd, id, 0.006)].rar).toBe(4);
+      expect(g.ITEMS[g.dbossRoll(pd, id, 0.02)].rar).toBe(3);
+      expect(g.dbossRoll(pd, id, 0.06)).toBe(null); }
   });
 });

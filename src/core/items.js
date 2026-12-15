@@ -52,7 +52,8 @@ export function visEq(pd) {
   return e;
 }
 /** 착용 세트: 지금 끼고 있는 개수 */
-export function eqSetN(pd, S) { const on = new Set([...SLOTS.map(sl => defOf(pd.eq[sl])), ...BSLOTS.map(sl => pd.beq && pd.beq[sl] ? defOf(pd.beq[sl]) : '')]); return S.ids.filter(id => on.has(id)).length; }
+/** 착용 세트 조각 수 — 불멸 장비(`base`)는 원래 세트 조각 자리로 같이 셈 (12/15) */
+export function eqSetN(pd, S) { const b = k => { const d = defOf(k), it = ITEMS[d]; return it && it.base || d; }; const on = new Set([...SLOTS.map(sl => b(pd.eq[sl])), ...BSLOTS.map(sl => pd.beq && pd.beq[sl] ? b(pd.beq[sl]) : '')]); return S.ids.filter(id => on.has(id)).length; }
 export const hairPal = k => HAIRS.find(h => h.k === k) || HAIRS[0];
 /** 헤어 색 해금 여부 */
 export function hairOk(pd, h) {

@@ -974,6 +974,8 @@ export const ICONS = {
 "KK....KK"],
   // 꿀잠 메모리폼 베개 (12/14)
   pillow:['............', '..KKKKKKKK..', '.KWWWWWWWWK.', 'KWWeWWWWeWWK', 'KWWWWWWWWWWK', 'KWQQWWWWQQWK', 'KWWWWWWWWWWK', 'KWWeWWWWeWWK', '.KWWWWWWWWK.', '..KKKKKKKK..', '............', '............'],
+  // 일시불 블랙 카드 (12/15): 이름 없는 검은 카드·금빛 칩
+  ccard:['............', '.KKKKKKKKKK.', 'K4444444444K', 'K4AAa444444K', 'K4aAA444444K', 'K4444444444K', 'K4jjjj4jj44K', 'K444444444eK', '.KKKKKKKKKK.'],
   // 케이크 커팅 나이프 (12/12): 은빛 날·금빛 손잡이·분홍 리본
   knife:['..........KK', '.........KeK', '........KeCK', '.......KeCK.', '......KeCK..', '.....KeCK...', '....KeCK....', '..KKKCK.....', '.KQKKK......', 'KQQKAK......', '.KKAK.......', '..KK........'],
   // 대왕 돌돔 갯바위 낚싯대 (12/10): 대·릴·찌
@@ -1129,6 +1131,8 @@ Object.assign(MONSPR, {
   flag: ['KK..........', 'KdKKKKKKKKK.', 'KdKNNNNNNNNK', 'KdKNENNNENNK', 'KdKNNNNNNNNK', 'KdKeeeeeeeeK', 'KdKNNMMNNNNK', 'KdKKKKKKKKK.', 'KdK.........', 'KdK.........', 'KdK.........', 'KdK.........', 'KKK.........'],
   // 보스 던전 5 「오빠 코골이 대마왕」(12/14): 수면 모자 쓴 입 벌린 구름
   snorer: ['......KKK.....', '.....KNNNK....', '....KNNNNNK.KK', '..KKKKKKKKKKWK', '.KWWWWWWWWWWK.', 'KWWKKWWWWKKWWK', 'KWWWWWWWWWWWWK', 'KWWWWKKKKWWWWK', 'KWWWWKMMKWWWWK', '.KWWWKKKKWWWK.', '..KWWWWWWWWK..', '...KKKKKKKK...'],
+  // 보스 던전 6 「신혼여행 카드값 대마왕」(12/15): 이름 없는 검은 카드(금빛 칩·성난 눈·이빨) + 길게 늘어진 영수증
+  cardbill: ['.KKKKKKKKKKKK.', 'K444444444444K', 'K4AAa44444444K', 'K4aAA4RR44RR4K', 'K44444eK44eK4K', 'K444444444444K', 'K44KMMMMMMK44K', 'K44KeKeKeKK44K', 'K444444444444K', 'K4jjjjj4jjj44K', '.KKKKKKKKKKKK.', '....KWWWK.....', '....KWwWK.....', '....KWWWK.....', '.....KKK......'],
   // 보스 던전 4 「7단 웨딩 케이크 대마왕」(12/12): 토퍼 꽂은 성난 케이크
   weddingcake: ['.....KAAK.....', '.....KQQK.....', '....KKKKKK....', '....KWWWWK....', '...KKQQQQKK...', '...KWWWWWWK...', '..KKKKKKKKKK..', '..KWEWWWWEWK..', '.KKQQQQQQQQKK.', '.KWWWKMMKWWWK.', 'KKKKKKKKKKKKKK', 'KWQWWQWWQWWQWK', 'KWWWWWWWWWWWWK', '.KKKKKKKKKKKK.'],
   // 보스 던전 3 「9회말의 불펜 대마왕」(12/11): 모자 쓴 성난 야구공

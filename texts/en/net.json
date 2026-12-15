@@ -43,7 +43,7 @@
  "net/auction.7": "Bori",
  "net/auction.8": "Legendary↑",
  "net/auction.9": "Mythic↑",
- "net/auction.10": "Transcendent",
+ "net/auction.10": "Transcendent↑",
  "net/auction.11": "Ending soon",
  "net/auction.12": "Lowest price",
  "net/auction.13": "Highest price",
@@ -502,5 +502,9 @@
  "net/plaza.56": "Boss Gate · 7-Tier Wedding Cake Overlord",
  "net/plaza.57": "To Dreamland Plaza",
  "net/plaza.58": "Dreamland Plaza",
- "net/plaza.59": "Boss Gate · Oppa's Snore Overlord"
+ "net/plaza.59": "Boss Gate · Oppa's Snore Overlord",
+ "net/auction.102": "Immortal",
+ "net/plaza.60": "To Paris Plaza",
+ "net/plaza.61": "Paris Plaza",
+ "net/plaza.62": "Boss Gate · Honeymoon Card Bill Overlord"
 }

@@ -368,7 +368,7 @@ begin
         continue when nv <= pv;
         select x.rar into d from public.hb_item_defs x where x.id = split_part(e.key, '#', 1);
         if found then
-          cap := case when d.rar >= 4 or coalesce(jb ? split_part(e.key, '#', 1), false) then 30 else (array[10, 15, 20, 25, 25, 25])[d.rar + 1] end;
+          cap := case when d.rar >= 4 or coalesce(jb ? split_part(e.key, '#', 1), false) then 30 else (array[10, 15, 20, 25, 25, 25, 25])[d.rar + 1] end;
           if nv > cap then why := 'enh_cap'; exit; end if;
         end if;
         cG := cG + floor(140 * (power(1.3::numeric, nv) - power(1.3::numeric, pv)) / (1.3 - 1));

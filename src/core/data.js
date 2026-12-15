@@ -16,7 +16,7 @@ export const FOODS = {
 export const FOOD_ORDER = ['popcorn', 'persimmon', 'cornflakes', 'watermelon', 'gangjeong', 'cake', 'gimbap', 'drink', 'eel', 'banhmi', 'jjukkumi'];
 export const PREMIUM = ['eel', 'banhmi', 'jjukkumi'];
 
-export const RARITY = [tt('core/data.32'), tt('core/data.33'), tt('core/data.34'), tt('core/data.35'), tt('core/data.36'), tt('core/data.37')];
+export const RARITY = [tt('core/data.32'), tt('core/data.33'), tt('core/data.34'), tt('core/data.35'), tt('core/data.36'), tt('core/data.37'), tt('core/data.269')];
 export const SLOTS = ['weapon', 'hat', 'armor', 'shoes', 'bag', 'lens', 'glove']; // 렌즈·장갑 11/29
 export const BSLOTS = ['bcloth', 'btoy'];
 export const SLOTNAME = { weapon: tt('core/data.38'), hat: tt('core/data.39'), armor: tt('core/data.40'), shoes: tt('core/data.41'), bag: tt('core/data.42'), lens: tt('core/data.239'), glove: tt('core/data.240'), bcloth: tt('core/data.43'), btoy: tt('core/data.44') };
@@ -181,9 +181,10 @@ export const BOOK_SETS = [
   { k: 'r5', name: tt('core/data.37'), rar: 5, txt: tt('core/data.201') },
   { k: 'bori', name: tt('core/data.202'), rar: -1, bori: true, txt: tt('core/data.203') },
   { k: 'acc', name: tt('core/data.261'), rar: -1, acc: true, mul: 1.04, txt: tt('core/data.262') }, // 11/29 새 부위 — 등급 세트에 넣으면 이미 완성한 세트가 풀려서 따로
+  { k: 'imm', name: tt('core/data.270'), rar: -1, imm: true, mul: 1.06, txt: tt('core/data.271') }, // 12/15 불멸 등급(4번 던전부터) — 던전 세트에 넣으면 이미 완성한 던전 도감이 풀려서 따로
 ];
 /** 세트에 들어가는 장비 id (시작 장비 제외) */
-export const bookIds = set => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; if (it.start || it.job || it.quest) return false; if (set.dg) return it.dg === set.dg; if (it.dg) return false; if (set.ch) return !!it.bossOnly && (it.ch || 2) === set.ch; if (it.bossOnly) return false; if (set.acc || it.acc) return !!set.acc && !!it.acc; return set.bori ? !!it.bori : !it.bori && it.rar === set.rar; });
+export const bookIds = set => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; if (it.start || it.job || it.quest) return false; if (set.imm || it.rar === 6) return !!set.imm && it.rar === 6; if (set.dg) return it.dg === set.dg; if (it.dg) return false; if (set.ch) return !!it.bossOnly && (it.ch || 2) === set.ch; if (it.bossOnly) return false; if (set.acc || it.acc) return !!set.acc && !!it.acc; return set.bori ? !!it.bori : !it.bori && it.rar === set.rar; });
 export const BOOK_ALL = Object.keys(ITEMS).filter(id => !ITEMS[id].start && !ITEMS[id].job && !ITEMS[id].quest);
 
 // ===== 희수 꾸미기 (능력치 없음, 겉모습만) =====

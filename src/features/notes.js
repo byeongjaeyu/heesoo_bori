@@ -13,6 +13,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-15', date: tt('features/notes.57'), items: [
+    ['imm', tt('features/notes.58'), tt('features/notes.59')],
+    ['boss', tt('features/notes.60'), tt('features/notes.61')]
+  ] },
   { v: '2026-12-14', date: tt('features/notes.52'), items: [
     ['boss', tt('features/notes.53'), tt('features/notes.54')],
     ['hp', tt('features/notes.55'), tt('features/notes.56')]
@@ -55,7 +59,7 @@ export const NOTES = [
   ] }
 ];
 /** 줄 앞 픽셀 아이콘 (ICONS 키) */
-const NOTE_IC = { boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart' };
+const NOTE_IC = { boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy' };
 const SEEN_KEY = 'hb_notes_seen';
 const seenV = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch (e) { return ''; } };
 const setSeen = () => { try { localStorage.setItem(SEEN_KEY, NOTES[0].v); } catch (e) { } };

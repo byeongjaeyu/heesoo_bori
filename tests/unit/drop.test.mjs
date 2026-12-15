@@ -23,7 +23,7 @@ describe('장비 드롭', () => {
 
 describe('강화석 수입', () => {
   test('분해 강화석 1·2·4·10·25·60, 사냥 중 중복은 평균 0.5·1.5·4·10·25·60', () => {
-    expect(g.STONE_YIELD).toEqual([1, 2, 4, 10, 25, 60]); expect(g.DUP_YIELD).toEqual([0.5, 1.5, 4, 10, 25, 60]);
+    expect(g.STONE_YIELD).toEqual([1, 2, 4, 10, 25, 60, 150]); expect(g.DUP_YIELD).toEqual([0.5, 1.5, 4, 10, 25, 60, 150]);
   });
   test('엔드급(11회차+) 기대 강화석: 처치당 약 0.07~0.1개 (시간당 4,000마리 기준 약 280~400개)', () => {
     const pd = fresh({ cleared: 12, boriJoined: true }); g.G.zone = 3;

@@ -135,7 +135,7 @@ export function showTitle() {
       + tt('ui/lobby.19', { v1: I('swords') })
       + tt('ui/lobby.20', { v1: raidBossURL(rb) })
       + tt('ui/lobby.37', { v1: I('tower'), v2: towerBest(saved) ? tt('ui/lobby.21') + towerBest(saved) + tt('ui/lobby.22') : tt('ui/lobby.23') })
-      + ['ev', 'sea', 'ball', 'wed', 'snore'].map((id, n) => { const D = DUNGEONS[id], ok = dbossOpen(saved, id), left = dbossLeft(saved, id); return row(n ? 'tDboss' + (n + 1) : 'tDboss', `<img class="tdbimg" src="${raidBossURL(D.boss)}" alt="">`, tt('ui/lobby.86', { name: D.name }), tt('ui/lobby.87', { region: D.region, lv: D.lv, ch: D.chNeed ? tt('ui/lobby.90', { ch: D.chNeed }) : '', tries: D.tries }), `<i class="tget${ok && left ? '' : ' off'}">${ok ? left + '/' + D.tries : dbossLvOk(saved, id) ? tt('ui/lobby.91', { ch: D.chNeed }) : 'Lv' + D.lv}</i>`); }).join('') + '</div>'
+      + ['ev', 'sea', 'ball', 'wed', 'snore', 'bill'].map((id, n) => { const D = DUNGEONS[id], ok = dbossOpen(saved, id), left = dbossLeft(saved, id); return row(n ? 'tDboss' + (n + 1) : 'tDboss', `<img class="tdbimg" src="${raidBossURL(D.boss)}" alt="">`, tt('ui/lobby.86', { name: D.name }), tt('ui/lobby.87', { region: D.region, lv: D.lv, ch: D.chNeed ? tt('ui/lobby.90', { ch: D.chNeed }) : '', tries: D.tries }), `<i class="tget${ok && left ? '' : ' off'}">${ok ? left + '/' + D.tries : dbossLvOk(saved, id) ? tt('ui/lobby.91', { ch: D.chNeed }) : 'Lv' + D.lv}</i>`); }).join('') + '</div>'
       + `<div class="tsp" data-nav="shop" hidden>${head(tt('ui/lobby.50'))}`
       + row('tXch', I('stone'), tt('ui/lobby.53'), tt('ui/lobby.54', { max: XCH_MAX.toLocaleString() }))
       + row('tAuc', I('auc'), tt('ui/lobby.55'), tt('ui/lobby.56'))
@@ -175,6 +175,7 @@ export function showTitle() {
   if ($('#tDboss3')) $('#tDboss3').onclick = () => { audioInit(); dbossLobby('ball'); };
   if ($('#tDboss4')) $('#tDboss4').onclick = () => { audioInit(); dbossLobby('wed'); };
   if ($('#tDboss5')) $('#tDboss5').onclick = () => { audioInit(); dbossLobby('snore'); };
+  if ($('#tDboss6')) $('#tDboss6').onclick = () => { audioInit(); dbossLobby('bill'); };
   if ($('#tXch')) $('#tXch').onclick = () => { audioInit(); sfx('select'); lobbyMenu('shop'); };
   if ($('#tXc')) $('#tXc').onclick = () => { audioInit(); aucOpen('xchg'); };
   if ($('#tInfo')) $('#tInfo').onclick = () => { audioInit(); sfx('select'); lobbyMenu('info'); };

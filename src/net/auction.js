@@ -28,7 +28,7 @@ import { tt } from '../sys/i18n.js';
 const AUC_FEE = RULES.auc.fee, AUC_HOURS = RULES.auc.hours; // 서버 hb_auc_* 와 같은 값 (core/rules.js)
 export const AUC = { cat: 'gear', stoneQty: 100, tab: 'browse', slot: 'gear', rar: 3, sort: 'end', list: /** @type {any[]} */ ([]), mine: /** @type {any} */ (null), sel: /** @type {string|null} */ (null), bidFor: /** @type {string|null} */ (null), hours: 24, busy: false, err: '' };
 const AUC_SLOTS = [['gear', tt('net/auction.1')], ['weapon', tt('net/auction.2')], ['hat', tt('net/auction.3')], ['armor', tt('net/auction.4')], ['shoes', tt('net/auction.5')], ['bag', tt('net/auction.6')], ['lens', tt('net/auction.80')], ['glove', tt('net/auction.81')], ['bori', tt('net/auction.7')]];
-const AUC_RARS = [[3, tt('net/auction.8')], [4, tt('net/auction.9')], [5, tt('net/auction.10')]];
+const AUC_RARS = [[3, tt('net/auction.8')], [4, tt('net/auction.9')], [5, tt('net/auction.10')], [6, tt('net/auction.102')]];
 const AUC_SORTS = [['end', tt('net/auction.11')], ['low', tt('net/auction.12')], ['high', tt('net/auction.13')], ['new', tt('net/auction.14')]];
 export const AUC_ERR = Object.assign({}, TRADE_ERR, { nick: tt('net/auction.15'), hours: tt('net/auction.16'), price: tt('net/auction.17', { v1: RULES.auc.minStart.toLocaleString() }),
   too_many: tt('net/auction.18', { maxOpen: RULES.auc.maxOpen }), npc_limit: tt('net/auction.101', { perBuyer: RULES.auc.npcGear.perBuyer }), qty: tt('net/auction.83', { min: RULES.auc.stone.min }), closed: tt('net/auction.19'), own: tt('net/auction.20'), top: tt('net/auction.21'), has_bids: tt('net/auction.22'), balance: tt('net/auction.23') });
@@ -40,7 +40,7 @@ export const aucPd = () => G.pd || loadGame();
 /** 쉼표 들어간 입력칸 값 → 숫자 (비었으면 NaN) */
 export const numVal = (/** @type {string} */ sel) => { const v = String((/** @type {HTMLInputElement} */ ($(sel)) || { value: '' }).value).replace(/[^\d]/g, ''); return v ? Number(v) : NaN; };
 /** 시작가 추천 (등급별) */
-const aucSuggest = rar => [0, 0, 0, 10000, 50000, 200000][rar] || 10000;
+const aucSuggest = rar => [0, 0, 0, 10000, 50000, 200000, 1000000][rar] || 10000;
 
 export async function aucOpen(tab = 'browse') {
   if (FORCE_EASY) return; const pd = aucPd(); if (!pd) return;

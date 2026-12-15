@@ -244,5 +244,8 @@
  "play/dboss.24": "Clear Chapter {ch} once to challenge",
  "play/dboss.25": "Lv30 Heesu",
  "play/dboss.26": "To {region}",
- "play/dboss.27": "Boss hits deal % of max HP ({p}% per basic hit · ignores DEF)"
+ "play/dboss.27": "Boss hits deal % of max HP ({p}% per basic hit · ignores DEF)",
+ "play/dboss.28": "<div class=\"dbsec imm\"><b>Immortal Gear · {v1}% per clear</b><div class=\"dbitems\">{v2}</div><p>Counts as its set piece ({v3})</p></div>",
+ "play/dboss.29": "Immortal gear! {name}",
+ "play/dboss.30": "<p class=\"smsub\">No set gear this time (Immortal {v1}% · Mythic {v2}% · Legendary {v3}%)</p>"
 }

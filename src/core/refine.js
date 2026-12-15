@@ -25,10 +25,10 @@ const REF_OPT = {
 };
 export const REF_POOL_H = ['atkP', 'defP', 'hpP', 'crit', 'critD', 'spdP', 'bossP', 'goldP'], REF_POOL_B = ['boriP', 'hpP', 'bossP', 'goldP'];
 export const REF_GRADE = [{ n: tt('core/refine.10'), p: 0.70, a: 0, b: 0.4 }, { n: tt('core/refine.11'), p: 0.22, a: 0.4, b: 0.7 }, { n: tt('core/refine.12'), p: 0.07, a: 0.7, b: 0.95 }, { n: tt('core/refine.13'), p: 0.01, a: 1, b: 1.5 }];
-const REF_COST = [50000, 100000, 200000, 400000, 800000, 1500000];
+const REF_COST = [50000, 100000, 200000, 400000, 800000, 1500000, 3000000];
 export const refLineN = it => it.rar <= 1 ? 1 : it.rar <= 3 ? 2 : 3;
 export const refOf = (pd, id) => (pd.ref && pd.ref[id]) || null;
-export const refCost = (pd, id) => { const it = ITEMS[id], r = refOf(pd, id), locks = r ? r.lines.filter(l => l.lk).length : 0; return REF_COST[Math.min(5, it.rar)] * (1 + locks); };
+export const refCost = (pd, id) => { const it = ITEMS[id], r = refOf(pd, id), locks = r ? r.lines.filter(l => l.lk).length : 0; return REF_COST[Math.min(6, it.rar)] * (1 + locks); };
 export function refRoll(pool, used) {
   const ks = pool.filter(k => !used.includes(k)), k = ks[Math.floor(Math.random() * ks.length)], o = REF_OPT[k];
   let u = Math.random(), gi = 0; for (; gi < REF_GRADE.length - 1; gi++) { if (u < REF_GRADE[gi].p) break; u -= REF_GRADE[gi].p; }

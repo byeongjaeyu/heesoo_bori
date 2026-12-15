@@ -64,7 +64,7 @@ describe('tryEnhance', () => {
     pd.stones = 120; expect(g.tryEnhance(true, 'hat')).toBeTruthy(); expect(pd.stones).toBe(0);
   });
   test('등급별 강화 한도: 일반 +10 · 희귀 +15 · 영웅 +20 · 전설 +25 · 신화↑ 돌파 +30, 예전에 넘긴 단계는 그대로', () => {
-    expect(g.ENH_CAP).toEqual([10, 15, 20, 25, 25, 25]);
+    expect(g.ENH_CAP).toEqual([10, 15, 20, 25, 25, 25, 25]);
     const pd = fresh({ gold: 1e9, stones: 1e5 }); pd.inv.umbrella = 1; pd.eq.weapon = 'umbrella';
     expect(g.enhCap('umbrella')).toBe(15); expect(g.brkOk('umbrella')).toBe(false); expect(g.enhTop('umbrella')).toBe(15);
     pd.enh.umbrella = 14; expect(withRandom(0, () => g.tryEnhance(false, 'weapon')).to).toBe(15);

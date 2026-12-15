@@ -49,7 +49,7 @@ export const RULES = {
    * 서버는 세이브에서 오른 강화 단계마다 최소 비용(골드 cost.base×cost.mul^단계, 돌파는 강화석 brkStone)을 재화 한도에서 뺌.
    */
   enh: {
-    cap: [10, 15, 20, 25, 25, 25], brkRar: 4,
+    cap: [10, 15, 20, 25, 25, 25, 25], brkRar: 4, // 12/15 불멸(6)도 +25 → 한계 돌파
     cost: { base: 140, mul: 1.3 }, brkStone: [1000, 1500, 2000, 2500, 3000],
     /** 직업 대표 장비 — 지금 직업 것이면 초월 취급 (core/job.js JOBS[j].sig 가 이걸 씀) */
     jobSig: { dev: ['starstick'], career: ['goldpan', 'limitbag', 'clutch'], cheer: ['bat', 'lightstick', 'uniform', 'cheercap', 'spike', 'cheerbag'], bride: ['bouquet', 'wdress', 'veil'], fish: ['net', 'vest', 'bucket', 'rainboot', 'wingshoes', 'tackle'] },
