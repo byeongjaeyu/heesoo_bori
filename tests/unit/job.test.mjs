@@ -22,6 +22,10 @@ describe('전직', () => {
   test('예전 세이브(job 없음)는 직업 효과 없음', () => {
     const pd = lv50(); const a = stat(pd).atk; pd.job = 'nope'; expect(stat(pd).atk).toBe(a); expect(g.jobOf(pd)).toBe(null);
   });
+  test('개발자: 맥북 말고 다른 무기(불멸)를 껴도 공격 +20% (12/15)', () => {
+    const pd = lv50({ inv: { fist: 1, cb_card_im: 1 } }); pd.eq.weapon = 'cb_card_im';
+    const a0 = stat(pd).atk; g.jobSet(pd, 'dev'); expect(stat(pd).atk).toBe(Math.round(a0 * 1.2));
+  });
   test('개발자: 스킬 위력 +15%, 맥북프로 끼면 공격 +20%, 신화 무기도 맥북 레벨 재료', () => {
     const pd = lv50({ inv: { fist: 1, starstick: 1 } }); pd.eq.weapon = 'starstick';
     const base = stat(pd); const a0 = base.atk, s0 = base.skillMul;

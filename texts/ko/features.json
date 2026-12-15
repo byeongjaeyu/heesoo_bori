@@ -345,6 +345,8 @@
  "features/notes.64": "희귀·전설·신화 값이 크게 올라요 (공격 신화 13~17%) · 이미 뽑은 옵션도 같이 올라가요",
  "features/notes.65": "같은 옵션이 여러 줄",
  "features/notes.66": "한 장비에 공격·공격·공격처럼 같은 옵션이 겹쳐 나올 수 있어요",
+ "features/notes.67": "개발자 공격 +20%가 모든 무기로",
+ "features/notes.68": "맥북이 아니어도(불멸 무기도) 공격 +20%를 받아요",
  "features/pack.1": "<button class=\"ticon tpack\" id=\"tPack\">{v1}<small>뉴비 패키지</small><b class=\"tpt\">{v2}</b><em class=\"dot\"></em></button>",
  "features/pack.2": "<div class=\"rwcs big pkx\"><div class=\"rwc\"><i class=\"hsw\" style=\"background:linear-gradient(135deg,{h},{H})\"></i><b>{name}</b><small>한정 헤어</small></div>",
  "features/pack.3": "<div class=\"rwc\"><span class=\"pkt\">{v1}</span><b>칭호</b><small>한정 레전드</small></div></div>",

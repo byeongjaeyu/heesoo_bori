@@ -15,7 +15,8 @@ import { tt } from '../sys/i18n.js';
 export const NOTES = [
   { v: '2026-12-15c', date: tt('features/notes.62'), items: [ // 12/15 재련 격차(b) + 중복 옵션(c) — 한 묶음으로, v 를 올려서 다시 보이게
     ['set', tt('features/notes.63'), tt('features/notes.64')],
-    ['set', tt('features/notes.65'), tt('features/notes.66')]
+    ['set', tt('features/notes.65'), tt('features/notes.66')],
+    ['skill', tt('features/notes.67'), tt('features/notes.68')]
   ] },
   { v: '2026-12-15', date: tt('features/notes.57'), items: [
     ['imm', tt('features/notes.58'), tt('features/notes.59')],

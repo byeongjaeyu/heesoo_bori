@@ -399,5 +399,7 @@
  "features/notes.63": "Bigger gaps between Reforge tiers",
  "features/notes.64": "Rare·Legendary·Mythic values are much higher (Mythic ATK 13–17%) · options you already rolled go up too",
  "features/notes.65": "Same option on several lines",
- "features/notes.66": "One item can roll the same option more than once, like ATK·ATK·ATK"
+ "features/notes.66": "One item can roll the same option more than once, like ATK·ATK·ATK",
+ "features/notes.67": "Developer ATK +20% now works with any weapon",
+ "features/notes.68": "No MacBook needed — Immortal weapons get ATK +20% too"
 }

@@ -54,7 +54,7 @@ export function jobFeedOk(pd, cur, it) { return jobOf(pd) === 'dev' && defOf(cur
 export function jobApply(pd, st) {
   const j = jobOf(pd); st.job = j; if (!j) return;
   const eqd = sl => defOf(pd.eq[sl]), n = Math.min(5, jobSigN(pd, j));
-  if (j === 'dev') { st.skillMul += 0.15; if (eqd('weapon') === 'starstick') st.atk *= 1.2; }
+  if (j === 'dev') { st.skillMul += 0.15; st.atk *= 1.2; } // 12/15 사용자: 맥북뿐 아니라 무기 전부(불멸 무기 껴도) 공격 ×1.2
   else if (j === 'career') { st.goldMul *= 1.2; if (eqd('weapon') === 'goldpan') { st.rateMul = 1.2; st.pierce = 3; } if (['limitbag', 'clutch'].includes(eqd('bag'))) st.crit += 0.05; }
   else if (j === 'cheer') { st.boriMul += 0.2; st.buddyMul = 1.3; st.atk *= 1 + 0.04 * n; }
   else if (j === 'bride') { const m = 1 + 0.07 * n; st.hp *= 1.15 * m; st.def *= 1.1 * m; if (n >= 3) { st.regen = 0.03; st.boriMul += 0.1; } }
