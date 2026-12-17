@@ -1,0 +1,115 @@
+import type { Lang, LocalizedText, SynergyTag } from '../types';
+
+export function tr(text: LocalizedText, lang: Lang): string {
+  return text[lang];
+}
+
+export const TAG_LABELS: Record<SynergyTag, { name: LocalizedText; color: string; bonus2: LocalizedText; bonus4: LocalizedText }> = {
+  sea: {
+    name: { ko: '바다', en: 'Sea' },
+    color: '#38bdf8',
+    bonus2: { ko: '관통 +1 · 명중 시 둔화', en: '+1 Pierce · Hit Slow' },
+    bonus4: { ko: '물보라 연쇄 폭발', en: 'Chain Splash Burst' },
+  },
+  cheer: {
+    name: { ko: '응원', en: 'Cheer' },
+    color: '#f472b6',
+    bonus2: { ko: '공격속도 +18%', en: '+18% Attack Speed' },
+    bonus4: { ko: '치명타 시 음파 폭발', en: 'Sonic Nova on Crit' },
+  },
+  snack: {
+    name: { ko: '간식', en: 'Snack' },
+    color: '#fbbf24',
+    bonus2: { ko: '최대 HP +20 · 회복 +40%', en: '+20 Max HP · +40% Heal' },
+    bonus4: { ko: '간식 습득 시 3초 보호막', en: '3s Shield on Snack' },
+  },
+  dash: {
+    name: { ko: '질주', en: 'Dash' },
+    color: '#34d399',
+    bonus2: { ko: '이속 +15% · 대시 쿨 -25%', en: '+15% Speed · -25% Dash CD' },
+    bonus4: { ko: '대시 시 유도탄 3발', en: '3 Homing Bolts on Dash' },
+  },
+  bori: {
+    name: { ko: '보리', en: 'Bori' },
+    color: '#fb923c',
+    bonus2: { ko: '보리 공격 +40% · 명령 쿨 -20%', en: '+40% Bori DMG · -20% Cmd CD' },
+    bonus4: { ko: '보리 명령 시 번개 연쇄', en: 'Chain Lightning on Command' },
+  },
+};
+
+export const UI_TEXT = {
+  gameTitle: { ko: '보리와 대모험', en: 'BORI & ME' },
+  phaseTag: { ko: 'PHASE 1 · GREYBOX PROTOTYPE', en: 'PHASE 1 · GREYBOX PROTOTYPE' },
+  tagline: {
+    ko: '직업 바꾸는 주인공 × 진화하는 포메라니안 보리 · 10웨이브 아레나 액션 로그라이트',
+    en: 'Job-Swapping Hero × Evolving Pomeranian Bori · 10-Wave Arena Action Roguelite',
+  },
+  selectJob: { ko: '직업 선택', en: 'SELECT CLASS' },
+  startRun: { ko: '출격하기', en: 'START RUN' },
+  controlsTitle: { ko: '조작법 (키보드 / 마우스 / 게임패드)', en: 'CONTROLS (KB / MOUSE / GAMEPAD)' },
+  controlsLine1: {
+    ko: 'WASD 이동 · SPACE 대시 · E / 우클릭 보리 돌격("물어!") · R / Shift 보리 호출("이리와!") · Q 필살기',
+    en: 'WASD Move · SPACE Dash · E / RMB Bori Sic! · R / Shift Recall Bori · Q Ultimate',
+  },
+  controlsLine2: {
+    ko: 'TAB 자동/수동 조준 전환 · ESC 일시정지 · 게임패드 자동 인식',
+    en: 'TAB Toggle Auto/Manual Aim · ESC Pause · Gamepad Supported',
+  },
+  passive: { ko: '패시브', en: 'Passive' },
+  dash: { ko: '대시', en: 'Dash' },
+  boriSynergy: { ko: '보리 시너지', en: 'Bori Combo' },
+  ult: { ko: '필살기', en: 'Ultimate' },
+  wave: { ko: '웨이브', en: 'WAVE' },
+  gold: { ko: '골드', en: 'GOLD' },
+  kills: { ko: '처치', en: 'KILLS' },
+  combo: { ko: '콤보', en: 'COMBO' },
+  autoAimOn: { ko: '자동조준 ON', en: 'AUTO-AIM ON' },
+  autoAimOff: { ko: '수동조준', en: 'MANUAL AIM' },
+  boriSic: { ko: '물어! [E]', en: 'SIC! [E]' },
+  boriRecall: { ko: '이리와 [R]', en: 'RECALL [R]' },
+  dashKey: { ko: '대시 [Space]', en: 'DASH [Spc]' },
+  ultKey: { ko: '필살기 [Q]', en: 'ULT [Q]' },
+  ultReady: { ko: '준비 완료!', en: 'READY!' },
+  shopTitle: { ko: '웨이브 상점', en: 'WAVE SHOP' },
+  shopHint: { ko: '같은 무기·등급을 사면 자동으로 합체(Tier UP)됩니다!', en: 'Buying the same weapon & tier auto-merges into a higher tier!' },
+  reroll: { ko: '새로고침', en: 'Reroll' },
+  healSnack: { ko: '회복 간식 (+35% HP)', en: 'Heal Snack (+35% HP)' },
+  nextWave: { ko: '다음 웨이브 출격', en: 'NEXT WAVE' },
+  lock: { ko: '잠금', en: 'Lock' },
+  locked: { ko: '잠김', en: 'Locked' },
+  buy: { ko: '구매', en: 'Buy' },
+  merge: { ko: '합체!', en: 'MERGE!' },
+  sold: { ko: '구매 완료', en: 'SOLD' },
+  fullSlots: { ko: '슬롯 가득', en: 'SLOTS FULL' },
+  weapons: { ko: '장착 무기', en: 'WEAPONS' },
+  synergies: { ko: '시너지', en: 'SYNERGIES' },
+  stats: { ko: '현재 능력치', en: 'STATS' },
+  boriEvoTitle: { ko: '보리 진화 선택!', en: 'BORI EVOLUTION!' },
+  boriEvoSub: {
+    ko: '이번 판에서 보리가 맡을 역할을 골라주세요. 같은 계열을 또 고르면 강화됩니다!',
+    en: 'Choose Bori’s role for this run. Picking the same path levels it up!',
+  },
+  choose: { ko: '선택하기', en: 'CHOOSE' },
+  maxLv: { ko: '최대 레벨', en: 'MAX LV' },
+  paused: { ko: '일시정지', en: 'PAUSED' },
+  resume: { ko: '계속하기', en: 'RESUME' },
+  restart: { ko: '다시 시작', en: 'RESTART' },
+  toTitle: { ko: '타이틀로', en: 'TITLE SCREEN' },
+  victoryTitle: { ko: '스테이지 클리어!', en: 'STAGE CLEAR!' },
+  defeatTitle: { ko: '아쉽게 쓰러졌어요', en: 'RUN ENDED' },
+  victorySub: {
+    ko: '주인공과 보리의 완벽한 호흡으로 대왕 솜사탕 골렘을 물리쳤습니다!',
+    en: 'Hero & Bori defeated the Giant Cotton-Candy Golem together!',
+  },
+  defeatSub: {
+    ko: '빌드를 바꿔 다시 도전해 보세요! 보리 시너지와 합체 무기가 핵심입니다.',
+    en: 'Try a new build! Bori synergies and weapon merges are the key.',
+  },
+  heroDmg: { ko: '주인공 피해량', en: 'Hero Damage' },
+  boriDmg: { ko: '보리 피해량', en: 'Bori Damage' },
+  runTime: { ko: '플레이 시간', en: 'Run Time' },
+  reachedWave: { ko: '도달 웨이브', en: 'Wave Reached' },
+  playAgain: { ko: '한 판 더!', en: 'ONE MORE RUN!' },
+  bossAlert: { ko: '보스 출현!', en: 'BOSS INCOMING!' },
+  midBossAlert: { ko: '중간 보스 출현!', en: 'MID-BOSS!' },
+} as const;

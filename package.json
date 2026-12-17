@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "sql": "node build/gen-sql.mjs",
     "texts": "node build/i18n.mjs",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p steam-roguelite/tsconfig.json --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm test && npm run build && npm run test:e2e"
@@ -22,5 +22,8 @@
     "vite": "^6.4.6",
     "vitest": "^3.2.7"
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "phaser": "^4.3.0"
+  }
 }

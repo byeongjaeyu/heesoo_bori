@@ -201,6 +201,7 @@ export async function renderEdition(name, { globals = false } = {}) {
 export function hbPlugin() {
   const editionOf = p => {
     const u = p.replace(/\\/g, '/');
+    if (/(^|\/)proto(\/|$)/.test(u)) return null;
     if (u.includes('onetouch')) return 'onetouch';
     if (/(^|\/)v2(\/|$)/.test(u)) return 'v2';
     return 'main';
@@ -212,8 +213,10 @@ export function hbPlugin() {
     // pre: Vite 가 HTML 을 건드리기 전에 자리표시자만 남긴 껍데기를 넘기고
     transformIndexHtml: {
       order: 'pre',
-      async handler(_html, ctx) {
-        const ed = editionOf(ctx.filename || ctx.path); const { html } = await renderEdition(ed);
+      async handler(rawHtml, ctx) {
+        const ed = editionOf(ctx.filename || ctx.path);
+        if (!ed) return rawHtml;
+        const { html } = await renderEdition(ed);
         const id = crypto.randomUUID(); pending[id] = { html, ed };
         return `<!DOCTYPE html><html><head><title>hb</title></head><body>${KEEP.replace('%s', id)}</body></html>`;
       }
@@ -223,6 +226,7 @@ export function hbPlugin() {
     async writeBundle(opts, bundle) {
       for (const f of Object.values(bundle)) {
         if (f.type !== 'asset' || !f.fileName.endsWith('.html')) continue;
+        if (/(^|\/)proto(\/|$)/.test(f.fileName.replace(/\\/g, '/'))) continue;
         const m = String(f.source).match(/<!--@@HB:([\w-]+)@@-->/); if (!m || !pending[m[1]]) throw new Error('hb: 자리표시자 없음 ' + f.fileName);
         fs.writeFileSync(path.join(opts.dir, f.fileName), pending[m[1]].html);
         const t = path.join(ROOT, 'dist-test', f.fileName); fs.mkdirSync(path.dirname(t), { recursive: true });
