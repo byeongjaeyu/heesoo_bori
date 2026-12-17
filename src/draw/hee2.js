@@ -13,10 +13,10 @@ import { hairPal, visEq } from '../core/items.js';
 
 export const HR = 2; // 해상도 배수
 const HEE_LOOK = {
-  hat: { cap_tiara: 'capTiara', cap_rainbow: 'capRainbow', bucket: 'bucket', cheercap: 'ballcap', pearlpin: 'pin', veil: 'veil', ev_band: 'pin', sb_hat: 'bucket', wo_helmet: 'ballcap', wc_tiara: 'pin', sn_cap: 'bucket', cb_beret: 'bucket' },
-  cloth: { fleece: 'fleece', hoodie: 'hoodie', padding: 'pad', aurorapad: 'pad', coat: 'coat', longpad: 'longpad', goosepad: 'longpad', vest: 'vest', uniform: 'jersey', wdress: 'gown', dress2: 'dress', ev_suit: 'hoodie', sb_suit: 'vest', wo_jacket: 'jersey', wc_dress: 'dress', sn_pajama: 'hoodie', wc_dress_im: 'dress', sn_pajama_im: 'hoodie', cb_coat: 'coat', cb_coat_im: 'coat' },
-  shoe: { sneakers: 'sneaker', airshoes: 'sneaker', slipon: 'slipon', ugly: 'chunky', wingshoes: 'chunky', running: 'sandal', skates: 'boots', rainboot: 'boots', spike: 'cleat', heels: 'heel', ev_boots: 'boots', sb_shoes: 'boots', wo_cleat: 'cleat', wc_heel: 'heel', sn_slipper: 'slipon', cb_loafer: 'slipon' },
-  bag: { silverbag: 'shoulder', cheerbag: 'shoulder', ecobag: 'tote', crossbag: 'cross', aurorabag: 'cross', backpack: 'backpack', clutch: 'handbag', limitbag: 'handbag', envbag: 'clutch', tackle: 'box', ev_bag: 'cross', sb_bag: 'cross', wo_bag: 'backpack', wc_bag: 'clutch', sn_bag: 'backpack', cb_bag: 'tote' }
+  hat: { cap_tiara: 'capTiara', cap_rainbow: 'capRainbow', bucket: 'bucket', cheercap: 'ballcap', pearlpin: 'pin', veil: 'veil', ev_band: 'pin', sb_hat: 'bucket', wo_helmet: 'ballcap', wc_tiara: 'pin', sn_cap: 'bucket', cb_beret: 'bucket', pv_tiara: 'veil' },
+  cloth: { fleece: 'fleece', hoodie: 'hoodie', padding: 'pad', aurorapad: 'pad', coat: 'coat', longpad: 'longpad', goosepad: 'longpad', vest: 'vest', uniform: 'jersey', wdress: 'gown', dress2: 'dress', ev_suit: 'hoodie', sb_suit: 'vest', wo_jacket: 'jersey', wc_dress: 'dress', sn_pajama: 'hoodie', cb_coat: 'coat', pv_dress: 'gown' },
+  shoe: { sneakers: 'sneaker', airshoes: 'sneaker', slipon: 'slipon', ugly: 'chunky', wingshoes: 'chunky', running: 'sandal', skates: 'boots', rainboot: 'boots', spike: 'cleat', heels: 'heel', ev_boots: 'boots', sb_shoes: 'boots', wo_cleat: 'cleat', wc_heel: 'heel', sn_slipper: 'slipon', cb_loafer: 'slipon', pv_heel: 'heel' },
+  bag: { silverbag: 'shoulder', cheerbag: 'shoulder', ecobag: 'tote', crossbag: 'cross', aurorabag: 'cross', backpack: 'backpack', clutch: 'handbag', limitbag: 'handbag', envbag: 'clutch', tackle: 'box', ev_bag: 'cross', sb_bag: 'cross', wo_bag: 'backpack', wc_bag: 'clutch', sn_bag: 'backpack', cb_bag: 'tote', pv_bag: 'clutch' }
 };
 function heeLookOf(slot, id) {
   const t = HEE_LOOK[slot], k = id && t[defOf(id)]; if (k) return k;

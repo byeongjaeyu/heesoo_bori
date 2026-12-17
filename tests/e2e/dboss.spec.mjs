@@ -278,7 +278,8 @@ test('보스 던전 6: 희수 광장 아래 줄 오른쪽 문 → 파리 광장 
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
   await page.click('#doorGo');
   await expect(page.locator('#dbossBody')).toContainText('6장 1번 클리어');
-  await expect(page.locator('#dbossBody')).toContainText('불멸 장비 · 클리어마다 0.5%');
+  await expect(page.locator('#dbossBody')).toContainText('불멸 「평생 서약 세트」 · 클리어마다 0.5%');
+  await expect(page.locator('#dbossBody .dbsec.imm')).toContainText('4번 옷·신발');
   await expect(page.locator('#dbossBody .dbsec.imm .dbit')).toHaveCount(2);
   await expect(page.locator('[data-db="go"]')).toBeDisabled();
   await page.evaluate(() => { G.pd.ch6.cleared = 1; saveGame(); dbossInfo('bill'); });
@@ -305,5 +306,5 @@ test('보스 던전 6: 희수 광장 아래 줄 오른쪽 문 → 파리 광장 
   await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('파리 광장으로');
   await page.screenshot({ path: 'test-results/shots/dboss6-imm.png' });
   const got = await page.evaluate(() => Object.keys(G.pd.inv).filter(k => ITEMS[k].rar === 6).map(k => defOf(k)));
-  expect(got.length).toBe(1); expect(['cb_card_im', 'cb_coat_im']).toContain(got[0]);
+  expect(got.length).toBe(1); expect(['pv_ring', 'pv_bag']).toContain(got[0]);
 });

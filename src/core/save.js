@@ -26,6 +26,19 @@ export function newPD() {
 let SAVE_LOCK = false;
 export function setSaveLock(v) { SAVE_LOCK = v; }
 export function saveGame() { if (!G.pd || SAVE_LOCK) return; if (G.state !== 'title' && G.state !== 'lobbyMenu') G.pd.idleT = Date.now(); G.pd.svT = Date.now(); try { localStorage.setItem(SAVEKEY, JSON.stringify(G.pd)); } catch (e) { } emit('saved'); }
+/** 12/17 불멸 세트 개편(사용자 「불멸을 세트로」): 예전 불멸(4·5·6번 던전 무기·옷) → 「평생 서약」 같은 부위 조각, 강화·레벨·재련 그대로 */
+export const IM_OLD = { wc_knife_im: 'pv_ring', sn_pillow_im: 'pv_ring', cb_card_im: 'pv_ring', wc_dress_im: 'pv_dress', sn_pajama_im: 'pv_dress', cb_coat_im: 'pv_dress' };
+export function imMigrate(/** @type {SaveData} */ pd) {
+  for (const k of Object.keys(pd.inv || {})) {
+    const nb = IM_OLD[k.split('#')[0]]; if (!nb) continue;
+    let nk = nb, i = 0; while (pd.inv[nk]) nk = nb + '#m' + (++i);
+    pd.inv[nk] = pd.inv[k]; delete pd.inv[k];
+    for (const f of /** @type {const} */ (['enh', 'ilv', 'iexp', 'ref'])) { const t = /** @type {any} */ (pd)[f]; if (t && t[k] != null) { t[nk] = t[k]; delete t[k]; } }
+    for (const sl in pd.eq) if (pd.eq[sl] === k) pd.eq[sl] = nk;
+  }
+  if (pd.book) for (const b in IM_OLD) if (pd.book[b]) { delete pd.book[b]; pd.book[IM_OLD[b]] = 1; }
+  if (pd.look) for (const sl in pd.look) if (IM_OLD[pd.look[sl]]) pd.look[sl] = IM_OLD[pd.look[sl]];
+}
 /** @returns {SaveData|null} */
 export function loadGame() {
   try {
@@ -35,6 +48,7 @@ export function loadGame() {
     pd.stats = Object.assign(newPD().stats, d.stats || {});
     refUpAll(pd); // 12/15 재련 등급 격차 — 예전 표로 뽑은 줄을 새 표 값으로
     pd.beq = Object.assign({ bcloth: null, btoy: null }, d.beq || {}); pd.enh = d.enh || {}; pd.ilv = d.ilv || {}; pd.iexp = d.iexp || {}; pd.stones = d.stones || 0;
+    imMigrate(pd); // 12/17 불멸 세트 개편
     for (const sl of SLOTS) if (!ITEMS[pd.eq[sl]]) { const k = newPD().eq[sl]; pd.eq[sl] = k; if (!pd.inv[k]) pd.inv[k] = 1; } // 11/29 렌즈·장갑: 예전 세이브엔 칸이 없음 → 시작 장비
     // 가이드가 생기기 전 세이브: 초반을 지났으면 건너뜀
     if (d.guide === undefined) pd.guide = (d.lv >= 5 || d.cleared || d.zone > 0) ? 99 : 0;

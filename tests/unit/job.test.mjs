@@ -23,7 +23,7 @@ describe('전직', () => {
     const pd = lv50(); const a = stat(pd).atk; pd.job = 'nope'; expect(stat(pd).atk).toBe(a); expect(g.jobOf(pd)).toBe(null);
   });
   test('개발자: 맥북 말고 다른 무기(불멸)를 껴도 공격 +20% (12/15)', () => {
-    const pd = lv50({ inv: { fist: 1, cb_card_im: 1 } }); pd.eq.weapon = 'cb_card_im';
+    const pd = lv50({ inv: { fist: 1, pv_ring: 1 } }); pd.eq.weapon = 'pv_ring';
     const a0 = stat(pd).atk; g.jobSet(pd, 'dev'); expect(stat(pd).atk).toBe(Math.round(a0 * 1.2));
   });
   test('개발자: 스킬 위력 +15%, 맥북프로 끼면 공격 +20%, 신화 무기도 맥북 레벨 재료', () => {

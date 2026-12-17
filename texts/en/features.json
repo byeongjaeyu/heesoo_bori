@@ -413,5 +413,12 @@
  "features/refine.28": "<div class=\"rarow\"><span>Target</span><div>{v1}{v2}</div></div>",
  "features/refine.29": "<div class=\"rarow\"><span>Max tries</span><div>{v1}</div></div>",
  "features/notes.71": "Auto Reforge",
- "features/notes.72": "Pick a target option & grade and it rolls until it appears (up to 50·200·1,000 tries)"
+ "features/notes.72": "Pick a target option & grade and it rolls until it appears (up to 50·200·1,000 tries)",
+ "features/notes.73": "Dec 17 · Immortal set",
+ "features/notes.74": "Immortal \"Lifelong Vow\" set",
+ "features/notes.75": "Dungeon 4 armor & shoes · 5 hat, gloves & lens · 6 weapon & bag — bonuses per piece worn",
+ "features/notes.76": "Old Immortal gear",
+ "features/notes.77": "Turns into the same-slot Lifelong Vow piece (enhance & reforge kept)",
+ "features/notes.78": "1 billion gold for everyone",
+ "features/notes.79": "A beta bonus. Register a ranking nickname to receive it when you log in"
 }

@@ -9,7 +9,7 @@ import { $, VH, VW } from '../sys/dom.js';
 import { clamp, todayKey } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
-import { ITEMS, MONS } from '../core/data.js';
+import { EQ_SETS, ITEMS, MONS, SLOTNAME } from '../core/data.js';
 import { DUNGEONS, chClr } from '../core/chapter.js';
 import { buildWorld } from '../draw/world.js';
 import { G } from '../core/state.js';
@@ -47,6 +47,13 @@ const legIds = def => setItems(def).filter(k => def.items[k].rar === 3);
 const mythIds = def => setItems(def).filter(k => def.items[k].rar === 4 || def.items[k].rar === 5);
 /** 불멸 장비 (12/15 — 4번 던전부터, 던전마다 더 셈: 4번 < 5번 < 6번) */
 export const immIds = def => setItems(def).filter(k => def.items[k].rar === 6);
+/** 불멸 세트 (12/17 「불멸을 세트로 — 4번에선 옷·신발, 5번부턴 다른 부위」): 4·5·6번 던전이 한 세트를 부위별로 나눠 떨굼 */
+export const immSet = () => EQ_SETS.find(s => s.imm);
+function immSecHtml(def, card) {
+  const S = immSet(), ids = Object.keys(DUNGEONS), slotTxt = d => immIds(d).map(k => SLOTNAME[ITEMS[k].slot]).join('·');
+  const where = ids.filter(id => DUNGEONS[id].drop.imm && immIds(DUNGEONS[id]).length).map(id => { const t = tt('play/dboss.31', { v1: ids.indexOf(id) + 1, v2: slotTxt(DUNGEONS[id]) }); return DUNGEONS[id] === def ? `<b>${t}</b>` : t; }).join(' · ');
+  return tt('play/dboss.32', { v1: esc(S ? S.name : ''), v2: pctTxt(def.drop.imm), v3: immIds(def).map(card).join(''), v4: slotTxt(def), where, v5: S ? S.tierTxt.map(t => `<i class="eqtier">${esc(t)}</i>`).join('') : '' });
+}
 const pctTxt = p => (Math.round(p * 1000) / 10).toString();
 
 /** 클리어 보상 장비 굴리기 (12/10 사용자 「드롭률이 너무 높아」: 처음 클리어 전설 확정 없앰). r = 0~1 난수 */
@@ -69,7 +76,7 @@ export function dbossInfo(id) {
     + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time / 60, v5: (def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '') + (def.stat.pct ? `<li>${tt('play/dboss.27', { p: Math.round(def.stat.pct * 100) })}</li>` : '') })
     + tt('play/dboss.2', { v1: def.reward.gold.toLocaleString(), stones: def.reward.stones, first: def.reward.first, v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) })
     + `<div class="dbsec"><b>${esc(S.name)}</b><div class="dbitems">${S.ids.map(card).join('')}</div>${S.tierTxt.map(t => `<i class="eqtier">${esc(t)}</i>`).join('')}</div>`
-    + (def.drop.imm && immIds(def).length ? tt('play/dboss.28', { v1: pctTxt(def.drop.imm), v2: immIds(def).map(card).join(''), v3: immIds(def).map(k => esc(ITEMS[ITEMS[k].base].name)).join(' · ') }) : '')
+    + (def.drop.imm && immIds(def).length ? immSecHtml(def, card) : '')
     + `<p class="dbrec">${clr ? tt('play/dboss.3', { clr }) : tt('play/dboss.4')}</p>`
     + `<button class="btn pk dbgo" data-db="go"${lvOk && chOk && left ? '' : ' disabled'}>${!lvOk ? tt('play/dboss.5', { lv: def.lv }) : !chOk ? tt('play/dboss.24', { ch: def.chNeed }) : left ? tt('play/dboss.6', { left }) : tt('play/dboss.7')}</button>`;
   $('#dbossT').textContent = tt('play/dboss.8') + def.name;

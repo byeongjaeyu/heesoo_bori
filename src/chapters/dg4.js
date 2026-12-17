@@ -115,12 +115,17 @@ regDungeon({
     wc_lens: { slot: 'lens', acc: 1, name: tt('chapters/dg4.40'), rar: 3, atk: 15, crit: 0.06, hp: 105, cd: 0.21, color: '#ff9fa8', icon: 'lens', tier: 4, desc: tt('chapters/dg4.41') },
     wc_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg4.42'), rar: 3, atk: 29, def: 14, aspd: 0.09, color: '#fff6fb', icon: 'glove', tier: 4, desc: tt('chapters/dg4.43') },
     // 불멸 (12/15): 세트 조각 자리(base)로 같이 셈 — 4번 던전 불멸이 가장 약하고 5번·6번으로 갈수록 셈
-    wc_knife_im: { slot: 'weapon', name: tt('chapters/dg4.52'), rar: 6, base: 'wc_knife', atk: 104, crit: 0.12, cd: 0.15, icon: 'knife', tier: 8, w: { reach: 30, arc: 150, mul: 1.18, rate: 2.0, kb: 120, style: 'swing' }, desc: tt('chapters/dg4.53') },
-    wc_dress_im: { slot: 'armor', name: tt('chapters/dg4.54'), rar: 6, base: 'wc_dress', def: 60, hp: 640, crit: 0.03, color: '#ffe6a8', icon: 'dress', tier: 8, desc: tt('chapters/dg4.55') }
+    // 불멸 「평생 서약」 세트 (12/17 사용자 「불멸을 세트로 — 4번에선 옷, 5번부턴 다른 부위」): 4번 던전 = 옷·신발
+    pv_dress: { slot: 'armor', name: tt('chapters/dg4.52'), rar: 6, ims: 'pv', def: 70, hp: 760, crit: 0.04, color: '#fff1c8', icon: 'dress', tier: 8, desc: tt('chapters/dg4.53') },
+    pv_heel: { slot: 'shoes', name: tt('chapters/dg4.54'), rar: 6, ims: 'pv', def: 16, spd: 0.42, crit: 0.03, color: '#ffe08a', icon: 'shoes', tier: 8, desc: tt('chapters/dg4.55') }
   },
   book: { k: 'dg_wed', name: tt('chapters/dg4.44'), txt: tt('chapters/dg4.45'), mul: 1.07 },
   eqSets: [{ k: 'wc_set', name: tt('chapters/dg4.46'), ids: ['wc_knife', 'wc_dress', 'wc_tiara', 'wc_heel', 'wc_bag', 'wc_lens', 'wc_glove'],
     tiers: [[2, { atk: 0.09 }], [3, { def: 0.14 }], [5, { cd: 0.4, boss: 0.22 }], [7, { atk: 0.16, hp: 0.16, boss: 0.22 }]],
     tierTxt: [tt('chapters/dg4.47'), tt('chapters/dg4.48'), tt('chapters/dg4.49'), tt('chapters/dg4.50')],
-    txt: tt('chapters/dg4.51') }]
+    txt: tt('chapters/dg4.51') },
+    { k: 'pv_set', imm: 1, name: tt('chapters/dg4.56'), ids: ['pv_ring', 'pv_dress', 'pv_tiara', 'pv_heel', 'pv_bag', 'pv_lens', 'pv_glove'],
+      tiers: [[2, { atk: 0.12 }], [3, { def: 0.2 }], [5, { cd: 0.55, boss: 0.3 }], [7, { atk: 0.25, hp: 0.25, boss: 0.35 }]],
+      tierTxt: [tt('chapters/dg4.57'), tt('chapters/dg4.58'), tt('chapters/dg4.59'), tt('chapters/dg4.60')],
+      txt: tt('chapters/dg4.61') }]
 });

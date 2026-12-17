@@ -117,9 +117,9 @@ regDungeon({
     cb_bag: { slot: 'bag', name: tt('chapters/dg6.42'), rar: 3, atk: 14, mp: 90, crit: 0.07, color: '#f6f2e8', icon: 'bag', tier: 4, desc: tt('chapters/dg6.43') },
     cb_lens: { slot: 'lens', acc: 1, name: tt('chapters/dg6.44'), rar: 3, atk: 17, crit: 0.07, hp: 115, cd: 0.23, color: '#6fd0ff', icon: 'lens', tier: 4, desc: tt('chapters/dg6.45') },
     cb_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg6.46'), rar: 3, atk: 33, def: 16, aspd: 0.1, color: '#a0683e', icon: 'glove', tier: 4, desc: tt('chapters/dg6.47') },
-    // 불멸 (12/15): 6번 던전 불멸이 가장 셈 (4번 < 5번 < 6번)
-    cb_card_im: { slot: 'weapon', name: tt('chapters/dg6.48'), rar: 6, base: 'cb_card', atk: 128, crit: 0.14, cd: 0.21, icon: 'ccard', tier: 8, w: { reach: 118, arc: 0, mul: 1.26, rate: 2.2, kb: 80, style: 'throw' }, desc: tt('chapters/dg6.49') },
-    cb_coat_im: { slot: 'armor', name: tt('chapters/dg6.50'), rar: 6, base: 'cb_coat', def: 72, hp: 800, crit: 0.04, color: '#ffcf6a', icon: 'jacket', tier: 8, desc: tt('chapters/dg6.51') }
+    // 불멸 「평생 서약」 세트: 6번 던전 = 무기·가방 (가장 센 부위)
+    pv_ring: { slot: 'weapon', name: tt('chapters/dg6.60'), rar: 6, ims: 'pv', atk: 132, crit: 0.15, cd: 0.22, icon: 'ringbox', tier: 8, w: { reach: 118, arc: 0, mul: 1.26, rate: 2.2, kb: 80, style: 'throw' }, desc: tt('chapters/dg6.61') },
+    pv_bag: { slot: 'bag', name: tt('chapters/dg6.62'), rar: 6, ims: 'pv', atk: 23, mp: 150, crit: 0.09, color: '#ffe6a8', icon: 'bag', tier: 8, desc: tt('chapters/dg6.63') }
   },
   book: { k: 'dg_bill', name: tt('chapters/dg6.52'), txt: tt('chapters/dg6.53'), mul: 1.09 },
   eqSets: [{ k: 'cb_set', name: tt('chapters/dg6.54'), ids: ['cb_card', 'cb_coat', 'cb_beret', 'cb_loafer', 'cb_bag', 'cb_lens', 'cb_glove'],

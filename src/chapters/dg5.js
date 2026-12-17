@@ -110,8 +110,10 @@ regDungeon({
     sn_lens: { slot: 'lens', acc: 1, name: tt('chapters/dg5.40'), rar: 3, atk: 16, crit: 0.065, hp: 110, cd: 0.22, color: '#9a7cff', icon: 'lens', tier: 4, desc: tt('chapters/dg5.41') },
     sn_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg5.42'), rar: 3, atk: 31, def: 15, aspd: 0.095, color: '#b9a8ff', icon: 'glove', tier: 4, desc: tt('chapters/dg5.43') },
     // 불멸 (12/15): 4번 던전 불멸보다 셈
-    sn_pillow_im: { slot: 'weapon', name: tt('chapters/dg5.52'), rar: 6, base: 'sn_pillow', atk: 116, crit: 0.13, cd: 0.18, icon: 'pillow', tier: 8, w: { reach: 116, arc: 0, mul: 1.22, rate: 2.1, kb: 80, style: 'throw' }, desc: tt('chapters/dg5.53') },
-    sn_pajama_im: { slot: 'armor', name: tt('chapters/dg5.54'), rar: 6, base: 'sn_pajama', def: 66, hp: 720, crit: 0.035, color: '#ffd8f0', icon: 'jacket', tier: 8, desc: tt('chapters/dg5.55') }
+    // 불멸 「평생 서약」 세트: 5번 던전 = 모자·장갑·렌즈
+    pv_tiara: { slot: 'hat', name: tt('chapters/dg5.52'), rar: 6, ims: 'pv', def: 26, mp: 160, crit: 0.1, color: '#fffaf0', icon: 'veil', tier: 8, desc: tt('chapters/dg5.53') },
+    pv_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg5.54'), rar: 6, ims: 'pv', atk: 52, def: 24, aspd: 0.15, color: '#fff6e0', icon: 'glove', tier: 8, desc: tt('chapters/dg5.55') },
+    pv_lens: { slot: 'lens', acc: 1, name: tt('chapters/dg5.56'), rar: 6, ims: 'pv', atk: 27, crit: 0.1, hp: 200, cd: 0.38, color: '#ffc8e8', icon: 'lens', tier: 8, desc: tt('chapters/dg5.57') }
   },
   book: { k: 'dg_snore', name: tt('chapters/dg5.44'), txt: tt('chapters/dg5.45'), mul: 1.08 },
   eqSets: [{ k: 'sn_set', name: tt('chapters/dg5.46'), ids: ['sn_pillow', 'sn_pajama', 'sn_cap', 'sn_slipper', 'sn_bag', 'sn_lens', 'sn_glove'],
