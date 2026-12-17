@@ -358,6 +358,8 @@
  "features/notes.77": "같은 부위 「평생 서약」 조각으로 바뀌어요 (강화·재련 그대로)",
  "features/notes.78": "모두에게 10억 골드",
  "features/notes.79": "베타 보너스예요. 랭킹에 닉네임을 등록하면 접속할 때 바로 받아요",
+ "features/notes.80": "5·6장 보스 장비",
+ "features/notes.81": "5장 「추억의 동네」 7종 · 6장 「허니문」 9종(렌즈·장갑 포함)이 스테이지 보스에게서 나와요",
  "features/pack.1": "<button class=\"ticon tpack\" id=\"tPack\">{v1}<small>뉴비 패키지</small><b class=\"tpt\">{v2}</b><em class=\"dot\"></em></button>",
  "features/pack.2": "<div class=\"rwcs big pkx\"><div class=\"rwc\"><i class=\"hsw\" style=\"background:linear-gradient(135deg,{h},{H})\"></i><b>{name}</b><small>한정 헤어</small></div>",
  "features/pack.3": "<div class=\"rwc\"><span class=\"pkt\">{v1}</span><b>칭호</b><small>한정 레전드</small></div></div>",

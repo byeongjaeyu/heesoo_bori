@@ -78,7 +78,7 @@ export function bookStats(pd) {
   for (const s of BOOK_SETS) done[s.k] = bookIds(s).every(id => b[id]);
   return { n, done };
 }
-/** 5장(어린 시절 `kidNow`)에서 「버려진 나무자재」(memory) 를 들면: 가진 무기 중 가장 센 것의 능력치·강화·장비 레벨·돌파를 빌려 씀 (무기 모양·사거리는 나무자재 그대로). 그 밖엔 착용 무기 키 */
+/** 5장(어린 시절 `kidNow`)에서 「추억의 나무자재」(memory) 를 들면: 가진 무기 중 가장 센 것의 능력치·강화·장비 레벨·돌파를 빌려 씀 (무기 모양·사거리는 나무자재 그대로). 그 밖엔 착용 무기 키 */
 export function memoryKey(pd) {
   const w = pd.eq.weapon, it = ITEMS[w]; if (!it || !it.memory || !kidNow()) return w;
   let best = w, bv = -1;

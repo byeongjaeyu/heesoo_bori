@@ -2,7 +2,7 @@
 // 신혼여행 전날 밤 잠든 희수가 어린 시절로 돌아감 — 공장 옆 골목(숨바꼭질하다 길 잃음) → 아빠 목공소(아빠 낚시 생각 사념 처치)
 // → 동네 공터(아빠가 나무자재로 칼을 만들어 줌 → 형들과 칼싸움) → 집으로 가는 길(「나 신혼여행 가야 했던 것 같은데…?」 · 5분만 더 시계) → 엔딩: 잠에서 깸
 // 어린 시절이라 보리·오빠는 없음(쓰러지면 아빠가 일으켜 줌). 희수는 어린 희수 그림(kidNow).
-// 「버려진 나무자재」(배달앱에서 사기, 하나만): 5장 첫 회차 STAGE 17~18은 무기로 껴야 들어감, 5장 안에서는 가진 가장 센 무기만큼 세짐(추억 보정 memoryKey).
+// 「추억의 나무자재」(배달앱에서 사기, 하나만): 5장 첫 회차 STAGE 17~18은 무기로 껴야 들어감, 5장 안에서는 가진 가장 센 무기만큼 세짐(추억 보정 memoryKey).
 // STAGE 19 입장 이야기에서 아빠가 다듬어 「기억을 되찾은 나무칼」(초월, 맥북프로급)이 됨 — 둘 다 판매·거래·분해·도감 제외(quest).
 // 이 파일 = 5장 전부, 맨 아래 regChapter 로 등록
 
@@ -367,10 +367,10 @@ regChapter({
     nightshade: { name: tt('chapters/ch5.86'),    spr: 'nightshade', hp: 2000, atk: 108, def: 22, spd: 36, xp: 210, gold: [50, 66], r: 7, ai: 'chase', col: '#7a2fc0' },
     moth:       { name: tt('chapters/ch5.87'),    spr: 'moth',       hp: 1200, atk: 104, def: 14, spd: 56, xp: 205, gold: [50, 66], r: 6, ai: 'float', col: '#e3c9a0', fly: 1 },
     tick:       { name: tt('chapters/ch5.88'),      spr: 'tick',       hp: 1450, atk: 106, def: 18, spd: 38, xp: 210, gold: [50, 66], r: 6, ai: 'hop', col: '#ffd84a' },
-    tagger:     { name: tt('chapters/ch5.89'),    spr: 'shadowkid',  scale: 3.4, crown: 1, hp: 38000, atk: 100, def: 24, spd: 34, xp: 10500, gold: [2200, 2500], r: 22, ai: 'tagger', boss: 1, col: '#1e1a24' },
-    fishdream:  { name: tt('chapters/ch5.90'),      spr: 'ghostfish',  scale: 3.0, crown: 1, hp: 46000, atk: 108, def: 26, spd: 30, xp: 12000, gold: [2400, 2700], r: 24, ai: 'fishdream', boss: 1, col: '#b45cff', fly: 1 },
-    bigbro:     { name: tt('chapters/ch5.91'),    spr: 'bigbro',     scale: 3.4, crown: 1, hp: 54000, atk: 116, def: 28, spd: 30, xp: 14000, gold: [2600, 2900], r: 22, ai: 'bigbro', boss: 1, col: '#e8414f', stick: 1 },
-    snooze:     { name: tt('chapters/ch5.92'),  spr: 'clock',      scale: 3.4, crown: 1, hp: 66000, atk: 124, def: 30, spd: 26, xp: 19000, gold: [0, 0],       r: 26, ai: 'snooze', boss: 1, col: '#e8414f' },
+    tagger:     { name: tt('chapters/ch5.89'),    spr: 'shadowkid',  scale: 3.4, crown: 1, hp: 38000, atk: 100, def: 24, spd: 34, xp: 10500, gold: [2200, 2500], r: 22, ai: 'tagger', boss: 1, col: '#1e1a24', drops: ['k5_yoyo', 'k5_cap'] },
+    fishdream:  { name: tt('chapters/ch5.90'),      spr: 'ghostfish',  scale: 3.0, crown: 1, hp: 46000, atk: 108, def: 26, spd: 30, xp: 12000, gold: [2400, 2700], r: 24, ai: 'fishdream', boss: 1, col: '#b45cff', fly: 1, drops: ['k5_overall', 'b_cape5'] },
+    bigbro:     { name: tt('chapters/ch5.91'),    spr: 'bigbro',     scale: 3.4, crown: 1, hp: 54000, atk: 116, def: 28, spd: 30, xp: 14000, gold: [2600, 2900], r: 22, ai: 'bigbro', boss: 1, col: '#e8414f', stick: 1, drops: ['k5_velcro', 'k5_schoolbag'] },
+    snooze:     { name: tt('chapters/ch5.92'),  spr: 'clock',      scale: 3.4, crown: 1, hp: 66000, atk: 124, def: 30, spd: 26, xp: 19000, gold: [0, 0],       r: 26, ai: 'snooze', boss: 1, col: '#e8414f', drops: ['toy_alarm5'] },
   },
   ai: {
     // 술래 그림자: 숨기(반투명) → 희수 자리 예고 원 → 「찾았다!」 튀어나옴 · 조약돌 소용돌이 · 숨은 그림자 호출
@@ -443,7 +443,16 @@ regChapter({
   items: {
     woodplank: { slot: 'weapon', name: tt('chapters/ch5.116'), rar: 0, atk: 6, icon: 'plank', quest: 1, memory: 1, bossOnly: 1, ch: 5, w: { reach: 24, arc: 140, mul: 1, rate: 2.0, kb: 120, style: 'swing' }, desc: tt('chapters/ch5.117') },
     woodsword: { slot: 'weapon', name: tt('chapters/ch5.118'), rar: 5, atk: 86, crit: 0.08, icon: 'woodsword', tier: 6, quest: 1, bossOnly: 1, ch: 5, w: { reach: 28, arc: 160, mul: 1, rate: 2.2, kb: 170, style: 'swing' }, desc: tt('chapters/ch5.119') },
+    // 5장 보스 확정 장비 (12/17 사용자 「5·6장에서도 장비 드롭은 있어야지」): 「추억의 동네」 신화 7종 — 4장보다 조금 셈
+    k5_yoyo: { slot: 'weapon', name: tt('chapters/ch5.148'), rar: 4, atk: 57, crit: 0.075, icon: 'lightstick', tier: 8, bossOnly: 1, ch: 5, w: { reach: 30, arc: 160, mul: 1.05, rate: 2.3, kb: 110, style: 'swing' }, desc: tt('chapters/ch5.149') },
+    k5_cap: { slot: 'hat', name: tt('chapters/ch5.150'), rar: 4, def: 18, mp: 120, crit: 0.065, color: '#ffd84a', icon: 'hat', tier: 8, bossOnly: 1, ch: 5, desc: tt('chapters/ch5.151') },
+    k5_overall: { slot: 'armor', name: tt('chapters/ch5.152'), rar: 4, def: 33, hp: 330, color: '#5a86c8', icon: 'jacket', tier: 8, bossOnly: 1, ch: 5, desc: tt('chapters/ch5.153') },
+    k5_velcro: { slot: 'shoes', name: tt('chapters/ch5.154'), rar: 4, def: 11, spd: 0.31, color: '#ff8aa8', icon: 'shoes', tier: 8, bossOnly: 1, ch: 5, desc: tt('chapters/ch5.155') },
+    k5_schoolbag: { slot: 'bag', name: tt('chapters/ch5.156'), rar: 4, atk: 15, mp: 120, crit: 0.065, color: '#ffcf3a', icon: 'bag', tier: 8, bossOnly: 1, ch: 5, desc: tt('chapters/ch5.157') },
+    b_cape5: { slot: 'bcloth', bori: 1, name: tt('chapters/ch5.158'), rar: 4, bdmg: 0.88, color: '#c84a5a', pat: 'pad', icon: 'bpad', tier: 8, bossOnly: 1, ch: 5, desc: tt('chapters/ch5.159') },
+    toy_alarm5: { slot: 'btoy', bori: 1, name: tt('chapters/ch5.160'), rar: 4, bdmg: 0.99, icon: 'alarm', tier: 8, bossOnly: 1, ch: 5, desc: tt('chapters/ch5.161') },
   },
+  book: { k: 'kid5', name: tt('chapters/ch5.162'), txt: tt('chapters/ch5.163'), mul: 1.07 },
   hair: { k: 'memory', name: tt('chapters/ch5.120'), H: '#6a4030', h: '#9a6a48', need: 'ch5', cond: tt('chapters/ch5.121') },
   ach: [
     { id: 'k5s', t: tt('chapters/ch5.122'), d: tt('chapters/ch5.123'), tier: 2, v: pd => pd.ch5 && pd.ch5.sword ? 1 : 0, g: 1 },

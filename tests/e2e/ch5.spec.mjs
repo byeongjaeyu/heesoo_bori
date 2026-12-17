@@ -6,7 +6,7 @@ test('5장: 나무자재 없으면 배달앱으로 → 사서 들고 출발 → 
   await withSave(page, URL_MAIN, SAVE);
   await expect(page.locator('.tchap.dd .tch')).toHaveCount(5);
   await page.click('#tCont');
-  await expect(page.locator('#confirm')).toBeVisible(); await expect(page.locator('#confirmT')).toContainText('버려진 나무자재');
+  await expect(page.locator('#confirm')).toBeVisible(); await expect(page.locator('#confirmT')).toContainText('추억의 나무자재');
   await page.click('#cfYes');
   await expect(page.locator('#menu')).toBeVisible();
   await page.click('[data-m="buyWood"]');

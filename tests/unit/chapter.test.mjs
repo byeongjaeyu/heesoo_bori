@@ -113,7 +113,18 @@ describe('5장 (신혼여행 전날 밤 · 어린 시절)', () => {
     expect([16, 17, 18, 19].map(z => g.zoneCh(z))).toEqual([5, 5, 5, 5]); expect(g.zoneL(pd, 16)).toBe(28);
     expect(g.CHAPTERS[5].kid).toBe(true); expect(g.CHAPTERS[5].noBori).toBe(true);
   });
-  test('버려진 나무자재: 4장 클리어 후 배달앱에서 하나만 (10만G), 판매·거래·분해·도감 제외', () => {
+  test('5·6장 스테이지 보스 확정 장비 (12/17): 5장 7종 · 6장 9종(렌즈·장갑 포함) · 도감 세트', () => {
+    const drops = c => g.ZONES_ALL ? [] : Object.values(g.MONS).filter(m => m.boss && (m.drops || []).some(id => g.ITEMS[id].ch === c)).flatMap(m => m.drops);
+    const d5 = drops(5), d6 = drops(6);
+    expect(d5.length).toBe(7); expect(d6.length).toBe(9);
+    expect(new Set(d5.map(id => g.ITEMS[id].slot)).size).toBe(7); expect(new Set(d6.map(id => g.ITEMS[id].slot)).size).toBe(9);
+    for (const id of [...d5, ...d6]) { const it = g.ITEMS[id]; expect(it.rar).toBe(4); expect(it.bossOnly).toBe(1); expect(g.tradableKey(id)).toBe(true); }
+    expect(g.bookIds(g.BOOK_SETS.find(s => s.k === 'kid5')).sort()).toEqual([...d5].sort());
+    expect(g.bookIds(g.BOOK_SETS.find(s => s.k === 'honey6')).sort()).toEqual([...d6].sort());
+    expect(g.ITEMS.h6_baguette.atk).toBeGreaterThan(g.ITEMS.k5_yoyo.atk); expect(g.ITEMS.k5_yoyo.atk).toBeGreaterThan(g.ITEMS.ringbox.atk);
+    expect(g.ITEMS.woodplank.name).toBe('추억의 나무자재'); expect(g.ITEMS.handbag.name).not.toBe(g.ITEMS.woodplank.name);
+  });
+  test('추억의 나무자재: 4장 클리어 후 배달앱에서 하나만 (10만G), 판매·거래·분해·도감 제외', () => {
     const pd = ch4done({ gold: 250000 }); pd.ch4.cleared = 0; expect(g.woodBuyable(pd)).toBe(false); pd.ch4.cleared = 1;
     expect(g.buyWood(pd)).toBe(true); expect(pd.gold).toBe(150000); expect(g.woodBuyable(pd)).toBe(false); expect(g.buyWood(pd)).toBe(false);
     for (const id of [g.WOOD, g.SWORD]) { expect(g.tradableKey(id)).toBe(false); expect(g.BOOK_ALL.includes(id)).toBe(false); }

@@ -362,11 +362,11 @@ regChapter({
     scooter:   { name: tt('chapters/ch6.108'), spr: 'scooter',  hp: 1900, atk: 134, def: 20, spd: 60, xp: 260, gold: [64, 84], r: 7, ai: 'charge', col: '#9fe8ff' },
     helmet:    { name: tt('chapters/ch6.109'), spr: 'helmet',   hp: 2300, atk: 126, def: 28, spd: 36, xp: 260, gold: [64, 84], r: 7, ai: 'hop', col: '#a0a6b0' },
     pasta:     { name: tt('chapters/ch6.110'), spr: 'pasta',    hp: 1600, atk: 128, def: 18, spd: 32, xp: 255, gold: [64, 84], r: 6, ai: 'ranged', proj: 'water', col: '#e8414f' },
-    overweight: { name: tt('chapters/ch6.111'), spr: 'carrier',  scale: 3.4, crown: 1, hp: 46000, atk: 114, def: 26, spd: 30, xp: 13000, gold: [2600, 2900], r: 24, ai: 'overweight', boss: 1, col: '#6fb8ff' },
-    thamescod:  { name: tt('chapters/ch6.112'), spr: 'cod',      scale: 3.0, crown: 1, hp: 54000, atk: 120, def: 28, spd: 30, xp: 14500, gold: [2800, 3100], r: 24, ai: 'thamescod', boss: 1, col: '#8a919e', fly: 1 },
-    badshot:    { name: tt('chapters/ch6.113'), spr: 'photo',    scale: 3.4, crown: 1, hp: 62000, atk: 126, def: 30, spd: 30, xp: 16000, gold: [3000, 3300], r: 24, ai: 'badshot', boss: 1, col: '#6fb8ff' },
-    stairboss:  { name: tt('chapters/ch6.114'), spr: 'stairs',   scale: 3.4, crown: 1, hp: 70000, atk: 132, def: 32, spd: 26, xp: 17500, gold: [3200, 3500], r: 26, ai: 'stairboss', boss: 1, col: '#e6d39e' },
-    gladiator:  { name: tt('chapters/ch6.115'), spr: 'gladiator', scale: 3.4, crown: 1, hp: 80000, atk: 138, def: 34, spd: 32, xp: 21000, gold: [0, 0], r: 24, ai: 'gladiator', boss: 1, col: '#d9a520' },
+    overweight: { name: tt('chapters/ch6.111'), spr: 'carrier',  scale: 3.4, crown: 1, hp: 46000, atk: 114, def: 26, spd: 30, xp: 13000, gold: [2600, 2900], r: 24, ai: 'overweight', boss: 1, col: '#6fb8ff', drops: ['h6_carrier', 'h6_strawhat'] },
+    thamescod:  { name: tt('chapters/ch6.112'), spr: 'cod',      scale: 3.0, crown: 1, hp: 54000, atk: 120, def: 28, spd: 30, xp: 14500, gold: [2800, 3100], r: 24, ai: 'thamescod', boss: 1, col: '#8a919e', fly: 1, drops: ['h6_knit', 'b_guard6'] },
+    badshot:    { name: tt('chapters/ch6.113'), spr: 'photo',    scale: 3.4, crown: 1, hp: 62000, atk: 126, def: 30, spd: 30, xp: 16000, gold: [3000, 3300], r: 24, ai: 'badshot', boss: 1, col: '#6fb8ff', drops: ['h6_baguette', 'h6_lens'] },
+    stairboss:  { name: tt('chapters/ch6.114'), spr: 'stairs',   scale: 3.4, crown: 1, hp: 70000, atk: 132, def: 32, spd: 26, xp: 17500, gold: [3200, 3500], r: 26, ai: 'stairboss', boss: 1, col: '#e6d39e', drops: ['h6_hiking', 'h6_gelato'] },
+    gladiator:  { name: tt('chapters/ch6.115'), spr: 'gladiator', scale: 3.4, crown: 1, hp: 80000, atk: 138, def: 34, spd: 32, xp: 21000, gold: [0, 0], r: 24, ai: 'gladiator', boss: 1, col: '#d9a520', drops: ['toy_coin6'] },
   },
   ai: {
     // 중량 초과 캐리어 대왕: 「32kg!!」 뛰어올라 내려찍기(예고 원) · 굴러서 돌진 · 수하물 태그 부채꼴 · 캐리어·쇼핑백 호출
@@ -456,6 +456,19 @@ regChapter({
     florence: { bg: '#c87850', hedge: ['#2f6a3a', '#4f8a5a', '#1f4a2a'], tint: [120, 60, 20, 0.08], glow: 0.3, ground: groundFlor, decor: decorFlor },
     rome: { bg: '#e0d4bc', hedge: ['#c8bca4', '#e0d4bc', '#8a7a5a'], tint: [80, 60, 20, 0.05], glow: 0.2, wall: 1, ground: groundRome, decor: decorRome },
   },
+  // 6장 보스 확정 장비 (12/17 사용자 「5·6장에서도 장비 드롭은 있어야지」): 「허니문」 신화 9종(렌즈·장갑 포함, 스테이지 5개) — 5장보다 조금 셈
+  items: {
+    h6_carrier: { slot: 'bag', name: tt('chapters/ch6.163'), rar: 4, atk: 17, mp: 130, crit: 0.07, color: '#ff9ab8', icon: 'bag', tier: 8, bossOnly: 1, ch: 6, desc: tt('chapters/ch6.164') },
+    h6_strawhat: { slot: 'hat', name: tt('chapters/ch6.165'), rar: 4, def: 19, mp: 130, crit: 0.07, color: '#e8c878', icon: 'hat', tier: 8, bossOnly: 1, ch: 6, desc: tt('chapters/ch6.166') },
+    h6_knit: { slot: 'armor', name: tt('chapters/ch6.167'), rar: 4, def: 36, hp: 360, color: '#b8484a', icon: 'jacket', tier: 8, bossOnly: 1, ch: 6, desc: tt('chapters/ch6.168') },
+    b_guard6: { slot: 'bcloth', bori: 1, name: tt('chapters/ch6.169'), rar: 4, bdmg: 0.96, color: '#c8282e', pat: 'pad', icon: 'bpad', tier: 8, bossOnly: 1, ch: 6, desc: tt('chapters/ch6.170') },
+    h6_baguette: { slot: 'weapon', name: tt('chapters/ch6.171'), rar: 4, atk: 62, crit: 0.08, icon: 'churros', tier: 8, bossOnly: 1, ch: 6, w: { reach: 30, arc: 160, mul: 1.08, rate: 2.2, kb: 140, style: 'swing' }, desc: tt('chapters/ch6.172') },
+    h6_lens: { slot: 'lens', acc: 1, name: tt('chapters/ch6.173'), rar: 4, atk: 18, crit: 0.07, hp: 140, cd: 0.28, color: '#ffc84a', icon: 'lens', tier: 8, bossOnly: 1, ch: 6, desc: tt('chapters/ch6.174') },
+    h6_hiking: { slot: 'shoes', name: tt('chapters/ch6.175'), rar: 4, def: 12, spd: 0.32, color: '#8a5a3a', icon: 'shoes', tier: 8, bossOnly: 1, ch: 6, desc: tt('chapters/ch6.176') },
+    h6_gelato: { slot: 'glove', acc: 1, name: tt('chapters/ch6.177'), rar: 4, atk: 36, def: 16, aspd: 0.11, color: '#ffd0e0', icon: 'glove', tier: 8, bossOnly: 1, ch: 6, desc: tt('chapters/ch6.178') },
+    toy_coin6: { slot: 'btoy', bori: 1, name: tt('chapters/ch6.179'), rar: 4, bdmg: 1.08, icon: 'gcoin', tier: 8, bossOnly: 1, ch: 6, desc: tt('chapters/ch6.180') },
+  },
+  book: { k: 'honey6', name: tt('chapters/ch6.181'), txt: tt('chapters/ch6.182'), mul: 1.08 },
   hair: { k: 'honey', name: tt('chapters/ch6.147'), H: '#a86a5a', h: '#e0a490', need: 'ch6', cond: tt('chapters/ch6.148') },
   ach: [
     { id: 'h6r', t: tt('chapters/ch6.149'), d: tt('chapters/ch6.150'), tier: 2, v: pd => pd.ch6 && (pd.ch6.cleared || (pd.ch6.seen || {})[CH_Z0[6] + 4]) ? 1 : 0, g: 1 },
