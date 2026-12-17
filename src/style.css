@@ -896,3 +896,10 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .rarow .invchip{font-size:11px;padding:3px 8px}
 .refauto>.btn{width:100%;margin-top:2px}
 .refauto>.ds{margin-top:6px;font-size:11px}
+
+/* 직업 칸 (12/17) */
+.eqp.job{border-color:var(--jc);background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--jc) 12%,#fff))}
+.eqp.job b{color:var(--jc);font-size:10px}
+.jslotc{border-color:var(--jc)}
+.jslotc .tag{background:var(--jc);color:#fff}
+.jrow.jslot b{color:var(--jc)}

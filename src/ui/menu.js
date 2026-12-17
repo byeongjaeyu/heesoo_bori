@@ -19,7 +19,7 @@ import { bookNotify } from '../play/drops.js';
 import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance } from '../core/enhance.js';
 import { FOOD_CAP, eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js';
 import { MAX_LV, awkLv } from '../core/progress.js';
-import { JOBS, JOB_LV } from '../core/job.js';
+import { JOBS, JOB_BADGE, JOB_LV, jobOf } from '../core/job.js';
 import { jobAsk, jobHtml } from '../features/job.js';
 import { boriSpr, itemURL } from '../draw/render.js';
 import { toast } from './dialog.js';
@@ -153,14 +153,22 @@ function enhGoHtml(sl, goldOk, stoneOk, sc, stn) {
 }
 /** 부위 고르기 (누르면 아래 카드가 그 부위 장비) */
 function eqPickHtml(slots) {
-  const pd = G.pd, grp = slots === BSLOTS ? 'b' : 'h', bori = grp === 'b'; let sl = ENH_SEL[grp]; if (!slots.includes(sl)) sl = slots[0];
+  const pd = G.pd, grp = slots === BSLOTS ? 'b' : 'h', bori = grp === 'b', job = !bori && jobOf(pd); let sl = ENH_SEL[grp]; if (!slots.includes(sl) && !(job && sl === 'job')) sl = slots[0];
+  const jobTile = job ? tt('ui/menu.204', { v1: sl === 'job' ? ' on' : '', color: JOBS[job].color, v2: iconURL('jb_' + job, ICONS[JOBS[job].icon]), name: JOBS[job].name }) : '';
   return `<div class="eqpick${bori ? ' b' : ''}">${slots.map(s => { const id = bori ? pd.beq[s] : pd.eq[s], it = ITEMS[id], en = id ? (pd.enh || {})[id] || 0 : 0;
     const img = !it ? '' : id === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(id);
-    return `<button class="eqp${s === sl ? ' on' : ''}${en >= 25 ? ' g25' : en >= 20 ? ' g20' : ''}" data-m="enhSel" data-v="${grp}:${s}">${img ? `<img src="${img}" alt="">` : '<i class="eqe">-</i>'}<small>${SLOTNAME[s]}</small><b class="r${it ? it.rar : 0}">${en ? '+' + en : it ? '+0' : ''}</b></button>`; }).join('')}</div>`;
+    return `<button class="eqp${s === sl ? ' on' : ''}${en >= 25 ? ' g25' : en >= 20 ? ' g20' : ''}" data-m="enhSel" data-v="${grp}:${s}">${img ? `<img src="${img}" alt="">` : '<i class="eqe">-</i>'}<small>${SLOTNAME[s]}</small><b class="r${it ? it.rar : 0}">${en ? '+' + en : it ? '+0' : ''}</b></button>`; }).join('')}${jobTile}</div>`;
+}
+/** 직업 칸 카드 (12/17): 직업 상징 — 장비 7부위와 따로, 대표 장비 효과를 늘 줌 */
+function jobSlotHtml(pd) {
+  const j = jobOf(pd), J = JOBS[j];
+  return tt('ui/menu.205', { color: J.color, v1: iconURL('jb_' + j, ICONS[J.icon]), name: JOB_BADGE[j].name, name2: J.name, sigTxt: J.sigTxt, always: J.always });
 }
 /** 고른 부위 카드: 위에 [강화 | 재련] 탭 + 장비 바꾸기 */
 function eqDetailHtml(slots) {
-  const pd = G.pd, grp = slots === BSLOTS ? 'b' : 'h', bori = grp === 'b'; let sl = ENH_SEL[grp]; if (!slots.includes(sl)) sl = slots[0];
+  const pd = G.pd, grp = slots === BSLOTS ? 'b' : 'h', bori = grp === 'b'; let sl = ENH_SEL[grp];
+  if (!bori && sl === 'job' && jobOf(pd)) return jobSlotHtml(pd);
+  if (!slots.includes(sl)) sl = slots[0];
   const id = bori ? pd.beq[sl] : pd.eq[sl], it = ITEMS[id], en = id ? (pd.enh || {})[id] || 0 : 0, canRef = it && !it.start;
   const mode = canRef ? ENH_MODE[grp] : 'enh';
   const seg = it ? tt('ui/menu.164', { v1: mode === 'enh' ? 'on' : '', grp, v2: en >= ENH_MAX && id && brkOk(id) ? tt('ui/menu.160') : tt('ui/menu.161'), v3: canRef ? tt('ui/menu.162', { v1: mode === 'ref' ? 'on' : '', grp }) : '', sl }) : '';

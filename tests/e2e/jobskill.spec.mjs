@@ -49,3 +49,19 @@ test('직업 탭: 전용 스킬·시스템 설명', async ({ page }) => {
   await expect(page.locator('.jobc.on')).toContainText('챔질');
   await expect(page.locator('.jobc.on')).toContainText('손맛 게이지');
 });
+
+test('직업 칸 (12/17): 장비 탭 부위 고르기에 「직업」 칸 · 누르면 상징 카드 (사원증 없이도 효과)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 50, job: 'career' });
+  await enterZone(page, 0);
+  await page.evaluate(() => openMenu('equip'));
+  const tile = page.locator('.eqpick .eqp.job');
+  await expect(tile).toBeVisible(); await expect(page.locator('.eqpick:not(.b) .eqp')).toHaveCount(8);
+  await tile.click();
+  await expect(page.locator('.jslotc')).toContainText('명함 지갑');
+  await expect(page.locator('.jslotc')).toContainText('공격 속도 +20%');
+  expect(await page.evaluate(() => [G.st.rateMul, G.st.pierce])).toEqual([1.2, 3]);
+  await page.screenshot({ path: 'test-results/jobslot.png' });
+  await page.click('.eqdet [data-m="tab"][data-v="job"]');
+  await expect(page.locator('.jobc.on .jslot')).toContainText('명함 지갑');
+});

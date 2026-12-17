@@ -230,11 +230,11 @@
  "features/job.22": "Switch to this job",
  "features/job.23": "Choose Job",
  "features/job.24": "<div class=\"jrow\"><span class=\"lb\">Always</span><span>{always}</span></div>",
- "features/job.25": " <b class=\"jcnt\">Now {v1}</b>",
+ "features/job.25": "<div class=\"jrow\"><span class=\"lb\">Signature</span><span>Base stats rise to Transcendent level when worn{v1}</span></div>",
  "features/job.26": "<button class=\"ticon tpack tjob\" id=\"tJob\"><img src=\"{v1}\" alt=\"\"><small>New Job!</small><em class=\"dot\"></em></button>",
  "features/job.27": "{v1} 「{full}」?{cost}{gift}",
  "features/job.28": "<div class=\"jobhead\"><b>Jobs</b>{v1}<small class=\"jboost\">Your job's <b>signature gear</b> gets base stats raised to <b>Transcendent level</b>. Enhancing makes it even stronger.</small><small>{v2}</small></div>",
- "features/job.29": "<div class=\"jrow\"><span class=\"lb\">Gear</span><span>{sigTxt}{v1}</span></div>",
+ "features/job.29": "<div class=\"jrow jslot\"><span class=\"lb\">Job slot</span><span><b>\"{v2}\"</b> {sigTxt}</span></div>",
  "features/job.30": "<div class=\"jrow jsk\"><span class=\"lb\">Job Skill</span><span><b>{sk}</b> {skTxt} <small>MP {mp} · {cd}s</small></span></div>",
  "features/job.31": "<div class=\"jrow jsk\"><span class=\"lb\">Job System</span><span><b>{sys}</b> {sysTxt}</span></div>",
  "features/momq.1": "Say hi to Mom",
@@ -422,5 +422,7 @@
  "features/notes.78": "1 billion gold for everyone",
  "features/notes.79": "A beta bonus. Register a ranking nickname to receive it when you log in",
  "features/notes.80": "Ch.5·6 boss gear",
- "features/notes.81": "Ch.5 \"Old Neighborhood\" 7 pcs · Ch.6 \"Honeymoon\" 9 pcs (incl. lens & gloves) drop from stage bosses"
+ "features/notes.81": "Ch.5 \"Old Neighborhood\" 7 pcs · Ch.6 \"Honeymoon\" 9 pcs (incl. lens & gloves) drop from stage bosses",
+ "features/notes.82": "New job slot",
+ "features/notes.83": "After changing jobs, the Gear tab gets a \"Job\" slot. Job bonuses now apply in full without wearing the badge, cheer or wedding gear, so you can wear your strongest gear"
 }

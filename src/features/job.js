@@ -12,7 +12,7 @@ import { ITEMS, SLOTS, defOf } from '../core/data.js';
 import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
 import { calcStats, ownsDef } from '../core/items.js';
-import { JOBS, JOB_SK, JOB_BETA, JOB_COST, JOB_GIFT, JOB_LV, jobCanPay, jobOf, jobSet, jobSigN } from '../core/job.js';
+import { JOBS, JOB_SK, JOB_BETA, JOB_COST, JOB_GIFT, JOB_LV, jobCanPay, jobOf, jobSet, JOB_BADGE } from '../core/job.js';
 import { itemURL } from '../draw/render.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox, renderMenu } from '../ui/menu.js';
@@ -37,7 +37,7 @@ export function jobHtml(pd) {
   const cur = jobOf(pd), lvOk = pd.lv >= JOB_LV;
   let h = tt('features/job.28', { v1: cur ? jobTag(cur) : '', v2: lvOk ? (JOB_BETA.free ? (cur ? tt('features/job.11', { full: JOBS[cur].full }) : tt('features/job.12')) : cur ? tt('features/job.13', { full: JOBS[cur].full, v1: numF(JOB_COST.stones), v2: numF(JOB_COST.gold) }) : tt('features/job.14')) : tt('features/job.15', { JOB_LV, lv: pd.lv }) });
   for (const id of Object.keys(JOBS)) {
-    const J = JOBS[id], on = cur === id, n = jobSigN(pd, id);
+    const J = JOBS[id], on = cur === id;
     const sig = J.sig.map(i => { const it = ITEMS[i]; if (!it) return ''; const eq = SLOTS.some(sl => defOf(pd.eq[sl]) === i), own = ownsDef(pd, i);
       return `<span class="jsi${eq ? ' eq' : own ? ' own' : ''}" title="${it.name}"><img src="${itemURL(i)}" alt=""><small>${it.name}</small><em>${eq ? tt('features/job.16') : own ? tt('features/job.17') : (JOB_GIFT[id] || []).includes(i) ? tt('features/job.18') : tt('features/job.19')}</em></span>`; }).join('');
     const btn = !lvOk ? tt('features/job.20', { JOB_LV }) : on ? tt('features/job.21')
@@ -46,7 +46,7 @@ export function jobHtml(pd) {
       + tt('features/job.30', { sk: JOB_SK[id].sk, skTxt: JOB_SK[id].skTxt, mp: JOB_SK[id].mp, cd: JOB_SK[id].cd })
       + tt('features/job.31', { sys: JOB_SK[id].sys, sysTxt: JOB_SK[id].sysTxt })
       + tt('features/job.24', { always: J.always })
-      + tt('features/job.29', { sigTxt: J.sigTxt, v1: ['cheer', 'fish', 'bride'].includes(id) ? tt('features/job.25', { v1: Math.min(id === 'bride' ? 3 : 5, n) }) : '' })
+      + tt('features/job.29', { sigTxt: J.sigTxt, v2: JOB_BADGE[id].name }) + tt('features/job.25', { v1: '' })
       + `<div class="jsig">${sig}</div></div>`;
   }
   return h;

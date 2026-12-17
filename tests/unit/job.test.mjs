@@ -34,6 +34,12 @@ describe('전직', () => {
     expect(g.jobFeedOk(pd, 'starstick', g.ITEMS.goldpan)).toBe(true); expect(g.jobFeedOk(pd, 'starstick', g.ITEMS.limitbag)).toBe(false);
     pd.job = 'career'; expect(g.jobFeedOk(pd, 'starstick', g.ITEMS.goldpan)).toBe(false);
   });
+  test('직업 칸 (12/17): 대표 장비 없이도 효과 전부 — 커리어우먼 공격 속도·관통·치명 / 응원단장·낚시왕 공격 +20% / 새신부 회복', () => {
+    for (const [j, chk] of [['career', st => { expect(st.rateMul).toBe(1.2); expect(st.pierce).toBe(3); }], ['bride', st => expect(st.regen).toBe(0.03)], ['fish', st => expect(st.dropMul).toBeCloseTo(1.3)]]) {
+      const pd = lv50({ inv: { fist: 1, starstick: 1 } }); pd.eq.weapon = 'starstick'; pd.job = j; chk(stat(pd));
+    }
+    const pd = lv50({ inv: { fist: 1, starstick: 1 } }); pd.eq.weapon = 'starstick'; const a0 = stat(pd).atk; pd.job = 'cheer'; expect(stat(pd).atk).toBe(Math.round(a0 * 1.2));
+  });
   test('커리어우먼: 골드 +20%, 사원증이면 공격 속도·관통, 핸드백이면 치명 +5%', () => {
     const pd = lv50({ inv: { fist: 1, goldpan: 1, limitbag: 1 } }); pd.eq.weapon = 'goldpan'; pd.eq.bag = 'limitbag';
     const b = stat(pd); const gm = b.goldMul, cr = b.crit; g.jobSet(pd, 'career'); const st = stat(pd);
@@ -53,10 +59,10 @@ describe('전직', () => {
     // 바꿨다 돌아와도 선물은 한 번만
     pd.stones = 9999; pd.gold = 1e8; g.jobSet(pd, 'dev'); g.jobSet(pd, 'bride'); expect(Object.keys(pd.inv).filter(k => g.defOf(k) === 'bouquet').length).toBe(1);
   });
-  test('낚시왕: 보스 피해 +15%, 낚시 장비 개수만큼 공격·드롭↑', () => {
+  test('낚시왕: 보스 피해 +15%, 직업 칸으로 공격 +20%·드롭 +30%', () => {
     const pd = lv50({ inv: { fist: 1, net: 1, vest: 1 } }); Object.assign(pd.eq, { weapon: 'net', armor: 'vest' });
     const b = stat(pd); const a0 = b.atk, bm = b.bossMul; g.jobSet(pd, 'fish'); const st = stat(pd);
-    expect(st.bossMul).toBeCloseTo(bm + 0.15); expect(st.atk).toBeGreaterThan(Math.round(a0 * 1.08)); expect(st.dropMul).toBeCloseTo(1.12);
+    expect(st.bossMul).toBeCloseTo(bm + 0.15); expect(st.atk).toBeGreaterThanOrEqual(Math.round(a0 * 1.2)); expect(st.dropMul).toBeCloseTo(1.3);
   });
   test('대표 장비 보정: 같은 강화면 대표 장비가 초월 장비보다 세짐 (직업이 맞을 때만)', () => {
     const top = { weapon: 'starstick', hat: 'cap_tiara', armor: 'aurorapad', shoes: 'wingshoes', bag: 'aurorabag' };
@@ -64,7 +70,7 @@ describe('전직', () => {
     const base = mk(top, null);
     for (const [job, eq] of [['cheer', { weapon: 'bat', hat: 'cheercap', armor: 'uniform', shoes: 'spike', bag: 'cheerbag' }], ['fish', { weapon: 'net', hat: 'bucket', armor: 'vest', shoes: 'wingshoes', bag: 'tackle' }]]) {
       const st = mk(eq, job); expect(st.atk).toBeGreaterThan(base.atk * 1.1); expect(st.def).toBeGreaterThanOrEqual(base.def); expect(st.hp).toBeGreaterThanOrEqual(base.hp);
-      const off = mk(eq, job === 'cheer' ? 'fish' : 'cheer'); expect(off.atk).toBeLessThan(base.atk); // 다른 직업이면 보정 없음
+      const oj = job === 'cheer' ? 'fish' : 'cheer'; expect(mk(eq, oj).atk).toBeLessThan(mk(top, oj).atk); // 다른 직업이면 보정 없음
     }
     const pd = lv50(); pd.job = 'cheer'; expect(g.jobSigDef(pd, 'bat').atk).toBe(86); expect(g.jobSigDef(pd, 'starstick')).toBe(null); expect(g.ITEMS.bat.atk).toBe(48);
   });

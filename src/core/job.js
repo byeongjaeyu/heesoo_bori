@@ -43,6 +43,12 @@ export function jobSigDef(pd, key) {
   const it = ITEMS[id], top = JOB_TOP[it.slot] || {}, d = Object.assign({}, it); for (const k of JOB_STATS) if (top[k]) d[k] = Math.max(it[k] || 0, top[k]);
   return (JOB_SIG_CACHE[ck] = d);
 }
+/** 직업 칸 (12/17 사용자 「커리어우먼은 사원증을 껴야 하는데 끼면 더 높은 걸 못 껴 — 이상함」 → 직업 전용 칸):
+ *  직업마다 상징 하나가 장비 7부위와 따로 있는 칸에 들어가 있고, 예전 「대표 장비를 껴야」 붙던 효과를 장비와 상관없이 다 줌.
+ *  (예전: 커리어우먼 사원증 무기·핸드백 / 응원단장·낚시왕 2·3장 장비 개수 / 새신부 웨딩 장비 개수) */
+export const JOB_BADGE = {
+  dev: { name: tt('core/job.49') }, career: { name: tt('core/job.50') }, cheer: { name: tt('core/job.51') }, bride: { name: tt('core/job.52') }, fish: { name: tt('core/job.53') }
+};
 /** 새신부로 처음 전직하면 받는 웨딩 세트 */
 export const JOB_GIFT = { bride: ['bouquet', 'wdress', 'veil'] };
 export const jobOf = pd => (pd && pd.lv >= JOB_LV && JOBS[pd.job]) ? pd.job : null;
@@ -53,9 +59,9 @@ export function jobFeedOk(pd, cur, it) { return jobOf(pd) === 'dev' && defOf(cur
 /** calcStats 끝에서 호출 */
 export function jobApply(pd, st) {
   const j = jobOf(pd); st.job = j; if (!j) return;
-  const eqd = sl => defOf(pd.eq[sl]), n = Math.min(5, jobSigN(pd, j));
+  const n = j === 'bride' ? 3 : 5; // 직업 칸 = 대표 장비를 다 낀 것과 같은 효과
   if (j === 'dev') { st.skillMul += 0.15; st.atk *= 1.2; } // 12/15 사용자: 맥북뿐 아니라 무기 전부(불멸 무기 껴도) 공격 ×1.2
-  else if (j === 'career') { st.goldMul *= 1.2; if (eqd('weapon') === 'goldpan') { st.rateMul = 1.2; st.pierce = 3; } if (['limitbag', 'clutch'].includes(eqd('bag'))) st.crit += 0.05; }
+  else if (j === 'career') { st.goldMul *= 1.2; st.rateMul = 1.2; st.pierce = 3; st.crit += 0.05; }
   else if (j === 'cheer') { st.boriMul += 0.2; st.buddyMul = 1.3; st.atk *= 1 + 0.04 * n; }
   else if (j === 'bride') { const m = 1 + 0.07 * n; st.hp *= 1.15 * m; st.def *= 1.1 * m; if (n >= 3) { st.regen = 0.03; st.boriMul += 0.1; } }
   else if (j === 'fish') { st.bossMul += 0.15; st.atk *= 1 + 0.04 * n; st.dropMul = 1 + 0.06 * n; }

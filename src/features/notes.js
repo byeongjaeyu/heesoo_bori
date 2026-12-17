@@ -13,7 +13,8 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
-  { v: '2026-12-17b', date: tt('features/notes.73'), items: [ // 12/17 불멸 세트 + 5·6장 보스 장비(b)
+  { v: '2026-12-17c', date: tt('features/notes.73'), items: [ // 12/17 불멸 세트 + 5·6장 보스 장비(b) + 직업 칸(c)
+    ['set', tt('features/notes.82'), tt('features/notes.83')],
     ['boss', tt('features/notes.80'), tt('features/notes.81')],
     ['imm', tt('features/notes.74'), tt('features/notes.75')],
     ['merge', tt('features/notes.76'), tt('features/notes.77')],
