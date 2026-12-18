@@ -110,7 +110,7 @@ describe('보스 던전 5 · 오빠 코골이 대마왕 (12/14)', () => {
     expect(g.EQ_SETS.find(s => s.k === 'sn_set').tiers.length).toBe(4);
   });
   test('퍼센트 피해는 3번 던전부터 (1·2번은 예전처럼 고정 피해)', () => {
-    expect([g.DUNGEONS.ev.stat.pct, g.DUNGEONS.sea.stat.pct, g.DUNGEONS.ball.stat.pct, g.DUNGEONS.wed.stat.pct, g.DUNGEONS.snore.stat.pct, g.DUNGEONS.bill.stat.pct]).toEqual([undefined, undefined, 0.06, 0.07, 0.08, 0.09]);
+    expect([g.DUNGEONS.ev.stat.pct, g.DUNGEONS.sea.stat.pct, g.DUNGEONS.ball.stat.pct, g.DUNGEONS.wed.stat.pct, g.DUNGEONS.snore.stat.pct, g.DUNGEONS.bill.stat.pct, g.DUNGEONS.robo.stat.pct]).toEqual([undefined, undefined, 0.06, 0.07, 0.08, 0.09, 0.1]);
   });
   test('들어가기: 5장을 안 깼으면 못 들어감', () => {
     const pd = fresh({ lv: 50, ch4: { zone: 12, cleared: 2 } }); expect(g.dbossOpen(pd, 'snore')).toBe(false);
@@ -133,6 +133,25 @@ describe('보스 던전 6 · 신혼여행 카드값 대마왕 (12/15)', () => {
   test('들어가기: 6장을 안 깼으면 못 들어감', () => {
     const pd = fresh({ lv: 50, ch5: { zone: 16, cleared: 2 } }); expect(g.dbossOpen(pd, 'bill')).toBe(false);
     pd.ch6 = { zone: 20, cleared: 1 }; expect(g.dbossOpen(pd, 'bill')).toBe(true);
+  });
+});
+
+describe('보스 던전 7 · 낚싯줄 먹은 로봇청소기 대마왕 (12/18)', () => {
+  const D = () => g.DUNGEONS.robo;
+  test('등록: Lv50 + 7장 1번 클리어 · 퍼센트 피해 10% · 살림 세트 7종(불멸 없음) · 도감·단계 세트 · 6번 던전보다 셈', () => {
+    const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 7, 2, 26]); expect(g.zoneCh(d.map)).toBe(7);
+    expect(d.stat).toEqual({ hp: 130000000, atk: 4800, def: 300, pct: 0.1 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
+    const ids = Object.keys(d.items); expect(ids.length).toBe(7); expect(g.immIds(d).length).toBe(0);
+    expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
+    for (const k of ids) { expect(g.ITEMS[k].bossOnly).toBe(1); expect(g.ITEMS[k].dg).toBe('robo'); }
+    expect(g.bookIds(g.BOOK_SETS.find(s => s.dg === 'robo')).sort()).toEqual(ids.sort());
+    expect(g.EQ_SETS.find(s => s.k === 'rb_set').tiers.length).toBe(4);
+    expect(g.ITEMS.rb_mop.atk).toBeGreaterThan(g.ITEMS.cb_card.atk); expect(d.stat.hp).toBeGreaterThan(g.DUNGEONS.bill.stat.hp);
+  });
+  test('들어가기: 7장을 안 깼으면 못 들어감', () => {
+    const pd = fresh({ lv: 50, ch6: { zone: 20, cleared: 2 } }); expect(g.dbossOpen(pd, 'robo')).toBe(false);
+    pd.ch7 = { zone: 25, cleared: 1 }; expect(g.dbossOpen(pd, 'robo')).toBe(true);
   });
 });
 

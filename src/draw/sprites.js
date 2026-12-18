@@ -1223,3 +1223,32 @@ MONSPR.cod = MONSPR.ghostfish.map((r, i) => r.replace(/V/g, i < 5 ? 'g' : 'G'));
 
 // ---------- 보스 던전 1 · 에버랜드 본체 (보랏빛 마스코트 탈, 가운데 금색 지퍼) ----------
 MONSPR.mascot = ["...KK........KK...", "..KVVK......KVVK..", "..KVQVKKKKKKVQVK..", "...KVVVVVVVVVVK...", "..KVVVVVVVVVVVVK..", ".KVVKKVVVVVVKKVVK.", ".KVKeEKVVVVKeEKVK.", ".KVKEEKVVVVKEEKVK.", ".KVVKKVVVVVVKKVVK.", ".KVQVVVVKKVVVVQVK.", "..KVVVVKMMKVVVVK..", "...KVVVVKKVVVVK...", "....KKvvvvvvKK....", "..KKvVVVAAVVVvKK..", ".KVKvVVVAAVVVvKVK.", ".KVKvVVVAeVVVvKVK.", ".KVKvVVVAAVVVvKVK.", "..KKvVVVAAVVVvKK..", "...KvvvvKKvvvvK...", "...KVVVK..KVVVK...", "...KKKKK..KKKKK..."];
+
+// ---------- 7장 몬스터 (신혼집 대소동 · 마트 / 대청소 / 부엌 / 낚시 대회장) ----------
+Object.assign(MONSPR, {
+  cart7: padRows(['K.........', 'KK........', '.KKKKKKKKK', '.KGgGgGgGK', '.KGeEGGeEK', '.KgGgGMgGK', '..KGgGgGK.', '..KKKKKKK.', '..K.....K.', '.KXK...KXK', '..K.....K.']),
+  sample7: padRows(['....K.....', '....K.....', '..KKKKKK..', '.KWWWWWWK.', 'KWwWWWWwWK', 'KWeEWWeEWK', 'KWWWMMWWWK', '.KwWwWwWK.', '..KKKKKK..']),
+  sticker7: padRows(['..KKKKKK..', '.KAAAAAAK.', 'KARAARARAK', 'KRRRARRRAK', 'KARAARARAK', 'KAeEAAeEAK', 'KAAAMMAAAK', '.KAAAAAAK.', '..KKKKKK..']),
+  egg7: padRows(['..KK.KK.KK..', '.KWWKWWKWWK.', 'KYYYYYYYYYYK', 'KYeEYYYYeEYK', 'KYYYYMMYYYYK', 'KyyyyyyyyyyK', 'KYyYyYyYyYYK', '.KKKKKKKKKK.']),
+  parcel7: padRows(['.KKKKKKKKK.', 'KDDDDbDDDDK', 'KbbbbbbbbbK', 'KDDDDbDDDDK', 'KDeEDbDeEDK', 'KDDDDbDDDDK', 'KDDDMMMDDDK', 'KDDDDbDDDDK', '.KKKKKKKKK.']),
+  line7: padRows(['..K.K..K..', '.KeKeKKeK.', 'KeKKeKeKeK', 'KKeEKKeEKK', 'KeKKeKKeKK', '.KeKMMKeK.', '..KeKKeK..', '...K..K...']),
+  sock7: padRows(['..KKKKK...', '..KWRWK...', '..KWWWK...', '..KRRRK...', '..KeEWK...', '..KWWWKKK.', '.KWWWWWWWK', 'KWWMMWWWWK', 'KRRRRRRRK.', '.KKKKKKK..']),
+  mop7: padRows(['....KK....', '....KdK...', '....KdK...', '...KKdKK..', '..KWWWWWK.', '.KWeEWeEWK', '.KWWWMMWWK', 'KWLWLWLWLK', 'KLWKLWKLWK', '.K.K.K.K..']),
+  pan7: padRows(['..3.3.....', '.3A3A3....', 'KKKKKKK...', 'KXXXXXXKKK', 'KXeEXeEXKdK', 'KXXXMMXXK.K', '.KXXXXXK...', '..KKKKK...']),
+  fegg7: padRows(['..KKKKKK..', '.KWWWWWWK.', 'KWW4AA4WWK', 'KWWAeEAWWK', 'KW4AAMA4WK', 'KWW4444WWK', '.KWWWWWWK.', '..KKKKKK..']),
+  oil7: padRows(['....K.....', '...KAK....', '..KAAAK...', '.KAAAAAK..', 'KAeEAeEAK.', 'KAAAMMAAK.', 'KaAAAAAaK.', '.KaaaaaK..', '..KKKKK...']),
+  pot7: padRows(['.e..e..e..', '..e..e....', '.KKKKKKKK.', 'KJJJJJJJJK', 'KJeEJJeEJK', 'KKJJJMJJKK', '.KJJJJJJK.', '.KjjjjjjK.', '..KKKKKK..']),
+  tissue7: padRows(['..KKKKKK..', '.KWWWWWWK.', '.KwWKKWwK.', '.KWWWWWWK.', '.KWeEWeEK.', '.KWWMMWWK.', '.KwwwwwwK.', '.KWWWWWWK.', '.KwwwwwwK.', '..KKKKKK..']),
+  angler7: personRows({ H: '2', C: '1', P: 'P', shades: 1 }),
+  bait7: padRows(['...T.T....', '..TKTK....', '.KKKKKKK..', 'KuuuuuuuK.', 'KUeEUeEUK.', 'KUUUMMUUK.', 'KuuuuuuuK.', '.KUUUUUK..', '..KKKKK...']),
+  float7: padRows(['....K....', '...KRK...', '..KRRRK..', '.KReEReK.', '.KRRMRRK.', '.KWWWWWK.', '..KWWWK..', '...KWK...', '....K....']),
+  register: padRows(['..KKKKKK....', '..KLLLLK....', '..KLeLLK....', '.KKKKKKKKKK.', 'KJJJJJJJJJJK', 'KJAJAJAJRJJK', 'KJeEJJJeEJJK', 'KJJJJJJJJJJK', 'KJJKMMMMKJJK', 'KKKKKKKKKKKK', 'KXXXXXXXXXXK', 'KKKKKKKKKKKK']),
+  rodpile: padRows(['K..K..K..K..', 'dK.dK.dK.dK.', '.dK.dK.dK.dK', '..KKKKKKKKKK', '.KDDDDDDDDDK', 'KDDeEDDDeEDK', 'KDDDDDDDDDDK', 'KDDDKMMKDDDK', 'KDDAAAAAADDK', '.KKKKKKKKKK.']),
+  freezer: padRows(['.KKKKKKKKKK..', 'KLLLLLLLLLLK.', 'KLeELLLLeELK.', 'KLLLLLLLLLLK.', 'KLLKMMMMKLLK.', 'KKKKKKKKKKKK.', 'KWWWWWWWWWWKK', 'KWWWWWWWWWKGgK', 'KWWWWWWWWWWKGK', 'KWWWWWWWWWWKK.', 'KWWWWWWWWWWK..', 'KKKKKKKKKKKK..']),
+  trophyb: padRows(['....KKKK....', '...KGGGgK...', '....KKKK....', '.KKKKKKKKKK.', 'KAKAAAAAAKAK', 'KAKAeEAeEKAK', '.KKAAAAAAKK.', '...KAMMAK...', '....KAAK....', '....KAAK....', '...KKKKKK...', '..KDDDDDDK..', '..KKKKKKKK..'])
+});
+
+// ---------- 보스 던전 7 · 낚싯줄 먹은 로봇청소기 대마왕 (12/18): 동그란 로봇청소기 · 파란 불빛 눈 · 낚싯줄 칭칭 (브랜드 로고 없음) ----------
+MONSPR.robovac = ['....KKKKKK....', '..KKJJJJJJKK..', '.KJJJJLLJJJJK.', 'KJJeKJJJJeKJJK', 'KJJKKJJJJKKJJK', 'KJeJJJJJJJJeJK', 'KJJJKMMMMKJJJK', 'KeJJJJJJJJJJeK', '.KXXXXXXXXXXK.', '..KKKKKKKKKK..', '.eK.K....K.Ke.', 'e..K......K..e'];
+// 반짝반짝 물걸레 밀대 (12/18)
+ICONS.mop = ['.........KK.', '........KdK.', '.......KdK..', '......KdK...', '.....KdK....', '....KdK.....', '..KKKKKK....', '.KLWLWLWK...', 'KLWLWLWLK...', 'KKKKKKKKK...', '.K.K.K.K....', '............'];

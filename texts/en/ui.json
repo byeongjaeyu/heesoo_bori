@@ -320,5 +320,6 @@
  "ui/menu.202": "No target after {n} tries · {v1}G",
  "ui/menu.203": "You can hold up to {FOOD_CAP} {name}",
  "ui/menu.204": "<button class=\"eqp job{v1}\" data-m=\"enhSel\" data-v=\"h:job\" style=\"--jc:{color}\"><img src=\"{v2}\" alt=\"\"><small>Job</small><b>{name}</b></button>",
- "ui/menu.205": "<div class=\"eqdet\"><div class=\"card jslotc\" style=\"--jc:{color}\"><div class=\"ic\"><img src=\"{v1}\" alt=\"\"></div><div class=\"mid\"><div class=\"nm\">{name}<span class=\"tag\">{name2} job slot</span></div><div class=\"ds\">{sigTxt}<br><small>Always: {always}</small><br><small>This slot is separate from your 7 gear slots, so the bonus stays whatever you wear. Changing jobs swaps in that job's emblem.</small></div></div></div><button class=\"btn sm\" data-m=\"tab\" data-v=\"job\">Job details</button></div>"
+ "ui/menu.205": "<div class=\"eqdet\"><div class=\"card jslotc\" style=\"--jc:{color}\"><div class=\"ic\"><img src=\"{v1}\" alt=\"\"></div><div class=\"mid\"><div class=\"nm\">{name}<span class=\"tag\">{name2} job slot</span></div><div class=\"ds\">{sigTxt}<br><small>Always: {always}</small><br><small>This slot is separate from your 7 gear slots, so the bonus stays whatever you wear. Changing jobs swaps in that job's emblem.</small></div></div></div><button class=\"btn sm\" data-m=\"tab\" data-v=\"job\">Job details</button></div>",
+ "ui/common.16": "Robot Vacuum Overlord"
 }

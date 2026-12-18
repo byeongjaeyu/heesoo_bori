@@ -27,7 +27,7 @@ const PLAZA_NPCS = () => [
 /** 광장 지역 (12/7 보스 던전): 희수 광장(main) → 문 → 지역 광장(던전 id). 지역마다 따로 Realtime 채널(plaza-<지역>-N), 지역 광장 위쪽에 보스 문.
  *  문 at: 'gate' = 맵 위쪽 가운데(스테이지 출구 자리) · 'back' = 시작 위치 아래. to = 갈 지역 / boss = 보스 던전 입장 창 */
 export const PLAZA_REG = () => ({
-  main: { map: 0, name: tt('net/plaza.8'), npcs: true, doors: [{ to: 'ev', at: 'gate', dx: -80, label: tt('net/plaza.41'), col: '#b45cff' }, { to: 'sea', at: 'gate', dx: 0, label: tt('net/plaza.48'), col: '#3a78c0' }, { to: 'ball', at: 'gate', dx: 80, label: tt('net/plaza.51'), col: '#e8414f' }, { to: 'wed', at: 'gate', dx: -80, dy: 66, label: tt('net/plaza.54'), col: '#f28cc0' }, { to: 'snore', at: 'gate', dx: 0, dy: 66, label: tt('net/plaza.57'), col: '#7a5cd0' }, { to: 'bill', at: 'gate', dx: 80, dy: 66, label: tt('net/plaza.60'), col: '#d9a520' }] }, // 12/15 문 6개 → 3개씩 두 줄(dy)
+  main: { map: 0, name: tt('net/plaza.8'), npcs: true, doors: [{ to: 'ev', at: 'gate', dx: -80, label: tt('net/plaza.41'), col: '#b45cff' }, { to: 'sea', at: 'gate', dx: 0, label: tt('net/plaza.48'), col: '#3a78c0' }, { to: 'ball', at: 'gate', dx: 80, label: tt('net/plaza.51'), col: '#e8414f' }, { to: 'wed', at: 'gate', dx: -80, dy: 66, label: tt('net/plaza.54'), col: '#f28cc0' }, { to: 'snore', at: 'gate', dx: 0, dy: 66, label: tt('net/plaza.57'), col: '#7a5cd0' }, { to: 'bill', at: 'gate', dx: 80, dy: 66, label: tt('net/plaza.60'), col: '#d9a520' }, { to: 'robo', at: 'gate', dx: 0, dy: 132, label: tt('net/plaza.63'), col: '#5aa8c8' }] }, // 12/15 문 6개 → 3개씩 두 줄(dy)
   ev: { map: 3, name: tt('net/plaza.42'), doors: [{ boss: 'ev', at: 'gate', label: tt('net/plaza.43'), col: '#7a2fc0' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
   // 12/10 보스 던전 2 (전설의 대왕 돌돔): 2장 낮낚시 맵
   sea: { map: 5, name: tt('net/plaza.49'), doors: [{ boss: 'sea', at: 'gate', label: tt('net/plaza.50'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
@@ -37,7 +37,9 @@ export const PLAZA_REG = () => ({
   wed: { map: 14, name: tt('net/plaza.55'), doors: [{ boss: 'wed', at: 'gate', label: tt('net/plaza.56'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
   // 12/14 보스 던전 5 (오빠 코골이 대마왕): 5장 공터 맵
   snore: { map: 18, name: tt('net/plaza.58'), doors: [{ boss: 'snore', at: 'gate', label: tt('net/plaza.59'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
-  bill: { map: 22, name: tt('net/plaza.61'), doors: [{ boss: 'bill', at: 'gate', label: tt('net/plaza.62'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] }
+  bill: { map: 22, name: tt('net/plaza.61'), doors: [{ boss: 'bill', at: 'gate', label: tt('net/plaza.62'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
+  // 12/18 보스 던전 7 (낚싯줄 먹은 로봇청소기 대마왕): 7장 부엌 맵
+  robo: { map: 27, name: tt('net/plaza.64'), doors: [{ boss: 'robo', at: 'gate', label: tt('net/plaza.65'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] }
 });
 import { dbossInfo } from '../play/dboss.js';
 import { banner, fadeTo, toast } from '../ui/dialog.js';

@@ -11,7 +11,7 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 6]);
+  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 7]);
   // 위쪽 보랏빛 문 → 에버랜드 광장 (따로 채널)
   await page.evaluate(() => { const D = G.plaza.doors[0]; G.P.x = D.x; G.P.y = D.y + 10; });
   await expect(page.locator('#doorGo')).toHaveText('에버랜드 광장으로');
@@ -94,7 +94,7 @@ test('보스 던전 2: 희수 광장 오른쪽 문 → 바다낚시터 광장 �
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
   const dd = await page.evaluate(() => G.plaza.doors.map(d => [d.to, Math.round(d.x - G.world.gate.x), Math.round(d.y - G.world.gate.y)]));
-  expect(dd).toEqual([['ev', -80, 36], ['sea', 0, 36], ['ball', 80, 36], ['wed', -80, 102], ['snore', 0, 102], ['bill', 80, 102]]); // 12/15 문 6개 → 3개씩 두 줄
+  expect(dd).toEqual([['ev', -80, 36], ['sea', 0, 36], ['ball', 80, 36], ['wed', -80, 102], ['snore', 0, 102], ['bill', 80, 102], ['robo', 0, 168]]); // 12/15 문 6개 → 3개씩 두 줄, 12/18 7번째 문은 셋째 줄 가운데
   await page.evaluate(() => { const D = G.plaza.doors[1]; G.P.x = D.x; G.P.y = D.y + 10; });
   await expect(page.locator('#doorGo')).toHaveText('바다낚시터 광장으로');
   await page.click('#doorGo');
@@ -307,4 +307,47 @@ test('보스 던전 6: 희수 광장 아래 줄 오른쪽 문 → 파리 광장 
   await page.screenshot({ path: 'test-results/shots/dboss6-imm.png' });
   const got = await page.evaluate(() => Object.keys(G.pd.inv).filter(k => ITEMS[k].rar === 6).map(k => defOf(k)));
   expect(got.length).toBe(1); expect(['pv_ring', 'pv_bag']).toContain(got[0]);
+});
+
+test('보스 던전 7: 희수 광장 셋째 줄 문 → 신혼집 광장 → 낚싯줄 먹은 로봇청소기 대마왕 (Lv50 + 7장 클리어) · 이야기 · 흡입 · 클리어', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: { zone: 4, cleared: 1 }, ch3: { zone: 8, cleared: 1 }, ch4: { zone: 12, cleared: 1 }, ch5: { zone: 16, cleared: 1, sword: 1 }, ch6: { zone: 20, cleared: 1 }, ch7: { zone: 25, cleared: 0 } });
+  await plazaIn(page);
+  await tap(page, '#tPlaza');
+  await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
+  await page.evaluate(() => { G.P.x = G.world.gate.x; G.P.y = G.world.gate.y + 200; }); await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss7-doors.png' });
+  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'robo'); G.P.x = D.x; G.P.y = D.y + 10; });
+  await expect(page.locator('#doorGo')).toHaveText('신혼집 광장으로');
+  await page.click('#doorGo');
+  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'robo' && G.plaza.ok, null, { timeout: 8000 });
+  expect(await page.evaluate(() => [G.zone, G.world.theme])).toEqual([27, 'kitchen']);
+  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
+  await page.click('#doorGo');
+  await expect(page.locator('#dbossBody')).toContainText('7장 1번 클리어');
+  await expect(page.locator('#dbossBody .dbsec.imm')).toHaveCount(0);
+  await expect(page.locator('[data-db="go"]')).toBeDisabled();
+  await page.evaluate(() => { G.pd.ch7.cleared = 1; saveGame(); dbossInfo('robo'); });
+  await expect(page.locator('[data-db="go"]')).toBeEnabled();
+  const gap = await page.evaluate(() => { const h = document.querySelector('#dboss .mhead').getBoundingClientRect(), b = document.querySelector('#dbossBody').firstElementChild.getBoundingClientRect(), p = document.querySelector('#dboss .panel').getBoundingClientRect(); return [b.top - h.bottom, b.left - p.left, p.right - b.right]; });
+  expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
+  await page.screenshot({ path: 'test-results/shots/dboss7-info.png', fullPage: true });
+  await page.click('[data-db="go"]');
+  await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 });
+  await page.waitForTimeout(2500); await page.screenshot({ path: 'test-results/shots/dboss7-story.png' });
+  await page.evaluate(() => endCut());
+  await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([130000000, 4800, 0.1, '낚싯줄 먹은 로봇청소기 대마왕', 26]);
+  // 흡입: 끌려감
+  const pulled = await page.evaluate(() => { G.P.inv = 99; const B = G.boss; B.spawnT = 0; B.st = 'roam'; B.stT = 0; B.cyc = 4; G.P.x = B.x + 120; G.P.y = B.y; const d0 = 120; for (let i = 0; i < 30; i++) update(1 / 30); return [B.st, d0 - Math.hypot(G.P.x - B.x, G.P.y - B.y)]; });
+  expect(pulled[0]).toBe('suck'); expect(pulled[1]).toBeGreaterThan(10);
+  await page.evaluate(() => { G.boss.hp = G.boss.maxHp * 0.5; });
+  await page.waitForFunction(() => G.dboss.phase === 1, null, { timeout: 5000 });
+  await page.evaluate(() => { G.boss.hp = G.boss.maxHp * 0.2; });
+  await page.waitForFunction(() => G.dboss.phase === 2, null, { timeout: 5000 });
+  await page.waitForTimeout(2500); await page.screenshot({ path: 'test-results/shots/dboss7-fight.png' });
+  await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
+  await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#dbossResT')).toContainText('낚싯줄 먹은 로봇청소기 대마왕 클리어');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('신혼집 광장으로');
+  expect(await page.evaluate(() => G.pd.dboss.clr.robo)).toBe(1);
 });

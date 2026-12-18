@@ -84,10 +84,10 @@ describe('4장 (결혼 대작전)', () => {
 });
 
 describe('장 등록부 (src/chapters/chN.js → regChapter)', () => {
-  test('1~6장이 순서대로 등록, 스테이지 번호가 이어짐, 장마다 필요한 게 다 있음', () => {
-    const cs = g.CHAPTERS.filter(Boolean); expect(cs.map(c => c.c)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(cs.map(c => g.CH_Z0[c.c])).toEqual([0, 4, 8, 12, 16, 20]); expect(g.ZONES.length).toBe(25);
-    expect(cs.map(c => g.CH_BASE_L[c.c])).toEqual([0, 9, 20, 24, 28, 32]);
+  test('1~7장이 순서대로 등록, 스테이지 번호가 이어짐, 장마다 필요한 게 다 있음', () => {
+    const cs = g.CHAPTERS.filter(Boolean); expect(cs.map(c => c.c)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(cs.map(c => g.CH_Z0[c.c])).toEqual([0, 4, 8, 12, 16, 20, 25]); expect(g.ZONES.length).toBe(29);
+    expect(cs.map(c => g.CH_BASE_L[c.c])).toEqual([0, 9, 20, 24, 28, 32, 36]);
     for (const ch of cs) {
       ch.zones.forEach((Z, i) => {
         const z = g.CH_Z0[ch.c] + i; expect(g.ZONES[z].name).toBe(Z.name);
@@ -160,5 +160,23 @@ describe('6장 (신혼여행)', () => {
     expect(g.isChLast(23)).toBe(false); expect(g.isChLast(24)).toBe(true);
     expect(g.CHAPTERS[6].noBori).toBeFalsy(); expect(g.CHAPTERS[6].kid).toBeFalsy();
     expect(Object.keys(g.CHAPTERS[6].story.stages).map(Number)).toEqual([1, 2, 3, 4]); // 스테이지 22~25 입장 이야기
+  });
+});
+
+describe('7장 (신혼집 대소동, 12/18)', () => {
+  const ch6done = () => { const pd = fresh({ lv: 50, cleared: 5, boriJoined: true }); for (const c of [2, 3, 4, 5, 6]) pd['ch' + c] = { zone: g.CH_Z0[c], cleared: 1 }; return pd; };
+  test('6장을 깨고 Lv50이면 열림 · ZONES 25~28 = 7장(스테이지 4개), 난이도 36단계부터 · 보리 같이 감', () => {
+    const pd = ch6done(); expect(g.chOpen(pd, 7)).toBe(true); pd.ch6.cleared = 0; expect(g.chOpen(pd, 7)).toBe(false);
+    expect([25, 26, 27, 28].map(z => g.zoneCh(z))).toEqual([7, 7, 7, 7]); expect(g.zoneL(pd, 25)).toBe(36);
+    expect(g.isChLast(27)).toBe(false); expect(g.isChLast(28)).toBe(true);
+    expect(g.CHAPTERS[7].noBori).toBeFalsy(); expect(g.CHAPTERS[7].kid).toBeFalsy();
+    expect(Object.keys(g.CHAPTERS[7].story.stages).map(Number)).toEqual([1, 2, 3]);
+  });
+  test('보스 확정 장비 9종(신화) · 도감 세트 home7 · 6장 장비보다 셈', () => {
+    const ids = Object.keys(g.CHAPTERS[7].items); expect(ids.length).toBe(9);
+    for (const k of ids) { const it = g.ITEMS[k]; expect([it.rar, it.bossOnly, it.ch]).toEqual([4, 1, 7]); }
+    const drops = g.CHAPTERS[7].zones.flatMap(Z => g.MONS[Z.boss].drops); expect(drops.sort()).toEqual(ids.slice().sort());
+    expect(g.bookIds(g.BOOK_SETS.find(s => s.k === 'home7')).sort()).toEqual(ids.slice().sort());
+    expect(g.ITEMS.k7_pan.atk).toBeGreaterThan(g.ITEMS.h6_baguette.atk); expect(g.ITEMS.k7_apron.def).toBeGreaterThan(g.ITEMS.h6_knit.def);
   });
 });
