@@ -50,7 +50,7 @@ const STONE_YIELD = [1, 2, 4, 10, 25, 60, 150];
 const DUP_YIELD = [0.5, 1.5, 4, 10, 25, 60, 150];
 export const dupStones = id => { const v = DUP_YIELD[ITEMS[id].rar] || 1, w = Math.floor(v); return w + (Math.random() < v - w ? 1 : 0); };
 export const stoneYield = id => STONE_YIELD[ITEMS[id].rar] || 1;
-export function canDismantle(id) { const it = ITEMS[id], pd = G.pd; return !!(it && !it.start && !it.job && !it.quest && pd.inv[id] && pd.eq[it.slot] !== id && (pd.beq || {})[it.slot] !== id && !((pd.enh || {})[id] > 0) && !ilvOf(id) && !((pd.iexp || {})[id] > 0)); }
+export function canDismantle(id) { const it = ITEMS[id], pd = G.pd; return !!(it && !it.start && !it.job && !it.quest && !isFate(pd, id) && pd.inv[id] && pd.eq[it.slot] !== id && (pd.beq || {})[it.slot] !== id && !((pd.enh || {})[id] > 0) && !ilvOf(id) && !((pd.iexp || {})[id] > 0)); }
 export function dismantle(ids) { let s = 0, n = 0; for (const id of ids) { if (!canDismantle(id)) continue; s += stoneYield(id); n++; dropItem(G.pd, id); } G.pd.stones = (G.pd.stones || 0) + s; return { n, s }; }
 export function enhOdds(lv, useStone) { let p = ENH_P[lv], dn = ENH_DOWN[lv], ds = ENH_DEST[lv]; if (useStone) { const add = Math.min(0.1, 1 - p); p += add; const take = Math.min(add, dn); dn -= take; } return { p, dn, ds, protect: !!useStone }; }
 const enhTarget = slot => BSLOTS.includes(slot) ? (G.pd.beq || {})[slot] : G.pd.eq[slot || 'weapon'];
@@ -79,6 +79,32 @@ export function tryBreak(slot) {
   calcStats(); saveGame(); return { res: up ? 'up' : 'keep', from: en, to: pd.enh[wid], id: wid };
 }
 export const sellPrice = id => { const it = ITEMS[id]; return it.price ? Math.floor(it.price * 0.3) : [40, 150, 400, 800, 1600, 3200, 6400][it.rar]; };
+// ---------- 운명 등급 (12/18 사용자 「불멸 위 등급 — 운명으로 고」) ----------
+// 불멸(등급 6) 장비를 한계 돌파 +30까지 올리면 다른 불멸 장비 1개 + 강화석 + 골드로 「운명」(등급 7) 승급. 드롭으로는 안 나옴.
+// 장비 정의·키는 그대로 두고 세이브 pd.fate {키: 1} 로만 표시 → 서버 세이브 검사·장비 등록부·도감은 안 바뀜.
+// 운명 장비 = 기본 능력치 ×1.3(한계 돌파 배수와 곱함) · 거래·판매·분해 불가(귀속) · 세트는 원래 불멸 세트로 셈
+export const FATE = { rar: 7, mul: 1.3, stones: 20000, gold: 300000000 };
+export const isFate = (/** @type {SaveData} */ pd, k) => !!(pd && pd.fate && pd.fate[k]);
+/** 화면에 보일 등급 (운명이면 7) */
+export const rarOf = (/** @type {SaveData} */ pd, k) => isFate(pd, k) ? FATE.rar : ((ITEMS[k] || {}).rar || 0);
+export const fateMul = k => isFate(G.pd, k) ? FATE.mul : 1;
+/** 승급 가능 여부: { ok, why, mat(재료로 쓸 불멸 키) } — why: 'rar' | 'done' | 'enh' | 'mat' | 'stones' | 'gold' */
+export function fatePlan(/** @type {SaveData} */ pd, k) {
+  const it = ITEMS[k]; if (!it || it.rar !== 6) return { ok: false, why: 'rar' };
+  if (isFate(pd, k)) return { ok: false, why: 'done' };
+  if (((pd.enh || {})[k] || 0) < BRK_MAX) return { ok: false, why: 'enh' };
+  const worn = new Set([...Object.values(pd.eq || {}), ...Object.values(pd.beq || {})]), en = x => ((pd.enh || {})[x] || 0) * 100 + (ilvOf(x) || 0);
+  const mat = Object.keys(pd.inv).filter(x => x !== k && ITEMS[x] && ITEMS[x].rar === 6 && !worn.has(x) && !isFate(pd, x)).sort((a, b) => en(a) - en(b))[0] || null;
+  if (!mat) return { ok: false, why: 'mat' };
+  if ((pd.stones || 0) < FATE.stones) return { ok: false, why: 'stones', mat };
+  if (pd.gold < FATE.gold) return { ok: false, why: 'gold', mat };
+  return { ok: true, why: '', mat };
+}
+export function fateDo(/** @type {SaveData} */ pd, k) {
+  const P = fatePlan(pd, k); if (!P.ok) return null;
+  pd.stones -= FATE.stones; pd.gold -= FATE.gold; dropItem(pd, P.mat); pd.fate = pd.fate || {}; pd.fate[k] = 1;
+  calcStats(); saveGame(); return P.mat;
+}
 
 // ---------- 같은 장비 합치기 (12/7 게시판 7번 이신모찌 「거래소에서 산 무기가 가진 무기와 합쳐지지 않음 → 강화 높은 쪽으로 귀속, 쓴 강화석·골드 돌려주기」) ----------
 // 같은 장비 여러 개 → 강화가 가장 높은 하나(같으면 레벨 높은 것·착용 중인 것)만 남김. 나머지는:
@@ -102,7 +128,7 @@ export function mergePlan(/** @type {SaveData} */ pd, id) {
   const it = ITEMS[id]; if (!it || it.quest) return null;
   const keys = keysOf(pd, id); if (keys.length < 2) return null;
   const eqMap = /** @type {Record<string, string>} */ (it.bori ? (pd.beq || {}) : pd.eq), enh = pd.enh || {}, ilv = pd.ilv || {};
-  const sc = k => (enh[k] || 0) * 1e4 + (ilv[k] || 0) * 10 + (eqMap[it.slot] === k ? 1 : 0);
+  const sc = k => (isFate(pd, k) ? 1e7 : 0) + (enh[k] || 0) * 1e4 + (ilv[k] || 0) * 10 + (eqMap[it.slot] === k ? 1 : 0); // 운명 장비는 늘 남김
   const target = keys.slice().sort((a, b) => sc(b) - sc(a))[0], others = keys.filter(k => k !== target);
   let gold = 0, stones = 0, exp = 0;
   for (const k of others) {

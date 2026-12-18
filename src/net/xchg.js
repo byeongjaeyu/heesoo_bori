@@ -105,7 +105,9 @@ function xcAcceptAsk(id) {
   confirmBox(tt('net/xchg.65', { who: t.who, v1: [...t.give.map(xcName), ...(t.gold ? [aucG(t.gold - Math.floor(t.gold * XC_FEE)) + tt('net/xchg.53')] : [])].join(', ') || tt('net/xchg.54'), v2: [...t.want.map(xcName), ...(t.want_gold ? [aucG(t.want_gold)] : [])].join(', ') || tt('net/xchg.54') }), () => xcAccept(t));
 }
 async function xcAccept(t) {
-  if (AUC.busy) return; AUC.busy = true;
+  if (AUC.busy) return;
+  { const pd = aucPd(); if (pd && t.want.some(w => w.key && pd.fate && pd.fate[w.key])) { toast(tt('net/xchg.66'), 'warn'); return; } } // 12/18 운명 = 귀속
+  AUC.busy = true;
   try {
     if (!(await cloudSync(true))) { toast(TRADE_ERR.sync, 'warn'); return; }
     const { data, error } = await SB.rpc('hb_xchg_accept', { p_id: t.id }); if (error) throw error;

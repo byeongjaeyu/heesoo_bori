@@ -321,5 +321,18 @@
  "ui/menu.203": "You can hold up to {FOOD_CAP} {name}",
  "ui/menu.204": "<button class=\"eqp job{v1}\" data-m=\"enhSel\" data-v=\"h:job\" style=\"--jc:{color}\"><img src=\"{v2}\" alt=\"\"><small>Job</small><b>{name}</b></button>",
  "ui/menu.205": "<div class=\"eqdet\"><div class=\"card jslotc\" style=\"--jc:{color}\"><div class=\"ic\"><img src=\"{v1}\" alt=\"\"></div><div class=\"mid\"><div class=\"nm\">{name}<span class=\"tag\">{name2} job slot</span></div><div class=\"ds\">{sigTxt}<br><small>Always: {always}</small><br><small>This slot is separate from your 7 gear slots, so the bonus stays whatever you wear. Changing jobs swaps in that job's emblem.</small></div></div></div><button class=\"btn sm\" data-m=\"tab\" data-v=\"job\">Job details</button></div>",
- "ui/common.16": "Robot Vacuum Overlord"
+ "ui/common.16": "Robot Vacuum Overlord",
+ "ui/menu.206": "<br><b class=\"r7\">Destiny: base stats +{v1}% · can't be traded, sold or dismantled</b>",
+ "ui/menu.207": "<div class=\"card fatec done\"><b class=\"r7\">Destiny</b><span>Promoted · base stats +{v1}% · bound (no trading, selling or dismantling)</span></div>",
+ "ui/menu.208": "None",
+ "ui/menu.209": "<div class=\"card fatec\"><div class=\"fth\"><b class=\"r7\">Destiny Promotion</b><small>One tier above Immortal · base stats +{v1}%</small></div>",
+ "ui/menu.210": "<ul class=\"ftl\"><li class=\"{v1}\">{v2} Limit Break +{BRK_MAX} (now +{en})</li>",
+ "ui/menu.211": "<li class=\"{v1}\">{v2} Material: 1 other Immortal item (not equipped) — {mat}</li>",
+ "ui/menu.212": "<li class=\"{v1}\">{v2} {v3} Enhance Stones</li>",
+ "ui/menu.213": "<li class=\"{v1}\">{v2} {v3} gold</li></ul>",
+ "ui/menu.214": "<small class=\"ftn\">Destiny gear can't be traded, sold or dismantled. It still counts toward its Immortal set.</small>",
+ "ui/menu.215": "<button class=\"btn pk fatebtn\" data-m=\"fate\" data-v=\"{sl}\"{v1}>Promote to Destiny</button></div>",
+ "ui/menu.216": "Promote \"{name}\" to Destiny? The material \"{name2}\" will be used up, along with {v1} Enhance Stones and {v2} gold.",
+ "ui/menu.217": "Destiny!",
+ "ui/menu.218": "\"{name}\" promoted to Destiny!"
 }

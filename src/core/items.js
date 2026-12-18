@@ -11,7 +11,7 @@ import { chClr, kidNow } from './chapter.js';
 import { refSum } from './refine.js';
 import { G } from './state.js';
 import { ILV_BONUS, ILV_NEED, sk } from './save.js';
-import { ENH_FX, brkMul } from './enhance.js';
+import { ENH_FX, brkMul, fateMul } from './enhance.js';
 import { awkLv, msGot, towerAura, towerBest } from './progress.js';
 import { jobApply, jobFeedOk, jobSigDef } from './job.js';
 import { tt } from '../sys/i18n.js';
@@ -27,7 +27,7 @@ export function addItem(/** @type {SaveData} */ pd, id, enh) {
   if (enh) { pd.enh = pd.enh || {}; pd.enh[k] = enh; } return k;
 }
 /** 장비 1개 없애기 (강화·레벨·재련 기록도 같이) */
-export function dropItem(/** @type {SaveData} */ pd, k) { delete pd.inv[k]; for (const m of [pd.enh, pd.ilv, pd.iexp, pd.ref]) if (m) delete m[k]; }
+export function dropItem(/** @type {SaveData} */ pd, k) { delete pd.inv[k]; for (const m of [pd.enh, pd.ilv, pd.iexp, pd.ref, pd.fate]) if (m) delete m[k]; }
 /** 같은 장비가 또 나오면 보관할지 (pd.keepDup = 이 등급 이상 보관, 없으면 강화석) */
 export const keepDupOf = (/** @type {SaveData} */ pd, it) => pd.keepDup != null && it.rar >= pd.keepDup && Object.keys(pd.inv).length < BAG_MAX;
 export const ilvOf = id => ((G.pd && G.pd.ilv) || {})[id] || 0;
@@ -82,14 +82,14 @@ export function bookStats(pd) {
 export function memoryKey(pd) {
   const w = pd.eq.weapon, it = ITEMS[w]; if (!it || !it.memory || !kidNow()) return w;
   let best = w, bv = -1;
-  for (const k of Object.keys(pd.inv)) { const d = ITEMS[k]; if (!d || d.slot !== 'weapon' || d.memory || d.bori) continue; const v = (d.atk || 0) * ilvMul(k) * brkMul(k) + ENH_FX.weapon.atk * ((pd.enh || {})[k] || 0); if (v > bv) { bv = v; best = k; } }
+  for (const k of Object.keys(pd.inv)) { const d = ITEMS[k]; if (!d || d.slot !== 'weapon' || d.memory || d.bori) continue; const v = (d.atk || 0) * ilvMul(k) * brkMul(k) * fateMul(k) + ENH_FX.weapon.atk * ((pd.enh || {})[k] || 0); if (v > bv) { bv = v; best = k; } }
   return best;
 }
 export function calcStats() {
   const pd = G.pd, lv = pd.lv;
   const st = { hp: 100 + (lv - 1) * 22, mp: 50 + (lv - 1) * 8, atk: 10 + (lv - 1) * 3.5, def: 2 + (lv - 1) * 1.2, spd: 1, crit: 0.08, critMul: 1.6 };
   const wk = memoryKey(pd), eqk = sl => sl === 'weapon' ? wk : pd.eq[sl]; // 5장 나무자재 추억 보정
-  for (const slot of SLOTS) { const it = jobSigDef(pd, eqk(slot)) || ITEMS[eqk(slot)]; if (!it) continue; const m = ilvMul(eqk(slot)) * brkMul(eqk(slot)); st.hp += (it.hp || 0) * m; st.mp += (it.mp || 0) * m; st.atk += (it.atk || 0) * m; st.def += (it.def || 0) * m; st.spd += (it.spd || 0) * m; st.crit += (it.crit || 0) * m; st.critMul += (it.cd || 0) * m; st.aspd = (st.aspd || 0) + (it.aspd || 0) * m; }
+  for (const slot of SLOTS) { const it = jobSigDef(pd, eqk(slot)) || ITEMS[eqk(slot)]; if (!it) continue; const m = ilvMul(eqk(slot)) * brkMul(eqk(slot)) * fateMul(eqk(slot)); st.hp += (it.hp || 0) * m; st.mp += (it.mp || 0) * m; st.atk += (it.atk || 0) * m; st.def += (it.def || 0) * m; st.spd += (it.spd || 0) * m; st.crit += (it.crit || 0) * m; st.critMul += (it.cd || 0) * m; st.aspd = (st.aspd || 0) + (it.aspd || 0) * m; }
   st.spd += 0.05 * sk('shop'); st.goldMul = 1 + 0.15 * sk('shop');
   st.hp = Math.round(st.hp * (1 + 0.05 * sk('mukbang'))); st.foodMul = 1 + 0.2 * sk('mukbang');
   st.enhs = {}; for (const sl of SLOTS) { const en = (pd.enh || {})[eqk(sl)] || 0; st.enhs[sl] = en; const f = ENH_FX[sl]; for (const k in f) if (k !== 'txt') st[k] += f[k] * en; } st.enh = st.enhs.weapon;

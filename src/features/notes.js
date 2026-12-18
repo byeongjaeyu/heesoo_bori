@@ -13,6 +13,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-18b', date: tt('features/notes.91'), items: [
+    ['imm', tt('features/notes.92'), tt('features/notes.93')]
+  ] },
   { v: '2026-12-18', date: tt('features/notes.84'), items: [ // 12/18 7장 + 7번 보스 던전
     ['story', tt('features/notes.85'), tt('features/notes.86')],
     ['boss', tt('features/notes.87'), tt('features/notes.88')],

@@ -158,7 +158,7 @@ describe('보스 던전 7 · 낚싯줄 먹은 로봇청소기 대마왕 (12/18)'
 describe('불멸 등급 (12/15)', () => {
   const IMM = ['wed', 'snore', 'bill'];
   test('등급 6 = 불멸 · 4번 던전부터만 (1~3번 던전·일반 드롭엔 없음)', () => {
-    expect(g.RARITY.length).toBe(7);
+    expect(g.RARITY.length).toBe(8); // 12/18 운명(7)은 승급으로만
     const all = Object.keys(g.ITEMS).filter(k => g.ITEMS[k].rar === 6);
     expect(all.length).toBe(7); for (const k of all) expect(IMM).toContain(g.ITEMS[k].dg);
     for (const id of ['ev', 'sea', 'ball']) { expect(g.immIds(g.DUNGEONS[id]).length).toBe(0); expect(g.DUNGEONS[id].drop.imm).toBeUndefined(); }
@@ -197,5 +197,26 @@ describe('불멸 등급 (12/15)', () => {
       expect(g.ITEMS[g.dbossRoll(pd, id, 0.006)].rar).toBe(4);
       expect(g.ITEMS[g.dbossRoll(pd, id, 0.02)].rar).toBe(3);
       expect(g.dbossRoll(pd, id, 0.06)).toBe(null); }
+  });
+});
+
+describe('운명 등급 (12/18)', () => {
+  const mk = () => { const pd = fresh({ lv: 50, gold: 400000000, stones: 30000 }); g.addItem(pd, 'pv_ring', 30); g.addItem(pd, 'pv_bag'); pd.eq.weapon = 'pv_ring'; g.G.pd = pd; return pd; };
+  test('불멸 +30 + 다른 불멸 1개 + 강화석 2만 + 골드 3억 → 운명(등급 7) · 재료 사라짐 · 기본 능력치 ×1.3', () => {
+    const pd = mk(); expect(g.fatePlan(pd, 'pv_ring')).toMatchObject({ ok: true, mat: 'pv_bag' });
+    const atk0 = g.calcStats(pd).atk;
+    expect(g.fateDo(pd, 'pv_ring')).toBe('pv_bag');
+    expect([g.isFate(pd, 'pv_ring'), g.rarOf(pd, 'pv_ring'), !!pd.inv.pv_bag, pd.stones, pd.gold]).toEqual([true, 7, false, 10000, 100000000]);
+    expect(g.calcStats(pd).atk).toBeGreaterThan(atk0 * 1.05);
+    expect(g.ITEMS.pv_ring.rar).toBe(6); // 장비 정의는 그대로 (서버 장비표·등록부 안 바뀜)
+  });
+  test('조건: +30 아니면 · 재료 없으면 · 강화석·골드 모자라면 안 됨 / 운명은 거래·분해 불가', () => {
+    let pd = mk(); pd.enh.pv_ring = 29; expect(g.fatePlan(pd, 'pv_ring').why).toBe('enh');
+    pd = mk(); g.dropItem(pd, 'pv_bag'); expect(g.fatePlan(pd, 'pv_ring').why).toBe('mat');
+    pd = mk(); pd.stones = 100; expect(g.fatePlan(pd, 'pv_ring').why).toBe('stones');
+    pd = mk(); pd.gold = 1; expect(g.fatePlan(pd, 'pv_ring').why).toBe('gold');
+    pd = mk(); expect(g.fatePlan(pd, 'pv_bag').why).toBe('enh'); expect(g.fatePlan(pd, 'h6_baguette').why).toBe('rar');
+    g.fateDo(pd, 'pv_ring'); expect(g.tradableKey('pv_ring')).toBe(false); pd.eq.weapon = 'fist'; expect(g.canDismantle('pv_ring')).toBe(false);
+    expect(g.fatePlan(pd, 'pv_ring').why).toBe('done');
   });
 });

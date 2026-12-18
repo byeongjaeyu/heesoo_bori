@@ -16,7 +16,7 @@ export const FOODS = {
 export const FOOD_ORDER = ['popcorn', 'persimmon', 'cornflakes', 'watermelon', 'gangjeong', 'cake', 'gimbap', 'drink', 'eel', 'banhmi', 'jjukkumi'];
 export const PREMIUM = ['eel', 'banhmi', 'jjukkumi'];
 
-export const RARITY = [tt('core/data.32'), tt('core/data.33'), tt('core/data.34'), tt('core/data.35'), tt('core/data.36'), tt('core/data.37'), tt('core/data.269')];
+export const RARITY = [tt('core/data.32'), tt('core/data.33'), tt('core/data.34'), tt('core/data.35'), tt('core/data.36'), tt('core/data.37'), tt('core/data.269'), tt('core/data.272')];
 export const SLOTS = ['weapon', 'hat', 'armor', 'shoes', 'bag', 'lens', 'glove']; // 렌즈·장갑 11/29
 export const BSLOTS = ['bcloth', 'btoy'];
 export const SLOTNAME = { weapon: tt('core/data.38'), hat: tt('core/data.39'), armor: tt('core/data.40'), shoes: tt('core/data.41'), bag: tt('core/data.42'), lens: tt('core/data.239'), glove: tt('core/data.240'), bcloth: tt('core/data.43'), btoy: tt('core/data.44') };

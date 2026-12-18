@@ -59,7 +59,7 @@
  "play/dboss.29": "불멸 장비! {name}",
  "play/dboss.30": "<p class=\"smsub\">이번엔 세트 장비가 안 나왔어요 (불멸 {v1}% · 신화 {v2}% · 전설 {v3}%)</p>",
  "play/dboss.31": "{v1}번 {v2}",
- "play/dboss.32": "<div class=\"dbsec imm\"><b>불멸 「{v1}」 · 클리어마다 {v2}%</b><div class=\"dbitems\">{v3}</div><p>이 던전에선 {v4} · 나머지 부위는 다른 던전에서 ({where})</p>{v5}</div>",
+ "play/dboss.32": "<div class=\"dbsec imm\"><b>불멸 「{v1}」 · 클리어마다 {v2}%</b><div class=\"dbitems\">{v3}</div><p>이 던전에선 {v4} · 나머지 부위는 다른 던전에서 ({where})</p>{v5}<p class=\"dbfate\">한계 돌파 +30 불멸은 장비 탭에서 「운명」 등급으로 올릴 수 있어요</p></div>",
  "play/drops.1": "강화석 +",
  "play/drops.2": "{name} 획득! 최고급 보양식",
  "play/drops.3": "보리",

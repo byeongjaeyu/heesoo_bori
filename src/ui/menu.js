@@ -16,6 +16,7 @@ import { ILV_BONUS, ILV_NEED, loadGame, saveGame, sk } from '../core/save.js';
 import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, hairOk, ilvOf, ownsDef, visEq } from '../core/items.js';
 import { bubble } from '../play/player.js';
 import { bookNotify } from '../play/drops.js';
+import { FATE, fateDo, fatePlan, isFate, rarOf } from '../core/enhance.js';
 import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance } from '../core/enhance.js';
 import { FOOD_CAP, eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js';
 import { MAX_LV, awkLv } from '../core/progress.js';
@@ -78,7 +79,7 @@ function invGridHtml(/** @type {SaveData} */ pd, slots, bori) {
   if (S.f !== 'all' && !slots.includes(S.f)) S.f = 'all';
   const isEq = id => eqm[ITEMS[id].slot] === id ? 1 : 0, en = id => (pd.enh || {})[id] || 0;
   const list = own.filter(id => S.f === 'all' || ITEMS[id].slot === S.f)
-    .sort((a, b) => (isEq(b) - isEq(a)) || (ITEMS[b].rar - ITEMS[a].rar) || (en(b) - en(a)) || ((ITEMS[b].tier || 0) - (ITEMS[a].tier || 0)) || (a < b ? -1 : 1));
+    .sort((a, b) => (isEq(b) - isEq(a)) || (rarOf(pd, b) - rarOf(pd, a)) || (en(b) - en(a)) || ((ITEMS[b].tier || 0) - (ITEMS[a].tier || 0)) || (a < b ? -1 : 1));
   if (!S.sel || !list.includes(S.sel)) S.sel = list.find(id => !isEq(id)) || list[0] || null;
   const cnt = { all: own.length }; for (const id of own) cnt[ITEMS[id].slot] = (cnt[ITEMS[id].slot] || 0) + 1;
   const chip = (v, nm) => `<button class="invchip${S.f === v ? ' on' : ''}" data-m="invf" data-v="${v}">${nm}<b>${cnt[v] || 0}</b></button>`;
@@ -88,7 +89,7 @@ function invGridHtml(/** @type {SaveData} */ pd, slots, bori) {
     const id = list[i];
     if (!id) h += '<i class="invc empty"></i>';
     else { const it = ITEMS[id], e = en(id), lv = ilvOf(id);
-      h += `<button class="invc r${it.rar}${isEq(id) ? ' eq' : ''}${id === S.sel ? ' sel' : ''}" data-m="invsel" data-v="${id}" title="${it.name}"><img src="${itemURL(id)}">${isEq(id) ? '<i class="ive">E</i>' : ''}${e ? `<b class="ivn">+${e}</b>` : ''}${lv ? `<em class="ivl">Lv${lv}</em>` : ''}</button>`; }
+      h += `<button class="invc r${rarOf(pd, id)}${isEq(id) ? ' eq' : ''}${id === S.sel ? ' sel' : ''}" data-m="invsel" data-v="${id}" title="${it.name}"><img src="${itemURL(id)}">${isEq(id) ? '<i class="ive">E</i>' : ''}${e ? `<b class="ivn">+${e}</b>` : ''}${lv ? `<em class="ivl">Lv${lv}</em>` : ''}</button>`; }
     if (i === rowEnd) h += bori ? invDetBoriHtml(pd, S.sel) : invDetHtml(pd, S.sel); // 누른 칸이 있는 줄 바로 아래에 상세
   }
   if (!list.length) h += bori ? `<div class="invnone">${tt('ui/menu.71')}</div>` : tt('ui/menu.198');
@@ -96,7 +97,8 @@ function invGridHtml(/** @type {SaveData} */ pd, slots, bori) {
 }
 function invDetHtml(/** @type {SaveData} */ pd, id) {
   const it = ITEMS[id], eq = pd.eq[it.slot] === id, e = (pd.enh || {})[id] || 0;
-  return `<div class="card invdet"><div class="ic"><img src="${itemURL(id)}"></div><div class="mid"><div class="nm"><span class="r${it.rar}">${it.name}${ilvTag(id)}${e ? ' +' + e : ''}</span><span class="tag">${RARITY[it.rar]}</span><span class="tag sl">${SLOTNAME[it.slot]}</span></div><div class="ds">${statStr(it)}${ilvLine(id, eq)}${refLine(id)}${it.desc ? `<br><small>${it.desc}</small>` : ''}</div></div>${eq ? tt('ui/menu.65') : tt('ui/menu.138', { id, v1: it.start ? '' : tt('ui/menu.66', { id, v1: sellPrice(id) }), v2: canDismantle(id) ? tt('ui/menu.67', { id, v1: stoneYield(id) }) : '' })}</div>`;
+  const fate = isFate(pd, id);
+  return `<div class="card invdet"><div class="ic"><img src="${itemURL(id)}"></div><div class="mid"><div class="nm"><span class="r${rarOf(pd, id)}">${it.name}${ilvTag(id)}${e ? ' +' + e : ''}</span><span class="tag">${RARITY[rarOf(pd, id)]}</span><span class="tag sl">${SLOTNAME[it.slot]}</span></div><div class="ds">${statStr(it)}${fate ? tt('ui/menu.206', { v1: Math.round((FATE.mul - 1) * 100) }) : ''}${ilvLine(id, eq)}${refLine(id)}${it.desc ? `<br><small>${it.desc}</small>` : ''}</div></div>${eq ? tt('ui/menu.65') : tt('ui/menu.138', { id, v1: it.start || fate ? '' : tt('ui/menu.66', { id, v1: sellPrice(id) }), v2: canDismantle(id) ? tt('ui/menu.67', { id, v1: stoneYield(id) }) : '' })}</div>`;
 }
 function invDetBoriHtml(/** @type {SaveData} */ pd, id) {
   const it = ITEMS[id], eq = (pd.beq || {})[it.slot] === id, ten = (pd.enh || {})[id] || 0;
@@ -157,7 +159,7 @@ function eqPickHtml(slots) {
   const jobTile = job ? tt('ui/menu.204', { v1: sl === 'job' ? ' on' : '', color: JOBS[job].color, v2: iconURL('jb_' + job, ICONS[JOBS[job].icon]), name: JOBS[job].name }) : '';
   return `<div class="eqpick${bori ? ' b' : ''}">${slots.map(s => { const id = bori ? pd.beq[s] : pd.eq[s], it = ITEMS[id], en = id ? (pd.enh || {})[id] || 0 : 0;
     const img = !it ? '' : id === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(id);
-    return `<button class="eqp${s === sl ? ' on' : ''}${en >= 25 ? ' g25' : en >= 20 ? ' g20' : ''}" data-m="enhSel" data-v="${grp}:${s}">${img ? `<img src="${img}" alt="">` : '<i class="eqe">-</i>'}<small>${SLOTNAME[s]}</small><b class="r${it ? it.rar : 0}">${en ? '+' + en : it ? '+0' : ''}</b></button>`; }).join('')}${jobTile}</div>`;
+    return `<button class="eqp${s === sl ? ' on' : ''}${en >= 25 ? ' g25' : en >= 20 ? ' g20' : ''}" data-m="enhSel" data-v="${grp}:${s}">${img ? `<img src="${img}" alt="">` : '<i class="eqe">-</i>'}<small>${SLOTNAME[s]}</small><b class="r${it ? rarOf(pd, id) : 0}">${en ? '+' + en : it ? '+0' : ''}</b></button>`; }).join('')}${jobTile}</div>`;
 }
 /** 직업 칸 카드 (12/17): 직업 상징 — 장비 7부위와 따로, 대표 장비 효과를 늘 줌 */
 function jobSlotHtml(pd) {
@@ -196,10 +198,24 @@ function enhFx(kind, big, sub) {
 function brkCardHtml(pd, sl, id, it, en, img, chips) {
   const done = en >= BRK_MAX, c = done ? null : brkCost(en), stn = pd.stones || 0, can = c && pd.gold >= c.gold && stn >= c.stones;
   const bonus = Math.round(BRK_STEP * (en - ENH_MAX) * 100);
-  return tt('ui/menu.37', { chips, v1: en > 25 ? 'glowB' : 'glow25', img, v2: SLOTNAME[sl], rar: it.rar, name: it.name, en })
+  return tt('ui/menu.37', { chips, v1: en > 25 ? 'glowB' : 'glow25', img, v2: SLOTNAME[sl], rar: rarOf(pd, id), name: it.name, en })
     + tt('ui/menu.135', { v1: ENH_FX[sl].txt(en), v2: bonus ? tt('ui/menu.38', { bonus }) : '', v3: done ? '' : tt('ui/menu.39', { en, v1: en + 1, v2: Math.round(c.p * 100), v3: Math.round(BRK_STEP * 100) }) })
     + `<div class="nx">${done ? tt('ui/menu.40', { BRK_MAX }) : tt('ui/menu.41', { v1: c.stones.toLocaleString(), v2: c.gold.toLocaleString(), v3: stn.toLocaleString() })}</div></div>`
-    + (done ? '<button class="btn pk" disabled>MAX</button>' : tt('ui/menu.42', { sl, v1: can ? '' : 'disabled', v2: c.stones.toLocaleString() })) + '</div></div>';
+    + (done ? '<button class="btn pk" disabled>MAX</button>' : tt('ui/menu.42', { sl, v1: can ? '' : 'disabled', v2: c.stones.toLocaleString() })) + '</div></div>'
+    + (it.rar === 6 ? fateCardHtml(pd, sl, id) : '');
+}
+/** 불멸 장비: 「운명」 승급 카드 (12/18) — +30 돌파 + 다른 불멸 1개 + 강화석·골드 */
+function fateCardHtml(pd, sl, id) {
+  if (isFate(pd, id)) return tt('ui/menu.207', { v1: Math.round((FATE.mul - 1) * 100) });
+  const P = fatePlan(pd, id), en = (pd.enh || {})[id] || 0, ok = c => c ? '✓' : '·';
+  const mat = P.mat ? ITEMS[P.mat].name + ((pd.enh || {})[P.mat] ? ' +' + pd.enh[P.mat] : '') : tt('ui/menu.208');
+  return tt('ui/menu.209', { v1: Math.round((FATE.mul - 1) * 100) })
+    + tt('ui/menu.210', { v1: en >= BRK_MAX ? 'on' : '', v2: ok(en >= BRK_MAX), BRK_MAX, en })
+    + tt('ui/menu.211', { v1: P.mat ? 'on' : '', v2: ok(P.mat), mat })
+    + tt('ui/menu.212', { v1: (pd.stones || 0) >= FATE.stones ? 'on' : '', v2: ok((pd.stones || 0) >= FATE.stones), v3: FATE.stones.toLocaleString() })
+    + tt('ui/menu.213', { v1: pd.gold >= FATE.gold ? 'on' : '', v2: ok(pd.gold >= FATE.gold), v3: FATE.gold.toLocaleString() })
+    + tt('ui/menu.214')
+    + tt('ui/menu.215', { sl, v1: P.ok ? '' : ' disabled' });
 }
 function skillCard(id) {
   const s = SKILLS[id], lv = sk(id), pd = G.pd; const locked = s.who === 'b' && !pd.boriJoined; const reqOk = pd.lv >= s.req;
@@ -346,7 +362,7 @@ export function menuClick(e) {
       const r = mergeDo(pd, v); if (!r) return; saveGame(); sfx('lvl'); toast(tt('ui/menu.188', { name: it.name, v1: r.gold.toLocaleString(), v2: r.stones ? tt('ui/menu.185', { v1: r.stones.toLocaleString() }) : '' }), 'lvl'); renderMenu(); });
     return; }
   if (m === 'keepDup') { const n = +v; if (n < 0) delete pd.keepDup; else pd.keepDup = n; sfx('select'); renderMenu(); saveGame(); return; }
-  if (m === 'sell') { const it = ITEMS[v]; confirmBox(tt('ui/menu.93', { name: it.name, v1: sellPrice(v) }), () => { const g = sellPrice(v); dropItem(pd, v); pd.gold += g; sfx('coin'); renderMenu(); saveGame(); }); return; }
+  if (m === 'sell') { const it = ITEMS[v]; if (isFate(pd, v)) return; confirmBox(tt('ui/menu.93', { name: it.name, v1: sellPrice(v) }), () => { const g = sellPrice(v); dropItem(pd, v); pd.gold += g; sfx('coin'); renderMenu(); saveGame(); }); return; }
   if (m === 'eat' && !G.P) return;
   if (m === 'eat') { G.P.eatCd = 0; eatFood(v); G.P.eatCd = 0; renderMenu(); return; }
   if (m === 'pothp') { pd.potHp = +v; saveGame(); sfx('select'); renderMenu(); return; }
@@ -361,6 +377,10 @@ export function menuClick(e) {
   if (m === 'invf') { const S = INV[MTAB === 'bori' ? 'bori' : 'equip']; S.f = v; S.sel = null; sfx('select'); renderMenu(); return; }
   if (m === 'invsel') { INV[MTAB === 'bori' ? 'bori' : 'equip'].sel = v; sfx('select'); renderMenu(); return; }
   if (m === 'eqJump') { const S = INV[BSLOTS.includes(v) ? 'bori' : 'equip']; S.f = v; S.sel = null; renderMenu(); const a = $('#eqgrid'); if (a) try { a.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { } return; }
+  if (m === 'fate') { const k = pd.eq[v]; if (!k) return; const P = fatePlan(pd, k); if (!P.ok) return;
+    confirmBox(tt('ui/menu.216', { name: ITEMS[k].name, name2: ITEMS[P.mat].name, v1: FATE.stones.toLocaleString(), v2: FATE.gold.toLocaleString() }), () => {
+      if (!fateDo(pd, k)) return; sfx('lvl'); G.shake = 8; enhFx('brk', tt('ui/menu.217'), ITEMS[k].name); toast(tt('ui/menu.218', { name: ITEMS[k].name }), 'lvl r7'); renderMenu();
+    }); return; }
   if (m === 'brk') {
     const toy = BSLOTS.includes(v), r = tryBreak(v || 'weapon'); if (!r) return; const nm = ITEMS[r.id].name, P = toy && G.bori ? G.bori : G.P;
     if (r.res === 'up') { sfx('lvl'); G.shake = 6; enhFx('brk', tt('ui/menu.97', { to: r.to }), nm); toast(tt('ui/menu.98', { nm, to: r.to }), 'lvl'); if (P) { G.fx.push({ k: 'lvl', x: P.x, y: P.y, t: 0, dur: 1.2 }); bubble(P, toy ? tt('ui/menu.99') : choice([tt('ui/menu.100'), tt('ui/menu.101')]), 1.5); } }
