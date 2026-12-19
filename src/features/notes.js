@@ -13,6 +13,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-19', date: tt('features/notes.94'), items: [ // 12/19 경매장 불멸
+    ['imm', tt('features/notes.95'), tt('features/notes.96')]
+  ] },
   { v: '2026-12-18b', date: tt('features/notes.91'), items: [
     ['imm', tt('features/notes.92'), tt('features/notes.93')]
   ] },

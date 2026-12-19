@@ -7,7 +7,7 @@ select x.name from (values
   ('hb_auc_list_stones', 'c164e39152381ce317499846dd25a9f9'),
   ('hb_auc_min', '338cd3431c60a7f3d4705d18d297b8fc'),
   ('hb_auc_mine', '6a7ed73de9c8e5187c9eb24693a25ffc'),
-  ('hb_auc_npc_tick', 'aa612076ef6cef987a55fca8cd605d0c'),
+  ('hb_auc_npc_tick', '410185a2f264ad5bc34d115b663bdb24'),
   ('hb_borrow_friend', '00d86241bf01e7f064e68c4b2c455ada'),
   ('hb_power', '0396c5729699d9d0ece60f117fbcdfe2'),
   ('hb_raid_info', '29bfb16642e33976130823efd1fe20a1'),

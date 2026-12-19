@@ -32,4 +32,11 @@ describe('서버가 경매장에 올리는 장비 (RULES.auc.npcGear.pool)', () 
     expect([...g.RULES.auc.npcGear.pool[3]].sort()).toEqual(want(3));
     expect([...g.RULES.auc.npcGear.pool[4]].sort()).toEqual(want(4));
   });
+  test('불멸(12/19): 거래 가능한 불멸 장비 전부 · 하루 평균 1개 미만', () => {
+    const want = Object.keys(g.ITEMS).filter(id => g.ITEMS[id].rar === 6 && g.tradableKey(id)).sort();
+    expect(want.length).toBeGreaterThan(0);
+    expect([...g.RULES.auc.npcGear.pool[6]].sort()).toEqual(want);
+    expect(g.RULES.auc.npcGear.imm).toBeGreaterThan(0); expect(g.RULES.auc.npcGear.imm).toBeLessThan(1);
+    expect(g.RULES.auc.npcGear.price[6][1]).toBeLessThanOrEqual(g.RULES.auc.maxPrice);
+  });
 });

@@ -168,7 +168,7 @@ CREATE OR REPLACE FUNCTION public.hb_auc_npc_tick()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare c jsonb := '{"perDay":5000,"lot":[100,600],"price":[9000,18000],"start":[0.5,0.8],"hours":[12,24]}'::jsonb; cg jsonb := '{"leg":6,"myth":1,"perBuyer":2,"price":{"3":[2000000,5000000],"4":[20000000,50000000]},"pool":{"3":["handbag","pan","lightstick","cap_gold","longpad","skates","toy_bone","clutch","b_jump","toy_duck","lens_violet","glove_bat"],"4":["goldpan","cap_rainbow","goosepad","airshoes","limitbag","b_xmas","toy_goldbone","lens_heart","glove_lace"]},"start":[0.5,0.8],"hours":[12,24]}'::jsonb; kst timestamp := now() at time zone 'Asia/Seoul'; posted int; q int; per int; buy bigint; n int := 0;
+declare c jsonb := '{"perDay":5000,"lot":[100,600],"price":[9000,18000],"start":[0.5,0.8],"hours":[12,24]}'::jsonb; cg jsonb := '{"leg":6,"myth":1,"imm":0.3,"perBuyer":2,"price":{"3":[2000000,5000000],"4":[20000000,50000000],"6":[200000000,500000000]},"pool":{"3":["handbag","pan","lightstick","cap_gold","longpad","skates","toy_bone","clutch","b_jump","toy_duck","lens_violet","glove_bat"],"4":["goldpan","cap_rainbow","goosepad","airshoes","limitbag","b_xmas","toy_goldbone","lens_heart","glove_lace"],"6":["pv_ring","pv_dress","pv_tiara","pv_heel","pv_bag","pv_lens","pv_glove"]},"start":[0.5,0.8],"hours":[12,24]}'::jsonb; kst timestamp := now() at time zone 'Asia/Seoul'; posted int; q int; per int; buy bigint; n int := 0;
   rr int; have int; want int; pool jsonb; did text; sl text;
   pre text[] := array['낚시왕', '보리', '월척', '에버랜드', '사직', '강화', '새신부', '멘헤라', '야근', '퇴근', '응원', '감성', '딸기', '말랑', '초코', '고양이'];
   suf text[] := array['희수', '언니', '보리맘', '장인', '러버', '덕후', '요정', '공주', '대장', '마스터'];
@@ -188,10 +188,11 @@ begin
         now() + make_interval(hours => (c -> 'hours' ->> floor(random() * jsonb_array_length(c -> 'hours'))::int)::int));
     posted := posted + q; n := n + 1;
   end loop;
-  -- 장비(12/3): 전설 leg·신화 myth 개를 하루에 고르게, +0
-  foreach rr in array array[3, 4] loop
+  -- 장비(12/3): 전설 leg·신화 myth 개를 하루에 고르게, +0 / 불멸(12/19): 매시 imm/24 확률로 하루 많아야 1개
+  foreach rr in array array[3, 4, 6] loop
     select count(*) into have from public.hb_auctions where seller is null and def <> 'stones' and rar = rr and created_at >= (date_trunc('day', kst) at time zone 'Asia/Seoul');
-    want := round((case when rr = 3 then (cg ->> 'leg')::int else (cg ->> 'myth')::int end) * (extract(hour from kst) + 1) / 24.0);
+    want := case when rr = 6 then (case when have = 0 and random() < (cg ->> 'imm')::numeric / 24 then 1 else 0 end)
+      else round((case when rr = 3 then (cg ->> 'leg')::int else (cg ->> 'myth')::int end) * (extract(hour from kst) + 1) / 24.0) end;
     pool := cg -> 'pool' -> rr::text;
     while have < want loop
       did := pool ->> floor(random() * jsonb_array_length(pool))::int;

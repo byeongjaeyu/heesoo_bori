@@ -56,9 +56,9 @@ describe('보스 던전 2 · 전설의 대왕 돌돔 (12/10)', () => {
     pd.ch2 = { zone: 4, cleared: 1 }; expect(g.dbossOpen(pd, 'sea')).toBe(true);
     const low = fresh({ lv: 49, ch2: { zone: 4, cleared: 3 } }); expect(g.dbossOpen(low, 'sea')).toBe(false);
   });
-  test('보스 던전 장비는 서버가 경매장에 올리는 장비(npcGear)에 안 들어감', () => {
-    const pool = [...g.RULES.auc.npcGear.pool[3], ...g.RULES.auc.npcGear.pool[4]];
-    for (const id of Object.keys(g.ITEMS)) if (g.ITEMS[id].dg) expect(pool).not.toContain(id);
+  test('보스 던전 장비는 서버가 경매장에 올리는 장비(npcGear)에 안 들어감 (불멸만 예외, 12/19)', () => {
+    const pool = [...g.RULES.auc.npcGear.pool[3], ...g.RULES.auc.npcGear.pool[4], ...g.RULES.auc.npcGear.pool[6]];
+    for (const id of Object.keys(g.ITEMS)) if (g.ITEMS[id].dg && g.ITEMS[id].rar !== 6) expect(pool).not.toContain(id);
   });
 });
 
