@@ -33,8 +33,7 @@ export function quickFood(kind) {
  *  HP 가 POT_EMERG(25%) 아래면 방식과 상관없이 가장 많이 차는 음식(최고급 포함) */
 /** 음식 팔기 (12/9 사용자 「버리는 게 아니라 파는 것, 사는 값의 80% 정도」): 배달앱 값의 80%, 상점에 없는 음식(김밥·음료)은 비슷한 음식 값(70G) 기준 */
 export const FOOD_SELL = 0.8;
-/** 음식 종류마다 최대 보유 (12/15 게시판 10번 이신모찌 「낮은 등급 음식이 너무 많이 쌓임 · 획득 제한」): 넘게 주우면 판매가로 바로 팔림 */
-export const FOOD_CAP = 999;
+// 음식 999개 제한(12/15 게시판 10번)은 12/19 게시판 12번 이신모찌 「물약 보유량이 너무 적어서 금방 쓰고 죽음 · 예전으로」로 없앰 — 정리는 음식 탭 「팔기」로
 export const foodSellPrice = id => Math.max(1, Math.round((FOODS[id].price || 70) * FOOD_SELL));
 export const POT_EMERG = 0.25, POT_HPS = [30, 40, 50, 60, 70];
 export const potHp = (pd = G.pd) => (pd && pd.potHp) || 50;

@@ -45,17 +45,14 @@ test('물약: 음식 탭에서 기준·방식 바꾸기 · 팔기(배달앱 값�
   expect(await page.evaluate(() => loadGame().potHp)).toBe(60);
 });
 
-test('음식: 배달앱 10개 사기 · 종류마다 999개까지 — 넘게 주우면 바로 판매 (12/15 게시판 10번)', async ({ page }) => {
+test('음식: 배달앱 10개 사기 · 보유 제한 없음 — 999개 넘어도 사고 주울 수 있음 (12/19 게시판 12번)', async ({ page }) => {
   await withSave(page, URL_MAIN, { lv: 30, cleared: 2, gold: 100000, foods: { persimmon: 995, drink: 999 } });
   await enterZone(page, 1);
   await page.evaluate(() => openMenu('shop'));
   const g0 = await page.evaluate(() => G.pd.gold);
   await page.click('[data-m="buy10"][data-v="persimmon"]');
-  expect(await page.evaluate(() => G.pd.foods.persimmon)).toBe(999); // 4개만 (999개까지)
-  expect(await page.evaluate(() => G.pd.gold)).toBe(g0 - 4 * 30);
-  await page.click('[data-m="buy10"][data-v="persimmon"]');
-  await expect(page.locator('#toasts')).toContainText('999개까지');
-  // 999개인 음식을 주우면 판매가(80%)로 바로 팔림
-  const r = await page.evaluate(() => { G.state = 'play'; const g = G.pd.gold, P = G.P; G.drops.push({ kind: 'food', id: 'drink', x: P.x, y: P.y, t: 0, life: 99, vy: 0, z: 0 }); for (let i = 0; i < 30; i++) update(1 / 30); return { n: G.pd.foods.drink, dg: G.pd.gold - g, sell: foodSellPrice('drink') }; });
-  expect(r.n).toBe(999); expect(r.dg).toBe(r.sell);
+  expect(await page.evaluate(() => G.pd.foods.persimmon)).toBe(1005);
+  expect(await page.evaluate(() => G.pd.gold)).toBe(g0 - 10 * 30);
+  const n = await page.evaluate(() => { G.state = 'play'; const P = G.P; G.drops.push({ kind: 'food', id: 'drink', x: P.x, y: P.y, t: 0, life: 99, vy: 0, z: 0 }); for (let i = 0; i < 30; i++) update(1 / 30); return G.pd.foods.drink; });
+  expect(n).toBe(1000);
 });
