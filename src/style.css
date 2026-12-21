@@ -914,3 +914,11 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .fatec .ftn{display:block;font-size:11px;color:#6a5a6a;margin-bottom:8px}.fatec .fatebtn{width:100%}
 .fatec.done{display:flex;gap:8px;align-items:center;font-size:12px}.fatec.done b{flex:none;white-space:nowrap}
 .dbfate{font-size:11px;color:#6a3a9a;margin-top:6px}
+/* 실시간 파티 보스 (12/21, net/party.js) */
+.dbparty{margin-top:-2px;background:#e6f6ff}
+.ptlist{list-style:none;margin:4px 0 6px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ptlist li{display:flex;flex-direction:column;gap:1px;border:2px solid #2b1b24;border-radius:10px;padding:6px 8px;background:#fff;position:relative;min-height:38px;justify-content:center}
+.ptlist li.me{background:#f6ecff}.ptlist li b{font-size:13px}.ptlist li small{font-size:11px;color:#7a6a74}
+.ptlist li i{position:absolute;top:-8px;right:6px;font-style:normal;font-size:10px;background:#ffd84a;border:2px solid #2b1b24;border-radius:8px;padding:0 5px}
+.ptlist li.empty{border-style:dashed;color:#b0a0aa;font-size:12px;align-items:center}
+.dbmates{color:#2b6cb0}

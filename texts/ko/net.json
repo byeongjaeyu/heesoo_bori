@@ -510,5 +510,16 @@
  "net/xchg.63": "<div class=\"xcsec\"><div class=\"xcst\">받고 싶은 것 · <b>{v1}</b> <small>Lv.{lv}</small></div><div class=\"xcitems\">{v2}</div>",
  "net/xchg.64": "<div class=\"xcsec\"><div class=\"xcst\">내가 줄 것</div><div class=\"xcitems\">{v1}</div>",
  "net/xchg.65": "{who}님과 교환할까요?\n받음: {v1}\n줌: {v2}",
- "net/xchg.66": "운명 장비는 거래할 수 없어요"
+ "net/xchg.66": "운명 장비는 거래할 수 없어요",
+ "net/party.1": "희수",
+ "net/party.2": "파티는 지역 광장에 접속한 뒤 모을 수 있어요",
+ "net/party.3": "방장",
+ "net/party.4": "빈 자리",
+ "net/party.5": "파티 모집 중 · 실시간",
+ "net/party.6": "대기 {n}명 더 (다음 파티로)",
+ "net/party.7": "같은 광장에서 「파티로 도전」을 누른 희수끼리 모여요. 보스 체력은 4명 기준 그대로 같이 깎고, 보상은 각자 받아요. 도전 횟수도 각자 1번씩 써요.",
+ "net/party.8": "{n}명이서 출발!",
+ "net/party.9": "한 명 더 기다리는 중…",
+ "net/party.10": "방장이 출발하면 바로 시작해요",
+ "net/party.11": "모집 취소"
 }

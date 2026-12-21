@@ -248,5 +248,7 @@
  "play/dboss.29": "Immortal gear! {name}",
  "play/dboss.30": "<p class=\"smsub\">No set gear this time (Immortal {v1}% · Mythic {v2}% · Legendary {v3}%)</p>",
  "play/dboss.31": "D{v1} {v2}",
- "play/dboss.32": "<div class=\"dbsec imm\"><b>Immortal \"{v1}\" · {v2}% per clear</b><div class=\"dbitems\">{v3}</div><p>This dungeon drops {v4} · other pieces drop elsewhere ({where})</p>{v5}<p class=\"dbfate\">Immortal gear at Limit Break +30 can be promoted to Destiny in the Gear tab</p></div>"
+ "play/dboss.32": "<div class=\"dbsec imm\"><b>Immortal \"{v1}\" · {v2}% per clear</b><div class=\"dbitems\">{v3}</div><p>This dungeon drops {v4} · other pieces drop elsewhere ({where})</p>{v5}<p class=\"dbfate\">Immortal gear at Limit Break +30 can be promoted to Destiny in the Gear tab</p></div>",
+ "play/dboss.33": "<button class=\"btn dbgo dbparty\" data-db=\"party\">Party challenge (2–4 · Live)</button>",
+ "play/dboss.34": "<p class=\"dbrec dbmates\">Fought with: {v1}</p>"
 }

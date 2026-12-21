@@ -1,7 +1,7 @@
 // ===================== 보스 던전 (도전 모드, 12/7) =====================
 // 스테이지와 따로 있는 보스. 광장 → 지역 광장(에버랜드 광장) → 보스 문 → 입장 창(#dboss) → 전투 → 결과(#dbossRes) → 지역 광장으로.
 // 던전 표는 chapters/dgN.js 의 regDungeon (DUNGEONS). 하루 tries 번(던전마다) · 레벨 lv 이상(각성하면 통과) · 자동사냥 불가 · 제한 시간 time 초.
-// 원래 4명이 같이 잡는 보스(파티는 나중에) — 지금은 혼자, 능력치는 4인 기준 그대로.
+// 원래 4명이 같이 잡는 보스 — 혼자 또는 실시간 파티(12/21, net/party.js: 지역 광장에서 2~4명 모집), 능력치는 4인 기준 그대로.
 
 
 
@@ -28,6 +28,7 @@ import { rewardCards } from '../net/rank.js';
 import { raidBossURL } from '../net/raid.js';
 import { buddySpawn } from '../net/buddy.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
+import { partyCancelQ, partyEnd, partyJoinQ, partyMates, partyQueued, partyRender, partyStartGo, partyUpdate } from '../net/party.js';
 import { playCut } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
 
@@ -42,6 +43,8 @@ export const dbossChOk = (pd, id) => !DUNGEONS[id].chNeed || chClr(pd, DUNGEONS[
 /** 들어갈 수 있는지 (레벨·장) */
 export const dbossOpen = (pd, id) => dbossLvOk(pd, id) && dbossChOk(pd, id);
 export const dbossClr = (pd, id) => (dbOf(pd).clr[id] || 0);
+/** 도전 횟수 1번 쓰기 (파티 출발 때 — 혼자일 땐 dbossGo) */
+export function dbossUse(pd, id) { const d = dbOf(pd); d.t[id] = (d.t[id] || 0) + 1; }
 const setItems = def => Object.keys(def.items);
 const legIds = def => setItems(def).filter(k => def.items[k].rar === 3);
 const mythIds = def => setItems(def).filter(k => def.items[k].rar === 4 || def.items[k].rar === 5);
@@ -70,6 +73,7 @@ export function dbossRoll(pd, id, r) {
 // ---------- 입장 창 ----------
 export function dbossInfo(id) {
   const def = DUNGEONS[id], pd = G.pd; if (!def || !pd) return; DB.id = id;
+  if (partyQueued()) { $('#dboss').hidden = false; partyRender(); return; } // 파티 모집 중이면 모집 화면
   const left = dbossLeft(pd, id), lvOk = dbossLvOk(pd, id), chOk = dbossChOk(pd, id), clr = dbossClr(pd, id), m = MONS[def.boss], S = def.eqSets[0];
   const card = k => `<div class="dbit"><img src="${itemURL(k)}" alt=""><small class="r${ITEMS[k].rar}">${esc(ITEMS[k].name)}</small></div>`;
   $('#dbossBody').innerHTML = `<div class="dbtop"><img src="${raidBossURL(def.boss)}" alt=""><div><b>${esc(m.name)}</b><p>${esc(def.desc)}</p></div></div>`
@@ -78,7 +82,8 @@ export function dbossInfo(id) {
     + `<div class="dbsec"><b>${esc(S.name)}</b><div class="dbitems">${S.ids.map(card).join('')}</div>${S.tierTxt.map(t => `<i class="eqtier">${esc(t)}</i>`).join('')}</div>`
     + (def.drop.imm && immIds(def).length ? immSecHtml(def, card) : '')
     + `<p class="dbrec">${clr ? tt('play/dboss.3', { clr }) : tt('play/dboss.4')}</p>`
-    + `<button class="btn pk dbgo" data-db="go"${lvOk && chOk && left ? '' : ' disabled'}>${!lvOk ? tt('play/dboss.5', { lv: def.lv }) : !chOk ? tt('play/dboss.24', { ch: def.chNeed }) : left ? tt('play/dboss.6', { left }) : tt('play/dboss.7')}</button>`;
+    + `<button class="btn pk dbgo" data-db="go"${lvOk && chOk && left ? '' : ' disabled'}>${!lvOk ? tt('play/dboss.5', { lv: def.lv }) : !chOk ? tt('play/dboss.24', { ch: def.chNeed }) : left ? tt('play/dboss.6', { left }) : tt('play/dboss.7')}</button>`
+    + (G.plaza && G.plaza.ok && lvOk && chOk && left ? tt('play/dboss.33') : '');
   $('#dbossT').textContent = tt('play/dboss.8') + def.name;
   $('#dboss').hidden = false;
 }
@@ -93,7 +98,7 @@ function dbossGo() {
 }
 
 // ---------- 전투 ----------
-function startDboss(id) {
+export function startDboss(id) {
   const def = DUNGEONS[id]; G.pd = loadGame() || G.pd;
   G.dboss = { id, t: def.time, over: false, L: def.L, phase: 0 }; G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.plaza = null; G.husUsed = false; G.auto = false; G.autoMove = null;
   G.zone = def.map; G.world = buildWorld(def.map); const W = G.world;
@@ -110,10 +115,12 @@ function startDboss(id) {
 export function dbossUpdate(dt) {
   const V = G.dboss; if (!V || V.over || G.state !== 'play') return;
   if (G.auto) autoOff(tt('play/dboss.11'));
+  if (V.party) partyUpdate(dt);
   V.t -= dt; if (V.t <= 0) { V.t = 0; dbossEnd(false, tt('play/dboss.12')); }
 }
 export function dbossEnd(win, why) {
   const V = G.dboss; if (!V || V.over) return; V.over = true; INP.atk = false;
+  const mates = partyMates(); if (V.party) partyEnd(win);
   const pd = G.pd, def = DUNGEONS[V.id], used = Math.round(def.time - V.t), d = dbOf(pd);
   G.state = 'dbossEnd'; let body = '';
   if (win) {
@@ -126,6 +133,7 @@ export function dbossEnd(win, why) {
     if (got) { const out = giveItem(got); gotHtml = `<div class="dbgot r${ITEMS[got].rar}"><img src="${itemURL(got)}" alt=""><b>${esc(ITEMS[got].name)}</b><small>${out === 'new' ? tt('play/dboss.13') : out === 'keep' ? tt('play/dboss.14') : tt('play/dboss.15')}</small></div>`; }
     else gotHtml = def.drop.imm ? tt('play/dboss.30', { v1: pctTxt(def.drop.imm), v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) }) : tt('play/dboss.16', { v1: Math.round(def.drop.myth * 100), v2: Math.round(def.drop.leg * 100) });
     body = tt('play/dboss.22', { used, v1: first ? tt('play/dboss.17') : '', gotHtml, v2: rewardCards(rw, true) });
+    if (mates.length) body += tt('play/dboss.34', { v1: mates.map(esc).join(', ') });
     sfx('lvl'); G.shake = 8; calcStats(); saveGame();
     $('#dbossResT').textContent = tt('play/dboss.18', { name: def.name });
   } else {
@@ -145,7 +153,8 @@ function dbossResAct(a) {
 export function dbossBoot() {
   if (FORCE_EASY) return;
   $('#dboss').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-db]'); if (!b) return; const a = b.getAttribute('data-db');
-    if (a === 'go') dbossGo(); else if (a === 'close') $('#dboss').hidden = true; });
+    if (a === 'go') dbossGo(); else if (a === 'party') partyJoinQ(DB.id); else if (a === 'pstart') partyStartGo();
+    else if (a === 'pcancel') { partyCancelQ(); dbossInfo(DB.id); } else if (a === 'close') { partyCancelQ(); $('#dboss').hidden = true; } });
   $('#dbossRes').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-dr]'); if (b) dbossResAct(b.getAttribute('data-dr')); });
 }
 /** 로비 「도전」 바로가기: 광장의 그 던전 지역 광장으로 (id = 던전 = 지역 광장 키) */

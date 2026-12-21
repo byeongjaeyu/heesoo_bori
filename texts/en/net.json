@@ -510,5 +510,16 @@
  "net/plaza.63": "To Newlywed Home Plaza",
  "net/plaza.64": "Newlywed Home Plaza",
  "net/plaza.65": "Boss Gate · Line-Eating Robot Vacuum Overlord",
- "net/xchg.66": "Destiny gear can't be traded"
+ "net/xchg.66": "Destiny gear can't be traded",
+ "net/party.1": "Heesu",
+ "net/party.2": "You can gather a party after joining the area plaza",
+ "net/party.3": "Leader",
+ "net/party.4": "Open slot",
+ "net/party.5": "Looking for party · Live",
+ "net/party.6": "{n} more waiting (next party)",
+ "net/party.7": "Heesus who pressed \"Party challenge\" in the same plaza team up. The boss keeps its 4-player HP and you all chip at it together; everyone gets their own rewards and uses 1 daily try.",
+ "net/party.8": "Go with {n}!",
+ "net/party.9": "Waiting for one more…",
+ "net/party.10": "Starts as soon as the leader departs",
+ "net/party.11": "Leave party"
 }

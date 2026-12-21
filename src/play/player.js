@@ -2,6 +2,7 @@
 // ---------- entities ----------
 
 
+import { partyHit } from '../net/party.js';
 import { fmtNumText } from '../sys/dom.js';
 import { angDiff, choice, clamp, rand } from '../core/util.js';
 import { on } from '../core/events.js';
@@ -110,7 +111,7 @@ export function dealDamage(e, raw, o) {
   if (e.rival) dmg *= o.col === 'mental' ? PVP_MUL * 0.35 : PVP_MUL;
   if (e.boss && !e.rival) dmg *= G.st.bossMul || 1;
   dmg *= rand(0.9, 1.1); if (crit) dmg *= G.st.critMul; dmg = Math.max(1, Math.round(dmg));
-  e.hp -= dmg; e.flash = 0.12; if (e.raid) raidHit(e, dmg);
+  e.hp -= dmg; e.flash = 0.12; if (e.raid) raidHit(e, dmg); partyHit(e, dmg);
   if (o.kb && !e.boss) { e.kbx += Math.cos(o.ang) * o.kb; e.kby += Math.sin(o.ang) * o.kb; }
   if (o.stun) e.stun = Math.max(e.stun, e.boss ? o.stun * 0.35 : o.stun);
   if (o.slow) e.slow = Math.max(e.slow, o.slow);

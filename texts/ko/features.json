@@ -372,6 +372,9 @@
  "features/notes.91": "12월 18일 · 운명 등급",
  "features/notes.92": "불멸 위 등급 「운명」",
  "features/notes.93": "한계 돌파 +30 불멸 장비에 다른 불멸 1개 · 강화석 2만 · 골드 3억을 넣으면 「운명」으로 승급. 기본 능력치 +30% (거래·판매·분해 불가)",
+ "features/notes.94": "12월 19일 · 경매장 불멸",
+ "features/notes.95": "불멸 장비가 경매장에 가끔",
+ "features/notes.96": "서버가 올리는 경매장 물건에 「평생 서약」 불멸 장비가 가끔(1주일에 2개쯤) 올라와요",
  "features/pack.1": "<button class=\"ticon tpack\" id=\"tPack\">{v1}<small>뉴비 패키지</small><b class=\"tpt\">{v2}</b><em class=\"dot\"></em></button>",
  "features/pack.2": "<div class=\"rwcs big pkx\"><div class=\"rwc\"><i class=\"hsw\" style=\"background:linear-gradient(135deg,{h},{H})\"></i><b>{name}</b><small>한정 헤어</small></div>",
  "features/pack.3": "<div class=\"rwc\"><span class=\"pkt\">{v1}</span><b>칭호</b><small>한정 레전드</small></div></div>",
@@ -435,7 +438,7 @@
  "features/share.22": "링크를 복사했어요",
  "features/share.23": "이 링크를 복사하세요",
  "features/share.24": "💌 {v1}님이 초대했어요! 친구의 희수를 구경해 보세요",
- "features/notes.94": "12월 19일 · 경매장 불멸",
- "features/notes.95": "불멸 장비가 경매장에 가끔",
- "features/notes.96": "서버가 올리는 경매장 물건에 「평생 서약」 불멸 장비가 가끔(1주일에 2개쯤) 올라와요"
+ "features/notes.97": "12월 21일 · 실시간 파티 보스",
+ "features/notes.98": "보스 던전 실시간 파티 (2~4명)",
+ "features/notes.99": "지역 광장 보스 문에서 「파티로 도전」 → 같이 기다리는 희수가 모이면 방장이 출발. 다른 희수가 보이고 보스 체력을 같이 깎아요. 보상은 각자"
 }

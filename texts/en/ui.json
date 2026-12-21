@@ -333,5 +333,6 @@
  "ui/menu.215": "<button class=\"btn pk fatebtn\" data-m=\"fate\" data-v=\"{sl}\"{v1}>Promote to Destiny</button></div>",
  "ui/menu.216": "Promote \"{name}\" to Destiny? The material \"{name2}\" will be used up, along with {v1} Enhance Stones and {v2} gold.",
  "ui/menu.217": "Destiny!",
- "ui/menu.218": "\"{name}\" promoted to Destiny!"
+ "ui/menu.218": "\"{name}\" promoted to Destiny!",
+ "ui/hud.27": " · Party {v1}"
 }
