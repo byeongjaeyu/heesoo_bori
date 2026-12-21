@@ -12,6 +12,7 @@ import { G } from '../core/state.js';
 import { SAVEKEY, loadGame } from '../core/save.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox } from '../ui/menu.js';
+import { showTitle } from '../ui/lobby.js';
 import { PV, SB, SB_KEY, SB_URL, pvErr, sbInit, setSBP } from './pvp.js';
 import { CLOUD, cloudSync } from './cloud.js';
 import { E2KEY } from '../minigame/ep2core.js';
@@ -19,10 +20,10 @@ import { tt } from '../sys/i18n.js';
 
 const ACC_KEY = 'hb_acc_pending', ACC_PREV = 'hb_acc_prev', ACC_LOADED = 'hb_acc_loaded';
 const ACC_NAME = { google: tt('net/account.1'), kakao: tt('net/account.2') };
-const ACC = { prov: /** @type {string[]|null} */ (null), linked: /** @type {string|null} */ (null), email: '', busy: false, need: false, skip: false };
-/** 12/21 디시 공개 전: 연결 창에서 「로그인 없이 시작」을 누르면 이 탭(세션) 동안은 다시 안 띄움 — 앱을 새로 열면 한 번 더 권함 */
-const ACC_SKIP = 'hb_acc_skip';
-const accSkipped = () => { if (ACC.skip) return true; try { return sessionStorage.getItem(ACC_SKIP) === '1'; } catch (e) { return false; } };
+const ACC = { prov: /** @type {string[]|null} */ (null), linked: /** @type {string|null} */ (null), email: '', busy: false, need: false };
+/** 12/22: 처음 온 사람은 아무것도 안 묻고 바로 시작 → 어느 정도 키운 뒤(Lv10 또는 1장 클리어) 로비에서 저장을 권함, 「나중에」를 누르면 3일 뒤에 다시 */
+const ACC_ASK = 'hb_acc_ask', ACC_ASK_LV = 10, ACC_ASK_GAP = 3 * 86400e3;
+const accAskOk = pd => { if (!pd || !(pd.lv >= ACC_ASK_LV || pd.cleared)) return false; try { return Date.now() - (+localStorage.getItem(ACC_ASK) || 0) > ACC_ASK_GAP; } catch (e) { return false; } };
 const accRedirect = () => location.href.split(/[?#]/)[0];
 
 /** 서버에서 켜진 로그인 방법 (공개 설정) */
@@ -50,9 +51,9 @@ export async function accRender() {
   if (ACC.linked) {
     accMsg(tt('net/account.6', { v1: ACC_NAME[ACC.linked], v2: ACC.email ? ` (${ACC.email})` : '' }));
     box.innerHTML = tt('net/account.7') + P.map(p => btn('login', p, tt('net/account.8', { v1: ACC_NAME[p] }))).join('');
-  } else {
-    accMsg(tt('net/account.9'));
-    box.innerHTML = P.map(p => btn('link', p, tt('net/account.10', { v1: ACC_NAME[p] }))).join('') + tt('net/account.11') + P.map(p => btn('login', p, tt('net/account.12', { v1: ACC_NAME[p] }))).join('');
+  } else { // 버튼은 늘 2개: 세이브가 있으면 연결(그 계정에 하던 희수가 있으면 돌아와서 불러올지 물어봄), 없으면 로그인
+    const here = loadGame(); accMsg(here ? tt('net/account.9') : tt('net/account.22'));
+    box.innerHTML = P.map(p => here ? btn('link', p, tt('net/account.10', { v1: ACC_NAME[p] })) : btn('login', p, tt('net/account.8', { v1: ACC_NAME[p] }))).join('');
   }
   box.querySelectorAll('[data-acc]').forEach(b => { /** @type {HTMLElement} */ (b).onclick = () => { const [op, p] = String(/** @type {HTMLElement} */ (b).dataset.acc).split(':'); op === 'link' ? accLink(p) : accLogin(p); }; });
 }
@@ -70,10 +71,14 @@ async function accLink(p) {
     await cloudSync(true); // 돌아왔을 때 서버에 최신 세이브가 있게
     localStorage.setItem(ACC_KEY, JSON.stringify({ op: 'link', p }));
     const { error } = await SB.auth.linkIdentity({ provider: p, options: { redirectTo: accRedirect() } }); if (error) throw error;
-  } catch (e) { localStorage.removeItem(ACC_KEY); accMsg(tt('net/account.17') + accErr(e)); ACC.busy = false; }
+  } catch (e) { localStorage.removeItem(ACC_KEY); ACC.busy = false; if (accTaken(e)) accAskLoad(p); else accMsg(tt('net/account.17') + accErr(e)); }
 }
-/** 다른 기기에서 연결해 둔 계정으로 로그인 → 그 희수를 이 기기로 */
-function accLogin(p) {
+/** 연결하려는 계정에 이미 다른 희수가 있음 (서버: Identity is already linked to another user) */
+const accTaken = e => /already/i.test(String((e && (e.message || e.msg)) || e));
+/** → 그 희수를 불러올지 물어보고 로그인 */
+function accAskLoad(p) { const here = loadGame(); confirmBox(tt('net/account.34', { v1: ACC_NAME[p], lv: here ? here.lv : 1 }), () => accLogin(p, true)); }
+/** 다른 기기에서 연결해 둔 계정으로 로그인 → 그 희수를 이 기기로 (sure = 이미 물어봄) */
+function accLogin(p, sure) {
   const here = loadGame();
   const go = async () => {
     if (ACC.busy) return; ACC.busy = true; accMsg(tt('net/account.18'));
@@ -84,7 +89,7 @@ function accLogin(p) {
       const { error } = await SB.auth.signInWithOAuth({ provider: p, options: { redirectTo: accRedirect() } }); if (error) throw error;
     } catch (e) { localStorage.removeItem(ACC_KEY); accMsg(tt('net/account.19') + accErr(e)); ACC.busy = false; }
   };
-  if (here && !ACC.linked) confirmBox(tt('net/account.33', { lv: here.lv, v1: here.cleared ? ' · ' + (here.cleared + 1) + tt('net/account.20') : '' }), go); else go();
+  if (here && !ACC.linked && !sure) confirmBox(tt('net/account.33', { lv: here.lv, v1: here.cleared ? ' · ' + (here.cleared + 1) + tt('net/account.20') : '' }), go); else go();
 }
 /** 서버 세이브를 이 기기에 쓰고 새로고침 */
 function accApply(row, nick, why) {
@@ -96,9 +101,11 @@ function accApply(row, nick, why) {
   } catch (e) { }
   location.replace(accRedirect());
 }
-// ---------- 계정 연결 권하기 (11/24 필수 → 12/21 「로그인 없이 시작」 추가): 로비에 들어온 희수가 구글·카카오에 연결 안 돼 있으면 연결 창 ----------
-// 창 맨 아래 「로그인 없이 시작하기」(세이브 있으면 「나중에 연결할게요」) → 이 탭에선 다시 안 뜸(익명 계정 그대로 — 랭킹·클라우드 저장은 됨, 1:1 교환은 서버가 연결 계정만).
-// 서버에 못 붙거나(오프라인·차단) 켜진 로그인 방법이 없으면 막지 않음. 원터치판(FORCE_EASY)은 서버 기능이 없어서 제외.
+// ---------- 로그인·저장 창 (11/24 필수 → 12/21 건너뛰기 → 12/22 사용자 「로그인 화면 버튼 4개 헷갈림 · 게스트로 하다가 나중에 저장해도 되지 않음?」) ----------
+// 처음 온 사람(세이브 없음): 창 없음. 「모험 시작」 아래 작은 글 버튼 「하던 희수가 있어요 · 로그인」(#tLogin)을 눌렀을 때만 로그인 창.
+// 하던 사람(연결 안 됨): 로비에서 가끔 저장 권하기 창(accAskOk). 어느 쪽이든 버튼은 구글·카카오 2개 + 닫기.
+// 서버에 못 붙거나 켜진 로그인 방법이 없으면 안 띄움. 원터치판(FORCE_EASY)은 서버 기능이 없어서 제외.
+/** 연결 상태 확인. 연결 안 됐으면 저장 권하기 (true = 연결 안 됨) */
 async function accGate() {
   if (FORCE_EASY) return false;
   try {
@@ -107,24 +114,34 @@ async function accGate() {
   } catch (e) { return false; }
   ACC.need = true; accGateShow(); return true;
 }
+let ACC_NT = 0;
+/** 저장 권하기: 로비에 다른 창·시트가 떠 있으면 닫힐 때까지 기다림 */
 export function accGateShow() {
-  if (!ACC.need || ACC.linked || accSkipped() || G.state !== 'title' || $('#title').hidden) return;
+  clearTimeout(ACC_NT);
+  if (!ACC.need || ACC.linked || G.state !== 'title' || $('#title').hidden || !accAskOk(loadGame())) return;
+  if (document.querySelector('.ovl:not([hidden]):not(#title)') || !$('#tsheet').hidden) { ACC_NT = setTimeout(accGateShow, 1500); return; }
+  accBoxShow(true);
+}
+/** 창 그리기: save = 지금 희수 저장(연결), 아니면 로그인해서 불러오기 */
+function accBoxShow(save) {
   const P = ACC.prov || [], here = loadGame();
-  const btn = (op, p, t) => `<button class="btn ${op === 'link' ? 'pk' : 'wh'} acc-${p}" data-acc="${op}:${p}">${t}</button>`;
-  $('#agMsg').innerHTML = here
-    ? tt('net/account.21', { lv: here.lv })
-    : tt('net/account.22');
-  $('#agBtns').innerHTML = `<div class="agsec"><span class="lb">${here ? tt('net/account.23') : tt('net/account.24')}</span>${P.map(p => btn('link', p, tt('net/account.34', { v1: ACC_NAME[p], v2: here ? tt('net/account.25') : tt('net/account.26') }))).join('')}</div>`
-    + tt('net/account.35', { v1: P.map(p => btn('login', p, tt('net/account.12', { v1: ACC_NAME[p] }))).join('') })
-    + `<div class="agsec sub agskip"><button class="btn wh" id="agSkip" data-acc="skip">${here ? tt('net/account.37') : tt('net/account.36')}</button><small>${tt('net/account.38')}</small></div>`;
-  $('#agBtns').querySelectorAll('[data-acc]').forEach(b => { /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); const [op, p] = String(/** @type {HTMLElement} */ (b).dataset.acc).split(':'); op === 'skip' ? accSkip() : op === 'link' ? accLink(p) : accLogin(p); }; });
+  $('#accGate h2').textContent = save ? tt('net/account.23') : tt('net/account.24');
+  $('#agMsg').innerHTML = save ? tt('net/account.21', { lv: here ? here.lv : 1 }) : tt('net/account.22');
+  $('#agBtns').innerHTML = P.map(p => `<button class="btn wh acc-${p}" data-acc="${save ? 'link' : 'login'}:${p}">${save ? tt('net/account.25', { v1: ACC_NAME[p] }) : tt('net/account.8', { v1: ACC_NAME[p] })}</button>`).join('')
+    + `<button class="aglater" id="agSkip" data-acc="skip">${save ? tt('net/account.37') : tt('net/account.26')}</button>`;
+  $('#agBtns').querySelectorAll('[data-acc]').forEach(b => { /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); const [op, p] = String(/** @type {HTMLElement} */ (b).dataset.acc).split(':'); op === 'skip' ? accSkip(save) : op === 'link' ? accLink(p) : accLogin(p); }; });
   $('#agErr').textContent = ''; $('#accGate').hidden = false;
 }
-/** 「로그인 없이 시작」: 이 탭에선 연결 창을 다시 안 띄우고, 세이브가 있으면 시작할 때 하던 서버 검사 업로드를 지금 함 */
-function accSkip() {
-  ACC.skip = true; try { sessionStorage.setItem(ACC_SKIP, '1'); } catch (e) { }
+/** 「나중에 할게요」·「닫기」 */
+function accSkip(save) {
   $('#accGate').hidden = true;
-  if (loadGame()) cloudSync(true);
+  if (save) { try { localStorage.setItem(ACC_ASK, String(Date.now())); } catch (e) { } toast(tt('net/account.38'), 'sub'); }
+}
+/** 첫 화면 「하던 희수가 있어요 · 로그인」 */
+export async function accLoginOpen() {
+  try { if (!ACC.prov) ACC.prov = await accFetchProv(); } catch (e) { toast(tt('net/account.4'), 'warn'); return; }
+  if (!ACC.prov.length) { toast(tt('net/account.5'), 'sub'); return; }
+  accBoxShow(false);
 }
 const accUrlErr = () => { const s = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1)); return s.get('error_description') || s.get('error') || ''; };
 export async function accBoot() {
@@ -136,6 +153,7 @@ export async function accBoot() {
     localStorage.removeItem(ACC_KEY); const uerr = accUrlErr();
     try {
       await sbInit(); history.replaceState(null, '', accRedirect());
+      if (uerr && pend.op === 'link' && accTaken(uerr)) { accGate(); accAskLoad(pend.p); return; } // 그 계정에 하던 희수가 있음 → 불러올지 물어봄
       if (uerr) { toast((pend.op === 'link' ? tt('net/account.17') : tt('net/account.19')) + accErr(uerr), 'warn'); accGate(); return; }
       const linked = await accState();
       if (pend.op === 'link') { toast(linked ? tt('net/account.29', { v1: ACC_NAME[linked] }) : tt('net/account.30'), linked ? 'lvl' : 'sub'); if (linked) cloudSync(true); else accGate(); return; }
@@ -143,18 +161,20 @@ export async function accBoot() {
       const prev = JSON.parse(localStorage.getItem(ACC_PREV) || 'null'); localStorage.removeItem(ACC_PREV);
       const r = await SB.from('hb_saves').select('data,ep2,updated_at').eq('user_id', PV.uid).maybeSingle();
       if (linked && r.data && r.data.data) { const f = await SB.from('hb_fighters').select('nickname').eq('user_id', PV.uid).maybeSingle(); CLOUD.has = true; accApply(r.data, f.data && f.data.nickname, 'login'); return; }
+      // 하던 희수가 없음 + 이 기기에도 세이브 없음(처음 온 사람) → 이 계정으로 그냥 새로 시작
+      if (linked && !r.error && !loadGame()) { ACC.need = false; toast(tt('net/account.35', { v1: ACC_NAME[linked] }), 'lvl'); showTitle(); return; }
       // 이 계정엔 희수가 없음: 방금 생긴 빈 계정은 지우고(나중에 연결할 수 있게) 원래 계정으로 돌아감
-      await SB.rpc('hb_acc_release').catch(() => null);
+      const rel = await SB.rpc('hb_acc_release').catch(() => null), freed = !!(prev && rel && rel.data === true);
       if (prev) await SB.auth.setSession({ access_token: prev.a, refresh_token: prev.r }); else await SB.auth.signOut();
       setSBP(null); await sbInit();
-      toast(tt('net/account.31'), 'warn'); accGate();
+      toast(freed ? tt('net/account.11') : tt('net/account.31'), 'warn'); await accGate(); if (freed && ACC.need && loadGame()) accBoxShow(true); // 빈 계정을 지웠으니 이번엔 저장됨
     } catch (e) { toast(tt('net/account.32') + accErr(e), 'warn'); accGate(); }
     return;
   }
   // 로그인한 계정: 서버 세이브가 이 기기보다 최근이면 받아옴 (타이틀에서만)
   try {
     const here = loadGame();
-    if (await accGate() && !accSkipped()) return; // 연결 안 됨 → 연결 창 (연결하고 돌아오면, 또는 「로그인 없이 시작」을 누르면 그때 검사 업로드)
+    await accGate(); // 연결 안 됐으면 가끔 저장 권하기 — 게스트도 서버 저장·검사는 똑같이
     if (!here) return;
     if (ACC.linked) {
       const r = await SB.from('hb_saves').select('data,ep2,updated_at').eq('user_id', PV.uid).maybeSingle();

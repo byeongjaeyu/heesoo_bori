@@ -693,7 +693,7 @@ test('계정 연결: 익명 희수에 구글 연결 → 돌아오면 완료 안�
   await page.evaluate(MOCK_SB);
   await tap(page, '#tCloud');
   await expect(page.locator('#accBtns .acc-google', { hasText: '구글 계정 연결' })).toBeVisible();
-  await expect(page.locator('#accBtns .acc-kakao', { hasText: '카카오로 로그인해서 불러오기' })).toBeVisible();
+  await expect(page.locator('#accBtns .btn')).toHaveCount(2); // 12/22: 버튼은 구글·카카오 2개만
   await page.locator('#accBtns .acc-google', { hasText: '구글 계정 연결' }).click();
   await page.waitForFunction(() => window.__oauth);
   expect(await page.evaluate(() => [__oauth, JSON.parse(localStorage.getItem(ACC_KEY)).op])).toEqual([['link', 'google'], 'link']);
@@ -742,58 +742,66 @@ test('토스트는 로비·팝업 위에 보임 (계정 연결 완료 안내 등
   expect(Math.max(...z.slice(1))).toBeLessThan(z[0]);
 });
 
-test('계정 연결 필수: 연결 안 된 희수는 로비에서 닫을 수 없는 연결 창 → 연결하면 사라짐', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await withSave(page, URL_MAIN, { lv: 12 });
-  await page.evaluate(MOCK_SB);
-  await page.evaluate(() => accBoot());
-  await expect(page.locator('#accGate')).toBeVisible();
-  await expect(page.locator('#agMsg')).toContainText('Lv.12');
-  await expect(page.locator('#accGate .acc-google', { hasText: '구글 계정으로 연결' })).toBeVisible();
-  await expect(page.locator('#accGate .acc-kakao', { hasText: '카카오로 로그인해서 불러오기' })).toBeVisible();
-  await expect(page.locator('#accGate button', { hasText: '닫기' })).toHaveCount(0);
-  await expect(page.locator('#agSkip')).toHaveText('나중에 연결할게요'); // 12/21: 세이브 있으면 「나중에 연결할게요」
-  // 여백: 창 안쪽 좌우 10px 이상
-  const pad = await page.evaluate(() => { const b = document.querySelector('#accGate .dbox').getBoundingClientRect(), c = document.querySelector('#agBtns').getBoundingClientRect(), h = document.querySelector('#accGate h2').getBoundingClientRect(); return [c.left - b.left, b.right - c.right, b.top - h.top]; });
-  expect(pad[0]).toBeGreaterThanOrEqual(10); expect(pad[1]).toBeGreaterThanOrEqual(10);
-  await page.screenshot({ path: 'test-results/accgate-390.png' });
-  // 로비 버튼은 가려져서 못 누름
-  expect(await page.evaluate(() => { const r = document.querySelector('#tCont').getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!el.closest('#accGate'); })).toBe(true);
-  await page.locator('#accGate .acc-kakao', { hasText: '카카오 계정으로 연결' }).click();
-  await page.waitForFunction(() => window.__oauth);
-  expect(await page.evaluate(() => __oauth)).toEqual(['link', 'kakao']);
-  // 취소하고 돌아오면 다시 창
-  await page.evaluate(async () => { $('#accGate').hidden = true; await accBoot(); });
-  await expect(page.locator('.toast', { hasText: '연결이 취소됐어요' })).toBeVisible();
-  await expect(page.locator('#accGate')).toBeVisible();
-  // 연결하고 돌아오면 창 없음
-  await page.evaluate(async () => { __user = { id: 'u-me', identities: [{ provider: 'kakao' }] }; localStorage.setItem(ACC_KEY, JSON.stringify({ op: 'link', p: 'kakao' })); $('#accGate').hidden = true; await accBoot(); await accBoot(); });
-  await expect(page.locator('#accGate')).toBeHidden();
-});
-
-test('계정 연결 창: 처음 온 희수는 「로그인 없이 시작하기」 → 창이 닫히고 이 탭에선 다시 안 뜸 (12/21 디시 공개 전)', async ({ page }) => {
+test('첫 화면: 처음 온 희수는 창 없이 바로 시작 · 「하던 희수가 있어요」 → 로그인 버튼 2개 (12/22)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(URL_MAIN);
   await expect(page.locator('#title')).toBeVisible();
   await page.evaluate(MOCK_SB);
-  await page.evaluate(() => accBoot());
-  await expect(page.locator('#accGate')).toBeVisible();
-  await expect(page.locator('#agMsg')).toContainText('로그인 없이 바로 시작해도 돼요');
-  const skip = page.locator('#agSkip');
-  await expect(skip).toHaveText('로그인 없이 시작하기');
-  // 여백: 버튼이 창 테두리에 붙지 않음 (좌우 10px · 아래 14px 이상)
-  const pad = await page.evaluate(() => { const b = document.querySelector('#accGate .dbox').getBoundingClientRect(), s = document.querySelector('#agSkip').getBoundingClientRect(); return [s.left - b.left, b.right - s.right, b.bottom - s.bottom]; });
-  expect(pad[0]).toBeGreaterThanOrEqual(10); expect(pad[1]).toBeGreaterThanOrEqual(10); expect(pad[2]).toBeGreaterThanOrEqual(14);
-  await page.screenshot({ path: 'test-results/accgate-skip-390.png' });
-  await skip.click();
+  await page.evaluate(() => accBoot()); await page.waitForTimeout(400);
   await expect(page.locator('#accGate')).toBeHidden();
-  expect(await page.evaluate(() => sessionStorage.getItem('hb_acc_skip'))).toBe('1');
-  await page.evaluate(async () => { showTitle(); accGateShow(); await accBoot(); });
-  await page.waitForTimeout(150);
-  await expect(page.locator('#accGate')).toBeHidden();
+  await expect(page.locator('#tNew')).toBeVisible();
+  const g = await page.evaluate(() => { const a = document.querySelector('#tNew').getBoundingClientRect(), b = document.querySelector('#tLogin').getBoundingClientRect(), n = document.querySelector('#tnav').getBoundingClientRect(); return [b.top - a.bottom, n.top - b.bottom, b.height]; });
+  expect(g[0]).toBeGreaterThanOrEqual(8); expect(g[1]).toBeGreaterThanOrEqual(8); expect(g[2]).toBeGreaterThanOrEqual(36);
+  await page.screenshot({ path: 'test-results/shots/login-first.png' });
+  await page.click('#tLogin');
+  await expect(page.locator('#accGate')).toBeVisible(); await expect(page.locator('#accGate h2')).toHaveText('로그인');
+  await expect(page.locator('#agBtns .btn')).toHaveText(['구글로 로그인', '카카오로 로그인']);
+  const pad = await page.evaluate(() => { const b = document.querySelector('#accGate .dbox').getBoundingClientRect(), s = document.querySelector('#agBtns .btn').getBoundingClientRect(), l = document.querySelector('#agSkip').getBoundingClientRect(); return [s.left - b.left, b.right - s.right, b.bottom - l.bottom]; });
+  expect(pad[0]).toBeGreaterThanOrEqual(10); expect(pad[1]).toBeGreaterThanOrEqual(10); expect(pad[2]).toBeGreaterThanOrEqual(6);
+  await page.screenshot({ path: 'test-results/shots/login-box.png' });
+  await page.locator('#agSkip', { hasText: '닫기' }).click(); await expect(page.locator('#accGate')).toBeHidden();
+  // 로그인했는데 하던 희수가 없으면 그 계정으로 새로 시작 (창 없음)
+  await page.evaluate(async () => { __user = { id: 'u-me', identities: [{ provider: 'google' }] }; localStorage.setItem(ACC_KEY, JSON.stringify({ op: 'login', p: 'google' })); await accBoot(); });
+  await expect(page.locator('.toast', { hasText: '새로 시작해요! 기록은 구글 계정에' })).toBeVisible();
+  await expect(page.locator('#tNew')).toBeVisible();
 });
 
-test('계정 연결 필수: 서버에 못 붙으면(오프라인) 막지 않음 · 로그인 방법이 꺼져 있으면 막지 않음', async ({ page }) => {
+test('저장 권하기: Lv10 전엔 안 물어봄 · Lv10부터 버튼 2개 · 나중에 = 3일 뒤 · 그 계정에 하던 희수가 있으면 불러올지 물어봄 (12/22)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 7 });
+  await page.evaluate(MOCK_SB);
+  await page.evaluate(() => accBoot()); await page.waitForTimeout(400);
+  await expect(page.locator('#accGate')).toBeHidden();
+  await page.evaluate(() => { const d = loadGame(); d.lv = 12; localStorage.setItem(SAVEKEY, JSON.stringify(d)); });
+  // 다른 창이 떠 있으면 기다렸다가 닫힌 뒤에
+  await page.evaluate(() => { document.querySelector('#notes').hidden = false; accGateShow(); }); await page.waitForTimeout(300);
+  await expect(page.locator('#accGate')).toBeHidden();
+  await page.evaluate(() => { document.querySelector('#notes').hidden = true; });
+  await expect(page.locator('#accGate')).toBeVisible({ timeout: 4000 });
+  await expect(page.locator('#agMsg')).toContainText('Lv.12');
+  await expect(page.locator('#agBtns .btn')).toHaveText(['구글로 저장하기', '카카오로 저장하기']);
+  const pad = await page.evaluate(() => { const b = document.querySelector('#accGate .dbox').getBoundingClientRect(), c = document.querySelector('#agBtns .btn').getBoundingClientRect(); return [c.left - b.left, b.right - c.right]; });
+  expect(pad[0]).toBeGreaterThanOrEqual(10); expect(pad[1]).toBeGreaterThanOrEqual(10);
+  await page.screenshot({ path: 'test-results/shots/login-save.png' });
+  await page.locator('#agSkip', { hasText: '나중에 할게요' }).click(); await expect(page.locator('#accGate')).toBeHidden();
+  await page.evaluate(async () => { showTitle(); await accBoot(); }); await page.waitForTimeout(400);
+  await expect(page.locator('#accGate')).toBeHidden();
+  await page.evaluate(() => { localStorage.setItem('hb_acc_ask', String(Date.now() - 4 * 86400e3)); accGateShow(); });
+  await expect(page.locator('#accGate')).toBeVisible();
+  await page.locator('#agBtns .acc-kakao').click(); await page.waitForFunction(() => window.__oauth);
+  expect(await page.evaluate(() => __oauth)).toEqual(['link', 'kakao']);
+  // 돌아왔더니 그 카카오 계정엔 이미 하던 희수가 있음 → 불러올지 물어보고 로그인
+  await page.evaluate(async () => { $('#accGate').hidden = true; window.__oauth = null; ACC.busy = false; localStorage.setItem('hb_acc_ask', String(Date.now())); history.replaceState(null, '', '#error=server_error&error_description=Identity+is+already+linked+to+another+user'); await accBoot(); });
+  await expect(page.locator('#confirmT')).toContainText('이 카카오 계정에는 하던 희수가 이미 있어요'); await expect(page.locator('#confirmT')).toContainText('Lv.12');
+  await page.screenshot({ path: 'test-results/shots/login-taken.png' });
+  await page.click('#cfYes'); await page.waitForFunction(() => window.__oauth);
+  expect(await page.evaluate(() => __oauth)).toEqual(['login', 'kakao']);
+  // 연결된 계정이면 창 없음
+  await page.evaluate(async () => { __user = { id: 'u-me', identities: [{ provider: 'kakao' }] }; localStorage.removeItem('hb_acc_ask'); localStorage.setItem(ACC_KEY, JSON.stringify({ op: 'link', p: 'kakao' })); history.replaceState(null, '', location.pathname); await accBoot(); await accBoot(); });
+  await page.waitForTimeout(300); await expect(page.locator('#accGate')).toBeHidden();
+});
+
+test('저장 권하기: 서버에 못 붙으면(오프라인) 안 뜸 · 로그인 방법이 꺼져 있으면 막지 않음', async ({ page }) => {
   await withSave(page, URL_MAIN, { lv: 12 });
   await page.waitForTimeout(500);
   await expect(page.locator('#accGate')).toBeHidden(); // 테스트는 실제 서버 차단

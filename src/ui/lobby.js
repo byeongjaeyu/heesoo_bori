@@ -25,7 +25,7 @@ import { PV, esc, pvpClick, pvpFaceURL, pvpNickSave, pvpOpen, pvpResClick, pvpSn
 import { startInfinite } from '../play/inf.js';
 import { PXI, RK, entryRegister, fmtGold, rankClose, rankOpen, rankSync, rankTab, rewardCards, seasonModalShow, setSmNext } from '../net/rank.js';
 import { cloudOpen } from '../net/cloud.js';
-import { accGateShow } from '../net/account.js';
+import { accGateShow, accLoginOpen } from '../net/account.js';
 import { aucOpen } from '../net/auction.js';
 import { dailyAutoOpen, dailyClaimable, dailyOpen, dailyTakeAll } from '../features/daily.js';
 import { shareOpen } from '../features/share.js';
@@ -119,7 +119,7 @@ export function showTitle() {
   const rn = rewCount(saved);
   $('#tsideR').innerHTML = saved ? packTileHtml(saved) + jobTileHtml(saved) + `<button class="ticon trew" id="tRew">${I('chest')}<small>${tt('ui/lobby.44')}</small>${rn ? `<em class="dot n">${rn}</em>` : ''}</button>` : '';
   // 아래: 장 고르기 + 모험 계속하기 (한 카드)
-  $('#tbtns').innerHTML = saved ? `<div class="tadv">${chapterPickHtml(saved)}<button class="btn pk tstart" id="tCont"><span>${tt('ui/lobby.46')}</span><small>${zoneCh(curZone(saved)) === 2 ? tt('ui/lobby.24') : ''}${zoneTitle(saved, curZone(saved))} · Lv.${saved.lv}</small></button></div>` : tt('ui/lobby.25');
+  $('#tbtns').innerHTML = saved ? `<div class="tadv">${chapterPickHtml(saved)}<button class="btn pk tstart" id="tCont"><span>${tt('ui/lobby.46')}</span><small>${zoneCh(curZone(saved)) === 2 ? tt('ui/lobby.24') : ''}${zoneTitle(saved, curZone(saved))} · Lv.${saved.lv}</small></button></div>` : tt('ui/lobby.25') + `<button class="tlogin" id="tLogin">${tt('net/account.36')}</button>`;
   // 맨 아래 탭
   const bagDot = saved && ((saved.lv >= JOB_LV && !JOBS[saved.job]) || saved.sp > 0 || saved.newItem || saved.newBori || saved.achNew || (saved.ap || 0) > 0);
   const nh = npcHint(saved);
@@ -198,6 +198,7 @@ export function showTitle() {
   if ($('#tBoard')) $('#tBoard').onclick = () => { audioInit(); sfx('select'); boardOpen(); };
   boardBadge();
   if ($('#tNew')) $('#tNew').onclick = () => { audioInit(); newGame(); };
+  if ($('#tLogin')) $('#tLogin').onclick = () => { audioInit(); sfx('select'); accLoginOpen(); };
   $('#tSnd').onclick = () => { audioInit(); setSound(!SND.on); showTitle(); };
   titleLayout(); requestAnimationFrame(() => titleLayout()); setTimeout(() => { try { titleLayout(); } catch (e) { } }, 400); if (document.fonts) document.fonts.ready.then(() => { try { titleLayout(); } catch (e) { } });
   playBgm('story');

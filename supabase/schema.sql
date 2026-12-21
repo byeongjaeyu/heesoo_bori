@@ -214,14 +214,16 @@ create policy hb_plaza_write on realtime.messages for insert to authenticated wi
 
 -- ===== 계정 연결 (src/account.js) =====
 -- 대시보드: Auth → Providers 에서 Google·Kakao 켜기, Auth 설정 "Allow manual linking" 켜기, URL Configuration 의 Redirect URLs 에 게임 주소.
--- 「로그인해서 불러오기」를 했는데 그 계정에 희수가 없을 때: 방금 생긴 빈 계정을 지워서 나중에 원래 희수에 연결할 수 있게 함
+-- 로그인했는데 그 계정에 희수가 없을 때: 빈 계정(세이브·랭킹·안 받은 선물 없음)을 지워서 지금 희수에 연결할 수 있게 함
+-- 12/22 (운영 DB 적용 대기 — 승인 필요): 「만든 지 30분 안」 조건을 뺌 — 첫 화면에서 로그인만 해 두고 안 한 계정이 나중에 연결을 막지 않게
 create or replace function public.hb_acc_release()
 returns boolean language plpgsql security definer set search_path = public, auth as $$
 declare u uuid := auth.uid();
 begin
   if u is null then return false; end if;
   if exists (select 1 from public.hb_saves where user_id = u) or exists (select 1 from public.hb_fighters where user_id = u) then return false; end if;
-  if not exists (select 1 from auth.users where id = u and coalesce(is_anonymous, false) = false and created_at > now() - interval '30 minutes') then return false; end if;
+  if exists (select 1 from public.hb_grants where user_id = u and claimed_at is null) then return false; end if;
+  if not exists (select 1 from auth.users where id = u and coalesce(is_anonymous, false) = false) then return false; end if;
   delete from auth.users where id = u;
   return true;
 end $$;
