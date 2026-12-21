@@ -13,6 +13,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-22b', date: tt('features/notes.119'), items: [ // 12/22 8장 + 8번 보스 던전
+    ['story', tt('features/notes.120'), tt('features/notes.121')],
+    ['boss', tt('features/notes.122'), tt('features/notes.123')],
+    ['set', tt('features/notes.124'), tt('features/notes.125')]
+  ] },
   { v: '2026-12-22', date: tt('features/notes.114'), items: [ // 12/22 직업별 스킬 · 재련 부위별 옵션
     ['skill', tt('features/notes.115'), tt('features/notes.116')],
     ['merge', tt('features/notes.117'), tt('features/notes.118')]

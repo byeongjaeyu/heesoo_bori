@@ -15,7 +15,7 @@ export const ORDER = [
   'sys/i18n', 'draw/sprites', 'draw/sprites2',
   'sys/dom', 'core/util', 'core/rules', 'core/events', 'draw/sprite', 'sys/audio', 'sys/input',
   'draw/hee2', 'core/data', 'core/chapter', 'play/chapter-flow',
-  'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6', 'chapters/ch7', 'chapters/dg1', 'chapters/dg2', 'chapters/dg3', 'chapters/dg4', 'chapters/dg5', 'chapters/dg6', 'chapters/dg7',
+  'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6', 'chapters/ch7', 'chapters/ch8', 'chapters/dg1', 'chapters/dg2', 'chapters/dg3', 'chapters/dg4', 'chapters/dg5', 'chapters/dg6', 'chapters/dg7', 'chapters/dg8',
   'draw/world', 'core/refine', 'features/refine',
   'core/state', 'core/save', 'core/items', 'play/player', 'play/skills', 'play/jobskill', 'play/jobform', 'play/bori', 'core/loop', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'play/zone', 'play/fx',
   'core/job', 'features/job', 'draw/render', 'draw/jobfx',
@@ -28,9 +28,9 @@ export const BASE_URL = 'https://heesoo.online/';
 export const EDITIONS = {
   main: {
     forceEasy: false, out: 'index.html', title: '희수와 보리의 대모험 · 무료 도트 RPG 웹게임',
-    desc: '강아지 보리와 함께하는 무료 도트 액션 RPG 웹게임. 설치 없이 브라우저에서 바로! 놀이공원 대탈출부터 바다낚시터·야구장·결혼식·유럽 신혼여행·신혼집까지 7장 스토리, 자동사냥·강화·PvP·월드 보스.',
+    desc: '강아지 보리와 함께하는 무료 도트 액션 RPG 웹게임. 설치 없이 브라우저에서 바로! 놀이공원 대탈출부터 바다낚시터·야구장·결혼식·유럽 신혼여행·신혼집·명절까지 8장 스토리, 자동사냥·강화·PvP·월드 보스.',
     url: BASE_URL, img: BASE_URL + 'og.png',
-    noscript: '<h1>희수와 보리의 대모험</h1><p>아내 희수와 강아지 보리가 주인공인 무료 도트 액션 RPG 웹게임이에요. 휴대폰·PC 브라우저에서 설치 없이 바로 할 수 있어요.</p><ul><li>1장 놀이공원 대탈출 · 2장 바다낚시터 대소동 · 3장 야구장 직관 대소동 · 4장 결혼 대작전 · 5장 신혼여행 전날 밤의 꿈 · 6장 신혼여행 대작전(런던·파리·피렌체·로마) · 7장 신혼집 대소동(마트·대청소·부엌·낚시 대회)</li><li>자동사냥·방치 보상·장비 강화와 한계 돌파·재련·전직</li><li>PvP 아레나·랭킹·월드 보스·보스 타워·온라인 광장·경매장</li></ul><p>게임을 하려면 자바스크립트를 켜 주세요. <a href="' + BASE_URL + 'landing/">게임 소개 보기</a></p>'
+    noscript: '<h1>희수와 보리의 대모험</h1><p>아내 희수와 강아지 보리가 주인공인 무료 도트 액션 RPG 웹게임이에요. 휴대폰·PC 브라우저에서 설치 없이 바로 할 수 있어요.</p><ul><li>1장 놀이공원 대탈출 · 2장 바다낚시터 대소동 · 3장 야구장 직관 대소동 · 4장 결혼 대작전 · 5장 신혼여행 전날 밤의 꿈 · 6장 신혼여행 대작전(런던·파리·피렌체·로마) · 7장 신혼집 대소동(마트·대청소·부엌·낚시 대회) · 8장 명절 대작전(귀성길·전 부치기·친정·윷놀이)</li><li>자동사냥·방치 보상·장비 강화와 한계 돌파·재련·전직</li><li>PvP 아레나·랭킹·월드 보스·보스 타워·온라인 광장·경매장</li></ul><p>게임을 하려면 자바스크립트를 켜 주세요. <a href="' + BASE_URL + 'landing/">게임 소개 보기</a></p>'
   },
   onetouch: {
     forceEasy: true, out: 'onetouch/index.html', title: '보리 주세요 · 원터치 에디션',

@@ -1274,3 +1274,37 @@ ICONS.jf_bream = MONSPR.bream;
 ICONS.jf_bait = ['..KK.KKK.KK.', '.KqqKqKqKqK.', 'KKKqKKqKKqKK', 'KUUUUUUUUUUK', 'KUeUUUUUUuuK', '.KUeUUUUuuK.', '.KUUUUUUuuK.', '.KUUUUUUuuK.', '..KKKKKKKK..'];
 ICONS.jf_net = ['.....KK.....', '....KLLK....', '...KLKKLK...', '..KLKLLKLK..', '..KKLKKLKK..', '.KLKLKKLKLK.', '.KKLKLLKLKK.', 'KLKLKLLKLKLK', 'KKKKKKKKKKKK', 'KJK.KJJK.KJK', '.K...KK...K.'];
 ICONS.jf_tide = ['......KKKK..', '....KKUUUUK.', '...KUUUeeeUK', '..KUUeeKKeeK', '..KUUeK..KK.', '.KUUUeK.....', '.KUUUUeKK...', 'KuUUUUUeeKKK', 'KuuUUUUUUeeK', 'KuuuuUUUUUUK', 'KKKKKKKKKKKK'];
+
+// ---------- 8장 몬스터 (명절 대작전 · 휴게소 / 시댁 전 부치기 / 처가 거실 / 윷놀이판, 12/22) ----------
+Object.assign(MONSPR, {
+  car8: padRows(['....KKKKK...', '...KLLKLLK..', '..KLLLKLLLK.', '.KUUUUUUUUUK', 'KUeEUUUeEUUK', 'KAUUUMMUUURK', 'KuuuuuuuuuuK', '.KXXKKKXXKK.', '..KK...KK...']),
+  brake8: padRows(['..KKKKKK..', '.KRRRRRRK.', 'KRTTRRRRRK', 'KRTeERReEK', 'KRRRRRRRRK', 'KrRRMMRRrK', '.KrrrrrrK.', '..KKKKKK..', '...KGGK...', '...KKKK...']),
+  walnut8: padRows(['..KK.KK.KK.', '.KFFKFFKFFK', '.KFfKfFKFfK', '.KKKKKKKKKK', '.KYYYYYYYYK', '.KYeEYYeEYK', '.KYYYMMYYYK', '.KRRRRRRRRK', '.KYYYYYYYYK', '.KyyyyyyyyK', '..KKKKKKKK.']),
+  potato8: padRows(['...KK.KK...', '..KAAKAAK..', '.KAaAKAaAK.', 'KKAAAKAAAKK', 'KRRRRRRRRRK', 'KReERRReERK', 'KRWRRMRRWRK', '.KRRRRRRRK.', '.KRWRRRWRK.', '..KKKKKKK..']),
+  fjeon8: padRows(['..KKKKKK..', '.KAAAAAAK.', 'KAAYYYYAAK', 'KAYeEYeEAK', 'KAYYYYYYAK', 'KAAYMMYAAK', 'KaAA1AARaK', '.KaaaaaaK.', '..KKKKKK..']),
+  leaf8: padRows(['....KK....', '...K22K...', '..K2112K..', '.K211112K.', 'K21eE1eE2K', 'K21111112K', 'K2A1MM1A2K', '.KAAAAAAK.', '..KKKKKK..']),
+  skewer8: padRows(['..KKKKKKKK...', '..KT1DAT1K...', '..KT1DAT1K...', 'KKKTeEAeEKKK.', 'KbbT1DAT1bbbK', 'KKKT1MMT1KKK.', '..KT1DAT1K...', '..KKKKKKKK...']),
+  flour8: padRows(['.KKKKKKKK.', '.KWwWwWwK.', '.KKKKKKKK.', '.KWWWWWWK.', 'KWAAAAAAWK', 'KWeEWWeEWK', 'KWWWMMWWWK', 'KWRRRRRRWK', 'KWWWWWWWWK', '.KKKKKKKK.']),
+  tv8: padRows(['..K.....K..', '...K...K...', '....K.K....', 'KKKKKKKKKKK', 'KXUUUUUUUXK', 'KXUeEUUeEXK', 'KXUUUMMUUXK', 'KXuuTTuuuXK', 'KXXXXXXXXAK', 'KKKKKKKKKKK', '..KK...KK..']),
+  remote8: padRows(['..KKKKK..', '.KXXXXXK.', '.KXRXAXK.', '.KeEXeEK.', '.KXXMXXK.', '.KXJXJXK.', '.KXJXJXK.', '.KXJXJXK.', '.KXXXXXK.', '..KKKKK..']),
+  pear8: padRows(['.....KK...', '....KdK...', '..KKKKKK..', '.KbbbbbbK.', 'KbeEbbeEbK', 'KbbbbbbbbK', 'KbbbMMbbbK', 'KWWWbbbbnK', '.KWWbbbnK.', '..KKKKKK..']),
+  cushion8: padRows(['.KKKKKKKKKK.', 'KRRRRRRRRRRK', 'KRQQRRRRQQRK', 'KRReERRReERK', 'KRRRRRRRRRRK', 'KRRRRMMRRRRK', 'KRQQRRRRQQRK', 'KrrrrrrrrrrK', '.KKKKKKKKKK.']),
+  yut8: padRows(['..KKKK..', '.KYYYYK.', '.KXYYXK.', '.KYXXYK.', '.KeEeEK.', '.KYYYYK.', '.KYMMYK.', '.KYXXYK.', '.KXYYXK.', '.KYXXYK.', '.KyyyyK.', '..KKKK..']),
+  horse8: padRows(['.KK.KK......', 'KDKKDK......', 'KDDDDDK.....', 'KeEDDdK.....', 'KDDDDdKKKK..', 'KMDDDdDDDDK.', '.KKRRRRRDDdK', '..KRRRRRDDKd', '..KDKKDDK...', '..KDK.KDK...', '..KKK.KKK...']),
+  bowl8: padRows(['...e..e....', '..e..e.....', '.KKKKKKKKK.', 'KWWAWW1WWWK', 'KKWWRWWWAKK', 'KUKKKKKKKUK', 'KLeELLLeELK', 'KLLLLMLLLLK', '.KLLLLLLLK.', '..KUUUUUK..', '...KKKKK...']),
+  pouch8: padRows(['..A.KK.A..', '..KRRRRK..', '...KAAK...', '..KRRRRK..', '.KRRRRRRK.', 'KReERRReEK', 'KRRRMMRRRK', 'KRRAAAARRK', 'KrRRAARRrK', '.KrrrrrrK.', '..KKKKKK..']),
+  jambus: padRows(['..KKKKKKKKKK..', '.KRRRRRRRRRRK.', '.KRAAAAAAAARK.', 'KKRKKKKKKKKRKK', 'KLKLLLLLLLLKLK', 'KKKLeELLeELKKK', '.KRLLLLLLLLRK.', '.KRKKKKKKKKRK.', '.KRRRKMMKRRRK.', 'KRARRKMMKRRARK', 'KRRRRKKKKRRRRK', 'KWWWWWWWWWWWWK', '.KXXXKKKKXXXK.', '..KKK....KKK..']),
+  jeonpan: padRows(['....KKKKKK.......', '...KAAAAAAK......', '..KKaaaaaaKK.....', '..K111AA111K.....', '..KKKKKKKKKK.....', '.KAAAYYYYAAAK....', '.KaAeEYYeEAaK....', 'KKKKKKKKKKKKKK...', 'KXXXXXXXXXXXXKKKK', 'KXXXXKMMKXXXXKddK', '.KXXXXXXXXXXKKKKK', '..KKKKKKKKKKK....', '...3.3A3.3.3.....', '..3A3.3.3A3......']),
+  fishduo: padRows(['K..............K', 'dK............Kd', '.dK.KKK..KKK.Kd.', '..KKHHHKKNNNKK..', '..KHHHHKKNNNNK..', '..KHSSSKKSSSSK..', '..KSeESKKSeESK..', '..KSSMSKKSMSSK..', '.KK2222KKUUUUKK.', 'KAAAAAAAAAAAAAAK', 'KAWWAAWWAAWWAAAK', 'KaAAAAAAAAAAAAaK', '.KaaaaaaaaaaaaK.', '..KKKKKKKKKKKK..']),
+  envking: padRows(['...K11K11K11K.', '..K121K121K12K', '.KKKKKKKKKKKKK', 'KWWWWWWWWWWWWK', 'KWKWWWWWWWWKWK', 'KWWKWWWWWWKWWK', 'KWWWKKWWKKWWWK', 'KWWWWWKKWWWWWK', 'KWeEWWRRWWeEWK', 'KWWWWRAARWWWWK', 'KWWWWWRRWWWWWK', 'KWWKMMMMMMKWWK', 'KwwwwwwwwwwwwK', '.KKKKKKKKKKKK.'])
+});
+
+// ---------- 보스 던전 8 · 명절 잔소리 대마왕 (12/22): 성난 큰 말풍선 — 눈썹·커다란 입·아래 꼬리 ----------
+MONSPR.nagking = padRows(['...KKKKKKKKKK....', '.KKWWWWWWWWWWKK..', 'KWWWWWWWWWWWWWWK.', 'KWKKWWWWWWWWKKWK.', 'KWWKKKWWWWKKKWWK.', 'KWWeEEWWWWeEEWWK.', 'KWWEEEWWWWEEEWWK.', 'KWTTWWWWWWWWTTWK.', 'KWKKKKKKKKKKKKWK.', 'KWKRRRRRRRRRRKWK.', 'KWWKTTTTTTTTKWWK.', 'KWWWKKKKKKKKWWWK.', 'KwWWWWWWWWWWWWwK.', '.KKwwwwwwwwwwKK..', '...KKKKWWWKKK....', '......KWWK.......', '......KWK........', '.......K.........']);
+// 전 뒤집개 · 효자손 · 복주머니 · 한복·꽃신 아이콘 (12/22)
+ICONS.turner = ['........KK.', '.......KdK.', '......KdK..', '.....KdK...', '..KKKJK....', '.KJJJJK....', 'KJKJKJK....', 'KJKJKJK....', 'KJJJJK.....', '.KKKK......', '...........'];
+ICONS.hyoja = ['..K.K.K....', '.KYKYKYK...', '.KYYYYYK...', '..KYYYK....', '...KYYK....', '....KYYK...', '.....KYYK..', '......KYYK.', '.......KYyK', '........KRK', '.........K.'];
+ICONS.pouch = ['..A....A...', '..KK..KK...', '...KRRK....', '...KAAK....', '..KRRRRK...', '.KRRRRRRK..', 'KRRRAARRRK.', 'KRRARRARRK.', 'KrRRAARRrK.', '.KrrrrrrK..', '..KKKKKK...'];
+ICONS.i_pouch = ['..A....A...', '..KK..KK...', '...KGGK....', '...KAAK....', '..KGGGGK...', '.KGGGGGGK..', 'KGGGAAGGGK.', 'KGGAGGAGGK.', 'KgGGAAGGgK.', '.KggggggK..', '..KKKKKK...'];
+ICONS.i_hanbok = ['...KKKKK...', '..KAIKIAK..', '.KAAAIAAAK.', 'KRKAARAAKRK', '.KKAARAAKK.', '..KWWRWWK..', '.KWWWRWWWK.', 'KWWwWWWwWWK', 'KwWWwWwWWwK', 'KKKKKKKKKKK'];
+ICONS.i_kkotsin = ['K......KKKK', 'KK..KKKOOOK', 'KOKKOOTOOOK', 'KOOOOTATOoK', '.KOOOOTOooK', '..KKKKKKKK.'];

@@ -21,6 +21,8 @@ import { A_, clearA } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
 
 /** 웨딩드레스·면사포 차림 희수 (컷신) */
+/** 설날 한복 (12/22, 8장 컷신 A.hee.han) */
+export const HAN_PAL = { hat: 'pin', cloth: 'hanbok', shoe: 'slipon', bag: 'none', W: '#e8414f', w: '#b82c3c', O: '#ff9fcf', o: '#d06a9a' };
 export const WED_PAL = { hat: 'veil', cloth: 'gown', shoe: 'heel', bag: 'none', C: '#fffaf4', c: '#e8dcd0', W: '#fffaf4', w: '#e8dcd0', O: '#fffaf4', o: '#e0d4c8' };
 /** 턱시도 오빠 (모자 대신 머리, 검은 재킷·흰 셔츠·검은 바지) */
 export const husTuxSpr = () => sprFn('husTux2', () => husPaint({ tux: true }), 2);

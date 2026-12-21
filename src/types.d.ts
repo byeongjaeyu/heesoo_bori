@@ -101,6 +101,7 @@ interface SaveData {
   ch5?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number>; sword?: number };
   ch6?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   ch7?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
+  ch8?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   /** 운명 등급으로 승급한 장비 키 (12/18) — 키: 1 */
   fate?: Record<string, number>;
   /** 보스 던전: 오늘 도전 횟수(한국 날짜) · 던전별 클리어 횟수 · 처음 본 이야기 */

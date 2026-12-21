@@ -13,10 +13,10 @@ import { hairPal, visEq } from '../core/items.js';
 
 export const HR = 2; // 해상도 배수
 const HEE_LOOK = {
-  hat: { cap_tiara: 'capTiara', cap_rainbow: 'capRainbow', bucket: 'bucket', cheercap: 'ballcap', pearlpin: 'pin', veil: 'veil', ev_band: 'pin', sb_hat: 'bucket', wo_helmet: 'ballcap', wc_tiara: 'pin', sn_cap: 'bucket', cb_beret: 'bucket', k7_scarf: 'bucket', rb_roll: 'pin', pv_tiara: 'veil', k5_cap: 'ballcap', h6_strawhat: 'bucket' },
-  cloth: { fleece: 'fleece', hoodie: 'hoodie', padding: 'pad', aurorapad: 'pad', coat: 'coat', longpad: 'longpad', goosepad: 'longpad', vest: 'vest', uniform: 'jersey', wdress: 'gown', dress2: 'dress', ev_suit: 'hoodie', sb_suit: 'vest', wo_jacket: 'jersey', wc_dress: 'dress', sn_pajama: 'hoodie', cb_coat: 'coat', k7_apron: 'dress', rb_robe: 'coat', pv_dress: 'gown', k5_overall: 'hoodie', h6_knit: 'hoodie' },
-  shoe: { sneakers: 'sneaker', airshoes: 'sneaker', slipon: 'slipon', ugly: 'chunky', wingshoes: 'chunky', running: 'sandal', skates: 'boots', rainboot: 'boots', spike: 'cleat', heels: 'heel', ev_boots: 'boots', sb_shoes: 'boots', wo_cleat: 'cleat', wc_heel: 'heel', sn_slipper: 'slipon', cb_loafer: 'slipon', k7_boots: 'boots', rb_socks: 'slipon', pv_heel: 'heel', k5_velcro: 'sneaker', h6_hiking: 'boots' },
-  bag: { silverbag: 'shoulder', cheerbag: 'shoulder', ecobag: 'tote', crossbag: 'cross', aurorabag: 'cross', backpack: 'backpack', clutch: 'handbag', limitbag: 'handbag', envbag: 'clutch', tackle: 'box', ev_bag: 'cross', sb_bag: 'cross', wo_bag: 'backpack', wc_bag: 'clutch', sn_bag: 'backpack', cb_bag: 'tote', k7_ecobag: 'tote', rb_basket: 'tote', pv_bag: 'clutch', k5_schoolbag: 'backpack', h6_carrier: 'box' }
+  hat: { cap_tiara: 'capTiara', cap_rainbow: 'capRainbow', bucket: 'bucket', cheercap: 'ballcap', pearlpin: 'pin', veil: 'veil', ev_band: 'pin', sb_hat: 'bucket', wo_helmet: 'ballcap', wc_tiara: 'pin', sn_cap: 'bucket', cb_beret: 'bucket', k7_scarf: 'bucket', k8_hat: 'bucket', sl_daenggi: 'pin', rb_roll: 'pin', pv_tiara: 'veil', k5_cap: 'ballcap', h6_strawhat: 'bucket' },
+  cloth: { fleece: 'fleece', hoodie: 'hoodie', padding: 'pad', aurorapad: 'pad', coat: 'coat', longpad: 'longpad', goosepad: 'longpad', vest: 'vest', uniform: 'jersey', wdress: 'gown', dress2: 'dress', ev_suit: 'hoodie', sb_suit: 'vest', wo_jacket: 'jersey', wc_dress: 'dress', sn_pajama: 'hoodie', cb_coat: 'coat', k7_apron: 'dress', k8_mompe: 'hoodie', sl_hanbok: 'hanbok', rb_robe: 'coat', pv_dress: 'gown', k5_overall: 'hoodie', h6_knit: 'hoodie' },
+  shoe: { sneakers: 'sneaker', airshoes: 'sneaker', slipon: 'slipon', ugly: 'chunky', wingshoes: 'chunky', running: 'sandal', skates: 'boots', rainboot: 'boots', spike: 'cleat', heels: 'heel', ev_boots: 'boots', sb_shoes: 'boots', wo_cleat: 'cleat', wc_heel: 'heel', sn_slipper: 'slipon', cb_loafer: 'slipon', k7_boots: 'boots', k8_gomusin: 'slipon', sl_kkotsin: 'slipon', rb_socks: 'slipon', pv_heel: 'heel', k5_velcro: 'sneaker', h6_hiking: 'boots' },
+  bag: { silverbag: 'shoulder', cheerbag: 'shoulder', ecobag: 'tote', crossbag: 'cross', aurorabag: 'cross', backpack: 'backpack', clutch: 'handbag', limitbag: 'handbag', envbag: 'clutch', tackle: 'box', ev_bag: 'cross', sb_bag: 'cross', wo_bag: 'backpack', wc_bag: 'clutch', sn_bag: 'backpack', cb_bag: 'tote', k7_ecobag: 'tote', k8_bojagi: 'box', sl_pouch: 'clutch', rb_basket: 'tote', pv_bag: 'clutch', k5_schoolbag: 'backpack', h6_carrier: 'box' }
 };
 function heeLookOf(slot, id) {
   const t = HEE_LOOK[slot], k = id && t[defOf(id)]; if (k) return k;
@@ -52,7 +52,7 @@ export function heePaint(L, dir, fr) {
   const orn = (x, y, w, h, rad, col) => { rf(x - 1, y - 1, w + 2, h + 2, rad + 1, HK); rf(x, y, w, h, rad, col); }; // 둥근 테두리
   const side = dir === 'right', back = dir === 'up', front = !side && !back;
   const { Hh, Hd, S: SK, s: sk } = L;
-  const longC = L.cloth === 'longpad' || L.cloth === 'coat', gown = L.cloth === 'gown', dress = L.cloth === 'dress';
+  const longC = L.cloth === 'longpad' || L.cloth === 'coat', gown = L.cloth === 'gown', dress = L.cloth === 'dress', hanbok = L.cloth === 'hanbok';
   const walk = fr === 1 ? -1 : fr === 2 ? 1 : 0;
   const SEAM_R = [4, 9, 18], SEAM_C = side ? [5, 9, 15] : [4, 12, 15, 23];
   const layer = () => { const g0 = g, LC = mkCanvas(W, H); g = LC.getContext('2d'); return () => { g = g0; g.drawImage(heeSeam(LC, SEAM_R, SEAM_C, 14), 0, 0); }; };
@@ -124,12 +124,18 @@ export function heePaint(L, dir, fr) {
     for (let y = 29; y <= 36; y++) { const k = Math.round((y - 29) * 0.55); r((side ? 9 : 7) - k - 1, y, (side ? 10 : 14) + k * 2 + 2, 1, HK); }
     for (let y = 29; y <= 35; y++) { const k = Math.round((y - 29) * 0.55); r((side ? 9 : 7) - k, y, (side ? 10 : 14) + k * 2, 1, y === 35 ? wc : Wc); }
     if (!side) for (let x = 5; x < 23; x += 3) p(x, 35, '#ffffff');
+  } else if (hanbok) {
+    // 한복 (12/22): 가슴부터 풍성하게 퍼지는 치마(발목까지, 주름) — 저고리는 아래 윗몸에서
+    const hk = y => Math.min(6, Math.round((y - 28) * 0.55)), hx = side ? 9 : 7, hw = side ? 10 : 14;
+    for (let y = 28; y <= 40; y++) r(hx - hk(y) - 1, y, hw + hk(y) * 2 + 2, 1, HK);
+    for (let y = 28; y <= 39; y++) { r(hx - hk(y), y, hw + hk(y) * 2, 1, y === 39 ? wc : Wc); }
+    for (const k of side ? [1, 4, 7] : [1, 4, 9, 12]) for (let y = 31; y <= 38; y++) p(hx + k + Math.round((k - hw / 2) * (y - 31) * 0.07), y, wc);
   } else if (longC) bot = 38;
   // 윗몸 — 줄마다 폭을 정한 모양(둥근 어깨·잘록한 허리·살짝 퍼지는 밑단)으로 따로 그린 뒤 그 모양으로 자름 (11/25 「허리 얇게」「로봇 같다」)
   const topY = 23; const gMain = g, TC = mkCanvas(W, H); g = TC.getContext('2d');
   const puffyT = L.cloth === 'pad' || L.cloth === 'longpad';
   const spans = []; {
-    const n = gown || dress ? 6 : bot - topY - 1, pf = gown || dress ? 0 : puffyT ? 1 : 0;
+    const n = gown || dress ? 6 : hanbok ? 5 : bot - topY - 1, pf = gown || dress ? 0 : puffyT ? 1 : 0;
     for (let d = 1; d <= n; d++) {
       let a, b;
       if (side) { a = d === 1 ? 10 : 9; b = d === 1 ? 17 : 18; if (d >= 5 && d <= 7) { a = 10; b = 17; } if (gown || dress) { if (d >= 5) { a = 10; b = 17; } } }
@@ -138,8 +144,13 @@ export function heePaint(L, dir, fr) {
       spans.push([topY + d, a - pf, b + pf]);
     }
   }
-  for (const [y, a, b] of spans) r(a, y, b - a + 1, 1, Wc);
-  if (gown || dress) {
+  const JG = '#ffe27a', JGd = '#e8c24a'; // 저고리
+  for (const [y, a, b] of spans) r(a, y, b - a + 1, 1, hanbok ? JG : Wc);
+  if (hanbok) {
+    r(tx, topY + 5, tw, 1, JGd);
+    if (front || dir === 'phone') { for (let i = 0; i < 3; i++) { p(12 - i + 1, topY + 1 + i, '#ffffff'); p(14 + i, topY + 1 + i, '#ffffff'); } p(13, topY + 1, SK); p(14, topY + 1, SK); }
+    else if (side) { r(tx + tw - 3, topY + 1, 2, 1, '#ffffff'); }
+  } else if (gown || dress) {
     if (!back) { r(tx, topY + 1, tw, 2, SK); r(tx + (side ? 0 : 2), topY + 3, side ? tw : tw - 4, 1, Wc); if (!side) { p(13, topY + 3, SK); p(14, topY + 3, SK); } } else r(tx + 2, topY + 1, tw - 4, 1, SK);
     r(tx, topY + 6, tw, 1, gown ? '#ffe3ef' : wc); if (!side && !back) { r(12, topY + 5, 4, 3, gown ? '#ffd1e6' : '#ffffff'); p(13, topY + 6, gown ? '#ff9fcf' : wc); } // 허리 리본
     if (gown && !back) { p(tx + 3, topY + 4, '#ffffff'); p(tx + tw - 4, topY + 5, '#ffffff'); }
@@ -160,16 +171,18 @@ export function heePaint(L, dir, fr) {
     const tg = TC.getContext('2d'), M = mkCanvas(W, H), mg = M.getContext('2d'); mg.fillStyle = '#000'; for (const [y, a2, b2] of spans) mg.fillRect(a2, y, b2 - a2 + 1, 1);
     tg.globalCompositeOperation = 'destination-in'; tg.drawImage(M, 0, 0); tg.globalCompositeOperation = 'source-over';
     const on = new Set(); for (const [y, a2, b2] of spans) for (let x = a2; x <= b2; x++) on.add(x + ',' + y);
-    for (const k of on) { const [x, y] = k.split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!on.has((x + dx) + ',' + (y + dy)) && !(gown || dress ? y + dy > topY + 6 : false)) p(x + dx, y + dy, HK); }
+    for (const k of on) { const [x, y] = k.split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!on.has((x + dx) + ',' + (y + dy)) && !(gown || dress ? y + dy > topY + 6 : hanbok ? y + dy > topY + 5 : false)) p(x + dx, y + dy, HK); }
   }
   g.drawImage(TC, 0, 0);
+  if (hanbok && !back) { const gx = side ? tx + tw - 4 : 14; r(gx, topY + 3, 2, 2, '#c0306a'); r(gx, topY + 5, 1, 9, '#c0306a'); r(gx + 2, topY + 5, 1, 7, '#e8609a'); p(gx + 1, topY + 4, '#e8609a'); } // 고름
   // ---- 팔 (11/25 「팔이 로봇 같다」: 어깨에서 살짝 벌어지며 내려오는 둥근 팔 + 동그란 손) ----
+  const SAEK = ['#ffe27a', '#ffe27a', '#e8414f', '#7ccf5a', '#6fb8ff', '#ff9fcf', '#ffffff']; // 색동 소매
   const sleeveless = gown || dress, armC = sleeveless ? SK : Wc, puffArm = L.cloth === 'pad' || L.cloth === 'longpad';
   const T0 = topY, body = [tx + 1, tx + tw - 2, T0 + 1, bot - 1];
   const armRows = (mir, sh) => { // 왼팔 기준 좌표 → mir면 좌우 뒤집기
     const pw = puffArm ? 1 : 0, rows = [];
     const spec = [[1, 6, 7], [2, 5, 7], [3, 4 - pw, 6], [4, 4 - pw, 6], [5, 4 - pw, 6], [6, 4 - pw, 6], [7, 4 - pw, 6]]; // 11/25 「팔 너무 벌어짐」: 밖으로 벌어지지 않고 몸 옆으로 곧게
-    for (const [dy, x0, x1] of spec) rows.push([T0 + dy + sh, x0, x1, dy === 7 && !sleeveless ? wc : gown && dy >= 6 ? '#ffffff' : armC]);
+    for (const [dy, x0, x1] of spec) rows.push([T0 + dy + sh, x0, x1, hanbok ? SAEK[dy - 1] : dy === 7 && !sleeveless ? wc : gown && dy >= 6 ? '#ffffff' : armC]);
     const HN = L.GL || (gown ? '#ffffff' : SK), hn = L.GL ? L.gl : (gown ? '#f0ece8' : sk); // 장갑이면 손 색
     rows.push([T0 + 8 + sh, 4, 6, HN], [T0 + 9 + sh, 4, 6, HN], [T0 + 10 + sh, 5, 6, hn]);
     return mir ? rows.map(([y, x0, x1, c]) => [y, W - 1 - x1, W - 1 - x0, c]) : rows;
@@ -177,14 +190,14 @@ export function heePaint(L, dir, fr) {
   if (dir !== 'phone') {
     if (side) {
       const a = walk, rows = [];
-      for (let i = 0; i < 10; i++) { const o = Math.round(a * i / 4), y = T0 + 1 + i, w = i < 2 ? 3 : 3; const c = i >= 7 ? (i === 9 ? (L.gl || sk) : (L.GL || SK)) : i === 6 && !sleeveless ? wc : armC; rows.push([y, 13 + o + (i === 0 ? 1 : 0), 13 + o + w - 1, c]); }
+      for (let i = 0; i < 10; i++) { const o = Math.round(a * i / 4), y = T0 + 1 + i, w = i < 2 ? 3 : 3; const c = i >= 7 ? (i === 9 ? (L.gl || sk) : (L.GL || SK)) : hanbok ? SAEK[i] : i === 6 && !sleeveless ? wc : armC; rows.push([y, 13 + o + (i === 0 ? 1 : 0), 13 + o + w - 1, c]); }
       blob(rows, [tx + 1, tx + tw - 2, T0 + 1, T0 + 2]);
     } else {
       blob(armRows(false, 0), body); blob(armRows(true, 0), body);
     }
   } else {
     // 폰 보기: 팔꿈치를 굽혀 두 손을 가운데로
-    const up = [[T0 + 1, 6, 7, armC], [T0 + 2, 5, 7, armC], [T0 + 3, 5, 7, armC], [T0 + 4, 5, 8, armC], [T0 + 5, 6, 10, armC], [T0 + 6, 7, 11, sleeveless ? SK : wc]];
+    const up = [[T0 + 1, 6, 7, armC], [T0 + 2, 5, 7, armC], [T0 + 3, 5, 7, armC], [T0 + 4, 5, 8, armC], [T0 + 5, 6, 10, armC], [T0 + 6, 7, 11, sleeveless ? SK : wc]]; if (hanbok) up.forEach((q, i) => { q[3] = SAEK[i + 1]; });
     blob(up, body); blob(up.map(([y, x0, x1, c]) => [y, W - 1 - x1, W - 1 - x0, c]), body);
     orr(11, T0 + 3, 6, 5, '#30323d'); r(12, T0 + 4, 4, 3, fr ? '#bfe4ff' : '#9fe8ff'); blob([[T0 + 6, 10, 11, L.GL || SK], [T0 + 7, 10, 11, L.GL || SK]]); blob([[T0 + 6, 16, 17, L.GL || SK], [T0 + 7, 16, 17, L.GL || SK]]);
   }

@@ -45,7 +45,7 @@ test('직업 기술 성격: 유도탄 · 처형+쿨 초기화 · 4연타+보리 
   expect(dev).toEqual([true, true]);
   // 커리어우먼: 도장은 100px 밖에서도 맞음 · 퇴근은 적 반대쪽으로 · 칼퇴 승인 = HP 30% 아래 처형 + 쿨타임 0 (정예·보스는 처형 안 됨)
   const car = await page.evaluate(() => {
-    __prep(0, 'career'); const mk = (dx, o) => { const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + dx, G.P.y); e.spawnT = 0; e.maxHp = 1e9; e.hp = 1e9; e.atk = 0; return Object.assign(e, o || {}); };
+    __prep(0, 'career'); const mk = (dx, o) => { const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + dx, G.P.y); e.spawnT = 0; e.elite = false; e.maxHp = 1e9; e.hp = 1e9; e.atk = 0; return Object.assign(e, o || {}); }; // 가끔 정예로 태어나서(처형 제외) 끔
     const far = mk(105); trySkill('smash'); __step(0.5); const stamp = far.hp < 1e9;
     __prep(0); mk(30); const x0 = G.P.x; trySkill('flash'); __step(0.4); const back = x0 - G.P.x, spd = !!G.P.buffs.clockout;
     __prep(0); const weak = mk(40, { hp: 2e8 }), el = mk(-40, { hp: 2e8, elite: true }), full = mk(60); G.P.cds = { smash: 5, nag: 5, flash: 5 }; trySkill('menhera'); __step(1.05);

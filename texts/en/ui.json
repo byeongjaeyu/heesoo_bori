@@ -345,5 +345,8 @@
  "ui/menu.223": "Evolved · Power of {name}",
  "ui/menu.224": "Clear Chapter {ch} to power it up",
  "ui/menu.225": "<div class=\"jfbar\"><span>{v1} your 4 button skills turn into <b>job-only moves</b> <small>Preview them in Menu → Jobs</small></span></div>",
- "ui/menu.226": "“{v1}” can no longer roll on this slot. If you reroll, it is gone for good. Reroll anyway?"
+ "ui/menu.226": "“{v1}” can no longer roll on this slot. If you reroll, it is gone for good. Reroll anyway?",
+ "ui/common.17": "Nagging Overlord",
+ "ui/common.18": "Heesu's Mom",
+ "ui/common.19": "Heesu's Dad"
 }

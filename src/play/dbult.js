@@ -1,6 +1,6 @@
 // ===================== 보스 던전 필살 패턴 (12/21) =====================
 // 사용자 「4스테이지(4번 던전)부턴 보스 쎄게 — 50%·99% 피해 패턴, 겁나 어려운 패턴」.
-// 던전마다 원래 보스 패턴(chapters/dgN.js) 위에 「필살기」를 얹음 — 4번(wed) 1단계 · 5번(snore) 2 · 6번(bill) 3 · 7번(robo) 4.
+// 던전마다 원래 보스 패턴(chapters/dgN.js) 위에 「필살기」를 얹음 — 4번(wed) 1단계 · 5번(snore) 2 · 6번(bill) 3 · 7번(robo) 4 · 8번(holi) 5(12/22, 간격만 더 짧음).
 // 피해는 최대 HP 비율 그대로(방어력·맞은 뒤 무적 무시, 새신부 보호막은 먼저 받음 — player.js hurtPlayer src.hpFrac·force).
 //   심판     : 맵 전체가 빨개지고 안전지대(초록 원)만 남음 → 밖에 있으면 99%  (3단계부터 안전지대 1개)
 //   반쪽 강타 : 왼쪽/오른쪽(또는 위/아래) 반을 차례로 → 50% 두 번
@@ -18,11 +18,11 @@ import { shootAt } from './enemies.js';
 import { tt } from '../sys/i18n.js';
 
 /** 던전 id → 필살기 단계 (없으면 필살기 없음) */
-export const ULT_LV = { wed: 1, snore: 2, bill: 3, robo: 4 };
+export const ULT_LV = { wed: 1, snore: 2, bill: 3, robo: 4, holi: 5 };
 /** 단계별: 간격(초) · 쓸 수 있는 패턴 */
-const ULT_CFG = { 1: { gap: 24, pats: ['half', 'chase', 'judge'] }, 2: { gap: 21, pats: ['half', 'chase', 'judge', 'laser'] }, 3: { gap: 18, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 4: { gap: 15, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] } };
+const ULT_CFG = { 1: { gap: 24, pats: ['half', 'chase', 'judge'] }, 2: { gap: 21, pats: ['half', 'chase', 'judge', 'laser'] }, 3: { gap: 18, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 4: { gap: 15, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 5: { gap: 13, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] } };
 export const ULT_DMG = { judge: 0.99, big: 0.5 };
-const ULT_FIRST = 14, ULT_BULLET = { wed: 'heart', snore: 'zzz', bill: 'ticket', robo: 'chip' };
+const ULT_FIRST = 14, ULT_BULLET = { wed: 'heart', snore: 'zzz', bill: 'ticket', robo: 'chip', holi: 'saying' };
 
 const ultW = () => G.world;
 const ultTop = () => (ultW().top || 34) + 10;
