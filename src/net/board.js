@@ -18,7 +18,7 @@ const BD = { tab: '', list: /** @type {any[]} */ ([]), more: false, write: false
 const KINDS = [['bug', tt('net/board.1')], ['idea', tt('net/board.2')], ['etc', tt('net/board.3')]];
 const kindName = k => (KINDS.find(x => x[0] === k) || KINDS[2])[1];
 const STATUS = { new: tt('net/board.4'), seen: tt('net/board.5'), fixed: tt('net/board.6'), wont: tt('net/board.7') };
-const BD_ERR = { len: tt('net/board.8'), rate: tt('net/board.9'), kind: tt('net/board.10'), not_found: tt('net/board.11') };
+const BD_ERR = { len: tt('net/board.8'), rate: tt('net/board.9'), kind: tt('net/board.10'), not_found: tt('net/board.11'), nick: tt('net/board.41') };
 function ago(iso) {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
   if (s < 60) return tt('net/board.12'); if (s < 3600) return Math.floor(s / 60) + tt('net/board.13'); if (s < 86400) return Math.floor(s / 3600) + tt('net/board.14');

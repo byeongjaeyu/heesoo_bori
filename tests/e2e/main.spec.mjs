@@ -744,6 +744,7 @@ test('계정 연결 필수: 연결 안 된 희수는 로비에서 닫을 수 없
   await expect(page.locator('#accGate .acc-google', { hasText: '구글 계정으로 연결' })).toBeVisible();
   await expect(page.locator('#accGate .acc-kakao', { hasText: '카카오로 로그인해서 불러오기' })).toBeVisible();
   await expect(page.locator('#accGate button', { hasText: '닫기' })).toHaveCount(0);
+  await expect(page.locator('#agSkip')).toHaveText('나중에 연결할게요'); // 12/21: 세이브 있으면 「나중에 연결할게요」
   // 여백: 창 안쪽 좌우 10px 이상
   const pad = await page.evaluate(() => { const b = document.querySelector('#accGate .dbox').getBoundingClientRect(), c = document.querySelector('#agBtns').getBoundingClientRect(), h = document.querySelector('#accGate h2').getBoundingClientRect(); return [c.left - b.left, b.right - c.right, b.top - h.top]; });
   expect(pad[0]).toBeGreaterThanOrEqual(10); expect(pad[1]).toBeGreaterThanOrEqual(10);
@@ -759,6 +760,28 @@ test('계정 연결 필수: 연결 안 된 희수는 로비에서 닫을 수 없
   await expect(page.locator('#accGate')).toBeVisible();
   // 연결하고 돌아오면 창 없음
   await page.evaluate(async () => { __user = { id: 'u-me', identities: [{ provider: 'kakao' }] }; localStorage.setItem(ACC_KEY, JSON.stringify({ op: 'link', p: 'kakao' })); $('#accGate').hidden = true; await accBoot(); await accBoot(); });
+  await expect(page.locator('#accGate')).toBeHidden();
+});
+
+test('계정 연결 창: 처음 온 희수는 「로그인 없이 시작하기」 → 창이 닫히고 이 탭에선 다시 안 뜸 (12/21 디시 공개 전)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(URL_MAIN);
+  await expect(page.locator('#title')).toBeVisible();
+  await page.evaluate(MOCK_SB);
+  await page.evaluate(() => accBoot());
+  await expect(page.locator('#accGate')).toBeVisible();
+  await expect(page.locator('#agMsg')).toContainText('로그인 없이 바로 시작해도 돼요');
+  const skip = page.locator('#agSkip');
+  await expect(skip).toHaveText('로그인 없이 시작하기');
+  // 여백: 버튼이 창 테두리에 붙지 않음 (좌우 10px · 아래 14px 이상)
+  const pad = await page.evaluate(() => { const b = document.querySelector('#accGate .dbox').getBoundingClientRect(), s = document.querySelector('#agSkip').getBoundingClientRect(); return [s.left - b.left, b.right - s.right, b.bottom - s.bottom]; });
+  expect(pad[0]).toBeGreaterThanOrEqual(10); expect(pad[1]).toBeGreaterThanOrEqual(10); expect(pad[2]).toBeGreaterThanOrEqual(14);
+  await page.screenshot({ path: 'test-results/accgate-skip-390.png' });
+  await skip.click();
+  await expect(page.locator('#accGate')).toBeHidden();
+  expect(await page.evaluate(() => sessionStorage.getItem('hb_acc_skip'))).toBe('1');
+  await page.evaluate(async () => { showTitle(); accGateShow(); await accBoot(); });
+  await page.waitForTimeout(150);
   await expect(page.locator('#accGate')).toBeHidden();
 });
 

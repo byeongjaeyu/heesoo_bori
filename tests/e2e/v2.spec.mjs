@@ -1,5 +1,6 @@
 import { test, expect, withSave, enterZone } from './fixtures.mjs';
 import path from 'node:path';
+import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const URL_V2 = pathToFileURL(path.resolve('dist-test/v2/index.html')).href;
@@ -279,19 +280,18 @@ test('V2 배포본(dist/v2/index.html): 전역 누출 없이 정상 부팅 · �
   expect(errs).toEqual([]);
 });
 
-test('V1 메인페이지(dist/index.html): V2 페이스리프트 소개 모달 & /v2/ 이동 링크 동작', async ({ page }) => {
+// 12/21 사용자 「v2 이동 링크는 삭제」: 메인판엔 V2 소개 모달·이동 버튼이 없어야 함 (빌드가 src-v2/v1-v2-promo.* 를 더는 안 넣음)
+test('V1 메인페이지(dist/index.html): V2 소개 모달·/v2/ 이동 링크 없음', async ({ page }) => {
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
   const URL_V1_PROD = pathToFileURL(path.resolve('dist/index.html')).href;
   await page.goto(URL_V1_PROD);
   await expect(page.locator('#title')).toBeVisible();
-  await expect(page.locator('#v1ToV2Btn')).toBeVisible();
-  await page.locator('#v1ToV2Btn').click();
-  await expect(page.locator('#v1V2Modal')).toBeVisible();
-  await expect(page.locator('#v1V2Modal')).not.toContainText('메이플');
-  await expect(page.locator('#v1V2GoLink')).toHaveAttribute('href', './v2/');
-  await page.locator('#v1V2Modal button[data-v1v2="close"]').first().click();
-  await expect(page.locator('#v1V2Modal')).toBeHidden();
+  await page.waitForTimeout(800);
+  await expect(page.locator('#v1ToV2Btn')).toHaveCount(0);
+  await expect(page.locator('#v1V2Modal')).toHaveCount(0);
+  await expect(page.locator('a[href*="v2/"]')).toHaveCount(0);
+  expect(fs.readFileSync(path.resolve('dist/index.html'), 'utf8')).not.toContain('v1V2GoLink');
   expect(errs).toEqual([]);
 });
 

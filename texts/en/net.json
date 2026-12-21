@@ -20,7 +20,7 @@
  "net/account.19": "Couldn't log in: ",
  "net/account.20": " runs",
  "net/account.21": "To protect this Heesu's (Lv.{lv}) progress, please <b>link a Google or Kakao account</b>.<br>Once linked, just log in to keep playing even after changing devices or clearing your browser.",
- "net/account.22": "To start Heesu & Bori's adventure, please <b>link a Google or Kakao account</b>.<br>Your progress is saved to the account so you can continue on any device.",
+ "net/account.22": "<b>Link a Google or Kakao account</b> to save your progress to it and continue on any device.<br>You can also start right away without logging in.",
  "net/account.23": "Link this Heesu",
  "net/account.24": "Start fresh",
  "net/account.25": "Link",
@@ -522,5 +522,10 @@
  "net/party.9": "Waiting for one more…",
  "net/party.10": "Starts as soon as the leader departs",
  "net/party.11": "Leave party",
- "net/rank.63": "Purchase arrived!"
+ "net/rank.63": "Purchase arrived!",
+ "net/account.36": "Start without logging in",
+ "net/account.37": "I'll link later",
+ "net/account.38": "Until you link, progress stays on this device only<br>Link anytime in ⚙ Settings → Device Transfer · Account",
+ "net/pvp.58": "That nickname has words that aren't allowed. Please choose another one",
+ "net/board.41": "Only Heesus with a ranking nickname can post. You can pick one after finishing the first-steps guide"
 }

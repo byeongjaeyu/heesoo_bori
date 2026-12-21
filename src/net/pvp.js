@@ -26,7 +26,7 @@ import { showTitle } from '../ui/lobby.js';
 import { RK, rankTab, seasonBar, seasonLoad } from './rank.js';
 import { dailyAdd } from '../features/daily.js';
 import { achTag } from '../features/achv.js';
-import { powerOf } from '../core/rules.js';
+import { BAD_WORDS, NICK_RESERVED, powerOf } from '../core/rules.js';
 import { tt } from '../sys/i18n.js';
 
 export const SB_URL = 'https://ujxuzduomfssguibnjux.supabase.co';
@@ -49,7 +49,13 @@ export function sbInit() {
   SBP.catch(() => { SBP = null; });
   return SBP;
 }
-export function pvErr(e) { const m = (e && (e.message || e.msg)) || String(e); if (/anonymous/i.test(m)) return tt('net/pvp.1'); if (/import|fetch|network|Failed/i.test(m)) return tt('net/pvp.2'); if (/duplicate|unique/i.test(m)) return tt('net/pvp.3'); if (/hb:moved/.test(m)) return tt('net/pvp.4'); if (/hb:invalid/.test(m)) return tt('net/pvp.5'); if (/hb:nickname/.test(m)) return tt('net/pvp.6'); if (/too fast|rate/i.test(m)) return tt('net/pvp.7'); return m.slice(0, 80); }
+export function pvErr(e) { const m = (e && (e.message || e.msg)) || String(e); if (/anonymous/i.test(m)) return tt('net/pvp.1'); if (/import|fetch|network|Failed/i.test(m)) return tt('net/pvp.2'); if (/duplicate|unique/i.test(m)) return tt('net/pvp.3'); if (/hb:moved/.test(m)) return tt('net/pvp.4'); if (/hb:invalid/.test(m)) return tt('net/pvp.5'); if (/hb:badnick/.test(m)) return tt('net/pvp.58'); if (/hb:nickname/.test(m)) return tt('net/pvp.6'); if (/too fast|rate/i.test(m)) return tt('net/pvp.7'); return m.slice(0, 80); }
+let NICK_BAD_RE = /** @type {RegExp|null} */ (null);
+/** 닉네임에 욕설·운영자 사칭이 들어 있는지 (12/21 디시 공개 전 — 글자 사이 띄어쓰기·숫자·기호도 걸림, 서버 hb_submit_fighter 도 같은 단어로 거절) */
+export function nickBad(s) {
+  if (!NICK_BAD_RE) NICK_BAD_RE = new RegExp([...BAD_WORDS, ...NICK_RESERVED].map(w => [...w].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\d._\\-*~!@#^]*')).join('|'), 'i');
+  return NICK_BAD_RE.test(String(s || ''));
+}
 
 // ---------- 내 희수 스냅샷 ----------
 export function pvpSnap() {
@@ -113,6 +119,7 @@ export function pvpNickBox(first) {
 }
 export async function pvpNickSave() {
   const v = $('#pvpNickIn').value.trim(); if (v.length < 2 || v.length > 10) { $('#pvpNickMsg').textContent = tt('net/pvp.28'); return; }
+  if (nickBad(v)) { $('#pvpNickMsg').textContent = tt('net/pvp.58'); return; }
   $('#pvpNickMsg').textContent = tt('net/pvp.29');
   const joining = RK.joining, keep = G.pd, pd = keep || loadGame() || newPD();
   try {

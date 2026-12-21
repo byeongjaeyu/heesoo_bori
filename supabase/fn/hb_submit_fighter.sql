@@ -34,8 +34,12 @@ begin
   select * into old from hb_fighters f where f.user_id = me;
   if not found then
     if p_nick is null then return jsonb_build_object('ok', false, 'reason', 'nickname'); end if;
+    if trim(p_nick) ~* {{nickRe}} then return jsonb_build_object('ok', false, 'reason', 'badnick'); end if;
     insert into hb_fighters(user_id, nickname, snap, power, sid) values (me, trim(p_nick), p_snap, pw, v_sid);
   else
+    if nullif(trim(p_nick), '') is not null and lower(trim(p_nick)) <> lower(old.nickname) and trim(p_nick) ~* {{nickRe}} then
+      return jsonb_build_object('ok', false, 'reason', 'badnick');
+    end if;
     if old.updated_at > now() - interval '1 hour' and pw > old.power * 2 + 1000 then
       insert into hb_flags(user_id, kind, detail) values (me, 'jump', jsonb_build_object('from', old.power, 'to', pw, 'nick', old.nickname));
     end if;

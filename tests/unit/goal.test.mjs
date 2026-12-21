@@ -72,6 +72,12 @@ describe('광장 채팅', () => {
     expect(g.plazaClean('반가워요')).toBe('반가워요');
     expect([...g.plazaClean('가'.repeat(100))].length).toBe(60);
   });
+  test('닉네임 필터 (12/21): 욕설·운영자 사칭은 거절 (글자 사이 기호·숫자도), 보통 닉네임은 통과 · 서버 정규식도 같은 단어', async () => {
+    for (const n of ['씨발희수', 'ㅅ1ㅂ', '운 영 자', '관리자보리', 'FuCk', '시.발']) expect(g.nickBad(n)).toBe(true);
+    for (const n of ['원조희수', '이신모찌', '테브', '안녀엉', '보히보리', 'ㅇㅇ', '귀요미여신희수']) expect(g.nickBad(n)).toBe(false);
+    const { RULES, BAD_WORDS, NICK_RESERVED } = await import('../../src/core/rules.js');
+    for (const w of [...BAD_WORDS, ...NICK_RESERVED]) expect(RULES.nickRe).toContain([...w][0]);
+  });
   test('말풍선 줄바꿈: 12자씩 최대 3줄', () => {
     expect(g.plazaWrap('가'.repeat(30), 12)).toHaveLength(3);
     expect(g.plazaWrap('가'.repeat(50), 12)[2].endsWith('…')).toBe(true);

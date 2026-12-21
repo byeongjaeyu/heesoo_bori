@@ -5,7 +5,16 @@
 //    → 그 파일을 운영 DB 에 실행해야 서버가 바뀜 (tests/unit/sql.test.mjs 가 생성본이 최신인지 검사).
 // 이 파일은 다른 파일을 import 하지 않음 (빌드 스크립트가 node 로 바로 읽음).
 
+/** 욕설 필터 단어 (광장 채팅·게시판 ♡ 바꾸기, 닉네임 거절 — net/plaza.js). 화면 문구 아님 */
+export const BAD_WORDS = ['씨발', '시발', '씨팔', '시팔', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '븅신', '좆', '존나', '졸라', 'ㅈㄴ', '개새끼', '개새', '새끼', '지랄', 'ㅈㄹ', '미친놈', '미친년', '엠창', '느금', '니애미', '니미', '애미', '애비', '닥쳐', '꺼져', '등신', '찐따', 'fuck', 'shit', 'bitch'];
+/** 닉네임으로 못 쓰는 말 (운영자 사칭, 12/21 디시 공개 전) */
+export const NICK_RESERVED = ['운영자', '관리자', '운영진'];
+/** 글자 사이에 띄어쓰기·숫자·기호를 넣어도 걸리게: 서버(Postgres ~*)용 정규식 */
+const pgBadRe = words => words.map(w => [...w].join('[[:space:][:digit:]._*~!@#^-]*')).join('|');
+
 export const RULES = {
+  /** 닉네임 거절 정규식 (서버 hb_submit_fighter — 새로 정하거나 바꿀 때만 검사) = BAD_WORDS + NICK_RESERVED */
+  nickRe: pgBadRe([...BAD_WORDS, ...NICK_RESERVED]),
   /** 전투력 = 공격×atk + HP×hp + 방어×def + 치명×crit + (이동-1)×spd + 보리(bori + (보리 배수-1)×boriMul) + 스킬 4종 Lv×sk + 멘헤라 Lv×menhera + (스킬 위력-1)×skm (서버 hb_power) */
   power: { atk: 4, hp: 0.5, def: 6, crit: 300, spd: 150, bori: 50, boriMul: 300, sk: 12, menhera: 40, skm: 600 },
   /** 랭킹 등록 스냅샷 값 상한 (서버 hb_submit_fighter) — lv·enh 는 게임 MAX_LV·BRK_MAX 와 같아야 함(테스트) */

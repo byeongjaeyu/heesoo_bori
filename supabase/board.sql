@@ -33,6 +33,8 @@ begin
   if u is null then raise exception 'hb:auth'; end if;
   if p_kind not in ('bug', 'idea', 'etc') then return jsonb_build_object('ok', false, 'reason', 'kind'); end if;
   if char_length(b) < 2 or char_length(b) > 500 then return jsonb_build_object('ok', false, 'reason', 'len'); end if;
+  -- 12/21 디시 공개 전: 로그인 없이 시작한 희수도 생겨서, 글쓰기는 랭킹 닉네임을 정한(숨김 아닌) 희수만 (일회용 익명 계정 도배 막기)
+  if not exists (select 1 from hb_fighters f where f.user_id = u and not coalesce(f.hidden, false)) then return jsonb_build_object('ok', false, 'reason', 'nick'); end if;
   if (select count(*) from hb_posts where user_id = u and created_at > now() - interval '10 minutes') >= 3
      or (select count(*) from hb_posts where user_id = u and created_at > now() - interval '1 day') >= 20 then
     return jsonb_build_object('ok', false, 'reason', 'rate'); end if;

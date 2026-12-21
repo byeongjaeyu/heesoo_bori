@@ -181,13 +181,9 @@ export async function renderEdition(name, { globals = false } = {}) {
       .replace(/Galmuri11/g, 'V2Game');
     css = css + '\n' + fs.readFileSync(path.join(ROOT, 'src-v2', 'v2.css'), 'utf8');
     html = html.replace('<body>', '<body class="v2">');
-  } else if (name === 'main') {
-    const promoJs = fs.readFileSync(path.join(ROOT, 'src-v2', 'v1-v2-promo.js'), 'utf8');
-    const initMarker = '\ninit();\n';
-    if (!js.includes(initMarker)) throw new Error('v1-promo: init() marker not found');
-    js = js.replace(initMarker, '\n' + promoJs + '\ninit();\n');
-    css = css + '\n' + fs.readFileSync(path.join(ROOT, 'src-v2', 'v1-v2-promo.css'), 'utf8');
   }
+  // 12/21 사용자 「v2 이동 링크는 삭제」(디시 공개 전): 메인판에 넣던 V2 소개 모달·이동 버튼(src-v2/v1-v2-promo.js·css)을 더는 넣지 않음.
+  // src-v2 파일은 그대로 둠(V2 는 사용자가 직접 작업 중). 다시 넣으려면 여기서 main 에디션일 때 두 파일을 init() 앞·css 뒤에 붙이면 됨.
   const font = e.v2 ? await buildV2FontCss(js + css + html) : await buildFontCss(js + css + html);
   const jsG = js.replace("'use strict';\n", `'use strict';\nconst FORCE_EASY = ${e.forceEasy};\n`), jsE = globals ? jsG : wrapJs(jsG);
   html = html.replace('/*@@FONT@@*/', () => font.css).replace('/*@@CSS@@*/', () => css).replace('/*@@JS@@*/', () => jsE);
