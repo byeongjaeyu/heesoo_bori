@@ -143,6 +143,16 @@ export function renderGame() {
     if (f.k === 'circle') { ctx.fillStyle = `rgba(255,60,90,${0.14 + 0.12 * Math.sin(f.t * 20)})`; pEll(ctx, f.x, f.y, f.r, Math.round(f.r * 0.6), ctx.fillStyle); pEll(ctx, f.x, f.y, Math.max(1, Math.round(f.r * p)), Math.max(1, Math.round(f.r * 0.6 * p)), 'rgba(255,60,90,0.28)'); pRingE(f.x, f.y, f.r, f.r * 0.6, 'rgba(255,40,70,0.9)'); }
     else if (f.k === 'healzone') { const fade = Math.min(1, (f.dur - f.t) / 0.8), pu = 0.5 + 0.5 * Math.sin(f.t * 5); ctx.globalAlpha = fade; pEll(ctx, f.x, f.y, f.r, Math.round(f.r * 0.6), `rgba(255,170,215,${0.18 + 0.08 * pu})`); pRingE(f.x, f.y, f.r, f.r * 0.6, '#ff9fcf'); pRingE(f.x, f.y, f.r - 3, (f.r - 3) * 0.6, 'rgba(255,255,255,0.7)');
       for (let i = 0; i < 6; i++) { const k = (f.t * 0.7 + i / 6) % 1, a = i * 1.7; const hx = f.x + Math.cos(a) * f.r * 0.6, hy = f.y + Math.sin(a) * f.r * 0.35 - k * 18; ctx.globalAlpha = fade * (1 - k); fr(hx - 1, hy, 3, 1, '#7cf07c'); fr(hx, hy - 1, 1, 3, '#7cf07c'); } ctx.globalAlpha = 1; }
+    else if (f.k === 'ultzone') { // 보스 던전 필살기 「심판」: 맵 전체 빨강 + 안전지대(초록) (play/dbult.js)
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, f.W, f.H); for (const h of f.holes) ctx.ellipse(h.x, h.y, f.r, f.r * 0.6, 0, 0, Math.PI * 2, true);
+      ctx.fillStyle = `rgba(255,30,60,${0.16 + 0.22 * p + 0.06 * Math.sin(f.t * 18)})`; ctx.fill('evenodd'); ctx.restore();
+      for (const h of f.holes) { pEll(ctx, h.x, h.y, f.r, Math.round(f.r * 0.6), `rgba(124,240,124,${0.22 + 0.12 * Math.sin(f.t * 10)})`); pRingE(h.x, h.y, f.r, f.r * 0.6, 'rgba(60,200,90,0.95)'); } }
+    else if (f.k === 'ultrect') { ctx.fillStyle = `rgba(255,30,60,${0.14 + 0.26 * p + 0.06 * Math.sin(f.t * 20)})`; ctx.fillRect(f.x, f.y, f.w, f.h); ctx.fillStyle = 'rgba(255,40,70,0.9)'; ctx.fillRect(f.x, f.y, f.w, 2); ctx.fillRect(f.x, f.y + f.h - 2, f.w, 2); ctx.fillRect(f.x, f.y, 2, f.h); ctx.fillRect(f.x + f.w - 2, f.y, 2, f.h); }
+    else if (f.k === 'ultbeam') { for (const a of f.ang) { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(a);
+      const i0 = f.in || 0, L0 = f.len - i0;
+      if (f.live) { ctx.fillStyle = 'rgba(255,60,90,0.55)'; ctx.fillRect(i0, -f.w / 2, L0, f.w); ctx.fillStyle = 'rgba(255,240,245,0.9)'; ctx.fillRect(i0, -3, L0, 6); }
+      else { ctx.fillStyle = `rgba(255,60,90,${0.1 + 0.15 * Math.sin(f.t * 16) ** 2})`; ctx.fillRect(i0, -f.w / 2, L0, f.w); ctx.fillStyle = 'rgba(255,40,70,0.85)'; ctx.fillRect(i0, -f.w / 2, L0, 1); ctx.fillRect(i0, f.w / 2 - 1, L0, 1); }
+      ctx.restore(); } }
     else if (f.k === 'line') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.fillStyle = `rgba(255,60,90,${0.12 + 0.18 * p})`; ctx.fillRect(0, -f.w / 2, f.len, f.w); ctx.fillStyle = 'rgba(255,40,70,0.85)'; ctx.fillRect(0, -f.w / 2, f.len * p, 1); ctx.fillRect(0, f.w / 2 - 1, f.len * p, 1); ctx.restore(); }
   }
   // draw list

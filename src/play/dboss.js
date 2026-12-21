@@ -28,6 +28,7 @@ import { rewardCards } from '../net/rank.js';
 import { raidBossURL } from '../net/raid.js';
 import { buddySpawn } from '../net/buddy.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
+import { ULT_LV, dbultUpdate } from './dbult.js';
 import { partyCancelQ, partyEnd, partyJoinQ, partyMates, partyQueued, partyRender, partyStartGo, partyUpdate } from '../net/party.js';
 import { playCut } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
@@ -79,6 +80,7 @@ export function dbossInfo(id) {
   $('#dbossBody').innerHTML = `<div class="dbtop"><img src="${raidBossURL(def.boss)}" alt=""><div><b>${esc(m.name)}</b><p>${esc(def.desc)}</p></div></div>`
     + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time / 60, v5: (def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '') + (def.stat.pct ? `<li>${tt('play/dboss.27', { p: Math.round(def.stat.pct * 100) })}</li>` : '') })
     + tt('play/dboss.2', { v1: def.reward.gold.toLocaleString(), stones: def.reward.stones, first: def.reward.first, v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) })
+    + (ULT_LV[id] ? tt('play/dboss.37', { v1: ULT_LV[id], v2: ULT_LV[id] >= 2 ? tt('play/dboss.35') : '', v3: ULT_LV[id] >= 3 ? tt('play/dboss.36') : '' }) : '')
     + `<div class="dbsec"><b>${esc(S.name)}</b><div class="dbitems">${S.ids.map(card).join('')}</div>${S.tierTxt.map(t => `<i class="eqtier">${esc(t)}</i>`).join('')}</div>`
     + (def.drop.imm && immIds(def).length ? immSecHtml(def, card) : '')
     + `<p class="dbrec">${clr ? tt('play/dboss.3', { clr }) : tt('play/dboss.4')}</p>`
@@ -116,6 +118,7 @@ export function dbossUpdate(dt) {
   const V = G.dboss; if (!V || V.over || G.state !== 'play') return;
   if (G.auto) autoOff(tt('play/dboss.11'));
   if (V.party) partyUpdate(dt);
+  dbultUpdate(dt);
   V.t -= dt; if (V.t <= 0) { V.t = 0; dbossEnd(false, tt('play/dboss.12')); }
 }
 export function dbossEnd(win, why) {

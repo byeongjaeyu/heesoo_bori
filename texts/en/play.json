@@ -249,5 +249,18 @@
  "play/dboss.31": "D{v1} {v2}",
  "play/dboss.32": "<div class=\"dbsec imm\"><b>Immortal \"{v1}\" · {v2}% per clear</b><div class=\"dbitems\">{v3}</div><p>This dungeon drops {v4} · other pieces drop elsewhere ({where})</p>{v5}<p class=\"dbfate\">Immortal gear at Limit Break +30 can be promoted to Destiny in the Gear tab</p></div>",
  "play/dboss.33": "<button class=\"btn dbgo dbparty\" data-db=\"party\">Party challenge (2–4 · Live)</button>",
- "play/dboss.34": "<p class=\"dbrec dbmates\">Fought with: {v1}</p>"
+ "play/dboss.34": "<p class=\"dbrec dbmates\">Fought with: {v1}</p>",
+ "play/dbult.1": "Now I'm REALLY mad!!",
+ "play/dbult.2": "Boss HP below 15%",
+ "play/dbult.3": "Enraged! Ultimates come faster",
+ "play/dbult.4": "Everyone down to 1%!",
+ "play/dbult.5": "Ultimate · Judgment",
+ "play/dbult.6": "Get to the green safe zone!",
+ "play/dbult.7": "Half the room, then the other half!",
+ "play/dbult.8": "Run~ I'm right behind you!",
+ "play/dbult.9": "Spinning lasers!",
+ "play/dbult.10": "Bullet hell!",
+ "play/dboss.35": " · <em>Spinning Lasers</em> (50% per touch)",
+ "play/dboss.36": " · <em>Bullet Hell</em>",
+ "play/dboss.37": "<div class=\"dbsec dbult\"><b>Ultimates · Tier {v1}</b><p>The boss uses ultimates now and then. <em>Judgment</em> (99% max HP outside the safe zone) · <em>Half Slam</em>·<em>Chase Marks</em> (50%){v2}{v3}. Judgment at 50% HP, enraged below 15%!</p></div>"
 }

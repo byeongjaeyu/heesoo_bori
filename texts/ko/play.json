@@ -61,6 +61,9 @@
  "play/dboss.32": "<div class=\"dbsec imm\"><b>불멸 「{v1}」 · 클리어마다 {v2}%</b><div class=\"dbitems\">{v3}</div><p>이 던전에선 {v4} · 나머지 부위는 다른 던전에서 ({where})</p>{v5}<p class=\"dbfate\">한계 돌파 +30 불멸은 장비 탭에서 「운명」 등급으로 올릴 수 있어요</p></div>",
  "play/dboss.33": "<button class=\"btn dbgo dbparty\" data-db=\"party\">파티로 도전 (2~4명 · 실시간)</button>",
  "play/dboss.34": "<p class=\"dbrec dbmates\">함께한 희수: {v1}</p>",
+ "play/dboss.35": " · <em>회전 레이저</em>(닿을 때마다 50%)",
+ "play/dboss.36": " · <em>탄막 지옥</em>",
+ "play/dboss.37": "<div class=\"dbsec dbult\"><b>필살 패턴 · {v1}단계</b><p>보스가 가끔 필살기를 써요. <em>심판</em>(안전지대 밖 최대 HP 99%) · <em>반쪽 강타</em>·<em>추적 표식</em>(50%){v2}{v3}. 체력 50%에서 심판, 15% 아래는 광폭화!</p></div>",
  "play/drops.1": "강화석 +",
  "play/drops.2": "{name} 획득! 최고급 보양식",
  "play/drops.3": "보리",
@@ -249,5 +252,15 @@
  "play/zone.53": "아빠가 달려와서 어린 희수를 일으켜줬어요! (HP {v1}%{v2})",
  "play/zone.54": "스킬 진화! ",
  "play/zone.55": " (스킬 탭에서 기본형으로 돌릴 수 있어요)",
- "play/zone.56": "{v1}분 안에 {max}번 쓰러져서 자동사냥을 멈췄어요. 강화하거나 앞 스테이지에서 해 보세요"
+ "play/zone.56": "{v1}분 안에 {max}번 쓰러져서 자동사냥을 멈췄어요. 강화하거나 앞 스테이지에서 해 보세요",
+ "play/dbult.1": "이제 진짜 화났어!!",
+ "play/dbult.2": "보스 체력 15% 아래",
+ "play/dbult.3": "광폭화! 필살기가 더 자주 와요",
+ "play/dbult.4": "전부 다 1%로 만들어 주지!",
+ "play/dbult.5": "필살기 · 심판",
+ "play/dbult.6": "초록 안전지대로!",
+ "play/dbult.7": "반쪽씩 날려 버린다!",
+ "play/dbult.8": "도망쳐 봐~ 따라간다!",
+ "play/dbult.9": "레이저 회전!",
+ "play/dbult.10": "탄막 지옥이다!"
 }

@@ -932,3 +932,4 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .paycard .paybuy{min-width:86px;padding:6px 10px}.paycard.own{opacity:.7}
 .payown{font-style:normal;font-size:12px;background:#e9e2e6;border-radius:8px;padding:4px 8px}
 .paynote{font-size:11px;color:#7a6a74;line-height:1.5}.paynote p{margin:4px 0}.paybiz{font-size:10px;color:#9a8a94;margin-top:6px}
+.dbult{border-color:#ff3a5a!important;background:#fff0f2}.dbult p{margin:4px 0 0;font-size:12px}.dbult em{font-style:normal;font-weight:bold;color:#d61f45}
