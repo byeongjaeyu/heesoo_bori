@@ -32,6 +32,25 @@ describe('장비 재련', () => {
     const ks = pd.ref.starstick.lines.map(l => l.k); expect(new Set(ks).size).toBe(1);
     const st1 = g.G.st.atk; pd.ref.starstick.lines = [{ k: 'atkP', v: 10, g: 2, x: 1 }, { k: 'atkP', v: 10, g: 2, x: 1 }, { k: 'atkP', v: 10, g: 2, x: 1 }]; g.calcStats(); expect(g.refSum(pd).atkP).toBe(30); expect(g.G.st.atk).toBeGreaterThan(st1);
   });
+  test('부위별 옵션 (12/22): 공격력은 무기·장갑, 골드는 신발·가방·보리 장난감 — 굴려도 그 부위 옵션만 · 공공공은 그대로 가능 · 예전 옵션은 유지', () => {
+    expect(Object.keys(g.REF_POOL).sort()).toEqual([...g.SLOTS, ...g.BSLOTS].sort());
+    for (const sl of g.SLOTS) { expect(g.REF_POOL[sl]).toHaveLength(4); expect(new Set(g.REF_POOL[sl]).size).toBe(4); }
+    for (const k of g.REF_KEYS) expect(g.refSlotsOf(k).length, k).toBeGreaterThan(0);
+    expect(g.refSlotsOf('atkP')).toEqual(['weapon', 'glove']); expect(g.refSlotsOf('goldP')).toEqual(['shoes', 'bag', 'btoy']);
+    const pick = sl => Object.keys(g.ITEMS).find(id => g.ITEMS[id].slot === sl && !g.ITEMS[id].start && g.ITEMS[id].rar >= 4);
+    for (const sl of [...g.SLOTS, ...g.BSLOTS]) {
+      const id = pick(sl), pd = fresh({ lv: 50, gold: 1e12, boriJoined: true }); pd.inv[id] = 1; const seen = new Set();
+      for (let i = 0; i < 120; i++) { g.refine(id); for (const l of pd.ref[id].lines) seen.add(l.k); }
+      expect([...seen].sort(), sl).toEqual([...g.REF_POOL[sl]].sort());
+    }
+    // 예전에 모자에 붙은 공격력: 효과 그대로, 잠그면 다시 굴려도 남음
+    const hat = pick('hat'), pd = fresh({ lv: 50, gold: 1e12 }); pd.inv[hat] = 1; pd.eq.hat = hat;
+    pd.ref = { [hat]: { n: 1, lines: [{ k: 'atkP', v: 15, g: 3, x: 1, lk: 1 }, { k: 'atkP', v: 10, g: 2, x: 1 }, { k: 'hpP', v: 5, g: 0, x: 1 }] } };
+    expect(g.refSum(pd).atkP).toBe(25); expect(g.refOld(g.ITEMS[hat], pd.ref[hat].lines[0])).toBe(true); expect(g.refOld(g.ITEMS[hat], pd.ref[hat].lines[2])).toBe(false);
+    g.G.pd = pd; g.refine(hat); expect(pd.ref[hat].lines[0]).toMatchObject({ k: 'atkP', v: 15 }); expect(pd.ref[hat].lines.slice(1).every(l => g.REF_POOL.hat.includes(l.k))).toBe(true);
+    // 다른 부위에서 고른 자동 재련 목표(공격력)로 모자를 굴려도 「아무거나」로 쳐서 골드를 다 쓰지 않음
+    pd.refAim = { k: 'atkP', g: 1, n: 1000 }; pd.ref[hat].lines = []; const r = g.refineAuto(hat); expect(r.hit).toBeTruthy(); expect(r.n).toBeLessThan(200);
+  });
   test('옵션 등급마다 값이 겹치지 않고 크게 벌어짐 (12/15): 공격 일반 2~4.4 · 희귀 5~7.4 · 전설 8.3~11 · 신화 12.8~17', () => {
     const G2 = g.REF_GRADE; for (let i = 1; i < G2.length; i++) expect(G2[i].a).toBeGreaterThan(G2[i - 1].b);
     const rng = gi => [2 + 6 * G2[gi].a, 2 + 6 * G2[gi].b].map(v => Math.round(v * 10) / 10);

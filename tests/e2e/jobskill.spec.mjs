@@ -103,13 +103,14 @@ test('직업 균형: 커리어우먼 쿨타임·야근 · 새신부 보스 퍼�
     return [Math.round(cd1 / cd0 * 100) / 100, r, Math.round(G.P.cds.smash * 10) / 10];
   });
   expect(c).toEqual([0.85, 2, 1]); // 0.5초에 1초 줄어듦
-  // 던지는 무기(커리어우먼): 스매싱이 준비돼 있으면 붙고, 아니면 거리를 둠
+  // 던지는 무기: 낚시왕(참돔 싸대기 = 붙어야 맞음)은 준비되면 붙고, 아니면 거리를 둠 · 커리어우먼(결재 도장 = 사거리 130)은 안 붙고 멀리서 바로 씀 (12/22)
   const dv = await page.evaluate(() => {
-    delete G.P.buffs.overtime; delete G.P.buffs.tired; calcStats(); G.enemies = []; const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + 70, G.P.y); e.spawnT = 0; e.hp = e.maxHp = 1e9;
-    G.pd.skills = Object.assign({}, G.pd.skills, { smash: 5, flash: 5 }); G.auto = true; G.P.cds = {}; G.P.mp = G.st.mp; G.P.castT = 0; autoTick(1 / 60); const toward = G.autoMove && G.autoMove[0] > 0.5;
-    G.P.cds = { smash: 9, flash: 9 }; G.P.x = e.x - 30; autoTick(1 / 60); const away = G.autoMove && G.autoMove[0] < 0; G.auto = false; return [toward, away];
+    const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + 70, G.P.y); G.enemies = [e]; e.spawnT = 0; e.hp = e.maxHp = 1e9; G.drops = []; G.pd.eq.weapon = addItem(G.pd, 'pv_ring'); G.pd.skills = Object.assign({}, G.pd.skills, { smash: 5, flash: 5 });
+    const set = (job, cds, d) => { G.pd.job = job; delete G.P.buffs.overtime; delete G.P.buffs.tired; calcStats(); G.P.hp = G.st.hp; G.P.mp = G.st.mp; G.P.castT = 0; G.P.cds = cds; G.P.x = e.x - d; G.auto = true; autoTick(1 / 60); };
+    set('fish', {}, 70); const toward = G.autoMove && G.autoMove[0] > 0.5; set('fish', { smash: 9, flash: 9, nag: 9, menhera: 9 }, 30); const away = G.autoMove && G.autoMove[0] < 0;
+    set('career', { nag: 9, menhera: 9 }, 70); for (let i = 0; i < 90 && !(G.P.cds.smash > 0); i++) autoTick(1 / 60); const far = G.P.cds.smash > 0 && Math.abs(G.P.x - e.x) > 60; G.auto = false; return [toward, away, far];
   });
-  expect(dv).toEqual([true, true]);
+  expect(dv).toEqual([true, true, true]);
   // 새신부: 보스 퍼센트 피해(던전 3번부터)·필살기 피해 -25%
   const b = await page.evaluate(() => {
     G.pd.job = 'bride'; calcStats(); G.P.hp = G.st.hp; G.P.shield = 0; G.P.vowT = 0; G.P.inv = 0;

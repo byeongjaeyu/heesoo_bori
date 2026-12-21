@@ -23,7 +23,21 @@ const REF_OPT = {
   crit: { n: tt('core/refine.4'), lo: 1, hi: 4 }, critD: { n: tt('core/refine.5'), lo: 5, hi: 20 }, spdP: { n: tt('core/refine.6'), lo: 2, hi: 6 },
   bossP: { n: tt('core/refine.7'), lo: 3, hi: 12 }, goldP: { n: tt('core/refine.8'), lo: 5, hi: 20 }, boriP: { n: tt('core/refine.9'), lo: 3, hi: 12 }
 };
-export const REF_POOL_H = ['atkP', 'defP', 'hpP', 'crit', 'critD', 'spdP', 'bossP', 'goldP'], REF_POOL_B = ['boriP', 'hpP', 'bossP', 'goldP'];
+/** 부위마다 붙을 수 있는 옵션 (12/22 사용자 「모든 장비에 공공공이면 무조건 이득 — 장비당 뜨는 옵션을 제한해줘」).
+ *  공격력은 무기·장갑에만, 골드 획득은 신발·가방·보리 장난감에만. 같은 옵션 여러 줄(공공공)은 그 부위 안에서 그대로 가능.
+ *  예전에 다른 부위에 붙은 줄은 효과 그대로 두고(소급 안 함) 다시 굴릴 때만 새 표로 나옴 — refOld */
+export const REF_POOL = {
+  weapon: ['atkP', 'crit', 'critD', 'bossP'], glove: ['atkP', 'crit', 'critD', 'defP'], lens: ['crit', 'critD', 'bossP', 'hpP'],
+  hat: ['crit', 'bossP', 'defP', 'hpP'], armor: ['bossP', 'defP', 'hpP', 'spdP'],
+  shoes: ['spdP', 'goldP', 'defP', 'hpP'], bag: ['goldP', 'spdP', 'defP', 'hpP'],
+  bcloth: ['boriP', 'defP', 'hpP'], btoy: ['boriP', 'bossP', 'goldP']
+};
+export const refPool = it => REF_POOL[it.slot] || REF_POOL.weapon;
+/** 이 장비엔 이제 안 나오는 예전 옵션인지 */
+export const refOld = (it, l) => !refPool(it).includes(l.k);
+/** 옵션 k 가 붙는 부위들 */
+export const refSlotsOf = k => Object.keys(REF_POOL).filter(sl => REF_POOL[sl].includes(k));
+export const REF_KEYS = Object.keys(REF_OPT);
 /** 옵션 등급 (확률 p · 값 = lo + (hi - lo) × [a, b]) — 12/15 사용자 「등급마다 격차를 좀 둬」: 일반은 그대로, 희귀·전설·신화를 크게 벌림 (공격 기준 일반 2~4.4 · 희귀 5~7.4 · 전설 8.3~11 · 신화 12.8~17) */
 export const REF_GRADE = [{ n: tt('core/refine.10'), p: 0.70, a: 0, b: 0.4 }, { n: tt('core/refine.11'), p: 0.22, a: 0.5, b: 0.9 }, { n: tt('core/refine.12'), p: 0.07, a: 1.05, b: 1.5 }, { n: tt('core/refine.13'), p: 0.01, a: 1.8, b: 2.5 }];
 /** 12/15 전 표 — 그때 뽑은 줄(x 없음)을 같은 자리 비율로 새 표 값으로 올림(`refUp`, 내려가지는 않음) */

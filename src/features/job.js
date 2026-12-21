@@ -12,7 +12,7 @@ import { ITEMS, SLOTS, defOf } from '../core/data.js';
 import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
 import { calcStats, ownsDef } from '../core/items.js';
-import { JOBS, JOB_SK, JOB_BETA, JOB_COST, JOB_GIFT, JOB_LV, jobCanPay, jobOf, jobSet, JOB_BADGE } from '../core/job.js';
+import { JOBS, JOB_FORM, JOB_SK, JOB_BETA, JOB_COST, JOB_GIFT, JOB_LV, jobCanPay, jobOf, jobSet, JOB_BADGE } from '../core/job.js';
 import { itemURL } from '../draw/render.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox, renderMenu } from '../ui/menu.js';
@@ -43,6 +43,7 @@ export function jobHtml(pd) {
     const btn = !lvOk ? tt('features/job.20', { JOB_LV }) : on ? tt('features/job.21')
       : `<button class="btn pk sm" data-m="job" data-v="${id}">${cur ? tt('features/job.22') : tt('features/job.23')}</button>`;
     h += `<div class="jobc${on ? ' on' : ''}" style="--jc:${J.color}"><div class="jhd"><img src="${iconURL('jb_' + id, ICONS[J.icon])}" alt=""><div><b>${J.full}</b><small>「${J.flavor}」</small></div>${btn}</div>`
+      + tt('features/job.32', { v1: Object.values(JOB_FORM[id]).map(F => `<span class="jfi"><img src="${iconURL('sk_' + F.icon, ICONS[F.icon])}" alt=""><span><b>${F.name}</b><small>${F.tip}</small></span></span>`).join('') })
       + tt('features/job.30', { sk: JOB_SK[id].sk, skTxt: JOB_SK[id].skTxt, mp: JOB_SK[id].mp, cd: JOB_SK[id].cd })
       + tt('features/job.31', { sys: JOB_SK[id].sys, sysTxt: JOB_SK[id].sysTxt })
       + tt('features/job.24', { always: J.always })

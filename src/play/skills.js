@@ -11,7 +11,9 @@ import { bubble, burst, collide, dealDamage, dirOf, nearestEnemy, word } from '.
 import { toast } from '../ui/dialog.js';
 import { guideEv } from '../features/guide.js';
 import { tt } from '../sys/i18n.js';
-import { skEvo } from '../core/chapter.js';
+import { skEvo, skEvoOpen } from '../core/chapter.js';
+import { JF_COL, jobForm } from '../core/job.js';
+import { jobFormCast, jobUltStart, jobUltTick } from './jobform.js';
 
 export function trySkill(id) {
   const lv = sk(id), S = SKILLS[id], P = G.P;
@@ -19,9 +21,16 @@ export function trySkill(id) {
   if ((P.cds[id] || 0) > 0) return;
   if (P.mp < S.mp) { toast(tt('play/skills.2'), 'warn'); sfx('warn'); return; }
   P.mp -= S.mp; P.cds[id] = S.cd(lv) * ((G.st && G.st.cdMul) || 1); P.idleT = 0;
-  const keepAtk = G.st.atk; G.st.atk = Math.round(keepAtk * (G.st.skillMul || 1)); try { (skEvo(G.pd, id) && EVO_CAST[id] ? EVO_CAST[id] : CAST[id])(lv); } finally { G.st.atk = keepAtk; } guideEv('skill:' + id);
+  const keepAtk = G.st.atk, form = jobForm(G.pd, id), ev = skEvoOpen(G.pd, id); G.st.atk = Math.round(keepAtk * (G.st.skillMul || 1));
+  try {
+    if (form && id === 'menhera') { CAST.menhera(lv); jobUltStart(ev); } // 직업 필살기 (12/22, play/jobform.js)
+    else if (form) jobFormCast(id, lv, ev);
+    else (skEvo(G.pd, id) && EVO_CAST[id] ? EVO_CAST[id] : CAST[id])(lv);
+  } finally { G.st.atk = keepAtk; }
+  guideEv('skill:' + id);
 }
-function aimNearest(range) { const P = G.P; const t = nearestEnemy(P.x, P.y - 6, range); if (t) { const a = Math.atan2((t.y - t.h * 0.35) - (P.y - 8), t.x - P.x); P.fx = Math.cos(a); P.fy = Math.sin(a); P.dir = dirOf(P.fx, P.fy); } return Math.atan2(P.fy, P.fx); }
+/** 가까운 적 쪽으로 몸을 돌리고 그 각도 */
+export function aimNearest(range) { const P = G.P; const t = nearestEnemy(P.x, P.y - 6, range); if (t) { const a = Math.atan2((t.y - t.h * 0.35) - (P.y - 8), t.x - P.x); P.fx = Math.cos(a); P.fy = Math.sin(a); P.dir = dirOf(P.fx, P.fy); } return Math.atan2(P.fy, P.fx); }
 const CAST = {
   smash(lv) {
     const P = G.P, a = aimNearest(46);
@@ -88,7 +97,8 @@ export function evoUpdate(dt) {
 }
 export function updateUlt(dt) {
   const U = G.ult; U.t += dt;
-  if (U.t < 0.95) { G.shake = Math.max(G.shake || 0, 1 + U.t * 3); if (Math.random() < dt * 40) { const a = rand(0, 6.28), r = rand(40, 90), P = G.P; G.parts.push({ x: P.x + Math.cos(a) * r, y: P.y - 10 + Math.sin(a) * r * 0.7, vx: -Math.cos(a) * r * 1.4, vy: -Math.sin(a) * r, life: 0.6, max: 0.6, col: U.evo ? choice(['#ff3a6a', '#7a2fc0']) : choice(['#b45cff', '#ff7ab8']), sz: 2, grav: 0 }); } } // 모으기: 화면 떨림·기운이 희수에게 빨려 듦
+  if (U.t < 0.95) { G.shake = Math.max(G.shake || 0, 1 + U.t * 3); if (Math.random() < dt * 40) { const a = rand(0, 6.28), r = rand(40, 90), P = G.P; G.parts.push({ x: P.x + Math.cos(a) * r, y: P.y - 10 + Math.sin(a) * r * 0.7, vx: -Math.cos(a) * r * 1.4, vy: -Math.sin(a) * r, life: 0.6, max: 0.6, col: choice(U.job ? JF_COL[U.job] : U.evo ? ['#ff3a6a', '#7a2fc0'] : ['#b45cff', '#ff7ab8']), sz: 2, grav: 0 }); } } // 모으기: 화면 떨림·기운이 희수에게 빨려 듦
+  if (U.job) { jobUltTick(U, dt); if (U.t >= U.dur) G.ult = null; return; } // 직업 필살기는 차례표대로 (play/jobform.js)
   if (!U.applied && U.t >= 0.95) {
     U.applied = true; G.shake = 9; G.flash = 0.2;
     const dmg = U.dmg = G.st.atk * (G.st.skillMul || 1) * (10 + 5 * U.lv) * (U.evo ? 1.3 : 1), mt = U.evo ? 6 : 4; // 흑화 멘헤라(5장 진화): 피해 +30%·정신 공격 6초

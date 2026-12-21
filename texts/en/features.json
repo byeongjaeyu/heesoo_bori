@@ -491,5 +491,15 @@
  "features/notes.110": "Career Woman, Cheer Captain and Bride buffed",
  "features/notes.111": "Career Woman skill cooldowns -15% and 2× during Overtime · Cheer Chant gives Heesu +20% ATK · Bride ATK +15%, MP regen, boss percent/ultimate damage -25%, Bouquet 450%",
  "features/notes.112": "Standing-attack bug fixed",
- "features/notes.113": "Attacking in place no longer counts as \"on the phone\" fast regen · Attack pose is back"
+ "features/notes.113": "Attacking in place no longer counts as \"on the phone\" fast regen · Attack pose is back",
+ "features/job.32": "<div class=\"jfs\"><span class=\"lb\">Skills that change</span><div>{v1}</div></div>",
+ "features/refine.30": "<details class=\"refmap\"><summary>See options by slot</summary><div>{v1}</div></details>",
+ "features/refine.31": " <small class=\"old\">Legacy</small>",
+ "features/refine.32": "<div class=\"refpool\"><b>{v1} options</b>{v2}</div>",
+ "features/refine.33": "<div class=\"ds refold\">Legacy options no longer roll on this slot. They still work, but rerolling removes them, so lock any you want to keep.</div>",
+ "features/notes.114": "Dec 22 · Job skills · Reforge",
+ "features/notes.115": "Every job has its own skills",
+ "features/notes.116": "Once you pick a job, your 4 button skills turn into job-only moves, Menhera included: Hotfix Deploy, Approval, Grand Slam, Bouquet Storm and Tidal Hook.",
+ "features/notes.117": "Reforge options now depend on the slot",
+ "features/notes.118": "ATK rolls on weapons and gloves; Gold Gain on shoes, bags and Bori toys. Options you already have stay as they are."
 }

@@ -66,6 +66,8 @@ button{font-family:inherit;color:inherit;border:none;background:none;padding:0;c
 #bULT.ready{animation:ultglow 1s infinite}
 #ctrl .atk.evo{border-color:#c08a20;box-shadow:inset -4px -4px 0 rgba(0,0,0,.16),0 0 0 3px #ffd84a,0 3px 0 rgba(0,0,0,.25)}
 #ctrl .sk.evo{border-color:#c08a20;box-shadow:inset -4px -4px 0 rgba(0,0,0,.16),0 0 0 2px #ffd84a,0 3px 0 rgba(0,0,0,.25)}#ctrl .sk.evo small{background:#a0681a}
+/* 직업 스킬 버튼 (12/22): 직업 색 테두리·이름표, 진화까지 열렸으면 금테가 바깥에 */
+#ctrl .sk.jf{border-color:var(--jc)}#ctrl .sk.jf small{background:var(--jc)}
 #bJob{right:calc(var(--sar) + 154px);bottom:calc(var(--sab) + 98px);background:#fff!important;border-color:var(--jc,var(--ink))!important;box-shadow:inset -4px -4px 0 rgba(0,0,0,.16),0 0 0 2px #fff,0 3px 0 rgba(0,0,0,.25)}#bJob[hidden]{display:none!important}#bJob small{background:var(--jc,var(--ink))}
 @keyframes ultglow{50%{box-shadow:0 0 0 4px #ff7ab8,0 0 18px 6px #b45cff}}
 .food{width:46px!important;height:46px!important;border-radius:12px!important}
@@ -897,6 +899,11 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .rarow .invchip{font-size:11px;padding:3px 8px}
 .refauto>.btn{width:100%;margin-top:2px}
 .refauto>.ds{margin-top:6px;font-size:11px}
+.refpool{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:10px}.refpool b{flex:none;font-size:12px;margin-right:3px}.refpool i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:6px;background:#efe6ff;color:#5b3fa0}
+.refl .old{font-size:10px;color:#a07a98;font-weight:normal;margin-left:3px}.card.refc>.ds.refold{color:#b0556f}
+.refmap{margin-top:12px;border:2px solid #eadcea;border-radius:10px;background:#fff}.refmap>summary{cursor:pointer;font-size:12px;padding:8px 10px;color:#6a4a62}.refmap>div{padding:0 10px 10px}
+.refmap p{display:flex;gap:8px;align-items:flex-start;margin:0;padding:6px 0;border-top:1px dashed #eadcea}.refmap p b{flex:none;width:70px;font-size:12px;padding-top:2px}.refmap p span{display:flex;flex-wrap:wrap;gap:4px}
+.refmap i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:6px;background:#f3eef3;color:#6a5a66}.refmap i.on{background:#ffd84a;color:#2b1b24}
 
 /* 직업 칸 (12/17) */
 .eqp.job{border-color:var(--jc);background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--jc) 12%,#fff))}
@@ -934,3 +941,8 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .payown{font-style:normal;font-size:12px;background:#e9e2e6;border-radius:8px;padding:4px 8px}
 .paynote{font-size:11px;color:#7a6a74;line-height:1.5}.paynote p{margin:4px 0}.paybiz{font-size:10px;color:#9a8a94;margin-top:6px}
 .dbult{border-color:#ff3a5a!important;background:#fff0f2}.dbult p{margin:4px 0 0;font-size:12px}.dbult em{font-style:normal;font-weight:bold;color:#d61f45}
+/* 직업별 스킬 (12/22) */
+.jfbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fff;border:2px solid var(--jc,#d8c8e0);font-size:12px;line-height:1.45;color:#4a3448}.jfbar small{display:block;font-size:10.5px;color:#8a7a9a}.jfbar b{color:var(--jc,#b0306a)}.jfbar .jtag{flex:none;margin:0}
+.card.jfc{border-left:6px solid var(--jc)}.card.jfc .nm .jtag{margin:0 0 0 4px}
+.jfs{display:flex;flex-direction:column;gap:6px;background:#faf6fc;border-radius:8px;padding:8px;margin:0 -4px}.jfs .lb{font-size:11px;font-weight:bold;color:#8a2f5c}.jfs>div{display:grid;grid-template-columns:1fr 1fr;gap:8px 6px}
+.jfi{display:flex;align-items:center;gap:6px;min-width:0}.jfi img{flex:none;width:30px;height:30px;image-rendering:pixelated;background:#fff;border:2px solid var(--jc);border-radius:8px;padding:2px}.jfi>span{min-width:0;display:flex;flex-direction:column}.jfi b{font-size:11.5px;color:#3a2438;line-height:1.3}.jfi small{font-size:10px;color:#8a7a9a;line-height:1.3}

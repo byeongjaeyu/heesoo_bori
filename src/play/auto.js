@@ -16,6 +16,7 @@ import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
 import { jobAutoWant, tryJob } from './jobskill.js';
 import { skEvo } from '../core/chapter.js';
+import { jobForm } from '../core/job.js';
 
 const AUTO_DAILY = 1800;
 /** 베타 기간에는 자동사냥 무제한·무료(11/27 사용자 요청). 쿠폰·보너스 시간은 줄지 않고 그대로 쌓임 → 정식 때 free: false */
@@ -55,16 +56,19 @@ function towardMid(P, v) {
   const m = Math.hypot(x, y) || 1; return [x / m, y / m];
 }
 /** 근접 스킬(스매싱·집에 갈래)을 지금 쓸 수 있는지 — 던지는 무기 자동사냥이 붙을지 정할 때 */
-function autoMeleeReady(P) { for (const id of ['smash', 'flash']) { const lv = sk(id), S = SKILLS[id]; if (lv && (P.cds[id] || 0) <= 0 && P.mp >= S.mp + 10 && P.castT <= 0) return true; } return false; }
+function autoMeleeReady(P) { for (const id of ['smash', 'flash']) { const lv = sk(id), S = SKILLS[id], F = jobForm(G.pd, id); if (F && F.reach >= 70) continue; // 커리어우먼 도장·퇴근처럼 멀리서 쓰는 직업 스킬은 안 붙어도 됨
+    if (lv && (P.cds[id] || 0) <= 0 && P.mp >= S.mp + 10 && P.castT <= 0) return true; } return false; }
 function autoSkills(P, tgt, d) {
   const ok = id => { const lv = sk(id), S = SKILLS[id]; return lv && (P.cds[id] || 0) <= 0 && P.mp >= S.mp && P.castT <= 0; };
   const near = r => G.enemies.filter(e => !e.dead && e.spawnT <= 0 && Math.hypot(e.x - P.x, e.y - P.y) < r).length;
   const bossNear = G.boss && !G.boss.dead && Math.hypot(G.boss.x - P.x, G.boss.y - P.y) < 150;
   if (ok('menhera') && (bossNear || near(160) >= 8)) return trySkill('menhera');
   if (jobAutoWant(tgt, d, near, bossNear, P.hp / G.st.hp)) return tryJob();
-  if (ok('flash') && (near(46) >= 3 || (bossNear && d < 46))) return trySkill('flash');
-  if (ok('nag') && d < 110 && (near(120) >= 2 || tgt.boss || tgt.elite)) return trySkill('nag');
-  if (ok('smash') && d < (skEvo(G.pd, 'smash') ? 44 : 28)) return trySkill('smash');
+  const reach = (id, n) => { const F = jobForm(G.pd, id); return F ? F.reach : n; }; // 직업 스킬은 쓰는 거리가 다름 (core/job.js JOB_FORM)
+  const rf = reach('flash', 46), rn = reach('nag', 110);
+  if (ok('flash') && (near(rf) >= 3 || (bossNear && d < rf))) return trySkill('flash');
+  if (ok('nag') && d < rn && (near(rn + 10) >= 2 || tgt.boss || tgt.elite)) return trySkill('nag');
+  if (ok('smash') && d < reach('smash', skEvo(G.pd, 'smash') ? 44 : 28)) return trySkill('smash');
 }
 /** 자동사냥 처치 속도(시간당 마리): 자동사냥 켜고 돈 시간 기준 20초마다 처치 수를 찍어 최근 약 10분으로 계산 — 화면 꺼진 동안 몫(features/idle.js awayStart) */
 export function autoKph() { const s = G.autoSnap || []; if (s.length < 4) return 0; const a = s[0], b = s[s.length - 1]; return b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 3600 : 0; }

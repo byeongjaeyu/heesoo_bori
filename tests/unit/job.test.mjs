@@ -94,6 +94,21 @@ describe('전직', () => {
   test('웨딩 세트는 거래·도감·분해 제외', () => {
     for (const id of ['bouquet', 'wdress', 'veil']) { expect(g.tradableKey(id)).toBe(false); expect(g.BOOK_ALL.includes(id)).toBe(false); }
   });
+  test('직업 기술 (12/22): 직업마다 버튼 스킬 4개 — 이름·설명·아이콘·사거리가 다 있고 이름이 안 겹침', () => {
+    const seen = new Set();
+    for (const j of Object.keys(g.JOBS)) {
+      expect(g.JF[j], j).toBeTruthy(); expect(g.JF_COL[j]).toHaveLength(2);
+      for (const id of ['smash', 'nag', 'flash', 'menhera']) {
+        const F = g.JOB_FORM[j][id], at = j + ' ' + id; expect(F, at).toBeTruthy();
+        for (const k of ['name', 'tip', 'short', 'ex']) expect(F[k], at + ' ' + k).toBeTruthy();
+        expect(F.short.length, at).toBeLessThanOrEqual(5); expect(g.ICONS[F.icon], at).toBeTruthy(); expect(F.reach).toBeGreaterThanOrEqual(0);
+        for (const ev of [false, true]) for (const l of [1, 3, 5]) { const d = F.desc(l, ev); expect(d, at).not.toMatch(/NaN|undefined|\{/); expect(d).toMatch(/\d/); }
+        expect(seen.has(F.name), at).toBe(false); seen.add(F.name);
+      }
+      expect(g.JOB_FORM[j].menhera.name).toContain('멘헤라'); expect(g.JOB_FORM[j].menhera.ultEv).toContain('흑화');
+    }
+    const pd = lv50(); g.G.pd = pd; expect(g.jobForm(pd, 'smash')).toBe(null); pd.job = 'fish'; expect(g.jobForm(pd, 'smash').name).toBe('참돔 싸대기'); expect(g.jobForm(pd, 'fist')).toBeFalsy();
+  });
   test('메뉴 전직 탭: 5직업 모두 보임', () => {
     const h = g.jobHtml(lv50()); for (const id of Object.keys(g.JOBS)) expect(h).toContain(g.JOBS[id].full);
     expect(g.jobHtml(fresh({ lv: 30 }))).toContain('Lv50가 되면');

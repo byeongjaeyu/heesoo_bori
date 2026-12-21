@@ -338,5 +338,12 @@
  "ui/lobby.92": "Shop",
  "ui/lobby.93": "Packs · Enhance Stones · Auto-hunt time",
  "ui/lobby.94": "Test payments · no money charged",
- "ui/menu.219": "Card range {reach} · Atk Spd {rate}"
+ "ui/menu.219": "Card range {reach} · Atk Spd {rate}",
+ "ui/menu.220": "<div class=\"jfbar\" style=\"--jc:{color}\">{v1}<span>4 skills are now <b>job-only</b> versions <small>PvP uses the shared skills</small></span></div>",
+ "ui/menu.221": "Pick a job and",
+ "ui/menu.222": "Pick a job at Lv{JOB_LV} and",
+ "ui/menu.223": "Evolved · Power of {name}",
+ "ui/menu.224": "Clear Chapter {ch} to power it up",
+ "ui/menu.225": "<div class=\"jfbar\"><span>{v1} your 4 button skills turn into <b>job-only moves</b> <small>Preview them in Menu → Jobs</small></span></div>",
+ "ui/menu.226": "“{v1}” can no longer roll on this slot. If you reroll, it is gone for good. Reroll anyway?"
 }

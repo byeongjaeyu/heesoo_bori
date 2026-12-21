@@ -1252,3 +1252,25 @@ Object.assign(MONSPR, {
 MONSPR.robovac = ['....KKKKKK....', '..KKJJJJJJKK..', '.KJJJJLLJJJJK.', 'KJJeKJJJJeKJJK', 'KJJKKJJJJKKJJK', 'KJeJJJJJJJJeJK', 'KJJJKMMMMKJJJK', 'KeJJJJJJJJJJeK', '.KXXXXXXXXXXK.', '..KKKKKKKKKK..', '.eK.K....K.Ke.', 'e..K......K..e'];
 // 반짝반짝 물걸레 밀대 (12/18)
 ICONS.mop = ['.........KK.', '........KdK.', '.......KdK..', '......KdK...', '.....KdK....', '....KdK.....', '..KKKKKK....', '.KLWLWLWK...', 'KLWLWLWLK...', 'KKKKKKKKK...', '.K.K.K.K....', '............'];
+
+// ---------- 직업별 스킬 아이콘 (12/22, core/job.js JOB_FORM) ----------
+ICONS.jf_keyb = ['KKKKKKKKKKKK', 'KGGGGGGGGGGK', 'KGeKeKeKRKGK', 'KGKeKeKeKeGK', 'KGeKeKeKeKGK', 'KGKKeeeeKKGK', 'KGGGGGGGGGGK', 'KKKKKKKKKKKK'];
+ICONS.jf_err = ['KKKKKKKKKKK', 'KRRRRRRReRK', 'KRRRRRRRRRK', 'KeeeeReeeeK', 'KeeeeReeeeK', 'KeeeeReeeeK', 'KeeeeeeeeeK', 'KeeeeReeeeK', 'KKKKKKKKKKK'];
+ICONS.jf_blue = ['KKKKKKKKKKK', 'KuuuuuuuuuK', 'KuuuuuueuuK', 'KuueuueuuuK', 'KuuuuueuuuK', 'KuueuueuuuK', 'KuuuuuueuuK', 'KuuuuuuuuuK', 'KKKKKKKKKKK', '...KJJJK...', '..KKKKKKK..'];
+ICONS.jf_deploy = ['.....KK.....', '....KeeK....', '...KeeeeK...', '...KeUUeK...', '...KeUUeK...', '..KKeeeeKK..', '.K1KeeeeK1K.', '.K1KeeeeK1K.', '.KK.KKKK.KK.', '....KAAK....', '....KRRK....', '.....KK.....'];
+ICONS.jf_stamp = ['....KKKK....', '...KFFFFK...', '...KFfFFK...', '....KFFK....', '....KFFK....', '..KKKFFKKK..', '.KFFFFFFFFK.', '.KffffffffK.', '.KRRRRRRRRK.', '..KKKKKKKK..', '............', '.RRR.RR.RRR.'];
+ICONS.jf_cards = ['....KKKKKKKK', '....KeeeeeeK', '..KKKKKKKKeK', '..KeeeeeeKeK', 'KKKKKKKKeKeK', 'KSSeeeeKeKKK', 'KSSeuueKeK..', 'KeeeeeeKKK..', 'KeuuuueK....', 'KKKKKKKK....'];
+ICONS.jf_exit = ['KKKKKKKKKKK', 'K222222222K', 'K222ee2222K', 'K222ee22e2K', 'K22eeeee22K', 'K2e2ee2222K', 'K222eee222K', 'K22e222e22K', 'K2e22222e2K', 'K222222222K', 'KKKKKKKKKKK'];
+ICONS.jf_appr = ['...KKKKKK...', '..KRRRRRRK..', '.KReeeeeeRK.', 'KReeeeeeRReK', 'KReeeeeRReRK', 'KReReeRReeRK', 'KReRRRReeeRK', 'KReeRReeeeRK', '.KReeeeeeRK.', '..KRRRRRRK..', '...KKKKKK...'];
+ICONS.jf_swing = ['.........KK.', '........KDDK', '.......KDDDK', 'KKK...KDDDK.', 'KeRK.KDDDK..', 'KReKKDDDK...', '.KKKDDDK....', '...KDdK.....', '..KRRK......', '.KRRK.......', 'KDKK........', 'KKK.........'];
+ICONS.jf_mega = ['........KK...', '.....KKKeK.A.', '...KKRRReK...', '.KKRRRRReK.AA', 'KWKRRRRReK...', 'KWKRRRRReK.AA', '.KKRRRRReK...', '..KKKRRReK...', '..KJK.KKeK.A.', '..KJJK..KK...', '...KK........'];
+ICONS.jf_wave = ['..K..........', '.KSK...K.....', '.KSK..KSK...K', 'KRRRK.KSK..KS', 'KRSRK.RRR.KKS', 'KRRRKKRSRKKRR', '.KKK.KRRRKKRS', 'UU....KKK.KRR', 'UUUU...UUU.KK', '.UUUUUUUUUUU.', '...eUUUeUUUU.', '.....UUUUU...'];
+ICONS.jf_slam = ['.....KKKKK..', 'A.A.KeeReeK.', '.ARKeReeeReK', 'AARKeReeeReK', '.ARKeeReReeK', 'AARKeReeeReK', '.ARKeReeeReK', 'A.A.KeeReeK.', '.....KKKKK..'];
+ICONS.jf_ring = ['...KKKKKK...', '..KLeLLeLK..', '.KLeLLLLeLK.', '..KLLLLLLK..', '...KLLLLK...', '...KKLLKK...', '..KAAKKAAK..', '.KAK....KAK.', '.KAK....KAK.', '.KAK....KaK.', '..KAAAAaaK..', '...KKKKKK...'];
+ICONS.jf_invite = ['KKKKKKKKKKKK', 'KQeeeeeeeeQK', 'KeQeeeeeeQeK', 'KeeQRReRRQeK', 'KeeRRRRRRReK', 'KeeeRRRRReeK', 'KeeeeRRReeeK', 'KeeeeeReeeeK', 'KKKKKKKKKKKK'];
+ICONS.jf_bell = ['.....KK.....', '....KQQK....', '...KAAAAK...', '..KAeAAAaK..', '..KAeAAAaK..', '..KAeAAAaK..', '.KAAAAAAAaK.', 'KAAAAAAAAAaK', 'KKKKKKKKKKKK', '....KaaK....', '.....KK.....'];
+ICONS.jf_petal = ['.KK......KK.', 'KQQK.KK.KQQK', 'KQRQKRRKQRQK', '.KQKRAARKQK.', '..KRRAARRK..', '.KRAARRAARK.', '.KRAARRAARK.', '..KRRAARRK..', '.KQKRAARKQK.', 'KQRQKRRKQRQK', 'KQQK.KK.KQQK', '.KK......KK.'];
+ICONS.jf_bream = MONSPR.bream;
+ICONS.jf_bait = ['..KK.KKK.KK.', '.KqqKqKqKqK.', 'KKKqKKqKKqKK', 'KUUUUUUUUUUK', 'KUeUUUUUUuuK', '.KUeUUUUuuK.', '.KUUUUUUuuK.', '.KUUUUUUuuK.', '..KKKKKKKK..'];
+ICONS.jf_net = ['.....KK.....', '....KLLK....', '...KLKKLK...', '..KLKLLKLK..', '..KKLKKLKK..', '.KLKLKKLKLK.', '.KKLKLLKLKK.', 'KLKLKLLKLKLK', 'KKKKKKKKKKKK', 'KJK.KJJK.KJK', '.K...KK...K.'];
+ICONS.jf_tide = ['......KKKK..', '....KKUUUUK.', '...KUUUeeeUK', '..KUUeeKKeeK', '..KUUeK..KK.', '.KUUUeK.....', '.KUUUUeKK...', 'KuUUUUUeeKKK', 'KuuUUUUUUeeK', 'KuuuuUUUUUUK', 'KKKKKKKKKKKK'];

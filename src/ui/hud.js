@@ -20,8 +20,8 @@ import { INF_WAVE_KILLS } from '../play/inf.js';
 import { AUTO_BETA, autoLeft, mmss } from '../play/auto.js';
 import { buddyActive, buddyLeftTxt, buddyUsedToday } from '../net/buddy.js';
 import { LANG, tt } from '../sys/i18n.js';
-import { JOBS, JOB_SK, jobOf } from '../core/job.js';
-import { skEvo } from '../core/chapter.js';
+import { JOBS, JOB_SK, jobForm, jobOf } from '../core/job.js';
+import { skEvo, skEvoOpen } from '../core/chapter.js';
 
 const HC = {}; let HE = null;
 function hset(k, fn, v) { if (HC[k] === v) return; HC[k] = v; fn(v); }
@@ -35,8 +35,9 @@ export function setHudImages() {
   const w = G.pd.eq.weapon; $('#atkImg').src = w === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(w);
   $('#ctrl .atk').classList.toggle('evo', !!skEvo(G.pd, 'fist') && sk('fist') > 0); // 등짝 강타: 공격 버튼 금테
   for (const [id, b] of SKBTN) { // 진화형이면 아이콘·이름표가 바뀜 (SKILL_EVO)
-    const E = skEvo(G.pd, id) ? SKILL_EVO[id] : null, ic = E ? E.icon : SKILLS[id].icon, el = $('#' + b), sm = $('#' + b + ' small');
-    $('#' + b + ' img').src = iconURL('sk_' + ic, ICONS[ic]); if (sm.dataset.base == null) sm.dataset.base = sm.textContent; sm.textContent = E ? E.short : sm.dataset.base; el.classList.toggle('evo', !!E);
+    const F = jobForm(G.pd, id), E = F || (skEvo(G.pd, id) ? SKILL_EVO[id] : null), ic = E ? E.icon : SKILLS[id].icon, el = $('#' + b), sm = $('#' + b + ' small'); // 전직했으면 직업 스킬 (12/22, core/job.js JOB_FORM)
+    if (F) el.style.setProperty('--jc', JOBS[jobOf(G.pd)].color);
+    $('#' + b + ' img').src = iconURL('sk_' + ic, ICONS[ic]); if (sm.dataset.base == null) sm.dataset.base = sm.textContent; sm.textContent = E ? E.short : sm.dataset.base; el.classList.toggle('evo', F ? skEvoOpen(G.pd, id) : !!E); el.classList.toggle('jf', !!F);
   }
 }
 /** HUD 골드: 큰 수는 줄여서 (12/7 사용자 스크린샷 — 40억대 골드가 HP·MP 막대를 덮음) — 백만 아래는 그대로, 1억 아래는 「1,234만」, 그 위는 「40.1억」 */
@@ -70,7 +71,7 @@ export function updateHUD() {
   for (const [id, bid] of SKBTN) {
     const S = SKILLS[id], lv = sk(id), cd = Math.max(0, P.cds[id] || 0), tot = lv ? S.cd(lv) * ((G.st && G.st.cdMul) || 1) : 1;
     const locked = !lv, nomp = !!lv && P.mp < S.mp, ready = id === 'menhera' && lv && cd <= 0 && !nomp;
-    hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : '') + (skEvo(pd, id) ? ' evo' : ''));
+    hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : '') + ((jobForm(pd, id) ? skEvoOpen(pd, id) : skEvo(pd, id)) ? ' evo' : '') + (jobForm(pd, id) ? ' jf' : ''));
     hset(bid + 'l', v => $('#' + bid + ' .lock').textContent = v, locked ? (pd.lv < S.req ? 'Lv' + S.req : tt('ui/hud.19')) : '');
     hset(bid + 'd', v => $('#' + bid + ' .cd').style.setProperty('--cd', v), Math.round(cd / tot * 50) / 50);
     hset(bid + 't', v => $('#' + bid + ' .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : '');

@@ -338,5 +338,12 @@
  "ui/menu.216": "「{name}」을(를) 운명 등급으로 올릴까요? 재료 「{name2}」은(는) 사라지고 강화석 {v1}개 · 골드 {v2}을 써요.",
  "ui/menu.217": "운명!",
  "ui/menu.218": "「{name}」 운명 등급으로 승급!",
- "ui/menu.219": "명함 사거리 {reach} · 공속 {rate}"
+ "ui/menu.219": "명함 사거리 {reach} · 공속 {rate}",
+ "ui/menu.220": "<div class=\"jfbar\" style=\"--jc:{color}\">{v1}<span>스킬 4개가 <b>직업 전용</b>으로 바뀌어 있어요 <small>PvP에선 모두 공용 스킬</small></span></div>",
+ "ui/menu.221": "전직하면",
+ "ui/menu.222": "Lv{JOB_LV}에 전직하면",
+ "ui/menu.223": "진화 · {name}의 힘",
+ "ui/menu.224": "{ch}장을 깨면 더 세져요",
+ "ui/menu.225": "<div class=\"jfbar\"><span>{v1} 버튼 스킬 4개가 <b>직업 전용 기술</b>로 바뀌어요 <small>메뉴 「전직」에서 미리 볼 수 있어요</small></span></div>",
+ "ui/menu.226": "「{v1}」은 이 부위에 이제 안 나오는 옵션이에요. 다시 굴리면 사라지고 되찾을 수 없어요. 굴릴까요?"
 }

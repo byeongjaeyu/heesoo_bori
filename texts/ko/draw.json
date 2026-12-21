@@ -1,4 +1,6 @@
 {
+ "draw/jobfx.1": "승인",
+ "draw/jobfx.2": "칼퇴",
  "draw/render.1": "탈출구",
  "draw/render.2": "정문 (봉쇄됨)",
  "draw/render.3": "헉!",

@@ -10,7 +10,7 @@ import { SND, setSound, sfx } from '../sys/audio.js';
 import { INP, hideJoy } from '../sys/input.js';
 import { AWK, awkNeed, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, bookIds, BSLOTS, defOf, EQ_SETS, FOOD_ORDER, FOODS, HAIRS, ITEMS, LOOK_SLOTS, RARITY, SKILL_EVO, SKILL_EVO2, SKILL_TYPE, SKILLS, SLOTNAME, SLOTS } from '../core/data.js';
 import { REF_AUTO_N, REF_GRADE, refAim, refLineTxt, refOf, xchPlan } from '../core/refine.js';
-import { refCardHtml, refLock, refine, refineAuto, xchBuy, xchCardHtml } from '../features/refine.js';
+import { refCardHtml, refLock, refOldLoose, refine, refineAuto, xchBuy, xchCardHtml } from '../features/refine.js';
 import { G } from '../core/state.js';
 import { ILV_BONUS, ILV_NEED, loadGame, saveGame, sk } from '../core/save.js';
 import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, hairOk, ilvOf, ownsDef, visEq } from '../core/items.js';
@@ -20,8 +20,8 @@ import { FATE, fateDo, fatePlan, isFate, rarOf } from '../core/enhance.js';
 import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance } from '../core/enhance.js';
 import { eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js';
 import { MAX_LV, awkLv } from '../core/progress.js';
-import { JOBS, JOB_BADGE, JOB_LV, cardWeapon, jobOf } from '../core/job.js';
-import { jobAsk, jobHtml } from '../features/job.js';
+import { JOBS, JOB_BADGE, JOB_LV, cardWeapon, jobForm, jobOf } from '../core/job.js';
+import { jobAsk, jobHtml, jobTag } from '../features/job.js';
 import { boriSpr, itemURL } from '../draw/render.js';
 import { toast } from './dialog.js';
 import { WOOD, WOOD_PRICE, buyWood, ch5WeaponLocked, woodBuyable } from '../chapters/ch5.js';
@@ -217,20 +217,25 @@ function fateCardHtml(pd, sl, id) {
     + tt('ui/menu.214')
     + tt('ui/menu.215', { sl, v1: P.ok ? '' : ' disabled' });
 }
+/** 스킬 탭 맨 위 한 줄: 직업 스킬 안내 (12/22) */
+function jobFormBar(pd) {
+  const j = jobOf(pd); if (j) return tt('ui/menu.220', { color: JOBS[j].color, v1: jobTag(j) });
+  return tt('ui/menu.225', { v1: pd.lv >= JOB_LV ? tt('ui/menu.221') : tt('ui/menu.222', { JOB_LV }) });
+}
 function skillCard(id) {
   const s = SKILLS[id], lv = sk(id), pd = G.pd; const locked = s.who === 'b' && !pd.boriJoined; const reqOk = pd.lv >= s.req;
   const can = pd.sp > 0 && lv < s.max && reqOk && !locked;
   const dots = Array.from({ length: s.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('');
-  const E2open = skEvo2Open(pd, id), E = E2open ? SKILL_EVO2[id] : SKILL_EVO[id], eOpen = skEvoOpen(pd, id), eOn = eOpen && !(pd.evoOff || {})[id], dsc = eOn ? E.desc : s.desc; // 진화형이면 설명도 진화형
+  const E2open = skEvo2Open(pd, id), E = E2open ? SKILL_EVO2[id] : SKILL_EVO[id], eOpen = skEvoOpen(pd, id), eOn = eOpen && !(pd.evoOff || {})[id], F = jobForm(pd, id), dsc = F ? l => F.desc(l, eOpen) : eOn ? E.desc : s.desc; // 진화형이면 설명도 진화형 · 전직했으면 직업 스킬(12/22)
   const cur = lv ? dsc(lv) : (id === 'bite' ? s.desc(0) : tt('ui/menu.43'));
   const meta = s.mp ? tt('ui/menu.44', { mp: s.mp, v1: s.cd(Math.max(1, lv)) }) : '';
   const nx = locked ? tt('ui/menu.45') : (!reqOk ? tt('ui/menu.46', { req: s.req }) : (lv < s.max ? tt('ui/menu.47', { v1: dsc(lv + 1) }) : tt('ui/menu.48')));
-  const evo = !E ? '' : eOpen
+  const evo = !E ? '' : F ? `<div class="evo${eOpen ? ' on' : ''}"><img src="${iconURL('sk_' + E.icon, ICONS[E.icon])}" alt=""><div><b>${eOpen ? tt('ui/menu.223', { name: E.name }) : tt('ui/menu.224', { ch: E.ch })}</b><small>${F.ex}</small></div></div>` : eOpen
     ? tt('ui/menu.171', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), name: E.name, v2: eOn ? tt('ui/menu.172', { name: s.name }) : E.desc(Math.max(1, lv)), v3: eOn ? ' on' : '', id, v4: eOn ? tt('ui/menu.168') : tt('ui/menu.169') })
     : tt('ui/menu.170', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), ch: E.ch, name: E.name, v2: E.desc(Math.max(1, lv)) });
-  const evo2 = SKILL_EVO2[id] && eOpen && !E2open ? tt('ui/menu.189', { ch: SKILL_EVO2[id].ch, name: SKILL_EVO2[id].name }) : '';
-  const ic = eOn ? E.icon : s.icon;
-  return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}"><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic])}"></div><div class="mid"><div class="nm">${eOn ? E.name : s.name}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span><span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}${evo2}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
+  const evo2 = !F && SKILL_EVO2[id] && eOpen && !E2open ? tt('ui/menu.189', { ch: SKILL_EVO2[id].ch, name: SKILL_EVO2[id].name }) : '';
+  const ic = F ? F.icon : eOn ? E.icon : s.icon;
+  return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}${F ? ' jfc' : ''}"${F ? ` style="--jc:${JOBS[jobOf(pd)].color}"` : ''}><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic])}"></div><div class="mid"><div class="nm">${F ? F.name : eOn ? E.name : s.name}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span>${F ? jobTag(jobOf(pd)) : ''}<span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}${evo2}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
 }
 /** 착용 세트 카드 (조각을 하나라도 가지면 보임) */
 function eqSetHtml(pd) {
@@ -269,7 +274,7 @@ const MREN = {
   job() { return jobHtml(G.pd); },
   skill() {
     const pd = G.pd; const used = Object.values(pd.skills).reduce((a, b) => a + b, 0);
-    return awkPanel() + tt('ui/menu.137', { sp: pd.sp, v1: used ? '' : 'disabled', v2: Object.keys(SKILLS).filter(k => SKILLS[k].who === 'h').map(skillCard).join(''), v3: pd.boriJoined ? tt('ui/menu.58') : tt('ui/menu.59'), v4: Object.keys(SKILLS).filter(k => SKILLS[k].who === 'b').map(skillCard).join('') });
+    return awkPanel() + jobFormBar(pd) + tt('ui/menu.137', { sp: pd.sp, v1: used ? '' : 'disabled', v2: Object.keys(SKILLS).filter(k => SKILLS[k].who === 'h').map(skillCard).join(''), v3: pd.boriJoined ? tt('ui/menu.58') : tt('ui/menu.59'), v4: Object.keys(SKILLS).filter(k => SKILLS[k].who === 'b').map(skillCard).join('') });
   },
   equip() {
     const pd = G.pd, st = G.st;
@@ -339,6 +344,8 @@ export function menuClick(e) {
     if (v === 'max') { const { n, c } = xchPlan(pd, Infinity); if (n > 0) { confirmBox(tt('ui/menu.86', { n, v1: c.toLocaleString(), v2: pd.gold.toLocaleString(), v3: (pd.gold - c).toLocaleString() }), () => { xchBuy(n); renderMenu(); }); return; } }
     xchBuy(v === 'max' ? Infinity : +v); renderMenu(); return;
   }
+  // 못 되찾는 예전 옵션(전설↑)이 열려 있으면 한 번 물어보고 굴림 (12/22 부위별 옵션)
+  if ((m === 'refine' || m === 'refAuto') && !t.dataset.ok) { const o = refOldLoose(v); if (o) { confirmBox(tt('ui/menu.226', { v1: refLineTxt(o) }), () => { t.dataset.ok = '1'; t.click(); }); return; } }
   if (m === 'refine') { if (refine(v)) { const r = refOf(pd, v); const best = r.lines.filter(l => !l.lk).sort((a, b) => b.g - a.g)[0]; if (best && best.g >= 2) toast(tt('ui/menu.87', { n: REF_GRADE[best.g].n, v1: refLineTxt(best) }), 'lvl'); } renderMenu(); return; }
   if (m === 'refAimK' || m === 'refAimG' || m === 'refAimN') { const a = refAim(pd); if (m === 'refAimK') a.k = v; else if (m === 'refAimG') a.g = Math.max(1, Math.min(3, +v)); else if (REF_AUTO_N.includes(+v)) a.n = +v; pd.refAim = a; sfx('select'); saveGame(); renderMenu(); return; }
   if (m === 'refAuto') { const r = refineAuto(v); if (r && r.already) toast(tt('ui/menu.199'), 'sub');

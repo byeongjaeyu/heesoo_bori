@@ -18,6 +18,7 @@ import { TITLE_PD } from '../ui/lobby.js';
 import { drawRival } from '../net/pvp.js';
 import { ACH_BY, ACH_COL } from '../features/achv.js';
 import { plazaDrawLayer, plazaOverlay } from '../net/plaza.js';
+import { drawJobFx, drawJobGround, drawJobProj, drawJobUlt } from './jobfx.js';
 import { tt } from '../sys/i18n.js';
 
 export const FONT = '"HB", "Galmuri11", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
@@ -154,6 +155,7 @@ export function renderGame() {
       else { ctx.fillStyle = `rgba(255,60,90,${0.1 + 0.15 * Math.sin(f.t * 16) ** 2})`; ctx.fillRect(i0, -f.w / 2, L0, f.w); ctx.fillStyle = 'rgba(255,40,70,0.85)'; ctx.fillRect(i0, -f.w / 2, L0, 1); ctx.fillRect(i0, f.w / 2 - 1, L0, 1); }
       ctx.restore(); } }
     else if (f.k === 'line') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.fillStyle = `rgba(255,60,90,${0.12 + 0.18 * p})`; ctx.fillRect(0, -f.w / 2, f.len, f.w); ctx.fillStyle = 'rgba(255,40,70,0.85)'; ctx.fillRect(0, -f.w / 2, f.len * p, 1); ctx.fillRect(0, f.w / 2 - 1, f.len * p, 1); ctx.restore(); }
+    else drawJobGround(f); // 직업 스킬 장판 (12/22)
   }
   // draw list
   const L = [];
@@ -247,6 +249,7 @@ function drawDrop(d) {
   else { const it = ITEMS[d.id]; const col = ['#ffffff', '#6fd0ff', '#d08cff', '#ffd84a', '#ff5a8a', '#7ef0ff', '#ff4a2a'][it.rar]; const a = 0.5 + Math.sin(d.t * 6) * 0.3; ctx.globalAlpha = a; pc(d.x, d.y - bob - 5, 7, col); ctx.globalAlpha = 1; drawSpr(itemSpr(d.id), d.x, d.y - bob); if (Math.floor(d.t * 4) % 3 === 0) fr(d.x + 5, d.y - bob - 10, 1, 1, '#ffffff'); }
 }
 function drawProj(p) {
+  if (drawJobProj(p)) return; // 키캡·에러 로그·야구공 (12/22)
   if (p.k === 'nag') { // 장풍 (12/21): 꼬리 달린 기운 덩어리 — 진화형은 금빛
     const a = Math.atan2(p.vy, p.vx), c1 = p.okBird ? '#ffb400' : '#ff3a8a', c2 = p.okBird ? '#fff6c0' : '#ffd1e6', al = Math.min(1, p.life * 4), g = 1 + (0.95 - Math.min(0.95, p.life)) * 0.6;
     for (let i = 3; i >= 1; i--) { ctx.globalAlpha = al * (0.5 - i * 0.12); pc(p.x - Math.cos(a) * i * 5, p.y - Math.sin(a) * i * 5, Math.round((6 - i) * g), c1); }
@@ -267,7 +270,7 @@ function drawProj(p) {
   else if (p.k === 'water') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 2, y - 2, 4, 4, '#2b1b24'); fr(x - 1, y - 3, 2, 1, '#2b1b24'); fr(x - 1, y - 1, 2, 2, '#6fb8ff'); fr(x - 1, y - 2, 1, 1, '#d6f0ff'); }
   else if (p.k === 'bolt') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 2, y - 2, 5, 5, '#2b1b24'); fr(x - 1, y - 1, 3, 3, '#6fe0a0'); fr(x, y - 1, 1, 1, '#e0fff0'); }
   else if (p.k === 'hus') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y) + 10); ctx.rotate(p.rot * 1.4); drawSpr(husSpr(), 0, 10); ctx.restore(); }
-  else if (p.k === 'card') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-4, -3, 8, 6); ctx.fillStyle = '#ffffff'; ctx.fillRect(-3, -2, 6, 4); ctx.fillStyle = '#6fb8ff'; ctx.fillRect(-3, 1, 6, 1); ctx.fillStyle = '#ffdcc2'; ctx.fillRect(-2, -1, 2, 2); ctx.restore(); }
+  else if (p.k === 'card') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-4, -3, 8, 6); ctx.fillStyle = p.vip ? '#ffd84a' : '#ffffff'; ctx.fillRect(-3, -2, 6, 4); ctx.fillStyle = p.vip ? '#d9a520' : '#6fb8ff'; ctx.fillRect(-3, 1, 6, 1); ctx.fillStyle = '#ffdcc2'; ctx.fillRect(-2, -1, 2, 2); ctx.restore(); }
   else if (p.k === 'churro') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-4, -2, 8, 4); ctx.fillStyle = '#c98a3a'; ctx.fillRect(-3, -1, 6, 2); ctx.restore(); }
   else if (p.k === 'confetti') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-2, -2, 4, 4); ctx.fillStyle = p.col; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
 }
@@ -321,6 +324,7 @@ function drawFx(f) {
     case 'icon': drawSpr(pspr('phone'), f.x, f.y - p * 4, { alpha: 1 - p }); break;
     case 'camera': drawSpr(ispr('camera'), f.x, f.y, { alpha: 1 - p }); break;
     case 'house': drawSpr(ispr('house'), f.x + Math.sin(f.t * 40) * (p < 0.4 ? 1 : 0), f.y - p * 6, { alpha: 1 - Math.max(0, p - 0.6) / 0.4, scale: 2 }); break;
+    default: drawJobFx(f); // 직업별 스킬 (12/22, draw/jobfx.js)
   }
 }
 
@@ -390,6 +394,7 @@ function renderScreen() {
 function hexA(hex, a) { const c = hex.replace('#', ''); return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${a})`; }
 
 function drawUlt() { // 12/21 사용자 「대사 좔좔 말고 희수가 제자리에서 정신공격 폭발」: 모으기(0.95초) → 희수 자리에서 충격파
+  if (G.ult.job) { drawJobUlt(G.ult); return; } // 직업 필살기 (12/22)
   const U = G.ult, t = U.t, cw = cv.width, ch = cv.height, T0 = 0.95, ev = U.evo;
   const a = t < T0 ? Math.min(0.72, t / 0.45 * 0.72) : Math.max(0, 0.72 * (1 - (t - T0) / (U.dur - T0)));
   ctx.fillStyle = ev ? `rgba(22,0,18,${Math.min(0.85, a * 1.15)})` : `rgba(40,6,56,${a})`; ctx.fillRect(0, 0, cw, ch);

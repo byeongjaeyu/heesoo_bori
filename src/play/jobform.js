@@ -1,0 +1,229 @@
+// ===================== 필드: 직업별 스킬 (12/22 사용자 「직업별로 멘헤라 나눠줘 · 직업별 스킬이 좀 확실했으면」) =====================
+// 전직하면 스매싱·잔소리·집에 갈래·멘헤라 버튼이 그 직업 기술로 바뀜. 이름·설명·숫자는 core/job.js JOB_FORM·JF, 그림은 draw/jobfx.js.
+// 개발자   키보드 샷건 · 에러 로그(유도) · 블루스크린(긴 기절) · 긴급 배포(맵 전체 코드 폭격)
+// 커리어   결재 도장 쾅(원거리) · 명함 난사 · 먼저 퇴근합니다(뒤로 빠짐) · 칼퇴 승인(처형 + 쿨타임 초기화)
+// 응원단장 풀스윙(+야구공) · 메가폰 함성(부채꼴) · 파도타기(3연속) · 만루홈런(4연타 + 보리)
+// 새신부   반지 펀치(한 마리·회복) · 청첩장 돌리기(둘레 회전) · 웨딩 벨(보호막) · 부케 폭풍(회복 + 꽃잎)
+// 낚시왕   참돔 싸대기(왕복) · 밑밥 투척(물고기 떼 장판) · 투망(끌어모으기) · 해일 챔질(전부 끌어모아 쓸기)
+// 스킬 시전(trySkill) 동안 G.st.atk 에 스킬 위력이 곱해져 있음 → 나중에 터지는 피해는 시전 때 값(A)을 들고 있을 것.
+
+import { angDiff, choice, clamp, rand } from '../core/util.js';
+import { sfx } from '../sys/audio.js';
+import { G } from '../core/state.js';
+import { JF, JF_COL, SKP, jobOf } from '../core/job.js';
+import { calcStats } from '../core/items.js';
+import { addText, burst, collide, dealDamage, nearestEnemy, word } from './player.js';
+import { aimNearest } from './skills.js';
+import { tt } from '../sys/i18n.js';
+
+const jfLive = e => !e.dead && e.spawnT <= 0;
+const jfFoes = (x, y, r) => G.enemies.filter(e => jfLive(e) && Math.hypot(e.x - x, e.y - y) < r + e.r);
+/** 희수 앞 부채꼴 (half = 반쪽 각도, near = 이만큼 붙어 있으면 각도 상관없이 맞음) */
+const jfCone = (P, a, r, half) => G.enemies.filter(e => { if (!jfLive(e)) return false; const dx = e.x - P.x, dy = (e.y - e.h * 0.35) - (P.y - 8), d = Math.hypot(dx, dy); return d < r + e.r && (d < e.r + 8 || angDiff(Math.atan2(dy, dx), a) < half); });
+/** t초 뒤에 fn (스테이지를 옮기면 G.fx 가 비워져서 저절로 취소) */
+const jfLater = (t, fn) => G.fx.push({ k: 'jwait', x: 0, y: 0, t: 0, dur: t, onEnd: fn });
+const jfRing = (x, y, r, col, dur) => G.fx.push({ k: 'ring', x, y, r, col, t: 0, dur: dur || 0.45 });
+function jfStep(P, a, d) { P.x += Math.cos(a) * d; P.y += Math.sin(a) * d; collide(P, 5); }
+function jfHeal(v) { const P = G.P, h = Math.max(1, Math.round(v)); if (P.hp <= 0 || P.hp >= G.st.hp) return; P.hp = Math.min(G.st.hp, P.hp + h); addText(P.x, P.y - 30, '+' + h, 'heal'); }
+/** 새신부 서약 보호막 바로 채우기 */
+function jfVow() { const P = G.P; P.shield = P.shieldMax = Math.round(G.st.hp * 0.15); P.vowT = 0; jfRing(P.x, P.y - 8, 24, '#ffd1e6'); }
+/** 진화한 「집에 갈래」 자리 장판 (공용 우천취소와 같은 피해: 0.3초마다, 4초) */
+function jfZone(skin, x, y, lv, A, o) { G.fx.push(Object.assign({ k: 'jzone', skin, x, y, r: 64, t: 0, dur: 4, tick: 0.2, dmg: A * SKP.zone(lv) }, o || {})); }
+
+const JFC = {
+  // ---------------------------------------------------------------- 개발자
+  dev: {
+    smash(lv, ev, A) {
+      const P = G.P, a = aimNearest(50), S = SKP.smash(lv, ev) * A, R = ev ? 46 : 36;
+      jfStep(P, a, 7); P.atkAnim = 0.3; P.castT = 0.15;
+      const hx = P.x + Math.cos(a) * 16, hy = P.y - 6 + Math.sin(a) * 14;
+      G.fx.push({ k: 'jkeyb', x: hx, y: hy, a, t: 0, dur: 0.5 });
+      for (const e of jfCone(P, a, R, 1.45)) dealDamage(e, S * JF.dev.kb, { kb: 150, ang: a, stun: ev ? 0.8 : 0.6, critAdd: 0.1 });
+      const n = JF.dev.capN[ev ? 1 : 0];
+      for (let i = 0; i < n; i++) { const aa = a + rand(-0.9, 0.9), sp = rand(170, 250); G.projs.push({ k: 'keycap', x: hx, y: hy, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, r: 4, dmg: S * JF.dev.cap, life: 0.5, pierce: 1, hit: new Set(), mine: true, rot: rand(0, 6), kb: 20, slow: 0.01, col: i % 4 === 0 ? '#e8414f' : '#f4f6fa' }); }
+      G.shake = 5; G.hitstop = 0.06; sfx('keys'); sfx('smash'); word(hx, hy - 16, tt('play/jobform.1'), '#36f5a7', 2);
+    },
+    nag(lv, ev, A) {
+      const P = G.P, a0 = aimNearest(150), n = SKP.nagN(lv);
+      for (let i = 0; i < n; i++) { const a = a0 - 0.9 + 1.8 * i / (n - 1); G.projs.push({ k: 'errlog', x: P.x, y: P.y - 12, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, r: 6, dmg: A * SKP.nag(lv, ev) * JF.dev.log, life: 1.5, pierce: ev ? 2 : 1, hit: new Set(), mine: true, home: 9, kb: 25, confuse: ev ? 2.5 : 0 }); }
+      P.castT = 0.25; P.atkAnim = 0.25; G.shake = Math.max(G.shake || 0, 2); sfx('nag'); sfx('warn'); word(P.x, P.y - 30, tt('play/jobform.2'), '#ff4a5a', 1.7);
+    },
+    flash(lv, ev, A) {
+      const P = G.P, r = 56 + 4 * lv, st = SKP.stun(lv) * JF.dev.stun; P.castT = 0.4; P.dir = 'down';
+      G.shake = 5; G.fx.push({ k: 'jblue', x: P.x, y: P.y, r, t: 0, dur: 0.55 });
+      let n = 0; for (const e of jfFoes(P.x, P.y, r)) { dealDamage(e, A * SKP.flash(lv), { stun: st }); if (!e.dead && n++ < 8) G.fx.push({ k: 'jbsod', ent: e, x: e.x, y: e.y, t: 0, dur: Math.min(2.6, e.boss ? st * 0.35 + 0.4 : st) }); }
+      if (ev) jfZone('bsod', P.x, P.y, lv, A);
+      sfx('thunder'); sfx('gohome'); word(P.x, P.y - 38, tt('play/jobform.3'), '#8ab4ff', 1.7);
+    }
+  },
+  // ---------------------------------------------------------------- 커리어우먼
+  career: {
+    smash(lv, ev, A) {
+      const P = G.P, t = nearestEnemy(P.x, P.y - 6, 130), a = aimNearest(130), S = SKP.smash(lv, ev) * A * JF.career.stamp, r = ev ? 46 : 36;
+      const x = t ? t.x : P.x + Math.cos(a) * 60, y = t ? t.y : P.y + Math.sin(a) * 60; P.castT = 0.15; P.atkAnim = 0.25;
+      G.fx.push({ k: 'jstamp', x, y, r, t: 0, dur: 0.95 });
+      jfLater(0.2, () => { for (const e of jfFoes(x, y, r)) dealDamage(e, S, { kb: 70, ang: Math.atan2(e.y - y, e.x - x), stun: ev ? 0.8 : 0.6, critAdd: 0.1 }); burst(x, y - 4, '#ff5247', 10, 90); G.shake = Math.max(G.shake || 0, 5); G.hitstop = 0.05; sfx('stamp'); sfx('slam'); });
+      sfx('swing');
+    },
+    nag(lv, ev, A) {
+      const P = G.P, a0 = aimNearest(130), n = SKP.nagN(lv), dmg = A * SKP.nag(lv, ev) * JF.career.card;
+      const fan = off => { for (let i = 0; i < n; i++) { const a = a0 - 0.38 + 0.76 * i / (n - 1) + off; G.projs.push({ k: 'card', x: P.x, y: P.y - 10, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, r: 5, dmg, life: 0.62, pierce: 3, hit: new Set(), mine: true, rot: rand(0, 6), kb: 25, confuse: ev ? 2.5 : 0, vip: ev }); } sfx('swing'); };
+      fan(0); jfLater(0.16, () => { if (G.P === P) fan(0.05); }); P.castT = 0.3; P.atkAnim = 0.3; sfx('nag'); word(P.x, P.y - 30, tt('play/jobform.4'), '#ffd45c', 1.6);
+    },
+    flash(lv, ev, A) {
+      const P = G.P, W = G.world, r = 60 + 4 * lv, t = nearestEnemy(P.x, P.y, 150), ox = P.x, oy = P.y;
+      for (const e of jfFoes(P.x, P.y, r)) dealDamage(e, A * SKP.flash(lv), { stun: SKP.stun(lv), kb: 60, ang: Math.atan2(e.y - P.y, e.x - P.x) });
+      jfRing(ox, oy - 8, r, '#ff5247', 0.5); G.fx.push({ k: 'jpaper', x: ox, y: oy, r, t: 0, dur: 0.8 });
+      // 뒤로 쏙: 적 반대쪽으로, 벽이면 비켜서
+      const back = t ? Math.atan2(P.y - t.y, P.x - t.x) : Math.atan2(-P.fy, -P.fx); let ba = back;
+      for (const off of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) { const x = P.x + Math.cos(back + off) * 62, y = P.y + Math.sin(back + off) * 62; if (x > 36 && x < W.W - 36 && y > (W.top || 34) + 12 && y < W.H - 30) { ba = back + off; break; } }
+      P.kbx = Math.cos(ba) * 390; P.kby = Math.sin(ba) * 390; P.inv = Math.max(P.inv, 0.5); P.castT = 0.1;
+      P.buffs.clockout = { name: tt('play/jobform.5'), t: 2.5, spd: JF.career.back, quiet: 1 }; calcStats();
+      if (ev) jfZone('paper', t ? t.x : ox, t ? t.y : oy, lv, A);
+      G.shake = 4; sfx('gohome'); word(ox, oy - 36, tt('play/jobform.6'), '#7ef0b0', 1.6);
+    }
+  },
+  // ---------------------------------------------------------------- 응원단장
+  cheer: {
+    smash(lv, ev, A) {
+      const P = G.P, a = aimNearest(54), S = SKP.smash(lv, ev) * A, R = ev ? 52 : 42;
+      jfStep(P, a, 6); P.atkAnim = 0.35; P.castT = 0.18;
+      G.fx.push({ k: 'jbat', x: P.x, y: P.y - 9, a, r: R, t: 0, dur: 0.36 });
+      for (const e of jfCone(P, a, R, 1.9)) dealDamage(e, S * JF.cheer.bat, { kb: 330, ang: Math.atan2(e.y - P.y, e.x - P.x), stun: ev ? 0.8 : 0.6, critAdd: 0.12, sk: 1 });
+      for (const off of ev ? [-0.24, 0, 0.24] : [0]) G.projs.push({ k: 'baseball', x: P.x + Math.cos(a) * 14, y: P.y - 10 + Math.sin(a) * 10, vx: Math.cos(a + off) * 310, vy: Math.sin(a + off) * 310, r: 8, dmg: S * (ev ? JF.cheer.ballEv : JF.cheer.ball), life: 0.62, pierce: 99, hit: new Set(), mine: true, rot: 0, kb: 120, slow: 0.01 });
+      G.shake = 6; G.hitstop = 0.07; sfx('bat'); sfx('smash'); word(P.x + Math.cos(a) * 20, P.y - 28, tt('play/jobform.7'), '#ffd84a', 2.2);
+    },
+    nag(lv, ev, A) {
+      const P = G.P, a = aimNearest(120), len = 118, tot = A * SKP.nag(lv, ev) * SKP.nagN(lv) / 3; P.castT = 0.42; P.atkAnim = 0.42;
+      const shout = i => { if (G.P !== P) return; G.fx.push({ k: 'jcone', x: P.x + Math.cos(a) * 8, y: P.y - 12 + Math.sin(a) * 8, a, r: len, half: 0.55, t: 0, dur: 0.38, evo: ev, i });
+        for (const e of jfCone(P, a, len, 0.62)) dealDamage(e, tot * (e.boss ? JF.cheer.megaBoss : JF.cheer.mega), { slow: 2, kb: 45, ang: a, confuse: ev ? 2.5 : 0 }); G.shake = Math.max(G.shake || 0, 3); sfx('nag'); };
+      shout(0); jfLater(0.17, () => shout(1)); jfLater(0.34, () => shout(2)); word(P.x, P.y - 32, tt('play/jobform.8'), '#ff4e42', 1.9);
+    },
+    flash(lv, ev, A) {
+      const P = G.P, R = 62 + 4 * lv; P.castT = 0.3; P.dir = 'down';
+      const wave = i => { if (G.P !== P) return; const r = R * [0.55, 0.8, 1.05][i]; jfRing(P.x, P.y - 6, r, i % 2 ? '#ffd84a' : '#ff4e42', 0.5); G.fx.push({ k: 'jfans', x: P.x, y: P.y, r, t: 0, dur: 0.55, i });
+        for (const e of jfFoes(P.x, P.y, r)) dealDamage(e, A * SKP.flash(lv) * JF.cheer.wave, { stun: SKP.stun(lv), sk: 1 }); G.shake = Math.max(G.shake || 0, 3); sfx('punch'); };
+      wave(0); jfLater(0.26, () => wave(1)); jfLater(0.52, () => wave(2)); if (G.bori && !G.bori.hidden) G.bori.jump = 0.5;
+      if (ev) jfZone('cheer', P.x, P.y, lv, A, { follow: 1 });
+      sfx('gohome'); word(P.x, P.y - 38, tt('play/jobform.9'), '#ffd84a', 1.7);
+    }
+  },
+  // ---------------------------------------------------------------- 새신부
+  bride: {
+    smash(lv, ev, A) {
+      const P = G.P, t = nearestEnemy(P.x, P.y - 6, 52), a = aimNearest(52), S = SKP.smash(lv, ev) * A, side = ev ? 34 : 24;
+      jfStep(P, a, 10); P.atkAnim = 0.3; P.castT = 0.15;
+      const hx = P.x + Math.cos(a) * 16, hy = P.y - 8 + Math.sin(a) * 14; G.fx.push({ k: 'jgem', x: hx, y: hy, a, t: 0, dur: 0.5 });
+      let hit = false; if (t && !t.dead && Math.hypot(t.x - P.x, t.y - P.y) < 40 + t.r) { dealDamage(t, S * JF.bride.ring, { kb: 200, ang: a, stun: ev ? 1 : 0.8, critAdd: 0.25 }); hit = true; }
+      for (const e of jfFoes(hx, hy + 6, side)) if (e !== t) { dealDamage(e, S * JF.bride.ringSide, { kb: 120, ang: a, stun: 0.5 }); hit = true; }
+      if (hit) jfHeal(G.st.hp * JF.bride.heal);
+      G.shake = 5; G.hitstop = 0.07; sfx('smash'); sfx('ding'); word(hx, hy - 16, tt('play/jobform.10'), '#9fe8ff', 2);
+    },
+    nag(lv, ev, A) {
+      const P = G.P; G.fx = G.fx.filter(f => f.k !== 'jorbit'); P.castT = 0.15; P.atkAnim = 0.2;
+      G.fx.push({ k: 'jorbit', x: P.x, y: P.y, n: JF.bride.invN(lv), r: ev ? 42 : 34, t: 0, dur: JF.bride.invT[ev ? 1 : 0], dmg: A * SKP.nag(lv, ev) * JF.bride.inv, ev, cd: new Map() });
+      sfx('swing'); sfx('ding'); word(P.x, P.y - 32, tt('play/jobform.11'), '#ff9fcf', 1.6);
+    },
+    flash(lv, ev, A) {
+      const P = G.P, r = 58 + 4 * lv; P.castT = 0.4; P.dir = 'down'; G.shake = 4;
+      G.fx.push({ k: 'jbell', x: P.x, y: P.y - 30, t: 0, dur: 1 }); jfRing(P.x, P.y - 8, r, '#ffd966', 0.5); jfLater(0.22, () => jfRing(P.x, P.y - 8, r, '#ffffff', 0.5));
+      for (const e of jfFoes(P.x, P.y, r)) dealDamage(e, A * SKP.flash(lv) * JF.bride.bell, { stun: SKP.stun(lv) });
+      jfVow(); if (ev) jfZone('petal', P.x, P.y, lv, A, { heal: JF.bride.zoneHeal });
+      sfx('bell'); sfx('ding'); word(P.x, P.y - 58, tt('play/jobform.12'), '#ffd966', 1.7);
+    }
+  },
+  // ---------------------------------------------------------------- 낚시왕
+  fish: {
+    smash(lv, ev, A) {
+      const P = G.P, a = aimNearest(52), S = SKP.smash(lv, ev) * A * JF.fish.slap, R = ev ? 50 : 40;
+      jfStep(P, a, 7); P.atkAnim = 0.45; P.castT = 0.3;
+      const slap = side => { if (G.P !== P) return; G.fx.push({ k: 'jfish', x: P.x, y: P.y - 9, a, r: R, side, t: 0, dur: 0.24 });
+        for (const e of jfCone(P, a, R, 1.6)) { dealDamage(e, S, { kb: 90, ang: a + side * 0.9, stun: ev ? 0.8 : 0.6, critAdd: 0.1 }); burst(e.x, e.y - e.h / 2, '#7ec8ff', 4, 70); }
+        G.shake = Math.max(G.shake || 0, 4); G.hitstop = 0.05; sfx('smash'); word(P.x + Math.cos(a) * 20, P.y - 24 - (side > 0 ? 8 : 0), side > 0 ? tt('play/jobform.14') : tt('play/jobform.13'), side > 0 ? '#ffe169' : '#7ec8ff', 1.8); };
+      slap(-1); jfLater(0.22, () => slap(1));
+    },
+    nag(lv, ev, A) {
+      const P = G.P, t = nearestEnemy(P.x, P.y, 130), a = aimNearest(130), x = t ? t.x : P.x + Math.cos(a) * 70, y = t ? t.y : P.y + Math.sin(a) * 70; P.castT = 0.25; P.atkAnim = 0.25;
+      G.fx.push({ k: 'jbait', x: P.x, y: P.y - 12, tx: x, ty: y, t: 0, dur: 0.32, onEnd() { sfx('splash'); G.fx.push({ k: 'jschool', x, y, r: ev ? 50 : 40, t: 0, dur: 3.2, tick: 0.1, dmg: A * SKP.nag(lv, ev) * SKP.nagN(lv) / 10, ev }); } });
+      sfx('swing'); word(P.x, P.y - 30, tt('play/jobform.15'), '#ffe169', 1.5);
+    },
+    flash(lv, ev, A) {
+      const P = G.P, r = 72 + 4 * lv; P.castT = 0.4; P.dir = 'down'; G.shake = 4; G.fx.push({ k: 'jnet', x: P.x, y: P.y, r, t: 0, dur: 0.75 });
+      for (const e of jfFoes(P.x, P.y, r)) { dealDamage(e, A * SKP.flash(lv) * JF.fish.net, { stun: SKP.stun(lv) }); if (!e.dead && !e.boss) { const d = Math.hypot(e.x - P.x, e.y - P.y); if (d > 26) { const aa = Math.atan2(P.y - e.y, P.x - e.x), v = (d - 22) * 6.2; e.kbx = Math.cos(aa) * v; e.kby = Math.sin(aa) * v; } } }
+      if (ev) jfZone('net', P.x, P.y, lv, A, { pull: 1 });
+      sfx('gohome'); sfx('splash'); word(P.x, P.y - 38, tt('play/jobform.16'), '#7ef0ff', 1.7);
+    }
+  }
+};
+/** trySkill 이 부름 (멘헤라 제외). ev = 그 스킬 진화가 열렸는지 */
+export function jobFormCast(id, lv, ev) { JFC[jobOf(G.pd)][id](lv, ev, G.st.atk); }
+
+// ---------- 직업 필살기 (멘헤라) ----------
+/** 맵 전체 한 방: mul × 필살기 배수 (방어 무시) */
+function jfUltHit(U, mul, o) {
+  o = o || {}; const base = G.st.atk * (G.st.skillMul || 1) * SKP.ult(U.lv, U.evo) * mul, mt = U.evo ? 6 : 4; U.applied = true;
+  for (const e of G.enemies) { if (e.dead) continue; e.spawnT = 0;
+    if (o.exec && !e.boss && !e.elite && !e.rival && e.hp < e.maxHp * o.exec) { word(e.x, e.y - e.h - 8, tt('play/jobform.17'), '#ffd45c', 1); dealDamage(e, e.hp * 1.3 + 1, { trueDmg: true, noCrit: true, col: 'mental' }); continue; }
+    dealDamage(e, base * (e.boss ? o.boss || 1 : 1), { trueDmg: true, confuse: mt, col: 'mental', noCrit: true, jobFx: o.small ? 1 : 0 }); if (!e.dead) e.mental = mt; }
+  if (!o.small) { G.shake = 9; G.flash = 0.2; }
+  U.blasts.push({ t: U.t, small: !!o.small });
+}
+const jfParts = (cols, n, heart) => { const P = G.P; for (let i = 0; i < n; i++) { const a = rand(0, 6.28), sp = rand(120, 320); G.parts.push({ x: P.x, y: P.y - 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.75, life: rand(0.6, 1.1), max: 1.1, col: choice(cols), sz: 3, grav: 0, heart: !!heart && i % 3 === 0 }); } };
+/** 직업마다 [언제, 무엇] 차례 (0.95초 = 모으기 끝) */
+const JULT = {
+  dev(U) { const C = JF.dev, q = [[0.95, () => { jfUltHit(U, C.ult); jfParts(JF_COL.dev, 34); sfx('keys'); sfx('thunder'); }]], n = C.tickN[U.evo ? 1 : 0], gap = U.evo ? 0.13 : 0.24;
+    for (let i = 0; i < n; i++) q.push([1.2 + i * gap, () => { jfUltHit(U, C.tick, { small: 1 }); let k = 0; for (const e of G.enemies) { if (e.dead || k++ > 7) continue; G.fx.push({ k: 'jcode', x: e.x + rand(-5, 5), y: e.y, t: 0, dur: 0.32 }); } G.shake = Math.max(G.shake || 0, 3); sfx('keys'); }]);
+    return q; },
+  career(U) { const C = JF.career, slam = (m, x) => () => { jfUltHit(U, m, { exec: x }); jfParts(['#ff5247', '#ffd45c', '#ffffff'], 26); sfx('stamp'); sfx('slam'); };
+    return [[0.95, () => { slam(C.ult, C.exec)(); const P = G.P; for (const id of ['smash', 'nag', 'flash']) P.cds[id] = 0; word(P.x, P.y - 40, tt('play/jobform.18'), '#ffd45c', 1.5); }], ...(U.evo ? [[1.75, slam(C.ult2, C.exec)]] : [])]; },
+  cheer(U) { const M = JF.cheer.ult[U.evo ? 1 : 0], W = [tt('play/jobform.19'), tt('play/jobform.20'), tt('play/jobform.21'), tt('play/jobform.22')];
+    return [0.95, 1.3, 1.65, 2.05].map((t, i) => [t, () => { jfUltHit(U, M[i]); U.base = { t: U.t, txt: W[i], i }; const P = G.P; jfParts(['#ff4e42', '#ffd84a', '#ffffff', '#5cd6ff'], i === 3 ? 40 : 18); sfx('bat'); if (i === 3) sfx('open');
+      let k = 0; for (const e of G.enemies) { if (e.dead || k++ > 5) continue; G.fx.push({ k: 'jboom', x: e.x, y: e.y - e.h / 2, t: 0, dur: 0.7, s: k + i }); }
+      if (i === 3) { P.buffs.slam = { name: tt('play/jobform.23'), t: 6, atk: 0.15, quiet: 1 }; calcStats(); const B = G.bori; if (B && !B.hidden) { B.barkCd = 0; B.zoomCd = 0; B.jump = 0.5; } } }]); },
+  bride(U) { const C = JF.bride;
+    return [[0.95, () => { jfUltHit(U, C.ult); jfParts(['#ff82b8', '#ffd1e6', '#ffd966', '#ffffff'], 40, 1); jfHeal(G.st.hp * C.ultHeal[U.evo ? 1 : 0]); jfVow(); sfx('bell'); const A = G.st.atk * (G.st.skillMul || 1);
+      G.fx = G.fx.filter(f => f.k !== 'jpetals'); G.fx.push({ k: 'jpetals', x: G.P.x, y: G.P.y, r: 52, t: 0, dur: 6, tick: 0.5, dmg: A * SKP.ult(U.lv, U.evo) * C.storm }); }], ...(U.evo ? [[2.45, () => { jfUltHit(U, C.ult2); jfParts(['#ff3a6a', '#7a2fc0', '#ffb3d9'], 30, 1); sfx('ult'); }]] : [])]; },
+  fish(U) { const C = JF.fish, wave = m => () => { jfUltHit(U, m, { boss: C.boss }); jfParts(['#3dc4ff', '#d6f0ff', '#ffffff'], 34); sfx('splash'); sfx('slam'); };
+    return [[0.95, () => { wave(C.ult)(); G.P.taste = 100; }], ...(U.evo ? [[2.45, wave(C.ult2)]] : [])]; }
+};
+/** 멘헤라(공용 CAST.menhera 가 G.ult 를 만든 뒤)를 직업 필살기로 */
+export function jobUltStart(ev) {
+  const U = G.ult, j = jobOf(G.pd); U.job = j; U.evo = ev; U.dur = ev ? 3 : 2.6; U.blasts = []; U.q = JULT[j](U);
+}
+/** updateUlt 에서 매 프레임: 모으는 동안 할 일(낚시왕 끌어모으기) + 차례가 된 것 실행 */
+export function jobUltTick(U, dt) {
+  const P = G.P;
+  if (U.job === 'fish' && U.t > 0.35 && U.t < 0.95) for (const e of G.enemies) { if (e.dead || e.boss || e.rival) continue; const dx = P.x + P.fx * 26 - e.x, dy = P.y + P.fy * 18 - e.y, d = Math.hypot(dx, dy); if (d > 20) { const k = Math.min(1, dt * 4.5); e.x += dx * k; e.y += dy * k; } }
+  while (U.q.length && U.t >= U.q[0][0]) U.q.shift()[1]();
+}
+
+// ---------- 매 프레임 (fx.js update) ----------
+export function jobFormUpdate(dt) {
+  const P = G.P; if (!P) return;
+  // 유도탄(에러 로그): 안 맞힌 가까운 적 쪽으로 꺾음
+  for (const p of G.projs) {
+    if (!p.home || !p.mine) continue; let b = null, bd = 170; for (const e of G.enemies) { if (!jfLive(e) || p.hit.has(e.id)) continue; const d = Math.hypot(e.x - p.x, e.y - e.h * 0.4 - p.y); if (d < bd) { bd = d; b = e; } }
+    if (!b) continue; const sp = Math.hypot(p.vx, p.vy), a = Math.atan2(p.vy, p.vx), w = Math.atan2(b.y - b.h * 0.4 - p.y, b.x - p.x); let da = w - a; while (da > Math.PI) da -= 6.2832; while (da < -Math.PI) da += 6.2832;
+    const na = a + clamp(da, -p.home * dt, p.home * dt); p.vx = Math.cos(na) * sp; p.vy = Math.sin(na) * sp;
+  }
+  for (const f of G.fx) {
+    if (f.k === 'jzone') {
+      if (f.follow) { f.x = P.x; f.y = P.y; }
+      if (f.pull) for (const e of jfFoes(f.x, f.y, f.r)) if (!e.boss) { e.x += (f.x - e.x) * dt * 0.8; e.y += (f.y - e.y) * dt * 0.8; }
+      f.tick -= dt; if (f.tick > 0) continue; f.tick = 0.3;
+      if (f.heal && Math.hypot(P.x - f.x, P.y - f.y) < f.r) jfHeal(G.st.hp * f.heal);
+      const ns = jfFoes(f.x, f.y, f.r); if (!ns.length) continue; const boss = ns.find(e => e.boss), pick = boss ? [boss] : []; // 보스 먼저, 한 번에 2마리까지
+      for (let i = 0; i < 6 && pick.length < Math.min(2, ns.length); i++) { const e = choice(ns); if (!pick.includes(e)) pick.push(e); }
+      for (const e of pick) { dealDamage(e, f.dmg, { stun: 0.3 }); burst(e.x, e.y - e.h / 2, JZ_COL[f.skin], 4, 60); }
+    } else if (f.k === 'jschool') {
+      for (const e of jfFoes(f.x, f.y, f.r)) if (!e.boss) { e.x += (f.x - e.x) * dt * 1.4; e.y += (f.y - e.y) * dt * 1.4; }
+      f.tick -= dt; if (f.tick > 0) continue; f.tick = 0.32;
+      for (const e of jfFoes(f.x, f.y, f.r)) dealDamage(e, f.dmg * (e.boss ? JF.fish.baitBoss : JF.fish.bait), { slow: 1, confuse: f.ev ? 1 : 0 });
+    } else if (f.k === 'jorbit') {
+      f.x = P.x; f.y = P.y; for (const e of jfFoes(P.x, P.y, f.r + 8)) { if (f.t < (f.cd.get(e.id) || 0)) continue; f.cd.set(e.id, f.t + 0.35); dealDamage(e, f.dmg, { kb: 35, ang: Math.atan2(e.y - P.y, e.x - P.x), slow: 1, confuse: f.ev ? 1.5 : 0 }); }
+    } else if (f.k === 'jpetals') {
+      f.x = P.x; f.y = P.y; f.tick -= dt; if (f.tick > 0) continue; f.tick = 0.5; for (const e of jfFoes(P.x, P.y, f.r)) dealDamage(e, f.dmg, { slow: 1 });
+    }
+  }
+}
+const JZ_COL = { bsod: '#6fa8ff', paper: '#fff0c8', cheer: '#ffd84a', petal: '#ff9fcf', net: '#7ef0ff' };

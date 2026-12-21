@@ -13,6 +13,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-22', date: tt('features/notes.114'), items: [ // 12/22 직업별 스킬 · 재련 부위별 옵션
+    ['skill', tt('features/notes.115'), tt('features/notes.116')],
+    ['merge', tt('features/notes.117'), tt('features/notes.118')]
+  ] },
   { v: '2026-12-21e', date: tt('features/notes.109'), items: [ // 12/21 직업 균형 · 공격 버그
     ['skill', tt('features/notes.110'), tt('features/notes.111')],
     ['hp', tt('features/notes.112'), tt('features/notes.113')]

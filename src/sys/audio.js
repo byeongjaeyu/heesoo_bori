@@ -55,7 +55,13 @@ const SFX = {
   ding: () => { tone(1047, 0.1, 'triangle', 0.15); tone(1568, 0.25, 'triangle', 0.12, null, 0.08); },
   thunder: () => { noise(1.2, 0.5, 0, 200); tone(60, 0.8, 'sawtooth', 0.1, 40); },
   slam: () => { noise(0.4, 0.5, 0, 150); tone(70, 0.35, 'square', 0.2, 35); },
-  warn: () => tone(200, 0.12, 'square', 0.06, 160)
+  warn: () => tone(200, 0.12, 'square', 0.06, 160),
+  // 직업별 스킬 (12/22)
+  keys: () => { for (let i = 0; i < 6; i++) { noise(0.03, 0.22, i * 0.035, 3200 + Math.random() * 1500); tone(900 + Math.random() * 400, 0.02, 'square', 0.04, null, i * 0.035); } },
+  bat: () => { noise(0.07, 0.5, 0, 1900); tone(1250, 0.14, 'triangle', 0.22, 620); },
+  bell: () => { [0, 0.22].forEach(d => { tone(1175, 0.7, 'sine', 0.2, null, d); tone(1760, 0.5, 'sine', 0.1, null, d); tone(2349, 0.35, 'sine', 0.06, null, d); }); },
+  splash: () => { noise(0.5, 0.5, 0, 700); noise(0.35, 0.3, 0.12, 2600); },
+  stamp: () => { noise(0.18, 0.55, 0, 260); tone(95, 0.22, 'square', 0.2, 42); }
 };
 export function sfx(n) { if (!SND.ac || !SND.on) return; if (n === 'hit' || n === 'punch') { const now = performance.now(); if (now - SND.lastHit < 45) return; SND.lastHit = now; } try { SFX[n] && SFX[n](); } catch (e) { } }
 
