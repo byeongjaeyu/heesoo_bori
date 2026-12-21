@@ -6,7 +6,7 @@
 import { choice, rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
 import { G } from '../core/state.js';
-import { JOB_SK, jobOf } from '../core/job.js';
+import { JOB_BAL, JOB_SK, jobOf } from '../core/job.js';
 import { calcStats } from '../core/items.js';
 import { loopMul } from '../core/loop.js';
 import { addText, bubble, burst, dealDamage, dirOf, word } from './player.js';
@@ -44,7 +44,8 @@ function jFace(t) { const P = G.P; if (!t) return; const a = Math.atan2(t.y - P.
 function jPickFish(r) { const P = G.P; let b = null, bs = -1; for (const e of G.enemies) { if (e.dead || e.spawnT > 0) continue; const d = Math.hypot(e.x - P.x, e.y - P.y); if (d > r) continue; const s = (e.boss ? 1000 : e.elite ? 500 : 0) + d; if (s > bs) { bs = s; b = e; } } return b; }
 /** 그 적 한 마리 기준 골드 (회차·골드 배수 반영) */
 function jGoldOf(e, k) { const m = e.m.gold || [0, 0]; return Math.max(1, Math.round((m[0] + m[1]) / 2 * G.st.goldMul * loopMul().gold * k)); }
-function jAddGold(e, k) { if (G.raid) return; const g = jGoldOf(e, k); G.pd.gold += g; addText(e.x, e.y - e.h - 12, '+' + g + 'G', 'gold'); }
+// 보스 타워는 층이 높을수록 골드 배수가 커서(12/21 시뮬레이션 낚시왕 시간당 25억) 빼고 층 보상으로만
+function jAddGold(e, k) { if (G.raid || G.tower) return; const g = jGoldOf(e, k); G.pd.gold += g; addText(e.x, e.y - e.h - 12, '+' + g + 'G', 'gold'); }
 
 const JCAST = {
   dev(atk) {
@@ -54,13 +55,13 @@ const JCAST = {
   },
   career() {
     const P = G.P; delete P.buffs.tired;
-    P.buffs.overtime = { name: tt('play/jobskill.7'), t: 10, rate: 1, spd: 0.3, crit: 0, after: { id: 'tired', name: tt('play/jobskill.8'), t: 2, spd: -0.4 } }; calcStats();
+    P.buffs.overtime = { name: tt('play/jobskill.7'), t: 10, rate: 1, spd: 0.3, crit: 0, cdr: JOB_BAL.otCd - 1, after: { id: 'tired', name: tt('play/jobskill.8'), t: 2, spd: -0.4 } }; calcStats();
     G.fx.push({ k: 'ring', x: P.x, y: P.y - 8, r: 30, col: '#c0306a', t: 0, dur: 0.45 });
     sfx('lvl'); word(P.x, P.y - 34, tt('play/jobskill.9'), '#ff7ab8', 1.6); bubble(P, choice([tt('play/jobskill.10'), tt('play/jobskill.11'), tt('play/jobskill.12')]), 1.4);
   },
   cheer() {
     const P = G.P, B = G.bori && !G.bori.hidden ? G.bori : null;
-    P.buffs.chant = { name: tt('play/jobskill.13'), t: 10, bori: 1, buddy: 1, atk: B ? 0 : 0.3 }; calcStats();
+    P.buffs.chant = { name: tt('play/jobskill.13'), t: 10, bori: 1, buddy: 1, atk: B ? JOB_BAL.chantAtk : 0.3 + JOB_BAL.chantAtk }; calcStats();
     G.fx.push({ k: 'ring', x: P.x, y: P.y - 8, r: 44, col: '#e8414f', t: 0, dur: 0.5 });
     sfx('ult'); word(P.x, P.y - 34, tt('play/jobskill.14'), '#e8414f', 1.8); bubble(P, choice([tt('play/jobskill.15'), tt('play/jobskill.16'), tt('play/jobskill.17')]), 1.4);
     if (B) { bubble(B, tt('play/jobskill.18'), 1.2); B.jump = 0.4; }
@@ -70,7 +71,7 @@ const JCAST = {
     const tx = t ? t.x : P.x + P.fx * 50, ty = t ? t.y : P.y + P.fy * 50; P.castT = 0.25; P.atkAnim = 0.25;
     G.fx.push({ k: 'bouquet', x: P.x, y: P.y - 12, tx, ty, t: 0, dur: 0.4, onEnd() {
       G.fx.push({ k: 'ring', x: tx, y: ty - 4, r: 42, col: '#ff9fcf', t: 0, dur: 0.5 }); burst(tx, ty - 6, '#ffb3d9', 14, 90); burst(tx, ty - 6, '#ffffff', 6, 60);
-      for (const e of G.enemies) { if (e.dead || e.spawnT > 0) continue; if (Math.hypot(e.x - tx, e.y - ty) < 42 + e.r) dealDamage(e, atk * 2.2, { kb: 90, ang: Math.atan2(e.y - ty, e.x - tx) }); }
+      for (const e of G.enemies) { if (e.dead || e.spawnT > 0) continue; if (Math.hypot(e.x - tx, e.y - ty) < 42 + e.r) dealDamage(e, atk * JOB_BAL.bouquet, { kb: 90, ang: Math.atan2(e.y - ty, e.x - tx) }); }
       G.fx.push({ k: 'healzone', x: tx, y: ty, r: 44, t: 0, dur: 6, tick: 0 }); sfx('ding');
     } });
     sfx('swing'); bubble(P, choice([tt('play/jobskill.19'), tt('play/jobskill.20'), tt('play/jobskill.21')]), 1.3);
@@ -128,5 +129,7 @@ export function jobOnHit(e, dmg, o) {
   }
 }
 /** 기본 공격 속도·이동 배수 (야근 모드·퇴근 후 피곤) — buffs 의 rate·spd */
+/** 스킬 쿨타임 도는 속도 (커리어우먼 야근 모드 2배) — buffs 의 cdr */
+export function jobCdRate() { const P = G.P; let r = 0; for (const k in (P && P.buffs) || {}) r += P.buffs[k].cdr || 0; return 1 + r; }
 export function jobRate() { const P = G.P; let r = 0; for (const k in (P && P.buffs) || {}) r += P.buffs[k].rate || 0; return 1 + r; }
 export function jobSpd() { const P = G.P; let r = 0; for (const k in (P && P.buffs) || {}) r += P.buffs[k].spd || 0; return Math.max(0.3, 1 + r); }

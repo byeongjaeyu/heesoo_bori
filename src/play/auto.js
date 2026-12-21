@@ -54,6 +54,8 @@ function towardMid(P, v) {
   if (x * v[0] + y * v[1] < 0.15) { const s = (-v[1] * c.dx + v[0] * c.dy) >= 0 ? 1 : -1; x = -v[1] * s; y = v[0] * s; } // 가운데가 위험한 쪽이면 옆으로 비켜 감
   const m = Math.hypot(x, y) || 1; return [x / m, y / m];
 }
+/** 근접 스킬(스매싱·집에 갈래)을 지금 쓸 수 있는지 — 던지는 무기 자동사냥이 붙을지 정할 때 */
+function autoMeleeReady(P) { for (const id of ['smash', 'flash']) { const lv = sk(id), S = SKILLS[id]; if (lv && (P.cds[id] || 0) <= 0 && P.mp >= S.mp + 10 && P.castT <= 0) return true; } return false; }
 function autoSkills(P, tgt, d) {
   const ok = id => { const lv = sk(id), S = SKILLS[id]; return lv && (P.cds[id] || 0) <= 0 && P.mp >= S.mp && P.castT <= 0; };
   const near = r => G.enemies.filter(e => !e.dead && e.spawnT <= 0 && Math.hypot(e.x - P.x, e.y - P.y) < r).length;
@@ -104,8 +106,10 @@ export function autoTick(dt) {
   else if (drop && dd < 60 && td > 28) { const dx = drop.x - P.x, dy = drop.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > 3) mv = [dx / d, dy / d]; G.autoAtk = td < w.reach + 6; }
   else if (tgt && (td < 70 || !drop || dd > 160)) {
     const dx = tgt.x - P.x, dy = (tgt.y - 2) - P.y, d = Math.hypot(dx, dy) || 1;
-    const want = throwW ? Math.min(90, w.reach * 0.7) : Math.max(6, w.reach * 0.55);
-    if (d > want + 6) mv = [dx / d, dy / d]; else if (throwW && d < 40) mv = towardMid(P, [-dx / d, -dy / d]);
+    // 던지는 무기(커리어우먼은 늘)는 멀리서 던지되, 근접 스킬(스매싱·집에 갈래)이 준비되면 붙어서 쓰고 다시 빠짐 (12/21 — 멀리서만 서 있어서 근접 스킬을 거의 못 쓰던 문제)
+    const dive = throwW && autoMeleeReady(P) && hpR >= 0.4;
+    const want = throwW && !dive ? Math.min(90, w.reach * 0.7) : dive ? 18 : Math.max(6, w.reach * 0.55);
+    if (d > want + 6) mv = [dx / d, dy / d]; else if (throwW && !dive && d < 40) mv = towardMid(P, [-dx / d, -dy / d]);
     G.autoAtk = d < (throwW ? w.reach : w.reach + tgt.r + 6);
     if (G.autoAtk && P.atkAnim <= 0) { P.fx = dx / d; P.fy = dy / d; P.dir = dirOf(P.fx, P.fy); }
     autoSkills(P, tgt, d);

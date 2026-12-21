@@ -92,3 +92,38 @@ test('커리어우먼: 근접 무기를 껴도 명함 투척(관통 3) · 커리
   const sc = await page.evaluate(() => { G.buddy = null; G.pd.job = 'cheer'; calcStats(); const a0 = G.st.atk; if (G.bori) G.bori.hidden = true; G.P.combo = 11; const e = G.enemies.find(x => !x.dead); dealDamage(e, 1, { hee: 1 }); return [!!G.P.buffs.selfcheer, Math.round(G.st.atk / a0 * 100) / 100]; });
   expect(sc).toEqual([true, 1.2]);
 });
+
+// 12/21 사용자 「이제 직업 전부 메리트 사는 거 맞아?」 — 시뮬레이션으로 커리어우먼·새신부·응원단장 올림
+test('직업 균형: 커리어우먼 쿨타임·야근 · 새신부 보스 퍼센트 피해 -25%·MP 회복 · 타워에선 직업 골드 없음 · 던지는 무기 자동사냥은 근접 스킬 때 붙음', async ({ page }) => {
+  await withSave(page, URL_MAIN, Object.assign({}, SAVE, { job: 'career' }));
+  await enterZone(page, 1);
+  const c = await page.evaluate(() => {
+    G.pd.job = null; calcStats(); const cd0 = G.st.cdMul; G.pd.job = 'career'; calcStats(); const cd1 = G.st.cdMul;
+    G.P.cds.job = 0; G.P.mp = G.st.mp; tryJob(); G.P.cds.smash = 2; const r = jobCdRate(); for (let i = 0; i < 30; i++) updatePlayer(1 / 60);
+    return [Math.round(cd1 / cd0 * 100) / 100, r, Math.round(G.P.cds.smash * 10) / 10];
+  });
+  expect(c).toEqual([0.85, 2, 1]); // 0.5초에 1초 줄어듦
+  // 던지는 무기(커리어우먼): 스매싱이 준비돼 있으면 붙고, 아니면 거리를 둠
+  const dv = await page.evaluate(() => {
+    delete G.P.buffs.overtime; delete G.P.buffs.tired; calcStats(); G.enemies = []; const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + 70, G.P.y); e.spawnT = 0; e.hp = e.maxHp = 1e9;
+    G.pd.skills = Object.assign({}, G.pd.skills, { smash: 5, flash: 5 }); G.auto = true; G.P.cds = {}; G.P.mp = G.st.mp; G.P.castT = 0; autoTick(1 / 60); const toward = G.autoMove && G.autoMove[0] > 0.5;
+    G.P.cds = { smash: 9, flash: 9 }; G.P.x = e.x - 30; autoTick(1 / 60); const away = G.autoMove && G.autoMove[0] < 0; G.auto = false; return [toward, away];
+  });
+  expect(dv).toEqual([true, true]);
+  // 새신부: 보스 퍼센트 피해(던전 3번부터)·필살기 피해 -25%
+  const b = await page.evaluate(() => {
+    G.pd.job = 'bride'; calcStats(); G.P.hp = G.st.hp; G.P.shield = 0; G.P.vowT = 0; G.P.inv = 0;
+    const hp0 = G.P.hp; hurtPlayer(100, { pct: 0.1, atk: 100, noKb: 1, x: G.P.x, y: G.P.y }); const r1 = (hp0 - G.P.hp) / G.st.hp;
+    G.P.hp = G.st.hp; G.P.inv = 0; G.P.shield = 0; hurtPlayer(1, { hpFrac: 0.5, force: 1, noKb: 1, x: G.P.x, y: G.P.y }); const r2 = (G.st.hp - G.P.hp) / G.st.hp;
+    G.P.mp = 0; G.P.hp = G.st.hp - 1; G.P.regT = 0; for (let i = 0; i < 6 * 60; i++) jobTick(1 / 60);
+    return [r1 > 0.066 && r1 < 0.084, Math.round(r2 * 100), G.P.mp > 0];
+  });
+  expect(b).toEqual([true, 38, true]);
+  // 보스 타워에선 낚시왕 월척·결재 도장 골드 없음 (층이 높으면 골드 배수가 너무 커서)
+  const g = await page.evaluate(() => {
+    G.pd.job = 'fish'; calcStats(); const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + 20, G.P.y); e.spawnT = 0; e.boss = true; e.hp = e.maxHp = 1e9;
+    G.tower = { f: 99, L: 50, t: 90 }; G.P.taste = 100; const g0 = G.pd.gold; dealDamage(e, 1, {}); const t = G.pd.gold - g0;
+    G.tower = null; G.P.taste = 100; const g1 = G.pd.gold; dealDamage(e, 1, {}); return [t, G.pd.gold - g1 > 0];
+  });
+  expect(g).toEqual([0, true]);
+});

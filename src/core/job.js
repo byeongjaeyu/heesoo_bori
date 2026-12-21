@@ -8,6 +8,9 @@ import { addItem, ownsDef } from './items.js';
 import { ENH_FX } from './enhance.js';
 import { tt } from '../sys/i18n.js';
 
+/** 직업 균형 (12/21 사용자 「직업 전부 메리트 사는 거 맞아?」 — 시뮬레이션: 커리어우먼·새신부가 직업 없을 때와 비슷하거나 더 약했음)
+ *  careerCd 커리어우먼 스킬 쿨타임 배수 · otCd 야근 모드 동안 스킬 쿨타임 도는 속도 · brideAtk 새신부 공격 배수 · brideCut 새신부가 받는 보스 퍼센트·필살기 피해 배수 · bouquet 부케 피해 배수 · chantAtk 떼창 희수 공격 */
+export const JOB_BAL = { careerCd: 0.85, otCd: 2, brideAtk: 1.15, brideMp: 0.08, brideCut: 0.75, bouquet: 4.5, chantAtk: 0.2 };
 export const JOB_LV = 50, JOB_COST = { stones: 2000, gold: 10000000 };
 /** 베타 기간에는 직업 바꾸기 무료(11/25 사용자 요청). 정식 때 free: false → JOB_COST */
 export const JOB_BETA = { free: true };
@@ -73,17 +76,18 @@ export function jobApply(pd, st) {
   const j = jobOf(pd); st.job = j; if (!j) return;
   const n = j === 'bride' ? 3 : 5; // 직업 칸 = 대표 장비를 다 낀 것과 같은 효과
   if (j === 'dev') { st.skillMul += 0.15; st.atk *= 1.2; } // 12/15 사용자: 맥북뿐 아니라 무기 전부(불멸 무기 껴도) 공격 ×1.2
-  else if (j === 'career') { st.goldMul *= 1.2; st.rateMul = 1.2; st.pierce = 3; st.crit += 0.05; st.weapon = cardWeapon(st.weapon); } // 어떤 무기든 명함 투척
+  else if (j === 'career') { st.goldMul *= 1.2; st.rateMul = 1.2; st.pierce = 3; st.crit += 0.05; st.cdMul = (st.cdMul || 1) * JOB_BAL.careerCd; st.weapon = cardWeapon(st.weapon); } // 어떤 무기든 명함 투척 · 스킬 쿨타임 -20%
   else if (j === 'cheer') { st.boriMul += 0.2; st.buddyMul = 1.3; st.atk *= 1 + 0.04 * n; }
-  else if (j === 'bride') { const m = 1 + 0.07 * n; st.hp *= 1.15 * m; st.def *= 1.1 * m; if (n >= 3) { st.regen = 0.03; st.boriMul += 0.1; } }
+  else if (j === 'bride') { const m = 1 + 0.07 * n; st.hp *= 1.15 * m; st.def *= 1.1 * m; st.atk *= JOB_BAL.brideAtk; st.bossCut = JOB_BAL.brideCut; if (n >= 3) { st.regen = 0.03; st.boriMul += 0.1; } }
   else if (j === 'fish') { st.bossMul += 0.15; st.atk *= 1 + 0.04 * n; st.dropMul = 1 + 0.06 * n; }
   st.atk = Math.round(st.atk); st.def = Math.round(st.def); st.hp = Math.round(st.hp);
 }
 /** 새신부 회복 (5초마다 최대 HP 3%) */
 export function jobTick(dt) {
-  const P = G.P, st = G.st; if (!P || !st || !st.regen || P.hp <= 0 || P.hp >= st.hp) { if (P) P.regT = 0; return; }
+  const P = G.P, st = G.st; if (!P || !st || !st.regen || P.hp <= 0 || (P.hp >= st.hp && P.mp >= st.mp)) { if (P) P.regT = 0; return; }
   P.regT = (P.regT || 0) + dt; if (P.regT < 5) return; P.regT = 0;
-  const h = Math.max(1, Math.round(st.hp * st.regen)); P.hp = Math.min(st.hp, P.hp + h); emit('text', P.x, P.y - 30, '+' + h, 'heal');
+  if (P.hp < st.hp) { const h = Math.max(1, Math.round(st.hp * st.regen)); P.hp = Math.min(st.hp, P.hp + h); emit('text', P.x, P.y - 30, '+' + h, 'heal'); }
+  if (JOB_BAL.brideMp && P.mp < st.mp) P.mp = Math.min(st.mp, P.mp + st.mp * JOB_BAL.brideMp); // 12/21: MP 도 (HP 가 늘 높아서 음식을 덜 먹으니 스킬을 덜 쓰던 문제)
 }
 export function jobCanPay(pd) { if (JOB_BETA.free) return true; return (pd.stones || 0) >= JOB_COST.stones && (pd.gold || 0) >= JOB_COST.gold; }
 /** 전직 (첫 번째는 무료) */

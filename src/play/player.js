@@ -19,7 +19,7 @@ import { toast } from '../ui/dialog.js';
 import { PVP_MUL } from '../net/pvp.js';
 import { raidHit } from '../net/raid.js';
 import { tt } from '../sys/i18n.js';
-import { jobAbsorb, jobOnHit, jobRate, jobSpd } from './jobskill.js';
+import { jobAbsorb, jobCdRate, jobOnHit, jobRate, jobSpd } from './jobskill.js';
 import { skEvo, skEvo2 } from '../core/chapter.js';
 
 export function newPlayer(x, y) { return { x, y, hp: G.st.hp, mp: G.st.mp, fx: 0, fy: 1, dir: 'down', walkT: 0, moving: false, idleT: 1, atkCd: 0, atkAnim: 0, punch: 0, inv: 0, flash: 0, cds: {}, buffs: {}, eatCd: 0, castT: 0, kbx: 0, kby: 0, phoneT: 0.5, wasPhone: false }; }
@@ -58,7 +58,7 @@ export function updatePlayer(dt) {
   if (P.kbx || P.kby) { P.x += P.kbx * dt; P.y += P.kby * dt; const k = Math.pow(0.002, dt); P.kbx *= k; P.kby *= k; if (Math.abs(P.kbx) + Math.abs(P.kby) < 2) P.kbx = P.kby = 0; }
   collide(P, 5);
   P.atkCd -= dt; P.atkAnim -= dt; P.inv -= dt; P.flash -= dt; P.castT -= dt; P.eatCd -= dt;
-  for (const k in P.cds) if (P.cds[k] > 0) P.cds[k] -= dt;
+  { const cr = jobCdRate(); for (const k in P.cds) if (P.cds[k] > 0) P.cds[k] -= k === 'job' ? dt : dt * cr; } // 야근 모드: 스킬 쿨타임 2배 빨리
   for (const k in P.buffs) { const b = P.buffs[k]; b.t -= dt; if (Math.random() < dt * 6) G.parts.push({ x: P.x + rand(-6, 6), y: P.y - rand(2, 18), vx: 0, vy: -20, life: 0.5, max: 0.5, col: b.crit ? '#ffd84a' : '#ff6b5a', sz: 1, grav: 0 }); if (b.t <= 0) { delete P.buffs[k]; if (b.after) P.buffs[b.after.id] = Object.assign({}, b.after); calcStats(); if (!b.quiet) toast(tt('play/player.1', { name: b.name }), 'sub'); } }
   if ((INP.atk || (G.auto && G.autoAtk)) && P.atkCd <= 0 && P.castT <= 0) doAttack();
   const onPhone = isOnPhone();
@@ -76,7 +76,8 @@ function doAttack() {
   const fm = 1 + (evo2 ? 0.16 : evo ? 0.14 : 0.1) * fl, slap = evo && (P.fistN = (P.fistN || 0) + 1) % 4 === 0, sm = slap ? 1.5 : 1;
   const t = nearestEnemy(P.x, P.y - 6, w.reach + 28);
   if (t) { const a = Math.atan2((t.y - t.h * 0.35) - (P.y - 8), t.x - P.x); P.fx = Math.cos(a); P.fy = Math.sin(a); P.dir = dirOf(P.fx, P.fy); }
-  P.atkCd = 1 / (w.rate * (1 + 0.03 * fl) * (G.st.rateMul || 1) * (1 + (G.st.aspd || 0)) * jobRate()); // 장갑 공격 속도 P.atkAnim = 0.2; P.punch ^= 1; P.idleT = 0;
+  P.atkCd = 1 / (w.rate * (1 + 0.03 * fl) * (G.st.rateMul || 1) * (1 + (G.st.aspd || 0)) * jobRate()); // 장갑 공격 속도
+  P.atkAnim = 0.2; P.punch ^= 1; P.idleT = 0; // 12/21: 이 줄이 위 주석에 먹혀 있었음 — 공격 자세가 안 나오고, 제자리 공격 중에 「폰 보는 중」(빠른 회복)으로 쳐졌음
   const ang = Math.atan2(P.fy, P.fx);
   if (slap && evo2) husSmack(ang, G.st.atk * w.mul * fm * 2.2);
   if (w.style === 'throw') { const sp = 230; G.projs.push({ k: 'card', x: P.x, y: P.y - 10, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 5, dmg: G.st.atk * w.mul * fm * sm, critAdd: slap ? 1 : 0, life: w.reach / sp + 0.08, pierce: G.st.pierce || 1, hit: new Set(), mine: true, rot: 0, slow: 0.01, hee: 1 }); sfx('swing'); return; }
@@ -131,6 +132,7 @@ export function hurtPlayer(raw, src) {
   // 12/14 사용자 「3번 던전부터 보스는 고정 피해 말고 퍼센트 피해로」: 보스(src.pct)는 최대 HP × pct × (피해 배수 = raw / 보스 공격) — 방어력 무시
   let dmg = src && src.pct && src.atk ? G.st.hp * src.pct * (raw / src.atk) : raw * 60 / (60 + G.st.def); dmg = Math.max(1, Math.round(dmg * rand(0.9, 1.1)));
   if (src && src.hpFrac) dmg = Math.max(1, Math.round(G.st.hp * src.hpFrac)); // 12/21 보스 던전 필살기(play/dbult.js): 최대 HP × 비율 그대로 (50%·99%)
+  if (src && (src.pct || src.hpFrac) && G.st.bossCut) dmg = Math.max(1, Math.round(dmg * G.st.bossCut)); // 새신부: 보스 퍼센트·필살기 피해 -25% (HP·방어로 못 막는 피해라서)
   dmg = jobAbsorb(dmg); if (dmg <= 0) { P.inv = 0.4; return; } // 새신부 서약 보호막
   P.hp -= dmg; P.inv = 0.5; P.flash = 0.15;
   addText(P.x, P.y - 24, dmg, 'hurt'); G.shake = Math.max(G.shake, 3); sfx('hurt');

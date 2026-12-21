@@ -486,5 +486,10 @@
  "features/notes.105": "Nag Barrage: shout \"AAH!\" and fire energy blasts · Menhera: charge up in place and explode with a mental shockwave",
  "features/notes.106": "Dec 21 · Job cleanup",
  "features/notes.107": "Career Woman throws business cards with any weapon",
- "features/notes.108": "Even with melee weapons her basic attack flies far and pierces 3 · Cheer Captain self-cheers without Bori · Bride gift equips only if stronger"
+ "features/notes.108": "Even with melee weapons her basic attack flies far and pierces 3 · Cheer Captain self-cheers without Bori · Bride gift equips only if stronger",
+ "features/notes.109": "Dec 21 · Job balance",
+ "features/notes.110": "Career Woman, Cheer Captain and Bride buffed",
+ "features/notes.111": "Career Woman skill cooldowns -15% and 2× during Overtime · Cheer Chant gives Heesu +20% ATK · Bride ATK +15%, MP regen, boss percent/ultimate damage -25%, Bouquet 450%",
+ "features/notes.112": "Standing-attack bug fixed",
+ "features/notes.113": "Attacking in place no longer counts as \"on the phone\" fast regen · Attack pose is back"
 }
