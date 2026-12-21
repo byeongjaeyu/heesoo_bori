@@ -25,7 +25,9 @@ import { tt } from '../sys/i18n.js';
 
 export const PARTY_MAX = 4;
 /** 보낼 간격(초): 내 위치 · 피해 · 방장 보스 상태 · 방장 대신할 때까지 */
-const PARTY_T = { p: 0.15, beat: 1, d: 0.25, b: 0.2, host: 6 };
+// 12/21 메시지 줄이기(무료 플랜 실시간 한도 초당 100개 — 보낸 것 + 받는 사람 수만큼 셈): 위치·HP·내 피해·(방장이면)보스 상태를 'p' 하나로 0.3초마다.
+// 4명 기준 예전 초당 약 190개 → 약 53개. 예전 판이 보내는 'd'·'b' 도 계속 받음.
+const PARTY_T = { p: 0.3, beat: 1, host: 6 };
 const PTY = { q: /** @type {{id: string, t: number} | null} */ (null) };
 
 const myNick = () => (PV.me && PV.me.nickname) || tt('net/party.1');
@@ -91,7 +93,7 @@ function partyMeta() {
 function partyBegin(room, m, host, names) {
   const V = G.dboss; if (!V || !G.world) return;
   const ch = SB.channel('plaza-pt-' + room, { config: { private: true, presence: { key: PV.uid }, broadcast: { self: false } } });
-  const T = V.party = { room, m, host, ch, ok: false, gone: false, others: /** @type {Record<string, any>} */ ({}), names: /** @type {Record<string, string>} */ ({}), dmg: 0, dT: 0, pT: 0, bT: 0, bAge: 0, last: null, tb: null };
+  const T = V.party = { room, m, host, ch, ok: false, gone: false, others: /** @type {Record<string, any>} */ ({}), names: /** @type {Record<string, string>} */ ({}), dmg: 0, pT: 0, bAge: 0, last: null, tb: null };
   m.forEach((u, i) => { T.names[u] = names[i] || tt('net/party.1'); });
   ch.on('presence', { event: 'sync' }, () => partySync(T))
     .on('presence', { event: 'leave' }, ({ key }) => partyLeft(T, key))
@@ -125,12 +127,14 @@ function partyLeft(T, key) {
 }
 function partyNewHost(T) {
   const was = T.host; T.host = T.m.find(u => u === PV.uid || (T.others[u] && !T.others[u].gone && !T.others[u].dead)) || PV.uid; T.bAge = 0;
-  if (T.host === PV.uid && was !== PV.uid) T.bT = 0;
+  if (T.host === PV.uid && was !== PV.uid) T.pT = 0; // 방장이 되면 바로 보스 상태를 보냄
 }
 function partyMove(T, p) {
   if (!p || !isMember(T, p.u)) return; const o = partyOther(T, p.u), W = G.world;
   o.tx = clamp(+p.x || 0, 0, W.W); o.ty = clamp(+p.y || 0, 0, W.H); if (typeof p.a === 'number') o.ang = p.a;
   o.hp = clamp(+p.h || 0, 0, 1); o.seen = G.time; o.gone = false;
+  if (p.v) partyDmg(T, { u: p.u, v: p.v }); // 그 사이 넣은 피해
+  if (p.bhp != null) partyBoss(T, { u: p.u, x: p.bx, y: p.by, hp: p.bhp }); // 방장이 보낸 보스 상태 (방장 아니면 partyBoss 가 무시)
   if (p.k && !o.dead) { o.dead = true; if (T.host === p.u) partyNewHost(T); }
 }
 /** 다른 희수가 넣은 피해를 내 보스에서 뺌 */
@@ -157,21 +161,24 @@ const partySend = (T, event, payload) => { if (T.ok && !T.gone) T.ch.send({ type
 /** 매 프레임 (dboss.js dbossUpdate) */
 export function partyUpdate(dt) {
   const V = G.dboss, T = V && V.party, P = G.P; if (!T || T.gone || !P) return;
-  // 내 위치·HP: 움직이면 0.15초마다, 아니면 1초마다
+  // 'p' 하나에 내 위치·HP + 그 사이 피해(v) + 방장이면 보스 상태(bx·by·bhp): 움직였거나 줄 피해가 있거나 방장이면 0.3초마다, 아니면 1초마다
+  const B = G.boss, host = T.host === PV.uid, bossOn = host && B && !B.dead;
   T.pT -= dt; const cur = { x: Math.round(P.x), y: Math.round(P.y) }, moved = !T.last || Math.abs(cur.x - T.last.x) + Math.abs(cur.y - T.last.y) >= 2;
-  if (T.pT <= 0 && (moved || T.pT <= PARTY_T.p - PARTY_T.beat)) { T.pT = PARTY_T.p; T.last = cur; partySend(T, 'p', { x: cur.x, y: cur.y, a: Math.atan2(P.fy || 0, P.fx || 0), h: Math.round(clamp(P.hp / P.maxHp, 0, 1) * 100) / 100 }); }
-  // 내 피해
-  T.dT -= dt; if (T.dmg > 0 && T.dT <= 0) { T.dT = PARTY_T.d; partySend(T, 'd', { v: Math.round(T.dmg) }); T.dmg = 0; }
-  const B = G.boss;
-  if (T.host === PV.uid) { T.bT -= dt; if (T.bT <= 0 && B && !B.dead) { T.bT = PARTY_T.b; partySend(T, 'b', { x: Math.round(B.x), y: Math.round(B.y), hp: Math.round(B.hp) }); } }
-  else {
+  if (T.pT <= 0 && (moved || T.dmg > 0 || bossOn || T.pT <= PARTY_T.p - PARTY_T.beat)) {
+    T.pT = PARTY_T.p; T.last = cur;
+    const m = /** @type {Record<string, number>} */ ({ x: cur.x, y: cur.y, a: Math.atan2(P.fy || 0, P.fx || 0), h: Math.round(clamp(P.hp / P.maxHp, 0, 1) * 100) / 100 });
+    if (T.dmg > 0) { m.v = Math.round(T.dmg); T.dmg = 0; }
+    if (bossOn) { m.bx = Math.round(B.x); m.by = Math.round(B.y); m.bhp = Math.round(B.hp); }
+    partySend(T, 'p', m);
+  }
+  if (!host) {
     T.bAge += dt;
     if (T.tb && B && !B.dead) { const k = Math.min(1, dt * 8); B.x += (T.tb.x - B.x) * k; B.y += (T.tb.y - B.y) * k; }
     if (T.bAge > PARTY_T.host) { const o = T.others[T.host]; if (o) o.gone = true; partyNewHost(T); } // 방장 소식이 6초 없으면 다음 사람이
   }
   for (const k in T.others) {
     const o = T.others[k], dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy);
-    if (d > 300) { o.x = o.tx; o.y = o.ty; o.mv = 0; } else if (d > 0.5) { const kk = Math.min(1, dt * 8); o.x += dx * kk; o.y += dy * kk; o.mv = d * 8; o.ang = Math.atan2(dy, dx); } else o.mv = 0;
+    if (d > 300) { o.x = o.tx; o.y = o.ty; o.mv = 0; } else if (d > 0.5) { const kk = Math.min(1, dt * 5); o.x += dx * kk; o.y += dy * kk; o.mv = d * 5; o.ang = Math.atan2(dy, dx); } else o.mv = 0;
     o.t += dt;
   }
 }

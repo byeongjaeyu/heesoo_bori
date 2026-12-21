@@ -52,7 +52,8 @@ import { tt } from '../sys/i18n.js';
 import { partyDrawLayer, partyGo, partyOverlay, partyQ, partyQClear, partyRender } from './party.js';
 import { BAD_WORDS } from '../core/rules.js';
 
-const PLAZA_CAP = 30, PLAZA_MAX_CH = 20, PLAZA_SEND = 0.33, PLAZA_CHAT_MAX = 60, PLAZA_CHAT_GAP = 1.2, PLAZA_BUBBLE = 6, PLAZA_LOG = 60;
+// 12/21 메시지 줄이기(무료 플랜 실시간 한도 초당 100개 — 보낸 것 + 받는 사람 수만큼 셈): 한 광장 30명 → 10명, 위치 0.33초 → 0.6초(받는 쪽은 부드럽게 따라감), 내 모습 다시 알림 20초 → 40초
+const PLAZA_CAP = 10, PLAZA_MAX_CH = 40, PLAZA_SEND = 0.6, PLAZA_TRACK = 40, PLAZA_CHAT_MAX = 60, PLAZA_CHAT_GAP = 1.2, PLAZA_BUBBLE = 6, PLAZA_LOG = 60;
 const PZ = { busy: false, block: /** @type {Record<string, string>} */ ({}) };
 
 // ---------- 욕설 필터 (글자 사이에 띄어쓰기·숫자·기호를 넣어도 걸림) — 단어는 core/rules.js BAD_WORDS (서버 닉네임 검사와 같이 씀) ----------
@@ -112,8 +113,8 @@ function plazaJoin(no) {
   const enter = async () => {
     if (!G.plaza || G.plaza.ch !== ch || !Z.first) return; Z.first = false;
     const n = Object.keys(ch.presenceState()).filter(k => k !== PV.uid).length;
-    if (n >= PLAZA_CAP && no < PLAZA_MAX_CH) { try { SB.removeChannel(ch); } catch (e) { } plazaJoin(no + 1); return; }
-    Z.ok = true; try { await ch.track(plazaMeta()); } catch (e) { } plazaPeopleBtn(); if (no > 1) plazaSys(tt('net/plaza.12', { no }));
+    if (n >= PLAZA_CAP && no < PLAZA_MAX_CH) { Z.ch = null; try { SB.removeChannel(ch); } catch (e) { } plazaJoin(no + 1); return; }
+    Z.ok = true; Z.err = false; try { await ch.track(plazaMeta()); } catch (e) { } plazaPeopleBtn(); if (no > 1) plazaSys(tt('net/plaza.12', { no }));
   };
   ch.on('presence', { event: 'sync' }, () => { if (Z.first && G.plaza && G.plaza.ch === ch) { enter(); return; } plazaSync(); })
     .on('presence', { event: 'join' }, ({ key, newPresences }) => { const m = newPresences && newPresences[0]; if (m && key !== PV.uid && G.plaza && G.plaza.ok) plazaSys(tt('net/plaza.13', { n: m.n })); })
@@ -123,8 +124,10 @@ function plazaJoin(no) {
     .on('broadcast', { event: 'pgo' }, ({ payload }) => { if (G.plaza && G.plaza.ch === ch) partyGo(payload); }) // 파티 보스 출발 (net/party.js)
     .subscribe(async (status) => {
       if (!G.plaza || G.plaza.ch !== ch) return;
-      if (status === 'SUBSCRIBED') setTimeout(enter, 1200); // 접속자 목록(sync)이 안 오면 그냥 들어감
-      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { G.plaza.ok = false; plazaSys(tt('net/plaza.15')); }
+      if (status === 'SUBSCRIBED') {
+        if (Z.first) setTimeout(enter, 1200); // 접속자 목록(sync)이 안 오면 그냥 들어감
+        else if (!Z.ok) { Z.ok = true; Z.err = false; Z.trackT = 0; plazaSys(tt('net/plaza.66')); } // 12/21: 끊겼다 다시 붙음(라이브러리가 저절로 다시 붙임) → 바로 내 모습 다시 알림
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { G.plaza.ok = false; if (!Z.err) { Z.err = true; plazaSys(tt('net/plaza.15')); } }
     });
 }
 export function plazaLeave(silent) {
@@ -160,11 +163,11 @@ export function plazaUpdate(dt) {
     Z.sendT = PLAZA_SEND; Z.last = cur; const a = Math.atan2(P.fy || 0, P.fx || 0);
     Z.ch.send({ type: 'broadcast', event: 'mv', payload: { u: PV.uid, x: cur.x, y: cur.y, a } }).catch(() => { });
   }
-  if (Z.ok && (Z.trackT = (Z.trackT || 0) - dt) <= 0) { Z.trackT = 20; Z.ch.track(plazaMeta()).catch(() => { }); } // 새로 들어온 사람이 처음 위치를 보게
+  if (Z.ok && (Z.trackT = (Z.trackT || 0) - dt) <= 0) { Z.trackT = PLAZA_TRACK; Z.ch.track(plazaMeta()).catch(() => { }); } // 새로 들어온 사람이 처음 위치를 보게
   for (const k in Z.others) {
     const o = Z.others[k], dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy);
     if (d > 300) { o.x = o.tx; o.y = o.ty; o.mv = 0; }
-    else if (d > 0.5) { const k2 = Math.min(1, dt * 7); o.x += dx * k2; o.y += dy * k2; o.mv = d * 7; o.ang = Math.atan2(dy, dx); }
+    else if (d > 0.5) { const k2 = Math.min(1, dt * 4); o.x += dx * k2; o.y += dy * k2; o.mv = d * 4; o.ang = Math.atan2(dy, dx); }
     else o.mv = 0;
     o.t += dt; if (o.chat && (o.chatT -= dt) <= 0) o.chat = null;
   }

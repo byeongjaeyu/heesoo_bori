@@ -222,7 +222,7 @@
  "net/plaza.12": "It's crowded, so you've joined Plaza {no}",
  "net/plaza.13": "{n} joined",
  "net/plaza.14": "{n} left",
- "net/plaza.15": "Couldn't connect to the plaza server. Please try again in a moment",
+ "net/plaza.15": "Lost connection to the plaza. Reconnecting… (if it keeps failing, leave and come back)",
  "net/plaza.16": "Still connecting to the plaza server",
  "net/plaza.17": "Please slow down a little",
  "net/plaza.18": "You can't keep sending the same message",
@@ -527,5 +527,6 @@
  "net/account.37": "I'll link later",
  "net/account.38": "Until you link, progress stays on this device only<br>Link anytime in ⚙ Settings → Device Transfer · Account",
  "net/pvp.58": "That nickname has words that aren't allowed. Please choose another one",
- "net/board.41": "Only Heesus with a ranking nickname can post. You can pick one after finishing the first-steps guide"
+ "net/board.41": "Only Heesus with a ranking nickname can post. You can pick one after finishing the first-steps guide",
+ "net/plaza.66": "Reconnected to the plaza"
 }

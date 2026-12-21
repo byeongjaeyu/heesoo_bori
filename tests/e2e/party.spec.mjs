@@ -52,9 +52,17 @@ test('파티 보스: 지역 광장에서 모집 → 방장 출발 → 같은 채
   const hp1 = await page.evaluate(() => G.boss.hp);
   await page.evaluate(() => __chan.emit('broadcast', 'd', { u: 'u-stranger', v: 100000 }));
   expect(await page.evaluate(() => G.boss.hp)).toBe(hp1);
-  // 내 피해는 'd' 로, 방장이라 보스 상태 'b' 도 보냄
+  // 12/21 메시지 합치기: 내 피해(v)와 방장 보스 상태(bhp)는 'p' 하나에 — 'd'·'b' 는 따로 안 보냄
   await page.evaluate(() => dealDamage(G.boss, 5000, { noCrit: true }));
-  await page.waitForFunction(() => __sent.some(m => m.event === 'd' && m.payload.v > 0) && __sent.some(m => m.event === 'b'), null, { timeout: 3000 });
+  await page.waitForFunction(() => __sent.some(m => m.event === 'p' && m.payload.v > 0) && __sent.some(m => m.event === 'p' && m.payload.bhp > 0), null, { timeout: 3000 });
+  expect(await page.evaluate(() => __sent.filter(m => m.event === 'd' || m.event === 'b').length)).toBe(0);
+  // 보내는 간격: 'p' 가 0.3초에 한 번 정도 (예전 0.15초 + 'd' 0.25초 + 'b' 0.2초)
+  const n0 = await page.evaluate(() => __sent.length); await page.waitForTimeout(1500);
+  expect(await page.evaluate(n => __sent.length - n, n0)).toBeLessThanOrEqual(7);
+  // 새 판 친구가 'p' 에 실어 보낸 피해도 받음
+  const hp2 = await page.evaluate(() => G.boss.hp);
+  await page.evaluate(() => __chan.emit('broadcast', 'p', { u: 'u-x1', x: G.P.x + 30, y: G.P.y - 20, a: 0, h: 0.8, v: 20000 }));
+  expect(await page.evaluate(() => G.boss.hp)).toBeLessThanOrEqual(hp2 - 20000);
   await page.waitForTimeout(300); await page.screenshot({ path: 'test-results/shots/party-fight.png' });
   // 친구가 마지막 한 방 → 같이 클리어, 결과 창에 함께한 희수 · 'w'
   await page.evaluate(() => __chan.emit('broadcast', 'd', { u: 'u-x1', v: G.boss.hp + 10 }));
@@ -89,12 +97,15 @@ test('파티 보스: 파티원으로 들어감 → 방장 보스 위치·체력 
   expect(await page.evaluate(() => G.boss.hp)).toBe(500000);
   await page.evaluate(() => __chan.emit('broadcast', 'b', { u: 'u-x1', x: window.__tx, y: G.boss.y, hp: 700000 }));
   expect(await page.evaluate(() => G.boss.hp)).toBeLessThanOrEqual(500000);
+  // 새 판 방장은 'p' 에 보스 상태(bhp)를 실어 보냄
+  await page.evaluate(() => __chan.emit('broadcast', 'p', { u: 'u-x1', x: 300, y: 600, a: 0, h: 1, bx: window.__tx, by: G.boss.y, bhp: 450000 }));
+  expect(await page.evaluate(() => G.boss.hp)).toBe(450000);
   // 방장 아닌 사람이 보낸 'b' 는 무시
   await page.evaluate(() => __chan.emit('broadcast', 'b', { u: 'u-x9', x: 0, y: 0, hp: 1 }));
   expect(await page.evaluate(() => G.boss.hp)).toBeGreaterThan(1);
-  expect(await page.evaluate(() => __sent.filter(m => m.event === 'b').length)).toBe(0);
+  expect(await page.evaluate(() => __sent.filter(m => m.event === 'b' || (m.event === 'p' && m.payload.bhp != null)).length)).toBe(0);
   // 방장이 나감 → 내가 방장 → 보스 상태를 보냄
   await page.evaluate(() => __chan.emit('presence', 'leave', { key: 'u-x1', leftPresences: [{ n: '친구' }] }));
   expect(await page.evaluate(() => G.dboss.party.host)).toBe('u-me');
-  await page.waitForFunction(() => __sent.some(m => m.event === 'b'), null, { timeout: 3000 });
+  await page.waitForFunction(() => __sent.some(m => m.event === 'p' && m.payload.bhp > 0), null, { timeout: 3000 });
 });

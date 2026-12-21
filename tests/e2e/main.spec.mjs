@@ -596,7 +596,7 @@ test('광장: 등록된 희수만 입장 → 다른 희수 접속·이동·채�
   await expect(page.locator('#plazaPeople')).toHaveText('접속 2');
   // 이동
   await page.evaluate(() => __chan.emit('broadcast', 'mv', { u: 'u-a', x: 320, y: 480, a: 0 }));
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(1800); // 12/21: 위치를 0.6초마다 받아서 더 천천히 따라감
   expect(await page.evaluate(() => { const o = G.plaza.others['u-a']; return Math.round(o.x) === 320 && Math.round(o.y) === 480; })).toBe(true);
   // 채팅 받기 (욕설 필터)
   await page.evaluate(() => __chan.emit('broadcast', 'chat', { u: 'u-a', n: '친구희수', t: '안녕 씨 발' }));
@@ -609,6 +609,14 @@ test('광장: 등록된 희수만 입장 → 다른 희수 접속·이동·채�
   // 도배 방지: 바로 또 보내면 막힘
   await page.fill('#plazaIn', '또'); await page.click('#plazaSend');
   expect(await page.evaluate(() => __sent.filter(m => m.event === 'chat').length)).toBe(1);
+  // 12/21: 연결이 끊겼다 다시 붙으면 저절로 복구 (내 모습 다시 알림 · 채팅 다시 됨)
+  await page.evaluate(() => __chan.sub('CHANNEL_ERROR'));
+  expect(await page.evaluate(() => G.plaza.ok)).toBe(false);
+  await expect(page.locator('#plazaLog')).toContainText('다시 붙는 중');
+  await page.evaluate(() => { delete __chan.pres['u-me']; __chan.sub('SUBSCRIBED'); });
+  expect(await page.evaluate(() => G.plaza.ok)).toBe(true);
+  await expect(page.locator('#plazaLog')).toContainText('다시 연결됐어요');
+  await page.waitForFunction(() => !!__chan.pres['u-me'], null, { timeout: 2000 });
   // 차단
   await page.click('#plazaPeople'); await page.click('[data-pz="blk"][data-u="u-a"]');
   expect(await page.evaluate(() => plazaList().length)).toBe(0);
@@ -623,10 +631,10 @@ test('광장: 등록된 희수만 입장 → 다른 희수 접속·이동·채�
   await page.evaluate(() => localStorage.removeItem('hb_plaza_block'));
 });
 
-test('광장 자동 분리: 1번 광장이 30명 이상이면 2번 광장으로, 이용 정지면 못 들어감', async ({ page }) => {
+test('광장 자동 분리: 1번 광장이 10명 이상이면 2번 광장으로(12/21 30 → 10명), 이용 정지면 못 들어감', async ({ page }) => {
   await withSave(page, URL_MAIN, { lv: 20, cleared: 2 });
   await page.evaluate(MOCK_SB);
-  await page.evaluate(() => { __rows.push({ user_id: 'u-me', nickname: '나', snap: { lv: 20 }, power: 900, rating: 1000, wins: 0, losses: 0 }); window.__prefill = { 'plaza-1': 30 }; });
+  await page.evaluate(() => { __rows.push({ user_id: 'u-me', nickname: '나', snap: { lv: 20 }, power: 900, rating: 1000, wins: 0, losses: 0 }); window.__prefill = { 'plaza-1': 10 }; });
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok, null, { timeout: 8000 });
   expect(await page.evaluate(() => [G.plaza.no, __chan.name])).toEqual([2, 'plaza-2']);
