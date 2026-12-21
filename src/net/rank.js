@@ -2,6 +2,7 @@
 
 
 
+import { packGrant } from '../features/pack.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
 import { iconURL, mkCanvas, spr, sprBlit } from '../draw/sprite.js';
@@ -129,7 +130,7 @@ function giftItems(pd, r) {
 // 운영자 선물(hb_grants) 받기: 서버에서 받은 표시를 남기고 세이브에 더함
 export async function claimGifts(pd) {
   if (FORCE_EASY || !pd || !SB) return;
-  const { data, error } = await SB.rpc('hb_claim_grants', { p_kinds: ['auto', 'gold', 'stage', 'awaken', 'stones', 'level', 'items'] }); if (error || !data || !data.length) return;
+  const { data, error } = await SB.rpc('hb_claim_grants', { p_kinds: ['auto', 'gold', 'stage', 'awaken', 'stones', 'level', 'items', 'pack1', 'pack2'] }); if (error || !data || !data.length) return;
   const tgt = G.pd || pd; // 그 사이 게임을 시작했으면 실제 플레이 중인 세이브에 넣음
   const season = { rank: 0, items: /** @type {any[]} */ ([]) }, raid = { rank: 0, killed: false, items: /** @type {any[]} */ ([]) };
   for (const g of data) {
@@ -141,7 +142,7 @@ export async function claimGifts(pd) {
       if (g.kind === 'stones') tgt.stones = (tgt.stones || 0) + n; else if (g.kind === 'gold') tgt.gold = (tgt.gold || 0) + n; else tgt.autoBonus = (tgt.autoBonus || 0) + n;
       continue;
     }
-    const bm = /^(.*)님이 내 희수를 데려갔어요/.exec(note), lead = bm ? '🤝 ' + tt('net/rank.47', { v1: bm[1] }) : tt('net/rank.22');
+    const bm = /^(.*)님이 내 희수를 데려갔어요/.exec(note), lead = bm ? '🤝 ' + tt('net/rank.47', { v1: bm[1] }) : /^결제 · /.test(note) ? tt('net/rank.63') : tt('net/rank.22');
     if (g.kind === 'auto') {
       const sec = Number(g.amount) || 0; if (!sec) continue;
       tgt.autoBonus = (tgt.autoBonus || 0) + sec;
@@ -167,6 +168,10 @@ export async function claimGifts(pd) {
     } else if (g.kind === 'stones') {
       const n = Number(g.amount) || 0; if (!n) continue;
       tgt.stones = (tgt.stones || 0) + n; toast(tt('net/rank.30', { lead, n }), 'lvl'); sfx('ding');
+    } else if (g.kind === 'pack1' || g.kind === 'pack2') {
+      // 결제로 산 패키지 (features/pay.js · 서버 hb_pay_settle) — kind 따로(서버가 같은 kind 를 합침), 양 = 산 개수
+      const n = Math.min(10, Number(g.amount) || 0); let ok = false; for (let i = 0; i < n; i++) ok = packGrant(tgt, g.kind === 'pack1' ? 1 : 2) || ok;
+      if (ok) { toast(`${lead} ${note.replace(/^결제 · /, '').split(' / ')[0]}`, 'lvl'); sfx('lvl'); }
     } else if (g.kind === 'gold') {
       const n = Number(g.amount) || 0; if (!n) continue;
       tgt.gold = (tgt.gold || 0) + n; toast(`${lead} ${n.toLocaleString()}G`, 'lvl'); sfx('coin');

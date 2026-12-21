@@ -1,4 +1,5 @@
 // ===================== MAIN =====================
+import { payBoot } from './features/pay.js';
 import { npcBoot } from './features/dadq.js';
 
 
@@ -92,7 +93,7 @@ raidBoot();
 buddyBoot();
 achvBoot(); npcBoot();
 idleBoot();
-packBoot();
+packBoot(); payBoot();
 goalBoot();
 towerBoot();
 dbossBoot();

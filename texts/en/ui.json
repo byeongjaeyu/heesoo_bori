@@ -334,5 +334,8 @@
  "ui/menu.216": "Promote \"{name}\" to Destiny? The material \"{name2}\" will be used up, along with {v1} Enhance Stones and {v2} gold.",
  "ui/menu.217": "Destiny!",
  "ui/menu.218": "\"{name}\" promoted to Destiny!",
- "ui/hud.27": " · Party {v1}"
+ "ui/hud.27": " · Party {v1}",
+ "ui/lobby.92": "Shop",
+ "ui/lobby.93": "Packs · Enhance Stones · Auto-hunt time",
+ "ui/lobby.94": "Test payments · no money charged"
 }

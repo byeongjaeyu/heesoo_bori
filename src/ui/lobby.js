@@ -2,6 +2,7 @@
 // ---------- screens ----------
 
 
+import { payLive, payOn, payOpen } from '../features/pay.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
 import { fmtTime } from '../core/util.js';
@@ -139,7 +140,7 @@ export function showTitle() {
       + `<div class="tsp" data-nav="shop" hidden>${head(tt('ui/lobby.50'))}`
       + row('tXch', I('stone'), tt('ui/lobby.53'), tt('ui/lobby.54', { max: XCH_MAX.toLocaleString() }))
       + row('tAuc', I('auc'), tt('ui/lobby.55'), tt('ui/lobby.56'))
-      + row('tXc', I('swords'), tt('ui/lobby.57'), tt('ui/lobby.58')) + '</div>' : '')
+      + row('tXc', I('swords'), tt('ui/lobby.57'), tt('ui/lobby.58')) + (payOn() ? row('tPay', I('gift'), tt('ui/lobby.92'), payLive() ? tt('ui/lobby.93') : tt('ui/lobby.94')) : '') + '</div>' : '')
     + `<div class="tsp" data-nav="soc" hidden>${head(tt('ui/lobby.51'))}`
     + row('tRank', I('trophy'), tt('ui/lobby.59'), tt('ui/lobby.60'))
     + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), nh.sub || tt('ui/lobby.62'), nh.tag ? `<i class="tget">${nh.tag}</i>` : undefined) + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
@@ -179,6 +180,7 @@ export function showTitle() {
   if ($('#tDboss7')) $('#tDboss7').onclick = () => { audioInit(); dbossLobby('robo'); };
   if ($('#tXch')) $('#tXch').onclick = () => { audioInit(); sfx('select'); lobbyMenu('shop'); };
   if ($('#tXc')) $('#tXc').onclick = () => { audioInit(); aucOpen('xchg'); };
+  if ($('#tPay')) $('#tPay').onclick = () => { audioInit(); payOpen(); };
   if ($('#tInfo')) $('#tInfo').onclick = () => { audioInit(); sfx('select'); lobbyMenu('info'); };
   if (saved) { $('#tRaid').onclick = () => { audioInit(); raidOpen(); }; $('#tPvp').onclick = () => { audioInit(); pvpOpen(); }; $('#tInf').onclick = () => { audioInit(); fadeTo(startInfinite, tt('ui/lobby.26')); };
     $('#tShare').onclick = () => { audioInit(); shareOpen(); };

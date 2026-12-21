@@ -16,6 +16,7 @@ import { TITLE_PD, showTitle } from '../ui/lobby.js';
 import { PXI, rewardCards } from '../net/rank.js';
 import { achTag } from './achv.js';
 import { tt } from '../sys/i18n.js';
+import { payBuy, payLive, payPriceHtml } from './pay.js';
 
 const PACK_MS = 24 * 3600 * 1000, PACK = { auto: 3 * 3600, stones: 300, hair: 'lavender', title: 'beta', price: '₩1,000' };
 ICONS.gift = ['..KK...KK..', '.KQQK.KQQK.', '.KQQQKQQQK.', 'KKKKKKKKKKK', 'KQQQQRQQQQK', 'KKKKKRKKKKK', '.KQQQRQQQK.', '.KQQQRQQQK.', '.KQQQRQQQK.', '.KKKKKKKKK.'];
@@ -39,16 +40,24 @@ function packItemsHtml() {
 export function packOpen() {
   const pd = loadGame(), ms = packLeft(pd); if (!pd || ms <= 0) { showTitle(); return; }
   $('#packBody').innerHTML = tt('features/pack.4', { v1: PXI('gift'), v2: packLeftTxt(ms), v3: packItemsHtml() })
-    + tt('features/pack.5', { price: PACK.price });
-  $('#packGo').onclick = packClaim; $('#pack').hidden = false; sfx('select');
+    + (payLive() ? payPriceHtml('pack1') : tt('features/pack.5', { price: PACK.price }));
+  $('#packGo').onclick = payLive() ? () => { $('#pack').hidden = true; payBuy('pack1'); } : packClaim; $('#pack').hidden = false; sfx('select');
 }
-function packClaim() {
-  const pd = loadGame(); if (!pd || packLeft(pd) <= 0) { $('#pack').hidden = true; showTitle(); return; }
+/** 뉴비 패키지 내용 넣기 (무료로 받기 · 결제 지급 공용) */
+function packGive(pd) {
   pd.autoBonus = (pd.autoBonus || 0) + PACK.auto; pd.stones = (pd.stones || 0) + PACK.stones;
   pd.pack = Object.assign({}, pd.pack, { got: Date.now() }); pd.ach = Object.assign({}, pd.ach, { [PACK.title]: Date.now() });
   if (!pd.title) pd.title = PACK.title;
-  G.pd = pd; saveGame(); sfx('lvl');
+}
+function packClaim() {
+  const pd = loadGame(); if (!pd || packLeft(pd) <= 0) { $('#pack').hidden = true; showTitle(); return; }
+  packGive(pd); G.pd = pd; saveGame(); sfx('lvl');
   $('#packBody').innerHTML = tt('features/pack.6', { v1: PXI('gift'), v2: packItemsHtml() });
+}
+/** 결제로 산 패키지 넣기 (선물 kind 'pack1'·'pack2', net/rank.js claimGifts) — 1 = 뉴비 · 2 = 성장. 무료로 이미 받았어도 산 만큼 줌 */
+export function packGrant(pd, n) {
+  if (n === 1) packGive(pd); else if (n === 2) pack2Give(pd); else return false;
+  return true;
 }
 export function packBoot() {
   if (FORCE_EASY) return;
@@ -76,15 +85,18 @@ function pack2ItemsHtml() {
 export function pack2Open() {
   const pd = loadGame(), ms = pack2Left(pd); if (!pd || ms <= 0) { showTitle(); return; }
   $('#packBody').innerHTML = tt('features/pack.9', { v1: PXI('gift'), v2: packLeftTxt(ms), v3: pack2ItemsHtml() })
-    + tt('features/pack.5', { price: PACK2.price });
-  $('#packGo').onclick = pack2Claim; $('#pack').hidden = false; sfx('select');
+    + (payLive() ? payPriceHtml('pack2') : tt('features/pack.5', { price: PACK2.price }));
+  $('#packGo').onclick = payLive() ? () => { $('#pack').hidden = true; payBuy('pack2'); } : pack2Claim; $('#pack').hidden = false; sfx('select');
 }
-function pack2Claim() {
-  const pd = loadGame(); if (!pd || pack2Left(pd) <= 0) { $('#pack').hidden = true; showTitle(); return; }
+function pack2Give(pd) {
   const id = PACK2.weapon, it = ITEMS[id], k = addItem(pd, id, PACK2.enh); // 이미 있어도 +10 하나 더 (개별 장비)
   const cur = ITEMS[pd.eq.weapon]; if (!cur || (cur.atk || 0) < it.atk) pd.eq.weapon = k; else pd.newItem = true;
   pd.stones = (pd.stones || 0) + PACK2.stones; pd.gold += PACK2.gold;
   pd.pack2 = Object.assign({}, pd.pack2, { got: Date.now() });
+}
+function pack2Claim() {
+  const pd = loadGame(); if (!pd || pack2Left(pd) <= 0) { $('#pack').hidden = true; showTitle(); return; }
+  const id = PACK2.weapon; pack2Give(pd);
   G.pd = pd; saveGame(); sfx('lvl');
   $('#packBody').innerHTML = tt('features/pack.12', { v1: PXI('gift'), v2: pack2ItemsHtml(), v3: defOf(pd.eq.weapon) === id ? tt('features/pack.10') : tt('features/pack.11') });
 }

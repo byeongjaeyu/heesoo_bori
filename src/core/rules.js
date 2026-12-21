@@ -66,6 +66,24 @@ export const RULES = {
     gold: [50000000, 30000000], stones: [20000, 5000], aw: [30, 15], loops: [5, 15], auto: [43200, 7200], items: [30, 30], // items = 신화↑ 새 장비(개, 개/시간) — 12/3 [6,3]→[30,30]: 4장 보스 확정 신화 장비를 처음 모을 때 정상 플레이가 거절됨(테브)
     first: { gold: 1000000000, stones: 100000, aw: 3000 }, // 서버에 처음 올리는 세이브 상한
   },
+  /**
+   * 실제 결제 (12/21, 토스페이먼츠 · features/pay.js · 서버 hb_pay_order 틀 + supabase/pay.sql + Edge Function hb-pay-confirm).
+   * mode: 'off' 안 팖 · 'test' 테스트 결제(돈 안 나감, 충전소는 ?paytest=1 로 연 기기에만 보임, 보상은 hb_pay_testers 만) · 'live' 실결제(가맹 계약 + live 키 후)
+   * products: [id, 가격(원), 이름(주문서·영수증), 지급([[선물 kind, 양]] → hb_grants — 서버가 같은 kind 를 합쳐서 돌려주니 패키지는 kind 를 따로 pack1·pack2, 양 = 개수), 한 번만(1)] — 값은 서버가 이 표로 정함(클라가 보낸 값 안 믿음). 배열로 둘 것(SQL json 이 `}}` 로 끝나면 틀 검사에 걸림).
+   */
+  pay: {
+    mode: 'test',
+    products: [
+      ['pack1', 1000, '뉴비 패키지', [['pack1', 1]], 1],
+      ['pack2', 3300, '성장 패키지', [['pack2', 1]], 1],
+      ['st1', 1100, '강화석 1,000개', [['stones', 1000]], 0],
+      ['st2', 5500, '강화석 5,500개', [['stones', 5500]], 0],
+      ['st3', 11000, '강화석 12,000개', [['stones', 12000]], 0],
+      ['au1', 1100, '자동사냥 3시간', [['auto', 10800]], 0],
+      ['au2', 3300, '자동사냥 10시간', [['auto', 36000]], 0],
+      ['au3', 8800, '자동사냥 30시간', [['auto', 108000]], 0],
+    ],
+  },
 };
 
 /** 전투력 (서버 hb_power 와 같은 식). s = { atk, hp, def, crit, spd, bori, boriMul, sk: {smash,nag,flash,fist,menhera}, skm } */

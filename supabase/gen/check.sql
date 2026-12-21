@@ -9,6 +9,7 @@ select x.name from (values
   ('hb_auc_mine', '6a7ed73de9c8e5187c9eb24693a25ffc'),
   ('hb_auc_npc_tick', '410185a2f264ad5bc34d115b663bdb24'),
   ('hb_borrow_friend', '00d86241bf01e7f064e68c4b2c455ada'),
+  ('hb_pay_order', '070fefbb5943ac62e446ceaddf268f47'),
   ('hb_power', '0396c5729699d9d0ece60f117fbcdfe2'),
   ('hb_raid_info', '29bfb16642e33976130823efd1fe20a1'),
   ('hb_raid_report', 'c36dcc5e933d7a39222d0ce5b16bd40d'),

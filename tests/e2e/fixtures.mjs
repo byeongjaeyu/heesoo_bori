@@ -82,7 +82,9 @@ export const MOCK_SB = `(() => {
     async linkIdentity(o) { window.__oauth = ['link', o.provider]; return { data: {}, error: null }; }, async signInWithOAuth(o) { window.__oauth = ['login', o.provider]; return { data: {}, error: null }; },
     async setSession() { return { error: null }; }, async signOut() { return { error: null }; } };
   accFetchProv = async () => window.__prov || ['google', 'kakao'];
-  const mk = () => ({ from: q, rpc, channel, removeChannel() { }, auth });
+  window.__fn = window.__fn || {};               // Edge Function (SB.functions.invoke) 가짜 응답
+  const functions = { async invoke(name, opt) { const f = __fn[name]; if (!f) return { data: null, error: { message: 'no function', context: { json: async () => null } } }; return { data: await f(opt && opt.body), error: null }; } };
+  const mk = () => ({ from: q, rpc, channel, removeChannel() { }, auth, functions });
   SB = mk(); PV.uid = 'u-me';
   sbInit = async () => { SB = mk(); PV.uid = 'u-me'; };
 })()`;
@@ -92,7 +94,7 @@ export const test = base.extend({
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
     // 실제 서버/외부 CDN 은 막음 (테스트가 운영 DB 를 건드리지 않게)
-    await page.route(/supabase\.co|cdn\.jsdelivr\.net/, r => r.abort());
+    await page.route(/supabase\.co|cdn\.jsdelivr\.net|tosspayments\.com/, r => r.abort());
     page.errors = errors;
     await use(page);
     expect(errors, '페이지 JS 오류').toEqual([]);
