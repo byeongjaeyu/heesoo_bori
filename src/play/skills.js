@@ -2,10 +2,9 @@
 // ---------- skills ----------
 
 
-import { VH, VW } from '../sys/dom.js';
 import { angDiff, choice, rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
-import { MENHERA_LINES, NAG_WORDS, SKILLS } from '../core/data.js';
+import { SKILLS } from '../core/data.js';
 import { G } from '../core/state.js';
 import { sk } from '../core/save.js';
 import { bubble, burst, collide, dealDamage, dirOf, nearestEnemy, word } from './player.js';
@@ -23,7 +22,6 @@ export function trySkill(id) {
   const keepAtk = G.st.atk; G.st.atk = Math.round(keepAtk * (G.st.skillMul || 1)); try { (skEvo(G.pd, id) && EVO_CAST[id] ? EVO_CAST[id] : CAST[id])(lv); } finally { G.st.atk = keepAtk; } guideEv('skill:' + id);
 }
 function aimNearest(range) { const P = G.P; const t = nearestEnemy(P.x, P.y - 6, range); if (t) { const a = Math.atan2((t.y - t.h * 0.35) - (P.y - 8), t.x - P.x); P.fx = Math.cos(a); P.fy = Math.sin(a); P.dir = dirOf(P.fx, P.fy); } return Math.atan2(P.fy, P.fx); }
-const ULT_SLOTS = [[0.3, 0.19], [0.7, 0.215], [0.28, 0.45], [0.72, 0.5], [0.3, 0.58], [0.7, 0.65], [0.3, 0.73], [0.68, 0.8]];
 const CAST = {
   smash(lv) {
     const P = G.P, a = aimNearest(46);
@@ -34,10 +32,10 @@ const CAST = {
     for (const e of G.enemies) { if (e.dead || e.spawnT > 0) continue; const dx = e.x - P.x, dy = (e.y - e.h * 0.35) - (P.y - 8), d = Math.hypot(dx, dy); if (d < 30 + e.r && (d < e.r + 8 || angDiff(Math.atan2(dy, dx), a) < 1.3)) dealDamage(e, G.st.atk * (2.2 + 0.4 * (lv - 1)), { kb: 170, ang: a, stun: 0.6, critAdd: 0.1 }); }
     G.shake = 4; G.hitstop = 0.06; sfx('smash'); word(hx, hy - 10, tt('play/skills.3'), '#ffd84a', 2.2);
   },
-  nag(lv) {
+  nag(lv) { // 12/21 사용자 「대사 말고 악! 소리 지르며 장풍」
     const P = G.P, a0 = aimNearest(130), n = 4 + lv, spread = 0.95;
-    for (let i = 0; i < n; i++) { const a = a0 - spread / 2 + spread * i / (n - 1); G.projs.push({ k: 'nag', x: P.x, y: P.y - 12, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, r: 6, dmg: G.st.atk * (0.9 + 0.15 * (lv - 1)), life: 0.95, pierce: 3, hit: new Set(), word: choice(NAG_WORDS), mine: true }); }
-    P.castT = 0.2; P.atkAnim = 0.2; sfx('nag'); bubble(P, choice([tt('play/skills.4'), tt('play/skills.5'), tt('play/skills.6')]), 1.2);
+    for (let i = 0; i < n; i++) { const a = a0 - spread / 2 + spread * i / (n - 1); G.projs.push({ k: 'nag', x: P.x, y: P.y - 12, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, r: 6, dmg: G.st.atk * (0.9 + 0.15 * (lv - 1)), life: 0.95, pierce: 3, hit: new Set(), mine: true }); }
+    nagShout(P, a0, false);
   },
   flash(lv) {
     const P = G.P, r = 56 + 4 * lv; P.castT = 0.45; P.dir = 'down';
@@ -45,13 +43,19 @@ const CAST = {
     for (const e of G.enemies) { if (e.dead || e.spawnT > 0) continue; if (Math.hypot(e.x - P.x, e.y - P.y) < r + e.r) { const st = 1.2 + 0.2 * lv; dealDamage(e, G.st.atk * (1.5 + 0.3 * (lv - 1)), { stun: st }); if (!e.dead) { e.panic = e.boss ? st * 0.35 : st; burst(e.x, e.y - e.h - 2, '#7ec8ff', 3, 30); } } }
     sfx('gohome'); word(P.x, P.y - 36, tt('play/skills.7'), '#ffd1e6', 1.5); bubble(P, choice([tt('play/skills.8'), tt('play/skills.9'), tt('play/skills.10')]), 1.3);
   },
-  menhera(lv) {
-    const lines = MENHERA_LINES.slice().sort(() => Math.random() - 0.5).slice(0, 8);
-    G.ult = { t: 0, lv, dur: 3.0, applied: false, evo: skEvo(G.pd, 'menhera'), lines: lines.map((txt, i) => { const sl = ULT_SLOTS[i]; return { txt, x: sl[0] + rand(-0.06, 0.06), y: sl[1] + rand(-0.02, 0.02), d: 0.15 + i * 0.13, rot: rand(-0.14, 0.14), s: rand(0.9, 1.12) }; }) };
-    G.pd.stats.ults++; G.P.inv = 3.2; G.P.castT = 0.9; sfx('ult');
+  menhera(lv) { // 12/21 사용자 「대사 좔좔 말고 제자리에서 정신공격 폭발」 — 모았다가(0.95초) 희수 자리에서 터짐
+    G.ult = { t: 0, lv, dur: 2.6, applied: false, evo: skEvo(G.pd, 'menhera') };
+    if (G.ult.evo) G.ult.dur = 3.0; // 흑화: 2.45초 후폭풍
+    G.pd.stats.ults++; G.P.inv = 3.2; G.P.castT = 0.95; G.P.dir = 'down'; sfx('ult');
   }
 };
-const OK_WORDS = [tt('play/skills.11'), tt('play/skills.12'), tt('play/skills.13'), tt('play/skills.14'), tt('play/skills.15')];
+/** 잔소리 폭격: 「악!」 외치며 장풍 — 손앞 충격파·바람 줄 (그림 render.js fx 'nagwave') */
+function nagShout(P, a, evo) {
+  P.castT = 0.25; P.atkAnim = 0.25; P.x -= Math.cos(a) * 3; P.y -= Math.sin(a) * 3; collide(P, 5); // 반동
+  G.fx.push({ k: 'nagwave', x: P.x + Math.cos(a) * 8, y: P.y - 12 + Math.sin(a) * 8, a, t: 0, dur: 0.4, evo });
+  for (let i = 0; i < 10; i++) { const aa = a + rand(-0.6, 0.6), sp = rand(80, 160); G.parts.push({ x: P.x + Math.cos(a) * 8, y: P.y - 12 + Math.sin(a) * 8, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, life: 0.3, max: 0.3, col: evo ? '#ffd84a' : (i % 2 ? '#ff5aa8' : '#ffffff'), sz: 2, grav: 0 }); }
+  G.shake = Math.max(G.shake || 0, 3); sfx('nag'); word(P.x, P.y - 30, evo ? tt('play/skills.23') : tt('play/skills.22'), evo ? '#ffd84a' : '#ff4a7a', evo ? 2.4 : 2.1);
+}
 /** 진화형 (11/29, core/data.js SKILL_EVO — 2장 월척 스매싱 · 3장 우천취소 · 4장 좋아무새 금지령) */
 const EVO_CAST = {
   smash(lv) {
@@ -70,8 +74,8 @@ const EVO_CAST = {
   },
   nag(lv) {
     const P = G.P, a0 = aimNearest(130), n = 4 + lv, spread = 1.05;
-    for (let i = 0; i < n; i++) { const a = a0 - spread / 2 + spread * i / (n - 1); G.projs.push({ k: 'nag', x: P.x, y: P.y - 12, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, r: 7, dmg: G.st.atk * (0.9 + 0.15 * (lv - 1)) * 1.2, life: 1.0, pierce: 3, hit: new Set(), word: choice(OK_WORDS), mine: true, confuse: 2.5, okBird: 1 }); }
-    P.castT = 0.2; P.atkAnim = 0.2; sfx('nag'); bubble(P, choice([tt('play/skills.18'), tt('play/skills.19'), tt('play/skills.20')]), 1.3);
+    for (let i = 0; i < n; i++) { const a = a0 - spread / 2 + spread * i / (n - 1); G.projs.push({ k: 'nag', x: P.x, y: P.y - 12, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, r: 7, dmg: G.st.atk * (0.9 + 0.15 * (lv - 1)) * 1.2, life: 1.0, pierce: 3, hit: new Set(), mine: true, confuse: 2.5, okBird: 1 }); }
+    nagShout(P, a0, true);
   }
 };
 /** 진화형 지속 효과 (fx.js 매 프레임): 우천취소 번개 */
@@ -84,16 +88,17 @@ export function evoUpdate(dt) {
 }
 export function updateUlt(dt) {
   const U = G.ult; U.t += dt;
+  if (U.t < 0.95) { G.shake = Math.max(G.shake || 0, 1 + U.t * 3); if (Math.random() < dt * 40) { const a = rand(0, 6.28), r = rand(40, 90), P = G.P; G.parts.push({ x: P.x + Math.cos(a) * r, y: P.y - 10 + Math.sin(a) * r * 0.7, vx: -Math.cos(a) * r * 1.4, vy: -Math.sin(a) * r, life: 0.6, max: 0.6, col: U.evo ? choice(['#ff3a6a', '#7a2fc0']) : choice(['#b45cff', '#ff7ab8']), sz: 2, grav: 0 }); } } // 모으기: 화면 떨림·기운이 희수에게 빨려 듦
   if (!U.applied && U.t >= 0.95) {
     U.applied = true; G.shake = 9; G.flash = 0.2;
     const dmg = U.dmg = G.st.atk * (G.st.skillMul || 1) * (10 + 5 * U.lv) * (U.evo ? 1.3 : 1), mt = U.evo ? 6 : 4; // 흑화 멘헤라(5장 진화): 피해 +30%·정신 공격 6초
     for (const e of G.enemies) { if (e.dead) continue; e.spawnT = 0; dealDamage(e, dmg, { trueDmg: true, confuse: mt, col: 'mental', noCrit: true }); if (!e.dead) e.mental = mt; }
-    for (let i = 0; i < 26; i++) G.parts.push({ x: G.cam.x + rand(0, VW), y: G.cam.y + rand(-20, VH * 0.6), vx: rand(-10, 10), vy: rand(30, 70), life: rand(1, 1.8), max: 1.8, col: choice(['#b45cff', '#ff7ab8', '#ffb3d9']), sz: 3, grav: 20, heart: true });
+    const P = G.P; for (let i = 0; i < 40; i++) { const a = rand(0, 6.28), sp = rand(120, 320); G.parts.push({ x: P.x, y: P.y - 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.75, life: rand(0.6, 1.1), max: 1.1, col: U.evo ? choice(['#ff3a6a', '#7a2fc0', '#2a0838']) : choice(['#b45cff', '#ff7ab8', '#ffb3d9']), sz: 3, grav: 0, heart: i % 3 === 0 }); } // 희수 자리에서 사방으로
   }
   if (U.evo && U.applied && !U.after && U.t >= 2.45) { // 흑화 멘헤라 후폭풍
-    U.after = true; G.shake = 7; G.flash = 0.15; sfx('ult'); word(G.P.x, G.P.y - 40, tt('play/skills.21'), '#ff3a6a', 2.2);
+    U.after = true; G.shake = 8; G.flash = 0.15; sfx('ult');
     for (const e of G.enemies) { if (e.dead) continue; dealDamage(e, U.dmg * 0.6, { trueDmg: true, confuse: 3, col: 'mental', noCrit: true }); }
-    for (let i = 0; i < 18; i++) G.parts.push({ x: G.cam.x + rand(0, VW), y: G.cam.y + rand(-20, VH * 0.6), vx: rand(-10, 10), vy: rand(30, 70), life: rand(0.8, 1.4), max: 1.4, col: choice(['#7a2fc0', '#ff3a6a', '#2a0838']), sz: 3, grav: 20, heart: true });
+    for (let i = 0; i < 30; i++) { const a = rand(0, 6.28), sp = rand(140, 340); G.parts.push({ x: G.P.x, y: G.P.y - 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.75, life: rand(0.5, 1), max: 1, col: choice(['#7a2fc0', '#ff3a6a', '#2a0838']), sz: 3, grav: 0, heart: i % 3 === 0 }); }
   }
   if (U.t >= U.dur) G.ult = null;
 }

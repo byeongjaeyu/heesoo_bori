@@ -13,6 +13,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-21c', date: tt('features/notes.103'), items: [ // 12/21 잔소리·멘헤라 연출
+    ['skill', tt('features/notes.104'), tt('features/notes.105')]
+  ] },
   { v: '2026-12-21b', date: tt('features/notes.102'), items: [ // 12/21 보스 던전 필살기
     ['boss', tt('features/notes.100'), tt('features/notes.101')]
   ] },

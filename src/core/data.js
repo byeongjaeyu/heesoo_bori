@@ -144,8 +144,6 @@ export const MONS = /** @type {Record<string, any>} */ ({}); // 장 파일이 re
 
 export const ZONES = /** @type {any[]} */ ([]); // 장 파일(src/chapters/chN.js)이 regChapter 로 채움
 
-export const NAG_WORDS = [tt('core/data.152'), tt('core/data.153'), tt('core/data.154'), tt('core/data.155'), tt('core/data.156'), tt('core/data.157'), tt('core/data.158'), tt('core/data.159'), tt('core/data.160'), tt('core/data.161'), tt('core/data.162'), tt('core/data.163'), tt('core/data.164'), tt('core/data.165')];
-export const MENHERA_LINES = [tt('core/data.166'), tt('core/data.167'), tt('core/data.168'), tt('core/data.169'), tt('core/data.170'), tt('core/data.171'), tt('core/data.172'), tt('core/data.173'), tt('core/data.174'), tt('core/data.175'), tt('core/data.176'), tt('core/data.177'), tt('core/data.178'), tt('core/data.179'), tt('core/data.180'), tt('core/data.181')];
 export const PHONE_WORDS = [tt('core/data.182'), '♥', tt('core/data.183'), 'DM', '♪', tt('core/data.184'), tt('core/data.185'), tt('core/data.186')];
 
 export function xpNeed(lv) { return Math.round(20 * Math.pow(lv, XP_EXP)); }

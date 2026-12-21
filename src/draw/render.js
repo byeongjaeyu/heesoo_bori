@@ -247,7 +247,12 @@ function drawDrop(d) {
   else { const it = ITEMS[d.id]; const col = ['#ffffff', '#6fd0ff', '#d08cff', '#ffd84a', '#ff5a8a', '#7ef0ff', '#ff4a2a'][it.rar]; const a = 0.5 + Math.sin(d.t * 6) * 0.3; ctx.globalAlpha = a; pc(d.x, d.y - bob - 5, 7, col); ctx.globalAlpha = 1; drawSpr(itemSpr(d.id), d.x, d.y - bob); if (Math.floor(d.t * 4) % 3 === 0) fr(d.x + 5, d.y - bob - 10, 1, 1, '#ffffff'); }
 }
 function drawProj(p) {
-  if (p.k === 'nag') { fr(p.x - 1, p.y - 1, 3, 3, '#ffffff'); return; }
+  if (p.k === 'nag') { // 장풍 (12/21): 꼬리 달린 기운 덩어리 — 진화형은 금빛
+    const a = Math.atan2(p.vy, p.vx), c1 = p.okBird ? '#ffb400' : '#ff3a8a', c2 = p.okBird ? '#fff6c0' : '#ffd1e6', al = Math.min(1, p.life * 4), g = 1 + (0.95 - Math.min(0.95, p.life)) * 0.6;
+    for (let i = 3; i >= 1; i--) { ctx.globalAlpha = al * (0.5 - i * 0.12); pc(p.x - Math.cos(a) * i * 5, p.y - Math.sin(a) * i * 5, Math.round((6 - i) * g), c1); }
+    ctx.globalAlpha = al * 0.45; pc(p.x, p.y, Math.round((7 + Math.sin(G.time * 30)) * g), c1);
+    ctx.globalAlpha = al; pc(p.x, p.y, Math.round(4 * g), c1); pc(p.x, p.y, Math.round(2 * g), c2); ctx.globalAlpha = 1; return;
+  }
   if (p.k === 'balloon') drawSpr(pspr('balloon'), p.x, p.y + 3);
   else if (p.k === 'note') drawSpr(pspr('note'), p.x, p.y + 3);
   else if (p.k === 'heart') drawSpr(ispr('heart'), p.x, p.y + 3);
@@ -286,6 +291,10 @@ function drawFx(f) {
       }
       break;
     }
+    case 'nagwave': { // 「악!」 장풍 손앞 충격파: 진행 방향으로 퍼지는 반원 줄 3개
+      const c = f.evo ? '#ffd84a' : '#ff5aa8'; ctx.save(); const [sx, sy] = [f.x, f.y]; ctx.globalAlpha = 1 - p;
+      for (let k = 0; k < 3; k++) { const r = 6 + p * 34 + k * 7; for (let i = -5; i <= 5; i++) { const aa = f.a + i * 0.16; fr(sx + Math.cos(aa) * r - 1, sy + Math.sin(aa) * r - 1, 2, 2, k === 0 ? '#ffffff' : c); } }
+      pc(sx, sy, Math.round(7 * (1 - p)) + 1, '#ffffff'); ctx.restore(); ctx.globalAlpha = 1; break; }
     case 'slap': { const sc = p < 0.2 ? 1 + p * 5 : 2; ctx.globalAlpha = 1 - Math.max(0, p - 0.5) * 2; drawSpr(ispr('hand'), f.x, f.y + 6 * sc, { scale: Math.round(sc) }); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, r = 8 + p * 16; fr(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r, 2, 2, '#ffd84a'); } ctx.globalAlpha = 1; break; }
     case 'ring': { const r = f.r * (0.3 + 0.7 * Math.sqrt(p)); ctx.globalAlpha = 1 - p; pRingE(f.x, f.y, r, r * 0.65, f.col); pRingE(f.x, f.y, r - 2, (r - 2) * 0.65, f.col); ctx.globalAlpha = 1; break; }
     case 'bite': { ctx.globalAlpha = 1 - p; for (const ox of [-3, 1]) { fr(f.x + ox, f.y - 2, 3, 1, '#ffffff'); fr(f.x + ox + 1, f.y - 1, 1, 1, '#ffffff'); fr(f.x + ox, f.y + 2, 3, 1, '#ffffff'); fr(f.x + ox + 1, f.y + 1, 1, 1, '#ffffff'); } ctx.globalAlpha = 1; break; }
@@ -342,8 +351,6 @@ function renderScreen() {
     txt(t.txt + (t.kind === 'crit' ? '!' : ''), x, y, U * sz * pop, col, '#2b1b24');
   }
   ctx.globalAlpha = 1;
-  // nag bubbles
-  for (const p of G.projs) if (p.k === 'nag') { const [x, y] = W2S(p.x, p.y); ctx.globalAlpha = Math.min(1, p.life * 4); bubbleBox(p.word, x, y + U * 3, U * 4.4, { noTail: true, bg: '#fff3f8', border: '#d0508a', color: '#c0306a' }); ctx.globalAlpha = 1; }
   // fx words / phone words / level text
   for (const f of G.fx) {
     const p = f.t / f.dur;
@@ -382,24 +389,29 @@ function renderScreen() {
 }
 function hexA(hex, a) { const c = hex.replace('#', ''); return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${a})`; }
 
-function drawUlt() {
-  const U = G.ult, t = U.t, cw = cv.width, ch = cv.height;
-  const a = t < 0.95 ? Math.min(0.72, t / 0.45 * 0.72) : Math.max(0, 0.72 * (1 - (t - 0.95) / (U.dur - 0.95)));
-  ctx.fillStyle = U.evo ? `rgba(22,0,18,${Math.min(0.85, a * 1.15)})` : `rgba(40,6,56,${a})`; ctx.fillRect(0, 0, cw, ch); // 흑화 멘헤라는 더 어둡게
-  if (t > 0.95 && t < 1.4) { ctx.strokeStyle = `rgba(255,255,255,${(1.4 - t) * 2})`; ctx.lineWidth = 2 * DPR; for (let i = 0; i < 7; i++) { ctx.beginPath(); let x = cw / 2, y = ch / 2; ctx.moveTo(x, y); const ang = i / 7 * 6.28 + 0.3; for (let k = 0; k < 6; k++) { x += Math.cos(ang + rand(-0.5, 0.5)) * cw * 0.09; y += Math.sin(ang + rand(-0.5, 0.5)) * cw * 0.09; ctx.lineTo(x, y); } ctx.stroke(); } }
-  const [hx, hy] = W2S(G.P.x, G.P.y - 12); const rr = S * 70 * (0.7 + Math.sin(t * 12) * 0.08) * Math.min(1, t * 3);
-  const rg = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); rg.addColorStop(0, `rgba(255,120,200,${0.55 * Math.min(1, (U.dur - t) * 2)})`); rg.addColorStop(1, 'rgba(255,120,200,0)'); ctx.fillStyle = rg; ctx.fillRect(hx - rr, hy - rr, rr * 2, rr * 2);
-  const base = Math.min(cw, ch);
-  if (t < 1.7) { const s = t < 0.22 ? 2.6 - 7 * t : 1; ctx.save(); ctx.globalAlpha = t > 1.35 ? Math.max(0, (1.7 - t) / 0.35) : 1; ctx.translate(cw / 2, ch * 0.3); ctx.scale(s, s); ctx.rotate(-0.06); if (U.evo) { txt(tt('draw/render.7'), 0, 0, base * 0.1, '#ff3a6a', '#12000e'); txt('♥ DARK MENHERA ♥', 0, base * 0.085, base * 0.042, '#c08af0', '#12000e'); } else { txt(tt('draw/render.6'), 0, 0, base * 0.11, '#ff7ab8', '#2a0838'); txt('♥ MENHERA ATTACK ♥', 0, base * 0.085, base * 0.042, '#ffd1e6', '#2a0838'); } ctx.restore(); }
-  for (const L of U.lines) {
-    const lt = t - L.d; if (lt < 0) continue;
-    const fade = t > U.dur - 0.5 ? Math.max(0, (U.dur - t) / 0.5) : 1;
-    const pop = lt < 0.1 ? lt / 0.1 * 1.25 : (lt < 0.18 ? 1.25 - (lt - 0.1) / 0.08 * 0.25 : 1);
-    const fs = base * 0.04; ctx.font = `bold ${Math.round(fs)}px ${FONT}`; const bw = (ctx.measureText(L.txt).width + fs * 1.2) * L.s * 1.05;
-    const lx = clamp(L.x * cw, bw / 2 + 6, cw - bw / 2 - 6);
-    ctx.save(); ctx.globalAlpha = fade; ctx.translate(lx, L.y * ch); ctx.rotate(L.rot); ctx.scale(pop * L.s, pop * L.s);
-    bubbleBox(L.txt, 0, 0, fs, U.evo ? { bg: '#2a0a22', border: '#ff3a6a', color: '#ffd1e6' } : { bg: '#fff0f7', border: '#7a2fc0', color: '#8a1f6a' }); ctx.restore();
+function drawUlt() { // 12/21 사용자 「대사 좔좔 말고 희수가 제자리에서 정신공격 폭발」: 모으기(0.95초) → 희수 자리에서 충격파
+  const U = G.ult, t = U.t, cw = cv.width, ch = cv.height, T0 = 0.95, ev = U.evo;
+  const a = t < T0 ? Math.min(0.72, t / 0.45 * 0.72) : Math.max(0, 0.72 * (1 - (t - T0) / (U.dur - T0)));
+  ctx.fillStyle = ev ? `rgba(22,0,18,${Math.min(0.85, a * 1.15)})` : `rgba(40,6,56,${a})`; ctx.fillRect(0, 0, cw, ch);
+  const [hx, hy] = W2S(G.P.x, G.P.y - 12), base = Math.min(cw, ch), c1 = ev ? '255,58,106' : '255,122,184', c2 = ev ? '122,47,192' : '180,92,255';
+  // 모으기: 희수 둘레 기운이 커지며 떨림 + 바깥에서 빨려 드는 줄
+  if (t < T0) {
+    const q = t / T0, rr = base * (0.06 + q * 0.12) * (1 + Math.sin(t * 40) * 0.06);
+    const rg = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); rg.addColorStop(0, `rgba(255,255,255,${0.5 * q})`); rg.addColorStop(0.35, `rgba(${c1},${0.7 * q})`); rg.addColorStop(1, `rgba(${c2},0)`); ctx.fillStyle = rg; ctx.fillRect(hx - rr, hy - rr, rr * 2, rr * 2);
+    ctx.lineWidth = 2 * DPR; for (let i = 0; i < 14; i++) { const ang = i * 2.4 + t * 2, r0 = base * 0.55 * (1 - ((t * 1.6 + i * 0.13) % 1)), r1 = r0 + base * 0.08; ctx.strokeStyle = `rgba(${i % 2 ? c1 : c2},${0.8 * q})`; ctx.beginPath(); ctx.moveTo(hx + Math.cos(ang) * r1, hy + Math.sin(ang) * r1); ctx.lineTo(hx + Math.cos(ang) * r0, hy + Math.sin(ang) * r0); ctx.stroke(); }
   }
+  // 폭발: 희수 자리에서 충격파 링 3개 + 흰 섬광 + 금 간 줄 (흑화는 2.45초에 한 번 더)
+  const blast = (t0, k) => {
+    const bt = t - t0; if (bt < 0 || bt > 0.9) return;
+    if (bt < 0.18) { const fl = ctx.createRadialGradient(hx, hy, 0, hx, hy, base * 0.5); fl.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - bt / 0.18)})`); fl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = fl; ctx.fillRect(0, 0, cw, ch); }
+    for (let j = 0; j < 3; j++) { const rt = bt - j * 0.1; if (rt < 0 || rt > 0.7) continue; const r = rt / 0.7 * base * (1.1 + k * 0.2), al = 1 - rt / 0.7; ctx.lineWidth = (10 - j * 3) * DPR * al + DPR; ctx.strokeStyle = `rgba(${j === 1 ? c2 : c1},${al})`; ctx.beginPath(); ctx.ellipse(hx, hy, r, r * 0.72, 0, 0, 6.283); ctx.stroke(); }
+    if (bt < 0.45) { ctx.strokeStyle = `rgba(255,255,255,${(0.45 - bt) * 2})`; ctx.lineWidth = 2 * DPR; for (let i = 0; i < 9; i++) { ctx.beginPath(); let x = hx, y = hy; ctx.moveTo(x, y); const ang = i / 9 * 6.28 + 0.3 + k; for (let n = 0; n < 6; n++) { x += Math.cos(ang + rand(-0.5, 0.5)) * base * 0.09; y += Math.sin(ang + rand(-0.5, 0.5)) * base * 0.07; ctx.lineTo(x, y); } ctx.stroke(); } }
+  };
+  blast(T0, 0); if (ev) blast(2.45, 1);
+  // 희수 둘레 남는 기운 (폭발 뒤 서서히)
+  if (t >= T0) { const rr = base * 0.14 * (1 + Math.sin(t * 14) * 0.08), al = 0.5 * Math.min(1, (U.dur - t) * 2); const rg = ctx.createRadialGradient(hx, hy, 0, hx, hy, rr); rg.addColorStop(0, `rgba(${c1},${al})`); rg.addColorStop(1, `rgba(${c1},0)`); ctx.fillStyle = rg; ctx.fillRect(hx - rr, hy - rr, rr * 2, rr * 2); }
+  // 기술 이름은 폭발 순간 잠깐만 (대사 말풍선 없음)
+  if (t >= T0 - 0.1 && t < 1.9) { const lt = t - (T0 - 0.1), s = lt < 0.15 ? 2.2 - lt * 8 : 1; ctx.save(); ctx.globalAlpha = t > 1.55 ? Math.max(0, (1.9 - t) / 0.35) : 1; ctx.translate(cw / 2, ch * 0.3); ctx.scale(s, s); ctx.rotate(-0.06); if (ev) { txt(tt('draw/render.7'), 0, 0, base * 0.1, '#ff3a6a', '#12000e'); txt('♥ DARK MENHERA ♥', 0, base * 0.085, base * 0.042, '#c08af0', '#12000e'); } else { txt(tt('draw/render.6'), 0, 0, base * 0.11, '#ff7ab8', '#2a0838'); txt('♥ MENHERA ATTACK ♥', 0, base * 0.085, base * 0.042, '#ffd1e6', '#2a0838'); } ctx.restore(); }
 }
 
 // ---------- cutscene stage ----------
