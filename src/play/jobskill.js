@@ -119,7 +119,8 @@ export function jobOnHit(e, dmg, o) {
     word(e.x, e.y - e.h - 10, tt('play/jobskill.28'), '#c0306a', 1.1); if (!e.dead) dealDamage(e, dmg * 0.6, { jobFx: 1, noCrit: true }); jAddGold(e, e.boss ? 0.02 : 0.25);
   } else if (j === 'cheer') {
     if (!o.hee && !o.sk) return; P.combo = (P.combo || 0) + 1; if (P.combo < 12) return; P.combo = 0;
-    const B = G.bori; if (!B || B.hidden) return; B.barkCd = 0; B.zoomCd = 0; B.jump = 0.3; bubble(B, choice([tt('play/jobskill.29'), tt('play/jobskill.30'), tt('play/jobskill.31')]), 1); word(B.x, B.y - 24, tt('play/jobskill.32'), '#e8414f', 1.1);
+    const B = G.bori; if (!B || B.hidden) { P.buffs.selfcheer = { name: tt('play/jobskill.35'), t: 4, atk: 0.2, quiet: 1 }; calcStats(); word(P.x, P.y - 30, tt('play/jobskill.36'), '#e8414f', 1.1); return; } // 보리가 없으면(5장 등) 희수 셀프 응원
+    B.barkCd = 0; B.zoomCd = 0; B.jump = 0.3; bubble(B, choice([tt('play/jobskill.29'), tt('play/jobskill.30'), tt('play/jobskill.31')]), 1); word(B.x, B.y - 24, tt('play/jobskill.32'), '#e8414f', 1.1);
   } else if (j === 'fish') {
     if (!(e.boss || e.elite)) return;
     if ((P.taste || 0) >= 100) { P.taste = 0; const a = G.st.atk * (G.st.skillMul || 1); word(e.x, e.y - e.h - 12, tt('play/jobskill.33'), '#ffd84a', 2.2); G.shake = 6; G.hitstop = 0.08; sfx('crit'); burst(e.x, e.y - e.h / 2, '#ffd84a', 16, 110); if (!e.dead) dealDamage(e, a * 6, { jobFx: 1 }); jAddGold(e, e.boss ? 0.6 : 2); return; }

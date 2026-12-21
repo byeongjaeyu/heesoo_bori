@@ -36,8 +36,9 @@ export function buddyUpdate(dt) {
   if (tgt) { const reach = (w.reach || 16) + (tgt.r || 6); B.ang = Math.atan2(tgt.y - B.y, tgt.x - B.x);
     if (best > reach) { gx = tgt.x; gy = tgt.y; }
     else { gx = B.x; gy = B.y; if (B.atkCd <= 0) { B.atkCd = 1 / (w.rate || 1.5);
-      dealDamage(tgt, (S.atk || 10) * (w.mul || 1) * BUDDY_MUL * ((G.st && G.st.buddyMul) || 1), { kb: 18, ang: B.ang });
-      G.fx.push({ k: 'swing', ent: B, x: B.x, y: B.y - 8, a: B.ang, reach: w.reach || 14, arc: (w.arc || 100) * Math.PI / 180, t: 0, dur: 0.18, style: w.style, wpn: w.id, side: (B.side ^= 1) }); } } }
+      const dmg = (S.atk || 10) * (w.mul || 1) * BUDDY_MUL * ((G.st && G.st.buddyMul) || 1);
+      if (w.style === 'throw') { const sp = 230; G.projs.push({ k: 'card', x: B.x, y: B.y - 10, vx: Math.cos(B.ang) * sp, vy: Math.sin(B.ang) * sp, r: 5, dmg, kb: 18, life: (w.reach || 120) / sp + 0.08, pierce: S.job === 'career' ? 3 : 1, hit: new Set(), mine: true, rot: 0, slow: 0.01 }); } // 던지는 무기·커리어우먼 동료는 명함을 던짐 (12/21)
+      else { dealDamage(tgt, dmg, { kb: 18, ang: B.ang }); G.fx.push({ k: 'swing', ent: B, x: B.x, y: B.y - 8, a: B.ang, reach: w.reach || 14, arc: (w.arc || 100) * Math.PI / 180, t: 0, dur: 0.18, style: w.style, wpn: w.id, side: (B.side ^= 1) }); } } } }
   const dx = gx - B.x, dy = gy - B.y, d = Math.hypot(dx, dy);
   if (d > 3) { const m = Math.min(d, sp * dt * (d > 80 ? 1.8 : 1)); B.x += dx / d * m; B.y += dy / d * m; if (!tgt) B.ang = Math.atan2(dy, dx); }
   if (d > 260) { B.x = P.x - 18; B.y = P.y + 6; } // 너무 멀어지면 옆으로

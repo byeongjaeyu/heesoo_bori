@@ -337,5 +337,6 @@
  "ui/menu.215": "<button class=\"btn pk fatebtn\" data-m=\"fate\" data-v=\"{sl}\"{v1}>운명 승급</button></div>",
  "ui/menu.216": "「{name}」을(를) 운명 등급으로 올릴까요? 재료 「{name2}」은(는) 사라지고 강화석 {v1}개 · 골드 {v2}을 써요.",
  "ui/menu.217": "운명!",
- "ui/menu.218": "「{name}」 운명 등급으로 승급!"
+ "ui/menu.218": "「{name}」 운명 등급으로 승급!",
+ "ui/menu.219": "명함 사거리 {reach} · 공속 {rate}"
 }

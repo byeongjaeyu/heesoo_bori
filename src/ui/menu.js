@@ -20,7 +20,7 @@ import { FATE, fateDo, fatePlan, isFate, rarOf } from '../core/enhance.js';
 import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance } from '../core/enhance.js';
 import { eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js';
 import { MAX_LV, awkLv } from '../core/progress.js';
-import { JOBS, JOB_BADGE, JOB_LV, jobOf } from '../core/job.js';
+import { JOBS, JOB_BADGE, JOB_LV, cardWeapon, jobOf } from '../core/job.js';
 import { jobAsk, jobHtml } from '../features/job.js';
 import { boriSpr, itemURL } from '../draw/render.js';
 import { toast } from './dialog.js';
@@ -132,7 +132,7 @@ function statStr(it) {
   const a = [];
   if (it.atk) a.push(tt('ui/menu.22', { atk: it.atk })); if (it.def) a.push(tt('ui/menu.23', { def: it.def })); if (it.hp) a.push(`HP +${it.hp}`); if (it.mp) a.push(`MP +${it.mp}`);
   if (it.spd) a.push(tt('ui/menu.24', { v1: Math.round(it.spd * 100) })); if (it.crit) a.push(tt('ui/menu.25', { v1: Math.round(it.crit * 100) }));
-  if (it.w) a.push(tt('ui/menu.26', { reach: it.w.reach, rate: it.w.rate }));
+  if (it.w) a.push(G.pd && jobOf(G.pd) === 'career' && !it.bori ? tt('ui/menu.219', { reach: cardWeapon(it.w).reach, rate: it.w.rate }) : tt('ui/menu.26', { reach: it.w.reach, rate: it.w.rate })); // 커리어우먼은 어떤 무기든 명함 투척
   return a.join(' · ') || tt('ui/menu.27');
 }
 function awkPanel() {

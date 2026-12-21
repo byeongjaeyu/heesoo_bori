@@ -5,6 +5,7 @@ import { RULES } from './rules.js';
 import { ITEMS, SLOTS, defOf } from './data.js';
 import { G } from './state.js';
 import { addItem, ownsDef } from './items.js';
+import { ENH_FX } from './enhance.js';
 import { tt } from '../sys/i18n.js';
 
 export const JOB_LV = 50, JOB_COST = { stones: 2000, gold: 10000000 };
@@ -49,6 +50,17 @@ export function jobSigDef(pd, key) {
 export const JOB_BADGE = {
   dev: { name: tt('core/job.49') }, career: { name: tt('core/job.50') }, cheer: { name: tt('core/job.51') }, bride: { name: tt('core/job.52') }, fish: { name: tt('core/job.53') }
 };
+/** 커리어우먼 「명함 투척」 (12/21 사용자 「장거리 껴서 관통하는 게 매력이었는데 검 끼면 멀리 나가지도 않음 — 직업이 무기에 따라 모순 없게」):
+ *  어떤 무기를 끼든 기본 공격이 명함 던지기 — 무기의 공격력·배수·공격 속도는 그대로, 사거리 CARD_REACH 이상·3마리 관통(st.pierce).
+ *  직업 효과는 무기 종류와 상관없이 늘 같게 (장비 = 능력치, 직업 = 싸우는 방식) */
+export const CARD_REACH = 120;
+export function cardWeapon(w) { return w ? Object.assign({}, w, { style: 'throw', reach: Math.max(w.reach || 0, CARD_REACH), arc: 0 }) : w; }
+/** 장비 하나의 대략 세기 (직업 선물을 낄지 정할 때 — 지금 낀 게 더 세면 안 바꿈) */
+function gearScore(pd, k) {
+  const it = k && (jobSigDef(pd, k) || ITEMS[k]); if (!it) return -1;
+  const v = o => (o.atk || 0) + (o.def || 0) * 1.2 + (o.hp || 0) * 0.12 + (o.crit || 0) * 400;
+  return v(it) + v(ENH_FX[it.slot] || {}) * ((pd.enh || {})[k] || 0);
+}
 /** 새신부로 처음 전직하면 받는 웨딩 세트 */
 export const JOB_GIFT = { bride: ['bouquet', 'wdress', 'veil'] };
 export const jobOf = pd => (pd && pd.lv >= JOB_LV && JOBS[pd.job]) ? pd.job : null;
@@ -61,7 +73,7 @@ export function jobApply(pd, st) {
   const j = jobOf(pd); st.job = j; if (!j) return;
   const n = j === 'bride' ? 3 : 5; // 직업 칸 = 대표 장비를 다 낀 것과 같은 효과
   if (j === 'dev') { st.skillMul += 0.15; st.atk *= 1.2; } // 12/15 사용자: 맥북뿐 아니라 무기 전부(불멸 무기 껴도) 공격 ×1.2
-  else if (j === 'career') { st.goldMul *= 1.2; st.rateMul = 1.2; st.pierce = 3; st.crit += 0.05; }
+  else if (j === 'career') { st.goldMul *= 1.2; st.rateMul = 1.2; st.pierce = 3; st.crit += 0.05; st.weapon = cardWeapon(st.weapon); } // 어떤 무기든 명함 투척
   else if (j === 'cheer') { st.boriMul += 0.2; st.buddyMul = 1.3; st.atk *= 1 + 0.04 * n; }
   else if (j === 'bride') { const m = 1 + 0.07 * n; st.hp *= 1.15 * m; st.def *= 1.1 * m; if (n >= 3) { st.regen = 0.03; st.boriMul += 0.1; } }
   else if (j === 'fish') { st.bossMul += 0.15; st.atk *= 1 + 0.04 * n; st.dropMul = 1 + 0.06 * n; }
@@ -80,6 +92,7 @@ export function jobSet(pd, id) {
   if (pd.job) { if (!jobCanPay(pd)) return false; if (!JOB_BETA.free) { pd.stones -= JOB_COST.stones; pd.gold -= JOB_COST.gold; } pd.jobN = (pd.jobN || 0) + 1; }
   pd.job = id; pd.jobGift = pd.jobGift || {};
   const gift = JOB_GIFT[id]; let got = [];
-  if (gift && !pd.jobGift[id]) { pd.jobGift[id] = 1; for (const it of gift) { if (!ownsDef(pd, it)) { const k = addItem(pd, it); got.push(k); const sl = ITEMS[it].slot; const cur = ITEMS[pd.eq[sl]]; if (!cur || (cur.rar || 0) <= ITEMS[it].rar) pd.eq[sl] = k; } } }
+  // 선물은 지금 낀 장비보다 셀 때만 착용 (12/21 — 예전엔 +25 신화 무기를 +0 부케로 바꿔 끼웠음)
+  if (gift && !pd.jobGift[id]) { pd.jobGift[id] = 1; for (const it of gift) { if (!ownsDef(pd, it)) { const k = addItem(pd, it); got.push(k); const sl = ITEMS[it].slot; if (gearScore(pd, k) > gearScore(pd, pd.eq[sl])) pd.eq[sl] = k; } } }
   return got;
 }

@@ -211,11 +211,11 @@
  "features/job.3": "\nSwitching jobs is free during the beta.",
  "features/job.4": "\nCosts {v1} Enhance Stones + {v2}G.",
  "features/job.5": "\nYour first job is free. (Switching later costs stones and gold)",
- "features/job.6": "\nJob gift: {v1} (equipped right away)",
+ "features/job.6": "\nJob gift: {v1} (equipped only if stronger than your current gear)",
  "features/job.7": "Switch to",
  "features/job.8": "Become",
  "features/job.9": "{full} is born! {always} · Signature gear gets Transcendent-level stats",
- "features/job.10": "Job gift {v1} equipped!",
+ "features/job.10": "Job gift {v1} received!",
  "features/job.11": "Current job: {full} · <b>Free job switching during beta</b> — switch anytime",
  "features/job.12": "Pick a job. <b>During the beta you can switch for free anytime.</b>",
  "features/job.13": "Current job: {full} · Switching costs {v1} Enhance Stones + {v2}G",
@@ -483,5 +483,8 @@
  "features/notes.102": "Dec 21 · Boss dungeon ultimates",
  "features/notes.103": "Dec 21 · Skill effects",
  "features/notes.104": "New Nag Barrage & Menhera effects",
- "features/notes.105": "Nag Barrage: shout \"AAH!\" and fire energy blasts · Menhera: charge up in place and explode with a mental shockwave"
+ "features/notes.105": "Nag Barrage: shout \"AAH!\" and fire energy blasts · Menhera: charge up in place and explode with a mental shockwave",
+ "features/notes.106": "Dec 21 · Job cleanup",
+ "features/notes.107": "Career Woman throws business cards with any weapon",
+ "features/notes.108": "Even with melee weapons her basic attack flies far and pierces 3 · Cheer Captain self-cheers without Bori · Bride gift equips only if stronger"
 }

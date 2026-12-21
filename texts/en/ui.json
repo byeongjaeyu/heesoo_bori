@@ -337,5 +337,6 @@
  "ui/hud.27": " · Party {v1}",
  "ui/lobby.92": "Shop",
  "ui/lobby.93": "Packs · Enhance Stones · Auto-hunt time",
- "ui/lobby.94": "Test payments · no money charged"
+ "ui/lobby.94": "Test payments · no money charged",
+ "ui/menu.219": "Card range {reach} · Atk Spd {rate}"
 }

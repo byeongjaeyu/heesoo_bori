@@ -13,6 +13,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-21d', date: tt('features/notes.106'), items: [ // 12/21 직업 정리 (커리어우먼 명함 투척)
+    ['skill', tt('features/notes.107'), tt('features/notes.108')]
+  ] },
   { v: '2026-12-21c', date: tt('features/notes.103'), items: [ // 12/21 잔소리·멘헤라 연출
     ['skill', tt('features/notes.104'), tt('features/notes.105')]
   ] },

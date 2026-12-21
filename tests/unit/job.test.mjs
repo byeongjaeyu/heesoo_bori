@@ -59,6 +59,23 @@ describe('전직', () => {
     // 바꿨다 돌아와도 선물은 한 번만
     pd.stones = 9999; pd.gold = 1e8; g.jobSet(pd, 'dev'); g.jobSet(pd, 'bride'); expect(Object.keys(pd.inv).filter(k => g.defOf(k) === 'bouquet').length).toBe(1);
   });
+  test('커리어우먼: 어떤 무기든 「명함 투척」 — 사거리 120 이상·관통 3, 무기 정의는 안 바뀜 (12/21)', () => {
+    for (const w of ['woodsword', 'rb_mop', 'fist', 'goldpan', 'pv_ring']) {
+      const pd = lv50({ inv: { fist: 1, [w]: 1 } }); pd.eq.weapon = w; const base = g.ITEMS[w].w;
+      const b = stat(pd).weapon; expect(b.style).toBe(base.style); // 직업 없으면 무기 그대로
+      g.jobSet(pd, 'career'); const st = stat(pd), cw = st.weapon;
+      expect(cw.style).toBe('throw'); expect(cw.reach).toBeGreaterThanOrEqual(120); expect(cw.reach).toBe(Math.max(base.reach, 120));
+      expect([cw.mul, cw.rate]).toEqual([base.mul, base.rate]); expect(st.pierce).toBe(3);
+      expect(g.ITEMS[w].w.style).toBe(base.style); // 원래 정의는 그대로 (다른 직업·다른 희수)
+      pd.job = 'dev'; expect(stat(pd).weapon.style).toBe(base.style);
+    }
+  });
+  test('새신부 선물: 지금 낀 장비가 더 세면 안 바꿔 낌 (12/21)', () => {
+    const pd = lv50({ inv: { fist: 1, rb_mop: 1 } }); pd.eq.weapon = 'rb_mop'; pd.enh = { rb_mop: 25 };
+    const got = g.jobSet(pd, 'bride'); expect(got.length).toBe(3);
+    expect(pd.eq.weapon).toBe('rb_mop'); expect([pd.eq.armor, pd.eq.hat]).toEqual(['wdress', 'veil']); // 시작 장비 칸만 바꿈
+    expect(g.ownsDef(pd, 'bouquet')).toBe(true);
+  });
   test('낚시왕: 보스 피해 +15%, 직업 칸으로 공격 +20%·드롭 +30%', () => {
     const pd = lv50({ inv: { fist: 1, net: 1, vest: 1 } }); Object.assign(pd.eq, { weapon: 'net', armor: 'vest' });
     const b = stat(pd); const a0 = b.atk, bm = b.bossMul; g.jobSet(pd, 'fish'); const st = stat(pd);

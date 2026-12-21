@@ -252,5 +252,7 @@
  "play/dboss.36": " · <em>Bullet Hell</em>",
  "play/dboss.37": "<div class=\"dbsec dbult\"><b>Ultimates · Tier {v1}</b><p>The boss uses ultimates now and then. <em>Judgment</em> (99% max HP outside the safe zone) · <em>Half Slam</em>·<em>Chase Marks</em> (50%){v2}{v3}. Judgment at 50% HP, enraged below 15%!</p></div>",
  "play/skills.22": "AAH!",
- "play/skills.23": "AAAH!!!"
+ "play/skills.23": "AAAH!!!",
+ "play/jobskill.35": "Self-Cheer",
+ "play/jobskill.36": "Self-cheer!"
 }
