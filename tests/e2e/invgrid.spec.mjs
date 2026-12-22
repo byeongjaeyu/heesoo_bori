@@ -52,13 +52,13 @@ test('장비 탭: 부위 칸 하나로 카드·가방이 같이 바뀜 · 칸마
   expect(await page.evaluate(() => [...document.querySelectorAll('#eqgrid .invc[data-v]')].every(x => ITEMS[x.dataset.v].slot === 'hat'))).toBe(true);
 });
 
-test('장비 탭: 새 장비 「새」 표시는 보고 나면 사라짐 · 세트 효과는 접혀 있음', async ({ page }) => {
+test('장비 탭: 새 장비 「NEW」 표시는 보고 나면 사라짐 · 세트 효과는 접혀 있음', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, gold: 0 });
   await page.evaluate(() => { const pd = loadGame(); const c = Object.keys(ITEMS).find(k => ITEMS[k].slot === 'shoes' && !ITEMS[k].start && ITEMS[k].rar === 0) || 'slipon'; pd.enh = { ...(pd.enh || {}), [pd.eq.shoes]: 25 }; addItem(pd, c); localStorage.setItem(SAVEKEY, JSON.stringify(pd)); window.__c = c; showTitle(); lobbyMenu('equip'); });
-  await expect(page.locator('.eqpick [data-v="h:shoes"] .equp.new')).toHaveText('새');
+  await expect(page.locator('.eqpick [data-v="h:shoes"] .equp.new')).toHaveText('NEW');
   await page.click('.eqpick [data-v="h:shoes"]');
-  await expect(page.locator('#eqgrid .invc .ivnew')).toHaveText('새');
+  await expect(page.locator('#eqgrid .invc .ivnew')).toHaveText('NEW');
   await page.click('.eqpick [data-v="h:weapon"]');
   await expect(page.locator('.eqpick [data-v="h:shoes"] .equp')).toHaveCount(0);
   // 세트 효과: 접혀 있고, 누르면 펼침 (안에 카드는 그대로 있음)

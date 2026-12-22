@@ -1000,7 +1000,7 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .eqpick{gap:7px;margin:10px 0}.eqp{padding:5px 2px 4px;gap:2px}.eqp img{width:28px;height:28px;object-fit:contain}.eqp>span{display:flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap;min-height:15px}.eqp small{font-size:11px}.eqp b{font-size:11.5px;min-height:0}
 .eqp.job>small{display:none}.eqp.job>b{min-height:15px;line-height:15px}
 .eqp.on:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink);border-bottom:none}
-.equp{position:absolute;right:-5px;top:-7px;min-width:19px;height:19px;line-height:16px;box-sizing:border-box;text-align:center;font-style:normal;font-size:10px;font-weight:bold;border-radius:10px;border:2px solid var(--ink);background:#7ccf5a;color:#143a10}.equp.new{background:#ff4d6d;color:#fff}
+.equp{position:absolute;right:-5px;top:-7px;min-width:19px;height:19px;line-height:16px;box-sizing:border-box;text-align:center;font-style:normal;font-size:10px;font-weight:bold;border-radius:10px;border:2px solid var(--ink);background:#7ccf5a;color:#143a10}.equp.new{background:#ff4d6d;color:#fff;padding:0 5px}
 .invg{margin:12px 0 14px}.invhd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px}.invhd b{font-size:15px}.invhd small{font-size:11.5px;color:#7a5b6a}
 .invc{flex-direction:column;justify-content:flex-start;gap:3px;padding:17px 3px 5px;min-height:84px;border-width:2px;font-family:inherit;min-width:0}
 .invc img{width:34px;height:34px;object-fit:contain;flex:none}

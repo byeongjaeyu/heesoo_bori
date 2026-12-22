@@ -26,7 +26,7 @@ function newItemKey(/** @type {SaveData} */ pd, id) { const gone = pd.tkeys || [
 /** 장비 1개 추가 → 키. 도감도 등록 */
 export function addItem(/** @type {SaveData} */ pd, id, enh) {
   const k = newItemKey(pd, id); pd.inv[k] = 1; pd.book = pd.book || {}; pd.book[id] = 1;
-  if (enh) { pd.enh = pd.enh || {}; pd.enh[k] = enh; } (pd.nk = pd.nk || {})[k] = 1; return k; // nk = 아직 안 본 새 장비 (장비 탭 「새」 표시)
+  if (enh) { pd.enh = pd.enh || {}; pd.enh[k] = enh; } (pd.nk = pd.nk || {})[k] = 1; return k; // nk = 아직 안 본 새 장비 (장비 탭 「NEW」 표시)
 }
 /** 장비 1개 없애기 (강화·레벨·재련 기록도 같이) */
 export function dropItem(/** @type {SaveData} */ pd, k) { delete pd.inv[k]; for (const m of [pd.enh, pd.ilv, pd.iexp, pd.ref, pd.fate, pd.nk]) if (m) delete m[k]; }

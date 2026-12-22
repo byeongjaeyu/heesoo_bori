@@ -74,7 +74,7 @@ const walletHtml = pd => tt('ui/menu.13', { v1: iconURL('i_coin', ICONS.coin), v
 const ilvTag = id => ilvOf(id) ? ` Lv.${ilvOf(id)}` : '';
 /** 장비 가방 격자에서 고른 칸 (장비 탭·보리 탭 따로) */
 const INV = { equip: { sel: /** @type {string|null} */ (null) }, bori: { sel: /** @type {string|null} */ (null) } };
-/** 이번에 화면에 보인 새 장비 — 부위를 바꾸거나 메뉴를 닫을 때 「새」 표시를 뗌 */
+/** 이번에 화면에 보인 새 장비 — 부위를 바꾸거나 메뉴를 닫을 때 「NEW」 표시를 뗌 */
 let NK_SEEN = /** @type {string[]} */ ([]);
 function nkSeen(pd) { if (pd.nk) for (const k of NK_SEEN) delete pd.nk[k]; NK_SEEN = []; }
 /** 지금 고른 부위 (위 칸을 누르면 카드·가방이 같이 바뀜 — 고르는 곳은 여기 하나, 12/22 사용자 「뭔가 햇갈림」) */
