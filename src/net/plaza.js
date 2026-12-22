@@ -88,7 +88,7 @@ export async function plazaOpen(rg) {
 }
 function startPlaza(saved, rg = 'main') {
   const R = PLAZA_REG()[rg] || PLAZA_REG().main;
-  G.pd = loadGame() || saved; G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.auto = false;
+  G.pd = loadGame() || saved; G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.walk = null; G.auto = false;
   G.zone = R.map; G.world = buildWorld(R.map); const W = G.world;
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.exitOpen = false; G.spawnT = 99; G.ult = null; G.pendingEvent = null; G.boss = null;

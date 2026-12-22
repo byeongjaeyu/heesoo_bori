@@ -6,6 +6,7 @@ import { clamp, mulberry } from '../core/util.js';
 import { mkCanvas, pCirc, pRect } from './sprite.js';
 import { ZONES } from '../core/data.js';
 import { CHAPTERS } from '../core/chapter.js';
+import { WALK_DEF } from '../core/walk.js';
 
 export const WORLD_W = 560, WORLD_H = 760;
 export const OK = '#2b1b24';
@@ -35,6 +36,7 @@ export function dGate(open) {
  * 각 장 파일(src/chapters/chN.js)의 themes 를 합침 */
 export const THEME = /** @type {Record<string, any>} */ ({});
 for (const ch of CHAPTERS) if (ch && ch.themes) Object.assign(THEME, ch.themes);
+Object.assign(THEME, WALK_DEF.themes); // 보리 산책 (chapters/walk9.js)
 function dSeaGate(open) {
   const c = mkCanvas(62, 54), g = c.getContext('2d');
   if (!open) { pRect(g, 12, 18, 38, 36, '#3a2a24'); g.fillStyle = '#8a6a44'; for (let y = 20; y < 54; y += 5) g.fillRect(12, y, 38, 2); pRect(g, 27, 32, 8, 7, OK); pRect(g, 28, 33, 6, 5, '#e8414f'); }
@@ -44,8 +46,9 @@ function dSeaGate(open) {
   return c;
 }
 
+/** 맵 만들기. zi = 스테이지 번호(ZONES) 또는 산책 장소 이름('park' 등, WALK_DEF.places — 산책할 때마다 seed 로 소품 자리가 바뀜) */
 export function buildWorld(zi) {
-  const Z = ZONES[zi], th = THEME[Z.theme]; const R = mulberry(911 + zi * 131);
+  const Z = typeof zi === 'string' ? WALK_DEF.places[zi] : ZONES[zi], th = THEME[Z.theme]; const R = mulberry(911 + (typeof zi === 'string' ? Z.seed || 0 : zi) * 131);
   const rr = (a, b) => a + R() * (b - a);
   const W = { W: WORLD_W, H: WORLD_H, decor: [], solids: [], start: { x: WORLD_W / 2, y: WORLD_H - 76 }, gate: { x: WORLD_W / 2, y: 62 }, theme: Z.theme, bg: th.bg, tint: th.tint, glowA: th.glow, fountain: null, rails: [], gateClosed: (th.sea ? dSeaGate : dGate)(false), gateOpen: (th.sea ? dSeaGate : dGate)(true), dark: !!th.dark, rain: !!th.rain, field: /** @type {any} */ (null), top: 34 };
   const gc = mkCanvas(WORLD_W, WORLD_H), g = gc.getContext('2d');

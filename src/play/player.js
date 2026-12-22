@@ -110,7 +110,7 @@ export function dealDamage(e, raw, o) {
   const crit = !o.noCrit && Math.random() < G.st.crit + (o.critAdd || 0);
   let dmg = o.trueDmg ? raw : Math.max(raw * 0.2, raw - e.def * 0.5);
   if (e.rival) dmg *= o.col === 'mental' ? PVP_MUL * 0.35 : PVP_MUL;
-  if (e.boss && !e.rival) dmg *= G.st.bossMul || 1;
+  if ((e.boss || (G.walk && e.elite)) && !e.rival) dmg *= G.st.bossMul || 1;
   dmg *= rand(0.9, 1.1); if (crit) dmg *= G.st.critMul; dmg = Math.max(1, Math.round(dmg));
   e.hp -= dmg; e.flash = 0.12; if (e.raid) raidHit(e, dmg); partyHit(e, dmg);
   if (o.kb && !e.boss) { e.kbx += Math.cos(o.ang) * o.kb; e.kby += Math.sin(o.ang) * o.kb; }
@@ -129,10 +129,12 @@ export function dealDamage(e, raw, o) {
 export function hurtPlayer(raw, src) {
   const P = G.P; if ((P.inv > 0 && !(src && src.force)) || G.state !== 'play' || G.ult) return;
   if (G.pvp) raw *= PVP_MUL;
+  if (G.st.dodge && !(src && src.force) && Math.random() < G.st.dodge) { P.inv = 0.4; addText(P.x, P.y - 24, tt('play/player.10'), 'mana'); return; } // 산책 간식 「솜사탕」
   // 12/14 사용자 「3번 던전부터 보스는 고정 피해 말고 퍼센트 피해로」: 보스(src.pct)는 최대 HP × pct × (피해 배수 = raw / 보스 공격) — 방어력 무시
   let dmg = src && src.pct && src.atk ? G.st.hp * src.pct * (raw / src.atk) : raw * 60 / (60 + G.st.def); dmg = Math.max(1, Math.round(dmg * rand(0.9, 1.1)));
   if (src && src.hpFrac) dmg = Math.max(1, Math.round(G.st.hp * src.hpFrac)); // 12/21 보스 던전 필살기(play/dbult.js): 최대 HP × 비율 그대로 (50%·99%)
   if (src && (src.pct || src.hpFrac) && G.st.bossCut) dmg = Math.max(1, Math.round(dmg * G.st.bossCut)); // 새신부: 보스 퍼센트·필살기 피해 -25% (HP·방어로 못 막는 피해라서)
+  if (G.st.taken) dmg = Math.max(1, Math.round(dmg * G.st.taken)); // 산책 간식 (떡꼬치·고구마)
   dmg = jobAbsorb(dmg); if (dmg <= 0) { P.inv = 0.4; return; } // 새신부 서약 보호막
   P.hp -= dmg; P.inv = 0.5; P.flash = 0.15;
   addText(P.x, P.y - 24, dmg, 'hurt'); G.shake = Math.max(G.shake, 3); sfx('hurt');

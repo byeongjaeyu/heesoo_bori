@@ -79,7 +79,7 @@ export const ENDING = [
 ];
 
 // ---------- 스테이지 소품 ----------
-function dTree(c1, c2, dark) {
+export function dTree(c1, c2, dark) {
   const c = mkCanvas(24, 30), g = c.getContext('2d');
   pRect(g, 10, 19, 4, 10, OK); pRect(g, 11, 19, 2, 10, '#7a4a2a'); pRect(g, 8, 28, 8, 2, OK);
   pCirc(g, 12, 11, 11, OK); pCirc(g, 6, 15, 6, OK); pCirc(g, 18, 15, 6, OK);
@@ -100,7 +100,7 @@ function dPine(c1, c2) {
   pRect(g, cx - 1, 0, 3, 1, OK);
   return c;
 }
-function dBench() {
+export function dBench() {
   const c = mkCanvas(18, 11), g = c.getContext('2d');
   pRect(g, 1, 0, 16, 4, OK); pRect(g, 2, 1, 14, 2, '#b0713f');
   pRect(g, 3, 4, 1, 1, OK); pRect(g, 14, 4, 1, 1, OK);

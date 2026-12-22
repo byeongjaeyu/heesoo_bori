@@ -945,3 +945,38 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .card.jfc{border-left:6px solid var(--jc)}.card.jfc .nm .jtag{margin:0 0 0 4px}
 .jfs{display:flex;flex-direction:column;gap:6px;background:#faf6fc;border-radius:8px;padding:8px;margin:0 -4px}.jfs .lb{font-size:11px;font-weight:bold;color:#8a2f5c}.jfs>div{display:grid;grid-template-columns:1fr 1fr;gap:8px 6px}
 .jfi{display:flex;align-items:center;gap:6px;min-width:0}.jfi img{flex:none;width:30px;height:30px;image-rendering:pixelated;background:#fff;border:2px solid var(--jc);border-radius:8px;padding:2px}.jfi>span{min-width:0;display:flex;flex-direction:column}.jfi b{font-size:11.5px;color:#3a2438;line-height:1.3}.jfi small{font-size:10px;color:#8a7a9a;line-height:1.3}
+/* 보리 산책 (12/22, play/walk.js) */
+#walk,#walkPick,#walkRes{z-index:84}#walkPick{background:rgba(20,8,30,.55)}
+.twkimg{object-fit:contain}
+.wkpanel{height:auto;max-height:min(88vh,760px);overflow:hidden!important}.wkpanel .auctabs{flex:none}
+#walkBody{padding:4px 12px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.wkst{width:18px;height:16px;image-rendering:pixelated;object-fit:contain;flex:none;vertical-align:-3px}
+.wktop{position:relative;display:flex;gap:12px;align-items:center;background:#3f7a4a;color:#fff;border:2px solid #2b1b24;border-radius:12px;padding:12px}
+.wktop>img{width:76px;height:76px;object-fit:contain;image-rendering:pixelated;flex:none}.wktop>img.wkb{position:absolute;left:68px;bottom:8px;width:28px;height:28px}
+.wktop b{font-size:16px;color:#ffe9a8}.wktop p{margin:4px 0 0;font-size:12px;line-height:1.5}
+.wkrule{margin:0;padding:10px 12px 10px 28px;background:#fff;border:2px solid #2b1b24;border-radius:12px;font-size:12.5px;line-height:1.5}.wkrule li+li{margin-top:4px}
+.wkbal{display:flex;align-items:center;gap:10px;background:#fff0f5;border:2px solid #e0306a;border-radius:12px;padding:8px 12px}.wkbal>.wkst{width:32px;height:28px}
+.wkbal>span{flex:1;min-width:0;display:flex;flex-direction:column}.wkbal b{font-size:16px;color:#c0306a}.wkbal small{font-size:11px;color:#7a6a74}.wkbal .btn{padding:6px 12px;font-size:13px}
+.wkgo{width:100%;font-size:17px;padding:11px;margin-top:2px}
+.wkrow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #2b1b24;border-radius:12px;padding:8px 10px}.wkrow>img{width:34px;height:34px;image-rendering:pixelated;object-fit:contain;flex:none}
+.wkrow>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.wkrow>span b{font-size:13.5px;line-height:1.3}.wkrow>span small{font-size:11px;color:#7a6a74}
+.wkrow .btn{flex:none;min-width:76px;padding:7px 8px;font-size:13px}.wkrow .btn:disabled{opacity:.6}
+.wkrow.r3{color:inherit;border-color:#d09a1a}.wkrow.r4{color:inherit;border-color:#e0306a;background:#fff8fb}
+.wkpick{display:flex;flex-direction:column;gap:8px}.wkpick h3{margin:6px 0 0;font-size:14px}.wkchips{display:flex;flex-wrap:wrap;gap:6px}.wkchips .lock{opacity:.5}
+.wknote{margin:0;font-size:11.5px;color:#7a6a74;line-height:1.45}
+#walkPickBox{width:min(92vw,380px);max-height:92vh;overflow:auto;padding:14px 14px 16px;box-sizing:border-box}
+#walkPickBox h2{margin:8px 0 2px;color:#2b1b24}#walkPickBox .wksub{margin:0 0 10px;font-size:12px;color:#7a6a74}
+.wkpaws{display:flex;justify-content:center;gap:8px}.wkpaws i{font-style:normal;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.28;min-width:34px}.wkpaws i.on{opacity:1}.wkpaws i.now{opacity:.75;animation:idleBob 1s ease-in-out infinite}.wkpaws img{width:24px;height:24px;image-rendering:pixelated;object-fit:contain}.wkpaws small{font-size:10px;color:#7a6a74!important;font-weight:normal!important;letter-spacing:0!important}
+.wkcards{display:flex;flex-direction:column;gap:9px}
+.wkcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:var(--ink);background:#fff;border:3px solid #2b1b24;border-radius:14px;padding:10px 12px;cursor:pointer;box-shadow:0 3px 0 #2b1b24}
+.wkcard:active{transform:translateY(2px);box-shadow:0 1px 0 #2b1b24}.wkcard:disabled{opacity:.45;box-shadow:none;cursor:default}
+.wkcard>img{width:46px;height:46px;image-rendering:pixelated;object-fit:contain;flex:none}.wkcard.pl>img{border:2px solid #2b1b24;border-radius:10px;padding:4px;box-sizing:border-box}
+.wkcard>span{display:flex;flex-direction:column;gap:2px;min-width:0}.wkcard b{font-size:15.5px}.wkcard b em{font-style:normal;font-size:11px;color:#c0306a;margin-left:6px}
+.wkcard small{font-size:12px;line-height:1.4;color:#7a6a74}.wkcard small.up{color:#1f7a3a;font-weight:bold}.wkcard small.dn{color:#c02a3a;font-weight:bold}
+.wkhave{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}.wkhave>small{font-size:11px;color:#7a6a74!important;letter-spacing:0!important}
+.wksnacks{display:flex;flex-wrap:wrap;gap:4px}.wksnacks span{position:relative;display:inline-flex;background:#fff;border:2px solid #2b1b24;border-radius:8px;padding:2px}.wksnacks img{width:20px;height:20px;image-rendering:pixelated;object-fit:contain}.wksnacks em{position:absolute;right:-7px;bottom:-7px;font-style:normal;font-size:8px;line-height:1.25;font-weight:bold;background:#ffd84a;border:1px solid #2b1b24;border-radius:6px;padding:0 2px}
+#walkHud{position:absolute;top:calc(var(--sat) + 118px);right:calc(var(--sar) + 8px)}#walkHud .wksnacks{flex-direction:column;gap:5px}#walkHud img{width:16px;height:16px}#walkHud .wksnacks span{border-radius:7px;padding:1px}
+#walkResS{display:flex;flex-direction:column;align-items:center;gap:12px;margin:12px 0 0}#walkResS .rwcs{flex:none;justify-content:center}#walkResS .wkhave{margin:0}
+.wkgot{display:flex;align-items:center;gap:8px;background:#fff0f5;border:2px solid #e0306a;border-radius:12px;padding:8px 14px}.wkgot b{color:#c0306a;font-size:16px}.wkgot small{color:#7a6a74!important;font-weight:normal!important;letter-spacing:0!important}.wkgot .wkst{width:28px;height:24px}
+#walkRes .dbox{max-height:92vh;overflow:auto;padding:18px 16px 18px;box-sizing:border-box}#walkResT{margin:0!important}#walkRes .wksay{margin:0;text-align:center!important;font-size:12.5px}#walkRes .wksay small{color:#9a8a94;font-weight:normal;letter-spacing:0}
+#walkRes .tbtns{margin:16px auto 0;gap:9px}

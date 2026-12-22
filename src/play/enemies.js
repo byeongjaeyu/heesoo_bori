@@ -15,6 +15,8 @@ import { gainXp } from '../core/progress.js';
 import { onBossDefeated } from './zone.js';
 import { pvpEnd } from '../net/pvp.js';
 import { infKill, infWaveMul } from './inf.js';
+import { WALK_DEF } from '../core/walk.js';
+import { walkKill } from './walk.js';
 import { dailyAdd } from '../features/daily.js';
 import { guideEv } from '../features/guide.js';
 import { tt } from '../sys/i18n.js';
@@ -52,6 +54,7 @@ export function aimDash(e, len, w, say) { const a = Math.atan2(G.P.y - e.y, G.P.
 export const dashStep = (e, spd, dt) => { const W = G.world; e.x += e.dx * spd * dt; e.y += e.dy * spd * dt; if (Math.random() < dt * 25) G.parts.push({ x: e.x + rand(-8, 8), y: e.y, vx: 0, vy: -8, life: 0.35, max: 0.35, col: '#e8e8f0', sz: 2, grav: 0 }); return e.x < 36 || e.x > W.W - 36 || e.y < (W.top || 34) + 36 || e.y > W.H - 30; };
 for (const ch of CHAPTERS) if (ch && ch.ai) Object.assign(AI, ch.ai);
 for (const d of Object.values(DUNGEONS)) if (d.ai) Object.assign(AI, d.ai); // 보스 던전 (chapters/dgN.js)
+Object.assign(AI, WALK_DEF.ai); // 보리 산책 동네 대장 (chapters/walk9.js)
 export function shootAt(e, kind, ang, spd) {
   const sy = e.y - e.h * 0.5 - (e.hopY || 0);
   const a = ang != null ? ang : Math.atan2(G.P.y - 8 - sy, G.P.x - e.x);
@@ -81,6 +84,7 @@ export function killEnemy(e) {
   if (e.rival) { e.hp = 0; pvpEnd(true, tt('play/enemies.1', { nick: e.nick })); return; }
   e.dead = true; e.deadT = 0.25; e.hp = 0; G.pd.stats.kills++; dailyAdd('kill'); guideEv('kill'); if (e.boss) { dailyAdd('boss'); G.pd.stats.boss = (G.pd.stats.boss || 0) + 1; }
   burst(e.x, e.y - e.h / 2, e.col, e.boss ? 40 : 10, e.boss ? 140 : 80); burst(e.x, e.y - e.h / 2, '#ffffff', 4);
+  if (G.walk) { sfx('pop'); walkKill(e); return; } // 보리 산책: 골드·경험치·드롭은 산책이 끝날 때 한 번에
   const LM = loopMul(), em = e.elite ? 1 : 0, RW = infWaveMul().rew;
   sfx('pop'); gainXp(Math.round(e.m.xp * LM.xp * (em ? 3 : 1) * RW));
   const gold = Math.round(randi(e.m.gold[0], e.m.gold[1]) * G.st.goldMul * LM.gold * (em ? 4 : 1) * RW);

@@ -12,7 +12,7 @@ import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
 
 export function eatFood(id) {
-  const pd = G.pd, P = G.P, f = FOODS[id]; if (!pd.foods[id] || P.eatCd > 0) return false;
+  const pd = G.pd, P = G.P, f = FOODS[id]; if (G.walk || !pd.foods[id] || P.eatCd > 0) return false;
   pd.foods[id]--; P.eatCd = 0.5; P.idleT = 0; if (f.eatLine) bubble(P, choice(f.eatLine), 1.4);
   const m = G.st.foodMul, hp = Math.round(G.st.hp * f.hp * m), mp = Math.round(G.st.mp * f.mp * m);
   if (f.buff) { P.buffs[f.buff.id] = Object.assign({}, f.buff); calcStats(); toast(tt('play/food.1', { name: f.name, t: f.buff.t }) + [f.buff.atk ? tt('play/food.2', { v1: Math.round(f.buff.atk * 100) }) : '', f.buff.crit ? tt('play/food.3', { v1: Math.round(f.buff.crit * 100) }) : ''].filter(Boolean).join(' · '), 'lvl'); }
@@ -23,6 +23,7 @@ export function eatFood(id) {
   sfx('eat'); pd.stats.eaten++; return true;
 }
 export function quickFood(kind) {
+  if (G.walk) { toast(tt('play/food.11'), 'warn'); sfx('warn'); return; }
   const P = G.P, st = G.st, missing = kind === 'hp' ? st.hp - P.hp : st.mp - P.mp;
   const pick = pickQuickFood(kind, missing, kind === 'hp' && P.hp < st.hp * POT_EMERG);
   if (!pick) { toast(kind === 'hp' ? tt('play/food.9') : tt('play/food.10'), 'warn'); sfx('warn'); return; }
@@ -39,6 +40,7 @@ export const POT_EMERG = 0.25, POT_HPS = [30, 40, 50, 60, 70];
 export const potHp = (pd = G.pd) => (pd && pd.potHp) || 50;
 export const potBest = (pd = G.pd) => !!pd && pd.potMode === 'best';
 export function pickQuickFood(kind, missing, emerg) {
+  if (G.walk) return null; // 보리 산책에선 가방 음식을 못 먹음
   const st = G.st, pd = G.pd, best = emerg || potBest(pd);
   const val = id => FOODS[id][kind] * (kind === 'hp' ? st.hp : st.mp) * st.foodMul;
   const has = id => pd.foods[id] > 0 && FOODS[id][kind] > 0;

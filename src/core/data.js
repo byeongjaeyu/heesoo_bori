@@ -201,5 +201,6 @@ export const HAIRS = [
   { k: 'wine', name: tt('core/data.217'), H: '#5a1430', h: '#a8325e', need: 'lp20', cond: tt('core/data.218') },
   { k: 'aurora', name: tt('core/data.219'), H: '#2a7a8a', h: '#b49cf0', need: 'lp50', cond: tt('core/data.220') },
   { k: 'flame', name: tt('core/data.221'), H: '#b8320e', h: '#ffb020', need: 'tw30', cond: tt('core/data.222') },
+  { k: 'acorn', name: tt('core/data.273'), H: '#6a4426', h: '#d69a4e', need: 'walk10', cond: tt('core/data.274') },
   { k: 'lavender', name: tt('core/data.223'), H: '#6a4cb8', h: '#b49cf0', need: 'pack', cond: tt('core/data.224'), excl: 1 }
 ];

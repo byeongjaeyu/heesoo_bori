@@ -1308,3 +1308,38 @@ ICONS.pouch = ['..A....A...', '..KK..KK...', '...KRRK....', '...KAAK....', '..KR
 ICONS.i_pouch = ['..A....A...', '..KK..KK...', '...KGGK....', '...KAAK....', '..KGGGGK...', '.KGGGGGGK..', 'KGGGAAGGGK.', 'KGGAGGAGGK.', 'KgGGAAGGgK.', '.KggggggK..', '..KKKKKK...'];
 ICONS.i_hanbok = ['...KKKKK...', '..KAIKIAK..', '.KAAAIAAAK.', 'KRKAARAAKRK', '.KKAARAAKK.', '..KWWRWWK..', '.KWWWRWWWK.', 'KWWwWWWwWWK', 'KwWWwWwWWwK', 'KKKKKKKKKKK'];
 ICONS.i_kkotsin = ['K......KKKK', 'KK..KKKOOOK', 'KOKKOOTOOOK', 'KOOOOTATOoK', '.KOOOOTOooK', '..KKKKKKKK.'];
+
+// ---------- 보리 산책 (12/22, chapters/walk9.js): 공원 · 시장 · 강변 몬스터와 구간 보스 ----------
+Object.assign(MONSPR, {
+  sqrl9: padRows(['.KK......KK..', 'KDDK....KFFK.', 'KDdDKKKKFffFK', '.KDDDDDDKFfFK', '.KeEDDeEKFfFK', '.KDDMMDDKFFK.', '.KYDDDDYKKK..', '.KYKAAKYK....', '.KDKddKDK....', '..KK..KK.....']),
+  leaf9: padRows(['....KKK.....', '..KK33RK.KK.', '.K3KK3RRK3K.', 'K33eE3eE33K.', 'KA33333333AK', '.KA3MM33AAK.', '.KRK3AAKKRK.', '..K.KRRK.K..', '....KRK.....', '.....K......']),
+  cone9: padRows(['....KK....', '...KDDK...', '..KDdDdK..', '.KDdDdDdK.', '.KdDdDdDK.', 'KDeEDDeEDK', 'KdDDMMDDdK', 'KDdDdDdDDK', '.KdDdDdDK.', '..KKKKKK..']),
+  bub9: padRows(['..KKKKKK..', '.KLLLLLLK.', 'KLOOLLLLLK', 'KLOLLLLLLK', 'KLeELLeELK', 'KLLLLLLLLK', 'KULLMMLLUK', '.KUULLUUK.', '..KKKKKK..']),
+  hott9: padRows(['..KKKKKKK..', '.KAAAAAAAK.', 'KAaAIAAIAaK', 'KAAAAAIAAAK', 'KAeEAAAeEAK', 'KAAAAMAAAAK', 'KaAADDDAAaK', '.KaADDDAaK.', '..KKKdKKK..']),
+  odeng9: padRows(['...KbK...', '..KKbKK..', '.KYYYYYK.', 'KYYKKKYYK', 'KKYYYYYKK', 'KYeEYeEYK', 'KYYKMKYYK', 'KKYYYYYKK', '.KYYKYYK.', '..KKbKK..', '...KbK...', '...KbK...']),
+  bag9: padRows(['.KK...KK..', 'KXXK.KXXK.', '.KXXKXXK..', '..KXXXK...', '.KXXjXXXK.', 'KXeEXXeEXK', 'KXXXMMXXXK', 'KXjXXXXjXK', 'KXXXXXXXXK', '.KKKKKKKK.']),
+  twist9: padRows(['..KKK..KKK..', '.KFFFKKFFFK.', 'KFfIFFFFIfFK', 'KFIFFKKFFFFK', 'KFeEFFFFeEFK', '.KFFFMMFFFK.', 'KFFIFKKFIFFK', 'KFfFFFFFFfFK', '.KFFFKKFFFK.', '..KKK..KKK..']),
+  duck9: padRows(['...KKKK...', '..KAAAAK..', '.KAeEAeEK.', '.KAA33AAK.', '.KAK33KAK.', 'KAAAAAAAAK', 'KAaAAAAaAK', '.KAAAAAAK.', '..K3KK3K..', '..KK..KK..']),
+  bike9: padRows(['..KKK.....KK..', '...K.....KRK..', '...KRRRRRRK...', '...KReERReEK..', '.KKKKRRMRKKKK.', 'KXXXKKRRKXXXXK', 'KXJXK.KKKXJJXK', 'KXXXK...KXXXXK', '.KKK.....KKKK.']),
+  reed9: padRows(['...KKKK....', '..KbbbbKK..', '.KbnbbbbbK.', 'KbbbbnbbbbK', 'KbeEbbbeEbK', 'KbbbMMbbbnK', '.KnbbbbbbK.', '..KKbbbKK..', '.K2K1K1K2K.', 'K2K.K1K.K2K', '.K..K1K..K.', '....KKK....']),
+  kite9: padRows(['.....KK.....', '....KRRK....', '...KRRRRK...', '..KURRRRUK..', '.KUUeEeEUUK.', 'KUUUUMMUUUUK', '.KKAAAAAAKK.', '...KAAAAK...', '....KAAK....', '.....KK.....', '.....KUK....', '....KRK.....']),
+  leafking9: padRows(['........KK........', '.......K1K........', '....KKKK1KKKK.....', '...K3R33A3333RK...', '..KRR3A3333A3R3K..', '.K3A33R333R333A3K.', '.KR3KKKK33KKKK3RK.', 'K33KeeEK33KeeEK33K', 'KA3KeEEK33KeEEK3AK', 'K333KKKK33KKKK333K', 'KR3A3333RR3333A3RK', 'K33KKKKKKKKKKKK33K', 'KA3KIKIKIKIKIKK3AK', 'K3R3KKKKKKKKKK3R3K', 'KaR33A3333R33A3RaK', 'KaaR3Raa3R3aa3RaaK', '.KKKKKKKKKKKKKKKK.']),
+  bungking9: padRows(['.......KKKKKK........', '.....KKFFFFFFKK...KK.', '....KFFfFFFfFFFK.KFFK', '...KFFFFFfFFFFFFKFfFK', '..KFKKKFFFfFFfFFFFFFK', '.KFKeeEKFFFFFFFfFFfFK', 'KFFKeEEKFfFFfFFFFFFFK', 'KFFFKKKFFFFFFFFfFFfFK', 'KRRFFFFFfFFfFFFFFFFFK', '.KDDFFFFFFFFFFfFKFfFK', '..KFFFfFFFfFFFFK.KFFK', '...KKFFFFFFFFKK...KK.', '.....KKKKKKKK........']),
+  swanboat9: padRows(['.....KKKK...........', '....KAAAAK..........', '...KAeEAAAK.........', '..K3AeEAAAK.KKKKKKK.', '.K333AAAAAK.KUUUUUK.', '..KKKAAAAK..KULLLUK.', '....KAAAAK..KULLLUK.', '....KAAAAKKKKUUUUUKK', '...KAAAAAAAAAAAAAAAK', '..KAAAAaaaaaaAAAAAAK', '..KAAAaAAAAAAaAAAAaK', '..KAAAAaaaaaaAAAAaK.', '...KaAAAAAAAAAAAaK..', 'KKKKKKKKKKKKKKKKKKKK', 'KUULUUULUUUULUUULUUK', '.KKKKKKKKKKKKKKKKKK.']),
+});
+// 산책 간식 14가지 · 산책 도장 아이콘
+ICONS.sn_jerky = ['...KKK.....', '..KDDDKK...', '.KDdDDDDK..', '.KDDdDDdDK.', '..KDDDdDDDK', '..KdDDDDdDK', '...KDdDDDDK', '....KKDDDK.', '......KKK..'];
+ICONS.sn_sweet = ['....KKK....', '...KVVVKK..', '..KVVVVVVK.', '..KVvAAAVK.', '.KVVAAAAVK.', '.KVAAAAVvK.', 'KVVAAAVVK..', 'KVVVVVVK...', '.KKKKKK....'];
+ICONS.sn_spicy = ['.......Kb..', '.....KKbK..', '....KRRK...', '...KrRRRK..', '...KRRTK...', '..KKRRKK...', '.KRRRrK....', '.KRTRK.....', '..KKK......', '..bK.......', '.b.........'];
+ICONS.sn_ame = ['.....KK....', '..KKKeKKK..', '..KeeeeeK..', '..KKKKKKK..', '..KdLdLdK..', '..KdddLdK..', '..KDddddK..', '..KdddddK..', '...KdddK...', '...KKKKK...'];
+ICONS.sn_tang = ['.....b.....', '...KKKKK...', '..KRRTRRK..', '..KRTRRRK..', '...KKKKK...', '..KRRTRRK..', '..KRTRRRK..', '...KKKKK...', '.....b.....', '.....b.....'];
+ICONS.sn_bung = ['...KKKKK..K', '..KFFFFFKKF', '.KFeKFfFFFF', 'KFFFFFfFFfF', 'KKFFfFFfFFF', '.KFFFFFFKKF', '..KKKKKK..K'];
+ICONS.sn_hott = ['..KKKKKKK..', '.KAAAAAAAK.', 'KAaAIAAIAaK', 'KAAAIAAAAAK', 'KAADDDDDAAK', 'KaAADdDAAaK', '.KaaAdAaaK.', '..KKKKKKK..'];
+ICONS.sn_odeng = ['....L..L...', '...L..L....', '.KKKKKKKKK.', 'KWWYYWWYYWK', 'KKWWYYWWWKK', 'KRKKKKKKKRK', 'KRRRRRRRRRK', '.KRRWWWRRK.', '..KRRRRRK..', '...KKKKK...'];
+ICONS.sn_cotton = ['...KKKKK...', '.KKQQQQQKK.', 'KQQIQQQQQQK', 'KQIQQQQqQQK', 'KQQQQQqQQQK', '.KqQQQQQqK.', '..KKKKKKK..', '....KbK....', '....KbK....', '.....b.....'];
+ICONS.sn_gum = ['.KK......KK', 'KmmK....KmK', 'KmmmKKKKmmK', '.KmmmmmmmK.', '.KmmYmYmmK.', 'KmmmKKKKmmK', 'KmK....KmmK', '.K......KK.'];
+ICONS.sn_nut = ['.....K.....', '...KKdKK...', '..KDDDDDK..', '.KDDeDDDDK.', 'KDDDDDDDDDK', 'KDDDDDDDDDK', 'KbbbbbbbbbK', '.KnbbnbbnK.', '..KKKKKKK..'];
+ICONS.sn_sikhye = ['..KKKKKKK..', '..KWWWWWK..', '..KmmmmmK..', '..KmIImmK..', '..KRRRRRK..', '..KRIIIRK..', '..KRRRRRK..', '..KmmImmK..', '..KKKKKKK..'];
+ICONS.sn_bottle = ['....KKK....', '....KuK....', '...KKKKK...', '..KLLLLLK..', '..KLeLLLK..', '..KUUUUUK..', '..KUOUUUK..', '..KUUUUUK..', '..KUUUUuK..', '...KKKKK...'];
+ICONS.sn_dal = ['..KKKKKKK..', '.KFFFFFFFK.', 'KFFFfFfFFFK', 'KFFfFfFfFFK', 'KFFfFFFfFFK', 'KFFFfFfFFFK', '.KFFFfFFFK.', '..KKKKKKK..', '....KbK....', '....KbK....'];
+ICONS.stamp9 = ['...KKKKKKK...', '..KRRRRRRRK..', '.KRROOROORRK.', 'KRRROOROORRRK', 'KROORRRRROORK', 'KROOROOOROORK', 'KRRROOOOORRRK', 'KRRROOOOORRRK', '.KRRROOORRRK.', '..KRRRRRRRK..', '...KKKKKKK...'];

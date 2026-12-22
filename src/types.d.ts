@@ -102,6 +102,8 @@ interface SaveData {
   ch6?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   ch7?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   ch8?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
+  /** 보리 산책 (12/22): day 날짜·n 오늘 간 횟수·st 지금 도장·tot 모은 도장·clr 끝까지 걸은 횟수·seen 첫 이야기 */
+  walk?: { day: string; n: number; st: number; tot: number; clr: number; seen?: number };
   /** 운명 등급으로 승급한 장비 키 (12/18) — 키: 1 */
   fate?: Record<string, number>;
   /** 보스 던전: 오늘 도전 횟수(한국 날짜) · 던전별 클리어 횟수 · 처음 본 이야기 */

@@ -35,6 +35,7 @@ import { renderCut, renderTitle, updateCut } from './story/story.js';
 import { e2Frame, e2RenderMenuBg } from './minigame/ep2core.js';
 import { tt } from './sys/i18n.js';
 import { dbossBoot } from './play/dboss.js';
+import { walkBoot } from './play/walk.js';
 import { notesBoot } from './features/notes.js';
 
 let LAST = performance.now();
@@ -96,7 +97,7 @@ idleBoot();
 packBoot(); payBoot();
 goalBoot();
 towerBoot();
-dbossBoot();
+dbossBoot(); walkBoot();
 notesBoot();
 plazaBoot();
 

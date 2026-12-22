@@ -29,7 +29,7 @@ const MISSIONS = {
 };
 const DAILY_ALL = { a: 1800 }; // 4개 다 받으면 보너스
 
-const dailyGold = pd => Math.round(300 + (pd.lv || 1) * 60 * (1 + Math.min(pd.cleared || 0, 10) * 0.3));
+export const dailyGold = pd => Math.round(300 + (pd.lv || 1) * 60 * (1 + Math.min(pd.cleared || 0, 10) * 0.3));
 function rewardText(pd, r) {
   const t = []; if (r.g) t.push(`${(dailyGold(pd) * r.g).toLocaleString()}G`); if (r.s) t.push(tt('features/daily.7', { s: r.s }));
   if (r.a) t.push(tt('features/daily.21', { v1: r.a >= 3600 ? (r.a / 3600) + tt('features/daily.8') : (r.a / 60) + tt('features/daily.9') })); return t.join(' + ');

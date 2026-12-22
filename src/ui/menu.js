@@ -371,6 +371,7 @@ export function menuClick(e) {
   if (m === 'keepDup') { const n = +v; if (n < 0) delete pd.keepDup; else pd.keepDup = n; sfx('select'); renderMenu(); saveGame(); return; }
   if (m === 'sell') { const it = ITEMS[v]; if (isFate(pd, v)) return; confirmBox(tt('ui/menu.93', { name: it.name, v1: sellPrice(v) }), () => { const g = sellPrice(v); dropItem(pd, v); pd.gold += g; sfx('coin'); renderMenu(); saveGame(); }); return; }
   if (m === 'eat' && !G.P) return;
+  if (m === 'eat' && G.walk) { toast(tt('play/food.11'), 'warn'); return; } // 보리 산책 중엔 가방 음식을 못 먹음
   if (m === 'eat') { G.P.eatCd = 0; eatFood(v); G.P.eatCd = 0; renderMenu(); return; }
   if (m === 'pothp') { pd.potHp = +v; saveGame(); sfx('select'); renderMenu(); return; }
   if (m === 'potmode') { pd.potMode = v === 'best' ? 'best' : 'save'; saveGame(); sfx('select'); renderMenu(); return; }

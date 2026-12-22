@@ -12,7 +12,7 @@ import { bubble, collide, dealDamage, isOnPhone, moveToward } from './player.js'
 import { eatFood, pickQuickFood, POT_EMERG, potBest, potHp } from './food.js';
 import { tt } from '../sys/i18n.js';
 
-export const boriFeeds = () => !!(sk('feed') && G.bori && !G.bori.hidden && G.pd.boriJoined);
+export const boriFeeds = () => !!(!G.walk && sk('feed') && G.bori && !G.bori.hidden && G.pd.boriJoined);
 const FEED_TH = [[0, 0], [0.4, 0.3], [0.5, 0.4], [0.6, 0.5]];
 export function autoFeed(dt) {
   const lv = sk('feed'), P = G.P, B = G.bori, st = G.st; if (!boriFeeds() || !P || G.ult) return;

@@ -13,6 +13,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-22c', date: tt('features/notes.126'), items: [ // 12/22 보리 산책
+    ['walk', tt('features/notes.127'), tt('features/notes.128')],
+    ['stamp', tt('features/notes.129'), tt('features/notes.130')]
+  ] },
   { v: '2026-12-22b', date: tt('features/notes.119'), items: [ // 12/22 8장 + 8번 보스 던전
     ['story', tt('features/notes.120'), tt('features/notes.121')],
     ['boss', tt('features/notes.122'), tt('features/notes.123')],
@@ -109,7 +113,7 @@ export const NOTES = [
   ] }
 ];
 /** 줄 앞 픽셀 아이콘 (ICONS 키) */
-const NOTE_IC = { boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy' };
+const NOTE_IC = { walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy' };
 const SEEN_KEY = 'hb_notes_seen';
 const seenV = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch (e) { return ''; } };
 const setSeen = () => { try { localStorage.setItem(SEEN_KEY, NOTES[0].v); } catch (e) { } };

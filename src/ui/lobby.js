@@ -40,6 +40,9 @@ import { boardBadge, boardOpen } from '../net/board.js';
 import { npcHint, questReady } from '../features/dadq.js';
 import { endCut, playCut } from '../story/story.js';
 import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
+import { faceURL } from './common.js';
+import { WALK, walkLeft, walkOpen } from '../core/walk.js';
+import { walkLobby } from '../play/walk.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
 import { XCH_MAX } from '../core/refine.js';
 import { dbossLeft, dbossLobby, dbossLvOk, dbossOpen } from '../play/dboss.js';
@@ -95,7 +98,7 @@ export function showTitle() {
   if (typeof rankSync === 'function') { rankSync(); entryRegister(); dailyAutoOpen(); }
   if (G.plaza) plazaLeave(true);
   if (typeof accGateShow === 'function') setTimeout(accGateShow, 0);
-  G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.auto = false; G.autoMove = null; G.state = 'title'; showHUD(false); if (typeof e2HideAll === 'function') e2HideAll(); $('#title').hidden = false; $('#endScr').hidden = true; $('#death').hidden = true; $('#dlg').hidden = true; $('#skip').hidden = true; $('#mission').hidden = true;
+  G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.walk = null; G.auto = false; G.autoMove = null; G.state = 'title'; showHUD(false); if (typeof e2HideAll === 'function') e2HideAll(); $('#title').hidden = false; $('#endScr').hidden = true; $('#death').hidden = true; $('#dlg').hidden = true; $('#skip').hidden = true; $('#mission').hidden = true;
   const saved = hasSave() ? loadGame() : null;
   let e2s = null; try { e2s = JSON.parse(localStorage.getItem(E2KEY) || 'null'); } catch (e) { }
   const e2n = e2s ? (e2s.stars || []).reduce((a, b) => a + (b || 0), 0) : 0;
@@ -124,7 +127,7 @@ export function showTitle() {
   const bagDot = saved && ((saved.lv >= JOB_LV && !JOBS[saved.job]) || saved.sp > 0 || saved.newItem || saved.newBori || saved.achNew || (saved.ap || 0) > 0);
   const nh = npcHint(saved);
   const nv = (k, id, ic, name, dot) => `<button class="tnv" data-nav="${k}" id="${id}">${I(ic)}<small>${name}</small>${dot ? '<em class="dot"></em>' : ''}</button>`;
-  $('#tnav').innerHTML = nv('home', 'tHome', 'house', tt('ui/lobby.47')) + (saved ? nv('grow', 'tBag', 'bag', tt('ui/lobby.48'), bagDot) + nv('play', 'tPlay', 'swords', tt('ui/lobby.49')) + nv('shop', 'tShop', 'auc', tt('ui/lobby.50')) : '') + nv('soc', 'tSoc', 'chat', tt('ui/lobby.51'), nh.dot);
+  $('#tnav').innerHTML = nv('home', 'tHome', 'house', tt('ui/lobby.47')) + (saved ? nv('grow', 'tBag', 'bag', tt('ui/lobby.48'), bagDot) + nv('play', 'tPlay', 'swords', tt('ui/lobby.49'), walkLeft(saved) > 0) + nv('shop', 'tShop', 'auc', tt('ui/lobby.50')) : '') + nv('soc', 'tSoc', 'chat', tt('ui/lobby.51'), nh.dot);
   // 시트 (도전·상점·거래·소셜·설정·보상함)
   const row = (id, img, b, sm, right = '<i class="tget off">›</i>') => `<button class="trow" id="${id}">${img}<span><b>${b}</b><small>${sm}</small></span>${right}</button>`;
   const head = (b, sm = '') => `<div class="tsh"><b>${b}</b>${sm ? `<small>${sm}</small>` : ''}</div>`;
@@ -136,6 +139,7 @@ export function showTitle() {
       + tt('ui/lobby.19', { v1: I('swords') })
       + tt('ui/lobby.20', { v1: raidBossURL(rb) })
       + tt('ui/lobby.37', { v1: I('tower'), v2: towerBest(saved) ? tt('ui/lobby.21') + towerBest(saved) + tt('ui/lobby.22') : tt('ui/lobby.23') })
+      + row('tWalk', `<img class="twkimg" src="${faceURL('bori')}" alt="">`, tt('ui/lobby.95'), walkOpen(saved) ? tt('ui/lobby.96', { tries: WALK.tries, segs: WALK.segs }) : tt('ui/lobby.97'), `<i class="tget${walkLeft(saved) ? '' : ' off'}">${walkOpen(saved) ? walkLeft(saved) + '/' + WALK.tries : tt('ui/lobby.98')}</i>`)
       + ['ev', 'sea', 'ball', 'wed', 'snore', 'bill', 'robo', 'holi'].map((id, n) => { const D = DUNGEONS[id], ok = dbossOpen(saved, id), left = dbossLeft(saved, id); return row(n ? 'tDboss' + (n + 1) : 'tDboss', `<img class="tdbimg" src="${raidBossURL(D.boss)}" alt="">`, tt('ui/lobby.86', { name: D.name }), tt('ui/lobby.87', { region: D.region, lv: D.lv, ch: D.chNeed ? tt('ui/lobby.90', { ch: D.chNeed }) : '', tries: D.tries }), `<i class="tget${ok && left ? '' : ' off'}">${ok ? left + '/' + D.tries : dbossLvOk(saved, id) ? tt('ui/lobby.91', { ch: D.chNeed }) : 'Lv' + D.lv}</i>`); }).join('') + '</div>'
       + `<div class="tsp" data-nav="shop" hidden>${head(tt('ui/lobby.50'))}`
       + row('tXch', I('stone'), tt('ui/lobby.53'), tt('ui/lobby.54', { max: XCH_MAX.toLocaleString() }))
@@ -171,6 +175,7 @@ export function showTitle() {
   if ($('#tGoal')) $('#tGoal').onclick = () => { audioInit(); sfx('select'); msOpen(); };
   if ($('#tTower')) $('#tTower').onclick = () => { audioInit(); towerOpen(); };
   if ($('#tNotes')) $('#tNotes').onclick = () => { audioInit(); sfx('select'); notesOpen(); };
+  if ($('#tWalk')) $('#tWalk').onclick = () => { audioInit(); sfx('select'); walkLobby(); };
   if ($('#tDboss')) $('#tDboss').onclick = () => { audioInit(); dbossLobby('ev'); };
   if ($('#tDboss2')) $('#tDboss2').onclick = () => { audioInit(); dbossLobby('sea'); };
   if ($('#tDboss3')) $('#tDboss3').onclick = () => { audioInit(); dbossLobby('ball'); };

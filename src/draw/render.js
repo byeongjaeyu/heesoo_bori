@@ -184,6 +184,7 @@ export function renderGame() {
 export function pRingE(cx, cy, rx, ry, col) { ctx.fillStyle = col; const n = Math.max(16, Math.floor(rx * 4)); for (let i = 0; i < n; i++) { const a = i / n * 6.283; ctx.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1); } }
 
 function drawGate() {
+  if (G.walk) return; // 보리 산책엔 출구 없음
   const W = G.world, gx = W.gate.x, gy = W.gate.y;
   if (G.exitOpen) {
     const img = W.gateOpen; const x0 = Math.round(gx - img.width / 2), y0 = Math.round(gy - img.height);
@@ -267,6 +268,8 @@ function drawProj(p) {
   else if (p.k === 'tea') drawSpr(pspr('tea'), p.x, p.y + 2);
   else if (p.k === 'pebble') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 2, y - 2, 4, 4, '#2b1b24'); fr(x - 1, y - 1, 2, 2, '#a0a6b0'); fr(x - 1, y - 1, 1, 1, '#e0e4ec'); }
   else if (p.k === 'chip') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot + G.time * 8); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-4, -2, 8, 4); ctx.fillStyle = '#d8a868'; ctx.fillRect(-3, -1, 6, 2); ctx.fillStyle = '#f0d0a0'; ctx.fillRect(-3, -1, 2, 1); ctx.restore(); }
+  else if (p.k === 'leaf') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot + G.time * 5); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-4, -2, 8, 4); ctx.fillRect(-2, -3, 4, 6); ctx.fillStyle = '#ff8a3c'; ctx.fillRect(-3, -1, 6, 2); ctx.fillRect(-1, -2, 2, 4); ctx.fillStyle = '#ffd84a'; ctx.fillRect(-2, 0, 4, 1); ctx.restore(); }
+  else if (p.k === 'cream') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 3, y - 2, 7, 5, '#2b1b24'); fr(x - 2, y - 3, 5, 7, '#2b1b24'); fr(x - 2, y - 1, 5, 3, '#ffe9a8'); fr(x - 1, y - 2, 3, 5, '#ffe9a8'); fr(x - 1, y - 1, 1, 1, '#ffffff'); }
   else if (p.k === 'zzz') { const x = Math.round(p.x) - 3, y = Math.round(p.y) - 3; for (const [dx, dy, w, h] of [[0, 0, 6, 2], [0, 5, 6, 2], [3, 2, 2, 1], [2, 3, 2, 1], [1, 4, 2, 1]]) fr(x + dx - 1, y + dy - 1, w + 2, h + 2, '#2b1b24'); for (const [dx, dy, w, h] of [[0, 0, 6, 2], [0, 5, 6, 2], [3, 2, 2, 1], [2, 3, 2, 1], [1, 4, 2, 1]]) fr(x + dx, y + dy, w, h, '#cfd8ff'); }
   else if (p.k === 'jeon') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 4, y - 2, 9, 5, '#2b1b24'); fr(x - 3, y - 3, 7, 7, '#2b1b24'); fr(x - 3, y - 1, 7, 3, '#ffd84a'); fr(x - 2, y - 2, 5, 5, '#ffe9a8'); fr(x - 1, y - 1, 2, 2, '#7ccf5a'); } // 전 (8장)
   else if (p.k === 'saying') { const x = Math.round(p.x), y = Math.round(p.y); fr(x - 6, y - 4, 12, 8, '#2b1b24'); fr(x - 1, y + 3, 3, 3, '#2b1b24'); fr(x - 5, y - 3, 10, 6, '#ffffff'); fr(x, y + 3, 1, 2, '#ffffff'); for (const k of [-3, 0, 3]) fr(x + k - 1, y - 1, 2, 2, '#e8414f'); } // 잔소리 말풍선 (8번 던전)
@@ -341,14 +344,14 @@ function renderScreen() {
   if (W.dark && G.P) drawDarkness(W, cw, ch);
   if (W.rain) drawRain(cw, ch);
   ctx.globalCompositeOperation = 'lighter';
-  for (const d of W.decor) { if (!d.glow) continue; const [x, y] = W2S(d.x, d.y - 24); if (x < -60 * S || x > cw + 60 * S || y < -60 * S || y > ch + 60 * S) continue; const rg = ctx.createRadialGradient(x, y, 0, x, y, 26 * S); rg.addColorStop(0, hexA(d.glow, W.glowA)); rg.addColorStop(1, hexA(d.glow, 0)); ctx.fillStyle = rg; ctx.fillRect(x - 26 * S, y - 26 * S, 52 * S, 52 * S); }
+  for (const d of W.decor) { if (!d.glow) continue; const [x, y] = W2S(d.x, d.y - (d.gy || 24)); if (x < -60 * S || x > cw + 60 * S || y < -60 * S || y > ch + 60 * S) continue; const rg = ctx.createRadialGradient(x, y, 0, x, y, 26 * S); rg.addColorStop(0, hexA(d.glow, W.glowA)); rg.addColorStop(1, hexA(d.glow, 0)); ctx.fillStyle = rg; ctx.fillRect(x - 26 * S, y - 26 * S, 52 * S, 52 * S); }
   if (G.exitOpen) { const [x, y] = W2S(W.gate.x, W.gate.y - 24); const rg = ctx.createRadialGradient(x, y, 0, x, y, 50 * S); rg.addColorStop(0, 'rgba(255,240,170,0.5)'); rg.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = rg; ctx.fillRect(x - 50 * S, y - 50 * S, 100 * S, 100 * S); }
   ctx.globalCompositeOperation = 'source-over';
   const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.35, cw / 2, ch / 2, Math.max(cw, ch) * 0.75); vg.addColorStop(0, 'rgba(20,0,30,0)'); vg.addColorStop(1, `rgba(20,0,30,${0.35 + a})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch);
   if (G.P && G.P.hp < G.st.hp * 0.25 && G.state === 'play') { const pa = 0.25 + Math.sin(G.time * 6) * 0.12; const lg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.3, cw / 2, ch / 2, Math.max(cw, ch) * 0.7); lg.addColorStop(0, 'rgba(255,0,40,0)'); lg.addColorStop(1, `rgba(255,0,40,${pa})`); ctx.fillStyle = lg; ctx.fillRect(0, 0, cw, ch); }
   const U = S;
   // gate label
-  if (!G.tower && !G.dboss && !G.raid && !G.plaza) { const [x, y] = W2S(W.gate.x, W.gate.y - 49); if (y > -20 && y < ch + 20) txt(!isChLast(G.zone) ? '→ ' + ZONES[G.zone].next : tt('draw/render.1'), x, y, U * 4.2, G.exitOpen ? '#7a3a1a' : '#9a8a8a', null, 'center'); }
+  if (!G.tower && !G.dboss && !G.raid && !G.plaza && !G.walk) { const [x, y] = W2S(W.gate.x, W.gate.y - 49); if (y > -20 && y < ch + 20) txt(!isChLast(G.zone) ? '→ ' + ZONES[G.zone].next : tt('draw/render.1'), x, y, U * 4.2, G.exitOpen ? '#7a3a1a' : '#9a8a8a', null, 'center'); }
   if (W.mainGate) { const [x, y] = W2S(W.mainGate.x, W.mainGate.y - 49); if (y < ch + 20) txt(tt('draw/render.2'), x, y, U * 4, '#a03040'); }
   // texts
   for (const t of G.texts) {

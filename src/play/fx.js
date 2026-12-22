@@ -26,6 +26,7 @@ import { plazaUpdate } from '../net/plaza.js';
 import { tt } from '../sys/i18n.js';
 import { jobUpdate, tryJob } from './jobskill.js';
 import { jobFormUpdate } from './jobform.js';
+import { walkUpdate } from './walk.js';
 import { dbossUpdate } from './dboss.js';
 
 function updateProjs(dt) {
@@ -60,7 +61,7 @@ function handleActions() {
   for (const a of INP.act) {
     if (a === 's1') trySkill('smash'); else if (a === 's2') trySkill('nag'); else if (a === 's3') trySkill('flash'); else if (a === 'ult') trySkill('menhera'); else if (a === 'job') tryJob();
     else if (a === 'auto') autoToggle();
-    else if (a === 'buddy') buddyOpen();
+    else if (a === 'buddy') { if (!G.walk) buddyOpen(); }
     else if ((a === 'hp' || a === 'mp') && G.pvp) toast(tt('play/fx.1'), 'warn');
     else if (a === 'hp') quickFood('hp'); else if (a === 'mp') quickFood('mp');
     else if ((a === 'menu' || a === 'esc') && G.pvp) pvpForfeit();
@@ -81,11 +82,11 @@ export function update(dt) {
   if (!frozen) {
     updateBori(dt);
     for (const e of G.enemies) updateEnemy(e, dt);
-    jobUpdate(dt); evoUpdate(dt); jobFormUpdate(dt); separateEnemies(); updateProjs(dt); if (G.pvp) pvpUpdate(dt); else if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.dboss) dbossUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
+    jobUpdate(dt); evoUpdate(dt); jobFormUpdate(dt); separateEnemies(); updateProjs(dt); if (G.pvp) pvpUpdate(dt); else if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.dboss) dbossUpdate(dt); else if (G.walk) walkUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
   }
   G.enemies = G.enemies.filter(e => !e.gone);
   updateDrops(dt); updateFx(dt);
-  if (G.state === 'play' && !G.pvp && !G.inf) updateQuest();
+  if (G.state === 'play' && !G.pvp && !G.inf && !G.walk) updateQuest();
   updateCam(dt);
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 14);
   if (G.flashT > 0) G.flashT -= dt;

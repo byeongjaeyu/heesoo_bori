@@ -12,6 +12,7 @@ import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
 import { bookStats } from '../core/items.js';
 import { towerBest } from '../core/progress.js';
+import { walkOf } from '../core/walk.js';
 import { toast } from '../ui/dialog.js';
 import { MTAB, renderMenu } from '../ui/menu.js';
 import { loopsTotal } from './goal.js';
@@ -59,6 +60,8 @@ const ACH = [
   { id: 'tw10', t: tt('features/achv.67'), d: tt('features/achv.68'), tier: 2, v: pd => towerBest(pd), g: 10 },
   { id: 'tw30', t: tt('features/achv.69'), d: tt('features/achv.70'), tier: 3, v: pd => towerBest(pd), g: 30 },
   { id: 'tw50', t: tt('features/achv.71'), d: tt('features/achv.72'), tier: 4, v: pd => towerBest(pd), g: 50 },
+  { id: 'wk10', t: tt('features/achv.85'), d: tt('features/achv.86'), tier: 2, v: pd => walkOf(pd).clr, g: 10 },
+  { id: 'wk50', t: tt('features/achv.87'), d: tt('features/achv.88'), tier: 3, v: pd => walkOf(pd).clr, g: 50 },
   // 한정 칭호 (가진 사람만 목록에 보임, 업적 보상 없음)
   { id: 'beta', t: tt('features/achv.73'), d: tt('features/achv.74'), tier: 4, sp: 1, v: pd => pd.pack && pd.pack.got ? 1 : 0, g: 1 },
 ];
