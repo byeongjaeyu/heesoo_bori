@@ -95,3 +95,17 @@ test('보리 산책: 동네 대장 3종이 기술을 모두 쓰고 · 자동사�
   expect(out).toEqual({ park: ['call,dash,dashGo,gust,heap', true, true], market: ['call,fan,heat,leap', true, true], river: ['call,dash,dashGo,jet,wave', true, true], auto: true });
   await withSave(page, URL_MAIN, { lv: 1, boriJoined: false }); await tap(page, '#tWalk'); await page.waitForTimeout(300); await expect(page.locator('#walk')).toBeHidden();
 });
+
+test('화면 흔들림: 로비에서 켜진 흔들림이 갈림길·결과·메뉴에서 계속 남지 않음', async ({ page }) => {
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 2, boriJoined: true, walk: { day: '2020-1-1', n: 0, st: 0, tot: 0, clr: 0, seen: 1 } });
+  await page.evaluate(MOCK_SB);
+  // 로비 메뉴에서 강화가 깨져 흔들림이 켜진 채 → 로비에서도 가라앉음
+  await page.evaluate(() => { G.shake = 8; G.flash = 0.2; }); await page.waitForFunction(() => G.shake === 0 && G.flash <= 0, null, { timeout: 4000 });
+  // 바로 이어서 산책을 가도 갈림길은 가만히
+  await tap(page, '#tWalk'); await page.click('[data-wk="go"]'); await page.evaluate(() => { G.shake = 8; });
+  await page.waitForFunction(() => G.state === 'walkPick', null, { timeout: 5000 }); expect(await page.evaluate(() => G.shake)).toBe(0);
+  const cam = () => page.evaluate(() => new Promise(r => { const v = []; const f = () => { v.push(G.rcx + ',' + G.rcy); v.length < 12 ? requestAnimationFrame(f) : r(new Set(v.slice(2)).size); }; requestAnimationFrame(f); }));
+  expect(await cam()).toBe(1); // 배경이 한 자리에 그려짐
+  // 싸우다 흔들린 채 고르기 창·메뉴·결과로 멈춰도 곧 가라앉음
+  for (const st of ['walkPick', 'menu', 'towerEnd']) { await page.evaluate(s => { G.state = s; G.auto = false; G.shake = 9; }, st); await page.waitForFunction(() => G.shake === 0, null, { timeout: 4000 }); expect(await cam(), st).toBe(1); }
+});

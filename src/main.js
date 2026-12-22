@@ -10,7 +10,7 @@ import { INP, setupTouch } from './sys/input.js';
 import { G } from './core/state.js';
 import { saveGame } from './core/save.js';
 import { updateEvent } from './play/zone.js';
-import { update, updateBubbles, updateCam, updateFx } from './play/fx.js';
+import { calmFx, update, updateBubbles, updateCam, updateFx } from './play/fx.js';
 import { renderGame } from './draw/render.js';
 import { dlgAuto, dlgTap, updateDialog } from './ui/dialog.js';
 import { setHudImages, updateHUD } from './ui/hud.js';
@@ -46,6 +46,7 @@ function frame(now) {
     updateDialog(dt);
     if (INP.act.has('ok') && !$('#dlg').hidden) { INP.act.delete('ok'); dlgTap(); }
     INP.act.delete('ok');
+    if (G.state !== 'play' && !(G.state === 'menu' && G.auto && G.P && !G.pvp)) calmFx(dt); // update 가 도는 두 경우(플레이·메뉴 뒤 자동사냥)는 그 안에서
     switch (G.state) {
       case 'title': G.time += dt; renderTitle(); INP.act.clear(); break;
       case 'lobbyMenu': G.time += dt; renderTitle(); if (INP.act.has('esc') || INP.act.has('menu')) closeMenu(); INP.act.clear(); break;

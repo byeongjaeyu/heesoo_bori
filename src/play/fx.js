@@ -57,6 +57,9 @@ export function updateCam(dt) {
   const k = 1 - Math.pow(0.0005, dt); G.cam.x = lerp(G.cam.x, tx, k); G.cam.y = lerp(G.cam.y, ty, k);
 }
 
+/** 화면 흔들림·번쩍임 가라앉히기. update 가 안 도는 화면(로비·메뉴·대화·고르기 창·결과 창)에서도 main.js frame 이 부름
+ *  — 안 그러면 강화 파괴·보스 처치 때 켜진 흔들림이 그 화면에서 영영 안 멈춤 (12/22 보리 산책 갈림길 「화면 지진」) */
+export function calmFx(dt) { if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 14); if (G.flashT > 0) G.flashT -= dt; if (G.flash > 0) G.flash -= dt; }
 function handleActions() {
   for (const a of INP.act) {
     if (a === 's1') trySkill('smash'); else if (a === 's2') trySkill('nag'); else if (a === 's3') trySkill('flash'); else if (a === 'ult') trySkill('menhera'); else if (a === 'job') tryJob();
@@ -88,9 +91,7 @@ export function update(dt) {
   updateDrops(dt); updateFx(dt);
   if (G.state === 'play' && !G.pvp && !G.inf && !G.walk) updateQuest();
   updateCam(dt);
-  if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 14);
-  if (G.flashT > 0) G.flashT -= dt;
-  if (G.flash > 0) G.flash -= dt;
+  calmFx(dt);
   G.saveT += dt; if (G.saveT > 15) { G.saveT = 0; saveGame(); }
   if (G.state === 'play' && !G.pvp) autoFeed(dt);
   if (G.pendingEvent && !G.ult && G.state === 'play' && !G.pvp) { const ev = G.pendingEvent; G.pendingEvent = null; if (ev === 'bori') boriEvent(); }

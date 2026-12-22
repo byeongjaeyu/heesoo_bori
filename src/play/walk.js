@@ -100,7 +100,7 @@ function startWalk() {
 function walkWorld(place) {
   PLACE(place).seed = randi(1, 9999); G.zone = 0; G.world = buildWorld(place); const W = G.world;
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
-  G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.boss = null; G.exitOpen = false; G.spawnT = 0.6; G.ult = null; G.pendingEvent = null;
+  G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.boss = null; G.exitOpen = false; G.spawnT = 0.6; G.ult = null; G.pendingEvent = null; G.shake = 0; G.flash = 0;
   if (!G.P) { calcStats(); G.P = newPlayer(W.start.x, W.start.y); }
   const P = G.P; P.x = W.start.x; P.y = W.start.y; P.kbx = P.kby = 0; P.fx = 0; P.fy = -1; P.dir = 'up'; P.inv = 1.2;
   G.bori = newBori(W.start.x + 14, W.start.y + 3);
