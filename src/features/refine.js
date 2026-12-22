@@ -68,7 +68,7 @@ export function refRun(id) {
   return R;
 }
 /** 이 장비에서 노릴 수 있는 목표로 (다른 부위에서 고른 옵션이면 「아무거나」 — 안 나오는 옵션을 노려 골드를 다 쓰지 않게) */
-const refAimIt = (pd, it) => { const a = refAim(pd); return a.k === 'any' || refPool(it).includes(a.k) ? a : Object.assign(a, { k: 'any' }); };
+export const refAimIt = (pd, it) => { const a = refAim(pd); return a.k === 'any' || refPool(it).includes(a.k) ? a : Object.assign(a, { k: 'any' }); };
 /** 잠그지 않은 예전 옵션 중 전설 이상 (다시 굴리면 못 되찾음 → 확인 창, ui/menu.js) */
 export const refOldLoose = id => { const r = refOf(G.pd, id); return (r && r.lines.find(l => !l.lk && l.g >= 2 && refOld(ITEMS[id], l))) || null; };
 /** 부위별 옵션 표 (접어 둠) */
@@ -97,9 +97,10 @@ export function refCardHtml(pd, slots) {
   const r = refOf(pd, id), N = refLineN(it), cost = refCost(pd, id);
   let old = 0; const rows = Array.from({ length: N }, (_, i) => { const l = r && r.lines[i]; const o = l && refOld(it, l); if (o) old++; return l ? `<div class="refl g${l.g}"><span>${refLineTxt(l)}${o ? tt('features/refine.31') : ''}<u><s style="width:${Math.round(refFrac(l) * 100)}%"></s></u></span><em>${REF_GRADE[l.g].n}</em><button class="lk${l.lk ? ' on' : ''}" data-m="refLock" data-v="${id}:${i}">${l.lk ? tt('features/refine.10') : tt('features/refine.11')}</button></div>` : tt('features/refine.12'); }).join('');
   return tt('features/refine.13', { v1: SLOTNAME[sl], rar: it.rar, name: it.name, N, rows })
+    + tt('features/refine.42', { id, v1: cost.toLocaleString() })
     + tt('features/refine.32', { v1: SLOTNAME[sl], v2: refPool(it).map(k => `<i>${refOptName(k)}</i>`).join('') })
     + (old ? tt('features/refine.33') : '')
     + refGradeHtml(refPool(it)[0])
     + tt('features/refine.41', { v1: r ? tt('features/refine.14', { n: r.n.toLocaleString() }) : '' })
-    + `<button class="btn pk" data-m="refine" data-v="${id}">${r ? tt('features/refine.15') : tt('features/refine.16')}<small>${cost.toLocaleString()}G</small></button>` + refAutoHtml(pd, id, it, cost) + refMapHtml(it) + '</div>';
+    + refAutoHtml(pd, id, it, cost) + refMapHtml(it) + '</div>';
 }

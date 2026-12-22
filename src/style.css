@@ -1039,7 +1039,9 @@ body:has(#dbossRes:not([hidden])) #toasts,body:has(#dbossRes:not([hidden])) #ban
 .fgl.pre{animation:fgShake .09s linear infinite}.fgl.pre.p1{border-color:#6cb8ee;box-shadow:0 0 12px #6cc4ff}.fgl.pre.p2{border-color:#ff9a2a;box-shadow:0 0 16px #ffb52e}.fgl.pre.p3{border-color:#ff5ab8;box-shadow:0 0 22px #ff7ad0,0 0 8px #b47cff}
 .fgl.pop{animation:fgPop .28s ease-out}.fgl.pop.g3{animation:fgPop .28s ease-out,fgMyth 1.2s ease-in-out .28s infinite}
 @keyframes fgShake{0%{transform:translate(-1px,1px)}50%{transform:translate(1.5px,-1px)}100%{transform:translate(-1px,0)}}@keyframes fgPop{0%{transform:scale(1.09)}60%{transform:scale(.985)}100%{transform:none}}@keyframes fgMyth{50%{box-shadow:0 0 16px #ff7ad0}}
-.fgft{margin-top:14px;min-height:96px}.fgft>div{display:flex;gap:9px}.fgft .btn{flex:1;min-width:0;padding:9px 4px;font-size:15px}.fgft .btn small{display:block;font-size:11px;font-weight:normal;margin-top:2px}.fghint{margin:0;padding-top:22px;text-align:center;font-size:12.5px;color:#e3cbd6}
+.fgft{margin-top:12px;min-height:132px}.fgft>div{display:flex;gap:9px}.fgft .btn{flex:1;min-width:0;padding:9px 4px;font-size:15px}.fgft .btn small{display:block;font-size:11px;font-weight:normal;margin-top:2px}.fghint{margin:0;padding-top:22px;text-align:center;font-size:12.5px;color:#e3cbd6}
 .fgtx{display:block;width:100%;margin-top:9px;padding:6px;font-size:13px;color:#f1dfe6;text-decoration:underline;text-underline-offset:3px}
-@media (max-height:720px){.fgcv{aspect-ratio:auto;height:26vh;object-fit:cover}.fgsay{margin:6px 2px}.fgl{min-height:40px;padding:4px 9px}.fgft{margin-top:10px;min-height:76px}.fgrows{gap:5px;margin-top:8px}}
+@media (max-height:720px){.fgcv{aspect-ratio:auto;height:26vh;object-fit:cover}.fgsay{margin:6px 2px}.fgl{min-height:40px;padding:4px 9px}.fgft{margin-top:9px;min-height:118px}.fgrows{gap:5px;margin-top:8px}}
 @media (prefers-reduced-motion:reduce){.fgl.pre,.fgl.pop,.fgl.pop.g3{animation:none}}
+.refc>.btn{margin:9px 0 12px}
+.fgseg{display:flex!important;gap:0!important;margin:0 auto 9px;width:200px;border:2px solid #2b1b24;border-radius:11px;overflow:hidden;background:#2b1b24}.fgseg button{flex:1;padding:6px 0;font-size:12.5px;font-family:inherit;background:#4a323d;color:#d9c2cd;border:none}.fgseg button.on{background:#ffe28a;color:#2b1b24;font-weight:bold}

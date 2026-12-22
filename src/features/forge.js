@@ -10,8 +10,8 @@ import { sfx } from '../sys/audio.js';
 import { sprBlit } from '../draw/sprite.js';
 import { boriSpr, heeSet, itemSpr } from '../draw/render.js';
 import { ITEMS } from '../core/data.js';
-import { REF_GRADE, refCost, refFrac, refLineN, refLineTxt, refOf, refOptName, refPool, refRoll } from '../core/refine.js';
-import { refCommit, refLock, refOldLoose, refRun, refine } from './refine.js';
+import { REF_GRADE, refAim, refCost, refFrac, refHit, refLineN, refLineTxt, refOf, refOptName, refPool, refRoll } from '../core/refine.js';
+import { refAimIt, refCommit, refLock, refOldLoose, refRun, refine } from './refine.js';
 import { G } from '../core/state.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox, enhFx, renderMenu } from '../ui/menu.js';
@@ -84,15 +84,20 @@ function forgePaint(ft) {
   el.classList.toggle('auto', !!R); el.dataset.st = F.st;
 }
 /** 지금 열려 있는 줄 중 잠글 만한 것 (목표 줄 → 전설↑ 중 가장 높은 것) */
-function bestOpen() { const L = lineOf(), R = FORGE.run; if (R && R.hit) return R.hit; return L.filter(l => !l.lk && l.g >= 2).sort((a, b) => b.g - a.g || refFrac(b) - refFrac(a))[0] || null; }
+const openHit = () => refHit(lineOf(), refAimIt(G.pd, ITEMS[FORGE.id]));
+function bestOpen() { const L = lineOf(), h = FORGE.auto && openHit(); if (h) return h; return L.filter(l => !l.lk && l.g >= 2).sort((a, b) => b.g - a.g || refFrac(b) - refFrac(a))[0] || null; }
 function footHtml() {
   const F = FORGE, pd = G.pd, R = F.run, L = lineOf(), c = refCost(pd, F.id), lk = L.filter(l => l.lk).length, c1 = c / (1 + lk) * (2 + lk), best = F.st === 'done' || F.st === 'pause' ? bestOpen() : null, can = best && L.length - lk > 1;
   const b = (k, cls, t, sub) => `<button class="btn ${cls}" data-fg="${k}">${t}${sub ? `<small>${sub}</small>` : ''}</button>`, one = x => `${x.toLocaleString()}G`, per = x => tt('features/forge.10', { v1: one(x) });
   if (F.st === 'roll' && R) return `<div>${b('stop', 'pk', tt('features/forge.11'), tt('features/forge.12'))}${b('fast', '', tt('features/forge.13'), tt('features/forge.14'))}</div>`;
   if (F.st === 'roll' || F.st === 'reveal') return tt('features/forge.15');
   if (F.st === 'pause') return tt('features/forge.42', { v1: can ? b('lockgo', 'pk', tt('features/forge.16'), per(c1)) : '', v2: b('end', can ? '' : 'pk', tt('features/forge.17'), tt('features/forge.18')) });
-  if (R) return `<div>${can ? b('lockgo', 'pk', tt('features/forge.19'), per(c1)) + b('end', '', tt('features/forge.20')) : best ? b('end', 'pk', tt('features/forge.20')) : b('again', 'pk', tt('features/forge.21'), per(c)) + b('end', '', tt('features/forge.20'))}</div>`;
-  return tt('features/forge.43', { v1: can ? b('lockgo', 'pk', tt('features/forge.22'), one(c1)) : '', v2: b('again', can || best ? '' : 'pk', best ? tt('features/forge.23') : tt('features/forge.24'), one(c)) });
+  // 결과: 「한 번씩 | 자동」을 고르고 그 방식으로 이어서 (12/22 사용자 「이제 무조건 자동제련이고 한 번씩은 못해?」 — 자동으로 열면 한 번만 굴릴 길이 없었음)
+  const n = refAim(pd).n.toLocaleString(), A = F.auto, sub = x => A ? per(x) : one(x), stuck = A && openHit();
+  const seg = tt('features/forge.44', { v1: A ? '' : 'on', v2: A ? 'on' : '', n });
+  const go = b('again', best ? '' : 'pk', best ? tt('features/forge.23') : A ? tt('features/forge.45') : tt('features/forge.46'), sub(c)), end = tt('features/forge.47');
+  if (best && !can) return `${seg}<div>${b('end', 'pk', tt('features/forge.20'), tt('features/forge.18'))}${stuck ? '' : go}</div>`;
+  return `${seg}<div>${can ? b('lockgo', 'pk', A ? tt('features/forge.48') : tt('features/forge.49'), sub(c1)) : ''}${stuck ? '' : go}</div>${end}`;
 }
 
 // ---------- 누르기 ----------
@@ -101,6 +106,7 @@ function forgeClick(k, v) {
   if (k === 'stop') { F.say = tt('features/forge.25'); forgeReveal(); forgeSkip(); return; } // 직접 멈춘 줄은 이미 본 것이라 바로
   if (k === 'fast') { const R = F.run; while (R && !R.over) { if (!forgeRoll()) break; if (F.st === 'pause') return; } forgeReveal(); return; }
   if (k === 'end') { sfx('select'); if (F.st === 'pause') refCommit(); forgeEnd(); return; }
+  if (k === 'mode') { F.auto = v === 'auto'; sfx('select'); forgePaint(true); return; }
   if (k === 'lock') { refLock(F.id, +v); sfx('select'); forgePaint(true); return; }
   if (k === 'pass') { F.pass = true; F.st = 'roll'; F.say = tt('features/forge.26'); sfx('select'); F.rows.forEach((r, i) => { const l = lineOf()[i]; r.spin = !(l && l.lk); }); forgePaint(true); if (F.run.over) forgeReveal(); return; }
   if (k === 'lockgo') {

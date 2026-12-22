@@ -73,6 +73,12 @@ test('재련 공방 (12/22): 한 번 재련은 결과 먼저 저장 → 줄이 �
   const m = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), b = r('.fgbox'), h = r('.fghd'), c = r('.fgcv'), f = [...document.querySelectorAll('#forge .fgl')].map(x => x.getBoundingClientRect()), d = r('#forge [data-fg="again"]'), e = r('#forge [data-fg="end"]'); return { head: c.top - h.bottom, side: c.left - b.left, gap: f[1].top - f[0].bottom, foot: d.top - f[2].bottom, bot: b.bottom - e.bottom, h: b.height, over: document.querySelector('.fgbox').scrollHeight - document.querySelector('.fgbox').clientHeight }; });
   expect(m.head).toBeGreaterThanOrEqual(8); expect(m.side).toBeGreaterThanOrEqual(10); expect(m.gap).toBeGreaterThanOrEqual(5); expect(m.foot).toBeGreaterThanOrEqual(10); expect(m.bot).toBeGreaterThanOrEqual(12); expect(m.over).toBeLessThanOrEqual(1);
   await page.screenshot({ path: 'test-results/forge.png' });
+  // 결과 화면에서 「한 번씩 | 자동」을 골라 이어서 (12/22 「한 번씩은 못해?」)
+  await expect(page.locator('#forge .fgseg .on')).toHaveText('한 번씩'); await expect(page.locator('#forge [data-fg="again"]')).toContainText('한 번 더 재련');
+  await page.click('#forge [data-fg="mode"][data-v="auto"]'); await expect(page.locator('#forge [data-fg="again"]')).toContainText('자동으로 두드리기');
+  await page.click('#forge [data-fg="mode"][data-v="one"]'); const n9 = await page.evaluate(() => G.pd.ref.starstick.n);
+  await page.click('#forge [data-fg="again"]'); expect(await page.evaluate(() => [G.pd.ref.starstick.n, FORGE.st, FORGE.auto])).toEqual([n9 + 1, 'roll', false]);
+  await lines([A('bossP', 27, 3, 1), A('atkP', 3.2, 0), A('crit', 1.4, 0)]); await run(230); await page.evaluate(() => document.querySelectorAll('.enhfx').forEach(e => e.remove()));
   await page.click('#forge [data-fg="end"]'); await expect(page.locator('#forge')).toBeHidden(); await expect(page.locator('.refl').first()).toContainText('보스 피해 +27%');
   // 자동: 처음엔 천천히, 갈수록 빨리 · 「멈추기」는 지금 줄 그대로
   await page.evaluate(() => { G.pd.refAim = { k: 'atkP', g: 3, n: 200 }; window.__r = Math.random; Math.random = () => window.__r() * 0.9; forgeOpen('starstick', true); }); // 0.9 아래 = 전설·신화 안 나옴
