@@ -102,3 +102,15 @@ describe('같은 장비 합치기 (12/7 게시판 7번)', () => {
     expect(g.mergePlan(pd, 'woodplank')).toBe(null); expect(g.mergePlan(pd, 'umbrella')).toBe(null);
   });
 });
+
+describe('장비 설명 (12/22 사용자 「모든 장비 설명 있게 해 주고 요체는 없애」)', () => {
+  test('모든 장비에 설명이 있고(「회차 전용」 같은 말만 쓰지 말 것), 요체로 끝나는 문장이 없음', () => {
+    const none = [], yo = [], short = [], seen = {}, dup = [];
+    for (const k of Object.keys(g.ITEMS)) {
+      const d = g.ITEMS[k].desc || ''; if (!d) { none.push(k); continue; }
+      if (d.replace(/요요/g, '').match(/[가-힣]요(?=[~.!?…)」\s]|$)/)) yo.push(k + ': ' + d);
+      if (d.replace(/\d회차(부터 드롭| 전용)\.?/g, '').trim().length < 6) short.push(k); if (seen[d]) dup.push(k + ' = ' + seen[d]); seen[d] = k;
+    }
+    expect({ none, yo, short, dup }).toEqual({ none: [], yo: [], short: [], dup: [] });
+  });
+});
