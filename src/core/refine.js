@@ -1,6 +1,6 @@
 // ===================== 골드 소모 규칙: 강화석 교환소 값·재련 옵션 표·계산 — 실행·화면은 features/refine.js =====================
 
-import { todayKey } from './util.js';
+import { clamp, todayKey } from './util.js';
 import { BSLOTS, ITEMS, SLOTS } from './data.js';
 import { tt } from '../sys/i18n.js';
 
@@ -72,4 +72,8 @@ export const refAim = pd => Object.assign({ k: 'any', g: 2, n: 200 }, pd.refAim 
 /** 잠그지 않은 줄 중 목표(옵션·최소 등급)에 맞는 줄 */
 export const refHit = (lines, aim) => (lines || []).find(l => !l.lk && l.g >= aim.g && (aim.k === 'any' || l.k === aim.k)) || null;
 export const refOptName = k => REF_OPT[k].n;
+/** 값이 그 옵션의 끝(신화 최고)까지 어디쯤인지 0~1 (게이지) */
+export const refFrac = l => { const o = REF_OPT[l.k]; return o ? clamp((l.v - o.lo) / ((o.hi - o.lo) * REF_GRADE[3].b), 0.04, 1) : 0; };
+/** 옵션 k 가 등급 g 로 나올 때 값 범위 */
+export const refRange = (k, g) => { const o = REF_OPT[k], G2 = REF_GRADE[g], r = f => Math.round((o.lo + (o.hi - o.lo) * f) * 10) / 10; return [r(G2.a), r(G2.b)]; };
 export const refLineTxt = l => `${REF_OPT[l.k].n} +${l.v}%`;

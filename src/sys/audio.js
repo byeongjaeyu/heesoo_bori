@@ -56,6 +56,12 @@ const SFX = {
   thunder: () => { noise(1.2, 0.5, 0, 200); tone(60, 0.8, 'sawtooth', 0.1, 40); },
   slam: () => { noise(0.4, 0.5, 0, 150); tone(70, 0.35, 'square', 0.2, 35); },
   warn: () => tone(200, 0.12, 'square', 0.06, 160),
+  // 재련 공방 (12/22): 망치 · 줄 멈춤 · 두근두근 · 신화
+  anvil: () => { noise(0.05, 0.3, 0, 4200); tone(1900 + Math.random() * 260, 0.13, 'triangle', 0.12, 1500); tone(2900, 0.07, 'square', 0.025, 2400); },
+  tick: () => { tone(300, 0.05, 'square', 0.08, 190); noise(0.04, 0.12, 0, 1500); },
+  drum: () => { for (let i = 0; i < 6; i++) tone(120 + i * 14, 0.07, 'square', 0.05 + i * 0.012, 80, i * 0.075); },
+  myth: () => { noise(0.3, 0.4, 0, 3000); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.18, 'square', 0.09, null, i * 0.06)); tone(2093, 0.6, 'triangle', 0.16, null, 0.38); tone(1047, 0.6, 'triangle', 0.12, null, 0.38); },
+  fizz: () => { noise(0.3, 0.14, 0, 900); tone(210, 0.16, 'triangle', 0.09, 120); },
   // 직업별 스킬 (12/22)
   keys: () => { for (let i = 0; i < 6; i++) { noise(0.03, 0.22, i * 0.035, 3200 + Math.random() * 1500); tone(900 + Math.random() * 400, 0.02, 'square', 0.04, null, i * 0.035); } },
   bat: () => { noise(0.07, 0.5, 0, 1900); tone(1250, 0.14, 'triangle', 0.22, 620); },

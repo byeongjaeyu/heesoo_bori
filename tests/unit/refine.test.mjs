@@ -49,7 +49,7 @@ describe('장비 재련', () => {
     expect(g.refSum(pd).atkP).toBe(25); expect(g.refOld(g.ITEMS[hat], pd.ref[hat].lines[0])).toBe(true); expect(g.refOld(g.ITEMS[hat], pd.ref[hat].lines[2])).toBe(false);
     g.G.pd = pd; g.refine(hat); expect(pd.ref[hat].lines[0]).toMatchObject({ k: 'atkP', v: 15 }); expect(pd.ref[hat].lines.slice(1).every(l => g.REF_POOL.hat.includes(l.k))).toBe(true);
     // 다른 부위에서 고른 자동 재련 목표(공격력)로 모자를 굴려도 「아무거나」로 쳐서 골드를 다 쓰지 않음
-    pd.refAim = { k: 'atkP', g: 1, n: 1000 }; pd.ref[hat].lines = []; const r = g.refineAuto(hat); expect(r.hit).toBeTruthy(); expect(r.n).toBeLessThan(200);
+    pd.refAim = { k: 'atkP', g: 1, n: 1000 }; pd.ref[hat].lines = []; const r = g.refRun(hat); while (r.step()); expect(r.hit).toBeTruthy(); expect(r.n).toBeLessThan(200);
   });
   test('옵션 등급마다 값이 겹치지 않고 크게 벌어짐 (12/15): 공격 일반 2~4.4 · 희귀 5~7.4 · 전설 8.3~11 · 신화 12.8~17', () => {
     const G2 = g.REF_GRADE; for (let i = 1; i < G2.length; i++) expect(G2[i].a).toBeGreaterThan(G2[i - 1].b);

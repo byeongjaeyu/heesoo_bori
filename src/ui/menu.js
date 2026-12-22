@@ -10,7 +10,8 @@ import { SND, setSound, sfx } from '../sys/audio.js';
 import { INP, hideJoy } from '../sys/input.js';
 import { AWK, awkNeed, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, bookIds, BSLOTS, defOf, EQ_SETS, FOOD_ORDER, FOODS, HAIRS, ITEMS, LOOK_SLOTS, RARITY, SKILL_EVO, SKILL_EVO2, SKILL_TYPE, SKILLS, SLOTNAME, SLOTS } from '../core/data.js';
 import { REF_AUTO_N, REF_GRADE, refAim, refLineTxt, refOf, xchPlan } from '../core/refine.js';
-import { refCardHtml, refLock, refOldLoose, refine, refineAuto, xchBuy, xchCardHtml } from '../features/refine.js';
+import { refCardHtml, refLock, xchBuy, xchCardHtml } from '../features/refine.js';
+import { forgeOpen } from '../features/forge.js';
 import { G } from '../core/state.js';
 import { ILV_BONUS, ILV_NEED, loadGame, saveGame, sk } from '../core/save.js';
 import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, gearWorth, hairOk, ilvOf, ownsDef, tryGear, visEq } from '../core/items.js';
@@ -209,7 +210,7 @@ function enhCard(slots) {
   return tt('ui/menu.149', { chips, v1: en >= 20 ? ' glow20' : '', img, v2: SLOTNAME[sl], rar: it.rar, name: it.name, v3: en ? ' +' + en : '', v4: ENH_FX[sl].txt(en), v5: max ? '' : tt('ui/menu.134', { en, v1: en + 1, v2: pct(o.p), v3: o.dn ? tt('ui/menu.32', { v1: pct(o.dn) }) : '', v4: o.ds ? tt('ui/menu.33', { v1: pct(o.ds), v2: enhReset(en) }) : '' }), v6: max ? (cap < ENH_MAX || !brkOk(id) ? tt('ui/menu.177', { v1: RARITY[it.rar], cap, v2: en > cap ? tt('ui/menu.173') : '', v3: cap < ENH_MAX ? tt('ui/menu.174') : tt('ui/menu.175') }) : tt('ui/menu.34', { ENH_MAX })) : tt('ui/menu.35', { v1: cost.toLocaleString(), v2: pd.gold.toLocaleString() }) + tt('ui/menu.176', { v1: enhTop(id) }), v7: max ? '<button class="btn pk" disabled>MAX</button>' : enhGoHtml(sl, pd.gold >= cost, stn >= sc, sc, stn) });
 }
 /** +20 이상 강화·한계 돌파 성공 연출 (메뉴 위 화면 전체) */
-function enhFx(kind, big, sub) {
+export function enhFx(kind, big, sub) {
   const el = document.createElement('div'); el.className = 'enhfx ' + kind;
   el.innerHTML = `<i class="rays"></i><i class="ring"></i>${Array.from({ length: kind === 'brk' ? 18 : 12 }, (_, i) => `<i class="sp" style="--a:${i * (360 / (kind === 'brk' ? 18 : 12))}deg;--d:${0.6 + (i % 3) * 0.15}s"></i>`).join('')}<b>${esc(big)}</b><small>${esc(sub || '')}</small>`;
   document.body.appendChild(el); setTimeout(() => el.remove(), kind === 'brk' ? 2200 : 1700);
@@ -362,14 +363,8 @@ export function menuClick(e) {
     if (v === 'max') { const { n, c } = xchPlan(pd, Infinity); if (n > 0) { confirmBox(tt('ui/menu.86', { n, v1: c.toLocaleString(), v2: pd.gold.toLocaleString(), v3: (pd.gold - c).toLocaleString() }), () => { xchBuy(n); renderMenu(); }); return; } }
     xchBuy(v === 'max' ? Infinity : +v); renderMenu(); return;
   }
-  // 못 되찾는 예전 옵션(전설↑)이 열려 있으면 한 번 물어보고 굴림 (12/22 부위별 옵션)
-  if ((m === 'refine' || m === 'refAuto') && !t.dataset.ok) { const o = refOldLoose(v); if (o) { confirmBox(tt('ui/menu.226', { v1: refLineTxt(o) }), () => { t.dataset.ok = '1'; t.click(); }); return; } }
-  if (m === 'refine') { if (refine(v)) { const r = refOf(pd, v); const best = r.lines.filter(l => !l.lk).sort((a, b) => b.g - a.g)[0]; if (best && best.g >= 2) toast(tt('ui/menu.87', { n: REF_GRADE[best.g].n, v1: refLineTxt(best) }), 'lvl'); } renderMenu(); return; }
+  if (m === 'refine' || m === 'refAuto') { forgeOpen(v, m === 'refAuto'); return; } // 재련 공방 화면 (12/22)
   if (m === 'refAimK' || m === 'refAimG' || m === 'refAimN') { const a = refAim(pd); if (m === 'refAimK') a.k = v; else if (m === 'refAimG') a.g = Math.max(1, Math.min(3, +v)); else if (REF_AUTO_N.includes(+v)) a.n = +v; pd.refAim = a; sfx('select'); saveGame(); renderMenu(); return; }
-  if (m === 'refAuto') { const r = refineAuto(v); if (r && r.already) toast(tt('ui/menu.199'), 'sub');
-    else if (r && r.hit) toast(tt('ui/menu.200', { n: r.n, n2: REF_GRADE[r.hit.g].n, v1: refLineTxt(r.hit), v2: r.spent.toLocaleString() }), 'lvl');
-    else if (r) toast(r.broke ? tt('ui/menu.201', { n: r.n, v1: r.spent.toLocaleString() }) : tt('ui/menu.202', { n: r.n, v1: r.spent.toLocaleString() }), 'sub');
-    renderMenu(); return; }
   if (m === 'refLock') { const [id, i] = v.split(':'); refLock(id, +i); renderMenu(); return; }
   if (m === 'ttl') { if (v && !(pd.ach || {})[v]) return; pd.title = v || undefined; sfx('ding'); saveGame(); renderMenu(); if (typeof rankSync === 'function') rankSync(true); return; }
   if (m === 'hair') { const hr = HAIRS.find(x => x.k === v); if (!hr || !hairOk(pd, hr)) return; pd.look = Object.assign({}, pd.look, { hair: v }); sfx('ding'); renderMenu(); setHudImages(); saveGame(); return; }

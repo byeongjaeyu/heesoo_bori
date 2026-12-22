@@ -455,6 +455,7 @@ test('재련·교환소: 장비 탭에서 재련, 배달앱에서 강화석 교�
   await page.evaluate(() => openMenu('equip'));
   await page.click('[data-m="enhMode"][data-v="h:ref"]');
   await page.click('[data-m="refine"]');
+  await page.waitForFunction(() => FORGE.st === 'done', null, { timeout: 15000 }); await page.evaluate(() => { FORGE.guard = 0; }); await page.click('#forge [data-fg="end"]'); // 재련 공방 (12/22)
   await expect(page.locator('.refc .refl:not(.none)')).toHaveCount(3);
   await page.evaluate(() => { G.pd.ach = Object.fromEntries(ACH.map(a => [a.id, 1])); saveGame(); }); // 업적 보상이 끼어들지 않게
   await page.click('#tabs [data-g="shop"]'); await page.click('#tabs [data-v="shop"]');

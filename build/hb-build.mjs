@@ -19,7 +19,7 @@ export const ORDER = [
   'draw/world', 'core/refine', 'features/refine',
   'core/state', 'core/save', 'core/items', 'play/player', 'play/skills', 'play/jobskill', 'play/jobform', 'play/bori', 'core/loop', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'play/zone', 'play/fx',
   'core/job', 'features/job', 'draw/render', 'draw/jobfx',
-  'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby', 'ui/lobbyact',
+  'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby', 'ui/lobbyact', 'features/forge',
   'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/pay', 'features/goal', 'features/notes', 'features/momq', 'features/dadq',
   'play/tower', 'play/dbult', 'play/dboss', 'play/walk', 'net/plaza', 'net/party', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];

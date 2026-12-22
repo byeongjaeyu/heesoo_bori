@@ -1073,6 +1073,17 @@ export const ICONS = {
 "KKKKKKKK",
 "KKKeeKKK",
 ".KKKKKK."],
+  fire:[
+"....K....",
+"...KRK...",
+"..KRRK...",
+"..KRRRKK.",
+".KRRARRRK",
+"KRRAAARRK",
+"KRRAYARRK",
+"KRAYYYARK",
+".KRAYARK.",
+"..KKKKK.."],
   bolt:[
 "....KKKK...",
 "...KAAAK...",
