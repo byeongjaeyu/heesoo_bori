@@ -14,7 +14,7 @@ const hold = page => page.evaluate(() => {
     for (let i = 0; i < n; i++) { const a = -0.4 + i * 0.4, e = spawnEnemy(ZONES[G.zone].mons[0][0], P.x + Math.cos(a) * 32, P.y + Math.sin(a) * 32); e.spawnT = 0; e.hp = e.maxHp = 1e9; e.atk = 0; } };
 });
 
-test('직업 기술 (12/22): 5개 직업 × 4개 버튼 — 이름·아이콘이 바뀌고 전부 피해가 들어감 · 직업 없음·PvP는 공용 스킬', async ({ page }) => {
+test('직업 기술 (12/22): 5개 직업 × 4개 버튼 — 이름·아이콘이 바뀌고 전부 피해가 들어감 · 직업 없음·광장은 공용 스킬', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await withSave(page, URL_MAIN, SAVE); await enterZone(page, 1); await hold(page);
   const names = new Set();
@@ -33,8 +33,8 @@ test('직업 기술 (12/22): 5개 직업 × 4개 버튼 — 이름·아이콘이
     expect(lab.every(x => x && x[0])).toBe(true); expect(lab.map(x => x[1])).toEqual(await page.evaluate(job => ['smash', 'nag', 'flash', 'menhera'].map(id => JOB_FORM[job][id].short), job));
   }
   expect(names.size).toBe(20);
-  // 직업 없음 · PvP = 공용
-  expect(await page.evaluate(() => { __prep(3, null); trySkill('menhera'); const a = G.ult && G.ult.job; G.pd.job = 'dev'; const b = !!jobForm(G.pd, 'nag'), pv = G.pvp; G.pvp = { opp: {} }; const c = jobForm(G.pd, 'nag'); G.pvp = pv; return [a || null, b, c]; })).toEqual([null, true, null]);
+  // 직업 없음·광장 = 공용, PvP = 직업 기술 (12/22 PvP 다시 만들기)
+  expect(await page.evaluate(() => { __prep(3, null); trySkill('menhera'); const a = G.ult && G.ult.job; G.pd.job = 'dev'; const b = !!jobForm(G.pd, 'nag'), pv = G.pvp; G.pvp = { opp: {} }; const c = !!jobForm(G.pd, 'nag'); G.pvp = pv; const pz = G.plaza; G.plaza = {}; const d = jobForm(G.pd, 'nag'); G.plaza = pz; return [a || null, b, c, d]; })).toEqual([null, true, true, null]);
   expect(errs).toEqual([]);
 });
 

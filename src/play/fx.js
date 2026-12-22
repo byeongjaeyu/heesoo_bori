@@ -14,9 +14,8 @@ import { separateEnemies, updateEnemy } from './enemies.js';
 import { updateDrops } from './drops.js';
 import { quickFood } from './food.js';
 import { boriEvent, updateQuest, updateSpawner } from './zone.js';
-import { toast } from '../ui/dialog.js';
 import { openMenu } from '../ui/menu.js';
-import { pvpForfeit, pvpUpdate } from '../net/pvp.js';
+import { duelUpdate } from './duel.js';
 import { infSpawner } from './inf.js';
 import { autoTick, autoToggle } from './auto.js';
 import { raidUpdate } from '../net/raid.js';
@@ -29,11 +28,11 @@ import { jobFormUpdate } from './jobform.js';
 import { walkUpdate } from './walk.js';
 import { dbossUpdate } from './dboss.js';
 
-function updateProjs(dt) {
+export function updateProjs(dt) {
   const P = G.P;
   for (const p of G.projs) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.rot += dt * 8;
-    if (p.x < 0 || p.x > G.world.W || p.y < 0 || p.y > G.world.H) p.life = 0;
+    if (p.x < 0 || p.x > G.world.W || p.y < 0 || p.y > G.world.H) p.life = 0; { const b = G.world.box; if (b && (p.x < b.x0 - 8 || p.x > b.x1 + 8 || p.y < b.y0 - 26 || p.y > b.y1 + 4)) p.life = 0; } // PvP 링 밖
     if (p.enemy) { if (Math.hypot(P.x - p.x, P.y - 9 - p.y) < p.r + 5) { hurtPlayer(p.dmg, p.pct ? { pct: p.pct, atk: p.patk, noKb: 1 } : null); p.life = 0; burst(p.x, p.y, p.col || '#fff', 4); } }
     else {
       for (const e of G.enemies) { if (e.dead || e.spawnT > 0 || p.hit.has(e.id)) continue; if (Math.hypot(e.x - p.x, (e.y - e.h * 0.4) - p.y) < e.r + p.r) { p.hit.add(e.id); dealDamage(e, p.dmg, { slow: p.slow || 2, kb: p.kb || 40, ang: Math.atan2(p.vy, p.vx), hee: p.hee, confuse: p.confuse, critAdd: p.critAdd }); if (p.okBird && !e.dead && !e.rival && Math.random() < 0.35) bubble(e, choice([tt('play/fx.2'), tt('play/fx.3'), tt('play/fx.4')]), 1); if (--p.pierce <= 0) { p.life = 0; break; } } }
@@ -65,9 +64,7 @@ function handleActions() {
     if (a === 's1') trySkill('smash'); else if (a === 's2') trySkill('nag'); else if (a === 's3') trySkill('flash'); else if (a === 'ult') trySkill('menhera'); else if (a === 'job') tryJob();
     else if (a === 'auto') autoToggle();
     else if (a === 'buddy') { if (!G.walk) buddyOpen(); }
-    else if ((a === 'hp' || a === 'mp') && G.pvp) toast(tt('play/fx.1'), 'warn');
     else if (a === 'hp') quickFood('hp'); else if (a === 'mp') quickFood('mp');
-    else if ((a === 'menu' || a === 'esc') && G.pvp) pvpForfeit();
     else if (a === 'menu' || a === 'esc') openMenu();
   }
   INP.act.clear();
@@ -75,6 +72,7 @@ function handleActions() {
 
 export function update(dt) {
   G.time += dt; G.pd.stats.time += dt;
+  if (G.pvp) { duelUpdate(dt); return; } // PvP: 두 희수가 번갈아 같은 코드로 움직임 (play/duel.js)
   if (G.hitstop > 0) { G.hitstop -= dt; for (const t of G.texts) t.t += dt; return; }
   handleActions();
   if (G.state !== 'play') return;
@@ -85,14 +83,14 @@ export function update(dt) {
   if (!frozen) {
     updateBori(dt);
     for (const e of G.enemies) updateEnemy(e, dt);
-    jobUpdate(dt); evoUpdate(dt); jobFormUpdate(dt); separateEnemies(); updateProjs(dt); if (G.pvp) pvpUpdate(dt); else if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.dboss) dbossUpdate(dt); else if (G.walk) walkUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
+    jobUpdate(dt); evoUpdate(dt); jobFormUpdate(dt); separateEnemies(); updateProjs(dt); if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.dboss) dbossUpdate(dt); else if (G.walk) walkUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
   }
   G.enemies = G.enemies.filter(e => !e.gone);
   updateDrops(dt); updateFx(dt);
-  if (G.state === 'play' && !G.pvp && !G.inf && !G.walk) updateQuest();
+  if (G.state === 'play' && !G.inf && !G.walk) updateQuest();
   updateCam(dt);
   calmFx(dt);
   G.saveT += dt; if (G.saveT > 15) { G.saveT = 0; saveGame(); }
-  if (G.state === 'play' && !G.pvp) autoFeed(dt);
-  if (G.pendingEvent && !G.ult && G.state === 'play' && !G.pvp) { const ev = G.pendingEvent; G.pendingEvent = null; if (ev === 'bori') boriEvent(); }
+  if (G.state === 'play') autoFeed(dt);
+  if (G.pendingEvent && !G.ult && G.state === 'play') { const ev = G.pendingEvent; G.pendingEvent = null; if (ev === 'bori') boriEvent(); }
 }

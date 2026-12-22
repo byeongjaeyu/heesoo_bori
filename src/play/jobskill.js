@@ -1,11 +1,12 @@
 // ===================== 필드: 직업 전용 스킬 · 전용 시스템 (11/29) =====================
 // 직업마다 버튼 하나(#bJob, 키 H/5) + 싸우는 동안 저절로 도는 시스템 하나. 표(이름·설명·쿨·MP)는 core/job.js JOB_SK.
 // 개발자 핫픽스 배포(터렛)·버그 스택 / 커리어우먼 야근 모드·결재 도장 / 응원단장 떼창·응원 콤보 / 새신부 부케 던지기·서약 / 낚시왕 챔질·손맛 게이지
-// PvP에서는 버튼·시스템 모두 꺼짐(상대 스냅샷엔 직업 스킬이 없어서).
+// PvP 에서도 양쪽 다 씀 (12/22 — 상대도 같은 코드로 싸움, play/duel.js). 광장에서만 꺼짐.
 
 import { choice, rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
 import { G } from '../core/state.js';
+import { healK } from '../core/duel.js';
 import { JOB_BAL, JOB_SK, jobOf } from '../core/job.js';
 import { calcStats } from '../core/items.js';
 import { loopMul } from '../core/loop.js';
@@ -13,15 +14,15 @@ import { addText, bubble, burst, dealDamage, dirOf, word } from './player.js';
 import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
 
-/** 지금 직업 스킬을 쓸 수 있는 곳인지 (PvP·광장 제외) */
-export const jobOn = () => !!(G.pd && G.P && !G.pvp && !G.plaza && jobOf(G.pd));
+/** 지금 직업 스킬을 쓸 수 있는 곳인지 (광장 제외) */
+export const jobOn = () => !!(G.pd && G.P && !G.plaza && jobOf(G.pd));
 /** 직업 전용 시스템이 도는지 */
 const jSysOn = j => jobOn() && jobOf(G.pd) === j;
 
 export function tryJob() {
   const P = G.P, pd = G.pd, j = jobOf(pd);
   if (!j) { toast(tt('play/jobskill.1'), 'warn'); sfx('warn'); return; }
-  if (G.pvp || G.plaza) { toast(tt('play/jobskill.2'), 'warn'); sfx('warn'); return; }
+  if (G.plaza) { toast(tt('play/jobskill.2'), 'warn'); sfx('warn'); return; }
   const S = JOB_SK[j]; if ((P.cds.job || 0) > 0) return;
   if (P.mp < S.mp) { toast(tt('play/skills.2'), 'warn'); sfx('warn'); return; }
   P.mp -= S.mp; P.cds.job = S.cd; P.idleT = 0;
@@ -45,7 +46,7 @@ function jPickFish(r) { const P = G.P; let b = null, bs = -1; for (const e of G.
 /** 그 적 한 마리 기준 골드 (회차·골드 배수 반영) */
 function jGoldOf(e, k) { const m = e.m.gold || [0, 0]; return Math.max(1, Math.round((m[0] + m[1]) / 2 * G.st.goldMul * loopMul().gold * k)); }
 // 보스 타워는 층이 높을수록 골드 배수가 커서(12/21 시뮬레이션 낚시왕 시간당 25억) 빼고 층 보상으로만
-function jAddGold(e, k) { if (G.raid || G.tower || G.walk) return; const g = jGoldOf(e, k); G.pd.gold += g; addText(e.x, e.y - e.h - 12, '+' + g + 'G', 'gold'); }
+function jAddGold(e, k) { if (G.raid || G.tower || G.walk || G.pvp) return; const g = jGoldOf(e, k); G.pd.gold += g; addText(e.x, e.y - e.h - 12, '+' + g + 'G', 'gold'); }
 
 const JCAST = {
   dev(atk) {
@@ -93,11 +94,11 @@ export function jobUpdate(dt) {
   const P = G.P; if (!P) return;
   for (const f of G.fx) {
     if (f.k === 'turret') { f.shotT -= dt; if (f.shotT <= 0) { const t = jNearest(f.x, f.y, 150); if (t) { f.shotT = 0.45; const a = Math.atan2((t.y - t.h * 0.4) - (f.y - 10), t.x - f.x); f.a = a; G.projs.push({ k: 'bolt', x: f.x, y: f.y - 10, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, r: 4, dmg: f.dmg, life: 0.8, pierce: 1, hit: new Set(), mine: true, rot: 0, slow: 0.01 }); if (Math.random() < 0.3) sfx('swing'); } else f.shotT = 0.15; } }
-    else if (f.k === 'healzone') { f.tick -= dt; if (f.tick <= 0) { f.tick = 0.5; if (Math.hypot(P.x - f.x, P.y - f.y) < f.r && P.hp < G.st.hp && P.hp > 0) { const h = Math.max(1, Math.round(G.st.hp * 0.02)); P.hp = Math.min(G.st.hp, P.hp + h); addText(P.x, P.y - 30, '+' + h, 'heal'); } } }
+    else if (f.k === 'healzone') { f.tick -= dt; if (f.tick <= 0) { f.tick = 0.5; if (Math.hypot(P.x - f.x, P.y - f.y) < f.r && P.hp < G.st.hp && P.hp > 0) { const h = Math.max(1, Math.round(G.st.hp * 0.02 * healK())); P.hp = Math.min(G.st.hp, P.hp + h); addText(P.x, P.y - 30, '+' + h, 'heal'); } } }
     else if (f.k === 'reel') { const e = f.ent; if (e && !e.dead) { const p = Math.min(1, f.t / f.dur), k = e.boss ? 0.35 : 1, d = Math.hypot(e.x - P.x, e.y - P.y), want = e.boss ? Math.max(30, d - 50) : 16; if (d > want) { const nd = d + (want - d) * Math.min(1, p * k + dt * 6 * k), a = Math.atan2(e.y - P.y, e.x - P.x); e.x = P.x + Math.cos(a) * nd; e.y = P.y + Math.sin(a) * nd; } } }
   }
   // 새신부 서약: 보호막이 없으면 12초 뒤 다시 생김
-  if (jSysOn('bride')) { if (!(P.shield > 0)) { P.vowT = (P.vowT || 0) + dt; if (P.vowT >= 12 || P.shieldMax == null) { P.vowT = 0; P.shield = P.shieldMax = Math.round(G.st.hp * 0.15); G.fx.push({ k: 'ring', x: P.x, y: P.y - 8, r: 22, col: '#ffd1e6', t: 0, dur: 0.4 }); } } }
+  if (jSysOn('bride')) { if (!(P.shield > 0)) { P.vowT = (P.vowT || 0) + dt; if (P.vowT >= 12 || P.shieldMax == null) { P.vowT = 0; P.shield = P.shieldMax = Math.round(G.st.hp * 0.15 * healK()); G.fx.push({ k: 'ring', x: P.x, y: P.y - 8, r: 22, col: '#ffd1e6', t: 0, dur: 0.4 }); } } }
   else P.shield = 0;
 }
 /** 맞기 전 (hurtPlayer): 서약 보호막이 먼저 받음. 남은 피해를 돌려줌 */
@@ -110,7 +111,7 @@ export function jobAbsorb(dmg) {
 }
 /** 적이 맞은 뒤 (dealDamage): 버그 스택·결재 도장·응원 콤보·손맛 게이지. o.hee = 희수 기본 공격 */
 export function jobOnHit(e, dmg, o) {
-  if (o.jobFx || e.rival || !jobOn()) return; const j = jobOf(G.pd), P = G.P;
+  if (o.jobFx || !jobOn()) return; const j = jobOf(G.pd), P = G.P;
   if (j === 'dev') {
     if (e.dead) return; e.bug = (e.bug || 0) + 1; if (e.bug < 5) return; e.bug = 0;
     const a = G.st.atk * (G.st.skillMul || 1); word(e.x, e.y - e.h - 10, tt('play/jobskill.27'), '#6fe0a0', 1.4); G.fx.push({ k: 'ring', x: e.x, y: e.y - 6, r: 28, col: '#6fe0a0', t: 0, dur: 0.4 }); burst(e.x, e.y - e.h / 2, '#6fe0a0', 10, 80);

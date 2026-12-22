@@ -21,7 +21,7 @@ test('직업 전용 스킬: 직업 없으면 버튼 없음 → 개발자 터렛�
   expect(r).toEqual([4, 0, true]);
 });
 
-test('직업 전용 시스템: 새신부 보호막 · 낚시왕 챔질 · 커리어우먼 야근 · 응원단장 떼창, PvP에선 숨김', async ({ page }) => {
+test('직업 전용 시스템: 새신부 보호막 · 낚시왕 챔질 · 커리어우먼 야근 · 응원단장 떼창, 광장에선 못 씀', async ({ page }) => {
   await withSave(page, URL_MAIN, Object.assign({}, SAVE, { job: 'bride' }));
   await enterZone(page, 1);
   await page.waitForFunction(() => G.P.shield > 0);
@@ -37,8 +37,8 @@ test('직업 전용 시스템: 새신부 보호막 · 낚시왕 챔질 · 커리
   // 응원단장: 떼창 → 보리 공격 배수 2배
   const ch = await page.evaluate(() => { delete G.P.buffs.overtime; G.pd.job = 'cheer'; calcStats(); const b0 = G.st.boriMul; G.P.cds.job = 0; G.P.mp = G.st.mp; tryJob(); return Math.round(G.st.boriMul / b0 * 100) / 100; });
   expect(ch).toBe(2);
-  // PvP 에선 못 씀 (상대 스냅샷엔 직업 스킬이 없어서)
-  expect(await page.evaluate(() => { G.P.cds.job = 0; G.P.mp = G.st.mp; const pv = G.pvp; G.pvp = { opp: {} }; tryJob(); const on = jobOn(); G.pvp = pv; return [G.P.cds.job, on]; })).toEqual([0, false]);
+  // 광장에선 못 씀 (PvP 에선 12/22부터 씀)
+  expect(await page.evaluate(() => { G.P.cds.job = 0; G.P.mp = G.st.mp; const pz = G.plaza; G.plaza = {}; tryJob(); const on = jobOn(); G.plaza = pz; const cd = G.P.cds.job, pv = G.pvp; G.pvp = { opp: {} }; const on2 = jobOn(); G.pvp = pv; return [cd, on, on2]; })).toEqual([0, false, true]);
 });
 
 test('직업 탭: 전용 스킬·시스템 설명', async ({ page }) => {

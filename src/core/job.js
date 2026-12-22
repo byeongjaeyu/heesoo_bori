@@ -4,6 +4,7 @@ import { emit } from './events.js';
 import { RULES } from './rules.js';
 import { ITEMS, SLOTS, defOf } from './data.js';
 import { G } from './state.js';
+import { healK } from './duel.js';
 import { addItem, ownsDef } from './items.js';
 import { ENH_FX } from './enhance.js';
 import { tt } from '../sys/i18n.js';
@@ -37,7 +38,7 @@ export const JOB_SK = {
 };
 // ---------- 직업별 스킬 (12/22 사용자 「직업별로 멘헤라 나눠줘 · 애초에 직업별 스킬이 좀 확실했으면」) ----------
 // 전직하면 버튼 스킬 4개(스매싱·잔소리·집에 갈래·멘헤라)가 전부 그 직업 기술로 바뀜. MP·쿨타임·스킬 포인트는 공용 스킬(core/data.js SKILLS) 그대로.
-// 진화(그 장 1번 클리어)는 「더 세진 직업 스킬」(ex)로 이어짐 — 직업 스킬일 땐 pd.evoOff 와 상관없이 열리면 늘 켜짐. PvP·광장에선 공용 기본형.
+// 진화(그 장 1번 클리어)는 「더 세진 직업 스킬」(ex)로 이어짐 — 직업 스킬일 땐 pd.evoOff 와 상관없이 열리면 늘 켜짐. 광장에선 공용 기본형.
 // 동작 play/jobform.js · 그림 draw/jobfx.js · 필살기 이름은 V2(src-v2/v2-ult.js)와 같은 이름을 씀.
 /** 공용 스킬과 같은 배수 표 (l = 스킬 레벨, ev = 진화) */
 export const SKP = {
@@ -111,8 +112,8 @@ export const JOB_FORM = {
       desc: (l, ev) => tt('core/job.160', { v1: jfPct(SKP.ult(l, ev) * JF.fish.ult), boss: JF.fish.boss }) }
   }
 };
-/** 지금 이 스킬이 직업 스킬이면 그 정의, 아니면 null (직업 없음·PvP·광장 = 공용) */
-export const jobForm = (pd, id) => { const j = G.pvp || G.plaza ? null : jobOf(pd); return (j && JOB_FORM[j][id]) || null; };
+/** 지금 이 스킬이 직업 스킬이면 그 정의, 아니면 null (직업 없음·광장 = 공용. PvP 는 12/22부터 직업 스킬) */
+export const jobForm = (pd, id) => { const j = G.plaza ? null : jobOf(pd); return (j && JOB_FORM[j][id]) || null; };
 /** 직업 장비 보정 (11/25): 내 직업의 대표 장비는 기본 능력치가 그 부위 초월 장비 수준으로 올라감
  * (대표 장비가 신화·전설이라 끼면 오히려 약해지던 문제). 능력치마다 max(원래 값, 그 부위 초월 장비 값). 무기 모양(사거리·속도)은 그대로 */
 const JOB_STATS = ['atk', 'def', 'hp', 'mp', 'crit', 'spd'];
@@ -164,7 +165,7 @@ export function jobApply(pd, st) {
 export function jobTick(dt) {
   const P = G.P, st = G.st; if (!P || !st || !st.regen || P.hp <= 0 || (P.hp >= st.hp && P.mp >= st.mp)) { if (P) P.regT = 0; return; }
   P.regT = (P.regT || 0) + dt; if (P.regT < 5) return; P.regT = 0;
-  if (P.hp < st.hp) { const h = Math.max(1, Math.round(st.hp * st.regen)); P.hp = Math.min(st.hp, P.hp + h); emit('text', P.x, P.y - 30, '+' + h, 'heal'); }
+  if (P.hp < st.hp) { const h = Math.max(1, Math.round(st.hp * st.regen * healK())); P.hp = Math.min(st.hp, P.hp + h); emit('text', P.x, P.y - 30, '+' + h, 'heal'); }
   if (JOB_BAL.brideMp && P.mp < st.mp) P.mp = Math.min(st.mp, P.mp + st.mp * JOB_BAL.brideMp); // 12/21: MP 도 (HP 가 늘 높아서 음식을 덜 먹으니 스킬을 덜 쓰던 문제)
 }
 export function jobCanPay(pd) { if (JOB_BETA.free) return true; return (pd.stones || 0) >= JOB_COST.stones && (pd.gold || 0) >= JOB_COST.gold; }

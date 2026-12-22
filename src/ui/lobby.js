@@ -21,7 +21,7 @@ import { jobTag, jobTileHtml } from '../features/job.js';
 import { dlgTap, fadeTo, toast } from './dialog.js';
 import { showHUD } from './hud.js';
 import { lobbyMenu, menuClick, openMenu, updateSndBtn } from './menu.js';
-import { PV, esc, pvpClick, pvpFaceURL, pvpNickSave, pvpOpen, pvpResClick, pvpSnap } from '../net/pvp.js';
+import { PV, esc, pvpClick, pvpFaceURL, pvpNews, pvpNewsTxt, pvpNickSave, pvpOpen, pvpResClick, pvpSnap } from '../net/pvp.js';
 import { startInfinite } from '../play/inf.js';
 import { PXI, RK, entryRegister, fmtGold, rankClose, rankOpen, rankSync, rankTab, rewardCards, seasonModalShow, setSmNext } from '../net/rank.js';
 import { cloudOpen } from '../net/cloud.js';
@@ -108,7 +108,7 @@ function playSheetHtml(saved, head, raidImg) {
     + tt('ui/lobby.106')
     + tile('tInf', 'm-inf', I('pumpkin'), tt('ui/lobby.107'), saved.infBest ? tt('ui/lobby.108', { infBest: saved.infBest }) : tt('ui/lobby.109'))
     + tile('tTower', 'm-tower', I('tower'), tt('ui/lobby.110'), towerBest(saved) ? tt('ui/lobby.111', { v1: towerBest(saved) }) : tt('ui/lobby.112'))
-    + tile('tPvp', 'm-pvp', I('swords'), tt('ui/lobby.113'), tt('ui/lobby.114')) + '</div></div>';
+    + tile('tPvp', 'm-pvp', I('swords'), tt('ui/lobby.113'), pvpNewsTxt() || tt('ui/lobby.114')) + '</div></div>';
 }
 /** 보스 던전 고르기: 8개를 두 칸씩. 남은 횟수 또는 여는 조건만 */
 function dgSheetHtml(saved) {
@@ -212,7 +212,7 @@ export function showTitle() {
   if ($('#tDaily')) $('#tDaily').onclick = () => { audioInit(); dailyOpen(); };
   if ($('#tPlaza')) $('#tPlaza').onclick = () => { audioInit(); sfx('select'); plazaOpen(); };
   if ($('#tBoard')) $('#tBoard').onclick = () => { audioInit(); sfx('select'); boardOpen(); };
-  boardBadge();
+  boardBadge(); pvpNews();
   if ($('#tNew')) $('#tNew').onclick = () => { audioInit(); newGame(); };
   if ($('#tLogin')) $('#tLogin').onclick = () => { audioInit(); sfx('select'); accLoginOpen(); };
   $('#tSnd').onclick = () => { audioInit(); setSound(!SND.on); showTitle(); };

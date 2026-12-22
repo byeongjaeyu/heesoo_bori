@@ -12,6 +12,7 @@ import { saveGame } from './core/save.js';
 import { updateEvent } from './play/zone.js';
 import { calmFx, update, updateBubbles, updateCam, updateFx } from './play/fx.js';
 import { renderGame } from './draw/render.js';
+import { duelIdle, duelRender } from './play/duel.js';
 import { dlgAuto, dlgTap, updateDialog } from './ui/dialog.js';
 import { setHudImages, updateHUD } from './ui/hud.js';
 import { closeMenu, openMenu } from './ui/menu.js';
@@ -38,6 +39,8 @@ import { dbossBoot } from './play/dboss.js';
 import { walkBoot } from './play/walk.js';
 import { notesBoot } from './features/notes.js';
 
+/** 필드 한 프레임 (PvP 는 두 희수의 효과를 합쳐서) */
+const drawField = () => { if (G.pvp && G.pvp.A) duelRender(); else renderGame(); };
 let LAST = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - LAST) / 1000)); LAST = now;
@@ -54,7 +57,8 @@ function frame(now) {
       case 'ep2': G.time += dt; e2Frame(dt); break;
       case 'cut': G.time += dt; updateCut(dt); if (G.state === 'cut') renderCut(); else if (G.world) renderGame(); INP.act.clear(); break;
       case 'end': G.time += dt; renderCut(); INP.act.clear(); break;
-      case 'play': update(dt); if (G.world) renderGame(); updateHUD(); break;
+      case 'play': update(dt); if (G.world) drawField(); updateHUD(); break;
+      case 'duel': G.time += dt; duelIdle(dt); drawField(); updateHUD(); break; // PvP 등장·라운드 사이·K.O. (play/duel.js)
       case 'event': G.time += dt; dlgAuto(dt); updateEvent(dt); renderGame(); updateHUD(); INP.act.clear(); break;
       case 'dialog': G.time += dt; dlgAuto(dt); updateBubbles(dt); renderGame(); updateHUD(); INP.act.clear(); break;
       case 'menu': {
@@ -68,7 +72,7 @@ function frame(now) {
         if (G.world) renderGame(); updateHUD(); break;
       }
       case 'dead': G.time += dt; updateFx(dt); updateCam(dt); renderGame(); updateHUD(); INP.act.clear(); break;
-      default: G.time += dt; if (G.world) renderGame(); INP.act.clear(); break;
+      default: G.time += dt; if (G.world) drawField(); INP.act.clear(); break;
     }
   } catch (e) { console.error(e); }
   requestAnimationFrame(frame);
@@ -79,7 +83,7 @@ function init() {
   setupTouch(); setupUI();
   // 화면이 꺼질 때: 자동사냥 중이면 메뉴로 멈추지 않고 「그동안 몫」을 기록 → 돌아오면 한 번에 받음(features/idle.js away*). 아니면 예전처럼 메뉴로 멈춤
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { if (awayOk()) awayStart(); else { saveGame(); if (G.state === 'play') openMenu(); } if (SND.ac) SND.ac.suspend().catch(() => { }); }
+    if (document.hidden) { if (awayOk()) awayStart(); else { saveGame(); if (G.state === 'play' && !G.pvp) openMenu(); } if (SND.ac) SND.ac.suspend().catch(() => { }); }
     else { if (G.away) awayEnd(); if (SND.ac) SND.ac.resume().catch(() => { }); }
   });
   if (document.fonts && document.fonts.load) { document.fonts.load('bold 16px HB').catch(() => { }); document.fonts.load('16px HB').catch(() => { }); }

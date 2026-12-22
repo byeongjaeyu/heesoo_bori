@@ -576,5 +576,10 @@
  "features/forge.47": "<button class=\"fgtx\" data-fg=\"end\">Done</button>",
  "features/forge.48": "Lock, then auto",
  "features/forge.49": "Lock, once more",
- "features/refine.42": "<button class=\"btn pk\" data-m=\"refine\" data-v=\"{id}\">Reforge Once<small>{v1}G</small></button>"
+ "features/refine.42": "<button class=\"btn pk\" data-m=\"refine\" data-v=\"{id}\">Reforge Once<small>{v1}G</small></button>",
+ "features/notes.143": "Dec 22 · PvP remade",
+ "features/notes.144": "Rivals now truly fight back",
+ "features/notes.145": "They use job skills and ultimates too, and damage works the same for both sides. Win two rounds first in the new arena!",
+ "features/notes.146": "Three rivals a day",
+ "features/notes.147": "You get rivals close to your power. Each one counts for points once a day, then you can practice. You can also see who challenged you."
 }

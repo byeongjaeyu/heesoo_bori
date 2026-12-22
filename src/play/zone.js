@@ -22,7 +22,6 @@ import { banner, dialog, fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { showDeath, startEnding } from '../ui/lobby.js';
 import { autoOff } from './auto.js';
-import { pvpEnd } from '../net/pvp.js';
 import { guideEv } from '../features/guide.js';
 import { raidEnd } from '../net/raid.js';
 import { buddySpawn } from '../net/buddy.js';
@@ -105,8 +104,7 @@ export function startZone(i) {
 /** 자동 부활: 몇 초 뒤·몇 분 안에 몇 번 쓰러지면 자동사냥을 멈출지 */
 export const AUTO_REVIVE = { sec: 3, max: 5, win: 600 };
 export function playerDie() {
-  if (!G.pvp && husbandSave()) return;
-  if (G.pvp) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); pvpEnd(false, tt('play/zone.15')); return; }
+  if (husbandSave()) return;
   if (G.raid) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); raidEnd(tt('play/zone.16')); return; }
   if (G.tower) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); towerEnd(false, tt('play/zone.16')); return; }
   if (G.dboss) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); dbossEnd(false, tt('play/zone.16')); return; }

@@ -57,10 +57,10 @@ export function updateHUD() {
   hset('mpT', v => HE.mpT.textContent = v, Math.floor(P.mp) + '/' + st.mp);
   hset('xpF', v => HE.xpF.style.width = v + '%', Math.round(Math.min(1, pd.xp / (pd.lv >= MAX_LV ? awkNeed(pd.aw || 0) : xpNeed(pd.lv))) * 1000) / 10);
   hset('gold', v => HE.gold.textContent = v, hudGold(pd.gold));
-  hset('zone', v => HE.zone.textContent = v, G.pvp ? tt('ui/hud.1') : G.plaza ? (G.plaza.rg && G.plaza.rg !== 'main' ? G.plaza.rgName + ' ' + G.plaza.no : tt('ui/hud.2', { no: G.plaza.no })) : G.raid ? tt('ui/hud.3') : G.tower ? tt('ui/hud.4', { f: G.tower.f }) : G.dboss ? DUNGEONS[G.dboss.id].name : G.walk ? walkHud().zone : G.inf ? tt('ui/hud.5', { wave: G.inf.wave }) : ZONES[G.zone].name + (chCleared(G.pd, G.zone) ? tt('ui/hud.6', { v1: chCleared(G.pd, G.zone) + 1 }) : ''));
+  hset('zone', v => HE.zone.textContent = v, G.plaza ? (G.plaza.rg && G.plaza.rg !== 'main' ? G.plaza.rgName + ' ' + G.plaza.no : tt('ui/hud.2', { no: G.plaza.no })) : G.raid ? tt('ui/hud.3') : G.tower ? tt('ui/hud.4', { f: G.tower.f }) : G.dboss ? DUNGEONS[G.dboss.id].name : G.walk ? walkHud().zone : G.inf ? tt('ui/hud.5', { wave: G.inf.wave }) : ZONES[G.zone].name + (chCleared(G.pd, G.zone) ? tt('ui/hud.6', { v1: chCleared(G.pd, G.zone) + 1 }) : ''));
   const Z = ZONES[G.zone];
   const zq = zoneQuota(Z); const q = !G.bossSpawned ? tt('ui/hud.7', { v1: Math.min(G.zoneKills, zq), zq }) : (G.boss ? tt('ui/hud.8') : (!isChLast(G.zone) ? tt('ui/hud.9') : tt('ui/hud.10')));
-  hset('quest', v => HE.quest.textContent = v, G.pvp ? tt('ui/hud.11', { nickname: G.pvp.opp.nickname, v1: Math.ceil(G.pvp.t) }) : G.plaza ? (G.plaza.ok ? tt('ui/hud.12', { v1: Object.keys(G.plaza.others).length + 1 }) : tt('ui/hud.13')) : G.raid ? tt('ui/hud.14', { v1: Math.ceil(G.raid.t), v2: Math.round(G.raid.dmg).toLocaleString() }) : G.tower ? tt('ui/hud.15', { v1: Math.ceil(G.tower.t) }) : G.dboss ? tt('ui/hud.24', { v1: Math.ceil(G.dboss.t) }) + (G.dboss.party ? tt('ui/hud.27', { v1: partyCount() }) : '') : G.walk ? walkHud().quest : G.inf ? (G.boss && !G.boss.dead ? tt('ui/hud.16', { kills: G.inf.kills }) : tt('ui/hud.17', { kills: G.inf.kills, waveKills: G.inf.waveKills, INF_WAVE_KILLS })) : q);
+  hset('quest', v => HE.quest.textContent = v, G.plaza ? (G.plaza.ok ? tt('ui/hud.12', { v1: Object.keys(G.plaza.others).length + 1 }) : tt('ui/hud.13')) : G.raid ? tt('ui/hud.14', { v1: Math.ceil(G.raid.t), v2: Math.round(G.raid.dmg).toLocaleString() }) : G.tower ? tt('ui/hud.15', { v1: Math.ceil(G.tower.t) }) : G.dboss ? tt('ui/hud.24', { v1: Math.ceil(G.dboss.t) }) + (G.dboss.party ? tt('ui/hud.27', { v1: partyCount() }) : '') : G.walk ? walkHud().quest : G.inf ? (G.boss && !G.boss.dead ? tt('ui/hud.16', { kills: G.inf.kills }) : tt('ui/hud.17', { kills: G.inf.kills, waveKills: G.inf.waveKills, INF_WAVE_KILLS })) : q);
   const b = G.boss && !G.boss.dead ? G.boss : null;
   hset('bossOn', v => HE.bossBar.hidden = !v, !!b);
   hset('bossDone', v => HE.bossBar.classList.toggle('done', v), !!(b && b.raidDone));
@@ -77,8 +77,8 @@ export function updateHUD() {
     hset(bid + 'd', v => $('#' + bid + ' .cd').style.setProperty('--cd', v), Math.round(cd / tot * 50) / 50);
     hset(bid + 't', v => $('#' + bid + ' .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : '');
   }
-  { // 직업 전용 스킬 버튼 (Lv50 전직 후, PvP·광장 제외)
-    const j = jobOf(pd), show = !!j && !G.pvp && !G.plaza; hset('jobShow', v => $('#bJob').hidden = !v, show);
+  { // 직업 전용 스킬 버튼 (Lv50 전직 후, 광장 제외)
+    const j = jobOf(pd), show = !!j && !G.plaza; hset('jobShow', v => $('#bJob').hidden = !v, show);
     if (show) { const S = JOB_SK[j], cd = Math.max(0, P.cds.job || 0), nomp = P.mp < S.mp;
       hset('jobId', v => { const b = $('#bJob'); b.style.setProperty('--jc', JOBS[v].color); $('#bJob img').src = iconURL('jb_' + v, ICONS[JOBS[v].icon]); $('#bJob small').textContent = JOB_SK[v].short; }, j);
       hset('jobc', v => $('#bJob').className = v, 'sk' + (nomp ? ' nomp' : ''));

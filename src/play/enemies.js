@@ -13,7 +13,6 @@ import { DROP_MUL, killStones, loopMul, rollDrop } from '../core/loop.js';
 import { spawnDrop } from './drops.js';
 import { gainXp } from '../core/progress.js';
 import { onBossDefeated } from './zone.js';
-import { pvpEnd } from '../net/pvp.js';
 import { infKill, infWaveMul } from './inf.js';
 import { WALK_DEF } from '../core/walk.js';
 import { walkKill } from './walk.js';
@@ -81,7 +80,6 @@ export function separateEnemies() {
   for (let i = 0; i < L.length; i++) { const a = L[i]; if (a.dead) continue; for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (b.dead) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = (a.r + b.r) * 0.8; if (d < m && d > 0.01) { const p = (m - d) / 2, wa = a.boss ? 0.1 : 1, wb = b.boss ? 0.1 : 1; a.x -= dx / d * p * wa; a.y -= dy / d * p * wa; b.x += dx / d * p * wb; b.y += dy / d * p * wb; } } }
 }
 export function killEnemy(e) {
-  if (e.rival) { e.hp = 0; pvpEnd(true, tt('play/enemies.1', { nick: e.nick })); return; }
   e.dead = true; e.deadT = 0.25; e.hp = 0; G.pd.stats.kills++; dailyAdd('kill'); guideEv('kill'); if (e.boss) { dailyAdd('boss'); G.pd.stats.boss = (G.pd.stats.boss || 0) + 1; }
   burst(e.x, e.y - e.h / 2, e.col, e.boss ? 40 : 10, e.boss ? 140 : 80); burst(e.x, e.y - e.h / 2, '#ffffff', 4);
   if (G.walk) { sfx('pop'); walkKill(e); return; } // 보리 산책: 골드·경험치·드롭은 산책이 끝날 때 한 번에

@@ -16,11 +16,11 @@ export const ORDER = [
   'sys/dom', 'core/util', 'core/rules', 'core/events', 'draw/sprite', 'sys/audio', 'sys/input',
   'draw/hee2', 'core/data', 'core/chapter', 'play/chapter-flow',
   'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6', 'chapters/ch7', 'chapters/ch8', 'chapters/dg1', 'chapters/dg2', 'chapters/dg3', 'chapters/dg4', 'chapters/dg5', 'chapters/dg6', 'chapters/dg7', 'chapters/dg8', 'core/walk', 'chapters/walk9',
-  'draw/world', 'core/refine', 'features/refine',
+  'draw/world', 'draw/arena', 'core/refine', 'features/refine',
   'core/state', 'core/save', 'core/items', 'play/player', 'play/skills', 'play/jobskill', 'play/jobform', 'play/bori', 'core/loop', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'play/zone', 'play/fx',
-  'core/job', 'features/job', 'draw/render', 'draw/jobfx',
+  'core/job', 'core/duel', 'features/job', 'draw/render', 'draw/jobfx',
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby', 'ui/lobbyact', 'features/forge',
-  'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
+  'play/duel', 'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/pay', 'features/goal', 'features/notes', 'features/momq', 'features/dadq',
   'play/tower', 'play/dbult', 'play/dboss', 'play/walk', 'net/plaza', 'net/party', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
 

@@ -39,8 +39,8 @@ test('스킬 진화: 2~5장 클리어 → 월척 스매싱·우천취소·금지
   await expect(page.locator('#bULT small')).toHaveText('흑화 멘헤라');
   await page.evaluate(() => { G.P.mp = 999; trySkill('menhera'); });
   await page.waitForFunction(() => G.ult && G.ult.evo && G.ult.after, null, { timeout: 5000 });
-  // PvP 에선 기본형
-  expect(await page.evaluate(() => { const pv = G.pvp; G.pvp = { opp: {} }; const v = skEvo(G.pd, 'smash'); G.pvp = pv; return v; })).toBe(false);
+  // PvP 에서도 진화형 (12/22 — 상대도 같은 코드로 싸움)
+  expect(await page.evaluate(() => { const pv = G.pvp; G.pvp = { opp: {} }; const v = skEvo(G.pd, 'smash'); G.pvp = pv; return v; })).toBe(true);
   // 스킬 탭: 진화형 → 기본형
   await page.evaluate(() => openMenu('skill'));
   await expect(page.locator('.card .evo.on')).toHaveCount(5);

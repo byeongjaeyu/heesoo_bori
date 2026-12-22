@@ -10,6 +10,7 @@
 import { angDiff, choice, clamp, rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
 import { G } from '../core/state.js';
+import { healK } from '../core/duel.js';
 import { JF, JF_COL, SKP, jobOf } from '../core/job.js';
 import { calcStats } from '../core/items.js';
 import { addText, burst, collide, dealDamage, nearestEnemy, word } from './player.js';
@@ -24,9 +25,9 @@ const jfCone = (P, a, r, half) => G.enemies.filter(e => { if (!jfLive(e)) return
 const jfLater = (t, fn) => G.fx.push({ k: 'jwait', x: 0, y: 0, t: 0, dur: t, onEnd: fn });
 const jfRing = (x, y, r, col, dur) => G.fx.push({ k: 'ring', x, y, r, col, t: 0, dur: dur || 0.45 });
 function jfStep(P, a, d) { P.x += Math.cos(a) * d; P.y += Math.sin(a) * d; collide(P, 5); }
-function jfHeal(v) { const P = G.P, h = Math.max(1, Math.round(v)); if (P.hp <= 0 || P.hp >= G.st.hp) return; P.hp = Math.min(G.st.hp, P.hp + h); addText(P.x, P.y - 30, '+' + h, 'heal'); }
+function jfHeal(v) { const P = G.P, h = Math.max(1, Math.round(v * healK())); if (P.hp <= 0 || P.hp >= G.st.hp) return; P.hp = Math.min(G.st.hp, P.hp + h); addText(P.x, P.y - 30, '+' + h, 'heal'); }
 /** 새신부 서약 보호막 바로 채우기 */
-function jfVow() { const P = G.P; P.shield = P.shieldMax = Math.round(G.st.hp * 0.15); P.vowT = 0; jfRing(P.x, P.y - 8, 24, '#ffd1e6'); }
+function jfVow() { const P = G.P; P.shield = P.shieldMax = Math.round(G.st.hp * 0.15 * healK()); P.vowT = 0; jfRing(P.x, P.y - 8, 24, '#ffd1e6'); }
 /** 진화한 「집에 갈래」 자리 장판 (공용 우천취소와 같은 피해: 0.3초마다, 4초) */
 function jfZone(skin, x, y, lv, A, o) { G.fx.push(Object.assign({ k: 'jzone', skin, x, y, r: 64, t: 0, dur: 4, tick: 0.2, dmg: A * SKP.zone(lv) }, o || {})); }
 

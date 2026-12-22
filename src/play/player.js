@@ -16,20 +16,21 @@ import { killEnemy } from './enemies.js';
 import { playerDie } from './zone.js';
 import { jobTick } from '../core/job.js';
 import { toast } from '../ui/dialog.js';
-import { PVP_MUL } from '../net/pvp.js';
 import { raidHit } from '../net/raid.js';
 import { tt } from '../sys/i18n.js';
 import { jobAbsorb, jobCdRate, jobOnHit, jobRate, jobSpd } from './jobskill.js';
 import { skEvo, skEvo2 } from '../core/chapter.js';
+import { duelHit } from './duel.js';
 
 export function newPlayer(x, y) { return { x, y, hp: G.st.hp, mp: G.st.mp, fx: 0, fy: 1, dir: 'down', walkT: 0, moving: false, idleT: 1, atkCd: 0, atkAnim: 0, punch: 0, inv: 0, flash: 0, cds: {}, buffs: {}, eatCd: 0, castT: 0, kbx: 0, kby: 0, phoneT: 0.5, wasPhone: false }; }
 export function newBori(x, y) { return { x, y, t: 0, face: 1, biteCd: 0, barkCd: 3, zoomCd: 6, target: null, run: false, zoom: null, jump: 0 }; }
 export const dirOf = (fx, fy) => Math.abs(fx) > Math.abs(fy) * 1.05 ? (fx > 0 ? 'right' : 'left') : (fy > 0 ? 'down' : 'up');
-export function isOnPhone() { const P = G.P; return !!P && G.state === 'play' && P.idleT > 0.3 && P.atkAnim <= 0 && P.castT <= 0 && !G.ult; }
+export function isOnPhone() { const P = G.P; return !!P && G.state === 'play' && !G.pvp && P.idleT > 0.3 && P.atkAnim <= 0 && P.castT <= 0 && !G.ult; }
 
 export function collide(o, r) {
   const W = G.world;
   for (const s of W.solids) { const dx = o.x - s.x, dy = o.y - s.y, d = Math.hypot(dx, dy), m = s.r + r; if (d < m && d > 0.001) { o.x = s.x + dx / d * m; o.y = s.y + dy / d * m; } }
+  if (W.box) { o.x = clamp(o.x, W.box.x0, W.box.x1); o.y = clamp(o.y, W.box.y0, W.box.y1); return; } // PvP 링 안
   o.x = clamp(o.x, 20, W.W - 20); o.y = clamp(o.y, W.top || 34, W.H - 14);
 }
 export function moveToward(e, tx, ty, sp, dt) { const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy); if (d < 0.5) return; const s = Math.min(d, sp * dt); e.x += dx / d * s; e.y += dy / d * s; if (Math.abs(dx) > 1) e.face = dx > 0 ? 1 : -1; }
@@ -65,7 +66,7 @@ export function updatePlayer(dt) {
   if (onPhone && !P.wasPhone) { G.fx.push({ k: 'icon', x: P.x + 6, y: P.y - 14, icon: 'phonePop', t: 0, dur: 0.35 }); }
   P.wasPhone = onPhone;
   const wag = G.bori && Math.hypot(G.bori.x - P.x, G.bori.y - P.y) < 42 ? sk('wag') : 0;
-  P.hp = Math.min(st.hp, P.hp + st.hp * (0.004 + (onPhone ? 0.012 : 0) + wag * 0.006) * dt);
+  P.hp = Math.min(st.hp, P.hp + st.hp * (G.pvp ? 0 : 0.004 + (onPhone ? 0.012 : 0) + wag * 0.006) * dt);
   P.mp = Math.min(st.mp, P.mp + st.mp * (0.012 + (onPhone ? 0.03 : 0) + wag * 0.006) * dt);
   if (onPhone) { P.phoneT -= dt; if (P.phoneT <= 0) { P.phoneT = rand(1.1, 1.8); G.fx.push({ k: 'phone', x: P.x + rand(-4, 6), y: P.y - 25, txt: choice(PHONE_WORDS), t: 0, dur: 1.2 }); } }
 }
@@ -93,7 +94,7 @@ function doAttack() {
   }
   sfx(hit ? 'punch' : 'swing');
   if (hit) { G.hitstop = slap ? 0.07 : 0.03; G.shake = Math.max(G.shake, slap ? 4 : 1.2); }
-  if (slap) { word(P.x + Math.cos(ang) * 18, P.y - 26, tt('play/player.7'), '#ffd84a', 1.6); if (hit) sfx('smash'); }
+  if (slap) { if (!G.pvp) word(P.x + Math.cos(ang) * 18, P.y - 26, tt('play/player.7'), '#ffd84a', 1.6); if (hit) sfx('smash'); } // PvP 는 둘이 같이 외쳐서 글자가 겹침 → 스킬 이름만
 }
 
 /** 신혼 등짝 스매싱: 희수가 오빠 등짝을 「짝!」 → 오빠가 앞으로 날아가며 일직선 적을 전부 꿰뚫음 */
@@ -101,16 +102,15 @@ function husSmack(ang, dmg) {
   const P = G.P, sp = 280;
   G.fx.push({ k: 'slap', x: P.x + Math.cos(ang) * 10, y: P.y - 12, a: ang, t: 0, dur: 0.45 });
   G.projs.push({ k: 'hus', x: P.x + Math.cos(ang) * 12, y: P.y - 10, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 11, dmg, critAdd: 1, kb: 110, life: 0.62, pierce: 99, hit: new Set(), mine: true, rot: 0, slow: 0.01, hee: 1 });
-  word(P.x - Math.cos(ang) * 6, P.y - 34, tt('play/player.8'), '#ff4d6d', 1.8); word(P.x + Math.cos(ang) * 34, P.y - 30, tt('play/player.9'), '#ffffff', 1.2);
+  if (!G.pvp) word(P.x - Math.cos(ang) * 6, P.y - 34, tt('play/player.8'), '#ff4d6d', 1.8); if (!G.pvp) word(P.x + Math.cos(ang) * 34, P.y - 30, tt('play/player.9'), '#ffffff', 1.2);
   G.shake = Math.max(G.shake, 5); sfx('smash');
 }
 
 export function dealDamage(e, raw, o) {
-  o = o || {}; if (e.dead) return 0;
+  o = o || {}; if (e.dead) return 0; if (e.duel) return duelHit(e, raw, o); // PvP: 양쪽 같은 식 (play/duel.js)
   const crit = !o.noCrit && Math.random() < G.st.crit + (o.critAdd || 0);
   let dmg = o.trueDmg ? raw : Math.max(raw * 0.2, raw - e.def * 0.5);
-  if (e.rival) dmg *= o.col === 'mental' ? PVP_MUL * 0.35 : PVP_MUL;
-  if ((e.boss || (G.walk && e.elite)) && !e.rival) dmg *= G.st.bossMul || 1;
+  if (e.boss || (G.walk && e.elite)) dmg *= G.st.bossMul || 1;
   dmg *= rand(0.9, 1.1); if (crit) dmg *= G.st.critMul; dmg = Math.max(1, Math.round(dmg));
   e.hp -= dmg; e.flash = 0.12; if (e.raid) raidHit(e, dmg); partyHit(e, dmg);
   if (o.kb && !e.boss) { e.kbx += Math.cos(o.ang) * o.kb; e.kby += Math.sin(o.ang) * o.kb; }
@@ -128,7 +128,6 @@ export function dealDamage(e, raw, o) {
 
 export function hurtPlayer(raw, src) {
   const P = G.P; if ((P.inv > 0 && !(src && src.force)) || G.state !== 'play' || G.ult) return;
-  if (G.pvp) raw *= PVP_MUL;
   if (G.st.dodge && !(src && src.force) && Math.random() < G.st.dodge) { P.inv = 0.4; addText(P.x, P.y - 24, tt('play/player.10'), 'mana'); return; } // 산책 간식 「솜사탕」
   // 12/14 사용자 「3번 던전부터 보스는 고정 피해 말고 퍼센트 피해로」: 보스(src.pct)는 최대 HP × pct × (피해 배수 = raw / 보스 공격) — 방어력 무시
   let dmg = src && src.pct && src.atk ? G.st.hp * src.pct * (raw / src.atk) : raw * 60 / (60 + G.st.def); dmg = Math.max(1, Math.round(dmg * rand(0.9, 1.1)));

@@ -269,6 +269,126 @@ begin
     + (coalesce((s->>'skm')::numeric, 1) - 1) * 600)::integer;
 end $function$;
 
+CREATE OR REPLACE FUNCTION public.hb_pvp_finish(p_match uuid, p_won boolean, p_log jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare me uuid := auth.uid(); m hb_matches; pa integer; pb integer; el float8; need float8; n integer := 0; why text := null; res jsonb;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  select * into m from hb_matches where id = p_match and attacker = me for update;
+  if not found or p_won is null then return jsonb_build_object('ok', false, 'reason', 'none'); end if;
+  if m.finished_at is not null then
+    if m.won is not distinct from p_won and m.delta is not null then return jsonb_build_object('ok', true, 'delta', m.delta, 'rating', (select rating from hb_fighters where user_id = me), 'again', true); end if;
+    return jsonb_build_object('ok', false, 'reason', 'done');
+  end if;
+  if jsonb_typeof(p_log) is distinct from 'array' or octet_length(p_log::text) > 2000 then p_log := null; end if;
+  if p_won then
+    select power into pa from hb_fighters where user_id = me;
+    select power into pb from hb_fighters where user_id = m.defender;
+    el := extract(epoch from now() - m.started_at);
+    need := greatest(11, 20 / greatest(1, sqrt(greatest(1, pa)::float8 / greatest(1, pb))));
+    if p_log is not null then select count(*) into n from jsonb_array_elements(p_log) x where x->>'w' = '1'; end if;
+    why := case when el < need then 'fast' when pb > pa::float8 * 10 then 'gap' when n < 2 then 'log' end;
+    if why is not null then
+      insert into hb_flags(user_id, kind, detail) values (me, 'pvp_odd', jsonb_build_object('why', why, 'match', p_match, 'sec', round(el::numeric, 1), 'need', round(need::numeric, 1), 'mine', pa, 'his', pb, 'log', p_log));
+      update hb_matches set finished_at = now(), won = true, log = p_log where id = p_match;
+      return jsonb_build_object('ok', false, 'reason', 'odd');
+    end if;
+  end if;
+  res := hb_pvp_settle(p_match, p_won, p_log);
+  return coalesce(res, jsonb_build_object('ok', false, 'reason', 'done'));
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_pvp_list()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare me uuid := auth.uid(); my hb_fighters; today date := (now() at time zone 'Asia/Seoul')::date; r record; v_list jsonb; v_done jsonb; v_left integer; v_def jsonb;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  for r in select id from hb_matches where attacker = me and finished_at is null and started_at < now() - make_interval(mins => 20) loop
+    perform hb_pvp_settle(r.id, false, null);
+  end loop;
+  select * into my from hb_fighters where user_id = me;
+  if not found then return jsonb_build_object('list', '[]'::jsonb, 'done', '[]'::jsonb, 'left', 0); end if;
+  select count(*) into v_left from hb_fighters f where f.played and not f.hidden and f.user_id <> me
+    and not exists (select 1 from hb_matches m where m.attacker = me and m.defender = f.user_id and m.day = today);
+  select coalesce(jsonb_agg(to_jsonb(x) order by x.power), '[]'::jsonb) into v_list from (
+    select f.user_id, f.nickname, f.snap, f.power, f.rating, f.wins, f.losses, hb_pvp_pts(my.rating, my.power, f.rating, f.power, true) as win, hb_pvp_pts(my.rating, my.power, f.rating, f.power, false) as lose
+    from hb_fighters f where f.played and not f.hidden and f.user_id <> me
+      and not exists (select 1 from hb_matches m where m.attacker = me and m.defender = f.user_id and m.day = today)
+    order by abs(ln(greatest(1, f.power)::float8 / greatest(1, my.power))) limit 3) x;
+  select coalesce(jsonb_agg(to_jsonb(x) order by x.at desc), '[]'::jsonb) into v_done from (
+    select f.user_id, f.nickname, f.snap, f.power, f.rating, m.won, m.started_at as at
+    from hb_matches m join hb_fighters f on f.user_id = m.defender where m.attacker = me and m.day = today and not f.hidden order by m.started_at desc limit 10) x;
+  select jsonb_build_object('n', count(*), 'held', count(*) filter (where not attacker_won)) into v_def from hb_battles where defender = me and created_at > now() - interval '7 days';
+  return jsonb_build_object('me', jsonb_build_object('rating', my.rating, 'wins', my.wins, 'losses', my.losses, 'power', my.power), 'list', v_list, 'done', v_done, 'left', v_left, 'def', v_def);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_pvp_pts(ra integer, pa integer, rb integer, pb integer, won boolean)
+ RETURNS integer
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO 'public'
+AS $function$
+declare gap float8; e float8;
+begin
+  gap := greatest(-400::float8, least(400::float8, log(greatest(1, pa)::numeric / greatest(1, pb)::numeric)::float8 * 400 * 0.8));
+  e := 1 / (1 + power(10::float8, (rb - ra - gap) / 400));
+  if won then return greatest(1, floor(32 * (1 - e) + 0.5)::integer); end if;
+  return -floor(32 * e * 0.7 + 0.5)::integer;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_pvp_settle(p_match uuid, p_won boolean, p_log jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare m hb_matches; a hb_fighters; b hb_fighters; d integer; dd integer;
+begin
+  select * into m from hb_matches where id = p_match for update;
+  if not found or m.finished_at is not null then return null; end if;
+  perform 1 from hb_fighters where user_id in (m.attacker, m.defender) order by user_id for update;
+  select * into a from hb_fighters where user_id = m.attacker;
+  select * into b from hb_fighters where user_id = m.defender;
+  d := greatest(-a.rating, hb_pvp_pts(a.rating, a.power, b.rating, b.power, p_won));
+  dd := greatest(-b.rating, -round(d * 0.5)::integer);
+  update hb_fighters set rating = rating + d, wins = wins + (case when p_won then 1 else 0 end), losses = losses + (case when p_won then 0 else 1 end) where user_id = m.attacker;
+  update hb_fighters set rating = rating + dd where user_id = m.defender;
+  insert into hb_battles(attacker, defender, attacker_won, delta, ddelta, attacker_rating, defender_rating) values (m.attacker, m.defender, p_won, d, dd, a.rating + d, b.rating + dd);
+  update hb_matches set finished_at = now(), won = p_won, delta = d, log = p_log where id = p_match;
+  return jsonb_build_object('ok', true, 'delta', d, 'rating', a.rating + d);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_pvp_start(p_defender uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare me uuid := auth.uid(); my hb_fighters; f hb_fighters; today date := (now() at time zone 'Asia/Seoul')::date; r record; v_id uuid;
+begin
+  if me is null then raise exception 'not signed in'; end if;
+  select * into my from hb_fighters where user_id = me for update;
+  if not found or my.hidden then return jsonb_build_object('ok', false, 'reason', 'nick'); end if;
+  for r in select id from hb_matches where attacker = me and finished_at is null loop
+    perform hb_pvp_settle(r.id, false, null);
+  end loop;
+  select * into f from hb_fighters where user_id = p_defender and played and not hidden and user_id <> me;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'gone'); end if;
+  insert into hb_matches(attacker, defender, day) values (me, p_defender, today) on conflict (attacker, defender, day) do nothing returning id into v_id;
+  if v_id is null then return jsonb_build_object('ok', false, 'reason', 'today'); end if;
+  delete from hb_matches where attacker = me and day < today - 30;
+  select * into my from hb_fighters where user_id = me;
+  return jsonb_build_object('ok', true, 'match', v_id, 'win', hb_pvp_pts(my.rating, my.power, f.rating, f.power, true), 'lose', hb_pvp_pts(my.rating, my.power, f.rating, f.power, false));
+end $function$;
+
 CREATE OR REPLACE FUNCTION public.hb_raid_info()
  RETURNS jsonb
  LANGUAGE plpgsql

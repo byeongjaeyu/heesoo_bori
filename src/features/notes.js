@@ -13,6 +13,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-22f', date: tt('features/notes.143'), items: [ // 12/22 PvP 다시 만들기
+    ['boss', tt('features/notes.144'), tt('features/notes.145')],
+    ['imm', tt('features/notes.146'), tt('features/notes.147')]
+  ] },
   { v: '2026-12-22e', date: tt('features/notes.138'), items: [ // 12/22 재련 공방
     ['merge', tt('features/notes.139'), tt('features/notes.140')],
     ['auto', tt('features/notes.141'), tt('features/notes.142')]

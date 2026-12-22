@@ -90,8 +90,13 @@ export function memoryKey(pd) {
   for (const k of Object.keys(pd.inv)) { const d = ITEMS[k]; if (!d || d.slot !== 'weapon' || d.memory || d.bori) continue; const v = (d.atk || 0) * ilvMul(k) * brkMul(k) * fateMul(k) + ENH_FX.weapon.atk * ((pd.enh || {})[k] || 0); if (v > bv) { bv = v; best = k; } }
   return best;
 }
+/** PvP 상대: 세이브 대신 랭킹 스냅샷 능력치(snapSt)를 그대로 쓰고 버프만 더함 (play/duel.js) */
+function snapStats(pd, base) {
+  const st = Object.assign({}, base), B = (G.P && G.P.buffs) || {}; let a = 0, c = 0; for (const k in B) { a += B[k].atk || 0; c += B[k].crit || 0; }
+  st.atk = Math.round(st.atk * (1 + a)); st.crit = Math.min(1, st.crit + c); G.st = st; if (G.P) { G.P.hp = Math.min(G.P.hp, st.hp); G.P.mp = Math.min(G.P.mp, st.mp); } return st;
+}
 export function calcStats() {
-  const pd = G.pd, lv = pd.lv;
+  const pd = G.pd, lv = pd.lv; { const base = /** @type {any} */ (pd).snapSt; if (base) return snapStats(pd, base); }
   const st = { hp: 100 + (lv - 1) * 22, mp: 50 + (lv - 1) * 8, atk: 10 + (lv - 1) * 3.5, def: 2 + (lv - 1) * 1.2, spd: 1, crit: 0.08, critMul: 1.6 };
   const wk = memoryKey(pd), eqk = sl => sl === 'weapon' ? wk : pd.eq[sl]; // 5장 나무자재 추억 보정
   for (const slot of SLOTS) { const it = jobSigDef(pd, eqk(slot)) || ITEMS[eqk(slot)]; if (!it) continue; const m = ilvMul(eqk(slot)) * brkMul(eqk(slot)) * fateMul(eqk(slot)); st.hp += (it.hp || 0) * m; st.mp += (it.mp || 0) * m; st.atk += (it.atk || 0) * m; st.def += (it.def || 0) * m; st.spd += (it.spd || 0) * m; st.crit += (it.crit || 0) * m; st.critMul += (it.cd || 0) * m; st.aspd = (st.aspd || 0) + (it.aspd || 0) * m; }

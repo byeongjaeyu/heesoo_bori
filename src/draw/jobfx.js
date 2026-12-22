@@ -48,7 +48,7 @@ export function drawJobProj(p) {
 
 /** 공중 효과. 그렸으면 true */
 export function drawJobFx(f) {
-  const p = f.t / f.dur, P = G.P;
+  const p = f.t / f.dur, P = f.by || G.P;
   switch (f.k) {
     case 'jwait': return true;
     case 'jkeyb': { // 키보드 내리치기
@@ -111,7 +111,7 @@ const JU_BG = { dev: '4,22,26', career: '34,10,22', cheer: '36,8,14', bride: '48
 const jRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
 export function drawJobUlt(U) {
   const t = U.t, cw = cv.width, ch = cv.height, T0 = 0.95, ev = U.evo, j = U.job, F = JOB_FORM[j].menhera, base = Math.min(cw, ch), c1 = jRgb(JF_COL[j][0]), c2 = ev ? '255,58,106' : jRgb(JF_COL[j][1]);
-  const [hx, hy] = W2S(G.P.x, G.P.y - 12), q = Math.min(1, t / T0), after = Math.max(0, t - T0);
+  const O = U.by || G.P, [hx, hy] = W2S(O.x, O.y - 12), q = Math.min(1, t / T0), after = Math.max(0, t - T0);
   // 어두워짐
   const a = t < T0 ? Math.min(0.74, t / 0.4 * 0.74) : Math.max(0, 0.74 * (1 - after / (U.dur - T0))); ctx.fillStyle = `rgba(${ev ? '20,0,14' : JU_BG[j]},${Math.min(0.86, a * (ev ? 1.12 : 1))})`; ctx.fillRect(0, 0, cw, ch);
   JU_BACK[j](U, { t, q, after, cw, ch, base, hx, hy, c1, c2, ev });
@@ -128,7 +128,7 @@ export function drawJobUlt(U) {
   }
   JU_FRONT[j](U, { t, q, after, cw, ch, base, hx, hy, c1, c2, ev });
   // 기술 이름
-  if (t >= T0 - 0.1 && t < 1.95) { const lt = t - (T0 - 0.1), s = lt < 0.15 ? 2.2 - lt * 8 : 1, fs = Math.min(base * 0.1, cw * 0.092); ctx.save(); ctx.globalAlpha = t > 1.6 ? Math.max(0, (1.95 - t) / 0.35) : 1; ctx.translate(cw / 2, ch * 0.27); ctx.scale(s, s); ctx.rotate(-0.05); txt(ev ? F.ultEv : F.ult, 0, 0, fs, ev ? '#ff3a6a' : JF_COL[j][0], ev ? '#12000e' : `rgb(${JU_BG[j]})`); txt(F.sub, 0, fs * 0.88, fs * 0.42, JF_COL[j][1], `rgb(${JU_BG[j]})`); ctx.restore(); }
+  if (t >= T0 - 0.1 && t < 1.95) { const lt = t - (T0 - 0.1), s = lt < 0.15 ? 2.2 - lt * 8 : 1, nm = ev ? F.ultEv : F.ult, fs = Math.min(base * 0.1, cw * 0.092, cw * 0.9 / [...nm].reduce((w, c) => w + (c > '\u2fff' ? 1 : 0.62), 0)); ctx.save(); ctx.globalAlpha = t > 1.6 ? Math.max(0, (1.95 - t) / 0.35) : 1; ctx.translate(cw / 2, ch * 0.27); ctx.scale(s, s); ctx.rotate(-0.05); txt(nm, 0, 0, fs, ev ? '#ff3a6a' : JF_COL[j][0], ev ? '#12000e' : `rgb(${JU_BG[j]})`); txt(F.sub, 0, fs * 0.88, fs * 0.42, JF_COL[j][1], `rgb(${JU_BG[j]})`); ctx.restore(); }
 }
 /** 희수보다 뒤 느낌으로 먼저 그리는 것 */
 const JU_BACK = {
@@ -144,7 +144,7 @@ const JU_BACK = {
     const { t, q, after, cw, ch, base, hx, hy, c2 } = o, al = Math.max(0, 1 - after / 1.8), w = base * (0.1 + q * 0.16), g = ctx.createLinearGradient(hx - w, 0, hx + w, 0); g.addColorStop(0, 'rgba(255,230,160,0)'); g.addColorStop(0.5, `rgba(255,242,200,${0.55 * q * al})`); g.addColorStop(1, 'rgba(255,230,160,0)'); ctx.fillStyle = g; ctx.fillRect(hx - w, 0, w * 2, hy + base * 0.06); ctx.save(); ctx.translate(hx, hy); ctx.rotate(t * 0.5); for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.fillStyle = `rgba(${i % 2 ? c2 : '255,255,255'},${0.1 * q * al})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(base, -base * 0.07); ctx.lineTo(base, base * 0.07); ctx.closePath(); ctx.fill(); } ctx.restore(); },
   fish(U, o) { // 차오르는 바닷물 + 팽팽한 낚싯줄
     const { t, q, after, cw, ch, base, hx, hy } = o, al = Math.max(0, 1 - Math.max(0, after - 1) / 0.7), lv = t < 0.95 ? q * 0.16 : 0.16 * al; for (let k = 0; k < 3; k++) { ctx.fillStyle = ['rgba(20,110,210,0.5)', 'rgba(61,196,255,0.4)', 'rgba(214,240,255,0.3)'][k]; ctx.beginPath(); ctx.moveTo(0, ch); for (let x = 0; x <= cw + 20; x += cw / 28) ctx.lineTo(x, ch * (1 - lv + k * 0.03) + Math.sin(x / cw * 18 + t * (5 + k * 2) + k) * base * 0.014); ctx.lineTo(cw, ch); ctx.closePath(); ctx.fill(); }
-    if (t < 1.1) { const tx = hx + Math.cos(Math.atan2(G.P.fy, G.P.fx)) * base * 0.3, vib = Math.sin(t * 90) * base * 0.006 * q; ctx.globalAlpha = Math.min(1, t * 5) * (t > 0.95 ? Math.max(0, (1.1 - t) / 0.15) : 1); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * DPR; ctx.beginPath(); ctx.moveTo(hx, hy - base * 0.04); ctx.quadraticCurveTo((hx + tx) / 2 + vib, hy - base * (0.32 - q * 0.12), tx, ch * (1 - lv)); ctx.stroke(); ctx.fillStyle = '#ff5247'; ctx.beginPath(); ctx.arc(tx, ch * (1 - lv), base * 0.016, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; } }
+    if (t < 1.1) { const tx = hx + Math.cos(Math.atan2((U.by || G.P).fy, (U.by || G.P).fx)) * base * 0.3, vib = Math.sin(t * 90) * base * 0.006 * q; ctx.globalAlpha = Math.min(1, t * 5) * (t > 0.95 ? Math.max(0, (1.1 - t) / 0.15) : 1); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * DPR; ctx.beginPath(); ctx.moveTo(hx, hy - base * 0.04); ctx.quadraticCurveTo((hx + tx) / 2 + vib, hy - base * (0.32 - q * 0.12), tx, ch * (1 - lv)); ctx.stroke(); ctx.fillStyle = '#ff5247'; ctx.beginPath(); ctx.arc(tx, ch * (1 - lv), base * 0.016, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; } }
 };
 /** 앞에 덮는 것 */
 const JU_FRONT = {

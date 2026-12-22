@@ -1,41 +1,39 @@
-// ===================== 희수 PvP (Supabase 익명 로그인 + 비동기 봇 대전) =====================
+// ===================== 희수 PvP: 서버 연결·내 스냅샷·대결 상대 고르기·결과 (싸움 자체는 play/duel.js, 규칙은 core/duel.js) =====================
 
 
 
-import { $, VH, VW } from '../sys/dom.js';
-import { choice, clamp, rand } from '../core/util.js';
-import { drawSpr, mkCanvas } from '../draw/sprite.js';
+import { $ } from '../sys/dom.js';
+import { ICONS } from '../draw/sprites.js';
+import { drawSpr, iconURL, mkCanvas } from '../draw/sprite.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { ITEMS, defOf } from '../core/data.js';
 import { curZone } from '../core/chapter.js';
-import { buildWorld } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { loadGame, newPD, saveGame, sk } from '../core/save.js';
 import { calcStats, visEq, visEqRaw } from '../core/items.js';
-import { addText, bubble, burst, dirOf, hurtPlayer, moveToward, newPlayer, word } from '../play/player.js';
-import { AI, shootAt } from '../play/enemies.js';
-import { playerDie, startZone } from '../play/zone.js';
+import { dirOf } from '../play/player.js';
+import { drawDuelist, duelLeave, startDuel } from '../play/duel.js';
+import { duelSnap, duelTier } from '../core/duel.js';
+import { startZone } from '../play/zone.js';
 import { jobOf } from '../core/job.js';
 import { jobTag } from '../features/job.js';
 import { enhAura, fr, heeSet, shadow } from '../draw/render.js';
-import { banner, fadeTo, toast } from '../ui/dialog.js';
+import { fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
-import { confirmBox } from '../ui/menu.js';
 import { showTitle } from '../ui/lobby.js';
 import { RK, rankTab, seasonBar, seasonLoad } from './rank.js';
-import { dailyAdd } from '../features/daily.js';
+import { dailyAdd, dailyGold } from '../features/daily.js';
 import { achTag } from '../features/achv.js';
 import { BAD_WORDS, NICK_RESERVED, powerOf } from '../core/rules.js';
 import { tt } from '../sys/i18n.js';
 
 export const SB_URL = 'https://ujxuzduomfssguibnjux.supabase.co';
 export const SB_KEY = 'sb_publishable_PcjuTpqwZMObF0YuHmTTjA_ifajvlMg';
-export const PVP_MUL = 0.12, PVP_TIME = 100;
 export let SB = null, SBP = null;
 /** 다른 파일에서 SBP 를 바꿀 때 (import 한 이름엔 대입 불가) */
 export function setSBP(v) { SBP = v; }
-export const PV = { me: null, uid: null, tab: 'find', list: [], busy: false, notReg: /** @type {boolean|undefined} */ (undefined), moved: false };
+export const PV = { me: null, uid: null, tab: 'find', list: /** @type {any[]} */ ([]), done: /** @type {any[]} */ ([]), news: 0, busy: false, notReg: /** @type {boolean|undefined} */ (undefined), moved: false };
 
 export function sbInit() {
   if (SBP) return SBP;
@@ -63,7 +61,7 @@ export function pvpSnap() {
   const skl = {}; for (const id of ['fist', 'smash', 'nag', 'flash', 'menhera', 'mukbang', 'shop']) skl[id] = sk(id);
   const snap = { v: 1, lv: pd.lv, aw: pd.aw || 0, hp: st.hp, atk: st.atk, def: st.def, crit: Math.round(st.crit * 1000) / 1000, critMul: st.critMul, spd: Math.round(st.spd * 100) / 100, enh: st.enh || 0, tenh: st.toyEnh || 0,
     w: { id: defOf(pd.eq.weapon), mul: w.mul, rate: w.rate, reach: w.reach, arc: w.arc, style: w.style }, eq: visEqRaw(pd), sk: skl,
-    job: jobOf(pd), bori: !!pd.boriJoined, beq: pd.boriJoined ? { bcloth: defOf(pd.beq.bcloth) || null, btoy: defOf(pd.beq.btoy) || null } : null, boriMul: Math.round((st.boriMul || 1) * 100) / 100, cleared: pd.cleared || 0, infBest: pd.infBest || 0, ttl: pd.title && pd.ach && pd.ach[pd.title] ? pd.title : null, achN: Object.keys(pd.ach || {}).length, skm: Math.round((st.skillMul || 1) * 100) / 100, sid: pd.sid || null, book: st.book || 0, vis: visEq(pd), hair: (pd.look && pd.look.hair) || 'base' };
+    job: jobOf(pd), bori: !!pd.boriJoined, beq: pd.boriJoined ? { bcloth: defOf(pd.beq.bcloth) || null, btoy: defOf(pd.beq.btoy) || null } : null, boriMul: Math.round((st.boriMul || 1) * 100) / 100, cleared: pd.cleared || 0, infBest: pd.infBest || 0, ttl: pd.title && pd.ach && pd.ach[pd.title] ? pd.title : null, achN: Object.keys(pd.ach || {}).length, skm: Math.round((st.skillMul || 1) * 100) / 100, duel: duelSnap(st, pd), sid: pd.sid || null, book: st.book || 0, vis: visEq(pd), hair: (pd.look && pd.look.hair) || 'base' };
   const power = powerOf({ atk: st.atk, hp: st.hp, def: st.def, crit: st.crit, spd: st.spd, bori: pd.boriJoined, boriMul: st.boriMul, sk: skl, skm: st.skillMul }); // 서버 hb_power 와 같은 식 (core/rules.js)
   if (keepP) calcStats();
   return { snap, power };
@@ -81,10 +79,10 @@ export async function pvpLoadMe() { await sbInit(); const { data, error } = awai
 // ---------- 로비 UI ----------
 export function pvpOpen() {
   const saved = loadGame(); if (!saved) { toast(tt('net/pvp.8'), 'warn'); return; }
-  G.pd = saved; G.P = null; calcStats(); G.pvp = null;
+  duelLeave(); G.pd = saved; G.P = null; calcStats(); G.pvp = null;
   $('#title').hidden = true; showHUD(false); G.state = 'pvpLobby'; playBgm('home');
   $('#pvp').hidden = false; $('#pvpSeason').innerHTML = ''; pvpRender(tt('net/pvp.9'));
-  sbInit().then(seasonLoad).then(() => { $('#pvpSeason').innerHTML = seasonBar(); }).then(pvpLoadMe).then(() => { if (!PV.me) pvpNickBox(true); else { pvpUpload().catch(() => { }); pvpTab(PV.tab); } }).catch(e => pvpRender(tt('net/pvp.10', { v1: esc(pvErr(e)) })));
+  sbInit().then(seasonLoad).then(() => { $('#pvpSeason').innerHTML = seasonBar(); }).then(pvpLoadMe).then(async () => { if (!PV.me) { pvpNickBox(true); return; } await pvpUpload().catch(() => { }); await pvpPending(); pvpTab(PV.tab); }).catch(e => pvpRender(tt('net/pvp.10', { v1: esc(pvErr(e)) })));
 }
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function pvpRender(html) {
@@ -97,21 +95,41 @@ function pvpCard(f, btn) {
   const s = f.snap || {}, mine = f.user_id === PV.uid;
   return tt('net/pvp.57', { v1: mine ? ' mine' : '', v2: pvpFaceURL(s.vis || s.eq, s.hair), v3: achTag(s.ttl), v4: jobTag(s.job), v5: esc(f.nickname), v6: mine ? tt('net/pvp.12') : '', v7: s.lv || '?', power: f.power, rating: f.rating, v8: s.atk != null ? tt('net/pvp.56', { atk: s.atk, def: s.def, hp: s.hp, v1: s.enh ? tt('net/pvp.13') + s.enh : '', v2: s.tenh ? tt('net/pvp.14') + s.tenh : '' }) : '', v9: btn || '' });
 }
+/** 전투력 차이 이름표 */
+const pvTier = f => { const k = duelTier(PV.me ? PV.me.power : 1, f.power); return `<i class="pvt t${k + 2}">${[tt('net/pvp.59'), tt('net/pvp.60'), tt('net/pvp.61'), tt('net/pvp.62'), tt('net/pvp.63')][k + 2]}</i>`; };
+/** 오늘의 상대 한 장: 모습·이름·세기·걸린 점수·대결 버튼 */
+function pvMatchCard(f, i) {
+  const s = f.snap || {};
+  return tt('net/pvp.64', { v1: pvpFaceURL(s.vis || s.eq, s.hair), v2: achTag(s.ttl), v3: jobTag(s.job), v4: esc(f.nickname), v5: s.lv || '?', v6: s.aw ? '★' + s.aw : '', power: f.power, v7: pvTier(f), win: f.win, lose: f.lose, i });
+}
+function pvFindHtml(D) {
+  const d = D.def || { n: 0, held: 0 }, nw = PV.news || 0;
+  let h = d.n ? tt('net/pvp.92', { v1: iconURL('i_swords', ICONS.swords), n: d.n, held: d.held, v2: nw ? tt('net/pvp.65', { nw }) : '' }) : '';
+  h += tt('net/pvp.66', { left: D.left });
+  h += PV.list.length ? PV.list.map(pvMatchCard).join('') : tt('net/pvp.67');
+  if (PV.done.length) h += tt('net/pvp.68') + PV.done.map((f, i) => tt('net/pvp.93', { v1: pvpFaceURL((f.snap || {}).vis || (f.snap || {}).eq, (f.snap || {}).hair), v2: esc(f.nickname), v3: f.won == null ? tt('net/pvp.69') : f.won ? tt('net/pvp.70') : tt('net/pvp.71'), i })).join('');
+  return h + tt('net/pvp.72');
+}
 async function pvpTab(t) {
   PV.tab = t; if (!PV.me) return; pvpRender(tt('net/pvp.15'));
   try {
     if (t === 'find') {
-      const { data, error } = await SB.rpc('hb_opponents'); if (error) throw error; PV.list = data || [];
-      pvpRender(PV.list.length ? tt('net/pvp.16') + PV.list.map((f, i) => pvpCard(f, tt('net/pvp.17', { i }))).join('') : tt('net/pvp.18'));
+      const { data, error } = await SB.rpc('hb_pvp_list'); if (error) throw error; const D = data || {}; if (D.me) Object.assign(PV.me, D.me); PV.list = D.list || []; PV.done = D.done || [];
+      pvpRender(pvFindHtml(D));
     } else if (t === 'rank') {
       const { data, error } = await SB.from('hb_fighters').select('user_id,nickname,snap,power,rating,wins,losses').eq('played', true).order('rating', { ascending: false }).order('power', { ascending: false }).limit(50); if (error) throw error;
       pvpRender((data || []).map((f, i) => `<div class="pvr${f.user_id === PV.uid ? ' mine' : ''}"><b>${i + 1}</b>${pvpCard(f)}</div>`).join('') || tt('net/pvp.19'));
     } else if (t === 'log') {
-      const { data, error } = await SB.from('hb_battles').select('attacker,defender,attacker_won,delta,created_at,a:hb_fighters!hb_battles_attacker_fkey(nickname),d:hb_fighters!hb_battles_defender_fkey(nickname)').or(`attacker.eq.${PV.uid},defender.eq.${PV.uid}`).order('created_at', { ascending: false }).limit(30); if (error) throw error;
-      pvpRender((data || []).map(b => { const atk = b.attacker === PV.uid, won = atk ? b.attacker_won : !b.attacker_won, who = atk ? (b.d && b.d.nickname) : (b.a && b.a.nickname); const d = atk ? b.delta : -b.delta;
-        return `<div class="pvl ${won ? 'w' : 'l'}"><b>${won ? tt('net/pvp.20') : tt('net/pvp.21')}</b><span>${atk ? tt('net/pvp.22') : tt('net/pvp.23')} ${esc(who || '?')}</span><i>${d > 0 ? '+' : ''}${d}</i></div>`; }).join('') || tt('net/pvp.24'));
+      const { data, error } = await SB.from('hb_battles').select('attacker,defender,attacker_won,delta,ddelta,created_at,a:hb_fighters!hb_battles_attacker_fkey(nickname),d:hb_fighters!hb_battles_defender_fkey(nickname)').or(`attacker.eq.${PV.uid},defender.eq.${PV.uid}`).order('created_at', { ascending: false }).limit(30); if (error) throw error;
+      pvpSeen(); pvpRender((data || []).map(pvLogRow).join('') || tt('net/pvp.24'));
     }
   } catch (e) { pvpRender(tt('net/pvp.25', { v1: esc(pvErr(e)) })); }
+}
+/** 기록 한 줄: 내가 도전 / 도전받음 */
+function pvLogRow(b) {
+  const atk = b.attacker === PV.uid, won = atk ? b.attacker_won : !b.attacker_won, who = atk ? (b.d && b.d.nickname) : (b.a && b.a.nickname), d = atk ? b.delta : b.ddelta != null ? b.ddelta : -b.delta;
+  const mi = Math.max(0, Math.round((Date.now() - new Date(b.created_at).getTime()) / 60000)), ago = mi < 60 ? tt('net/pvp.73', { mi }) : mi < 1440 ? tt('net/pvp.74', { v1: Math.floor(mi / 60) }) : tt('net/pvp.75', { v1: Math.floor(mi / 1440) });
+  return `<div class="pvl ${won ? 'w' : 'l'}"><b>${won ? tt('net/pvp.20') : tt('net/pvp.21')}</b><span><em>${esc(who || '?')}</em><small>${atk ? tt('net/pvp.76') : won ? tt('net/pvp.77') : tt('net/pvp.78')} · ${ago}</small></span><i>${d > 0 ? '+' : ''}${d}</i></div>`;
 }
 export function pvpNickBox(first) {
   $('#pvpNick').hidden = false; $('#pvpNickNo').hidden = RK.joining === 'entry'; $('#pvpNickCloud').hidden = RK.joining !== 'entry'; const inp = $('#pvpNickIn'); inp.value = PV.me ? PV.me.nickname : ''; $('#pvpNickMsg').textContent = first ? tt('net/pvp.26') : tt('net/pvp.27');
@@ -134,101 +152,64 @@ export function pvpClick(e) {
   if (b.dataset.t) return pvpTab(b.dataset.t);
   const a = b.dataset.pv;
   if (a === 'fight') { const f = PV.list[+b.dataset.i]; if (f) pvpFight(f); }
-  else if (a === 'sync') { b.disabled = true; pvpUpload().then(() => { toast(tt('net/pvp.33'), 'sub'); pvpTab(PV.tab); }).catch(err => toast(pvErr(err), 'warn')).finally(() => b.disabled = false); }
+  else if (a === 'free') { const f = PV.done[+b.dataset.i]; if (f) pvpFree(f); }
   else if (a === 'nick') pvpNickBox(false);
   else if (a === 'adv') { $('#pvp').hidden = true; G.pvp = null; fadeTo(() => startZone(curZone(G.pd))); }
   else if (a === 'title') { $('#pvp').hidden = true; G.pvp = null; showTitle(); }
 }
 
-// ---------- 대전 ----------
-function pvpFight(opp) {
-  $('#pvp').hidden = true;
-  fadeTo(() => startPvpArena(opp), `VS ${opp.nickname}`);
+// ---------- 대전 (싸움은 play/duel.js) ----------
+/** 점수가 걸린 대결: 서버에 대결표를 받고 시작 (한 사람과 하루 한 번) */
+async function pvpFight(opp) {
+  if (PV.busy) return; PV.busy = true;
+  try {
+    const { data, error } = await SB.rpc('hb_pvp_start', { p_defender: opp.user_id }); if (error) throw error;
+    if (!data || !data.ok) { toast(data && data.reason === 'today' ? tt('net/pvp.79') : tt('net/pvp.80'), 'warn'); pvpTab('find'); return; }
+    pvpGo(opp, { match: data.match, win0: data.win, lose0: data.lose });
+  } catch (e) { toast(pvErr(e), 'warn'); } finally { PV.busy = false; }
 }
-function startPvpArena(opp) {
-  G.pvp = { opp, t: PVP_TIME, over: false }; G.inf = null; G.auto = false; G.autoMove = null;
-  G.zone = 0; G.world = buildWorld(0); const W = G.world;
-  G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
-  G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.exitOpen = false; G.spawnT = 99; G.ult = null; G.pendingEvent = null;
-  G.P = null; calcStats(); G.P = newPlayer(W.start.x, W.start.y); G.P.fy = -1; G.P.dir = 'up'; G.bori = null; G.buddy = null;
-  let rx = W.start.x, ry = W.start.y - 110;
-  for (let k = 0; k < 20 && W.solids.some(s => Math.hypot(rx - s.x, ry - s.y) < s.r + 10); k++) { rx = W.start.x + rand(-60, 60); ry = W.start.y - rand(90, 140); }
-  G.boss = spawnRival(opp, rx, ry);
-  G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
-  G.state = 'play'; showHUD(true); playBgm('boss'); banner(tt('net/pvp.34'), tt('net/pvp.35', { nickname: opp.nickname }), 'boss'); sfx('boss');
-  bubble(G.P, choice([tt('net/pvp.36'), tt('net/pvp.37'), tt('net/pvp.38')]), 1.8);
+const pvpFree = opp => pvpGo(opp, { free: true });
+function pvpGo(opp, o) { $('#pvp').hidden = true; $('#pvpRes').hidden = true; fadeTo(() => { showHUD(true); startDuel(opp, Object.assign({ me: PV.me }, o)); playBgm('boss'); }); }
+const PEND = 'hb_pvp_pend';
+/** 결과를 못 보낸 대결이 있으면 다시 보냄 (인터넷이 끊겼을 때) */
+async function pvpPending() { let p = null; try { p = JSON.parse(localStorage.getItem(PEND) || 'null'); } catch (e) { } if (!p) return; await pvpSend(p).catch(() => { }); }
+async function pvpSend(p) {
+  try { localStorage.setItem(PEND, JSON.stringify(p)); } catch (e) { }
+  const { data, error } = await SB.rpc('hb_pvp_finish', { p_match: p.m, p_won: p.w, p_log: p.l }); if (error) throw error;
+  try { localStorage.removeItem(PEND); } catch (e) { } return data || {};
 }
-function spawnRival(opp, x, y) {
-  const S = opp.snap; const m = { name: tt('net/pvp.35', { nickname: opp.nickname }), ai: 'rival', boss: true, xp: 0, gold: [0, 0], col: '#ff7ab8', drops: [] };
-  const e = { type: 'rival', rival: true, snap: S, nick: opp.nickname, m, x, y, hp: Math.round(S.hp * 1.6), maxHp: Math.round(S.hp * 1.6), atk: S.atk, def: S.def, spd: 58 * (S.spd || 1), r: 6, h: 22, w: 14, sc: 1, boss: true, col: '#ff7ab8',
-    t: 0, atkCd: 1e9, kbx: 0, kby: 0, stun: 0, slow: 0, fear: 0, confuse: 0, mental: 0, flash: 0, wx: 0, wy: 0, wT: 0, st: 'idle', stT: 0, spawnT: 1.3, id: ++G.eid, fly: false, face: 1, hopY: 0,
-    cdS: 1.5, cdN: 3, cdF: 6, cdU: 20, swCd: 1, cast: null, mv: 0, ang: -Math.PI / 2, lx: x, ly: y, ultUsed: 0 };
-  G.enemies.push(e); return e;
-}
-function rivalHit(e, mul) { const S = e.snap; let raw = S.atk * mul * 1.25 * rand(0.9, 1.1); if (Math.random() < S.crit) { raw *= S.critMul; addText(G.P.x, G.P.y - 32, tt('net/pvp.39'), 'crit'); } return raw; }
-AI.rival = function (e, dt, sp, dP) {
-  const S = e.snap, sk2 = S.sk || {}, w = S.w || { mul: 1, rate: 1.5, reach: 14, arc: 100 }, P = G.P;
-  e.cdS -= dt; e.cdN -= dt; e.cdF -= dt; e.cdU -= dt; e.swCd -= dt;
-  if (e.cast) { e.cast.t -= dt; if (e.cast.t <= 0) { const c = e.cast; e.cast = null; c.go(); } return; }
-  const a = Math.atan2(P.y - e.y, P.x - e.x); e.ang = a; e.face = Math.cos(a) > 0 ? 1 : -1;
-  const reach = (w.reach || 14) + 6;
-  if (sk2.menhera && e.cdU <= 0 && (e.hp < e.maxHp * 0.55 || e.t > 30)) {
-    e.cdU = [40, 35, 30, 25][sk2.menhera - 1] || 40; bubble(e, tt('net/pvp.40'), 1.4); G.fx.push({ k: 'ring', x: e.x, y: e.y - 10, r: 60, col: '#b45cff', t: 0, dur: 1.3 });
-    e.cast = { t: 1.4, go: () => { G.flash = 0.25; G.shake = 8; word(e.x, e.y - 30, tt('net/pvp.41'), '#b45cff', 2); const dmg = Math.round(G.st.hp * (0.12 + 0.05 * sk2.menhera)); pvpTrueHurt(dmg); for (let i = 0; i < 20; i++) G.parts.push({ x: G.cam.x + rand(0, VW), y: G.cam.y + rand(-20, VH * 0.6), vx: rand(-10, 10), vy: rand(30, 70), life: rand(1, 1.6), max: 1.6, col: choice(['#b45cff', '#ff7ab8']), sz: 3, grav: 20, heart: true }); } };
-    return;
-  }
-  if (sk2.flash && e.cdF <= 0 && dP < 50) {
-    e.cdF = 10; bubble(e, tt('net/pvp.42'), 1); G.fx.push({ k: 'circle', x: e.x, y: e.y, r: 44, t: 0, dur: 0.7 });
-    e.cast = { t: 0.7, go: () => { G.shake = 5; sfx('slam'); G.fx.push({ k: 'ring', x: e.x, y: e.y - 6, r: 44, col: '#7ec8ff', t: 0, dur: 0.4 }); if (Math.hypot(P.x - e.x, P.y - e.y) < 48) hurtPlayer(rivalHit(e, 1.5 + 0.3 * (sk2.flash - 1)), e); } };
-    return;
-  }
-  if (sk2.nag && e.cdN <= 0 && dP < 140 && dP > 30) {
-    e.cdN = 6; bubble(e, choice([tt('net/pvp.43'), tt('net/pvp.44')]), 0.9);
-    e.cast = { t: 0.35, go: () => { const n = 4 + sk2.nag; for (let i = 0; i < n; i++) { shootAt(e, 'note', a + (i - (n - 1) / 2) * 0.16, 95); G.projs[G.projs.length - 1].dmg = S.atk * (0.9 + 0.15 * (sk2.nag - 1)); } sfx('pop'); } };
-    return;
-  }
-  if (sk2.smash && e.cdS <= 0 && dP < reach + 8) {
-    e.cdS = 3.5; const fx = e.x + Math.cos(a) * 12, fy = e.y + Math.sin(a) * 10; G.fx.push({ k: 'circle', x: fx, y: fy, r: 16, t: 0, dur: 0.45 });
-    e.cast = { t: 0.45, go: () => { sfx('punch'); G.shake = 3; if (Math.hypot(P.x - fx, P.y - fy) < 20) hurtPlayer(rivalHit(e, 2.2 + 0.4 * (sk2.smash - 1)), e); } };
-    return;
-  }
-  if (w.style === 'throw') {
-    if (dP > (w.reach || 120) * 0.8) moveToward(e, P.x, P.y, sp, dt); else if (dP < 50) { e.x -= Math.cos(a) * sp * 0.6 * dt; e.y -= Math.sin(a) * sp * 0.6 * dt; }
-    if (dP < (w.reach || 120) + 10 && e.swCd <= 0) { e.swCd = 1 / Math.min(2, (w.rate || 2) * (1 + 0.03 * (sk2.fist || 0))); shootAt(e, 'card', a, 210); const pj = G.projs[G.projs.length - 1]; pj.dmg = rivalHit(e, (w.mul || 1) * (1 + 0.1 * (sk2.fist || 0))) / PVP_MUL * PVP_MUL; pj.life = (w.reach || 120) / 210 + 0.1; pj.r = 4; }
-    e.mv = Math.hypot(e.x - e.lx, e.y - e.ly) / Math.max(dt, 1e-3); e.lx = e.x; e.ly = e.y; return;
-  }
-  if (dP > reach - 2) { moveToward(e, P.x, P.y, sp, dt); if (dP < 60) { const s = Math.sin(e.t * 1.7) * sp * 0.4 * dt; e.x += -Math.sin(a) * s; e.y += Math.cos(a) * s; } }
-  else if (e.swCd <= 0) {
-    const fl = sk2.fist || 0; e.swCd = 1 / Math.min(2, (w.rate || 1.5) * (1 + 0.03 * fl));
-    G.fx.push({ k: 'swing', ent: e, x: e.x, y: e.y - 8, a, reach: w.reach || 14, arc: (w.arc || 100) * Math.PI / 180, t: 0, dur: 0.18, style: w.style, wpn: w.id, side: (e.side ^= 1) });
-    hurtPlayer(rivalHit(e, (w.mul || 1) * (1 + 0.1 * fl)), e);
-  }
-  e.mv = Math.hypot(e.x - e.lx, e.y - e.ly) / Math.max(dt, 1e-3); e.lx = e.x; e.ly = e.y;
-};
-function pvpTrueHurt(dmg) {
-  const P = G.P; if (G.state !== 'play') return; P.hp -= dmg; P.flash = 0.2; addText(P.x, P.y - 24, dmg, 'hurt'); sfx('hurt');
-  bubble(P, choice([tt('net/pvp.45'), tt('net/pvp.46'), tt('net/pvp.47')]), 1.2); if (P.hp <= 0) { P.hp = 0; playerDie(); }
-}
-export function pvpUpdate(dt) {
-  const V = G.pvp; if (!V || V.over || G.state !== 'play') return;
-  V.t -= dt; if (V.t <= 0) { V.t = 0; const r = G.boss; const mine = G.P.hp / G.st.hp, theirs = r ? r.hp / r.maxHp : 0; pvpEnd(mine >= theirs, tt('net/pvp.48')); }
-}
-export async function pvpEnd(won, why) {
-  const V = G.pvp; if (!V || V.over) return; V.over = true; G.state = 'pvpEnd'; INP.atk = false; dailyAdd('pvp');
-  if (won && G.boss) { const r = G.boss; r.dead = true; r.deadT = 0.25; burst(r.x, r.y - 10, '#ff7ab8', 30, 120); }
-  if (won) G.pd.stats.pvpW = (G.pd.stats.pvpW || 0) + 1;
-  sfx(won ? 'lvl' : 'hurt'); const gold = won ? 40 + G.pd.lv * 3 : 10; G.pd.gold += gold; saveGame();
-  $('#pvpRes').hidden = false; $('#pvpResT').textContent = won ? tt('net/pvp.49') : tt('net/pvp.50'); $('#pvpResT').className = won ? 'w' : 'l';
-  $('#pvpResS').innerHTML = tt('net/pvp.51', { v1: why ? esc(why) + '<br>' : '', v2: esc(V.opp.nickname), gold });
-  try { const { data, error } = await SB.rpc('hb_report_battle', { p_defender: V.opp.user_id, p_won: won }); if (error) throw error; const d = data && data.delta; $('#pvpDelta').textContent = tt('net/pvp.52', { v1: d >= 0 ? '+' : '', d, rating: data.rating }); pvpLoadMe().catch(() => { }); }
-  catch (e) { $('#pvpDelta').textContent = tt('net/pvp.53') + pvErr(e); }
+export async function pvpEnd(won) {
+  const V = G.pvp; if (!V || V.over) return; V.over = true; G.state = 'pvpEnd'; INP.atk = false; dailyAdd('pvp'); const pd = G.pd = V.A.pd;
+  let gold = 0, stones = 0;
+  if (!V.free) { if (won) pd.stats.pvpW = (pd.stats.pvpW || 0) + 1; gold = Math.round(dailyGold(pd) * (won ? 1 : 0.3)); stones = won ? 10 : 3; pd.gold += gold; pd.stones = (pd.stones || 0) + stones; saveGame(); }
+  sfx(won ? 'open' : 'hurt'); $('#pvpRes').hidden = false; $('#pvpResT').textContent = won ? tt('net/pvp.49') : tt('net/pvp.50'); $('#pvpResT').className = won ? 'w' : 'l';
+  const rounds = V.log.map((r, i) => tt('net/pvp.81', { v1: r.w ? 'w' : 'l', v2: i + 1, v3: r.w ? tt('net/pvp.20') : tt('net/pvp.21'), t: r.t })).join('');
+  $('#pvpResS').innerHTML = `<span class="prvs">${esc(V.A.nick)} <em>${V.win[0]} : ${V.win[1]}</em> ${esc(V.B.nick)}</span>${V.gave ? tt('net/pvp.82') : ''}${rounds ? `<span class="prr">${rounds}</span>` : ''}`
+    + (V.free ? tt('net/pvp.83') : tt('net/pvp.84', { gold, stones }));
+  $('#pvpResB').innerHTML = V.free ? tt('net/pvp.85') : tt('net/pvp.86');
+  if (V.free) return;
+  try {
+    const d = await pvpSend({ m: V.match, w: won, l: V.log }), el = $('#pvpDelta');
+    if (d.ok === false) { el.textContent = d.reason === 'odd' ? tt('net/pvp.87') : tt('net/pvp.88'); return; }
+    el.innerHTML = tt('net/pvp.89', { rating: d.rating, v1: d.delta >= 0 ? 'up' : 'dn', v2: d.delta >= 0 ? '+' : '', delta: d.delta }); if (PV.me) PV.me.rating = d.rating; pvpLoadMe().catch(() => { });
+  } catch (e) { $('#pvpDelta').textContent = tt('net/pvp.90'); }
 }
 export function pvpResClick(e) {
   const b = e.target.closest('[data-pr]'); if (!b) return; sfx('select'); $('#pvpRes').hidden = true; const opp = G.pvp && G.pvp.opp;
-  if (b.dataset.pr === 'again' && opp) pvpFight(opp);
-  else { G.pvp = null; G.enemies = []; G.boss = null; showHUD(false); G.state = 'pvpLobby'; $('#pvp').hidden = false; playBgm('home'); pvpTab('find'); }
+  if (b.dataset.pr === 'again' && opp) pvpFree(opp);
+  else { duelLeave(); showHUD(false); G.state = 'pvpLobby'; $('#pvp').hidden = false; playBgm('home'); pvpTab('find'); }
 }
-export function pvpForfeit() { if (!G.pvp || G.pvp.over) return; confirmBox(tt('net/pvp.54'), () => pvpEnd(false, tt('net/pvp.55'))); }
+// ---------- 도전받은 소식 (로비 「도전」 탭 점) ----------
+const SEEN = 'hb_pvp_seen';
+function pvpSeen() { PV.news = 0; try { localStorage.setItem(SEEN, new Date().toISOString()); } catch (e) { } }
+function pvpDot() { const n = PV.news, tab = document.querySelector('#tnav [data-nav="play"]'), el = document.getElementById('tPvp'); if (tab && !tab.querySelector('.dot')) tab.classList.toggle('bddot', n > 0); if (el) { el.classList.toggle('bddot', n > 0); if (n) /** @type {HTMLElement} */ (el.querySelector('small')).textContent = pvpNewsTxt(); } }
+/** 로비 PvP 칸 글: 새로 도전받은 수 (없으면 빈 글) */
+export const pvpNewsTxt = () => (PV.news ? tt('net/pvp.91', { news: PV.news }) : '');
+/** 마지막으로 본 뒤 누가 도전했는지 셈 → 로비 도전 탭 점·PvP 칸 글 */
+export async function pvpNews() {
+  if (FORCE_EASY) return; let at = null; try { at = localStorage.getItem(SEEN); } catch (e) { } if (!at) { pvpSeen(); return; }
+  try { await sbInit(); const { data, error } = await SB.from('hb_battles').select('attacker_won,created_at').eq('defender', PV.uid).gt('created_at', at).limit(50); if (error) return; PV.news = (data || []).length; pvpDot(); } catch (e) { }
+}
 
 // ---------- 그리기 ----------
 function heeSetFor(eq, hair) { const keep = G.pd; G.pd = /** @type {SaveData} */ (/** @type {unknown} */ ({ eq, look: { hair } })); /* 초상화 렌더용 임시 세이브 */ try { return heeSet(); } finally { G.pd = keep; } }
@@ -236,6 +217,7 @@ export function pvpFaceURL(eq, hair) {
   try { const set = heeSetFor(eq && ITEMS[eq.hat] && ITEMS[eq.armor] && ITEMS[eq.shoes] && ITEMS[eq.bag] ? eq : newPD().eq, hair); const s = set.down[0]; const o = mkCanvas(s.W * 4, s.H * 4), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(s.n, 0, 0, s.W * 4, s.H * 4); return o.toDataURL(); } catch (e) { return ''; }
 }
 export function drawRival(e) {
+  if (e.duel) { drawDuelist(e); return; } // PvP 상대는 나와 같은 자세로 (play/duel.js)
   let eq = e.snap.vis || e.snap.eq; if (!eq || !ITEMS[eq.hat] || !ITEMS[eq.armor] || !ITEMS[eq.shoes] || !ITEMS[eq.bag]) eq = newPD().eq;
   const set = heeSetFor(eq, e.snap.hair); const d = dirOf(Math.cos(e.ang), Math.sin(e.ang)); const arr = set[d === 'left' ? 'right' : d];
   let s = arr[0]; if (e.mv > 8 && !e.cast) { const fi = Math.floor(e.t * 8) % 4; s = arr[[1, 0, 2, 0][fi]]; }

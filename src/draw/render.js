@@ -162,7 +162,7 @@ export function renderGame() {
   // draw list
   const L = [];
   for (const d of W.decor) { const w = d.img.width, h = d.img.height; if (d.x + w / 2 < cx - 4 || d.x - w / 2 > cx + VW + 4 || d.y < cy - 4 || d.y - h > cy + VH + 4) continue; L.push({ y: d.y, f: () => ctx.drawImage(d.img, Math.round(d.x - w / 2), Math.round(d.y - h)) }); }
-  L.push({ y: W.gate.y, f: drawGate });
+  if (!G.pvp) L.push({ y: W.gate.y, f: drawGate });
   for (const d of G.drops) L.push({ y: d.y, f: () => drawDrop(d) });
   for (const e of G.enemies) L.push({ y: e.y, f: () => drawEnemy(e) });
   if (G.bori && !G.bori.hidden) L.push({ y: G.bori.y, f: () => { shadow(G.bori.x, G.bori.y, 10); drawBoriAt(G.bori.x, G.bori.y, G.bori.run ? 'run' : 'sit', G.bori.face, G.bori.t + G.time, { pant: isOnPhone() || G.state === 'menu', jump: G.bori.jump > 0 ? Math.round(Math.sin(G.bori.jump * 12) * 3 + 3) : 0 }); } });
@@ -172,7 +172,7 @@ export function renderGame() {
   L.push({ y: G.P.y, f: drawPlayer });
   L.sort((a, b) => a.y - b.y); for (const o of L) o.f();
   // projectiles
-  for (const p of G.projs) drawProj(p);
+  for (const p of G.projs) { if (p.foe) { const r = Math.round((p.r || 5) + 4); ctx.globalAlpha = 0.22; pc(p.x, p.y, r, '#ff3a5a'); ctx.globalAlpha = 0.9; pRingE(p.x, p.y, r, r, '#ff3a5a'); ctx.globalAlpha = 1; } drawProj(p); } // foe = PvP 상대 탄: 붉은 고리
   // fx
   for (const f of G.fx) drawFx(f);
   // particles
@@ -222,7 +222,7 @@ function drawPlayer() {
   drawHeeAt(P.x, P.y, pose, P.dir, phone ? G.time : P.walkT, { white: P.flash > 0, alpha: blink ? 0.45 : 1 });
   if (P.shield > 0) { ctx.globalAlpha = 0.45 + 0.2 * Math.sin(G.time * 5); pRingE(P.x, P.y - 10, 11, 13, '#ffd1e6'); pRingE(P.x, P.y - 10, 10, 12, '#ffffff'); ctx.globalAlpha = 1; } // 새신부 서약 보호막
   if (P.taste > 0 && G.state === 'play') { const full = P.taste >= 100; fr(P.x - 9, P.y + 3, 18, 3, '#2b1b24'); fr(P.x - 8, P.y + 4, Math.round(16 * P.taste / 100), 1, full ? (Math.floor(G.time * 8) % 2 ? '#ffd84a' : '#ffffff') : '#7ec8ff'); } // 낚시왕 손맛 게이지
-  if (G.ult && G.ult.t < 1.2) { for (let i = 0; i < 6; i++) { const a = G.time * 4 + i * 1.05; fr(P.x + Math.cos(a) * 11, P.y - 10 + Math.sin(a) * 6, 2, 2, i % 2 ? '#ff7ab8' : '#b45cff'); } }
+  if (G.ult && !G.ult.by && G.ult.t < 1.2) { for (let i = 0; i < 6; i++) { const a = G.time * 4 + i * 1.05; fr(P.x + Math.cos(a) * 11, P.y - 10 + Math.sin(a) * 6, 2, 2, i % 2 ? '#ff7ab8' : '#b45cff'); } }
 }
 function drawEnemy(e) {
   if (e.rival) return drawRival(e);
@@ -282,7 +282,7 @@ function drawProj(p) {
   else if (p.k === 'confetti') { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); ctx.fillStyle = '#2b1b24'; ctx.fillRect(-2, -2, 4, 4); ctx.fillStyle = p.col; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
 }
 function drawFx(f) {
-  const p = f.t / f.dur, P = G.P;
+  const p = f.t / f.dur, P = f.by || G.P; // by = PvP 상대가 쓴 효과
   switch (f.k) {
     case 'swing': {
       const O = f.ent || P;
@@ -351,7 +351,7 @@ function renderScreen() {
   if (G.P && G.P.hp < G.st.hp * 0.25 && G.state === 'play') { const pa = 0.25 + Math.sin(G.time * 6) * 0.12; const lg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.3, cw / 2, ch / 2, Math.max(cw, ch) * 0.7); lg.addColorStop(0, 'rgba(255,0,40,0)'); lg.addColorStop(1, `rgba(255,0,40,${pa})`); ctx.fillStyle = lg; ctx.fillRect(0, 0, cw, ch); }
   const U = S;
   // gate label
-  if (!G.tower && !G.dboss && !G.raid && !G.plaza && !G.walk) { const [x, y] = W2S(W.gate.x, W.gate.y - 49); if (y > -20 && y < ch + 20) txt(!isChLast(G.zone) ? '→ ' + ZONES[G.zone].next : tt('draw/render.1'), x, y, U * 4.2, G.exitOpen ? '#7a3a1a' : '#9a8a8a', null, 'center'); }
+  if (!G.tower && !G.dboss && !G.raid && !G.plaza && !G.walk && !G.pvp) { const [x, y] = W2S(W.gate.x, W.gate.y - 49); if (y > -20 && y < ch + 20) txt(!isChLast(G.zone) ? '→ ' + ZONES[G.zone].next : tt('draw/render.1'), x, y, U * 4.2, G.exitOpen ? '#7a3a1a' : '#9a8a8a', null, 'center'); }
   if (W.mainGate) { const [x, y] = W2S(W.mainGate.x, W.mainGate.y - 49); if (y < ch + 20) txt(tt('draw/render.2'), x, y, U * 4, '#a03040'); }
   // texts
   for (const t of G.texts) {
@@ -371,7 +371,7 @@ function renderScreen() {
     else if (f.k === 'lvl') { const [x, y] = W2S(f.x, f.y - 36 - p * 10); ctx.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; txt('LEVEL UP!', x, y, U * 7, '#ffd84a', '#2b1b24'); ctx.globalAlpha = 1; }
   }
   // enemy status
-  for (const e of G.enemies) if (e.rival && !e.dead && e.spawnT <= 0) { const [x, y] = W2S(e.x, e.y - 30); txt(e.nick, x, y, U * 3.6, '#ffd1e6', '#2b1b24'); achNameTag(e.snap, x, y, U); }
+  for (const e of G.enemies) if (e.rival && !e.duel && !e.dead && e.spawnT <= 0) { const [x, y] = W2S(e.x, e.y - 30); txt(e.nick, x, y, U * 3.6, '#ffd1e6', '#2b1b24'); achNameTag(e.snap, x, y, U); }
   if (G.buddy && G.buddy.spawnT <= 0) { const [x, y] = W2S(G.buddy.x, G.buddy.y - 30); txt('🤝' + G.buddy.nick, x, y, U * 3.4, '#d6f5ff', '#2b1b24'); achNameTag(G.buddy.snap, x, y, U); }
   for (const e of G.enemies) { if (e.dead || e.spawnT > 0) continue; const [x, y] = W2S(e.x, e.y - (e.hopY || 0) - e.h - 6); if (e.mental > 0 || e.confuse > 0) txt(Math.floor(G.time * 3) % 2 ? '@_@' : '?!', x, y, U * 4, '#ff7ab8', '#2b1b24'); else if (e.panic > 0) { txt(Math.floor(G.time * 4) % 2 ? tt('draw/render.3') : tt('draw/render.4'), x, y - Math.abs(Math.sin(G.time * 10)) * U * 2, U * 4.2, '#7ec8ff', '#2b1b24'); const [sx, sy] = W2S(e.x + e.w * 0.4, e.y - e.h * 0.8); ctx.fillStyle = '#9fe8ff'; ctx.fillRect(sx, sy + ((G.time * 30) % 6) * U * 0.5, U * 1.4, U * 2); } else if (e.fear > 0) txt('!!', x, y, U * 4.5, '#ffd84a', '#2b1b24'); }
   if (G.plaza || (G.dboss && G.dboss.party)) plazaOverlay(U);
@@ -384,7 +384,7 @@ function renderScreen() {
   }
   // indicator
   let tgt = null, lab = '';
-  if (G.boss && !G.boss.dead) { tgt = G.boss; lab = 'BOSS'; } else if (G.exitOpen) { tgt = { x: W.gate.x, y: W.gate.y - 10 }; lab = tt('draw/render.5'); }
+  if (G.boss && !G.boss.dead && !G.pvp) { tgt = G.boss; lab = 'BOSS'; } else if (G.exitOpen) { tgt = { x: W.gate.x, y: W.gate.y - 10 }; lab = tt('draw/render.5'); }
   if (tgt && G.state === 'play') {
     const [x, y] = W2S(tgt.x, tgt.y - 10); const m = 26 * DPR;
     const top = (G.boss ? 160 : 130) * DPR, bot = ch - 200 * DPR;
@@ -406,7 +406,7 @@ function drawUlt() { // 12/21 사용자 「대사 좔좔 말고 희수가 제자
   const U = G.ult, t = U.t, cw = cv.width, ch = cv.height, T0 = 0.95, ev = U.evo;
   const a = t < T0 ? Math.min(0.72, t / 0.45 * 0.72) : Math.max(0, 0.72 * (1 - (t - T0) / (U.dur - T0)));
   ctx.fillStyle = ev ? `rgba(22,0,18,${Math.min(0.85, a * 1.15)})` : `rgba(40,6,56,${a})`; ctx.fillRect(0, 0, cw, ch);
-  const [hx, hy] = W2S(G.P.x, G.P.y - 12), base = Math.min(cw, ch), c1 = ev ? '255,58,106' : '255,122,184', c2 = ev ? '122,47,192' : '180,92,255';
+  const O = U.by || G.P, [hx, hy] = W2S(O.x, O.y - 12), base = Math.min(cw, ch), c1 = ev ? '255,58,106' : '255,122,184', c2 = ev ? '122,47,192' : '180,92,255';
   // 모으기: 희수 둘레 기운이 커지며 떨림 + 바깥에서 빨려 드는 줄
   if (t < T0) {
     const q = t / T0, rr = base * (0.06 + q * 0.12) * (1 + Math.sin(t * 40) * 0.06);
