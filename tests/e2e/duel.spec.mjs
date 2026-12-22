@@ -80,7 +80,7 @@ test('대결: 연습은 서버에 안 보냄 · 기권은 패배로 · 결과를
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hb_pvp_pend')))).toMatchObject({ m: 'm-1', w: false });
   // 연습: 서버 호출 없음
   await page.evaluate(() => { __rpc.hb_pvp_finish = __ok; __calls.length = 0; }); await page.click('[data-pr=again]'); await toFight(page); expect(await page.evaluate(() => G.pvp.free)).toBe(true);
-  const st = await page.evaluate(() => G.pd.stones || 0); await page.locator('#duelGive').dispatchEvent('pointerdown'); await page.click('#cfYes'); await expect(page.locator('#pvpResS')).toContainText('점수는 그대로'); expect(await page.evaluate(() => [__calls.length, G.pd.stones || 0])).toEqual([0, st]);
+  const st = await page.evaluate(() => { achvCheck(); return G.pd.stones || 0; }); /* 1초마다 도는 업적 보상이 그 사이 들어오면 연습 보상으로 착각하니 먼저 받음 */ await page.locator('#duelGive').dispatchEvent('pointerdown'); await page.click('#cfYes'); await expect(page.locator('#pvpResS')).toContainText('점수는 그대로'); expect(await page.evaluate(() => [__calls.length, G.pd.stones || 0])).toEqual([0, st]);
   // PvP 를 다시 열면 못 보낸 결과를 보냄
   await page.click('[data-pr=lobby]'); await page.click('[data-pv=title]'); await page.evaluate(() => { document.querySelector('#title').hidden = true; pvpOpen(); });
   await page.waitForFunction(() => !localStorage.getItem('hb_pvp_pend')); expect(await page.evaluate(() => __calls.filter(c => c[0] === 'finish').length)).toBe(1);
