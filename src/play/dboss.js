@@ -46,6 +46,19 @@ export const dbossOpen = (pd, id) => dbossLvOk(pd, id) && dbossChOk(pd, id);
 export const dbossClr = (pd, id) => (dbOf(pd).clr[id] || 0);
 /** 도전 횟수 1번 쓰기 (파티 출발 때 — 혼자일 땐 dbossGo) */
 export function dbossUse(pd, id) { const d = dbOf(pd); d.t[id] = (d.t[id] || 0) + 1; }
+/** 들어갈 수 있는데 아직 한 번도 안 가 본 던전 (12/22 「만들어 둔 던전을 잘 안 감」): 로비 NEW 표시·장 클리어 화면 안내 */
+export const dbossNew = pd => Object.keys(DUNGEONS).filter(id => dbossOpen(pd, id) && !dbOf(pd).seen[id] && !dbossClr(pd, id));
+/** 장을 깬 화면(THE END)의 버튼 줄 맨 위에 「새 보스 던전」 카드. leave = 화면을 닫고 진행을 저장하는 일 */
+export function dbossEndCard(c, leave) {
+  const id = FORCE_EASY ? '' : dbossNew(G.pd).find(k => DUNGEONS[k].ch === c); if (!id) return; const D = DUNGEONS[id];
+  const b = document.createElement('button'); b.className = 'edg'; b.id = 'eDg'; b.type = 'button';
+  b.innerHTML = tt('play/dboss.38', { v1: raidBossURL(D.boss), v2: esc(D.name) });
+  b.onclick = () => { sfx('select'); leave(); showTitle(); dbossLobby(id); };
+  $('#endBtns').prepend(b);
+}
+let nudged = false;
+/** 자동사냥으로 회차를 계속 도는 사람은 장 클리어 화면을 안 보니 한 번만 알려 줌 */
+export function dbossNudge() { if (nudged || FORCE_EASY) return; const n = dbossNew(G.pd).length; if (!n) return; nudged = true; setTimeout(() => toast(tt('play/dboss.39', { n }), 'item r4'), 3500); }
 const setItems = def => Object.keys(def.items);
 const legIds = def => setItems(def).filter(k => def.items[k].rar === 3);
 const mythIds = def => setItems(def).filter(k => def.items[k].rar === 4 || def.items[k].rar === 5);
@@ -160,8 +173,8 @@ export function dbossBoot() {
     else if (a === 'pcancel') { partyCancelQ(); dbossInfo(DB.id); } else if (a === 'close') { partyCancelQ(); $('#dboss').hidden = true; } });
   $('#dbossRes').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-dr]'); if (b) dbossResAct(b.getAttribute('data-dr')); });
 }
-/** 로비 「도전」 바로가기: 광장의 그 던전 지역 광장으로 (id = 던전 = 지역 광장 키) */
+/** 로비 「도전」 바로가기: 광장의 그 던전 지역 광장으로 (id = 던전 = 지역 광장 키). 도착하면 입장 창이 저절로 뜸 (12/22 — 보스 문까지 걸어가지 않아도 됨) */
 export function dbossLobby(id = 'ev') { const pd = loadGame(), def = DUNGEONS[id]; if (!pd || !def) return;
   if (!dbossLvOk(pd, id)) { toast(tt('play/dboss.21', { lv: def.lv }), 'warn'); return; }
   if (!dbossChOk(pd, id)) { toast(tt('play/dboss.24', { ch: def.chNeed }), 'warn'); return; }
-  plazaOpen(def.rg || id); }
+  plazaOpen(def.rg || id, id); }

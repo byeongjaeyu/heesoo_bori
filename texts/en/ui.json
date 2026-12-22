@@ -386,5 +386,6 @@
  "ui/menu.253": "<div class=\"invg\" id=\"eqgrid\"><div class=\"invhd\"><b>My {v1} ({length})</b><small>{v2}</small></div><div class=\"invcells\">",
  "ui/menu.254": "<div class=\"eqsets{v1}\"><button class=\"eqth\" data-m=\"eqsets\"><b>Set Effects</b><small>{v2}</small><i>{v3}</i></button><div class=\"eqsl\">",
  "ui/hud.28": "Grit {n}",
- "ui/lobby.120": "The more Heesu falls, the tougher she gets.<br><b class=\"grit\">Grit {gn} · ATK +{ga}% · damage taken -{gc}%</b>"
+ "ui/lobby.120": "The more Heesu falls, the tougher she gets.<br><b class=\"grit\">Grit {gn} · ATK +{ga}% · damage taken -{gc}%</b>",
+ "ui/lobby.121": "{nw} new"
 }

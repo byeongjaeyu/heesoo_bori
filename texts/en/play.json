@@ -378,5 +378,7 @@
  "play/zone.59": "I'm not leaving like this!",
  "play/zone.60": "You picked the wrong day.",
  "play/drops.16": "{name} equipped! Stronger than what you had",
- "play/skills.24": "Learned {name}! Tap again to use it"
+ "play/skills.24": "Learned {name}! Tap again to use it",
+ "play/dboss.38": "<img src=\"{v1}\" alt=\"\"><span><small>A new boss dungeon is open</small><b>{v2}</b></span><i>Go</i>",
+ "play/dboss.39": "{n} boss dungeons you have not tried · Lobby → Battle"
 }

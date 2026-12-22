@@ -406,3 +406,46 @@ test('보스 던전 8: 희수 광장 셋째 줄 오른쪽 문 → 설날 마당 
   await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('설날 마당 광장으로');
   expect(await page.evaluate(() => G.pd.dboss.clr.holi)).toBe(1);
 });
+
+test('보스 던전으로 데려가기: 안 가 본 던전 NEW · 도착하면 입장 창이 바로 · 장 클리어 화면 카드 · 레벨 30 알림', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 2, boriJoined: true, ch2: { zone: 4, cleared: 1 }, walk: { day: '2000-01-01', n: 9, st: 0, tot: 0, clr: 0 } });
+  await plazaIn(page);
+  expect(await page.evaluate(() => dbossNew(loadGame()))).toEqual(['ev', 'sea']);
+  await expect(page.locator('#tPlay .dot')).toHaveCount(1);
+  await page.click('#tPlay');
+  await expect(page.locator('#tDg .tnew')).toHaveText('NEW');
+  await expect(page.locator('#tDg small')).toHaveText('안 가 본 곳 2');
+  await page.screenshot({ path: 'test-results/shots/dgnew-play.png' });
+  await page.click('#tDg');
+  await expect(page.locator('.tdg .tnew')).toHaveCount(2);
+  const nb = await page.evaluate(() => { const t = document.querySelector('#tDboss .tnew').getBoundingClientRect(), h = document.querySelector('#tDgBack').getBoundingClientRect(), n = document.querySelector('#tDboss b').getBoundingClientRect(); return { head: t.top - h.bottom, name: n.top - t.bottom, right: innerWidth - document.querySelector('#tDboss2 .tnew').getBoundingClientRect().right }; });
+  expect(nb.head).toBeGreaterThanOrEqual(2); expect(nb.name).toBeGreaterThanOrEqual(-2); expect(nb.right).toBeGreaterThanOrEqual(4);
+  await page.waitForTimeout(300); await page.screenshot({ path: 'test-results/shots/dgnew-list.png' });
+  // 고르면 지역 광장에 도착하자마자 입장 창 (보스 문까지 안 걸어도 됨, 파티 버튼도 보임)
+  await page.click('#tDboss2');
+  await expect(page.locator('#dboss')).toBeVisible({ timeout: 8000 });
+  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.ok])).toEqual(['sea', true]);
+  await expect(page.locator('[data-db="party"]')).toBeVisible();
+  // 닫으면 다시 안 뜸
+  await page.click('#dboss [data-db="close"]'); await page.waitForTimeout(400);
+  await expect(page.locator('#dboss')).toBeHidden();
+  // 한 번 들어가면 NEW 가 없어짐
+  await page.evaluate(() => { const pd = loadGame(); pd.dboss = pd.dboss || {}; pd.dboss.seen = { sea: 1 }; G.pd = pd; saveGame(); showTitle(); });
+  expect(await page.evaluate(() => dbossNew(loadGame()))).toEqual(['ev']);
+  // 장을 깬 화면: 그 장의 던전 카드 → 누르면 그 지역 광장 + 입장 창
+  await page.evaluate(() => { document.querySelector('#title').hidden = true; G.pd = loadGame(); G.pd.ch2.cleared = 1; delete G.pd.dboss.seen.sea; showEndCh(2); });
+  await expect(page.locator('#eDg')).toContainText('전설의 대왕 돌돔');
+  const eg = await page.evaluate(() => { const c = document.querySelector('#eDg').getBoundingClientRect(), a = document.querySelector('#eAgain').getBoundingClientRect(), s = document.querySelector('#endStats').getBoundingClientRect(); return [c.top - s.bottom, a.top - c.bottom, c.left, innerWidth - c.right]; });
+  expect(eg[0]).toBeGreaterThanOrEqual(10); expect(eg[1]).toBeGreaterThanOrEqual(10); expect(eg[2]).toBeGreaterThanOrEqual(12); expect(eg[3]).toBeGreaterThanOrEqual(12);
+  await page.screenshot({ path: 'test-results/shots/dgnew-end.png' });
+  await page.click('#eDg');
+  await expect(page.locator('#dboss')).toBeVisible({ timeout: 8000 });
+  expect(await page.evaluate(() => [G.plaza.rg, G.pd.ch2.zone])).toEqual(['sea', 4]);
+  // 가 본 던전이면 카드 없음
+  await page.evaluate(() => { document.querySelector('#dboss').hidden = true; plazaLeave(true); G.pd = loadGame(); G.pd.dboss.seen = { ev: 1, sea: 1 }; showEndCh(2); });
+  await expect(page.locator('#eAgain')).toBeVisible(); await expect(page.locator('#eDg')).toHaveCount(0);
+  // 레벨 30이 되는 순간 알림
+  await page.evaluate(() => { G.pd.lv = 29; G.pd.xp = 0; G.P = null; gainXp(xpNeed(29)); });
+  await expect(page.locator('#toasts')).toContainText('새 보스 던전');
+});

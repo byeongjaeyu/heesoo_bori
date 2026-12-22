@@ -5,7 +5,7 @@ const gaps = (page, panel, body) => page.evaluate(([p, b]) => { const P = docume
 
 test('보리 산책: 로비 → 첫 이야기 → 갈림길·간식 → 구간 → 도장 바로 저장 → 대장 → 결과, 하루 2번', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await withSave(page, URL_MAIN, { lv: 50, cleared: 2, boriJoined: true, foods: { persimmon: 5, popcorn: 5 } });
+  await withSave(page, URL_MAIN, { dboss: { seen: { ev: 1 } }, /* 안 가 본 던전 점과 헷갈리지 않게 */ lv: 50, cleared: 2, boriJoined: true, foods: { persimmon: 5, popcorn: 5 } });
   await page.evaluate(MOCK_SB);
   await expect(page.locator('#tPlay .dot')).toHaveCount(1); // 오늘 산책이 남아 있으면 「도전」 탭에 점
   await tap(page, '#tWalk');

@@ -11,6 +11,7 @@ import { fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { showTitle } from '../ui/lobby.js';
 import { playCut } from '../story/story.js';
+import { dbossEndCard, dbossNudge } from './dboss.js';
 import { tt } from '../sys/i18n.js';
 
 /** 로비 챕터 고르기: 2장은 1장을 깨면, 그 뒤 장은 앞 장을 깨면 버튼이 보임 */
@@ -61,7 +62,7 @@ export function chStageStory(z) {
 /** 2장 이상 마지막 보스를 잡고 출구로 */
 export function chFinish(c) {
   const P = chOf(G.pd, c), first = !P.cleared, z0 = CH_Z0[c], END = CHAPTERS[c].story.ending[1]; P.cleared++; P.zone = z0; G.pd.chap = c;
-  if (G.auto && !first) { saveGame(); fadeTo(() => { showHUD(false); playCut(END, () => fadeTo(() => { G.auto = true; startZone(z0); toast(tt('play/chapter-flow.3', { c, cleared: P.cleared, v1: P.cleared + 1 }), 'lvl'); })); }); return; }
+  if (G.auto && !first) { saveGame(); fadeTo(() => { showHUD(false); playCut(END, () => fadeTo(() => { G.auto = true; startZone(z0); toast(tt('play/chapter-flow.3', { c, cleared: P.cleared, v1: P.cleared + 1 }), 'lvl'); dbossNudge(); })); }); return; }
   saveGame(); fadeTo(() => { showHUD(false); playCut(END, () => showEndCh(c)); });
 }
 function showEndCh(c) {
@@ -73,4 +74,5 @@ function showEndCh(c) {
   $('#endScr').hidden = false;
   $('#eAgain').onclick = () => { $('#endScr').hidden = true; setCurZone(G.pd, z0); saveGame(); fadeTo(() => startZone(z0)); };
   $('#eTitle').onclick = () => { $('#endScr').hidden = true; setCurZone(G.pd, z0); saveGame(); showTitle(); };
+  dbossEndCard(c, () => { $('#endScr').hidden = true; setCurZone(G.pd, z0); saveGame(); });
 }

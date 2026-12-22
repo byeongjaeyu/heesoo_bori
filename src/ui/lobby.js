@@ -48,7 +48,7 @@ import { tt, langNext, langToggle } from '../sys/i18n.js';
 import { XCH_MAX } from '../core/refine.js';
 import { lobbyTap } from './lobbyact.js';
 import { RULES } from '../core/rules.js';
-import { dbossLeft, dbossLobby, dbossLvOk, dbossOpen } from '../play/dboss.js';
+import { dbossEndCard, dbossLeft, dbossLobby, dbossLvOk, dbossNew, dbossOpen } from '../play/dboss.js';
 import { NOTES, notesOpen } from '../features/notes.js';
 
 export let TITLE_PD = /** @type {any} */ (null);
@@ -98,13 +98,13 @@ function rewAll() {
 }
 /** 도전 시트 (12/22 사용자 「도전 누르면 나오는 것들 너무 많아」): 줄 12개 → 타일 6개. 위 = 매일 횟수가 차는 것, 아래 = 언제든. 보스 던전 8개는 한 타일로 묶고 누르면 dgSheetHtml */
 function playSheetHtml(saved, head, raidImg) {
-  const tile = (id, cls, img, name, sm, off) => `<button class="tmode ${cls}${off ? ' off' : ''}" id="${id}">${img}<b>${name}</b><small>${sm}</small></button>`, I = k => `<img src="${iconURL('i_' + k, ICONS[k])}" alt="">`;
+  const tile = (id, cls, img, name, sm, off, nw) => `<button class="tmode ${cls}${off ? ' off' : ''}" id="${id}">${img}<b>${name}</b><small>${sm}</small>${nw ? '<em class="tnew">NEW</em>' : ''}</button>`, I = k => `<img src="${iconURL('i_' + k, ICONS[k])}" alt="">`;
   const left = (n, max) => n ? tt('ui/lobby.99', { n }) : tt('ui/lobby.100'), wl = walkLeft(saved);
-  const ids = Object.keys(DUNGEONS), open = ids.filter(id => dbossOpen(saved, id)), dl = open.reduce((a, id) => a + dbossLeft(saved, id), 0), D0 = DUNGEONS[ids[0]];
+  const ids = Object.keys(DUNGEONS), nw = dbossNew(saved).length, open = ids.filter(id => dbossOpen(saved, id)), dl = open.reduce((a, id) => a + dbossLeft(saved, id), 0), D0 = DUNGEONS[ids[0]];
   const my = typeof RAID !== 'undefined' && RAID.info && RAID.info.my, rl = my ? Math.max(0, RULES.raid.tries - (my.tries_today || 0)) : -1;
   return tt('ui/lobby.119', { v1: head(tt('ui/lobby.49')) })
     + tile('tWalk', 'm-walk', `<img src="${faceURL('bori')}" alt="">`, tt('ui/lobby.95'), walkOpen(saved) ? left(wl) : tt('ui/lobby.101'), !wl)
-    + tile('tDg', 'm-dg', `<img src="${raidBossURL(DUNGEONS[open.length ? open[open.length - 1] : ids[0]].boss)}" alt="">`, tt('ui/lobby.102'), open.length ? left(dl) : tt('ui/lobby.103', { lv: D0.lv }), !dl)
+    + tile('tDg', 'm-dg', `<img src="${raidBossURL(DUNGEONS[open.length ? open[open.length - 1] : ids[0]].boss)}" alt="">`, tt('ui/lobby.102'), open.length ? nw ? tt('ui/lobby.121', { nw }) : left(dl) : tt('ui/lobby.103', { lv: D0.lv }), !dl, nw)
     + tile('tRaid', 'm-raid', `<img src="${raidImg}" alt="">`, tt('ui/lobby.104'), rl < 0 ? tt('ui/lobby.105', { tries: RULES.raid.tries }) : left(rl), !rl)
     + tt('ui/lobby.106')
     + tile('tInf', 'm-inf', I('pumpkin'), tt('ui/lobby.107'), saved.infBest ? tt('ui/lobby.108', { infBest: saved.infBest }) : tt('ui/lobby.109'))
@@ -113,9 +113,10 @@ function playSheetHtml(saved, head, raidImg) {
 }
 /** 보스 던전 고르기: 8개를 두 칸씩. 남은 횟수 또는 여는 조건만 */
 function dgSheetHtml(saved) {
+  const nw = dbossNew(saved);
   return tt('ui/lobby.115', { tries: DUNGEONS.ev.tries })
     + Object.keys(DUNGEONS).map((id, n) => { const D = DUNGEONS[id], ok = dbossOpen(saved, id), l = dbossLeft(saved, id);
-      return `<button class="tdg${ok ? l ? '' : ' done' : ' lock'}" id="tDboss${n ? n + 1 : ''}" data-dg="${id}"><img class="tdbimg" src="${raidBossURL(D.boss)}" alt=""><span><b>${D.name}</b><i>${ok ? l ? tt('ui/lobby.116', { l }) : tt('ui/lobby.117') : dbossLvOk(saved, id) ? tt('ui/lobby.118', { chNeed: D.chNeed }) : tt('ui/lobby.103', { lv: D.lv })}</i></span></button>`; }).join('') + '</div></div>';
+      return `<button class="tdg${ok ? l ? '' : ' done' : ' lock'}" id="tDboss${n ? n + 1 : ''}" data-dg="${id}"><img class="tdbimg" src="${raidBossURL(D.boss)}" alt=""><span><b>${D.name}</b><i>${ok ? l ? tt('ui/lobby.116', { l }) : tt('ui/lobby.117') : dbossLvOk(saved, id) ? tt('ui/lobby.118', { chNeed: D.chNeed }) : tt('ui/lobby.103', { lv: D.lv })}</i></span>${nw.includes(id) ? '<em class="tnew">NEW</em>' : ''}</button>`; }).join('') + '</div></div>';
 }
 export function showTitle() {
   if (G.state !== 'title') TSHEET = ''; // 게임·메뉴에서 돌아오면 시트는 닫힌 채로
@@ -151,7 +152,7 @@ export function showTitle() {
   const bagDot = saved && ((saved.lv >= JOB_LV && !JOBS[saved.job]) || saved.sp > 0 || saved.newItem || saved.newBori || saved.achNew || (saved.ap || 0) > 0);
   const nh = npcHint(saved);
   const nv = (k, id, ic, name, dot) => `<button class="tnv" data-nav="${k}" id="${id}">${I(ic)}<small>${name}</small>${dot ? '<em class="dot"></em>' : ''}</button>`;
-  $('#tnav').innerHTML = nv('home', 'tHome', 'house', tt('ui/lobby.47')) + (saved ? nv('grow', 'tBag', 'bag', tt('ui/lobby.48'), bagDot) + nv('play', 'tPlay', 'swords', tt('ui/lobby.49'), walkLeft(saved) > 0) + nv('shop', 'tShop', 'auc', tt('ui/lobby.50')) : '') + nv('soc', 'tSoc', 'chat', tt('ui/lobby.51'), nh.dot);
+  $('#tnav').innerHTML = nv('home', 'tHome', 'house', tt('ui/lobby.47')) + (saved ? nv('grow', 'tBag', 'bag', tt('ui/lobby.48'), bagDot) + nv('play', 'tPlay', 'swords', tt('ui/lobby.49'), walkLeft(saved) > 0 || dbossNew(saved).length > 0) + nv('shop', 'tShop', 'auc', tt('ui/lobby.50')) : '') + nv('soc', 'tSoc', 'chat', tt('ui/lobby.51'), nh.dot);
   // 시트 (도전·상점·거래·소셜·설정·보상함)
   const row = (id, img, b, sm, right = '<i class="tget off">›</i>') => `<button class="trow" id="${id}">${img}<span><b>${b}</b><small>${sm}</small></span>${right}</button>`;
   const head = (b, sm = '') => `<div class="tsh"><b>${b}</b>${sm ? `<small>${sm}</small>` : ''}</div>`;
@@ -235,6 +236,7 @@ function showEnd() {
   $('#endScr').hidden = false;
   $('#eAgain').onclick = () => { $('#endScr').hidden = true; setCurZone(G.pd, 0); saveGame(); fadeTo(() => startZone(0)); };
   $('#eTitle').onclick = () => { $('#endScr').hidden = true; setCurZone(G.pd, 0); saveGame(); showTitle(); };
+  dbossEndCard(1, () => { $('#endScr').hidden = true; setCurZone(G.pd, 0); saveGame(); });
 }
 export function startEnding() { showHUD(false); playCut(ENDING, () => { showEnd(); }); }
 

@@ -136,6 +136,7 @@
  "ui/lobby.118": "{chNeed}장을 깨면",
  "ui/lobby.119": "<div class=\"tsp\" data-nav=\"play\" hidden>{v1}<h4 class=\"tsec\">매일<small>자정마다 횟수가 다시 차요</small></h4><div class=\"tmodes t3\">",
  "ui/lobby.120": "쓰러질수록 희수는 독해져요.<br><b class=\"grit\">오기 {gn}단계 · 공격 +{ga}% · 받는 피해 -{gc}%</b>",
+ "ui/lobby.121": "안 가 본 곳 {nw}",
  "ui/lobbyact.1": "멍!",
  "ui/lobbyact.2": "잘했어!",
  "ui/lobbyact.3": "아이 예뻐~",

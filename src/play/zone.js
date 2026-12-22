@@ -29,7 +29,7 @@ import { buddySpawn } from '../net/buddy.js';
 import { towerEnd } from './tower.js';
 import { playCut } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
-import { dbossEnd } from './dboss.js';
+import { dbossNudge, dbossEnd } from './dboss.js';
 import { walkEnd, walkRevive } from './walk.js';
 
 export function updateSpawner(dt) {
@@ -82,7 +82,7 @@ function goNextZone() {
   if (zoneCh(G.zone) === 1 && G.zone >= CH1_N - 1) {
     const first = !G.pd.cleared; G.pd.cleared = (G.pd.cleared || 0) + 1;
     // 자동사냥 중이면(첫 클리어 제외) 엔딩 컷신(대사 자동 넘김)을 보여주고 결과 화면 없이 바로 다음 회차 STAGE 1로
-    if (G.auto && !first) { setCurZone(G.pd, 0); saveGame(); fadeTo(() => { showHUD(false); playCut(ENDING, () => fadeTo(() => { G.auto = true; startZone(0); toast(tt('play/zone.10', { cleared: G.pd.cleared, v1: G.pd.cleared + 1 }), 'lvl'); })); }); return; }
+    if (G.auto && !first) { setCurZone(G.pd, 0); saveGame(); fadeTo(() => { showHUD(false); playCut(ENDING, () => fadeTo(() => { G.auto = true; startZone(0); toast(tt('play/zone.10', { cleared: G.pd.cleared, v1: G.pd.cleared + 1 }), 'lvl'); dbossNudge(); })); }); return; }
     saveGame(); fadeTo(() => startEnding()); return; }
   setCurZone(G.pd, G.zone + 1); const n = 2 + Math.floor(loopLv() / 2); G.pd.foods.gimbap = (G.pd.foods.gimbap || 0) + n; G.pd.foods.drink = (G.pd.foods.drink || 0) + n; saveGame();
   fadeTo(() => { startZone(G.zone + 1); setTimeout(() => { if (G.state === 'play' || G.state === 'dialog') { toast(tt('play/zone.11', { n }), 'item r2'); sfx('coin'); if (G.P) bubble(G.P, tt('play/zone.12'), 1.4); } }, 2900); });

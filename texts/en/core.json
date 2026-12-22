@@ -509,5 +509,6 @@
  "core/walk.29": "Get back up once with 60% HP",
  "core/walk.30": "Star Dalgona",
  "core/walk.31": "+3 stamps if you finish the walk",
- "core/walk.32": "No help in a fight"
+ "core/walk.32": "No help in a fight",
+ "core/progress.12": "New boss dungeon: {name} · Lobby → Battle"
 }

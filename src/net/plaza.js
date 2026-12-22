@@ -74,7 +74,8 @@ function plazaMeta() {
 }
 
 // ---------- 들어가기 · 나가기 ----------
-export async function plazaOpen(rg) {
+/** boss = 도착하면 바로 띄울 보스 던전 입장 창 (로비 「도전」·장 클리어 화면에서 올 때) */
+export async function plazaOpen(rg, boss) {
   if (FORCE_EASY || PZ.busy) return; const saved = loadGame(); if (!saved) { toast(tt('net/plaza.2'), 'warn'); return; }
   PZ.busy = true; toast(tt('net/plaza.3'), 'sub');
   try {
@@ -82,7 +83,7 @@ export async function plazaOpen(rg) {
     if (!PV.me) { toast(tt('net/plaza.4'), 'warn'); return; }
     if (PV.me.hidden) { toast(tt('net/plaza.5'), 'warn'); return; }
     try { const { data } = await SB.rpc('hb_plaza_status'); if (data && data.banned) { toast(data.until ? tt('net/plaza.6', { v1: new Date(data.until).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) }) : tt('net/plaza.7'), 'warn'); return; } } catch (e) { }
-    plazaBlockLoad(); const R = PLAZA_REG()[rg] ? rg : 'main'; fadeTo(() => startPlaza(saved, R), PLAZA_REG()[R].name);
+    plazaBlockLoad(); const R = PLAZA_REG()[rg] ? rg : 'main'; fadeTo(() => { startPlaza(saved, R); if (boss && G.plaza) { G.plaza.openB = boss; G.plaza.openT = 2.5; } }, PLAZA_REG()[R].name);
   } catch (e) { toast(tt('net/plaza.9') + pvErr(e), 'warn'); }
   finally { setTimeout(() => { PZ.busy = false; }, 800); }
 }
@@ -99,7 +100,7 @@ function startPlaza(saved, rg = 'main') {
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
   G.plaza = { others: /** @type {Record<string, any>} */ ({}), log: [], sendT: 0, last: null, chatT: 0, lastTxt: '', rep: 0, me: null, ok: false, ch: null, no: 1,
     npcs: R.npcs ? PLAZA_NPCS().map(n => Object.assign(n, { x: W.start.x + n.dx, y: W.start.y + n.dy, t: Math.random() * 3, say: null, sayT: 0, near: false })) : [], mom: null, dad: null,
-    rg, rgName: R.name, doors: R.doors.map(d => Object.assign({}, d, d.at === 'gate' ? { x: W.gate.x + (d.dx || 0), y: W.gate.y + 36 + (d.dy || 0) } : { x: W.start.x, y: Math.min(W.H - 24, W.start.y + 34) }, { near: false })), door: null };
+    rg, rgName: R.name, openB: '', openT: 0, doors: R.doors.map(d => Object.assign({}, d, d.at === 'gate' ? { x: W.gate.x + (d.dx || 0), y: W.gate.y + 36 + (d.dy || 0) } : { x: W.start.x, y: Math.min(W.H - 24, W.start.y + 34) }, { near: false })), door: null };
   G.plaza.mom = G.plaza.npcs[0] || null; G.plaza.dad = G.plaza.npcs[1] || null;
   $('#title').hidden = true; G.state = 'play'; showHUD(true); document.body.classList.add('inPlaza'); $('#plazaUI').hidden = false; $('#plazaLog').innerHTML = ''; $('#plazaIn').value = '';
   playBgm('home'); banner(R.name, rg === 'main' ? tt('net/plaza.10') : tt('net/plaza.45'), 'lvl');
@@ -179,6 +180,8 @@ export function plazaUpdate(dt) {
     const near = Math.hypot(P.x - M.x, P.y - M.y) < 40;
     if (near !== M.near) { M.near = near; const b = $('#' + M.btn); if (b) b.hidden = !near; if (near && !M.say) { M.say = M.ready(G.pd) ? M.readySay : M.idle(); M.sayT = 4; } }
   }
+  // 로비에서 던전을 골라 왔으면 입장 창을 바로 (광장에 붙은 뒤 — 파티 버튼이 보이게, 늦으면 2.5초 뒤)
+  if (Z.openB && (((Z.openT -= dt) <= 0) || Z.ok)) { const b = Z.openB; Z.openB = ''; dbossInfo(b); }
   // 문: 가까이 가면 「○○」 버튼
   let door = null; for (const D of Z.doors || []) { D.t = (D.t || 0) + dt; if (Math.hypot(P.x - D.x, P.y - D.y) < 34) door = D; }
   if (door !== Z.door) { Z.door = door; const b = $('#doorGo'); if (b) { b.hidden = !door; if (door) b.textContent = door.label; } }

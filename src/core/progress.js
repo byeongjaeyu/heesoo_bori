@@ -6,6 +6,7 @@ import { choice } from './util.js';
 import { emit } from './events.js';
 import { sfx } from '../sys/audio.js';
 import { SKILLS, awkNeed, xpNeed } from './data.js';
+import { DUNGEONS, chClr } from './chapter.js';
 import { G } from './state.js';
 import { saveGame } from './save.js';
 import { calcStats } from './items.js';
@@ -31,6 +32,7 @@ function levelUp() {
   const pd = G.pd; calcStats(); if (G.P) { G.P.hp = G.st.hp; G.P.mp = G.st.mp; G.fx.push({ k: 'lvl', x: G.P.x, y: G.P.y, t: 0, dur: 1.3 }); } sfx('lvl');
   emit('toast', `LEVEL UP!  Lv.${pd.lv}`, 'lvl'); emit('toast', tt('core/progress.7'), 'sub');
   for (const id in SKILLS) { const s = SKILLS[id]; if (s.req === pd.lv && (s.who === 'h' || pd.boriJoined)) emit('toast', tt('core/progress.8', { name: s.name }), 'item r2'); }
+  for (const id in DUNGEONS) { const D = DUNGEONS[id]; if (D.lv === pd.lv && (!D.chNeed || chClr(pd, D.chNeed) >= 1)) emit('toast', tt('core/progress.12', { name: D.name }), 'item r4'); } // 12/22 안 가 보는 사람이 많아서
   if (pd.lv >= 3 && !pd.boriJoined) G.pendingEvent = 'bori';
   if (G.P) emit('bubble', G.P, choice([tt('core/progress.9'), tt('core/progress.10'), tt('core/progress.11')]), 1.2);
   saveGame();
