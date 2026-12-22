@@ -67,10 +67,19 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
 test('보스 던전: 레벨 30 아래면 도전 못 함 · 로비 도전 탭 바로가기 · 진 보스는 결과에 남은 체력', async ({ page }) => {
   await withSave(page, URL_MAIN, { lv: 20, cleared: 1 });
   await page.evaluate(MOCK_SB);
-  // 도전 시트: 2×2 카드와 보스 던전 줄 사이 여백 (12/8)
+  // 도전 시트: 6칸이 두 묶음(매일·언제든)으로 한 화면에 · 보스 던전은 한 칸 → 고르기 화면 (12/22 「너무 많아」)
   await page.click('#tnav [data-nav="play"]');
-  const g = await page.evaluate(() => document.querySelector('#tDboss').getBoundingClientRect().top - document.querySelector('.tsheet .tmodes').getBoundingClientRect().bottom);
-  expect(g).toBeGreaterThanOrEqual(10);
+  const g = await page.evaluate(() => { const p = document.querySelector('#tsheet .tsp[data-nav="play"]'), T = [...p.querySelectorAll('.tmodes')].map(x => x.getBoundingClientRect()), h = [...p.querySelectorAll('.tsec')].map(x => x.getBoundingClientRect()), box = document.querySelector('.tsheet .tsh-box, #tsheet .tsp:not([hidden])').getBoundingClientRect();
+    return { n: p.querySelectorAll('.tmode').length, gap: h[1].top - T[0].bottom, head: T[1].top - h[1].bottom, side: T[0].left, scroll: p.scrollHeight - p.clientHeight, w: innerWidth - box.width }; });
+  expect(g.n).toBe(6); expect(g.gap).toBeGreaterThanOrEqual(12); expect(g.head).toBeGreaterThanOrEqual(5); expect(g.side).toBeGreaterThanOrEqual(10); expect(g.scroll).toBeLessThanOrEqual(1);
+  await page.click('#tDg');
+  await expect(page.locator('#tsheet .tsp:not([hidden])')).toHaveAttribute('data-nav', 'dg');
+  await expect(page.locator('#tsheet .tdg')).toHaveCount(8);
+  const dg = await page.evaluate(() => { const b = [...document.querySelectorAll('.tdg')].map(x => x.getBoundingClientRect()), h = document.querySelector('#tDgBack').getBoundingClientRect(); return { head: b[0].top - h.bottom, side: b[0].left, col: b[1].left - b[0].right, row: b[2].top - b[0].bottom }; });
+  expect(dg.head).toBeGreaterThanOrEqual(8); expect(dg.side).toBeGreaterThanOrEqual(10); expect(dg.col).toBeGreaterThanOrEqual(6); expect(dg.row).toBeGreaterThanOrEqual(6);
+  await expect(page.locator('#tDboss')).toContainText('Lv30부터');
+  await page.click('#tDgBack');
+  await expect(page.locator('#tsheet .tsp:not([hidden])')).toHaveAttribute('data-nav', 'play');
   expect(await page.evaluate(() => [fmtGold(4010493050), fmtGold(35801234), fmtGold(150000)])).toEqual(['40.1억', '3,580.1만', '15만']);
   await page.click('#tsheet .tsh-bg', { position: { x: 20, y: 20 } });
   await tap(page, '#tDboss');

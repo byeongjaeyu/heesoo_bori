@@ -124,7 +124,8 @@ export async function tap(page, sel) {
   await page.waitForSelector(sel, { state: 'attached' });
   const st = await page.evaluate(s => { const el = document.querySelector(s), p = el && el.closest('.tsp'), sh = document.querySelector('#tsheet');
     const open = sh && !sh.hidden ? ([...sh.querySelectorAll('.tsp')].find(x => !x.hidden) || {}).dataset?.nav : null; return { need: p ? p.dataset.nav : null, open }; }, sel);
-  if (st.need && st.need !== st.open) {
+  if (st.need === 'dg' && st.open !== 'dg') { await tap(page, '#tDg'); } // 보스 던전 고르기는 「도전」 시트 안에서 한 번 더 (12/22)
+  else if (st.need && st.need !== st.open) {
     if (st.open && (st.need === 'set' || st.need === 'rew')) await page.click('#tsheet .tsh-bg', { position: { x: 20, y: 20 } });
     await page.click(st.need === 'set' ? '#tGear' : st.need === 'rew' ? '#tRew' : `#tnav [data-nav="${st.need}"]`);
   }

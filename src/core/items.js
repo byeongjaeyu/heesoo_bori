@@ -14,7 +14,7 @@ import { ILV_BONUS, ILV_NEED, sk } from './save.js';
 import { ENH_FX, brkMul, fateMul } from './enhance.js';
 import { awkLv, msGot, towerAura, towerBest } from './progress.js';
 import { jobApply, jobFeedOk, jobSigDef } from './job.js';
-import { walkApply, walkOf } from './walk.js';
+import { walkApply, walkEst, walkOf } from './walk.js';
 import { tt } from '../sys/i18n.js';
 
 export const BAG_MAX = 300;
@@ -25,10 +25,10 @@ function newItemKey(/** @type {SaveData} */ pd, id) { const gone = pd.tkeys || [
 /** 장비 1개 추가 → 키. 도감도 등록 */
 export function addItem(/** @type {SaveData} */ pd, id, enh) {
   const k = newItemKey(pd, id); pd.inv[k] = 1; pd.book = pd.book || {}; pd.book[id] = 1;
-  if (enh) { pd.enh = pd.enh || {}; pd.enh[k] = enh; } return k;
+  if (enh) { pd.enh = pd.enh || {}; pd.enh[k] = enh; } (pd.nk = pd.nk || {})[k] = 1; return k; // nk = 아직 안 본 새 장비 (장비 탭 「새」 표시)
 }
 /** 장비 1개 없애기 (강화·레벨·재련 기록도 같이) */
-export function dropItem(/** @type {SaveData} */ pd, k) { delete pd.inv[k]; for (const m of [pd.enh, pd.ilv, pd.iexp, pd.ref, pd.fate]) if (m) delete m[k]; }
+export function dropItem(/** @type {SaveData} */ pd, k) { delete pd.inv[k]; for (const m of [pd.enh, pd.ilv, pd.iexp, pd.ref, pd.fate, pd.nk]) if (m) delete m[k]; }
 /** 같은 장비가 또 나오면 보관할지 (pd.keepDup = 이 등급 이상 보관, 없으면 강화석) */
 export const keepDupOf = (/** @type {SaveData} */ pd, it) => pd.keepDup != null && it.rar >= pd.keepDup && Object.keys(pd.inv).length < BAG_MAX;
 export const ilvOf = id => ((G.pd && G.pd.ilv) || {})[id] || 0;
@@ -73,11 +73,14 @@ export function hairOk(pd, h) {
   return false;
 }
 /** 도감 상태 (보유·착용 중인 장비는 자동 등록) */
+/** 도감 세트마다 들어가는 장비 이름 (장비표는 켜진 뒤 안 바뀌므로 한 번만 계산 — calcStats 의 대부분을 먹던 곳, 12/22) */
+const BOOK_MEMO = new Map();
+const bookIdsOnce = s => { let v = BOOK_MEMO.get(s.k); if (!v) BOOK_MEMO.set(s.k, v = bookIds(s)); return v; };
 export function bookStats(pd) {
   const b = pd.book = pd.book || {};
   for (const k in pd.inv) if (ITEMS[k] && !ITEMS[k].start) b[defOf(k)] = 1;
   const n = BOOK_ALL.filter(id => b[id]).length, done = {};
-  for (const s of BOOK_SETS) done[s.k] = bookIds(s).every(id => b[id]);
+  for (const s of BOOK_SETS) done[s.k] = bookIdsOnce(s).every(id => b[id]);
   return { n, done };
 }
 /** 5장(어린 시절 `kidNow`)에서 「추억의 나무자재」(memory) 를 들면: 가진 무기 중 가장 센 것의 능력치·강화·장비 레벨·돌파를 빌려 씀 (무기 모양·사거리는 나무자재 그대로). 그 밖엔 착용 무기 키 */
@@ -123,3 +126,12 @@ export function calcStats() {
   if (G.P) { G.P.hp = Math.min(G.P.hp, st.hp); G.P.mp = Math.min(G.P.mp, st.mp); }
   return st;
 }
+/** 이 장비를 끼면(en 을 주면 그 강화 단계로, id 가 비면 지금 그대로) 능력치가 어떻게 되는지. 지금 장비·능력치·HP 는 그대로 둠 (장비 탭 비교, 12/22) */
+export function tryGear(/** @type {SaveData} */ pd, id, en) {
+  const P0 = G.P, s0 = G.st; if (!id) { G.P = null; try { return calcStats(); } finally { G.P = P0; G.st = s0; } }
+  const it = ITEMS[id], m = /** @type {any} */ (it.bori ? pd.beq || (pd.beq = /** @type {any} */ ({})) : pd.eq), had = it.slot in m, keep = m[it.slot], P = G.P, st0 = G.st, E = pd.enh = pd.enh || {}, hadE = id in E, e0 = E[id];
+  G.P = null; m[it.slot] = id; if (en != null) E[id] = en;
+  try { return calcStats(); } finally { if (had) m[it.slot] = keep; else delete m[it.slot]; if (hadE) E[id] = e0; else delete E[id]; G.P = P; G.st = st0; }
+}
+/** 세기 어림 하나로: 초당 피해(치명 피해·공격 속도까지)와 버티는 힘을 섞음 — 「지금보다 셈」 판단용. 전투력은 치명 피해·공격 속도를 안 세서 렌즈·장갑이 틀리게 나옴 */
+export const gearWorth = (st, pd) => Math.pow(walkEst(st, pd) * (st.bossMul || 1) ** 0.4, 0.7) * Math.pow(st.hp * (1 + st.def / 250), 0.3);

@@ -13,7 +13,8 @@ import { REF_AUTO_N, REF_GRADE, refAim, refLineTxt, refOf, xchPlan } from '../co
 import { refCardHtml, refLock, refOldLoose, refine, refineAuto, xchBuy, xchCardHtml } from '../features/refine.js';
 import { G } from '../core/state.js';
 import { ILV_BONUS, ILV_NEED, loadGame, saveGame, sk } from '../core/save.js';
-import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, hairOk, ilvOf, ownsDef, visEq } from '../core/items.js';
+import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, gearWorth, hairOk, ilvOf, ownsDef, tryGear, visEq } from '../core/items.js';
+import { walkEst } from '../core/walk.js';
 import { bubble } from '../play/player.js';
 import { bookNotify } from '../play/drops.js';
 import { FATE, fateDo, fatePlan, isFate, rarOf } from '../core/enhance.js';
@@ -51,7 +52,7 @@ export function lobbyMenu(tab) {
   G.pd = saved; G.P = null; G.bori = null; calcStats(); G.state = 'lobbyMenu'; $('#title').hidden = true;
   MTAB = tab || (G.pd.sp > 0 ? 'skill' : G.pd.newItem ? 'equip' : G.pd.newBori ? 'bori' : 'equip'); $('#menu').hidden = false; renderMenu(true);
 }
-export function closeMenu() { if (G.state === 'lobbyMenu') { $('#menu').hidden = true; saveGame(); showTitle(); return; }
+export function closeMenu() { nkSeen(G.pd); if (G.state === 'lobbyMenu') { $('#menu').hidden = true; saveGame(); showTitle(); return; }
   $('#menu').hidden = true; if (G.state === 'menu') G.state = 'play'; saveGame(); setHudImages(); }
 export function renderMenu(top) {
   const pd = G.pd;
@@ -70,39 +71,58 @@ export function renderMenu(top) {
 /** 장비·보리 탭 맨 위: 보유 골드·강화석 */
 const walletHtml = pd => tt('ui/menu.13', { v1: iconURL('i_coin', ICONS.coin), v2: pd.gold.toLocaleString(), v3: iconURL('i_stone', ICONS.stone), v4: (pd.stones || 0).toLocaleString() });
 const ilvTag = id => ilvOf(id) ? ` Lv.${ilvOf(id)}` : '';
-/** 장비 가방 격자 (12/15 사용자 「V2 의 그리드식 필터 장비창 좋다」 — v1 도트로 새로 만듦): 부위 필터 칩(개수) · 5칸 격자(등급 테두리·E·+강화·Lv) · 누른 칸 바로 아래 줄에 상세(장착·판매·분해) */
-/** 탭마다 따로: 고른 부위 필터·고른 칸 (보리 탭도 같은 격자, 12/15 「응」) */
-const INV = { equip: { f: 'all', sel: null }, bori: { f: 'all', sel: null } };
+/** 장비 가방 격자에서 고른 칸 (장비 탭·보리 탭 따로) */
+const INV = { equip: { sel: /** @type {string|null} */ (null) }, bori: { sel: /** @type {string|null} */ (null) } };
+/** 이번에 화면에 보인 새 장비 — 부위를 바꾸거나 메뉴를 닫을 때 「새」 표시를 뗌 */
+let NK_SEEN = /** @type {string[]} */ ([]);
+function nkSeen(pd) { if (pd.nk) for (const k of NK_SEEN) delete pd.nk[k]; NK_SEEN = []; }
+/** 지금 고른 부위 (위 칸을 누르면 카드·가방이 같이 바뀜 — 고르는 곳은 여기 하나, 12/22 사용자 「뭔가 햇갈림」) */
+const selSlot = (slots, bori) => { const sl = ENH_SEL[bori ? 'b' : 'h']; return slots.includes(sl) || (!bori && sl === 'job' && jobOf(G.pd)) ? sl : slots[0]; };
+const wornKey = (pd, sl) => (BSLOTS.includes(sl) ? (pd.beq || {})[sl] : pd.eq[sl]) || null;
+const slotKeys = (pd, sl) => Object.keys(pd.inv).filter(id => ITEMS[id] && ITEMS[id].slot === sl);
+/** 그 부위에서 지금 낀 것보다 센 장비 키들 (0.5% 넘게 셀 때만) */
+function slotBetter(pd, sl) {
+  const w = wornKey(pd, sl), ks = slotKeys(pd, sl).filter(k => k !== w); if (!ks.length) return [];
+  const base = w ? gearWorth(tryGear(pd, w), pd) : 0; return ks.filter(k => gearWorth(tryGear(pd, k), pd) > base * 1.005);
+}
+/** 가방 격자: 고른 부위 장비만, 낀 것 먼저 → 지금보다 센 것(▲) → 같은 강화였다면 센 순서. 칸마다 이름 */
 function invGridHtml(/** @type {SaveData} */ pd, slots, bori) {
-  const S = INV[bori ? 'bori' : 'equip'], eqm = bori ? (pd.beq || {}) : pd.eq;
-  const own = Object.keys(pd.inv).filter(id => ITEMS[id] && slots.includes(ITEMS[id].slot) && !!ITEMS[id].bori === !!bori);
-  if (S.f !== 'all' && !slots.includes(S.f)) S.f = 'all';
-  const isEq = id => eqm[ITEMS[id].slot] === id ? 1 : 0, en = id => (pd.enh || {})[id] || 0;
-  const list = own.filter(id => S.f === 'all' || ITEMS[id].slot === S.f)
-    .sort((a, b) => (isEq(b) - isEq(a)) || (rarOf(pd, b) - rarOf(pd, a)) || (en(b) - en(a)) || ((ITEMS[b].tier || 0) - (ITEMS[a].tier || 0)) || (a < b ? -1 : 1));
-  if (!S.sel || !list.includes(S.sel)) S.sel = list.find(id => !isEq(id)) || list[0] || null;
-  const cnt = { all: own.length }; for (const id of own) cnt[ITEMS[id].slot] = (cnt[ITEMS[id].slot] || 0) + 1;
-  const chip = (v, nm) => `<button class="invchip${S.f === v ? ' on' : ''}" data-m="invf" data-v="${v}">${nm}<b>${cnt[v] || 0}</b></button>`;
-  let h = `<div class="invg" id="eqgrid"><div class="invchips">${chip('all', tt('ui/menu.197'))}${slots.map(sl => chip(sl, SLOTNAME[sl])).join('')}</div><div class="invcells">`;
-  const cols = 5, total = Math.max(cols * 2, Math.ceil(list.length / cols) * cols), selAt = list.indexOf(S.sel), rowEnd = selAt < 0 ? -1 : Math.min(total, (Math.floor(selAt / cols) + 1) * cols) - 1;
+  const S = INV[bori ? 'bori' : 'equip'], sl = selSlot(slots, bori); if (sl === 'job') return '';
+  const worn = wornKey(pd, sl), top = worn ? (pd.enh || {})[worn] || 0 : 0, en = id => (pd.enh || {})[id] || 0, up = new Set(slotBetter(pd, sl));
+  const pot = {}; for (const id of slotKeys(pd, sl)) pot[id] = gearWorth(tryGear(pd, id, Math.max(en(id), Math.min(top, enhCap(id)))), pd);
+  const list = Object.keys(pot).sort((a, b) => (+(b === worn) - +(a === worn)) || (+up.has(b) - +up.has(a)) || (pot[b] - pot[a]) || (a < b ? -1 : 1));
+  if (S.sel && !list.includes(S.sel)) S.sel = null;
+  NK_SEEN.push(...list.filter(id => pd.nk && pd.nk[id]));
+  const cols = 4, selAt = S.sel ? list.indexOf(S.sel) : -1, total = Math.ceil(list.length / cols) * cols, rowEnd = selAt < 0 ? -1 : (Math.floor(selAt / cols) + 1) * cols - 1;
+  let h = tt('ui/menu.253', { v1: SLOTNAME[sl], length: list.length, v2: list.length > 1 ? tt('ui/menu.227') : tt('ui/menu.228') });
   for (let i = 0; i < total; i++) {
     const id = list[i];
     if (!id) h += '<i class="invc empty"></i>';
-    else { const it = ITEMS[id], e = en(id), lv = ilvOf(id);
-      h += `<button class="invc r${rarOf(pd, id)}${isEq(id) ? ' eq' : ''}${id === S.sel ? ' sel' : ''}" data-m="invsel" data-v="${id}" title="${it.name}"><img src="${itemURL(id)}">${isEq(id) ? '<i class="ive">E</i>' : ''}${e ? `<b class="ivn">+${e}</b>` : ''}${lv ? `<em class="ivl">Lv${lv}</em>` : ''}</button>`; }
-    if (i === rowEnd) h += bori ? invDetBoriHtml(pd, S.sel) : invDetHtml(pd, S.sel); // 누른 칸이 있는 줄 바로 아래에 상세
+    else { const it = ITEMS[id], e = en(id), lv = ilvOf(id), w = id === worn, rar = rarOf(pd, id);
+      h += `<button class="invc r${rar}${w ? ' eq' : ''}${id === S.sel ? ' sel' : ''}" data-m="invsel" data-v="${id}" title="${it.name}"><img src="${itemURL(id)}" alt=""><small class="r${rar}">${it.name}</small>${w ? tt('ui/menu.229') : up.has(id) ? '<i class="ivu">▲</i>' : pd.nk && pd.nk[id] ? tt('ui/menu.230') : ''}${e ? `<b class="ivn">+${e}</b>` : ''}${lv ? `<em class="ivl">Lv${lv}</em>` : ''}</button>`; }
+    if (i === rowEnd) h += invDetHtml(pd, S.sel, worn); // 누른 칸이 있는 줄 바로 아래에 상세
   }
-  if (!list.length) h += bori ? `<div class="invnone">${tt('ui/menu.71')}</div>` : tt('ui/menu.198');
+  if (bori && !list.length) h += `<div class="invnone">${tt('ui/menu.71')}</div>`;
   return h + '</div></div>';
 }
-function invDetHtml(/** @type {SaveData} */ pd, id) {
-  const it = ITEMS[id], eq = pd.eq[it.slot] === id, e = (pd.enh || {})[id] || 0;
-  const fate = isFate(pd, id);
-  return `<div class="card invdet"><div class="ic"><img src="${itemURL(id)}"></div><div class="mid"><div class="nm"><span class="r${rarOf(pd, id)}">${it.name}${ilvTag(id)}${e ? ' +' + e : ''}</span><span class="tag">${RARITY[rarOf(pd, id)]}</span><span class="tag sl">${SLOTNAME[it.slot]}</span></div><div class="ds">${statStr(it)}${fate ? tt('ui/menu.206', { v1: Math.round((FATE.mul - 1) * 100) }) : ''}${ilvLine(id, eq)}${refLine(id)}${it.desc ? `<br><small>${it.desc}</small>` : ''}</div></div>${eq ? tt('ui/menu.65') : tt('ui/menu.138', { id, v1: it.start || fate ? '' : tt('ui/menu.66', { id, v1: sellPrice(id) }), v2: canDismantle(id) ? tt('ui/menu.67', { id, v1: stoneYield(id) }) : '' })}</div>`;
+/** 비교에 보일 능력치: [이름, 값 꺼내기, 단위 %] */
+const CMP = [[tt('ui/menu.231'), st => st.atk], [tt('ui/menu.232'), st => st.def], [tt('ui/menu.233'), st => st.hp], [tt('ui/menu.234'), st => st.mp], [tt('ui/menu.235'), st => st.crit * 100, 1], [tt('ui/menu.236'), st => st.critMul * 100, 1], [tt('ui/menu.237'), st => (st.rateMul || 1) * (1 + (st.aspd || 0)) * st.weapon.rate / 2 * 100, 1], [tt('ui/menu.238'), st => st.spd * 100, 1], [tt('ui/menu.239'), st => (st.bossMul || 1) * 100, 1], [tt('ui/menu.240'), st => (st.boriMul || 1) * 100, 1], [tt('ui/menu.241'), st => (st.goldMul || 1) * 100, 1]];
+/** 「끼면」 줄: 초당 피해가 몇 % 달라지는지 + 바뀌는 능력치 ▲▼. 강화가 낮아서 약한 거라면 「같은 강화로 키우면」도 */
+function cmpHtml(/** @type {SaveData} */ pd, id, worn) {
+  const a = tryGear(pd, worn), b = tryGear(pd, id), pct = (x, y) => Math.round((y / x - 1) * 1000) / 10;
+  const mark = (d, txt) => `<i class="${d > 0 ? 'up' : 'dn'}">${txt} ${d > 0 ? '▲' : '▼'}`;
+  const chips = []; for (const [nm, f, p] of /** @type {any[]} */ (CMP)) { const d = Math.round(f(b)) - Math.round(f(a)); if (d) chips.push(mark(d, nm) + `${Math.abs(d).toLocaleString()}${p ? '%' : ''}</i>`); }
+  const dps = pct(walkEst(a, pd), walkEst(b, pd)), w = gearWorth(b, pd) / gearWorth(a, pd), better = w > 1.005, same = Math.abs(w - 1) <= 0.005;
+  let h = `<div class="invcmp ${better ? 'up' : same ? '' : 'dn'}"><b>${better ? tt('ui/menu.242') : same ? tt('ui/menu.243') : tt('ui/menu.244')}</b>${dps ? mark(dps, tt('ui/menu.245')) + `${Math.abs(dps)}%</i>` : ''}${chips.join('')}</div>`;
+  const e = (pd.enh || {})[id] || 0, top = worn ? (pd.enh || {})[worn] || 0 : 0, to = Math.min(top, enhCap(id));
+  if (!better && to > e) { const c = tryGear(pd, id, to), r = gearWorth(c, pd) / gearWorth(a, pd); if (r > 1.005) h += tt('ui/menu.246', { to, v1: Math.max(0, pct(walkEst(a, pd), walkEst(c, pd))) }); }
+  return h;
 }
-function invDetBoriHtml(/** @type {SaveData} */ pd, id) {
-  const it = ITEMS[id], eq = (pd.beq || {})[it.slot] === id, ten = (pd.enh || {})[id] || 0;
-  return tt('ui/menu.150', { v1: itemURL(id), rar: it.rar, name: it.name, v2: ilvTag(id), v3: ten ? ' +' + ten : '', v4: RARITY[it.rar], v5: Math.round(it.bdmg * 100), v6: ten ? tt('ui/menu.72', { v1: 3 * ten }) : '', v7: ilvLine(id, eq), v8: refLine(id) + (it.slot === 'btoy' ? tt('ui/menu.70') : ''), desc: it.desc, v9: eq ? tt('ui/menu.65') : tt('ui/menu.141', { id, v1: sellPrice(id), v2: canDismantle(id) ? tt('ui/menu.67', { id, v1: stoneYield(id) }) : '' }) }).replace('class="card"', 'class="card invdet"');
+function invDetHtml(/** @type {SaveData} */ pd, id, worn) {
+  const it = ITEMS[id], eq = id === worn, e = (pd.enh || {})[id] || 0, fate = isFate(pd, id), rar = rarOf(pd, id);
+  const ds = it.bori ? tt('ui/menu.247', { v1: Math.round(it.bdmg * 100), v2: e ? tt('ui/menu.72', { v1: 3 * e }) : '', v3: it.slot === 'btoy' ? tt('ui/menu.70') : '' }) : statStr(it) + (fate ? tt('ui/menu.206', { v1: Math.round((FATE.mul - 1) * 100) }) : '');
+  const btns = eq ? tt('ui/menu.248') : tt('ui/menu.249', { id, v1: it.start || it.quest || fate ? '' : tt('ui/menu.66', { id, v1: sellPrice(id).toLocaleString() }), v2: canDismantle(id) ? tt('ui/menu.67', { id, v1: stoneYield(id) }) : '' });
+  return `<div class="invdet"><div class="ivtop"><img src="${itemURL(id)}" alt=""><div><b class="r${rar}">${it.name}${ilvTag(id)}${e ? ' +' + e : ''}</b><span class="tag">${RARITY[rar]}</span></div></div><div class="ds">${ds}${ilvLine(id, eq)}${refLine(id)}${it.desc ? `<br><small>${it.desc}</small>` : ''}</div>${eq ? '' : cmpHtml(pd, id, worn)}${btns}</div>`;
 }
 /** 가방 정리 (일괄 분해·중복 보관) — 접어 둠 */
 const tidyHtml = inner => tt('ui/menu.155', { v1: EQ_TIDY ? ' open' : '', v2: EQ_TIDY ? '▲' : '▼', v3: EQ_TIDY ? `<div class="eqtb">${inner}</div>` : '' });
@@ -146,7 +166,7 @@ function awkPanel() {
 export let ENH_SEL = { h: 'weapon', b: 'btoy' };
 /** 장비 카드 아래 탭: 강화(+25면 한계 돌파) / 재련 */
 const ENH_MODE = { h: 'enh', b: 'enh' };
-let ENH_STONE = false, EQ_TIDY = false;
+let ENH_STONE = false, EQ_TIDY = false, EQ_SETS_ON = false;
 /** 강화석 쓰기 스위치 + 강화하기 버튼 하나 */
 function enhGoHtml(sl, goldOk, stoneOk, sc, stn) {
   const on = ENH_STONE && stoneOk;
@@ -157,9 +177,9 @@ function enhGoHtml(sl, goldOk, stoneOk, sc, stn) {
 function eqPickHtml(slots) {
   const pd = G.pd, grp = slots === BSLOTS ? 'b' : 'h', bori = grp === 'b', job = !bori && jobOf(pd); let sl = ENH_SEL[grp]; if (!slots.includes(sl) && !(job && sl === 'job')) sl = slots[0];
   const jobTile = job ? tt('ui/menu.204', { v1: sl === 'job' ? ' on' : '', color: JOBS[job].color, v2: iconURL('jb_' + job, ICONS[JOBS[job].icon]), name: JOBS[job].name }) : '';
-  return `<div class="eqpick${bori ? ' b' : ''}">${slots.map(s => { const id = bori ? pd.beq[s] : pd.eq[s], it = ITEMS[id], en = id ? (pd.enh || {})[id] || 0 : 0;
+  return `<div class="eqpick${bori ? ' b' : ''}">${slots.map(s => { const id = bori ? pd.beq[s] : pd.eq[s], it = ITEMS[id], en = id ? (pd.enh || {})[id] || 0 : 0, up = slotBetter(pd, s).length, nw = !up && s !== sl && pd.nk && slotKeys(pd, s).some(k => pd.nk[k]);
     const img = !it ? '' : id === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(id);
-    return `<button class="eqp${s === sl ? ' on' : ''}${en >= 25 ? ' g25' : en >= 20 ? ' g20' : ''}" data-m="enhSel" data-v="${grp}:${s}">${img ? `<img src="${img}" alt="">` : '<i class="eqe">-</i>'}<small>${SLOTNAME[s]}</small><b class="r${it ? rarOf(pd, id) : 0}">${en ? '+' + en : it ? '+0' : ''}</b></button>`; }).join('')}${jobTile}</div>`;
+    return `<button class="eqp${s === sl ? ' on' : ''}${en >= 25 ? ' g25' : en >= 20 ? ' g20' : ''}" data-m="enhSel" data-v="${grp}:${s}">${img ? `<img src="${img}" alt="">` : '<i class="eqe">-</i>'}<span><small>${SLOTNAME[s]}</small><b class="r${it ? rarOf(pd, id) : 0}">${en ? '+' + en : it ? '+0' : ''}</b></span>${up ? '<i class="equp">▲</i>' : nw ? tt('ui/menu.250') : ''}</button>`; }).join('')}${jobTile}</div>`;
 }
 /** 직업 칸 카드 (12/17): 직업 상징 — 장비 7부위와 따로, 대표 장비 효과를 늘 줌 */
 function jobSlotHtml(pd) {
@@ -239,8 +259,10 @@ function skillCard(id) {
 }
 /** 착용 세트 카드 (조각을 하나라도 가지면 보임) */
 function eqSetHtml(pd) {
-  return EQ_SETS.filter(S => S.ids.some(id => ownsDef(pd, id))).map(S => { const n = eqSetN(pd, S), all = n >= S.ids.length, on = new Set([...SLOTS.map(sl => defOf(pd.eq[sl])), ...BSLOTS.map(sl => pd.beq && pd.beq[sl] ? defOf(pd.beq[sl]) : '')]);
-    return tt('ui/menu.136', { v1: all ? ' on' : '', name: S.name, n, length: S.ids.length, v2: S.ids.map(id => `<img class="${on.has(id) ? 'w' : ownsDef(pd, id) ? 'h' : 'x'}" src="${itemURL(id)}" title="${ITEMS[id].name}">`).join(''), v3: S.tiers ? S.tiers.map(([need], i) => `<i class="eqtier${n >= need ? ' on' : ''}">${S.tierTxt[i]}</i>`).join('') : all ? tt('ui/menu.50') + S.txt : tt('ui/menu.51', { length: S.ids.length, txt: S.txt }) }); }).join('');
+  const L = EQ_SETS.filter(S => S.ids.some(id => ownsDef(pd, id))).sort((a, b) => eqSetN(pd, b) - eqSetN(pd, a)); if (!L.length) return '';
+  const act = L.filter(S => S.tiers ? eqSetN(pd, S) >= S.tiers[0][0] : eqSetN(pd, S) >= S.ids.length);
+  return tt('ui/menu.254', { v1: EQ_SETS_ON ? ' on' : '', v2: act.length ? act.map(S => tt('ui/menu.251', { name: S.name, v1: eqSetN(pd, S) })).join(' · ') : tt('ui/menu.252'), v3: EQ_SETS_ON ? '▲' : '▼' }) + L.map(S => { const n = eqSetN(pd, S), all = n >= S.ids.length, on = new Set([...SLOTS.map(sl => defOf(pd.eq[sl])), ...BSLOTS.map(sl => pd.beq && pd.beq[sl] ? defOf(pd.beq[sl]) : '')]);
+    return tt('ui/menu.136', { v1: all ? ' on' : '', name: S.name, n, length: S.ids.length, v2: S.ids.map(id => `<img class="${on.has(id) ? 'w' : ownsDef(pd, id) ? 'h' : 'x'}" src="${itemURL(id)}" title="${ITEMS[id].name}">`).join(''), v3: S.tiers ? S.tiers.map(([need], i) => `<i class="eqtier${n >= need ? ' on' : ''}">${S.tierTxt[i]}</i>`).join('') : all ? tt('ui/menu.50') + S.txt : tt('ui/menu.51', { length: S.ids.length, txt: S.txt }) }); }).join('') + '</div></div>';
 }
 const MREN = {
   quest() { return questTabHtml(G.pd); },
@@ -279,22 +301,18 @@ const MREN = {
   equip() {
     const pd = G.pd, st = G.st;
     let h = tt('ui/menu.60', { atk: st.atk, def: st.def, v1: Math.round(st.crit * 100), hp: st.hp, mp: st.mp, v2: Math.round(st.spd * 100) });
-    h += eqPickHtml(SLOTS) + eqDetailHtml(SLOTS);
-    h += eqSetHtml(pd);
-    h += tt('ui/menu.61');
-    h += tt('ui/menu.62') + tidyHtml(tt('ui/menu.63', { v1: pd.stones || 0 }) + mergeListHtml(pd, SLOTS) + keepDupHtml(pd));
-    h += invGridHtml(pd, SLOTS, false);
+    // 위에서 부위를 고르면 → 그 부위 강화·재련 카드 → 그 부위 가방이 한 번에 바뀜 (12/22). 세트·정리는 맨 아래 접어 둠
+    h += eqPickHtml(SLOTS) + eqDetailHtml(SLOTS) + invGridHtml(pd, SLOTS, false) + eqSetHtml(pd);
+    h += tidyHtml(tt('ui/menu.63', { v1: pd.stones || 0 }) + mergeListHtml(pd, SLOTS) + keepDupHtml(pd));
     return h;
   },
   bori() {
     const pd = G.pd, st = G.st; let h = '';
     if (!pd.boriJoined) h += tt('ui/menu.68');
     else {
-      h += eqSetHtml(pd);
       h += tt('ui/menu.139', { v1: boriPreviewURL(), v2: Math.round((st.boriMul - 1) * 100), v3: '' });
-      h += eqPickHtml(BSLOTS) + eqDetailHtml(BSLOTS);
+      h += eqPickHtml(BSLOTS) + eqDetailHtml(BSLOTS) + invGridHtml(pd, BSLOTS, true) + eqSetHtml(pd);
       h += tidyHtml(tt('ui/menu.63', { v1: pd.stones || 0 }) + mergeListHtml(pd, BSLOTS));
-      h += invGridHtml(pd, BSLOTS, true);
     }
     return h;
   },
@@ -336,7 +354,7 @@ export function menuClick(e) {
   const m = t.dataset.m, v = t.dataset.v, pd = G.pd;
   if (m === 'close') { closeMenu(); return; }
   if (m === 'quest') { if (v === 'mom') momClaim(); else dadClaim(); renderMenu(); return; }
-  if (m === 'tab') { MTAB = v; renderMenu(true); sfx('select'); return; }
+  if (m === 'tab') { nkSeen(pd); MTAB = v; renderMenu(true); sfx('select'); return; }
   if (m === 'grp') { const g = MGROUPS.find(x => x[0] === t.dataset.g); if (g) { MTAB = g[2].find(k => !(G.state === 'lobbyMenu' && k === 'food')) || g[2][0]; renderMenu(true); sfx('select'); } return; }
   if (m === 'job') { jobAsk(v); return; }
   if (m === 'replay') { replayPlay(v); return; }
@@ -369,7 +387,7 @@ export function menuClick(e) {
       const r = mergeDo(pd, v); if (!r) return; saveGame(); sfx('lvl'); toast(tt('ui/menu.188', { name: it.name, v1: r.gold.toLocaleString(), v2: r.stones ? tt('ui/menu.185', { v1: r.stones.toLocaleString() }) : '' }), 'lvl'); renderMenu(); });
     return; }
   if (m === 'keepDup') { const n = +v; if (n < 0) delete pd.keepDup; else pd.keepDup = n; sfx('select'); renderMenu(); saveGame(); return; }
-  if (m === 'sell') { const it = ITEMS[v]; if (isFate(pd, v)) return; confirmBox(tt('ui/menu.93', { name: it.name, v1: sellPrice(v) }), () => { const g = sellPrice(v); dropItem(pd, v); pd.gold += g; sfx('coin'); renderMenu(); saveGame(); }); return; }
+  if (m === 'sell') { const it = ITEMS[v]; if (isFate(pd, v) || it.quest) return; confirmBox(tt('ui/menu.93', { name: it.name, v1: sellPrice(v) }), () => { const g = sellPrice(v); dropItem(pd, v); pd.gold += g; sfx('coin'); renderMenu(); saveGame(); }); return; }
   if (m === 'eat' && !G.P) return;
   if (m === 'eat' && G.walk) { toast(tt('play/food.11'), 'warn'); return; } // 보리 산책 중엔 가방 음식을 못 먹음
   if (m === 'eat') { G.P.eatCd = 0; eatFood(v); G.P.eatCd = 0; renderMenu(); return; }
@@ -378,13 +396,13 @@ export function menuClick(e) {
   if (m === 'dropfood') { const n = pd.foods[v] || 0; if (!n) return; const each = foodSellPrice(v), sum = each * n; confirmBox(tt('ui/menu.194', { name: FOODS[v].name, n, each: each.toLocaleString(), sum: sum.toLocaleString() }), () => { pd.foods[v] = 0; pd.gold += sum; saveGame(); sfx('coin'); toast(tt('ui/menu.196', { name: FOODS[v].name, n, sum: sum.toLocaleString() }), 'lvl'); renderMenu(); }); return; }
   if (m === 'buy' || m === 'buy10') { const f = FOODS[v], k = m === 'buy10' ? 10 : 1; if (pd.gold < f.price * k) return; pd.gold -= f.price * k; pd.foods[v] = (pd.foods[v] || 0) + k; sfx('coin'); renderMenu(); return; }
   if (m === 'buyItem') { const it = ITEMS[v]; if (pd.gold < it.price || ownsDef(pd, v)) return; const isNewBook = !(pd.book || {})[v]; pd.gold -= it.price; const k = addItem(pd, v); sfx('ding'); if (isNewBook) bookNotify(v); if (it.bori) { pd.beq[it.slot] = k; calcStats(); toast(tt('ui/menu.146', { name: it.name, v1: it.slot === 'btoy' ? tt('ui/menu.94') : tt('ui/menu.95') }), 'item r' + it.rar); if (G.bori) bubble(G.bori, tt('ui/menu.92'), 1.4); } else toast(tt('ui/menu.96', { name: it.name }), 'item r' + it.rar); renderMenu(); saveGame(); return; }
-  if (m === 'enhSel') { const [g, s2] = v.split(':'); ENH_SEL[g] = s2; sfx('select'); renderMenu(); return; }
+  if (m === 'enhSel') { const [g, s2] = v.split(':'); ENH_SEL[g] = s2; nkSeen(pd); INV[g === 'b' ? 'bori' : 'equip'].sel = null; sfx('select'); renderMenu(); return; }
   if (m === 'enhMode') { const [g, md] = v.split(':'); ENH_MODE[g] = md; sfx('select'); renderMenu(); return; }
   if (m === 'enhStone') { ENH_STONE = !ENH_STONE; sfx('select'); renderMenu(); return; }
   if (m === 'tidy') { EQ_TIDY = !EQ_TIDY; sfx('select'); renderMenu(); return; }
-  if (m === 'invf') { const S = INV[MTAB === 'bori' ? 'bori' : 'equip']; S.f = v; S.sel = null; sfx('select'); renderMenu(); return; }
-  if (m === 'invsel') { INV[MTAB === 'bori' ? 'bori' : 'equip'].sel = v; sfx('select'); renderMenu(); return; }
-  if (m === 'eqJump') { const S = INV[BSLOTS.includes(v) ? 'bori' : 'equip']; S.f = v; S.sel = null; renderMenu(); const a = $('#eqgrid'); if (a) try { a.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { } return; }
+  if (m === 'invsel') { const S = INV[MTAB === 'bori' ? 'bori' : 'equip']; S.sel = S.sel === v ? null : v; sfx('select'); renderMenu(); const d = document.querySelector('#eqgrid .invdet'); if (d) try { d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e2) { } return; } // 한 번 더 누르면 닫힘
+  if (m === 'eqsets') { EQ_SETS_ON = !EQ_SETS_ON; sfx('select'); renderMenu(); return; }
+  if (m === 'eqJump') { const a = $('#eqgrid'); if (a) try { a.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e2) { } return; }
   if (m === 'fate') { const k = pd.eq[v]; if (!k) return; const P = fatePlan(pd, k); if (!P.ok) return;
     confirmBox(tt('ui/menu.216', { name: ITEMS[k].name, name2: ITEMS[P.mat].name, v1: FATE.stones.toLocaleString(), v2: FATE.gold.toLocaleString() }), () => {
       if (!fateDo(pd, k)) return; sfx('lvl'); G.shake = 8; enhFx('brk', tt('ui/menu.217'), ITEMS[k].name); toast(tt('ui/menu.218', { name: ITEMS[k].name }), 'lvl r7'); renderMenu();

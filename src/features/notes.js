@@ -13,6 +13,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-22d', date: tt('features/notes.131'), items: [ // 12/22 도전 시트 · 장비 탭 정리 · 로비 움직임
+    ['set', tt('features/notes.132'), tt('features/notes.133')],
+    ['boss', tt('features/notes.134'), tt('features/notes.135')],
+    ['walk', tt('features/notes.136'), tt('features/notes.137')]
+  ] },
   { v: '2026-12-22c', date: tt('features/notes.126'), items: [ // 12/22 보리 산책
     ['walk', tt('features/notes.127'), tt('features/notes.128')],
     ['stamp', tt('features/notes.129'), tt('features/notes.130')]

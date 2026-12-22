@@ -45,6 +45,8 @@ import { WALK, walkLeft, walkOpen } from '../core/walk.js';
 import { walkLobby } from '../play/walk.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
 import { XCH_MAX } from '../core/refine.js';
+import { lobbyTap } from './lobbyact.js';
+import { RULES } from '../core/rules.js';
 import { dbossLeft, dbossLobby, dbossLvOk, dbossOpen } from '../play/dboss.js';
 import { NOTES, notesOpen } from '../features/notes.js';
 
@@ -70,7 +72,7 @@ addEventListener('resize', () => { try { titleLayout(); } catch (e) { } });
 
 /** 로비 시트: 아래 탭(도전·상점·거래·소셜)·⚙ 설정·보상함. 로비 위 창을 닫고 돌아오면 열려 있던 시트를 다시 엶 */
 let TSHEET = '';
-const NAV_HI = { play: 'play', shop: 'shop', soc: 'soc' };
+const NAV_HI = { play: 'play', dg: 'play', shop: 'shop', soc: 'soc' };
 function sheetShow(k) {
   TSHEET = k; const sh = $('#tsheet'); if (!sh) return; sh.hidden = !k;
   for (const p of sh.querySelectorAll('.tsp')) /** @type {HTMLElement} */ (p).hidden = /** @type {HTMLElement} */ (p).dataset.nav !== k;
@@ -92,6 +94,27 @@ function rewAll() {
   $('#seasonModalBody').innerHTML = `<div class="sgot"><div class="sbig">${PXI('chest')}</div><h2>${tt('ui/lobby.44')}<br><em>${what.join(' · ')}</em></h2>`
     + (extra.length ? `<p class="smsub">${extra.join('<br>')}</p>` : '') + rewardCards(cards, true) + '</div>';
   setSmNext(() => showTitle()); seasonModalShow();
+}
+/** 도전 시트 (12/22 사용자 「도전 누르면 나오는 것들 너무 많아」): 줄 12개 → 타일 6개. 위 = 매일 횟수가 차는 것, 아래 = 언제든. 보스 던전 8개는 한 타일로 묶고 누르면 dgSheetHtml */
+function playSheetHtml(saved, head, raidImg) {
+  const tile = (id, cls, img, name, sm, off) => `<button class="tmode ${cls}${off ? ' off' : ''}" id="${id}">${img}<b>${name}</b><small>${sm}</small></button>`, I = k => `<img src="${iconURL('i_' + k, ICONS[k])}" alt="">`;
+  const left = (n, max) => n ? tt('ui/lobby.99', { n }) : tt('ui/lobby.100'), wl = walkLeft(saved);
+  const ids = Object.keys(DUNGEONS), open = ids.filter(id => dbossOpen(saved, id)), dl = open.reduce((a, id) => a + dbossLeft(saved, id), 0), D0 = DUNGEONS[ids[0]];
+  const my = typeof RAID !== 'undefined' && RAID.info && RAID.info.my, rl = my ? Math.max(0, RULES.raid.tries - (my.tries_today || 0)) : -1;
+  return tt('ui/lobby.119', { v1: head(tt('ui/lobby.49')) })
+    + tile('tWalk', 'm-walk', `<img src="${faceURL('bori')}" alt="">`, tt('ui/lobby.95'), walkOpen(saved) ? left(wl) : tt('ui/lobby.101'), !wl)
+    + tile('tDg', 'm-dg', `<img src="${raidBossURL(DUNGEONS[open.length ? open[open.length - 1] : ids[0]].boss)}" alt="">`, tt('ui/lobby.102'), open.length ? left(dl) : tt('ui/lobby.103', { lv: D0.lv }), !dl)
+    + tile('tRaid', 'm-raid', `<img src="${raidImg}" alt="">`, tt('ui/lobby.104'), rl < 0 ? tt('ui/lobby.105', { tries: RULES.raid.tries }) : left(rl), !rl)
+    + tt('ui/lobby.106')
+    + tile('tInf', 'm-inf', I('pumpkin'), tt('ui/lobby.107'), saved.infBest ? tt('ui/lobby.108', { infBest: saved.infBest }) : tt('ui/lobby.109'))
+    + tile('tTower', 'm-tower', I('tower'), tt('ui/lobby.110'), towerBest(saved) ? tt('ui/lobby.111', { v1: towerBest(saved) }) : tt('ui/lobby.112'))
+    + tile('tPvp', 'm-pvp', I('swords'), tt('ui/lobby.113'), tt('ui/lobby.114')) + '</div></div>';
+}
+/** 보스 던전 고르기: 8개를 두 칸씩. 남은 횟수 또는 여는 조건만 */
+function dgSheetHtml(saved) {
+  return tt('ui/lobby.115', { tries: DUNGEONS.ev.tries })
+    + Object.keys(DUNGEONS).map((id, n) => { const D = DUNGEONS[id], ok = dbossOpen(saved, id), l = dbossLeft(saved, id);
+      return `<button class="tdg${ok ? l ? '' : ' done' : ' lock'}" id="tDboss${n ? n + 1 : ''}" data-dg="${id}"><img class="tdbimg" src="${raidBossURL(D.boss)}" alt=""><span><b>${D.name}</b><i>${ok ? l ? tt('ui/lobby.116', { l }) : tt('ui/lobby.117') : dbossLvOk(saved, id) ? tt('ui/lobby.118', { chNeed: D.chNeed }) : tt('ui/lobby.103', { lv: D.lv })}</i></span></button>`; }).join('') + '</div></div>';
 }
 export function showTitle() {
   if (G.state !== 'title') TSHEET = ''; // 게임·메뉴에서 돌아오면 시트는 닫힌 채로
@@ -134,13 +157,7 @@ export function showTitle() {
   const rb = (typeof RAID !== 'undefined' && RAID.info && RAID.info.boss) || 'boss4';
   const dn = saved ? dailyClaimable(saved) : 0;
   $('#tsheet').innerHTML = `<div class="tsh-bg"></div><div class="tsh-box"><i class="tsh-grab"></i>`
-    + (saved ? `<div class="tsp" data-nav="play" hidden>${head(tt('ui/lobby.49'), tt('ui/lobby.52'))}<div class="tmodes">`
-      + tt('ui/lobby.36', { v1: I('pumpkin'), v2: saved.infBest ? tt('ui/lobby.17') + saved.infBest : tt('ui/lobby.18') })
-      + tt('ui/lobby.19', { v1: I('swords') })
-      + tt('ui/lobby.20', { v1: raidBossURL(rb) })
-      + tt('ui/lobby.37', { v1: I('tower'), v2: towerBest(saved) ? tt('ui/lobby.21') + towerBest(saved) + tt('ui/lobby.22') : tt('ui/lobby.23') })
-      + row('tWalk', `<img class="twkimg" src="${faceURL('bori')}" alt="">`, tt('ui/lobby.95'), walkOpen(saved) ? tt('ui/lobby.96', { tries: WALK.tries, segs: WALK.segs }) : tt('ui/lobby.97'), `<i class="tget${walkLeft(saved) ? '' : ' off'}">${walkOpen(saved) ? walkLeft(saved) + '/' + WALK.tries : tt('ui/lobby.98')}</i>`)
-      + ['ev', 'sea', 'ball', 'wed', 'snore', 'bill', 'robo', 'holi'].map((id, n) => { const D = DUNGEONS[id], ok = dbossOpen(saved, id), left = dbossLeft(saved, id); return row(n ? 'tDboss' + (n + 1) : 'tDboss', `<img class="tdbimg" src="${raidBossURL(D.boss)}" alt="">`, tt('ui/lobby.86', { name: D.name }), tt('ui/lobby.87', { region: D.region, lv: D.lv, ch: D.chNeed ? tt('ui/lobby.90', { ch: D.chNeed }) : '', tries: D.tries }), `<i class="tget${ok && left ? '' : ' off'}">${ok ? left + '/' + D.tries : dbossLvOk(saved, id) ? tt('ui/lobby.91', { ch: D.chNeed }) : 'Lv' + D.lv}</i>`); }).join('') + '</div>'
+    + (saved ? playSheetHtml(saved, head, raidBossURL(rb)) + dgSheetHtml(saved)
       + `<div class="tsp" data-nav="shop" hidden>${head(tt('ui/lobby.50'))}`
       + row('tXch', I('stone'), tt('ui/lobby.53'), tt('ui/lobby.54', { max: XCH_MAX.toLocaleString() }))
       + row('tAuc', I('auc'), tt('ui/lobby.55'), tt('ui/lobby.56'))
@@ -176,14 +193,8 @@ export function showTitle() {
   if ($('#tTower')) $('#tTower').onclick = () => { audioInit(); towerOpen(); };
   if ($('#tNotes')) $('#tNotes').onclick = () => { audioInit(); sfx('select'); notesOpen(); };
   if ($('#tWalk')) $('#tWalk').onclick = () => { audioInit(); sfx('select'); walkLobby(); };
-  if ($('#tDboss')) $('#tDboss').onclick = () => { audioInit(); dbossLobby('ev'); };
-  if ($('#tDboss2')) $('#tDboss2').onclick = () => { audioInit(); dbossLobby('sea'); };
-  if ($('#tDboss3')) $('#tDboss3').onclick = () => { audioInit(); dbossLobby('ball'); };
-  if ($('#tDboss4')) $('#tDboss4').onclick = () => { audioInit(); dbossLobby('wed'); };
-  if ($('#tDboss5')) $('#tDboss5').onclick = () => { audioInit(); dbossLobby('snore'); };
-  if ($('#tDboss6')) $('#tDboss6').onclick = () => { audioInit(); dbossLobby('bill'); };
-  if ($('#tDboss7')) $('#tDboss7').onclick = () => { audioInit(); dbossLobby('robo'); };
-  if ($('#tDboss8')) $('#tDboss8').onclick = () => { audioInit(); dbossLobby('holi'); };
+  if ($('#tDg')) { $('#tDg').onclick = () => { audioInit(); sheetToggle('dg'); }; $('#tDgBack').onclick = () => sheetToggle('play'); }
+  for (const b of document.querySelectorAll('.tdg')) /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); dbossLobby(b.getAttribute('data-dg')); };
   if ($('#tXch')) $('#tXch').onclick = () => { audioInit(); sfx('select'); lobbyMenu('shop'); };
   if ($('#tXc')) $('#tXc').onclick = () => { audioInit(); aucOpen('xchg'); };
   if ($('#tPay')) $('#tPay').onclick = () => { audioInit(); payOpen(); };
@@ -236,7 +247,7 @@ export function setupUI() {
   $('#dlg').addEventListener('pointerdown', e => { e.stopPropagation(); audioInit(); dlgTap(); });
   $('#skip').addEventListener('click', e => { e.stopPropagation(); if (G.state === 'cut') endCut(); });
   $('#reviveBtn').addEventListener('click', () => { clearInterval(G.reviveTimer); $('#death').hidden = true; respawn(); });
-  $('#title').addEventListener('pointerdown', () => audioInit());
+  $('#title').addEventListener('pointerdown', e => { audioInit(); lobbyTap(e); });
   updateSndBtn();
   $('#e2menu').addEventListener('click', e2MenuClick);
   $('#e2res').addEventListener('click', e2ResClick);

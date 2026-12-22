@@ -674,7 +674,6 @@ test('개별 장비: 같은 맥북프로 두 개(+0·+20)를 따로 갖고 골�
   await withSave(page, URL_MAIN, { lv: 30, inv: { fist: 1, cap_grey: 1, fleece: 1, sneakers: 1, silverbag: 1, starstick: 1, 'starstick#ab12': 1 }, enh: { 'starstick#ab12': 20 }, eq: { weapon: 'starstick', hat: 'cap_grey', armor: 'fleece', shoes: 'sneakers', bag: 'silverbag' } });
   await enterZone(page, 0);
   await openTab(page, 'equip');
-  await page.click('#menu .invchip[data-v="weapon"]');
   await expect(page.locator('#menu .invc[title="단단한 맥북프로"]')).toHaveCount(2);
   const atk0 = await page.evaluate(() => G.st.atk);
   await page.click('#menu .invc[data-v="starstick#ab12"]');

@@ -12,6 +12,7 @@ import { G } from '../core/state.js';
 import { CUTK, cutScale, drawBoriAt, drawEscape, drawHeeAt, drawHome, drawHusRod, drawPark, drawStars, fr, husSpr, ispr, pc, pxLine, setCUTK, shadow, txt } from '../draw/render.js';
 import { DLG, dialog, dlgAuto } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
+import { drawLobbyPair } from '../ui/lobbyact.js';
 import { e2DrawActors, e2DrawLake } from '../minigame/ep2story.js';
 import { tt } from '../sys/i18n.js';
 
@@ -97,7 +98,5 @@ export function renderTitle() {
   const mid = Math.round(SW / 2), gy = Math.round(SH * 0.56), T = G.time;
   drawPark(SW, SH, mid, gy, 0, false, T);
   const k = FORCE_EASY ? 1 : 1.5; ctx.setTransform(CS * k, 0, 0, CS * k, CS * mid * (1 - k), CS * (gy + 12) * (1 - k)); // 로비: 희수·보리 크게
-  shadow(mid - 8, gy + 12, 12); drawHeeAt(mid - 8, gy + 12, 'phone', 'down', T, {});
-  shadow(mid + 11, gy + 13, 10); drawBoriAt(mid + 11, gy + 13, 'sit', 1, T, { pant: true });
-  for (let i = 0; i < 3; i++) { const p = ((T * 0.5 + i / 3) % 1); ctx.globalAlpha = 1 - p; drawSpr(ispr('heart'), mid - 4 + Math.sin(p * 6 + i) * 6, gy - 14 - p * 20); } ctx.globalAlpha = 1;
+  drawLobbyPair(mid, gy + 12, CS, k, CS * mid * (1 - k), CS * (gy + 12) * (1 - k)); // 몇 초마다 한 동작씩 · 누르면 반응 (ui/lobbyact.js)
 }
