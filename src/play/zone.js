@@ -16,6 +16,7 @@ import { saveGame, sk } from '../core/save.js';
 import { calcStats } from '../core/items.js';
 import { bubble, burst, moveToward, newBori, newPlayer, word } from './player.js';
 import { FIRST_BOSS, loopLv, loopMul, zoneQuota } from '../core/loop.js';
+import { GRIT, gritN, gritUp, novice } from '../core/novice.js';
 import { spawnEnemy } from './enemies.js';
 import { updateCam, updateFx } from './fx.js';
 import { banner, dialog, fadeTo, toast } from '../ui/dialog.js';
@@ -91,7 +92,7 @@ export function startZone(i) {
   G.zone = i; setCurZone(G.pd, i); G.world = buildWorld(i); const W = G.world; G.autoExitSaid = false; G.autoNoFood = false; evoNotice(G.pd);
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = false; G.bossDefeated = false; G.boss = null; G.exitOpen = false; G.spawnT = 1.5; G.ult = null;
-  G.P = null; calcStats(); G.P = newPlayer(W.start.x, W.start.y); G.P.fy = -1; G.P.dir = 'up';
+  G.P = null; calcStats(); G.P = newPlayer(W.start.x, W.start.y); G.P.fy = -1; G.P.dir = 'up'; if (gritN(G.pd)) calcStats();
   const CHD = CHAPTERS[zoneCh(i)]; G.bori = G.pd.boriJoined && !CHD.noBori ? newBori(W.start.x + 14, W.start.y + 3) : null; buddySpawn(); // 5장 어린 시절엔 보리가 없음
   for (let k = 0; k < 5; k++) { const e = spawnAround(wpick(ZONES[i].mons), 140, 260); if (e) e.spawnT = 0; }
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 12 - VH / 2, 0, Math.max(0, W.H - VH));
@@ -109,21 +110,22 @@ export function playerDie() {
   if (G.tower) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); towerEnd(false, tt('play/zone.16')); return; }
   if (G.dboss) { burst(G.P.x, G.P.y - 10, '#ffffff', 20); dbossEnd(false, tt('play/zone.16')); return; }
   if (G.walk) { if (walkRevive()) return; burst(G.P.x, G.P.y - 10, '#ffffff', 20); walkEnd(false); return; }
-  G.state = 'dead'; G.pd.stats.deaths++; INP.atk = false;
+  G.state = 'dead'; G.pd.stats.deaths++; INP.atk = false; if (novice()) gritUp(G.pd);
   burst(G.P.x, G.P.y - 10, '#ffffff', 20);
   // 자동 부활 (12/1): 자동사냥 중이면 3초 뒤 저절로 일어나서 이어 감. 10분 안에 5번 쓰러지면 골드가 계속 깎이지 않게 자동사냥을 멈춤
-  if (G.auto) { const now = Date.now(); G.autoDeaths = (G.autoDeaths || []).filter(t => now - t < AUTO_REVIVE.win * 1000); G.autoDeaths.push(now);
+  if (G.auto && !novice()) { const now = Date.now(); G.autoDeaths = (G.autoDeaths || []).filter(t => now - t < AUTO_REVIVE.win * 1000); G.autoDeaths.push(now);
     if (G.autoDeaths.length >= AUTO_REVIVE.max) { G.autoDeaths = []; autoOff(); setTimeout(() => toast(tt('play/zone.56', { v1: AUTO_REVIVE.win / 60, max: AUTO_REVIVE.max }), 'warn'), 800); } }
   setTimeout(() => showDeath(), 700);
 }
 export function respawn() {
-  const pd = G.pd, W = G.world; const lost = G.inf ? 0 : Math.floor(pd.gold * 0.1); pd.gold -= lost;
+  const pd = G.pd, W = G.world; const nov = novice(), lost = G.inf || nov ? 0 : Math.floor(pd.gold * 0.1); pd.gold -= lost; if (nov) calcStats(); // 처음 1장: 골드 안 잃음 + 오기 반영
   G.P.x = W.start.x; G.P.y = W.start.y; G.P.hp = G.st.hp; G.P.mp = G.st.mp; G.P.inv = 2; G.P.kbx = G.P.kby = 0;
   if (G.bori) { G.bori.x = G.P.x + 14; G.bori.y = G.P.y + 3; G.bori.zoom = null; }
   G.projs = []; for (const e of G.enemies) if (!e.boss && Math.hypot(e.x - G.P.x, e.y - G.P.y) < 140) e.gone = true;
-  if (G.boss && !G.inf) { G.boss.hp = G.boss.maxHp; G.boss.st = 'idle'; G.boss.x = W.W / 2; G.boss.y = 290; G.boss.hopY = 0; }
+  if (G.boss && !G.inf) { if (!nov) G.boss.hp = G.boss.maxHp; G.boss.st = 'idle'; G.boss.x = W.W / 2; G.boss.y = 290; G.boss.hopY = 0; }
   G.state = 'play'; if (lost) toast(tt('play/zone.17', { lost }), 'sub');
-  bubble(G.P, tt('play/zone.18'), 1.5);
+  if (nov) { const n = gritN(pd); toast(tt('play/zone.57', { n, a: Math.round(GRIT.atk * n * 100), b: Math.round(GRIT.cut * n * 100) }), 'lvl'); bubble(G.P, choice([tt('play/zone.58'), tt('play/zone.59'), tt('play/zone.60')]), 1.8); saveGame(); }
+  else bubble(G.P, tt('play/zone.18'), 1.5);
 }
 
 // ---------- bori event ----------

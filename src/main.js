@@ -38,6 +38,7 @@ import { tt } from './sys/i18n.js';
 import { dbossBoot } from './play/dboss.js';
 import { walkBoot } from './play/walk.js';
 import { notesBoot } from './features/notes.js';
+import { stepsBoot } from './features/steps.js';
 
 /** 필드 한 프레임 (PvP 는 두 희수의 효과를 합쳐서) */
 const drawField = () => { if (G.pvp && G.pvp.A) duelRender(); else renderGame(); };
@@ -105,6 +106,7 @@ towerBoot();
 dbossBoot(); walkBoot();
 notesBoot();
 plazaBoot();
+stepsBoot();
 
 if (FORCE_EASY) { document.documentElement.classList.add('big'); const t = document.querySelector('.ttl'); if (t) t.innerHTML = tt('main.1'); }
 

@@ -167,7 +167,7 @@ test('첫 걸음 가이드: 새 게임에서 카드 + 공격 버튼 반짝, 5마
   const gold0 = await page.evaluate(() => G.pd.gold);
   await page.evaluate(() => { for (let i = 0; i < 5; i++) { const e = spawnEnemy('slime', G.P.x + 20, G.P.y); dealDamage(e, 1e6, {}); } });
   await expect(page.locator('#guide')).toContainText('첫 걸음 2/7');
-  await expect(page.locator('#menuBtn.gpulse')).toBeVisible();
+  await expect(page.locator('#bS1.gpulse')).toBeVisible();
   expect(await page.evaluate(() => G.pd.gold)).toBeGreaterThanOrEqual(gold0 + 300);
 });
 

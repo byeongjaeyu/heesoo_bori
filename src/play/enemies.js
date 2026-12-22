@@ -7,6 +7,7 @@ import { monSpr } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
 import { FOODS, FOOD_ORDER, MONS } from '../core/data.js';
 import { CHAPTERS, DUNGEONS } from '../core/chapter.js';
+import { FIRST_MON, novice } from '../core/novice.js';
 import { G } from '../core/state.js';
 import { addText, bubble, burst, collide, hurtPlayer, moveAway, moveToward, wander } from './player.js';
 import { DROP_MUL, killStones, loopMul, rollDrop } from '../core/loop.js';
@@ -22,7 +23,7 @@ import { tt } from '../sys/i18n.js';
 
 export function spawnEnemy(type, x, y) {
   const m = MONS[type], s = monSpr(m.spr), sc = m.scale || 1;
-  const LM = loopMul(); let sc2 = sc, hpM = LM.hp, atkM = LM.atk; const elite = LM.L > 0 && !m.boss && !G.pvp && Math.random() < LM.elite; if (elite) { hpM *= 2.5; atkM *= 1.3; sc2 = sc * 1.25; }
+  const LM = loopMul(); let sc2 = sc, hpM = LM.hp, atkM = LM.atk * (!m.boss && novice() ? FIRST_MON : 1); const elite = LM.L > 0 && !m.boss && !G.pvp && Math.random() < LM.elite; if (elite) { hpM *= 2.5; atkM *= 1.3; sc2 = sc * 1.25; }
   const WM = infWaveMul(); const hp0 = Math.round(m.hp * hpM * WM.hp);
   const e = { type, m, x, y, hp: hp0, maxHp: hp0, atk: m.atk * atkM * WM.atk, def: m.def + LM.def, spd: m.spd * LM.spd, elite, r: m.r, h: s.H * sc2, w: s.W * sc2, sc: sc2, boss: !!m.boss, col: m.col, t: rand(0, 10), atkCd: rand(0.5, 1.2), kbx: 0, kby: 0, stun: 0, slow: 0, fear: 0, confuse: 0, mental: 0, flash: 0, wx: 0, wy: 0, wT: 0, st: 'idle', stT: 0, spawnT: 0.45, id: ++G.eid, fly: !!m.fly, face: 1, hopY: 0 };
   G.enemies.push(e); return e;

@@ -15,6 +15,7 @@ import { ENH_FX, brkMul, fateMul } from './enhance.js';
 import { awkLv, msGot, towerAura, towerBest } from './progress.js';
 import { jobApply, jobFeedOk, jobSigDef } from './job.js';
 import { walkApply, walkEst, walkOf } from './walk.js';
+import { gritApply } from './novice.js';
 import { tt } from '../sys/i18n.js';
 
 export const BAG_MAX = 300;
@@ -123,7 +124,7 @@ export function calcStats() {
   st.weapon = ITEMS[pd.eq.weapon].w; st.moveSpd = 66 * st.spd;
   st.boriMul = 1 + AWK.bori.per * awkLv('bori'); for (const sl of BSLOTS) { const it = ITEMS[(pd.beq || {})[sl]]; if (it) st.boriMul += (it.bdmg || 0) * ilvMul(pd.beq[sl]); }
   for (const sl of BSLOTS) { const en = (pd.enh || {})[(pd.beq || {})[sl]] || 0; st.enhs[sl] = en; st.boriMul += ENH_FX[sl].boriMul * en; } st.toyEnh = st.enhs.btoy; st.clothEnh = st.enhs.bcloth; if (bk.done.bori) st.boriMul += 0.15; st.boriMul += st.refBori || 0;
-  jobApply(pd, st); walkApply(st); // 보리 산책 간식 효과 (산책 중에만)
+  jobApply(pd, st); gritApply(pd, st); walkApply(st); // 보리 산책 간식 효과 (산책 중에만)
   if (st.crit > 1) { st.critOver = st.crit - 1; st.critMul += st.critOver * CRIT_OVER; } // 넘친 치명타 → 치명 피해 (12/10)
   st.crit = Math.min(1, st.crit); // 치명타는 100%까지 + 랭킹 서버 상한(snapMax.crit 1) — 렌즈로 넘을 수 있어서 11/29
   if (G.P && G.P.buffs) { let bb = 0, bd = 0; for (const k in G.P.buffs) { bb += G.P.buffs[k].bori || 0; bd += G.P.buffs[k].buddy || 0; } st.boriMul *= 1 + bb; st.buddyMul = (st.buddyMul || 1) * (1 + bd); } // 응원단장 떼창

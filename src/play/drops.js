@@ -6,7 +6,9 @@ import { rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
 import { BOOK_ALL, BOOK_SETS, FOODS, ITEMS, PREMIUM } from '../core/data.js';
 import { G } from '../core/state.js';
-import { addItem, bookStats, calcStats, feedEquip, keepDupOf, ownsDef } from '../core/items.js';
+import { addItem, bookStats, calcStats, feedEquip, gearWorth, keepDupOf, ownsDef, tryGear } from '../core/items.js';
+import { novice } from '../core/novice.js';
+import { setHudImages } from '../ui/hud.js';
 import { addText, bubble, moveToward } from './player.js';
 import { dupStones } from '../core/enhance.js';
 import { toast } from '../ui/dialog.js';
@@ -41,10 +43,16 @@ export function giveItem(id) {
     if (keep) { out = 'keep'; addItem(pd, d.id); if (it.bori) pd.newBori = true; else pd.newItem = true; toast(tt('play/drops.14', { name: it.name, v1: it.bori ? tt('play/drops.3') : tt('play/drops.4') }), 'item r' + it.rar); sfx('ding'); }
     else if (own) { if (fed) return 'fed'; out = 'dup'; const s = dupStones(d.id); pd.stones = (pd.stones || 0) + s; toast(s ? tt('play/drops.5', { name: it.name, s }) : tt('play/drops.6', { name: it.name }), 'sub'); if (s) sfx('coin'); }
     else if (it.bori) { const k = addItem(pd, d.id); if (!pd.beq[it.slot]) { pd.beq[it.slot] = k; calcStats(); toast(tt('play/drops.15', { name: it.name, v1: it.slot === 'btoy' ? tt('play/drops.7') : tt('play/drops.8') }), 'item r' + it.rar); if (G.bori) bubble(G.bori, tt('play/drops.9'), 1.4); } else { pd.newBori = true; toast(tt('play/drops.10', { name: it.name }), 'item r' + it.rar); } sfx('ding'); }
-    else { addItem(pd, d.id); pd.newItem = true; toast(tt('play/drops.11', { name: it.name }), 'item r' + it.rar); sfx('ding'); }
+    else { const k = addItem(pd, d.id); if (!noviceWear(pd, k)) { pd.newItem = true; toast(tt('play/drops.11', { name: it.name }), 'item r' + it.rar); } sfx('ding'); }
     if (isNewBook) bookNotify(d.id);
   }
   return out;
+}
+/** 처음 1장을 깨는 동안엔 지금 낀 것보다 세면 바로 낌 (12/22). 가이드가 「무기 장착」을 가르치는 동안엔 안 함 — 한 번은 직접 껴 보게 */
+function noviceWear(pd, k) {
+  const it = ITEMS[k]; if (!novice() || ((pd.guide || 0) <= 3 && !(pd.stats.deaths > 0))) return false;
+  if (gearWorth(tryGear(pd, k), pd) <= gearWorth(tryGear(pd, pd.eq[it.slot]), pd) * 1.001) return false;
+  pd.eq[it.slot] = k; if (pd.nk) delete pd.nk[k]; calcStats(); setHudImages(); toast(tt('play/drops.16', { name: it.name }), 'item r' + it.rar); return true;
 }
 /** 도감 새로 등록 알림 + 세트 완성 축하 */
 export function bookNotify(id) {

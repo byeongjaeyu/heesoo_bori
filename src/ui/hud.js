@@ -23,6 +23,7 @@ import { walkHud } from '../play/walk.js';
 import { LANG, tt } from '../sys/i18n.js';
 import { JOBS, JOB_SK, jobForm, jobOf } from '../core/job.js';
 import { skEvo, skEvoOpen } from '../core/chapter.js';
+import { gritN, novice } from '../core/novice.js';
 
 const HC = {}; let HE = null;
 function hset(k, fn, v) { if (HC[k] === v) return; HC[k] = v; fn(v); }
@@ -67,12 +68,13 @@ export function updateHUD() {
   if (b) { hset('bossName', v => HE.bossName.textContent = v, b.m.name); hset('bossF', v => HE.bossF.style.width = v + '%', Math.round(Math.max(0, b.hp) / b.maxHp * 1000) / 10); }
   hset('badge', v => { HE.badge.hidden = !v; HE.badge.textContent = v; }, pd.sp > 0 ? String(pd.sp) : (pd.newItem || pd.newBori ? 'N' : ''));
   hset('bori', v => HE.boriHud.hidden = !v, !!pd.boriJoined && !G.pvp && !!G.bori); // 5장(어린 시절)엔 보리 없음
-  const bt = Object.values(P.buffs || {}).map(b => tt('ui/hud.18', { name: b.name, v1: Math.ceil(b.t) })).join(' · ');
+  const gn = gritN(pd), bt = (gn ? [tt('ui/hud.28', { n: gn })] : []).concat(Object.values(P.buffs || {}).map(b => tt('ui/hud.18', { name: b.name, v1: Math.ceil(b.t) }))).join(' · ');
   hset('buff', v => { const el = $('#buffHud'); el.hidden = !v; el.textContent = v; }, bt);
+  const nov = novice(); // 처음 1장: 아직 레벨이 안 되는 스킬 버튼은 숨김
   for (const [id, bid] of SKBTN) {
     const S = SKILLS[id], lv = sk(id), cd = Math.max(0, P.cds[id] || 0), tot = lv ? S.cd(lv) * ((G.st && G.st.cdMul) || 1) : 1;
     const locked = !lv, nomp = !!lv && P.mp < S.mp, ready = id === 'menhera' && lv && cd <= 0 && !nomp;
-    hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : '') + ((jobForm(pd, id) ? skEvoOpen(pd, id) : skEvo(pd, id)) ? ' evo' : '') + (jobForm(pd, id) ? ' jf' : ''));
+    hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' + (pd.lv < S.req || (nov && !pd.guide) ? (nov ? ' soon' : '') : pd.sp > 0 ? ' can' : '') : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : '') + ((jobForm(pd, id) ? skEvoOpen(pd, id) : skEvo(pd, id)) ? ' evo' : '') + (jobForm(pd, id) ? ' jf' : ''));
     hset(bid + 'l', v => $('#' + bid + ' .lock').textContent = v, locked ? (pd.lv < S.req ? 'Lv' + S.req : tt('ui/hud.19')) : '');
     hset(bid + 'd', v => $('#' + bid + ' .cd').style.setProperty('--cd', v), Math.round(cd / tot * 50) / 50);
     hset(bid + 't', v => $('#' + bid + ' .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : '');

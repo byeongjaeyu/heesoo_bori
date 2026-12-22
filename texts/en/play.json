@@ -372,5 +372,11 @@
  "play/duel.9": "Practice match · no points<br>First to two wins · tap to start",
  "play/duel.10": "Win +{v1} · Lose {v2}<br>First to two wins · tap to start",
  "play/duel.7": "<div id=\"duelHud\" hidden>{v1}<div class=\"dhc\"><b id=\"duelT\">45</b><span id=\"duelW\"></span><button id=\"duelGive\">Give up</button></div>{v2}</div><div id=\"duelMsg\" hidden></div><div id=\"duelVs\" hidden></div>",
- "play/duel.8": "<div class=\"vsc {k}\"><img src=\"{v1}\" alt=\"\"><div class=\"vsn\"><small>{v2}{v3}</small><b>{v4}</b><span>Lv.{v5}{v6} · Power {pow}</span></div></div>"
+ "play/duel.8": "<div class=\"vsc {k}\"><img src=\"{v1}\" alt=\"\"><div class=\"vsn\"><small>{v2}{v3}</small><b>{v4}</b><span>Lv.{v5}{v6} · Power {pow}</span></div></div>",
+ "play/zone.57": "Grit Lv.{n}! ATK +{a}% · damage taken -{b}%",
+ "play/zone.58": "...One more time.",
+ "play/zone.59": "I'm not leaving like this!",
+ "play/zone.60": "You picked the wrong day.",
+ "play/drops.16": "{name} equipped! Stronger than what you had",
+ "play/skills.24": "Learned {name}! Tap again to use it"
 }

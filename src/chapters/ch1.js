@@ -21,15 +21,14 @@ import { tt } from '../sys/i18n.js';
 export const INTRO = [
   { scene: 'park', bgm: 'story',
     init(A) { clearA(A); Object.assign(A, { hee: { x: -140, pose: 'walk', dir: 'right' }, bori: { x: -122, pose: 'run', face: 1, y: 2 }, leash: true, dark: 0 }); },
-    update(A, dt, t) { A.hee.x = Math.min(-14, -140 + t * 50); if (A.bori.pose === 'run') A.bori.x = A.hee.x + 18; if (A.hee.x >= -14 && A.hee.pose === 'walk') { A.hee.pose = 'idle'; A.hee.dir = 'down'; A.bori.pose = 'sit'; A.bori.pant = true; } },
-    delay: 2.4, lines: [
+    update(A, dt, t) { A.hee.x = Math.min(-14, -110 + t * 64); if (A.bori.pose === 'run') A.bori.x = A.hee.x + 18; if (A.hee.x >= -14 && A.hee.pose === 'walk') { A.hee.pose = 'idle'; A.hee.dir = 'down'; A.bori.pose = 'sit'; A.bori.pant = true; } },
+    delay: 0.7, lines: [
       { who: 'sys', text: tt('chapters/ch1.1') },
-      { who: 'sys', text: tt('chapters/ch1.2') },
       { who: 'hee', text: tt('chapters/ch1.3') },
       { who: 'bori', text: tt('chapters/ch1.4') }] },
   { init(A) { A.hee.pose = 'phone'; }, delay: 0.5, lines: [{ who: 'heePh', text: tt('chapters/ch1.5') }] },
   { init(A) { A.balloon = { x: -90, y: -34 }; },
-    update(A, dt, t) { A.balloon.x += dt * 38; A.balloon.y = -34 + Math.sin(t * 3) * 4 - t * 4; if (t > 0.9) { A.leash = false; A.bori.pose = 'run'; A.bori.pant = false; A.bori.face = 1; A.bori.x += dt * (80 + t * 30); } if (t > 1.1 && !A.bk) { A.bk = 1; sfx('bark'); } }, dur: 3.0 },
+    update(A, dt, t) { A.balloon.x += dt * 38; A.balloon.y = -34 + Math.sin(t * 3) * 4 - t * 4; if (t > 0.9) { A.leash = false; A.bori.pose = 'run'; A.bori.pant = false; A.bori.face = 1; A.bori.x += dt * (80 + t * 30); } if (t > 1.1 && !A.bk) { A.bk = 1; sfx('bark'); } }, dur: 2.4 },
   { init(A) { A.bori.x = 999; A.balloon = null; }, delay: 0.3, lines: [
       { who: 'sys', text: tt('chapters/ch1.6') },
       { who: 'hee', text: tt('chapters/ch1.7'), do() { A_().hee.pose = 'idle'; A_().hee.alert = true; } },
@@ -40,18 +39,16 @@ export const INTRO = [
       if (t > 0.6 && !A.th1) { A.th1 = 1; CUT.light = 1; sfx('thunder'); }
       if (t > 1.9 && !A.th2) { A.th2 = 1; CUT.light = 1; sfx('thunder'); const T = G.time; A.mons = [['slime', -78, 8], ['balloon', 52, -26], ['slime', 74, 12], ['balloon', -56, -34], ['slime', 34, 16], ['balloon', 0, -48]].map((m, i) => ({ type: m[0], x: m[1], y: m[2], t0: T + i * 0.15 })); }
       if (t > 2.0 && t < 2.9 && Math.random() < dt * 4) sfx('pop');
-    }, dur: 3.2 },
+    }, dur: 2.7 },
   { delay: 0, lines: [
       { who: 'sys', text: tt('chapters/ch1.9') },
-      { who: 'sys', text: tt('chapters/ch1.10') },
       { who: 'mon', text: tt('chapters/ch1.11') },
       { who: 'hee', text: tt('chapters/ch1.12'), do() { A_().hee.alert = true; } }] },
   { scene: 'gate', init(A) { A.mons = []; A.hee.x = -40; A.hee.dir = 'right'; A.hee.pose = 'idle'; A.hee.alert = false; A.dark = 1; A.sign = true; }, delay: 0.6, lines: [
-      { who: 'hee', text: tt('chapters/ch1.13') },
       { who: 'sys', text: tt('chapters/ch1.14') },
       { who: 'hee', text: tt('chapters/ch1.15'), do() { A_().hee.dir = 'down'; } },
       { who: 'hee', text: tt('chapters/ch1.16'), do() { A_().hee.fist = true; sfx('smash'); } }] },
-  { scene: 'stars', init(A) { A.hee = null; A.sign = false; A.dark = 0; $('#mission').hidden = false; $('#skip').hidden = true; }, dur: 3.6 }
+  { scene: 'stars', init(A) { A.hee = null; A.sign = false; A.dark = 0; $('#mission').hidden = false; $('#skip').hidden = true; }, dur: 2.8 }
 ];
 
 export const ENDING = [

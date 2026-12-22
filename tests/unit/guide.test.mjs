@@ -18,14 +18,18 @@ describe('첫 걸음 가이드', () => {
     pd.skills.smash = 1; g.guideCheck(); expect(pd.guide).toBe(2); expect(pd.foods.persimmon).toBeGreaterThanOrEqual(3);
     g.guideEv('skill:nag'); expect(pd.guide).toBe(2);
     g.guideEv('skill:smash'); expect(pd.guide).toBe(3); expect(pd.gold).toBe(600);
+    expect(pd.inv.churros).toBeTruthy(); expect(pd.eq.weapon).toBe('fist'); // 츄러스를 받고, 끼는 건 직접
   });
   test('이미 충족한 상태 단계는 연달아 넘어감 (무기 착용 → 강화 단계에서 멈춤)', () => {
     const pd = fresh({ guide: 3, gold: 0 }); pd.inv.churros = 1; pd.eq.weapon = 'churros';
     g.guideCheck(); expect(pd.guide).toBe(4); expect(pd.gold).toBe(500);
   });
+  test('예전 안내(배달앱에서 사기) 도중이던 사람도 츄러스를 받음', () => {
+    const pd = fresh({ guide: 3, gold: 0 }); g.guideCheck(); expect(pd.guide).toBe(3); expect(pd.inv.churros).toBeTruthy();
+  });
   test('보스 잡으면 끝, 끝난 뒤엔 사건 무시', () => {
     const pd = fresh({ guide: g.GUIDE.length - 1, stones: 0 });
-    g.guideEv('boss'); expect(pd.guide).toBe(g.GUIDE.length); expect(pd.stones).toBe(10); expect(pd.autoBonus).toBe(1800);
+    g.guideEv('boss'); expect(pd.guide).toBe(g.GUIDE.length); expect(pd.stones).toBe(10); expect(pd.gold).toBeGreaterThanOrEqual(1000);
     g.guideEv('boss'); expect(pd.stones).toBe(10);
   });
 });

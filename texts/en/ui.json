@@ -37,7 +37,7 @@
  "ui/lobby.7": "Heesu",
  "ui/lobby.8": " runs",
  "ui/lobby.24": "Ch.2 · ",
- "ui/lobby.25": "<button class=\"btn pk tstart\" id=\"tNew\"><span>▶ Start Adventure</span><small>The Great Everland Escape · Pixel Action RPG</small></button>",
+ "ui/lobby.25": "<button class=\"btn pk tstart\" id=\"tNew\"><span>▶ Start Adventure</span><small>No sign-up, free pixel RPG</small></button>",
  "ui/lobby.26": "Everland: Halloween Party",
  "ui/lobby.27": "No hospital bills at the Halloween Party—<br>get right back up!",
  "ui/lobby.28": "Phone battery's at 0% too...<br>Pay 10% of your gold in hospital bills and get back up.",
@@ -384,5 +384,7 @@
  "ui/menu.251": "{name} {v1}",
  "ui/menu.252": "No active sets",
  "ui/menu.253": "<div class=\"invg\" id=\"eqgrid\"><div class=\"invhd\"><b>My {v1} ({length})</b><small>{v2}</small></div><div class=\"invcells\">",
- "ui/menu.254": "<div class=\"eqsets{v1}\"><button class=\"eqth\" data-m=\"eqsets\"><b>Set Effects</b><small>{v2}</small><i>{v3}</i></button><div class=\"eqsl\">"
+ "ui/menu.254": "<div class=\"eqsets{v1}\"><button class=\"eqth\" data-m=\"eqsets\"><b>Set Effects</b><small>{v2}</small><i>{v3}</i></button><div class=\"eqsl\">",
+ "ui/hud.28": "Grit {n}",
+ "ui/lobby.120": "The more Heesu falls, the tougher she gets.<br><b class=\"grit\">Grit {gn} · ATK +{ga}% · damage taken -{gc}%</b>"
 }

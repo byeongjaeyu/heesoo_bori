@@ -18,6 +18,10 @@ interface SaveData {
   book?: Record<ItemId, number>;
   /** 첫 걸음 가이드 단계 (GUIDE.length 이상 = 끝) */
   guide?: number;
+  /** 처음 1장 깨는 동안 쓰러질 때마다 쌓이는 「오기」 (core/novice.js): z 스테이지 번호, n 단계 */
+  grit?: { z: number; n: number };
+  /** 처음 하는 사람 안내를 봤는지 (features/guide.js): move 움직여 봄 · auto AUTO 를 켜 봄 · autoSaid AUTO 버튼이 나온 걸 알림 */
+  tip?: { move?: number; auto?: number; autoSaid?: number };
   /** 세이브 고유 번호 (랭킹 중복 등록 방지). 예전 세이브는 loadGame 때 생성 */
   sid?: string;
   lv: number;

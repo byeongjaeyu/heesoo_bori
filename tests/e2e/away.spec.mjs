@@ -31,7 +31,7 @@ test('화면 꺼진 채 앱이 닫혔으면 다음에 로비에서 그동안 몫
 });
 
 test('자동 부활: 자동사냥 중 쓰러지면 3초 뒤 저절로 일어나고, 10분 안에 5번이면 자동사냥을 멈춤', async ({ page }) => {
-  await withSave(page, URL_MAIN, { lv: 20, gold: 10000 });
+  await withSave(page, URL_MAIN, { lv: 20, gold: 10000, cleared: 1 });
   await enterZone(page, 1);
   await page.evaluate(() => { autoToggle(); G.husUsed = true; G.P.hp = 0; playerDie(); });
   await expect(page.locator('#death')).toBeVisible();
@@ -47,6 +47,9 @@ test('자동 부활: 자동사냥 중 쓰러지면 3초 뒤 저절로 일어나�
   await page.evaluate(() => { autoToggle(); G.autoDeaths = [Date.now(), Date.now(), Date.now(), Date.now()]; G.P.hp = 0; playerDie(); });
   expect(await page.evaluate(() => G.auto)).toBe(false);
   await expect(page.locator('#reviveBtn')).not.toContainText('자동');
+  // 처음 1장을 깨는 중이면 안 멈춤 (12/22 — 오기가 쌓여서 결국 넘어감)
+  await page.evaluate(() => { G.pd.cleared = 0; document.querySelector('#death').hidden = true; respawn(); autoToggle(); G.autoDeaths = [Date.now(), Date.now(), Date.now(), Date.now()]; G.P.hp = 0; playerDie(); });
+  expect(await page.evaluate(() => [G.auto, gritN(G.pd)])).toEqual([true, 1]);
 });
 
 test('메뉴를 열어도 자동사냥이면 뒤에서 계속 사냥 (출구로는 안 감), 수동이면 예전처럼 멈춤', async ({ page }) => {

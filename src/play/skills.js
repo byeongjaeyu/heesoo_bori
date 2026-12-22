@@ -6,7 +6,8 @@ import { angDiff, choice, rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
 import { SKILLS } from '../core/data.js';
 import { G } from '../core/state.js';
-import { sk } from '../core/save.js';
+import { saveGame, sk } from '../core/save.js';
+import { calcStats } from '../core/items.js';
 import { bubble, burst, collide, dealDamage, dirOf, nearestEnemy, word } from './player.js';
 import { toast } from '../ui/dialog.js';
 import { guideEv } from '../features/guide.js';
@@ -15,8 +16,15 @@ import { skEvo, skEvoOpen } from '../core/chapter.js';
 import { JF_COL, jobForm } from '../core/job.js';
 import { jobFormCast, jobUltStart, jobUltTick } from './jobform.js';
 
+/** 「배우기」라고 쓰인 스킬 버튼을 누르면 그 자리에서 배움 (12/22, 예전엔 경고만 나와서 메뉴를 찾아야 했음) */
+export function learnNow(id) {
+  const pd = G.pd, S = SKILLS[id]; if (G.pvp || pd.sp <= 0 || pd.lv < S.req || sk(id)) return false;
+  pd.sp--; pd.skills[id] = 1; calcStats(); sfx('lvl'); G.fx.push({ k: 'lvl', x: G.P.x, y: G.P.y, t: 0, dur: 0.9 });
+  toast(tt('play/skills.24', { name: S.name }), 'item r2'); saveGame(); return true;
+}
 export function trySkill(id) {
   const lv = sk(id), S = SKILLS[id], P = G.P;
+  if (!lv && learnNow(id)) return;
   if (!lv) { toast(tt('play/skills.1', { name: S.name }), 'warn'); sfx('warn'); return; }
   if ((P.cds[id] || 0) > 0) return;
   if (P.mp < S.mp) { toast(tt('play/skills.2'), 'warn'); sfx('warn'); return; }

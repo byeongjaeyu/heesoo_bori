@@ -89,6 +89,7 @@
  "play/drops.13": "📖 {name} 도감 완성! {txt}",
  "play/drops.14": "{name} (중복) → 가방에 보관 (메뉴 → {v1})",
  "play/drops.15": "{name} 획득! 보리가 바로 {v1}",
+ "play/drops.16": "{name} 바로 착용! 지금 것보다 세요",
  "play/duel.1": "나",
  "play/duel.2": "시간 끝",
  "play/duel.3": "시작!",
@@ -208,6 +209,7 @@
  "play/skills.17": "우천취소!",
  "play/skills.22": "악!",
  "play/skills.23": "악!!!",
+ "play/skills.24": "「{name}」 배웠어요! 한 번 더 누르면 써요",
  "play/tower.1": "보스 타워는 1장(에버랜드 대탈출)을 한 번 깨면 열려요",
  "play/tower.2": " · 칭호 ",
  "play/tower.3": "<div class=\"twtop\"><div class=\"twfl\"><small>도전할 층</small><b>{f}<em>층</em></b><span>최고 기록 {best}층</span></div>",
@@ -372,5 +374,9 @@
  "play/zone.53": "아빠가 달려와서 어린 희수를 일으켜줬어요! (HP {v1}%{v2})",
  "play/zone.54": "스킬 진화! ",
  "play/zone.55": " (스킬 탭에서 기본형으로 돌릴 수 있어요)",
- "play/zone.56": "{v1}분 안에 {max}번 쓰러져서 자동사냥을 멈췄어요. 강화하거나 앞 스테이지에서 해 보세요"
+ "play/zone.56": "{v1}분 안에 {max}번 쓰러져서 자동사냥을 멈췄어요. 강화하거나 앞 스테이지에서 해 보세요",
+ "play/zone.57": "오기 {n}단계! 공격 +{a}% · 받는 피해 -{b}%",
+ "play/zone.58": "……한 번만 더.",
+ "play/zone.59": "이대로는 못 가!",
+ "play/zone.60": "너 오늘 잘 걸렸다."
 }
