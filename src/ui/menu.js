@@ -6,7 +6,7 @@ import { cpnOpen } from '../features/coupon.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
 import { choice, fmtTime } from '../core/util.js';
-import { iconURL, mkCanvas, spr, sprBlit } from '../draw/sprite.js';
+import { iconURL, inkNow, inkURL, mkCanvas, spr, sprBlit } from '../draw/sprite.js';
 import { SND, setSound, sfx } from '../sys/audio.js';
 import { INP, hideJoy } from '../sys/input.js';
 import { AWK, awkNeed, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, bookIds, BSLOTS, defOf, EQ_SETS, FOOD_ORDER, FOODS, HAIRS, ITEMS, RARITY, SKILL_EVO, SKILL_EVO2, SKILL_TYPE, SKILLS, SLOTNAME, SLOTS } from '../core/data.js';
@@ -338,18 +338,19 @@ const MREN = {
 };
 // ---------- 꾸미기 (12/23): 장비 모습 대신 꾸미기 한 벌 옷 — 희수 옷장 · 보리 옷장 ----------
 let COSW = /** @type {'h'|'b'} */ ('h'), COSV = /** @type {string|null} */ (null); // 보고 있는 옷장 · 입어 보는 옷(아직 없는 것)
+const cosInk = k => k === 'h_cartoon' || k === 'b_cartoon'; // 도트가 아니라 펜으로 잘게 그린 옷
 const COS_STRIP = /** @type {Record<string, string>} */ ({});
 /** 옷 입은 모습 16칸 이어 붙인 그림 (희수: 네 방향으로 걷기 / 보리: 앉아서 헥헥 → 뛰기). 옷 k 가 없으면 낀 장비대로 */
 function cosStrip(who, k) {
   const pd = /** @type {SaveData} */ (G.pd || newPD()), hair = (pd.look && pd.look.hair) || 'base', raw = visEqRaw(pd), bq = /** @type {any} */ (pd.beq || {}); const key = who + JSON.stringify(k ? [k, hair] : [raw, bq.bcloth, bq.btoy, hair]); if (COS_STRIP[key]) return COS_STRIP[key];
-  const keep = G.pd, w = who === 'h' ? 28 : 30, h = who === 'h' ? 42 : 24, c = mkCanvas(w * 16, h), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const keep = G.pd, w = who === 'h' ? 28 : 30, h = who === 'h' ? 42 : 24, z = cosInk(k) ? 4 : 1, c = mkCanvas(w * 16 * z, h * z), g = c.getContext('2d'); g.scale(z, z); g.imageSmoothingEnabled = false;
   G.pd = /** @type {SaveData} */ (/** @type {unknown} */ ({ eq: who === 'h' && k ? Object.assign({}, raw, { cos: k }) : raw, beq: who === 'b' && k ? { cos: k } : { bcloth: defOf(bq.bcloth), btoy: defOf(bq.btoy) }, look: { hair } })); // 그림용 임시 세이브
-  const put = (cv2, i, y, flip) => { g.save(); if (flip) { g.translate((i + 1) * w, y); g.scale(-1, 1); } else g.translate(i * w, y); g.drawImage(cv2, Math.floor((w - cv2.width) / 2), 0); g.restore(); };
+  const put = (s0, i, y, flip) => { const s = inkNow(s0, i); g.save(); if (flip) { g.translate((i + 1) * w, y); g.scale(-1, 1); } else g.translate(i * w, y); g.drawImage(s.n, Math.floor((w - s.W * 2) / 2), 0, s.W * 2, s.H * 2); g.restore(); };
   try {
-    if (who === 'h') { const S = heeSet(); ['down', 'right', 'up', 'left'].forEach((d, j) => [0, 1, 0, 2].forEach((f, i) => put(S[d === 'left' ? 'right' : d][f].n, j * 4 + i, 0, d === 'left'))); }
+    if (who === 'h') { const S = heeSet(); ['down', 'right', 'up', 'left'].forEach((d, j) => [0, 1, 0, 2].forEach((f, i) => put(S[d === 'left' ? 'right' : d][f], j * 4 + i, 0, d === 'left'))); }
     else {
       const toy = !k && G.pd.beq.btoy && ITEMS[G.pd.beq.btoy] ? spr('t_' + G.pd.beq.btoy, ICONS[ITEMS[G.pd.beq.btoy].icon]) : null;
-      for (let i = 0; i < 16; i++) { const run = i >= 8, fl = i >= 12; put(boriSpr(run ? (i % 2 ? 'runB' : 'runA') : i % 2 ? 'sitT' : 'sit').n, i, run ? 4 : 0, fl); if (toy) { const tx = run ? (fl ? 3 : 27) : 15, by = run ? 17 + toy.H : 16 + 2 * Math.ceil(toy.H / 2); g.drawImage(toy.n, Math.round(i * w + tx - toy.W), Math.round(by - toy.H * 2), toy.W * 2, toy.H * 2); } }
+      for (let i = 0; i < 16; i++) { const run = i >= 8, fl = i >= 12; put(boriSpr(run ? (i % 2 ? 'runB' : 'runA') : i % 2 ? 'sitT' : 'sit'), i, run ? 4 : 0, fl); if (toy) { const tx = run ? (fl ? 3 : 27) : 15, by = run ? 17 + toy.H : 16 + 2 * Math.ceil(toy.H / 2); g.drawImage(toy.n, Math.round(i * w + tx - toy.W), Math.round(by - toy.H * 2), toy.W * 2, toy.H * 2); } }
     }
   } finally { G.pd = keep; }
   return COS_STRIP[key] = c.toDataURL();
@@ -357,7 +358,7 @@ function cosStrip(who, k) {
 /** 옷 입은 그림 한 칸 (x = 배율, move 면 움직임) */
 export function cosPic(who, k, x = 2, move = false) {
   const w = (who === 'h' ? 28 : 30) * x, h = (who === 'h' ? 42 : 24) * x;
-  return `<i class="cospic${move ? ' mv' : ''}" style="width:${w}px;height:${h}px;background-image:url('${cosStrip(who, k)}');background-size:${w * 16}px ${h}px;--cw:${-w * 16}px"></i>`;
+  return `<i class="cospic${move ? ' mv' : ''}${cosInk(k) ? ' ink' : ''}" style="width:${w}px;height:${h}px;background-image:url('${cosStrip(who, k)}');background-size:${w * 16}px ${h}px;--cw:${-w * 16}px"></i>`;
 }
 function cosTabHtml() {
   const pd = G.pd, L = pd.look || {}, who = COSW, met = !!pd.boriJoined; if (COSV && (costumeOf(COSV) || {}).who !== who) COSV = null;
@@ -377,7 +378,7 @@ function cosTabHtml() {
   return h;
 }
 function boriPreviewURL() {
-  const c = mkCanvas(32, 32), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(2, 2); const s = boriSpr('sit'); sprBlit(g, s, 2, 3);
+  const s = boriSpr('sit'), q = s.sm ? 12 : 2, c = mkCanvas(16 * q, 16 * q), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(q, q); sprBlit(g, s, 2, 3); if (s.sm) return inkURL(c);
   const toy = G.pd.beq && G.pd.beq.btoy; if (toy && ITEMS[toy]) { const ts = spr('t_' + toy, ICONS[ITEMS[toy].icon]); const bottom = 15 - 4 + Math.ceil(ts.H / 2); g.drawImage(ts.n, Math.round(8 - ts.W / 2), bottom - ts.H); }
   const o = mkCanvas(96, 96), og = o.getContext('2d'); og.imageSmoothingEnabled = false; og.drawImage(c, 0, 0, 96, 96); return o.toDataURL();
 }

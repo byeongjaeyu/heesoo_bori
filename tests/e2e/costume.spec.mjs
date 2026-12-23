@@ -9,7 +9,7 @@ test('꾸미기 탭: 장비 모습은 없고 꾸미기 옷만 — 입기·입어
   await withSave(page, URL_MAIN, { lv: 30, gold: 5000500, boriJoined: true, inv: { fist: 1, cap_grey: 1, fleece: 1, sneakers: 1, silverbag: 1, cap_sky: 1, aurorabag: 1 }, book: { cap_sky: 1, aurorabag: 1 } });
   await enterZone(page, 1); await page.evaluate(HASH); const base = await px(page), atk0 = await page.evaluate(() => G.st.atk);
   await openTab(page, 'look');
-  await expect(page.locator('#menu [data-m=look]')).toHaveCount(0); await expect(page.locator('.coscard')).toHaveCount(4); // 장비 그대로 · 신년 한복 · 로봇 · 핑크 리본
+  await expect(page.locator('#menu [data-m=look]')).toHaveCount(0); await expect(page.locator('.coscard')).toHaveCount(5); // 장비 그대로 · 신년 한복 · 로봇 · 핑크 리본 · 카툰
   // 여백: 무대 위 10px↑ · 좌우 10px↑ · 가로로 안 넘침
   const b = await page.evaluate(() => { const r = s => { const e = document.querySelector(s); return e.getBoundingClientRect(); }, m = r('#menu .panel'), st = r('.cosstage'), hd = r('#menu .mhead'), g = r('.cosgrid'); return { top: st.top - hd.bottom, l: st.left - m.left, r: m.right - st.right, over: document.querySelector('.cosgrid').scrollWidth - g.width, seg: r('.cosseg').bottom - g.top }; });
   { expect(b.top).toBeGreaterThanOrEqual(8); expect(b.l).toBeGreaterThanOrEqual(10); expect(b.r).toBeGreaterThanOrEqual(10); expect(b.over).toBeLessThanOrEqual(1); expect(b.seg).toBeLessThanOrEqual(-8); }
@@ -48,4 +48,24 @@ test('로비·모든 자세·랭킹 그림·5장 어린 희수', async ({ page }
     return out;
   });
   expect(r).toEqual({ poses: 11, size: [14, 21, 12, 15], snap: ['h_robot', 'b_robot'], url: true, bad: true, wed: true }); expect(errs).toEqual([]);
+});
+
+test('카툰 옷 (12/24): 종이에 펜으로 그린 흑백 그림 — 자리·크기는 그대로, 선은 꿈틀, 어디서나 부드럽게', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 1, boriJoined: true, cos: { h: 'h_cartoon', b: 'b_cartoon', own: { h_cartoon: 1, b_cartoon: 1 } } });
+  await page.evaluate(HASH);
+  const r = await page.evaluate(() => {
+    G.pd = loadGame(); const S = heeSet(), all = [...S.down, ...S.up, ...S.right, ...S.phone, ...['sit', 'sitT', 'runA', 'runB'].map(boriSpr)], out = {};
+    out.size = all.map(s => s.W + 'x' + s.H); out.poses = new Set(all.map(s => drawHash(s.n))).size;
+    out.boil = all.every(s => new Set([0, 1, 2].map(v => drawHash(inkNow(s, v).n))).size === 3); // 세 번 그린 그림이 저마다 다름
+    // 색이 없음 (종이색·펜 색만) · 그림 가장자리가 칸 밖으로 안 잘림(맨 윗줄·양옆이 비어 있음)
+    out.gray = all.every(s => { const d = s.n.getContext('2d').getImageData(0, 0, s.n.width, s.n.height).data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 26) return false; return true; });
+    out.cut = all.every(s => { const w = s.n.width, h = s.n.height, g = s.n.getContext('2d'), n = (x, y, a, b) => { const d = g.getImageData(x, y, a, b).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) k++; return k; }; return n(0, 0, 1, h) + n(w - 1, 0, 1, h) + n(0, 0, w, 1) < 24; });
+    const snap = pvpSnap().snap; out.url = [fighterURL(snap, 4), pvpFaceURL(snap.vis, snap.hair), faceURL('hee'), faceURL('bori')].every(u => u.endsWith('#ink'));
+    return out;
+  });
+  expect(r.size.slice(0, 11).every(x => x === '14x21')).toBe(true); expect(r.size.slice(11)).toEqual(['12x12', '12x12', '15x10', '15x10']);
+  expect([r.poses, r.boil, r.gray, r.cut, r.url]).toEqual([15, true, true, true, true]);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.tprof img')).imageRendering)).toBe('auto'); // 로비 얼굴도 각지지 않게
+  expect(errs).toEqual([]);
 });

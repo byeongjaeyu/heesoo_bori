@@ -128,7 +128,7 @@ export function folkPaint(k, v, fr) {
 export function folkSpr(k, v = 'f', fr = 0, haze = '', a = 0.3) {
   const key = k + v + fr + haze + a; if (FC[key]) return FC[key];
   const c = folkPaint(k, /** @type {any} */ (v), fr); if (haze) { const g = c.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = haze; g.fillRect(0, 0, c.width, c.height); g.globalAlpha = 1; }
-  const s = makeSpr(c, 2); s.kid = FOLK[k].kid ? 0.76 : 1; return (FC[key] = s);
+  const s = /** @type {any} */ (makeSpr(c, 2)); s.kid = FOLK[k].kid ? 0.76 : 1; return (FC[key] = s);
 }
 /** 장면에 한 사람 (발이 y). o: v 보는 쪽 · walk 걷는 중(시간) · flip 왼쪽 보기 · haze 색 · a 섞는 정도 · bob 숨쉬기 · cut 허리 아래 안 그림(의자·카운터 뒤) */
 export function drawFolk(k, x, y, o) {

@@ -23,9 +23,19 @@ export function rowsToCanvas(rows, pal) {
 function flipC(c) { const o = mkCanvas(c.width, c.height), g = o.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return o; }
 function whiteC(c) { const o = mkCanvas(c.width, c.height), g = o.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); return o; }
 /** r = 해상도 배수 (2면 칸이 절반 크기 — W·H는 화면 크기 기준이라 예전 코드 그대로 씀) */
-export function makeSpr(c, r) { r = r || 1; return { n: c, f: null, w: null, wf: null, W: c.width / r, H: c.height / r, R: r }; }
+export function makeSpr(c, r) { r = r || 1; return /** @type {{ n: HTMLCanvasElement, f: any, w: any, wf: any, W: number, H: number, R: number, sm?: number, ink?: (v: number) => HTMLCanvasElement, vs?: any[] }} */ ({ n: c, f: null, w: null, wf: null, W: c.width / r, H: c.height / r, R: r }); }
+/** 손그림 스프라이트 (카툰 옷, 12/24): 도트보다 잘게 그린 것이라 부드럽게 줄여 그리고(sm), 같은 그림을 세 번 그려(mk(0~2)) 번갈아 보여서 선이 꿈틀거림 */
+export function inkSpr(mk, r) { const s = makeSpr(mk(0), r); s.sm = 1; s.ink = mk; s.vs = [s]; return s; }
+const INK_N = 3, INK_MS = 170;
+/** 지금 보일 떨림 (i 를 주면 그 번호). 움직임 줄이기 설정이면 안 떨림 */
+export function inkNow(s, i) {
+  if (!s.ink) return s; let v = i; if (v == null) { try { v = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.floor(performance.now() / INK_MS); } catch (e) { v = 0; } }
+  v %= INK_N; if (!s.vs[v]) { s.vs[v] = makeSpr(s.ink(v), s.R); s.vs[v].sm = 1; } return s.vs[v];
+}
+/** 손그림이 든 그림 주소 — 끝의 #ink 를 보고 CSS 가 도트처럼 각지게 늘리지 않음 */
+export const inkURL = c => c.toDataURL() + '#ink';
 /** 스프라이트를 다른 캔버스에 화면 크기 × k 로 (해상도 배수 상관없이) */
-export function sprBlit(g, s, x, y, k) { k = k || 1; g.drawImage(s.n, x, y, s.W * k, s.H * k); }
+export function sprBlit(g, s, x, y, k) { k = k || 1; s = inkNow(s); const sm = g.imageSmoothingEnabled; if (s.sm) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; } g.drawImage(s.n, x, y, s.W * k, s.H * k); g.imageSmoothingEnabled = sm; }
 /** EPX(Scale2x): 1배 도트를 2배로 — 대각선 계단이 매끈해짐 */
 function scale2x(src) {
   const w = src.width, h = src.height, sg = src.getContext('2d'), d = sg.getImageData(0, 0, w, h).data;
@@ -45,12 +55,12 @@ export const SPRC = {};
 export function spr(key, rows, pal) { if (!SPRC[key]) SPRC[key] = makeSpr(rowsToCanvas(rows, pal)); return SPRC[key]; }
 export function sprFn(key, fn, r) { if (!SPRC[key]) SPRC[key] = makeSpr(fn(), r); return SPRC[key]; }
 export function drawSpr(s, x, y, o) {
-  o = o || {}; const sc = o.scale || 1; let img = s.n;
+  o = o || {}; s = inkNow(s); const sc = o.scale || 1, sm = ctx.imageSmoothingEnabled; let img = s.n;
   if (o.white) { if (!s.w) s.w = whiteC(s.n); if (o.flip) { if (!s.wf) s.wf = flipC(s.w); img = s.wf; } else img = s.w; }
   else if (o.flip) { if (!s.f) s.f = flipC(s.n); img = s.f; }
   const a = o.alpha != null && o.alpha < 1;
-  if (a) ctx.globalAlpha = Math.max(0, o.alpha);
-  ctx.drawImage(img, Math.round(x - s.W * sc / 2), Math.round(y - s.H * sc), Math.round(s.W * sc), Math.round(s.H * sc));
+  if (a) ctx.globalAlpha = Math.max(0, o.alpha); if (s.sm) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
+  ctx.drawImage(img, Math.round(x - s.W * sc / 2), Math.round(y - s.H * sc), Math.round(s.W * sc), Math.round(s.H * sc)); if (s.sm) ctx.imageSmoothingEnabled = sm;
   if (a) ctx.globalAlpha = 1;
 }
 export function pRect(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }

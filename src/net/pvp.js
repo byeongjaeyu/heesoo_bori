@@ -4,7 +4,7 @@
 
 import { $ } from '../sys/dom.js';
 import { ICONS } from '../draw/sprites.js';
-import { drawSpr, iconURL, mkCanvas } from '../draw/sprite.js';
+import { drawSpr, iconURL, inkURL, mkCanvas } from '../draw/sprite.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { ITEMS, defOf } from '../core/data.js';
@@ -215,7 +215,7 @@ export async function pvpNews() {
 // ---------- 그리기 ----------
 function heeSetFor(eq, hair) { const keep = G.pd; G.pd = /** @type {SaveData} */ (/** @type {unknown} */ ({ eq, look: { hair } })); /* 초상화 렌더용 임시 세이브 */ try { return heeSet(); } finally { G.pd = keep; } }
 export function pvpFaceURL(eq, hair) {
-  try { const set = heeSetFor(eq && ITEMS[eq.hat] && ITEMS[eq.armor] && ITEMS[eq.shoes] && ITEMS[eq.bag] ? eq : newPD().eq, hair); const s = set.down[0]; const o = mkCanvas(s.W * 4, s.H * 4), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(s.n, 0, 0, s.W * 4, s.H * 4); return o.toDataURL(); } catch (e) { return ''; }
+  try { const set = heeSetFor(eq && ITEMS[eq.hat] && ITEMS[eq.armor] && ITEMS[eq.shoes] && ITEMS[eq.bag] ? eq : newPD().eq, hair); const s = set.down[0]; if (s.sm) return inkURL(s.n); const o = mkCanvas(s.W * 4, s.H * 4), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(s.n, 0, 0, s.W * 4, s.H * 4); return o.toDataURL(); } catch (e) { return ''; }
 }
 export function drawRival(e) {
   if (e.duel) { drawDuelist(e); return; } // PvP 상대는 나와 같은 자세로 (play/duel.js)

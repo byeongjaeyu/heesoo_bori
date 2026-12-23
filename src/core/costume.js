@@ -10,8 +10,10 @@ export const COSTUMES = [
   { k: 'h_hanbok', who: 'h', free: 1, name: tt('core/costume.1'), short: tt('core/costume.2'), desc: tt('core/costume.3') },
   { k: 'h_robot', who: 'h', price: 5000000, name: tt('core/costume.4'), short: tt('core/costume.5'), desc: tt('core/costume.6') },
   { k: 'h_ribbon', who: 'h', price: 5000000, name: tt('core/costume.11'), short: tt('core/costume.12'), desc: tt('core/costume.13') },
+  { k: 'h_cartoon', who: 'h', price: 5000000, name: tt('core/costume.14'), short: tt('core/costume.15'), desc: tt('core/costume.16') },
   { k: 'b_hanbok', who: 'b', free: 1, name: tt('core/costume.7'), short: tt('core/costume.2'), desc: tt('core/costume.8') },
-  { k: 'b_robot', who: 'b', price: 3000000, name: tt('core/costume.9'), short: tt('core/costume.5'), desc: tt('core/costume.10') }
+  { k: 'b_robot', who: 'b', price: 3000000, name: tt('core/costume.9'), short: tt('core/costume.5'), desc: tt('core/costume.10') },
+  { k: 'b_cartoon', who: 'b', price: 3000000, name: tt('core/costume.17'), short: tt('core/costume.15'), desc: tt('core/costume.18') }
 ];
 export const costumeOf = k => COSTUMES.find(c => c.k === k) || null;
 export const cosOwned = (/** @type {SaveData} */ pd, k) => { const c = costumeOf(k); return !!c && (!!c.free || !!(pd.cos && pd.cos.own && pd.cos.own[k])); };

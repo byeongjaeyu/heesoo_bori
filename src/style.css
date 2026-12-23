@@ -373,6 +373,7 @@ body:has(#menu:not([hidden])) #moveHint,body:has(#death:not([hidden])) #moveHint
 .cosstage{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:26px;height:158px;padding-bottom:16px;border:2px solid #2b1b24;border-radius:14px;overflow:hidden;background:linear-gradient(#ffe9f3 0 112px,#f6c9da 112px 116px,#ffdbe8 116px)}
 .cosstage em{position:absolute;left:10px;top:10px;font-style:normal;font-size:11px;font-weight:bold;color:#fff;background:#2b1b24;border-radius:8px;padding:3px 9px}
 .cospic{display:block;flex:none;background-repeat:no-repeat;background-position:0 0;image-rendering:pixelated}
+.cospic.ink,img[src$="#ink"]{image-rendering:auto!important}
 .cospic.mv{animation:cosmv 4.8s steps(16) infinite}@keyframes cosmv{to{background-position:var(--cw) 0}}
 @media (prefers-reduced-motion:reduce){.cospic.mv{animation:none}}
 .cosinfo{display:flex;align-items:center;gap:12px;min-height:78px;box-sizing:border-box;padding:10px 4px 12px}.cosinfo>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cosinfo b{font-size:15px}.cosinfo small{font-size:12px;line-height:1.45;color:#6d5a64}

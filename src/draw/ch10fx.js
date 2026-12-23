@@ -5,7 +5,7 @@ import { DPR, ctx, cv } from '../sys/dom.js';
 import { G } from '../core/state.js';
 import { CHAPTERS } from '../core/chapter.js';
 import { CUTK, FONT, boriSpr, drawBoriAt, drawHeeAt, drawHusRod, drawPark, fr, heeSet, husSpr, mixHex, pRingE, pc, pxLine, setCUTK, shadow, txt } from './render.js';
-import { bossSpr, drawSpr, makeSpr, mkCanvas, monSpr, pEll } from './sprite.js';
+import { bossSpr, drawSpr, inkNow, makeSpr, mkCanvas, monSpr, pEll } from './sprite.js';
 import { drawFolk } from './folk.js';
 import { tt } from '../sys/i18n.js';
 
@@ -157,13 +157,13 @@ export function photo10(kind, x, y, w, h, T) {
 }
 /** 까맣게 칠한 그림자 (그림마다 한 번만) */
 const SIL10 = new WeakMap();
-function sil10(s, c) { let q = SIL10.get(s); if (q) return q; const m = mkCanvas(s.n.width, s.n.height), g = m.getContext('2d'); g.drawImage(s.n, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, m.width, m.height); q = { n: m, W: s.W, H: s.H }; SIL10.set(s, q); return q; }
+function sil10(s, c) { let q = SIL10.get(s); if (q) return q; const m = mkCanvas(s.n.width, s.n.height), g = m.getContext('2d'); g.drawImage(s.n, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, m.width, m.height); q = { n: m, W: s.W, H: s.H, sm: s.sm }; SIL10.set(s, q); return q; }
 /** 오빠 양말 한 짝 (왼쪽 위 기준, 14 × 13 — 목·뒤꿈치·앞코는 흰색, 구멍 하나) */
 export function sock10(x, y) { const R = [[0, 5], [0, 5], [1, 5], [1, 5], [1, 5], [1, 6], [1, 8], [1, 10], [2, 11], [3, 11], [4, 10]]; R.forEach(([a, b], i) => { fr(x + a, y + i, b - a + 3, 3, LK10); }); R.forEach(([a, b], i) => { fr(x + a + 1, y + i + 1, b - a + 1, 1, i < 2 ? '#ffffff' : i % 3 === 0 && i < 5 ? '#ffffff' : '#7a9ad8'); }); fr(x + 2, y + 8, 2, 2, '#ffffff'); fr(x + 10, y + 8, 2, 3, '#ffffff'); fr(x + 7, y + 9, 2, 1, '#ffdcc2'); }
 /** 도망간 신발 한 짝 (가운데 기준) */
 export function shoe10(x, y, k) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); fr(-13, -9, 14, 13, LK10); fr(-3, -4, 17, 11, LK10); fr(-13, 1, 27, 6, LK10); fr(-12, -8, 12, 11, '#5a7ac8'); fr(0, -3, 13, 6, '#5a7ac8'); fr(-12, 3, 25, 3, '#ffffff'); fr(-2, -4, 6, 2, '#ffffff'); ctx.restore(); }
 /** 그림 크게 (가운데 아래 기준) */
-function big10(s, x, y, k) { ctx.imageSmoothingEnabled = false; ctx.drawImage(s.n, Math.round(x - s.W * k / 2), Math.round(y - s.H * k), Math.round(s.W * k), Math.round(s.H * k)); }
+function big10(s, x, y, k) { s = inkNow(s); ctx.imageSmoothingEnabled = !!s.sm; ctx.drawImage(s.n, Math.round(x - s.W * k / 2), Math.round(y - s.H * k), Math.round(s.W * k), Math.round(s.H * k)); }
 /** 오빠 눈 감기기 (얼굴 위에 살색을 덮고 선만) */
 function eyes10(x, y, k) { const q = k / 2, ox = x - 14 * q, oy = y - 42 * q; for (const e of [7, 16]) { ctx.fillStyle = '#ffdcc2'; ctx.fillRect(ox + e * q, oy + 11 * q, 5 * q, 6 * q); ctx.fillStyle = LK10; ctx.fillRect(ox + (e + 0.5) * q, oy + 14.4 * q, 4 * q, 1.2 * q); } }
 /** 불꽃놀이 */

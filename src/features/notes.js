@@ -14,6 +14,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-24c', date: tt('features/notes.198'), items: [ // 12/24 카툰 옷
+    ['cos:h_cartoon', tt('features/notes.199'), tt('features/notes.200')],
+    ['cos:b_cartoon', tt('features/notes.201'), tt('features/notes.202')]
+  ] },
   { v: '2026-12-24b', date: tt('features/notes.193'), items: [ // 12/24 에버랜드 맵 다시 그리기 · 10장 이야기 다시 쓰기
     ['photo', tt('features/notes.194'), tt('features/notes.195')],
     ['story', tt('features/notes.196'), tt('features/notes.197')]

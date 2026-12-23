@@ -1,6 +1,8 @@
 import { test, expect, URL_MAIN, withSave, enterZone } from './fixtures.mjs';
 
 const forgeDoneWait = page => page.waitForFunction(() => FORGE.st === 'done', null, { timeout: 25000 });
+/** 신화가 나와도 안 멈추게 — 켜기 전에 벌써 신화가 나와 멈춰 있으면 「그냥 지나가기」까지 눌러 줌 */
+const forgePass = page => page.evaluate(() => { FORGE.pass = true; if (FORGE.st === 'pause') { FORGE.guard = 0; forgeClick('pass'); } });
 const forgeClose = async page => { await page.evaluate(() => { FORGE.guard = 0; }); await page.click('#forge [data-fg="end"]'); await expect(page.locator('#forge')).toBeHidden(); };
 
 test('자동 재련 공방 (12/22): 한 번씩 두드리며 목표까지 · 이미 목표면 안 열림 · 잠근 줄 유지 · 골드 모자라면 멈춤', async ({ page }) => {
@@ -22,7 +24,7 @@ test('자동 재련 공방 (12/22): 한 번씩 두드리며 목표까지 · 이�
   const g0 = await page.evaluate(() => G.pd.gold);
   await page.click('.refauto [data-m="refAuto"]');
   await expect(page.locator('#forge')).toBeVisible(); await expect(page.locator('#forge .fgl')).toHaveCount(3);
-  await page.evaluate(() => { FORGE.pass = true; }); await forgeDoneWait(page);
+  await forgePass(page); await forgeDoneWait(page);
   const r = await page.evaluate(() => { const lines = G.pd.ref.starstick.lines; return { n: G.pd.ref.starstick.n, run: FORGE.run.n, seen: FORGE.seen.reduce((a, b) => a + b, 0), hit: lines.some(l => l.k === 'atkP' && l.g >= 2), gold: G.pd.gold, saved: loadGame().gold }; });
   expect(r.n).toBeGreaterThan(0); expect(r.n).toBeLessThanOrEqual(200); expect(r.run).toBe(r.n); expect(r.seen).toBe(r.n * 3);
   expect(r.gold).toBe(g0 - r.n * 1500000); expect(r.saved).toBe(r.gold);
@@ -39,7 +41,7 @@ test('자동 재련 공방 (12/22): 한 번씩 두드리며 목표까지 · 이�
   await page.evaluate(() => { G.pd.gold = 3000000 * 3 + 5; renderMenu(); });
   await page.locator('.refauto [data-m="refAimG"][data-v="3"]').click();
   await page.locator('.refauto [data-m="refAimK"][data-v="bossP"]').click();
-  await page.click('.refauto [data-m="refAuto"]'); await page.evaluate(() => { FORGE.pass = true; }); await forgeDoneWait(page);
+  await page.click('.refauto [data-m="refAuto"]'); await forgePass(page); await forgeDoneWait(page);
   const s = await page.evaluate(() => ({ n: G.pd.ref.starstick.n, gold: G.pd.gold, first: G.pd.ref.starstick.lines[0] }));
   expect(s.first).toMatchObject({ k: 'atkP', v: 15, lk: 1 });
   expect(s.n - n1).toBeLessThanOrEqual(3); expect(s.gold).toBeGreaterThanOrEqual(5);

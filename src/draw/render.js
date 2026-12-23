@@ -5,7 +5,8 @@
 import { ICONS } from './sprites.js';
 import { DPR, S, VH, VW, ctx, cv, fmtNumText } from '../sys/dom.js';
 import { clamp, lerp, rand, shadeHex } from '../core/util.js';
-import { SPRC, bossSpr, drawSpr, iconURL, makeSpr, mkCanvas, monSpr, pCirc, pEll, spr, sprFn } from './sprite.js';
+import { INK_Z, cartoonBoriPaint, cartoonPaint } from './cartoon.js';
+import { SPRC, bossSpr, drawSpr, iconURL, inkSpr, makeSpr, mkCanvas, monSpr, pCirc, pEll, spr, sprFn } from './sprite.js';
 import { HR, boriPaint, broPaint, dadPaint, heeLook, momPaint, papaPaint, heePaint, husPaint, kidPaint } from './hee2.js';
 import { FOODS, ITEMS, SLOTS, ZONES, defOf } from '../core/data.js';
 import { boriNow, isChLast, kidNow } from '../core/chapter.js';
@@ -77,9 +78,9 @@ function heePal() {
   return { C: hat, c: shadeHex(hat, -0.22), W: arm, w: shadeHex(arm, arm === '#3a3a46' ? 0.12 : -0.15), O: sh, o: shadeHex(sh, -0.18), G: bag, g: shadeHex(bag, -0.25), H: hr.H, h: hr.h };
 }
 export function heeSet(over) {
-  const pd = G.pd || (G.state === 'title' ? TITLE_PD : null), L = heeLook(pd, over); const key = 'hee2|' + JSON.stringify(L);
+  const pd = G.pd || (G.state === 'title' ? TITLE_PD : null), L = heeLook(pd, over), toon = L.cos === 'h_cartoon'; const key = toon ? 'heeToon' : 'hee2|' + JSON.stringify(L);
   if (SPRC[key]) return SPRC[key];
-  const f = (d, fr) => makeSpr(heePaint(L, d, fr), HR);
+  const f = (d, fr) => toon ? inkSpr(v => cartoonPaint(d, fr, v), HR * INK_Z) : makeSpr(heePaint(L, d, fr), HR); // 카툰은 도트가 아니라 펜 선 (draw/cartoon.js)
   const set = { down: [f('down', 0), f('down', 1), f('down', 2)], up: [f('up', 0), f('up', 1), f('up', 2)], right: [f('right', 0), f('right', 1), f('right', 2)], phone: [f('phone', 0), f('phone', 1)] };
   SPRC[key] = set; return set;
 }
@@ -123,6 +124,7 @@ const boriPd = () => G.pd || (G.state === 'title' ? TITLE_PD : null);
 export function boriSpr(kind) {
   const pd = boriPd(), cl = pd && pd.beq ? pd.beq.bcloth : null, cos = cosOn(pd, 'b'); const key = 'b_' + kind + '|' + (cos || cl || '');
   if (SPRC[key]) return SPRC[key];
+  if (cos === 'b_cartoon') return SPRC[key] = inkSpr(v => cartoonBoriPaint(kind, v), 2 * INK_Z);
   return SPRC[key] = makeSpr(boriPaint(kind, cl && ITEMS[cl] ? cl : null, cos), 2);
 }
 export function drawBoriAt(x, y, pose, face, t, o) {

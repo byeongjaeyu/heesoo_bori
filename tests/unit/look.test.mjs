@@ -9,7 +9,7 @@ const stat = () => { g.calcStats(); return JSON.stringify([g.G.st.atk, g.G.st.de
 describe('꾸미기 한 벌 옷', () => {
   test('신년 한복은 누구나 바로, 로봇은 골드로 — 능력치는 그대로', () => {
     const pd = fresh(); pd.boriJoined = true; const s0 = stat();
-    expect(g.COSTUMES.map(c => c.k)).toEqual(['h_hanbok', 'h_robot', 'h_ribbon', 'b_hanbok', 'b_robot']);
+    expect(g.COSTUMES.map(c => c.k)).toEqual(['h_hanbok', 'h_robot', 'h_ribbon', 'h_cartoon', 'b_hanbok', 'b_robot', 'b_cartoon']);
     expect(g.cosOn(pd, 'h')).toBe(null); expect(g.visEq(pd).cos).toBeUndefined();
     expect(g.cosWear(pd, 'h', 'h_hanbok')).toBe(true); expect(g.cosWear(pd, 'b', 'b_hanbok')).toBe(true);
     expect([g.cosOn(pd, 'h'), g.cosOn(pd, 'b'), g.visEq(pd).cos]).toEqual(['h_hanbok', 'b_hanbok', 'h_hanbok']); expect(stat()).toBe(s0);

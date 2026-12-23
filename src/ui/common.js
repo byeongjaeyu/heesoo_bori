@@ -5,7 +5,7 @@
 
 import { HS } from '../draw/sprites.js';
 import { B2PAL, BORI2, SPR2 } from '../draw/sprites2.js';
-import { ICONURL, bossSpr, iconURL, mkCanvas, monSpr } from '../draw/sprite.js';
+import { ICONURL, bossSpr, iconURL, inkURL, mkCanvas, monSpr } from '../draw/sprite.js';
 import { cosOn } from '../core/costume.js';
 import { heeLook } from '../draw/hee2.js';
 import { folkPaint } from '../draw/folk.js';
@@ -26,8 +26,10 @@ export function monFaceURL(spr, boss = true) {
   const c = (boss ? bossSpr(spr) : monSpr(spr)).n, n = Math.max(c.width, c.height), o = mkCanvas(n, n); o.getContext('2d').drawImage(c, (n - c.width) >> 1, (n - c.height) >> 1); return ICONURL[key] = o.toDataURL();
 }
 /** 2배 도트 캔버스 일부를 정사각 아이콘(64px)으로 */
-function hiURL(key, src, sx, sy, sw, sh) {
+/** q = 도트보다 몇 배 잘게 그린 그림인지 (카툰 옷 — 크게·부드럽게) */
+function hiURL(key, src, sx, sy, sw, sh, q) {
   if (ICONURL[key]) return ICONURL[key];
+  if (q > 1) { const n = Math.max(sw, sh), k = Math.floor(64 / n) * 3, o = mkCanvas(192, 192), g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, sx * q, sy * q, sw * q, sh * q, (192 - sw * k) / 2, (192 - sh * k) / 2, sw * k, sh * k); return ICONURL[key] = inkURL(o); }
   const n = Math.max(sw, sh), k = Math.max(1, Math.floor(64 / n)), o = mkCanvas(64, 64), g = o.getContext('2d'); g.imageSmoothingEnabled = false;
   g.drawImage(src, sx, sy, sw, sh, Math.round((64 - sw * k) / 2), Math.round((64 - sh * k) / 2), sw * k, sh * k);
   return ICONURL[key] = o.toDataURL();
@@ -38,9 +40,9 @@ export function faceURL(who) {
   if (who === 'mom') return hiURL('face2_mom', momSpr().n, 0, 0, 28, 30);
   if (who === 'papa') return hiURL('face2_papa', papaSpr().n, 0, 0, 28, 30);
   if (who === 'bro') return hiURL('face2_bro', broSpr(0).n, 0, 2, 28, 26);
-  if (who === 'hee' || who === 'heePh') { const set = heeSet(), s = who === 'hee' ? set.down[0] : set.phone[0]; return hiURL('face2_' + who + JSON.stringify(heeLook(G.pd || (G.state === 'title' ? TITLE_PD : null))), s.n, 0, 0, 28, 32); }
-  if (who === 'fakeh') { const s = heeSet().down[0].n, c = mkCanvas(s.width, s.height), g = c.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,200,228,0.28)'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; for (const [x, y, k] of /** @type {[number, number, string][]} */ ([[3, 6, '#ff7ab8'], [24, 4, '#ff7ab8'], [25, 22, '#ffd84a'], [2, 24, '#ffd84a']])) { g.fillStyle = k; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } return hiURL('face2_fakeh' + JSON.stringify(heeLook(G.pd)), c, 0, 0, 28, 32); } // 10장 보정 희수: 뽀얗고 반짝임
-  if (who === 'bori') { const s = boriSpr('sit'); return hiURL('face2_bori' + (cosOn(G.pd || (G.state === 'title' ? TITLE_PD : null), 'b') || (G.pd && G.pd.beq && G.pd.beq.bcloth) || ''), s.n, 0, 0, 24, 24); }
+  if (who === 'hee' || who === 'heePh') { const set = heeSet(), s = who === 'hee' ? set.down[0] : set.phone[0]; return hiURL('face2_' + who + JSON.stringify(heeLook(G.pd || (G.state === 'title' ? TITLE_PD : null))), s.n, 0, 0, 28, 32, s.R / 2); }
+  if (who === 'fakeh') { const s = heeSet().down[0].n, c = mkCanvas(s.width, s.height), g = c.getContext('2d'), q = s.width / 28; g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,200,228,0.28)'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; g.scale(q, q); for (const [x, y, k] of /** @type {[number, number, string][]} */ ([[3, 6, '#ff7ab8'], [24, 4, '#ff7ab8'], [25, 22, '#ffd84a'], [2, 24, '#ffd84a']])) { g.fillStyle = k; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } return hiURL('face2_fakeh' + JSON.stringify(heeLook(G.pd)), c, 0, 0, 28, 32, q); } // 10장 보정 희수: 뽀얗고 반짝임
+  if (who === 'bori') { const s = boriSpr('sit'); return hiURL('face2_bori' + (cosOn(G.pd || (G.state === 'title' ? TITLE_PD : null), 'b') || (G.pd && G.pd.beq && G.pd.beq.bcloth) || ''), s.n, 0, 0, 24, 24, s.R / 2); }
   if (who === 'hus') return hiURL('face2_hus', husSpr().n, 0, 0, 28, 32);
   if (who === 'vet' || who === 'groom') return hiURL('face2_' + who, folkPaint(who === 'vet' ? 'vet' : 'groomer', 'f', 0), 0, 0, 28, 30);
   if (FOLK_FACE[who]) return hiURL('face2_' + who, folkPaint(FOLK_FACE[who], 'f', 0), 0, 0, 28, 30);

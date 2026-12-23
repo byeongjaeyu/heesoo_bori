@@ -5,7 +5,7 @@
 import { packGrant } from '../features/pack.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
-import { iconURL, mkCanvas, spr, sprBlit } from '../draw/sprite.js';
+import { iconURL, inkURL, mkCanvas, spr, sprBlit } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { ITEMS, RARITY, SLOTS, ZONES } from '../core/data.js';
@@ -39,8 +39,10 @@ export function fighterURL(snap, scale) {
     const hs = heeSet().down[0]; let bs = null, ts = null;
     if (snap.bori) { bs = boriSpr('sit'); if (beq.btoy && !cosOn(G.pd, 'b')) ts = spr('t_' + beq.btoy, ICONS[ITEMS[beq.btoy].icon]); }
     const W = hs.W + (bs ? bs.W + 2 : 0), H = Math.max(hs.H, bs ? bs.H + 1 : 0);
-    const c = mkCanvas(W * 2, H * 2), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(2, 2); sprBlit(g, hs, 0, H - hs.H); // 2배 도트 그대로
+    const ink = hs.sm || (bs && bs.sm), q = ink ? Math.max(8, scale) : 2; // 카툰 옷은 잘게 그린 그대로 크게
+    const c = mkCanvas(W * q, H * q), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(q, q); sprBlit(g, hs, 0, H - hs.H); // 2배 도트 그대로
     if (bs) { const bx = hs.W + 2, by = H - bs.H; sprBlit(g, bs, bx, by); if (ts) g.drawImage(ts.n, bx + Math.round(8 - ts.W / 2) - 2, by + 11 + Math.ceil(ts.H / 2) - ts.H - 3); }
+    if (ink) return RK.cache[key] = inkURL(c);
     const o = mkCanvas(W * scale, H * scale), og = o.getContext('2d'); og.imageSmoothingEnabled = false; og.drawImage(c, 0, 0, W * scale, H * scale);
     return RK.cache[key] = o.toDataURL();
   } catch (e) { return ''; } finally { G.pd = keep; }

@@ -6,7 +6,7 @@ import { G } from '../core/state.js';
 import { BORI_COL, BORI_FORM } from '../core/bori.js';
 import { boriNow } from '../core/chapter.js';
 import { W2S, boriSpr, drawBoriAt, drawHeeAt, fr, ispr, pRingE, pc, pxLine, shadow, txt } from './render.js';
-import { drawSpr, monSpr, pEll } from './sprite.js';
+import { drawSpr, inkNow, monSpr, pEll } from './sprite.js';
 import { drawFolk } from './folk.js';
 import { tt } from '../sys/i18n.js';
 
@@ -109,11 +109,11 @@ export function drawBoriUlt(U) {
   const t = U.t, cw = cv.width, ch = cv.height, T0 = 0.95, ev = U.evo, base = Math.min(cw, ch), P = G.P, [hx, hy] = W2S(P.x, P.y), F = BORI_FORM.menhera, end = U.dur;
   const a = t < T0 ? Math.min(0.6, t / 0.4 * 0.6) : Math.max(0, 0.6 * (1 - (t - T0) / (end - T0))); ctx.fillStyle = ev ? `rgba(48,6,10,${a * 1.2})` : `rgba(40,20,8,${a})`; ctx.fillRect(0, 0, cw, ch);
   const q = Math.min(1, t / T0), grow = t < T0 ? q * q * (3 - 2 * q) : t > end - 0.35 ? Math.max(0, (end - t) / 0.35) : 1, max = base * (ev ? 0.68 : 0.56) / 12, hit = U.waves.length ? t - U.waves[U.waves.length - 1] : 9, puff = hit < 0.25 ? 1 + 0.14 * Math.sin(hit / 0.25 * Math.PI) : 1, k = Math.max(S, max * grow * puff);
-  const open = hit < 0.36, s = boriSpr(open || t < T0 ? 'sitT' : 'sit'), jx = t < T0 ? Math.sin(t * 70) * base * 0.006 * q : 0;
+  const open = hit < 0.36, s = inkNow(boriSpr(open || t < T0 ? 'sitT' : 'sit')), jx = t < T0 ? Math.sin(t * 70) * base * 0.006 * q : 0;
   // 발밑 그림자와 먼지
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(hx, hy, 6 * k, 1.6 * k, 0, 0, 6.2832); ctx.fill();
   if (t < T0) { ctx.lineWidth = 2 * DPR; for (let i = 0; i < 14; i++) { const g = i * 2.4 + t * 2, r0 = base * 0.55 * (1 - ((t * 1.6 + i * 0.13) % 1)), r1 = r0 + base * 0.07; ctx.strokeStyle = i % 2 ? `rgba(255,138,60,${0.8 * q})` : `rgba(255,216,74,${0.8 * q})`; ctx.beginPath(); ctx.moveTo(hx + Math.cos(g) * r1, hy - base * 0.1 + Math.sin(g) * r1); ctx.lineTo(hx + Math.cos(g) * r0, hy - base * 0.1 + Math.sin(g) * r0); ctx.stroke(); } }
-  ctx.imageSmoothingEnabled = false; ctx.drawImage(s.n, hx - s.W * k / 2 + jx, hy - s.H * k + k, s.W * k, s.H * k);
+  ctx.imageSmoothingEnabled = !!s.sm; ctx.drawImage(s.n, hx - s.W * k / 2 + jx, hy - s.H * k + k, s.W * k, s.H * k); ctx.imageSmoothingEnabled = false;
   // 눈: 빨갛게 이글이글 + 벌린 입
   const px = k / 2, ox = hx - s.W * k / 2 + jx, oy = hy - s.H * k + k; if (t > 0.3) { const c = ev && Math.floor(t * 20) % 2 ? '#ffd84a' : '#ff2a3a'; for (const e of [5, 16]) { ctx.fillStyle = LK9; ctx.fillRect(ox + e * px, oy + 9 * px, 3 * px, 3 * px); ctx.fillStyle = c; ctx.fillRect(ox + (e + 0.4) * px, oy + 9.4 * px, 2.2 * px, 2.2 * px); ctx.fillStyle = LK9; ctx.fillRect(ox + (e + 1.1) * px, oy + 9.8 * px, 0.8 * px, 1.8 * px); ctx.fillStyle = '#ffffff'; ctx.fillRect(ox + (e + 0.4) * px, oy + 9.4 * px, 0.7 * px, 0.7 * px); } ctx.fillStyle = LK9; ctx.fillRect(ox + 4 * px, oy + 7 * px, 2 * px, px); ctx.fillRect(ox + 6 * px, oy + 8 * px, 2 * px, px); ctx.fillRect(ox + 18 * px, oy + 7 * px, 2 * px, px); ctx.fillRect(ox + 16 * px, oy + 8 * px, 2 * px, px); }
   if (open) { ctx.fillStyle = LK9; ctx.fillRect(ox + 8 * px, oy + 12 * px, 8 * px, 5 * px); ctx.fillStyle = '#e8414f'; ctx.fillRect(ox + 9 * px, oy + 14 * px, 6 * px, 2 * px); ctx.fillStyle = '#ffffff'; ctx.fillRect(ox + 8.5 * px, oy + 12 * px, px, 1.6 * px); ctx.fillRect(ox + 14.5 * px, oy + 12 * px, px, 1.6 * px); }
