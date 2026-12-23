@@ -115,7 +115,7 @@ begin
         if not coalesce(pool -> sl ? (l ->> 0), false) or not coalesce((l ->> 1)::int between 0 and 3, false) then raise exception '이 부위(%)에 안 붙는 재련 옵션: %', sl, l; end if;
       end loop;
     end if;
-    if kd = 'look' and not (r ->> 'id') = any(array['h_hanbok', 'h_robot', 'b_hanbok', 'b_robot']) then raise exception '없는 꾸미기 옷: %', r ->> 'id'; end if; -- 게임 core/costume.js COSTUMES 와 같게 (테스트가 비교)
+    if kd = 'look' and not (r ->> 'id') = any(array['h_hanbok', 'h_robot', 'h_ribbon', 'b_hanbok', 'b_robot']) then raise exception '없는 꾸미기 옷: %', r ->> 'id'; end if; -- 게임 core/costume.js COSTUMES 와 같게 (테스트가 비교)
     if kd = 'pack' and (r ->> 'n')::int > 2 then raise exception '패키지는 1(뉴비)·2(성장): %', r; end if;
   end loop;
   insert into hb_coupons (code, name, rewards, src, max_uses, ends_at, min_lv, new_days)
@@ -132,7 +132,7 @@ grant execute on function public.hb_coupon_use(text, text[]), public.hb_coupon_p
 --   순서: 코드, 이름, 보상, 어디에 뿌리는지, 선착순 몇 명(null = 무제한), 며칠 동안(null = 계속), 몇 레벨부터(1), 가입 며칠 안(null = 모두)
 -- 보상 종류: gold·stones·sp·stamp n | auto n(시간) | lv n(레벨 +n, 50 넘으면 각성) | food id·n | item id·n·enh·ilv·ref([["atkP",3],["atkP",3],["atkP",3]] = 공격 신화 세 줄 — 옵션 atkP·crit·critD·bossP·defP·hpP·spdP·goldP·boriP, 등급 0 일반 ~ 3 신화, 그 부위에 붙는 것만)
 --   gear rar(0 일반 ~ 6 불멸)·n·enh = 그 등급 아무 장비 | items rar(~5) = 그 등급 전 부위 | hair id(cherry·night 또는 아무 헤어) | title id(cpYt·cpFan·cpEvt 또는 업적 id)
---   look id = 꾸미기 한 벌 옷(h_hanbok·h_robot·b_hanbok·b_robot) | dg n·walk n = 오늘 하루 보스 던전·산책 +n번 | pack 1(뉴비)·2(성장)
+--   look id = 꾸미기 한 벌 옷(h_hanbok·h_robot·h_ribbon·b_hanbok·b_robot) | dg n·walk n = 오늘 하루 보스 던전·산책 +n번 | pack 1(뉴비)·2(성장)
 -- 끄기: update hb_coupons set active = false where code = '희수보리';
 -- 얼마나 썼는지: select code, name, src, uses, max_uses, ends_at, active from hb_coupons order by created_at desc;
 -- 누가 썼는지: select x.code, f.nickname, x.lv, x.at at time zone 'Asia/Seoul' 시각, x.done from hb_coupon_uses x left join hb_fighters f on f.user_id = x.user_id order by x.at desc limit 50;

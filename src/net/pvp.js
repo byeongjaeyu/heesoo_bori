@@ -184,8 +184,8 @@ export async function pvpEnd(won) {
   let gold = 0, stones = 0;
   if (!V.free) { if (won) pd.stats.pvpW = (pd.stats.pvpW || 0) + 1; gold = Math.round(dailyGold(pd) * (won ? 1 : 0.3)); stones = won ? 10 : 3; pd.gold += gold; pd.stones = (pd.stones || 0) + stones; saveGame(); }
   sfx(won ? 'open' : 'hurt'); $('#pvpRes').hidden = false; $('#pvpResT').textContent = won ? tt('net/pvp.49') : tt('net/pvp.50'); $('#pvpResT').className = won ? 'w' : 'l';
-  const rounds = V.log.map((r, i) => tt('net/pvp.81', { v1: r.w ? 'w' : 'l', v2: i + 1, v3: r.w ? tt('net/pvp.20') : tt('net/pvp.21'), t: r.t })).join('');
-  $('#pvpResS').innerHTML = `<span class="prvs">${esc(V.A.nick)} <em>${V.win[0]} : ${V.win[1]}</em> ${esc(V.B.nick)}</span>${V.gave ? tt('net/pvp.82') : ''}${rounds ? `<span class="prr">${rounds}</span>` : ''}`
+  const rounds = V.log.map(r => tt('net/pvp.81', { v1: r.w ? 'w' : 'l', h: r.h, v3: r.w ? tt('net/pvp.20') : tt('net/pvp.21'), t: r.t })).join('');
+  $('#pvpResS').innerHTML = `<span class="prvs">${esc(V.A.nick)} <em>VS</em> ${esc(V.B.nick)}</span>${V.gave ? tt('net/pvp.82') : ''}${rounds ? `<span class="prr">${rounds}</span>` : ''}`
     + (V.free ? tt('net/pvp.83') : tt('net/pvp.84', { gold, stones }));
   $('#pvpResB').innerHTML = V.free ? tt('net/pvp.85') : tt('net/pvp.86');
   if (V.free) return;

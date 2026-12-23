@@ -348,7 +348,7 @@
  "net/pvp.78": "도전받았어요",
  "net/pvp.79": "오늘은 이미 겨룬 상대예요",
  "net/pvp.80": "지금은 겨룰 수 없는 상대예요",
- "net/pvp.81": "<span class=\"{v1}\"><small>{v2}라운드</small><b>{v3}</b><small>{t}초</small></span>",
+ "net/pvp.81": "<span class=\"{v1}\"><small>{t}초</small><b>{v3}</b><small>이긴 쪽 HP {h}%</small></span>",
  "net/pvp.82": "<span class=\"prg\">기권했어요</span>",
  "net/pvp.83": "<span class=\"prs\">연습이라 점수는 그대로예요</span>",
  "net/pvp.84": "<span class=\"prs\" id=\"pvpDelta\">점수 반영 중...</span><span class=\"prw\">골드 +{gold} · 강화석 +{stones}</span>",

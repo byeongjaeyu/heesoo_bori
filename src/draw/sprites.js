@@ -1285,6 +1285,12 @@ ICONS.jf_bream = MONSPR.bream;
 ICONS.jf_bait = ['..KK.KKK.KK.', '.KqqKqKqKqK.', 'KKKqKKqKKqKK', 'KUUUUUUUUUUK', 'KUeUUUUUUuuK', '.KUeUUUUuuK.', '.KUUUUUUuuK.', '.KUUUUUUuuK.', '..KKKKKKKK..'];
 ICONS.jf_net = ['.....KK.....', '....KLLK....', '...KLKKLK...', '..KLKLLKLK..', '..KKLKKLKK..', '.KLKLKKLKLK.', '.KKLKLLKLKK.', 'KLKLKLLKLKLK', 'KKKKKKKKKKKK', 'KJK.KJJK.KJK', '.K...KK...K.'];
 ICONS.jf_tide = ['......KKKK..', '....KKUUUUK.', '...KUUUeeeUK', '..KUUeeKKeeK', '..KUUeK..KK.', '.KUUUeK.....', '.KUUUUeKK...', 'KuUUUUUeeKKK', 'KuuUUUUUUeeK', 'KuuuuUUUUUUK', 'KKKKKKKKKKKK'];
+// 멘헤라 (12/23): 심쿵·쳐다보기·정적·멘탈 붕괴·직업 배지
+ICONS.jf_beat = ['.KKK....KKK.', 'KqqqK..KqqqK', 'KqeqqKKqqqqK', 'KqeqqqqqqqqK', 'KqqqqeqqqqqK', 'KqqqqeqqqqqK', 'eeeeeKeqeeee', '.KqqqqeqeqK.', '..KqqqeqqK..', '...KqqqqK...', '....KqqK....', '.....KK.....'];
+ICONS.jf_gaze = ['....KKKKK....', '..KKeeeeeKK..', '.KeeVVVVVeeK.', 'KeeVVvvvVVeeK', 'KeVVvKKKvVVeK', 'KeVVvKeKvVVeK', 'KeVVvKKKvVVeK', 'KeeVVvvvVVeeK', '.KeeVVVVVeeK.', '..KKeeeeeKK..', '....KKKKK....'];
+ICONS.jf_hush = ['..KKKKKKKK..', '.KeeeeeeeeK.', 'KeeeeeeeeeeK', 'KeeeeeeeeeeK', 'KevvevvevveK', 'KevvevvevveK', 'KeeeeeeeeeeK', '.KeeeeeeeeK.', '..KKeeKKKK..', '...KeK......', '...KK.......'];
+ICONS.jf_break = ['.KKK.....KKK.', 'KVVVK...KVVVK', 'KVeVVKKKVVVVK', 'KVeVVVKeKVVVK', 'KVVVVKeKVVVVK', 'KVVVVVKeKVVVK', '.KVVVKeKVVVK.', '..KVVVKeKVK..', '...KVKeKVK...', '....KVKKK....', '.....KK......'];
+ICONS.heartwave = ['.............', 'V..KKK.KKK..V', '..KqqqKqqqK..', 'V.KqeqqqqqK.V', 'V.KqeqqqqqK.V', 'V.KqqqqqqqK.V', '...KqqqqqK...', 'V...KqqqK...V', '.....KqK.....', '......K......'];
 
 // ---------- 8장 몬스터 (명절 대작전 · 휴게소 / 시댁 전 부치기 / 처가 거실 / 윷놀이판, 12/22) ----------
 Object.assign(MONSPR, {

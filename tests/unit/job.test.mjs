@@ -106,11 +106,16 @@ describe('전직', () => {
         expect(seen.has(F.name), at).toBe(false); seen.add(F.name);
       }
       const M = g.JOB_FORM[j].menhera; expect(M.ult).toBeTruthy(); expect(M.ultEv).not.toBe(M.ult);
-      for (const id of ['smash', 'nag', 'flash', 'menhera']) { const F = g.JOB_FORM[j][id]; expect([F.name, F.tip, F.short, F.ex, F.ult, F.ultEv, F.sub, F.desc(4, true)].join(' '), j).not.toMatch(/멘헤라|흑화|멘붕/); } // 12/23 사용자: 멘헤라는 따로 직업으로 만들 예정
+      if (j !== 'mind') for (const id of ['smash', 'nag', 'flash', 'menhera']) { const F = g.JOB_FORM[j][id]; expect([F.name, F.tip, F.short, F.ex, F.ult, F.ultEv, F.sub, F.desc(4, true)].join(' '), j).not.toMatch(/멘헤라|흑화|멘붕/); } // 12/23 사용자: 멘헤라는 따로 직업(mind)
     }
     const pd = lv50(); g.G.pd = pd; expect(g.jobForm(pd, 'smash')).toBe(null); pd.job = 'fish'; expect(g.jobForm(pd, 'smash').name).toBe('참돔 싸대기'); expect(g.jobForm(pd, 'fist')).toBeFalsy();
   });
-  test('메뉴 전직 탭: 5직업 모두 보임', () => {
+  test('멘헤라 (12/23): 기본 공격은 그대로 · 기절 시간·보스 기절·기절한 적 피해가 올라감 · 꾸미기 옷 이름에 직업 이름이 안 들어감', () => {
+    const pd = lv50(); g.G.pd = pd; g.G.P = null; const w0 = g.calcStats().weapon, a0 = g.G.st.atk; pd.job = 'mind'; const st = g.calcStats();
+    expect(st.weapon).toEqual(w0); expect(st.atk).toBeGreaterThan(a0 * 1.15); expect(st.stunMul).toBeGreaterThan(1); expect(st.stunBoss).toBeGreaterThan(0.35 * 2); expect(st.stunDmg).toBeGreaterThan(0.2);
+    for (const c of g.COSTUMES) expect(c.name + c.short + c.desc).not.toMatch(/멘헤라|지뢰/);
+  });
+  test('메뉴 전직 탭: 직업 모두 보임', () => {
     const h = g.jobHtml(lv50()); for (const id of Object.keys(g.JOBS)) expect(h).toContain(g.JOBS[id].full);
     expect(g.jobHtml(fresh({ lv: 30 }))).toContain('Lv50가 되면');
   });

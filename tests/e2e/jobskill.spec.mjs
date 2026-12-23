@@ -45,7 +45,7 @@ test('직업 탭: 전용 스킬·시스템 설명', async ({ page }) => {
   await withSave(page, URL_MAIN, Object.assign({}, SAVE, { job: 'fish' }));
   await enterZone(page, 1);
   await page.evaluate(() => openMenu('job'));
-  await expect(page.locator('.jobc .jrow.jsk')).toHaveCount(10);
+  await expect(page.locator('.jobc .jrow.jsk')).toHaveCount(12);
   await expect(page.locator('.jobc.on')).toContainText('챔질');
   await expect(page.locator('.jobc.on')).toContainText('손맛 게이지');
 });

@@ -3,7 +3,7 @@ import { test, expect, URL_MAIN, withSave, enterZone } from './fixtures.mjs';
 const CLR = z => ({ zone: z, cleared: 1, intro: 1 });
 const SAVE = { lv: 50, gold: 500000, cleared: 3, boriJoined: true, skills: { smash: 5, nag: 5, flash: 5, menhera: 4, fist: 5, bark: 5, zoomies: 3 } };
 const EVO = Object.assign({}, SAVE, { ch2: CLR(4), ch3: CLR(8), ch4: CLR(12), ch5: Object.assign(CLR(16), { sword: 1 }) });
-const JOBS = ['dev', 'career', 'cheer', 'bride', 'fish'];
+const JOBS = ['dev', 'career', 'cheer', 'bride', 'fish', 'mind'];
 /** 게임 시간을 손으로 밀 수 있게 (화면 루프는 그대로, update 만 멈춤) */
 const hold = page => page.evaluate(() => {
   window.__upd = update; window.update = () => { };
@@ -14,7 +14,7 @@ const hold = page => page.evaluate(() => {
     for (let i = 0; i < n; i++) { const a = -0.4 + i * 0.4, e = spawnEnemy(ZONES[G.zone].mons[0][0], P.x + Math.cos(a) * 32, P.y + Math.sin(a) * 32); e.spawnT = 0; e.hp = e.maxHp = 1e9; e.atk = 0; } };
 });
 
-test('직업 기술 (12/22): 5개 직업 × 4개 버튼 — 이름·아이콘이 바뀌고 전부 피해가 들어감 · 직업 없음·광장은 공용 스킬', async ({ page }) => {
+test('직업 기술 (12/22): 6개 직업 × 4개 버튼 — 이름·아이콘이 바뀌고 전부 피해가 들어감 · 직업 없음·광장은 공용 스킬', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await withSave(page, URL_MAIN, SAVE); await enterZone(page, 1); await hold(page);
   const names = new Set();
@@ -32,7 +32,7 @@ test('직업 기술 (12/22): 5개 직업 × 4개 버튼 — 이름·아이콘이
     const lab = await page.evaluate(() => { setHudImages(); updateHUD(); return ['bS1', 'bS2', 'bS3', 'bULT'].map(id => { const b = document.querySelector('#' + id); return [b.classList.contains('jf'), b.querySelector('small').textContent]; }); });
     expect(lab.every(x => x && x[0])).toBe(true); expect(lab.map(x => x[1])).toEqual(await page.evaluate(job => ['smash', 'nag', 'flash', 'menhera'].map(id => JOB_FORM[job][id].short), job));
   }
-  expect(names.size).toBe(20);
+  expect(names.size).toBe(24);
   // 직업 없음·광장 = 공용, PvP = 직업 기술 (12/22 PvP 다시 만들기)
   expect(await page.evaluate(() => { __prep(3, null); trySkill('menhera'); const a = G.ult && G.ult.job; G.pd.job = 'dev'; const b = !!jobForm(G.pd, 'nag'), pv = G.pvp; G.pvp = { opp: {} }; const c = !!jobForm(G.pd, 'nag'); G.pvp = pv; const pz = G.plaza; G.plaza = {}; const d = jobForm(G.pd, 'nag'); G.plaza = pz; return [a || null, b, c, d]; })).toEqual([null, true, true, null]);
   expect(errs).toEqual([]);
@@ -73,7 +73,27 @@ test('직업 기술 성격: 유도탄 · 처형+쿨 초기화 · 4연타+보리 
   expect(fi).toEqual([true, true, true, true]);
 });
 
-test('직업 기술 화면: 스킬 탭 카드·직업 줄, 전직 탭 「바뀌는 스킬」 4개 × 5 · 여백', async ({ page }) => {
+test('멘헤라 (12/23 「파장 · 기절에 최적화」): 보스가 더 오래 멈춤(계속은 아님) · 정적이 탄을 지움 · 감정 전염 · 여운', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await withSave(page, URL_MAIN, EVO); await enterZone(page, 1); await hold(page);
+  const r = await page.evaluate(() => {
+    const mk = (dx, o) => { const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + dx, G.P.y); e.spawnT = 0; e.elite = false; e.maxHp = e.hp = 1e9; e.atk = 0; return Object.assign(e, o || {}); }, R = {};
+    // 같은 기절을 보스에게: 다른 직업 35% → 멘헤라는 2배 넘게, 잇달아 걸면 짧아짐
+    __prep(0, 'dev'); let b = mk(40, { boss: true }); dealDamage(b, 1, { stun: 2 }); const s0 = b.stun; __prep(0, 'mind'); b = mk(40, { boss: true }); dealDamage(b, 1, { stun: 2 }); const s1 = b.stun; b.stun = 0; dealDamage(b, 1, { stun: 2 }); R.boss = [s1 > s0 * 2, b.stun < s1 && b.stun > 0];
+    // 심쿵: 앞줄은 다 맞고 뒤는 안 맞음 · 전부 멈춤
+    __prep(0); const f1 = mk(40), f2 = mk(100), bk = mk(-70); trySkill('smash'); __step(0.35); R.beat = [f1.stun > 0, f2.stun > 0, bk.hp === 1e9];
+    // 정적: 들어온 적 탄이 사라짐, 깨질 때 기절
+    __prep(0); const h = mk(50); trySkill('flash'); __step(0.3); G.projs.push({ k: 'feather', x: G.P.x + 30, y: G.P.y, vx: 0, vy: 0, r: 3, dmg: 1, life: 5, enemy: true, rot: 0 }); __step(0.1); R.hush = [G.projs.filter(p => p.enemy).length === 0]; h.stun = 0; __step(JF.mind.hushT[1]); R.hush.push(h.stun > 0);
+    // 전염: 하나만 때려도 나머지가 같이 아프고 같이 멈춤
+    __prep(0); const a = mk(30), c = mk(110), d = mk(-110); tryJob(); G.time += 1; const c0 = c.hp; dealDamage(a, 1e6, { stun: 2, noCrit: true, trueDmg: true }); R.link = [c.hp < c0, d.hp < 1e9, c.stun > 0];
+    // 여운: 기절이 풀리는 순간 한 번 더
+    __prep(0); const e = mk(60); dealDamage(e, 1, { stun: 0.3, noCrit: true }); __step(0.2); const e0 = e.hp; __step(0.5); R.after = [e.hp < e0];
+    return R;
+  });
+  expect(r).toEqual({ boss: [true, true], beat: [true, true, true], hush: [true, true], link: [true, true, true], after: [true] }); expect(errs).toEqual([]);
+});
+
+test('직업 기술 화면: 스킬 탭 카드·직업 줄, 전직 탭 「바뀌는 스킬」 4개 × 6 · 여백', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, Object.assign({}, SAVE, { job: 'bride' })); await enterZone(page, 1);
   await page.evaluate(() => openMenu('skill'));
@@ -83,7 +103,7 @@ test('직업 기술 화면: 스킬 탭 카드·직업 줄, 전직 탭 「바뀌�
   expect(m.l).toBeGreaterThanOrEqual(10); expect(m.r).toBeGreaterThanOrEqual(10); expect(m.gap).toBeGreaterThanOrEqual(6); expect(m.over).toBe(true);
   await page.evaluate(() => document.querySelector('.jfbar').scrollIntoView()); await page.screenshot({ path: 'test-results/jobform-skill.png' });
   await page.evaluate(() => { setMTab('job'); renderMenu(); });
-  await expect(page.locator('.jfs')).toHaveCount(5); await expect(page.locator('.jfi')).toHaveCount(20);
+  await expect(page.locator('.jfs')).toHaveCount(6); await expect(page.locator('.jfi')).toHaveCount(24);
   await expect(page.locator('.jobc.on .jfs')).toContainText('청첩장 돌리기');
   expect(await page.evaluate(() => [...document.querySelectorAll('.jfi')].every(e => e.scrollWidth <= e.clientWidth + 1))).toBe(true);
   await page.locator('.jobc.on').scrollIntoViewIfNeeded(); await page.screenshot({ path: 'test-results/jobform-job.png' });

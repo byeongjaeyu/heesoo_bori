@@ -5,6 +5,7 @@
 // 응원단장 풀스윙(+야구공) · 메가폰 함성(부채꼴) · 파도타기(3연속) · 만루홈런(4연타 + 보리)
 // 새신부   반지 펀치(한 마리·회복) · 청첩장 돌리기(둘레 회전) · 웨딩 벨(보호막) · 부케 폭풍(회복 + 꽃잎)
 // 낚시왕   참돔 싸대기(왕복) · 밑밥 투척(물고기 떼 장판) · 투망(끌어모으기) · 해일 폭풍(전부 끌어모아 쓸기)
+// 멘헤라   심쿵(앞으로 뻗는 심장 박동) · 말없이 쳐다보기(보스부터 콕 집어 멈춤) · 싸늘한 정적(탄이 사라지는 자리) · 멘탈 붕괴(맵 전체 일렁임) — 12/23, 전부 기절
 // 스킬 시전(trySkill) 동안 G.st.atk 에 스킬 위력이 곱해져 있음 → 나중에 터지는 피해는 시전 때 값(A)을 들고 있을 것.
 
 import { angDiff, choice, clamp, rand } from '../core/util.js';
@@ -165,6 +166,31 @@ const JFC = {
       if (ev) jfZone('net', P.x, P.y, lv, A, { pull: 1 });
       sfx('gohome'); sfx('splash'); word(P.x, P.y - 38, tt('play/jobform.16'), '#7ef0ff', 1.7);
     }
+  },
+  // ---------------------------------------------------------------- 멘헤라 (12/23 「정신공격 느낌 · 파장 · 기절에 최적화 · 컨셉 안 겹치게」)
+  mind: {
+    smash(lv, ev, A) { // 심쿵: 심전도 줄이 앞으로 두 번 (움직임·피해는 아래 jbeat)
+      const P = G.P, a = aimNearest(120), S = SKP.smash(lv, ev) * A; P.castT = 0.2; P.atkAnim = 0.3;
+      const beat = i => { if (G.P !== P) return; const x = P.x + Math.cos(a) * 8, y = P.y - 9 + Math.sin(a) * 6;
+        G.fx.push({ k: 'jbeat', x, y, a, len: ev ? 142 : 112, w: ev ? 17 : 13, i, ev, t: 0, dur: 0.42, hit: new Set(), dmg: S * JF.mind.beat[i], stun: JF.mind.stun[ev ? 1 : 0] });
+        sfx('beat'); G.shake = Math.max(G.shake || 0, 3 + i * 2); word(x + Math.cos(a) * 22, y - 20 - i * 9, i ? tt('play/jobform.27') : tt('play/jobform.26'), i ? '#ff6fae' : '#ffffff', 1.9 + i * 0.3); };
+      beat(0); jfLater(0.2, () => beat(1));
+    },
+    nag(lv, ev, A) { // 말없이 쳐다보기: 보스·정예부터 콕 집어서
+      const P = G.P, n = JF.mind.gazeN(lv), hold = JF.mind.hold[ev ? 1 : 0], tot = A * SKP.nag(lv, ev) * SKP.nagN(lv); aimNearest(150); P.castT = 0.3;
+      const T = G.enemies.filter(e => jfLive(e) && Math.hypot(e.x - P.x, e.y - P.y) < 150 + e.r).map(e => ({ e, s: (e.boss ? 0 : e.elite ? 200 : 400) + Math.hypot(e.x - P.x, e.y - P.y) })).sort((p, q) => p.s - q.s).slice(0, n);
+      G.fx.push({ k: 'jstare', x: P.x, y: P.y, t: 0, dur: 0.9 });
+      for (const { e } of T) { dealDamage(e, tot * (e.boss ? JF.mind.gazeBoss : JF.mind.gaze) / 4, { stun: hold }); if (!e.dead) G.fx.push({ k: 'jgaze', ent: e, x: e.x, y: e.y, t: 0, dur: hold, tick: hold / 4, n: 3, dmg: tot * (e.boss ? JF.mind.gazeBoss : JF.mind.gaze) / 4, ev }); }
+      sfx('stare'); word(P.x, P.y - 48, tt('play/jobform.28'), '#e6d0ff', 1.6);
+    },
+    flash(lv, ev, A) { // 싸늘한 정적: 조용한 자리 → 깨질 때 한꺼번에 멈춤
+      const P = G.P, r = 58 + 4 * lv, x = P.x, y = P.y, d = A * SKP.flash(lv), st = SKP.stun(lv); P.castT = 0.3; P.dir = 'down';
+      for (const e of jfFoes(x, y, r)) dealDamage(e, d * JF.mind.hush, { slow: 2, stun: 0.4 });
+      G.fx = G.fx.filter(f => f.k !== 'jhush'); G.fx.push({ k: 'jhush', x, y, r, t: 0, dur: JF.mind.hushT[ev ? 1 : 0], onEnd() {
+        G.fx.push({ k: 'jcrack', x, y, r, t: 0, dur: 0.55 }); for (const e of jfFoes(x, y, r + 6)) dealDamage(e, d * JF.mind.hushEnd, { stun: st });
+        G.shake = Math.max(G.shake || 0, 5); G.hitstop = 0.05; sfx('crack'); } });
+      sfx('hush'); word(x, y - 38, tt('play/jobform.29'), '#cfd6ff', 1.7);
+    }
   }
 };
 /** trySkill 이 부름 (멘헤라 제외). ev = 그 스킬 진화가 열렸는지 */
@@ -176,7 +202,7 @@ function jfUltHit(U, mul, o) {
   o = o || {}; const base = G.st.atk * (G.st.skillMul || 1) * SKP.ult(U.lv, U.evo) * mul, mt = U.evo ? 6 : 4; U.applied = true;
   for (const e of G.enemies) { if (e.dead) continue; e.spawnT = 0;
     if (o.exec && !e.boss && !e.elite && !e.rival && e.hp < e.maxHp * o.exec) { word(e.x, e.y - e.h - 8, tt('play/jobform.17'), '#ffd45c', 1); dealDamage(e, e.hp * 1.3 + 1, { trueDmg: true, noCrit: true, col: 'mental' }); continue; }
-    dealDamage(e, base * (e.boss ? o.boss || 1 : 1), { trueDmg: true, confuse: mt, col: 'mental', noCrit: true, jobFx: o.small ? 1 : 0 }); if (!e.dead) e.mental = mt; }
+    dealDamage(e, base * (e.boss ? o.boss || 1 : 1), { trueDmg: true, confuse: mt, stun: o.stun || 0, col: 'mental', noCrit: true, jobFx: o.small ? 1 : 0 }); if (!e.dead) e.mental = mt; }
   if (!o.small) { G.shake = 9; G.flash = 0.2; }
   U.blasts.push({ t: U.t, small: !!o.small });
 }
@@ -196,7 +222,9 @@ const JULT = {
     return [[0.95, () => { jfUltHit(U, C.ult); jfParts(['#ff82b8', '#ffd1e6', '#ffd966', '#ffffff'], 40, 1); jfHeal(G.st.hp * C.ultHeal[U.evo ? 1 : 0]); jfVow(); sfx('bell'); const A = G.st.atk * (G.st.skillMul || 1);
       G.fx = G.fx.filter(f => f.k !== 'jpetals'); G.fx.push({ k: 'jpetals', x: G.P.x, y: G.P.y, r: 52, t: 0, dur: 6, tick: 0.5, dmg: A * SKP.ult(U.lv, U.evo) * C.storm }); }], ...(U.evo ? [[2.45, () => { jfUltHit(U, C.ult2); jfParts(['#ff3a6a', '#7a2fc0', '#ffb3d9'], 30, 1); sfx('ult'); }]] : [])]; },
   fish(U) { const C = JF.fish, wave = m => () => { jfUltHit(U, m, { boss: C.boss }); jfParts(['#3dc4ff', '#d6f0ff', '#ffffff'], 34); sfx('splash'); sfx('slam'); };
-    return [[0.95, () => { wave(C.ult)(); G.P.taste = 100; }], ...(U.evo ? [[2.45, wave(C.ult2)]] : [])]; }
+    return [[0.95, () => { wave(C.ult)(); G.P.taste = 100; }], ...(U.evo ? [[2.45, wave(C.ult2)]] : [])]; },
+  mind(U) { const C = JF.mind, fall = (m, s) => () => { jfUltHit(U, m, { stun: s }); jfParts(['#c98bff', '#ff6fae', '#ffffff', '#5a2a8a'], 34, 1); sfx('crack'); sfx('slam'); };
+    return [[0.1, () => sfx('beat')], [0.42, () => sfx('beat')], [0.7, () => sfx('beat')], [0.95, fall(C.ult, C.ultStun)], ...(U.evo ? [[2.1, fall(C.ult2, C.ultStun * 0.6)]] : [])]; }
 };
 /** 멘헤라(공용 CAST.menhera 가 G.ult 를 만든 뒤)를 직업 필살기로 */
 export function jobUltStart(ev) {
@@ -235,6 +263,16 @@ export function jobFormUpdate(dt) {
       f.tick -= dt; if (f.tick > 0) continue; f.tick = 0.4; for (const e of jfFoes(f.x, f.y, f.r)) dealDamage(e, f.dmg, { slow: 1 });
     } else if (f.k === 'jorbit') {
       f.x = P.x; f.y = P.y; for (const e of jfFoes(P.x, P.y, f.r + 8)) { if (f.t < (f.cd.get(e.id) || 0)) continue; f.cd.set(e.id, f.t + 0.35); dealDamage(e, f.dmg, { kb: 35, ang: Math.atan2(e.y - P.y, e.x - P.x), slow: 1, confuse: f.ev ? 1.5 : 0 }); }
+    } else if (f.k === 'jbeat') { // 심쿵: 박동이 지나간 자리의 적
+      const L = f.len * Math.min(1, f.t / 0.3), c = Math.cos(f.a), s = Math.sin(f.a);
+      for (const e of G.enemies) { if (!jfLive(e) || f.hit.has(e.id)) continue; const dx = e.x - f.x, dy = (e.y - e.h * 0.35) - f.y, al = dx * c + dy * s, off = Math.abs(dy * c - dx * s); if (al < -e.r - 6 || al > L + e.r || off > f.w + e.r) continue; f.hit.add(e.id); dealDamage(e, f.dmg, { stun: f.stun, critAdd: 0.1 }); }
+    } else if (f.k === 'jgaze') {
+      if (f.ent.dead) { f.t = f.dur; continue; } f.x = f.ent.x; f.y = f.ent.y; f.tick -= dt; if (f.tick > 0 || f.n <= 0) continue; f.tick = f.dur / 4; f.n--;
+      dealDamage(f.ent, f.dmg, { confuse: f.ev && f.n === 0 ? 2.5 : 0 });
+    } else if (f.k === 'jhush') { // 정적: 들어온 적 탄은 사라지고 적은 느려짐
+      const shots = G.pvp ? (G.pvp.cur ? G.pvp.cur.op.projs : []) : G.projs;
+      for (const p of shots) if ((G.pvp || p.enemy) && p.life > 0 && Math.hypot(p.x - f.x, (p.y - f.y) / 0.72) < f.r + 4) { p.life = 0; G.fx.push({ k: 'jmute', x: p.x, y: p.y, t: 0, dur: 0.35 }); }
+      for (const e of jfFoes(f.x, f.y, f.r)) if (!e.duel) e.slow = Math.max(e.slow, 0.25);
     } else if (f.k === 'jpetals') {
       f.x = P.x; f.y = P.y; f.tick -= dt; if (f.tick > 0) continue; f.tick = 0.5; for (const e of jfFoes(P.x, P.y, f.r)) dealDamage(e, f.dmg, { slow: 1 });
     }

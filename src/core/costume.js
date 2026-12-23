@@ -9,6 +9,7 @@ import { tt } from '../sys/i18n.js';
 export const COSTUMES = [
   { k: 'h_hanbok', who: 'h', free: 1, name: tt('core/costume.1'), short: tt('core/costume.2'), desc: tt('core/costume.3') },
   { k: 'h_robot', who: 'h', price: 5000000, name: tt('core/costume.4'), short: tt('core/costume.5'), desc: tt('core/costume.6') },
+  { k: 'h_ribbon', who: 'h', price: 5000000, name: tt('core/costume.11'), short: tt('core/costume.12'), desc: tt('core/costume.13') },
   { k: 'b_hanbok', who: 'b', free: 1, name: tt('core/costume.7'), short: tt('core/costume.2'), desc: tt('core/costume.8') },
   { k: 'b_robot', who: 'b', price: 3000000, name: tt('core/costume.9'), short: tt('core/costume.5'), desc: tt('core/costume.10') }
 ];

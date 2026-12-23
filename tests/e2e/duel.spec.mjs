@@ -37,7 +37,7 @@ test('PvP 로비: 오늘의 상대 3명(세기·걸린 점수) · 도전받은 �
   await page.click('#pvpTabs [data-t=rank]'); await expect(page.locator('.pvc').first()).toBeVisible(); expect(await page.evaluate(() => Math.max(...[...document.querySelectorAll('.pvc .jtag')].map(e => e.getBoundingClientRect().width)))).toBeLessThan(110);
 });
 
-test('대결: 마주 보는 등장 → 양옆 체력바 · 못 쓰는 버튼 숨김 · 상대도 직업 기술을 씀 · 두 라운드 이기면 결과와 점수', async ({ page }) => {
+test('대결: 마주 보는 등장 → 양옆 체력바 · 못 쓰는 버튼 숨김 · 상대도 직업 기술을 씀 · 한 판 이기면 결과와 점수', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await open(page);
   await page.click('.pvm >> nth=1 >> .btn'); await page.waitForFunction(() => G.pvp && G.pvp.phase === 'vs');
   await expect(page.locator('#duelVs')).toContainText('나희수'); await expect(page.locator('#duelVs')).toContainText('둘째희수'); await expect(page.locator('#duelVs')).toContainText('이기면 +16점');
@@ -54,14 +54,15 @@ test('대결: 마주 보는 등장 → 양옆 체력바 · 못 쓰는 버튼 숨
   // 피해 식은 양쪽 같음: 같은 배수로 때리면 상대 HP 비율도 같게 (장비 배수만 다름)
   const eq = await page.evaluate(() => { const V = G.pvp, R = Math.random; Math.random = () => 0.5; const one = X => { const T = X.op; T.hot = 0; T.P.inv = 0; T.P.shield = 0; const h = T.P.hp = T.st.hp; V.cur = X; const k = G.st; G.st = X.st; duelHit(T.foe, X.est * 0.5, { noCrit: true }); G.st = k; V.cur = null; return (h - T.P.hp) / T.st.hp / X.edge / (DUEL_JOB[X.job || 'none']); }; const a = one(V.A), b = one(V.B); Math.random = R; return a / b; });
   expect(eq).toBeGreaterThan(0.9); expect(eq).toBeLessThan(1.1);
-  // 이기기: 상대를 쓰러뜨림 × 2
-  for (let i = 0; i < 2; i++) {
+  // 이기기: 한 판 승부 (12/23 사용자 「1라운드만 하자」)
+  await expect(page.locator('#duelW')).toBeHidden();
+  {
     await page.waitForFunction(() => G.pvp.phase === 'fight', null, { timeout: 12000 });
     await page.evaluate(() => { const V = G.pvp; V.A.P.hp = V.A.st.hp; V.B.P.hp = 1; V.B.P.inv = 0; V.B.P.shield = 0; V.cur = V.A; duelHit(V.B.foe, V.A.est, { noCrit: true }); V.cur = null; });
     await page.waitForFunction(() => G.pvp.phase === 'ko', null, { timeout: 3000 }); await expect(page.locator('#duelMsg')).toHaveText('K.O.');
   }
-  await expect(page.locator('#pvpRes')).toBeVisible({ timeout: 8000 }); await expect(page.locator('#pvpResT')).toHaveText('승리!'); await expect(page.locator('#pvpResS')).toContainText('2 : 0'); await expect(page.locator('#pvpDelta')).toContainText('+16');
-  const fin = await page.evaluate(() => __calls.filter(c => c[0] === 'finish')); expect(fin.length).toBe(1); expect(fin[0][1]).toMatchObject({ p_match: 'm-1', p_won: true }); expect(fin[0][1].p_log.filter(x => x.w === 1).length).toBe(2);
+  await expect(page.locator('#pvpRes')).toBeVisible({ timeout: 8000 }); await expect(page.locator('#pvpResT')).toHaveText('승리!'); await expect(page.locator('#pvpResS')).toContainText('이긴 쪽 HP 100%'); await expect(page.locator('#pvpDelta')).toContainText('+16');
+  const fin = await page.evaluate(() => __calls.filter(c => c[0] === 'finish')); expect(fin.length).toBe(1); expect(fin[0][1]).toMatchObject({ p_match: 'm-1', p_won: true }); expect(fin[0][1].p_log.filter(x => x.w === 1).length).toBe(1);
   const g = await page.evaluate(() => { const b = document.querySelector('#pvpRes .dbox').getBoundingClientRect(), x = [...document.querySelectorAll('#pvpResB .btn')].map(e => e.getBoundingClientRect()); return [x[0].left - b.left, b.bottom - x[1].bottom, x[1].top - x[0].bottom, x[0].top - document.querySelector('#pvpResS').getBoundingClientRect().bottom]; });
   expect(g[0]).toBeGreaterThanOrEqual(12); expect(g[1]).toBeGreaterThanOrEqual(14); expect(g[2]).toBeGreaterThanOrEqual(8); expect(g[3]).toBeGreaterThanOrEqual(10);
   // 로비로: 오늘 겨룬 상대는 연습으로만

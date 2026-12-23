@@ -29,8 +29,9 @@ export const RULES = {
   ],
   /** PvP 대결 (게임 core/duel.js pvpPts · 서버 hb_pvp_pts·hb_pvp_list·hb_pvp_start·hb_pvp_finish, 12/22)
    *  k 한 판에 오가는 점수 · powK·powMax 전투력 차이를 점수 차이로 바꾸는 배수·한도 · loss 져서 깎이는 배수 · def 수비 쪽 점수 배수 · pick 한 번에 보여 주는 상대 수
+   *  rounds 먼저 이만큼 이기면 끝 (12/23 사용자 「1라운드만 하자」 — 예전 2) ·
    *  minWin 이기는 데 걸리는 가장 짧은 초(비슷한 상대, 전투력 차이만큼 줄고 minHard 아래로는 안 줄어듦) · maxGap 이보다 전투력이 센 상대를 이겼다고 하면 거절 · openMin 이 분이 지나도 안 끝난 대결은 진 것으로 */
-  pvp: { k: 32, powK: 0.8, powMax: 400, loss: 0.7, def: 0.5, pick: 3, minWin: 20, minHard: 11, maxGap: 10, openMin: 20 },
+  pvp: { k: 32, powK: 0.8, powMax: 400, loss: 0.7, def: 0.5, pick: 3, rounds: 1, minWin: 9, minHard: 5, maxGap: 10, openMin: 20 },
   /** 월드 보스 (서버 hb_raid_start·hb_raid_report·hb_raid_settle) */
   raid: {
     tries: 3, // 하루 도전 횟수
@@ -67,7 +68,7 @@ export const RULES = {
     cap: [10, 15, 20, 25, 25, 25, 25], brkRar: 4, // 12/15 불멸(6)도 +25 → 한계 돌파
     cost: { base: 140, mul: 1.3 }, brkStone: [1000, 1500, 2000, 2500, 3000],
     /** 직업 대표 장비 — 지금 직업 것이면 초월 취급 (core/job.js JOBS[j].sig 가 이걸 씀) */
-    jobSig: { dev: ['starstick'], career: ['goldpan', 'limitbag', 'clutch'], cheer: ['bat', 'lightstick', 'uniform', 'cheercap', 'spike', 'cheerbag'], bride: ['bouquet', 'wdress', 'veil'], fish: ['net', 'vest', 'bucket', 'rainboot', 'wingshoes', 'tackle'] },
+    jobSig: { dev: ['starstick'], career: ['goldpan', 'limitbag', 'clutch'], cheer: ['bat', 'lightstick', 'uniform', 'cheercap', 'spike', 'cheerbag'], bride: ['bouquet', 'wdress', 'veil'], fish: ['net', 'vest', 'bucket', 'rainboot', 'wingshoes', 'tackle'], mind: ['lens_heart', 'glove_lace'] },
   },
   /**
    * 서버 세이브 검사 (서버 hb_save_push): 지난 세이브 이후 h시간(최대 h) 동안 [기본, 시간당] 넘게 늘면 거절.

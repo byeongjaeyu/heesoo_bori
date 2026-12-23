@@ -1,13 +1,13 @@
 // ===================== 필드: 직업 전용 스킬 · 전용 시스템 (11/29) =====================
 // 직업마다 버튼 하나(#bJob, 키 H/5) + 싸우는 동안 저절로 도는 시스템 하나. 표(이름·설명·쿨·MP)는 core/job.js JOB_SK.
-// 개발자 핫픽스 배포(터렛)·버그 스택 / 커리어우먼 야근 모드·결재 도장 / 응원단장 떼창·응원 콤보 / 새신부 부케 던지기·서약 / 낚시왕 챔질·손맛 게이지
+// 개발자 핫픽스 배포(터렛)·버그 스택 / 커리어우먼 야근 모드·결재 도장 / 응원단장 떼창·응원 콤보 / 새신부 부케 던지기·서약 / 낚시왕 챔질·손맛 게이지 / 멘헤라 감정 전염·여운
 // PvP 에서도 양쪽 다 씀 (12/22 — 상대도 같은 코드로 싸움, play/duel.js). 광장에서만 꺼짐.
 
 import { choice, rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
 import { G } from '../core/state.js';
 import { healK } from '../core/duel.js';
-import { JOB_BAL, JOB_SK, jobOf } from '../core/job.js';
+import { JF, JOB_BAL, JOB_SK, jobOf } from '../core/job.js';
 import { calcStats } from '../core/items.js';
 import { loopMul } from '../core/loop.js';
 import { addText, bubble, burst, dealDamage, dirOf, word } from './player.js';
@@ -37,6 +37,7 @@ export function jobAutoWant(tgt, d, near, bossNear, hpR) {
   if (j === 'cheer') return bossNear || near(120) >= 5;
   if (j === 'bride') return d < 120 && (hpR < 0.7 || bossNear || near(100) >= 5);
   if (j === 'fish') return !!jPickFish(170);
+  if (j === 'mind') return d < 120 && (bossNear || tgt.elite || near(130) >= 3);
   return false;
 }
 
@@ -86,8 +87,31 @@ const JCAST = {
       burst(e.x, e.y - e.h / 2, '#7ec8ff', 10, 80); G.shake = Math.max(G.shake, 4); G.hitstop = 0.05;
     } });
     sfx('smash'); word(P.x, P.y - 34, tt('play/jobskill.23'), '#7ec8ff', 1.8); bubble(P, choice([tt('play/jobskill.24'), tt('play/jobskill.25'), tt('play/jobskill.26')]), 1.3);
+  },
+  mind() { // 감정 전염: 보스·정예부터 8마리를 물결로 이음
+    const P = G.P, T = G.enemies.filter(e => !e.dead && e.spawnT <= 0 && Math.hypot(e.x - P.x, e.y - P.y) < 170 + e.r).map(e => ({ e, s: (e.boss ? 0 : e.elite ? 200 : 400) + Math.hypot(e.x - P.x, e.y - P.y) })).sort((p, q) => p.s - q.s).slice(0, 8).map(v => v.e);
+    if (!T.length) { word(P.x, P.y - 34, tt('play/jobskill.37'), '#c98bff', 1.2); P.cds.job = 1; return; }
+    jFace(T[0]); P.castT = 0.25; G.fx = G.fx.filter(f => f.k !== 'jlink'); G.fx.push({ k: 'jlink', x: P.x, y: P.y, ents: T, t: 0, dur: 8, tick: 1 });
+    for (const e of T) G.fx.push({ k: 'ring', x: e.x, y: e.y - 6, r: 16, col: '#ff6fae', t: 0, dur: 0.4 });
+    sfx('stare'); sfx('beat'); word(P.x, P.y - 34, tt('play/jobskill.38'), '#ff9fd0', 1.7);
   }
 };
+/** 멘헤라: 이 적에게 주는 피해 배수 (기절한 적 + 전염이 혼자인 보스에게 걸렸을 때). dealDamage·PvP duelHit 이 같이 씀 */
+export function mindMul(e) {
+  const s = G.st; if (!s || !s.stunDmg) return 1; let m = e.stun > 0 ? 1 + s.stunDmg : 1;
+  const L = G.fx.find(f => f.k === 'jlink'); if (L && L.ents.includes(e) && L.ents.filter(n => !n.dead).length === 1) m *= 1 + JF.mind.solo; return m;
+}
+/** 전염: 맞은 적의 피해 일부·기절이 이어진 적에게 (한 번에 여럿이 맞아도 0.12초에 한 번씩만) */
+function mindShare(e, dmg, o) {
+  const L = G.fx.find(f => f.k === 'jlink'); if (!L || !L.ents.includes(e) || o.link) return;
+  for (const n of L.ents) { if (n === e || n.dead || n.spawnT > 0 || G.time - (n.linkAt || -1) < 0.12) continue; n.linkAt = G.time; dealDamage(n, dmg * JF.mind.link, { trueDmg: true, noCrit: true, jobFx: 1, link: 1, stun: o.stun ? o.stun * JF.mind.linkStun : 0 }); }
+}
+/** 여운: 기절이 풀리는 순간 「울컥!」 — 그 적과 둘레에 파문 */
+function mindAfter(e) {
+  const A = G.st.atk * (G.st.skillMul || 1), C = JF.mind; G.fx.push({ k: 'jsob', x: e.x, y: e.y - 4, r: e.boss ? 46 : 32, t: 0, dur: 0.45 }); if (G.time - (G.mindWord || -1) > 0.35) { G.mindWord = G.time; word(e.x, e.y - e.h - 10, tt('play/jobskill.39'), '#ff9fd0', 1.2); sfx('beat'); }
+  const x = e.x, y = e.y, r = e.boss ? 46 : 32; dealDamage(e, A * (e.boss ? C.afterBoss : C.after), { jobFx: 1 });
+  for (const n of G.enemies) { if (n === e || n.dead || n.spawnT > 0 || G.time - (n.sobAt || -1) < 0.25 || Math.hypot(n.x - x, n.y - y) > r + n.r) continue; n.sobAt = G.time; dealDamage(n, A * C.afterSide, { jobFx: 1 }); }
+}
 
 /** 매 프레임 (fx.js update): 터렛 발사·부케 장판 회복·챔질 끌어당기기·서약 보호막 */
 export function jobUpdate(dt) {
@@ -96,6 +120,10 @@ export function jobUpdate(dt) {
     if (f.k === 'turret') { f.shotT -= dt; if (f.shotT <= 0) { const t = jNearest(f.x, f.y, 150); if (t) { f.shotT = 0.45; const a = Math.atan2((t.y - t.h * 0.4) - (f.y - 10), t.x - f.x); f.a = a; G.projs.push({ k: 'bolt', x: f.x, y: f.y - 10, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, r: 4, dmg: f.dmg, life: 0.8, pierce: 1, hit: new Set(), mine: true, rot: 0, slow: 0.01 }); if (Math.random() < 0.3) sfx('swing'); } else f.shotT = 0.15; } }
     else if (f.k === 'healzone') { f.tick -= dt; if (f.tick <= 0) { f.tick = 0.5; if (Math.hypot(P.x - f.x, P.y - f.y) < f.r && P.hp < G.st.hp && P.hp > 0) { const h = Math.max(1, Math.round(G.st.hp * 0.02 * healK())); P.hp = Math.min(G.st.hp, P.hp + h); addText(P.x, P.y - 30, '+' + h, 'heal'); } } }
     else if (f.k === 'reel') { const e = f.ent; if (e && !e.dead) { const p = Math.min(1, f.t / f.dur), k = e.boss ? 0.35 : 1, d = Math.hypot(e.x - P.x, e.y - P.y), want = e.boss ? Math.max(30, d - 50) : 16; if (d > want) { const nd = d + (want - d) * Math.min(1, p * k + dt * 6 * k), a = Math.atan2(e.y - P.y, e.x - P.x); e.x = P.x + Math.cos(a) * nd; e.y = P.y + Math.sin(a) * nd; } } }
+  }
+  if (jSysOn('mind')) {
+    for (const e of G.enemies) { if (e.dead) continue; if (e.stun > 0) e.mindSt = 1; else if (e.mindSt) { e.mindSt = 0; mindAfter(e); } }
+    const L = G.fx.find(f => f.k === 'jlink'); if (L) { L.ents = L.ents.filter(e => !e.dead && !e.gone); if (!L.ents.length) L.t = L.dur; L.tick -= dt; if (L.tick <= 0) { L.tick = 0.5; const n = L.ents.length < 8 && G.enemies.find(e => !e.dead && e.spawnT <= 0 && !L.ents.includes(e) && L.ents.some(q => Math.hypot(q.x - e.x, q.y - e.y) < 46)); if (n) { L.ents.push(n); G.fx.push({ k: 'ring', x: n.x, y: n.y - 6, r: 14, col: '#ff6fae', t: 0, dur: 0.35 }); } } }
   }
   // 새신부 서약: 보호막이 없으면 12초 뒤 다시 생김
   if (jSysOn('bride')) { if (!(P.shield > 0)) { P.vowT = (P.vowT || 0) + dt; if (P.vowT >= 12 || P.shieldMax == null) { P.vowT = 0; P.shield = P.shieldMax = Math.round(G.st.hp * 0.15 * healK()); G.fx.push({ k: 'ring', x: P.x, y: P.y - 8, r: 22, col: '#ffd1e6', t: 0, dur: 0.4 }); } } }
@@ -123,6 +151,7 @@ export function jobOnHit(e, dmg, o) {
     if (!o.hee && !o.sk) return; P.combo = (P.combo || 0) + 1; if (P.combo < 12) return; P.combo = 0;
     const B = G.bori; if (!B || B.hidden) { P.buffs.selfcheer = { name: tt('play/jobskill.35'), t: 4, atk: 0.2, quiet: 1 }; calcStats(); word(P.x, P.y - 30, tt('play/jobskill.36'), '#e8414f', 1.1); return; } // 보리가 없으면(5장 등) 희수 셀프 응원
     B.barkCd = 0; B.zoomCd = 0; B.jump = 0.3; bubble(B, choice([tt('play/jobskill.29'), tt('play/jobskill.30'), tt('play/jobskill.31')]), 1); word(B.x, B.y - 24, tt('play/jobskill.32'), '#e8414f', 1.1);
+  } else if (j === 'mind') { mindShare(e, dmg, o);
   } else if (j === 'fish') {
     if (!(e.boss || e.elite)) return;
     if ((P.taste || 0) >= 100) { P.taste = 0; const a = G.st.atk * (G.st.skillMul || 1); word(e.x, e.y - e.h - 12, tt('play/jobskill.33'), '#ffd84a', 2.2); G.shake = 6; G.hitstop = 0.08; sfx('crit'); burst(e.x, e.y - e.h / 2, '#ffd84a', 16, 110); if (!e.dead) dealDamage(e, a * 6, { jobFx: 1 }); jAddGold(e, e.boss ? 0.6 : 2); return; }

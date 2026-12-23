@@ -14,6 +14,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-23c', date: tt('features/notes.153'), items: [ // 12/23 멘헤라 · 새 코디 · 로비로 버튼
+    ['mind', tt('features/notes.162'), tt('features/notes.163')],
+    ['cos:h_ribbon', tt('features/notes.164'), tt('features/notes.165')],
+    ['out', tt('features/notes.166'), tt('features/notes.167')]
+  ] },
   { v: '2026-12-23b', date: tt('features/notes.153'), items: [ // 12/23 꾸미기 한 벌 옷
     ['cos:h_hanbok', tt('features/notes.156'), tt('features/notes.157')],
     ['cos:b_robot', tt('features/notes.158'), tt('features/notes.159')],
@@ -139,7 +144,7 @@ export const NOTES = [
   ] }
 ];
 /** 줄 앞 픽셀 아이콘 (ICONS 키) */
-const NOTE_IC = { gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy' };
+const NOTE_IC = { gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house' };
 const SEEN_KEY = 'hb_notes_seen';
 const seenV = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch (e) { return ''; } };
 const setSeen = () => { try { localStorage.setItem(SEEN_KEY, NOTES[0].v); } catch (e) { } };

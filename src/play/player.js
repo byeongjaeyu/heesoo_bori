@@ -14,11 +14,11 @@ import { sk } from '../core/save.js';
 import { calcStats } from '../core/items.js';
 import { killEnemy } from './enemies.js';
 import { playerDie } from './zone.js';
-import { jobTick } from '../core/job.js';
+import { JOB_BAL, jobTick } from '../core/job.js';
 import { toast } from '../ui/dialog.js';
 import { raidHit } from '../net/raid.js';
 import { tt } from '../sys/i18n.js';
-import { jobAbsorb, jobCdRate, jobOnHit, jobRate, jobSpd } from './jobskill.js';
+import { jobAbsorb, jobCdRate, jobOnHit, jobRate, jobSpd, mindMul } from './jobskill.js';
 import { skEvo, skEvo2 } from '../core/chapter.js';
 import { duelHit } from './duel.js';
 
@@ -106,15 +106,21 @@ function husSmack(ang, dmg) {
   G.shake = Math.max(G.shake, 5); sfx('smash');
 }
 
+/** 기절 시간: 보스는 35%만 — 멘헤라는 st.stunBoss(75%), 대신 걸 때마다 내성이 쌓여서 짧아지고 시간이 지나면 풀림 */
+function stunFor(e, s) {
+  s *= G.st.stunMul || 1; if (!e.boss) return s; if (!G.st.stunBoss) return s * 0.35;
+  const r = Math.max(0, (e.stunRes || 0) - (G.time - (e.stunAt || 0)) * JOB_BAL.mindResDown), v = s * G.st.stunBoss * (1 - r); if (v > (e.stun || 0) + 0.15) { e.stunRes = Math.min(0.75, r + JOB_BAL.mindRes); e.stunAt = G.time; } return v;
+}
 export function dealDamage(e, raw, o) {
   o = o || {}; if (e.dead) return 0; if (e.duel) return duelHit(e, raw, o); // PvP: 양쪽 같은 식 (play/duel.js)
   const crit = !o.noCrit && Math.random() < G.st.crit + (o.critAdd || 0);
   let dmg = o.trueDmg ? raw : Math.max(raw * 0.2, raw - e.def * 0.5);
   if (e.boss || (G.walk && e.elite)) dmg *= G.st.bossMul || 1;
+  if (G.st.stunDmg && !o.link) dmg *= mindMul(e); // 멘헤라: 기절한 적·전염이 걸린 외톨이 보스에게 더 아프게
   dmg *= rand(0.9, 1.1); if (crit) dmg *= G.st.critMul; dmg = Math.max(1, Math.round(dmg));
   e.hp -= dmg; e.flash = 0.12; if (e.raid) raidHit(e, dmg); partyHit(e, dmg);
   if (o.kb && !e.boss) { e.kbx += Math.cos(o.ang) * o.kb; e.kby += Math.sin(o.ang) * o.kb; }
-  if (o.stun) e.stun = Math.max(e.stun, e.boss ? o.stun * 0.35 : o.stun);
+  if (o.stun) e.stun = Math.max(e.stun, stunFor(e, o.stun));
   if (o.slow) e.slow = Math.max(e.slow, o.slow);
   if (o.fear) e.fear = Math.max(e.fear, e.boss ? 0 : o.fear);
   if (o.confuse) e.confuse = Math.max(e.confuse, e.boss ? o.confuse * 0.4 : o.confuse);

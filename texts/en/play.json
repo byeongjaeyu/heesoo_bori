@@ -365,11 +365,11 @@
  "play/duel.1": "Me",
  "play/duel.2": "TIME UP",
  "play/duel.3": "FIGHT!",
- "play/duel.4": "ROUND {round}",
+ "play/duel.4": "Ready!",
  "play/duel.5": "Stop practicing?",
  "play/duel.6": "Give up? It counts as a loss",
- "play/duel.9": "Practice match · no points<br>First to two wins · tap to start",
- "play/duel.10": "Win +{v1} · Lose {v2}<br>First to two wins · tap to start",
+ "play/duel.9": "Practice match · your points stay the same<br>One round · tap to start now",
+ "play/duel.10": "Win +{v1} · Lose {v2}<br>One round · tap to start now",
  "play/duel.7": "<div id=\"duelHud\" hidden>{v1}<div class=\"dhc\"><b id=\"duelT\">45</b><span id=\"duelW\"></span><button id=\"duelGive\">Give up</button></div>{v2}</div><div id=\"duelMsg\" hidden></div><div id=\"duelVs\" hidden></div>",
  "play/duel.8": "<div class=\"vsc {k}\"><img src=\"{v1}\" alt=\"\"><div class=\"vsn\"><small>{v2}{v3}</small><b>{v4}</b><span>Lv.{v5}{v6} · Power {pow}</span></div></div>",
  "play/zone.57": "Grit Lv.{n}! ATK +{a}% · damage taken -{b}%",
@@ -381,5 +381,12 @@
  "play/dboss.38": "<img src=\"{v1}\" alt=\"\"><span><small>A new boss dungeon is open</small><b>{v2}</b></span><i>Go</i>",
  "play/dboss.39": "{n} boss dungeons you have not tried · Lobby → Battle",
  "play/jobform.24": "HOT!",
- "play/jobform.25": "Reply All!"
+ "play/jobform.25": "Reply All!",
+ "play/jobform.26": "Ba-dum",
+ "play/jobform.27": "BA-DUM!!",
+ "play/jobform.28": "…….",
+ "play/jobform.29": "……Shh.",
+ "play/jobskill.37": "No one to link",
+ "play/jobskill.38": "Feelings Spread!",
+ "play/jobskill.39": "Sob!"
 }

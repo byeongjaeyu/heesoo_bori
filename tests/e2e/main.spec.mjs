@@ -804,7 +804,7 @@ test('전직: Lv50 로비 「전직 가능!」 → 전직 탭에서 새신부 �
   await withSave(page, URL_MAIN, { lv: 50, gold: 20000000, stones: 3000 });
   await expect(page.locator('#tJob')).toContainText('전직 가능');
   await page.click('#tJob');
-  await expect(page.locator('#mbody .jobc')).toHaveCount(5);
+  await expect(page.locator('#mbody .jobc')).toHaveCount(6);
   await page.screenshot({ path: 'test-results/job-390.png' });
   await page.locator('.jobc', { hasText: '새신부 희수' }).locator('[data-m="job"]').click();
   await expect(page.locator('#confirmT')).toContainText('무료');

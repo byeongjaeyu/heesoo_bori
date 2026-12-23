@@ -10,7 +10,7 @@ import { mkCanvas } from './sprite.js';
 import { ITEMS, defOf } from '../core/data.js';
 import { newPD } from '../core/save.js';
 import { hairPal, visEq } from '../core/items.js';
-import { cosBoriPaint, cosLook, robotPaint } from './costume.js';
+import { cosBoriPaint, cosLook, ribbonPaint, robotPaint } from './costume.js';
 
 export const HR = 2; // 해상도 배수
 const HEE_LOOK = {
@@ -39,7 +39,7 @@ function heeSeam(src, rows, cols, cx) {
 }
 /** 28×42 캔버스에 희수 한 장 그리기. dir: down/up/right/phone, fr: 0 서기·1·2 걷기 */
 export function heePaint(L, dir, fr) {
-  if (L.cos === 'h_robot') return robotPaint(L, dir, fr); // 꾸미기 한 벌 옷 (draw/costume.js)
+  if (L.cos === 'h_robot') return robotPaint(L, dir, fr); if (L.cos === 'h_ribbon') return ribbonPaint(L, dir, fr); // 꾸미기 한 벌 옷 (draw/costume.js)
   const W = 14 * HR, H = 21 * HR, c = mkCanvas(W, H); let g = c.getContext('2d');
   const r = (x, y, w, h, col) => { if (w > 0 && h > 0 && col) { g.fillStyle = col; g.fillRect(x, y, w, h); } };
   const p = (x, y, col) => r(x, y, 1, 1, col);

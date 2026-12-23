@@ -17,7 +17,7 @@ import { DUEL, duelEdge, duelEst, duelFar, duelFrac, duelPow } from '../core/due
 import { JOBS, JOB_SK, jobForm, jobOf } from '../core/job.js';
 import { addText, burst, newPlayer, dirOf, updatePlayer, word } from './player.js';
 import { evoUpdate, trySkill, updateUlt } from './skills.js';
-import { jobOnHit, jobUpdate, tryJob } from './jobskill.js';
+import { jobOnHit, jobUpdate, mindMul, tryJob } from './jobskill.js';
 import { jobFormUpdate } from './jobform.js';
 import { calmFx, updateFx, updateProjs } from './fx.js';
 import { buildArena } from '../draw/arena.js';
@@ -101,7 +101,7 @@ export function duelUpdate(dt) {
   const acts = [...INP.act]; INP.act.clear(); if (acts.includes('menu') || acts.includes('esc')) { duelGive(); return; }
   V.t -= dt; V.secs += dt; const order = (V.flip = !V.flip) ? [V.A, V.B] : [V.B, V.A];
   for (const X of order) { duelIn(X); duelTurn(X, dt, X === V.A ? acts : null); duelOut(X); if (V.ko) break; }
-  duelIn(V.A); V.cur = null; if (!V.ko) { G.shake = Math.min(G.shake, V.A.ult || V.B.ult ? 6 : 2.5); G.hitstop = Math.min(G.hitstop, 0.04); } duelCalm(V, dt); // 둘이 같이 흔들면 어지러워서 한도 duelCam(1 - Math.pow(0.002, dt));
+  duelIn(V.A); V.cur = null; if (!V.ko) { G.shake = Math.min(G.shake, V.A.ult || V.B.ult ? 6 : 2.5); G.hitstop = Math.min(G.hitstop, 0.04); } duelCalm(V, dt); duelCam(1 - Math.pow(0.002, dt)); // 둘이 같이 흔들면 어지러워서 한도
   if (V.ko) roundEnd(V, V.ko.op, 'ko'); else if (V.t <= 0) { V.t = 0; roundEnd(V, V.A.P.hp / V.A.st.hp >= V.B.P.hp / V.B.st.hp ? V.A : V.B, 'time'); }
   duelHud();
 }
@@ -132,6 +132,7 @@ export function duelHit(e, raw, o) {
   const crit = !o.noCrit && Math.random() < X.st.crit + (o.critAdd || 0), ult = o.col === 'mental';
   let f = duelFrac(X, raw, crit || ult ? 1 + (X.st.critMul - 1) * (ult ? Math.min(1, X.st.crit) : 1) : 1) * rand(0.92, 1.08);
   if (ult) f *= duelFar(Math.hypot(X.P.x - P.x, X.P.y - P.y));
+  if (X.st.stunDmg) f *= mindMul(e); // 멘헤라
   f /= 1 + T.hot / DUEL.hot; T.hot += f;
   let dmg = Math.max(1, Math.round(f * T.st.hp)); const all = dmg;
   if (P.shield > 0) { const ab = Math.min(P.shield, dmg); P.shield -= ab; dmg -= ab; addText(P.x + 6, P.y - 30, '-' + ab, 'mana'); if (P.shield <= 0) { P.shield = 0; P.vowT = 0; burst(P.x, P.y - 10, '#ffd1e6', 10, 70); } } // 새신부 서약
@@ -156,7 +157,7 @@ function botPick(X, d) {
   if (botReady('menhera') && d < 112 && (th < 0.75 || hp < 0.65 || V.t < DUEL.time - 14)) return 'menhera';
   if (botReady('flash') && d < Math.min(70, botReach('flash') * 0.82)) return 'flash';
   if (botReady('smash') && d < botReach('smash') * 0.85) return 'smash';
-  if (j && !(P.cds.job > 0) && P.mp >= JOB_SK[j].mp && d < { dev: 120, career: 105, cheer: 75, bride: 110, fish: 150 }[j]) return 'job';
+  if (j && !(P.cds.job > 0) && P.mp >= JOB_SK[j].mp && d < { dev: 120, career: 105, cheer: 75, bride: 110, fish: 150, mind: 120 }[j]) return 'job';
   if (botReady('nag') && d < botReach('nag') * 0.9 && (thr || d > 18)) return 'nag';
   return null;
 }
@@ -204,7 +205,7 @@ export function duelIdle(dt) {
   }
   duelHud();
 }
-function readyGo(V) { V.phase = 'ready'; V.pt = 0; V.go = false; V.round++; duelMsg(tt('play/duel.4', { round: V.round }), 'rd'); sfx('ding'); }
+function readyGo(V) { V.phase = 'ready'; V.pt = 0; V.go = false; V.round++; duelMsg(tt('play/duel.4'), 'rd'); sfx('ding'); }
 /** 기권 */
 export function duelGive() { const V = G.pvp; if (!V || V.over || V.phase === 'end') return; confirmBox(V.free ? tt('play/duel.5') : tt('play/duel.6'), () => { V.gave = true; V.phase = 'end'; pvpEnd(false); }); }
 /** 대결 화면 정리 (결과 창에서 나갈 때) */
@@ -255,7 +256,7 @@ export function duelHud() {
     set(k + 'h', Math.round(hp * 1000) / 10, v => { q('.dhp i').style.width = v + '%'; q('.dhp u').style.width = v + '%'; q('.dhp').classList.toggle('low', v < 25); }); set(k + 'n', Math.ceil(hp * 100), v => { q('.dhp em').textContent = v + '%'; });
     set(k + 'm', Math.round(X.P.mp / X.st.mp * 100), v => { q('.dmp i').style.width = v + '%'; }); });
   set('t', Math.ceil(V.t), v => { $('#duelT').textContent = v; $('#duelT').className = v <= 10 ? 'low' : ''; });
-  set('w', V.win.join(), () => { const dot = (n, k) => Array.from({ length: DUEL.win }, (_, i) => `<i class="${k}${i < n ? ' on' : ''}"></i>`); $('#duelW').innerHTML = dot(V.win[0], 'l').reverse().join('') + dot(V.win[1], 'r').join(''); });
+  set('w', V.win.join(), () => { $('#duelW').hidden = DUEL.win < 2; const dot = (n, k) => Array.from({ length: DUEL.win }, (_, i) => `<i class="${k}${i < n ? ' on' : ''}"></i>`); $('#duelW').innerHTML = dot(V.win[0], 'l').reverse().join('') + dot(V.win[1], 'r').join(''); });
 }
 /** 화면 가운데 큰 글씨 */
 function duelMsg(t, cls) { const el = $('#duelMsg'); el.hidden = true; void el.offsetWidth; el.textContent = t; el.className = cls; el.hidden = false; }

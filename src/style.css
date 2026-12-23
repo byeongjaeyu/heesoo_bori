@@ -38,6 +38,8 @@ button{font-family:inherit;color:inherit;border:none;background:none;padding:0;c
 .hb:active{transform:translateY(2px)}
 #menuBtn em{position:absolute;top:-8px;right:-8px;background:#ff4d6d;color:#fff;font-style:normal;font-size:11px;min-width:19px;height:19px;line-height:15px;border-radius:10px;border:2px solid var(--ink);animation:bounce .8s infinite}
 @keyframes bounce{50%{transform:translateY(-3px)}}
+#homeBtn{position:absolute;top:45px;right:0;height:32px;padding:0 9px 0 6px;font-size:12px;display:flex;align-items:center;gap:4px;white-space:nowrap}#homeBtn img{width:18px;height:18px;image-rendering:pixelated}
+body.inPlaza #homeBtn{display:none}
 #quest{position:absolute;top:calc(var(--sat) + 90px);left:50%;transform:translateX(-50%);background:rgba(43,27,36,.72);color:#fff;border-radius:14px;padding:4px 12px;font-size:11px;white-space:nowrap;display:flex;gap:7px;align-items:center}
 #quest b{color:#ffd1e6}
 #bossBar{position:absolute;top:calc(var(--sat) + 116px);left:50%;transform:translateX(-50%);width:min(78vw,380px);text-align:center}
@@ -185,6 +187,9 @@ button{font-family:inherit;color:inherit;border:none;background:none;padding:0;c
 #mission b{font-size:20px;line-height:1.6;margin-top:10px;text-shadow:2px 2px 0 var(--ink);word-break:keep-all;padding:0 20px}
 #mission p{font-size:12px;opacity:.85;margin-top:16px;line-height:1.8}
 @media (max-height:500px){#quest{top:calc(var(--sat) + 8px)}#bossBar{top:calc(var(--sat) + 34px)}#toasts{top:calc(var(--sat) + 70px)}#dlg{min-height:90px}#dlgText{font-size:14px}#boriHud{top:calc(var(--sat) + 60px)}}
+/* 가로로 눕힌 휴대폰: 동료·AUTO 가 메뉴 버튼을 가리던 것 → 음식 버튼 왼쪽 줄로 · 로비로는 맨 윗줄에 */
+@media (max-height:500px){#ctrl #bAuto{right:calc(var(--sar) + 72px);bottom:calc(var(--sab) + 244px)}#ctrl #bBuddy{right:calc(var(--sar) + 126px);bottom:calc(var(--sab) + 244px)}#homeBtn{position:static;order:-1;height:38px}}
+@media (max-height:500px) and (max-width:760px){#homeBtn span{display:none}#homeBtn{min-width:38px;padding:0 7px}}
 @media (min-width:900px){.bars{width:170px}#dlgText{font-size:16px}}
 
 #ctrl2{position:fixed;inset:0;z-index:11;pointer-events:none}
@@ -1084,7 +1089,7 @@ body.inDuel #hud,body.inDuel #bAuto,body.inDuel #bBuddy,body.inDuel #bHP,body.in
 .dhp em{position:absolute;inset:0;font-style:normal;font-size:10px;font-weight:bold;line-height:11px;text-align:center;color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .dmp{height:7px;margin:2px 0 0 0;border:2px solid var(--ink);border-radius:5px;background:#4a3442;overflow:hidden}.dmp i{display:block;height:100%;background:#6fb8ff;transition:width .15s}.dhs.l .dmp i{margin-left:auto}
 .dhc{flex:0 0 62px;text-align:center}.dhc>b{display:block;font-size:24px;line-height:28px;color:#ffd84a;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}.dhc>b.low{color:#ff5a6e}
-#duelW{display:flex;justify-content:center;gap:4px;margin:2px 0 7px}#duelW i{width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink);background:#b8a4b4;box-shadow:0 0 0 1px rgba(255,255,255,.55)}#duelW i.l.on{background:#ff7ab8}#duelW i.r.on{background:#4a90e8}#duelW i.l+i.r{margin-left:5px}
+#duelW[hidden]{display:none!important}#duelW{display:flex;justify-content:center;gap:4px;margin:2px 0 7px}#duelW i{width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink);background:#b8a4b4;box-shadow:0 0 0 1px rgba(255,255,255,.55)}#duelW i.l.on{background:#ff7ab8}#duelW i.r.on{background:#4a90e8}#duelW i.l+i.r{margin-left:5px}
 #duelGive{pointer-events:auto;white-space:nowrap;font:inherit;font-size:11px;font-weight:bold;color:var(--ink);background:rgba(255,246,232,.9);border:2px solid var(--ink);border-radius:8px;padding:4px 9px}
 #duelMsg{position:fixed;z-index:21;left:0;right:0;top:36%;text-align:center;pointer-events:none;font-size:40px;font-weight:bold;color:#fff;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);animation:duelmsg 1.05s both}
 #duelMsg.go{font-size:52px;color:#ffd84a;animation-duration:.7s}#duelMsg.w{font-size:62px;color:#ffd84a;animation-duration:1.7s}#duelMsg.l{font-size:62px;color:#ff6b8a;animation-duration:1.7s}

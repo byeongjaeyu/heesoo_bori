@@ -10,8 +10,9 @@ import { ENH_FX } from './enhance.js';
 import { tt } from '../sys/i18n.js';
 
 /** 직업 균형 (12/21 사용자 「직업 전부 메리트 사는 거 맞아?」 — 시뮬레이션: 커리어우먼·새신부가 직업 없을 때와 비슷하거나 더 약했음)
- *  careerCd 커리어우먼 스킬 쿨타임 배수 · otCd 야근 모드 동안 스킬 쿨타임 도는 속도 · brideAtk 새신부 공격 배수 · brideCut 새신부가 받는 보스 퍼센트·필살기 피해 배수 · bouquet 부케 피해 배수 · chantAtk 떼창 희수 공격 */
-export const JOB_BAL = { careerCd: 0.85, otCd: 2, brideAtk: 1.15, brideMp: 0.08, brideCut: 0.75, bouquet: 4.5, chantAtk: 0.2 };
+ *  careerCd 커리어우먼 스킬 쿨타임 배수 · otCd 야근 모드 동안 스킬 쿨타임 도는 속도 · brideAtk 새신부 공격 배수 · brideCut 새신부가 받는 보스 퍼센트·필살기 피해 배수 · bouquet 부케 피해 배수 · chantAtk 떼창 희수 공격
+ *  mindAtk 멘헤라 공격 · mindBoss 보스에게 들어가는 기절 비율(다른 직업 0.35) · mindDmg 기절한 적 피해 · mindRes 보스가 기절할 때마다 쌓이는 내성 · mindResDown 1초마다 풀리는 내성 (계속 멈춰 두지는 못하게) */
+export const JOB_BAL = { careerCd: 0.85, otCd: 2, brideAtk: 1.15, brideMp: 0.08, brideCut: 0.75, bouquet: 4.5, chantAtk: 0.2, mindAtk: 1.2, mindBoss: 0.75, mindDmg: 0.4, mindRes: 0.2, mindResDown: 0.09 };
 export const JOB_LV = 50, JOB_COST = { stones: 2000, gold: 10000000 };
 /** 베타 기간에는 직업 바꾸기 무료(11/25 사용자 요청). 정식 때 free: false → JOB_COST */
 export const JOB_BETA = { free: true };
@@ -26,7 +27,10 @@ export const JOBS = {
   bride: { name: tt('core/job.16'), full: tt('core/job.17'), color: '#d88ab0', icon: 'bouquet', flavor: tt('core/job.18'),
     always: tt('core/job.19'), sigTxt: tt('core/job.20'), sig: RULES.enh.jobSig.bride },
   fish: { name: tt('core/job.21'), full: tt('core/job.22'), color: '#2f8a8a', icon: 'net', flavor: tt('core/job.23'),
-    always: tt('core/job.24'), sigTxt: tt('core/job.25'), sig: RULES.enh.jobSig.fish }
+    always: tt('core/job.24'), sigTxt: tt('core/job.25'), sig: RULES.enh.jobSig.fish },
+  // 12/23 사용자 「멘헤라는 살짝 정신공격하는 느낌 · 기본 공격은 똑같이 · 파장을 이용한 스킬 · 몬스터, 보스 스턴에 최적화 · 스킬 컨셉이 중복되지 않게」
+  mind: { name: tt('core/job.178'), full: tt('core/job.179'), color: '#8a4ad0', icon: 'heartwave', flavor: tt('core/job.180'),
+    always: tt('core/job.181'), sigTxt: tt('core/job.182'), sig: RULES.enh.jobSig.mind }
 };
 /** 직업 전용 스킬(버튼 #bJob)·전용 시스템 (11/29 사용자: 「직업이 템세트 정도 수준」 → 싸우는 방식이 달라지게). 동작은 play/jobskill.js */
 export const JOB_SK = {
@@ -34,7 +38,8 @@ export const JOB_SK = {
   career: { mp: 25, cd: 24, short: tt('core/job.31'), sk: tt('core/job.32'), skTxt: tt('core/job.33'), sys: tt('core/job.34'), sysTxt: tt('core/job.35') },
   cheer: { mp: 30, cd: 22, short: tt('core/job.36'), sk: tt('core/job.36'), skTxt: tt('core/job.37'), sys: tt('core/job.38'), sysTxt: tt('core/job.39') },
   bride: { mp: 30, cd: 20, short: tt('core/job.40'), sk: tt('core/job.41'), skTxt: tt('core/job.42'), sys: tt('core/job.43'), sysTxt: tt('core/job.44') },
-  fish: { mp: 20, cd: 12, short: tt('core/job.45'), sk: tt('core/job.45'), skTxt: tt('core/job.46'), sys: tt('core/job.47'), sysTxt: tt('core/job.48') }
+  fish: { mp: 20, cd: 12, short: tt('core/job.45'), sk: tt('core/job.45'), skTxt: tt('core/job.46'), sys: tt('core/job.47'), sysTxt: tt('core/job.48') },
+  mind: { mp: 25, cd: 20, short: tt('core/job.183'), sk: tt('core/job.184'), skTxt: tt('core/job.185'), sys: tt('core/job.186'), sysTxt: tt('core/job.187') }
 };
 // ---------- 직업별 스킬 (12/22 사용자 「직업별로 멘헤라 나눠줘 · 애초에 직업별 스킬이 좀 확실했으면」) ----------
 // 전직하면 버튼 스킬 4개(스매싱·잔소리·집에 갈래·멘헤라)가 전부 그 직업 기술로 바뀜. MP·쿨타임·스킬 포인트는 공용 스킬(core/data.js SKILLS) 그대로.
@@ -53,10 +58,12 @@ export const JF = {
   career: { cup: 1, spill: 0.07, mail: 0.55, mailBoss: 0.38, hops: [3, 4], back: 0.4, ult: 1, ult2: 0.4, exec: 0.3 }, // 12/23: 도장·명함 난사 → 커피·전체 회신
   cheer: { bat: 0.85, ball: 0.35, ballEv: 0.25, mega: 0.5, megaBoss: 0.85, wave: 0.42, ult: [[0.25, 0.25, 0.25, 0.45], [0.35, 0.35, 0.35, 0.55]] },
   bride: { ring: 1.35, ringSide: 0.5, heal: 0.04, inv: 0.5, invN: l => 4 + Math.ceil(l / 2), invT: [4, 5], bell: 1, zoneHeal: 0.01, ult: 1, ult2: 0.5, ultHeal: [0.35, 0.5], storm: 0.05 },
-  fish: { slap: 0.62, bait: 0.6, baitBoss: 0.9, net: 1, ult: 1.15, ult2: 0.5, boss: 1.15 }
+  fish: { slap: 0.62, bait: 0.6, baitBoss: 0.9, net: 1, ult: 1.15, ult2: 0.5, boss: 1.15 },
+  // 멘헤라: beat 심쿵 두 번 · stun 심쿵 기절 · gaze 쳐다보기(모두 합쳐, 보스) · gazeN 몇 마리 · hold 붙잡는 시간 · hush 정적 처음·hushEnd 깨질 때 · hushT 머무는 시간 · link 전염 · solo 혼자일 때 · after 여운
+  mind: { beat: [0.6, 0.45], stun: [1.1, 1.4], gaze: 0.5, gazeBoss: 0.85, gazeN: l => 2 + Math.ceil(l / 2), hold: [1.8, 2.3], hush: 0.5, hushEnd: 0.9, hushT: [2.6, 3.4], ult: 0.9, ult2: 0.4, ultStun: 3.2, link: 0.3, linkStun: 0.6, solo: 0.2, after: 1.3, afterBoss: 3.2, afterSide: 0.8 }
 };
 /** 직업 필살기 색 [밝은 색, 둘째 색] */
-export const JF_COL = { dev: ['#36f5a7', '#5ad4ff'], career: ['#ffc23a', '#a99bff'], cheer: ['#ff4e42', '#ffd84a'], bride: ['#ff82b8', '#ffd966'], fish: ['#3dc4ff', '#ffe169'] };
+export const JF_COL = { dev: ['#36f5a7', '#5ad4ff'], career: ['#ffc23a', '#a99bff'], cheer: ['#ff4e42', '#ffd84a'], bride: ['#ff82b8', '#ffd966'], fish: ['#3dc4ff', '#ffe169'], mind: ['#c98bff', '#ff6fae'] };
 const jfPct = v => Math.round(v * 100);
 /** 직업 → 스킬 → { name 이름, tip 직업 탭 한 줄, short 버튼 글, icon, reach 자동사냥이 쓰는 거리, desc(레벨, 진화), ex 진화하면 더해지는 것, (필살기) ult·ultEv 화면 글·sub — 직업 필살기 이름·설명엔 「멘헤라」·「흑화」를 쓰지 말 것 (12/23 사용자: 멘헤라는 따로 직업으로 만들 예정) }
  * @type {Record<string, Record<string, {name: string, tip: string, short: string, icon: string, reach: number, desc: (l: number, ev?: boolean) => string, ex: string, ult?: string, ultEv?: string, sub?: string}>>} */
@@ -110,6 +117,16 @@ export const JOB_FORM = {
       desc: l => tt('core/job.153', { v1: jfPct(SKP.flash(l) * JF.fish.net), v2: SKP.stun(l).toFixed(1) }) },
     menhera: { name: tt('core/job.154'), tip: tt('core/job.155'), short: tt('core/job.156'), icon: 'jf_tide', reach: 0, ex: tt('core/job.157'), ult: tt('core/job.158'), ultEv: tt('core/job.159'), sub: '~ TIDAL HOOK ~',
       desc: (l, ev) => tt('core/job.160', { v1: jfPct(SKP.ult(l, ev) * JF.fish.ult), boss: JF.fish.boss }) }
+  },
+  mind: {
+    smash: { name: tt('core/job.188'), tip: tt('core/job.189'), short: tt('core/job.188'), icon: 'jf_beat', reach: 100, ex: tt('core/job.190'),
+      desc: (l, ev) => tt('core/job.191', { v1: jfPct(SKP.smash(l, ev) * JF.mind.beat[0]), v2: jfPct(SKP.smash(l, ev) * JF.mind.beat[1]), v3: JF.mind.stun[ev ? 1 : 0] }) },
+    nag: { name: tt('core/job.192'), tip: tt('core/job.193'), short: tt('core/job.194'), icon: 'jf_gaze', reach: 140, ex: tt('core/job.195'),
+      desc: (l, ev) => tt('core/job.196', { v1: JF.mind.gazeN(l), v2: JF.mind.hold[ev ? 1 : 0], v3: jfPct(SKP.nag(l, ev) * SKP.nagN(l) * JF.mind.gaze), v4: jfPct(SKP.nag(l, ev) * SKP.nagN(l) * JF.mind.gazeBoss) }) },
+    flash: { name: tt('core/job.197'), tip: tt('core/job.198'), short: tt('core/job.199'), icon: 'jf_hush', reach: 62, ex: tt('core/job.200'),
+      desc: (l, ev) => tt('core/job.201', { v1: JF.mind.hushT[ev ? 1 : 0], v2: jfPct(SKP.flash(l) * JF.mind.hushEnd), v3: SKP.stun(l).toFixed(1) }) },
+    menhera: { name: tt('core/job.202'), tip: tt('core/job.203'), short: tt('core/job.204'), icon: 'jf_break', reach: 0, ex: tt('core/job.205'), ult: tt('core/job.206'), ultEv: tt('core/job.207'), sub: '~ HEARTBREAK ~',
+      desc: (l, ev) => tt('core/job.208', { v1: jfPct(SKP.ult(l, ev) * JF.mind.ult), ultStun: JF.mind.ultStun }) }
   }
 };
 /** 지금 이 스킬이 직업 스킬이면 그 정의, 아니면 null (직업 없음·광장 = 공용. PvP 는 12/22부터 직업 스킬) */
@@ -130,7 +147,7 @@ export function jobSigDef(pd, key) {
  *  직업마다 상징 하나가 장비 7부위와 따로 있는 칸에 들어가 있고, 예전 「대표 장비를 껴야」 붙던 효과를 장비와 상관없이 다 줌.
  *  (예전: 커리어우먼 사원증 무기·핸드백 / 응원단장·낚시왕 2·3장 장비 개수 / 새신부 웨딩 장비 개수) */
 export const JOB_BADGE = {
-  dev: { name: tt('core/job.49') }, career: { name: tt('core/job.50') }, cheer: { name: tt('core/job.51') }, bride: { name: tt('core/job.52') }, fish: { name: tt('core/job.53') }
+  dev: { name: tt('core/job.49') }, career: { name: tt('core/job.50') }, cheer: { name: tt('core/job.51') }, bride: { name: tt('core/job.52') }, fish: { name: tt('core/job.53') }, mind: { name: tt('core/job.209') }
 };
 /** 커리어우먼 「명함 투척」 (12/21 사용자 「장거리 껴서 관통하는 게 매력이었는데 검 끼면 멀리 나가지도 않음 — 직업이 무기에 따라 모순 없게」):
  *  어떤 무기를 끼든 기본 공격이 명함 던지기 — 무기의 공격력·배수·공격 속도는 그대로, 사거리 CARD_REACH 이상·3마리 관통(st.pierce).
@@ -158,6 +175,7 @@ export function jobApply(pd, st) {
   else if (j === 'career') { st.goldMul *= 1.2; st.rateMul = 1.2; st.pierce = 3; st.crit += 0.05; st.cdMul = (st.cdMul || 1) * JOB_BAL.careerCd; st.weapon = cardWeapon(st.weapon); } // 어떤 무기든 명함 투척 · 스킬 쿨타임 -20%
   else if (j === 'cheer') { st.boriMul += 0.2; st.buddyMul = 1.3; st.atk *= 1 + 0.04 * n; }
   else if (j === 'bride') { const m = 1 + 0.07 * n; st.hp *= 1.15 * m; st.def *= 1.1 * m; st.atk *= JOB_BAL.brideAtk; st.bossCut = JOB_BAL.brideCut; if (n >= 3) { st.regen = 0.03; st.boriMul += 0.1; } }
+  else if (j === 'mind') { st.stunMul = 1.3; st.stunBoss = JOB_BAL.mindBoss; st.stunDmg = JOB_BAL.mindDmg; st.atk *= JOB_BAL.mindAtk; } // 기절 시간·보스 기절·기절한 적 피해 (play/player.js dealDamage)
   else if (j === 'fish') { st.bossMul += 0.15; st.atk *= 1 + 0.04 * n; st.dropMul = 1 + 0.06 * n; }
   st.atk = Math.round(st.atk); st.def = Math.round(st.def); st.hp = Math.round(st.hp);
 }

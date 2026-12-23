@@ -400,5 +400,11 @@
  "ui/menu.265": "Take off",
  "ui/menu.266": "<p class=\"coshelp\">Stats stay the same. Your weapon still shows as equipped, and others see this look in the ranking, PvP and the plaza.</p>",
  "ui/menu.267": "Buy “{name}” for {v1}G? You will have {v2}G left.",
- "ui/menu.268": "Now wearing “{name}”!"
+ "ui/menu.268": "Now wearing “{name}”!",
+ "ui/lobby.124": "Stopped here for now",
+ "ui/lobby.125": "End the raid? The damage you have dealt will be recorded",
+ "ui/lobby.126": "End the walk? You keep the stamps and rewards so far",
+ "ui/lobby.127": "Give up this challenge and leave?",
+ "ui/lobby.128": "Leave the Halloween Party?",
+ "ui/lobby.129": "You're fighting a boss. Go back to the lobby?"
 }

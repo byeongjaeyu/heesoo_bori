@@ -70,6 +70,62 @@ export function robotPaint(L, dir, fr) {
 }
 const i5 = x => x === 13 || x === 14;
 
+// ---------- 핑크 리본 희수 (12/23 사용자 「살짝 일본풍 리본·프릴 코디 하나 — 이름에 그 두 단어는 없게」) ----------
+// 분홍 프릴 블라우스 + 목에 큰 검정 리본 · 허리 높은 레이스 치마(끈 장식) · 검정 스타킹 · 통굽 구두 · 양쪽으로 묶은 머리 + 분홍 리본 · 하트 가방 · 눈 밑 분홍 화장
+const RP = { P: '#ffb9d4', q: '#f08fb6', W: '#fff7fb', w: '#efd6e4', B: '#3b2f49', b: '#5d4b73', T: '#4a3b57', t: '#382c44', H: '#ff7fb0', h: '#d9568c', X: '#ff9fc4' };
+export function ribbonPaint(L, dir, fr) {
+  const { c, r, p, rf, orn, blob } = cosPen(28, 42), side = dir === 'right', back = dir === 'up', ph = dir === 'phone', walk = fr === 1 ? -1 : fr === 2 ? 1 : 0;
+  const { P, q, W, w, B, b, T, t, H, h, X } = RP, { Hh, Hd, S: SK, s: sk } = L, mir = rows => rows.map(([y, x0, x1, k]) => [y, 27 - x1, 27 - x0, k]);
+  /** 묶은 머리 한 갈래 (왼쪽 기준, sw = 흔들림) */
+  const tail = (x, sw) => { const rows = []; for (let y = 7; y <= 22; y++) { const d = y > 14 ? sw : 0; rows.push([y, x + d + (y === 22 ? -1 : 0), x + 2 + d - (y > 20 ? 1 : 0) - (y === 22 ? 1 : 0), Hh]); } return rows; };
+  /** 머리 리본 (cx = 매듭) */
+  const bow = (cx, cy, A, a, wide) => { const n = wide || 3; blob([[cy - 1, cx - n, cx - 2, A], [cy, cx - n, cx - 1, A], [cy + 1, cx - n, cx - 2, A], [cy - 1, cx + 2, cx + n, A], [cy, cx + 1, cx + n, A], [cy + 1, cx + 2, cx + n, A], [cy, cx, cx, a]]); p(cx - n + 1, cy, a); p(cx + n - 1, cy, a); };
+  const boot = (x, y, sv, fl) => { const n = sv ? 5 : 4; blob([[y, x + 1, x + 3, W], [y + 1, x, x + n, B], [y + 2, x, x + n, '#8b7aa6']]); p(sv ? x + 3 : fl ? x + 1 : x + 3, y + 1, H); }; // 통굽 + 작은 리본
+  const heart = (x, y) => { blob([[y, x, x + 1, H], [y, x + 4, x + 5, H], [y + 1, x, x + 5, H], [y + 2, x, x + 5, H], [y + 3, x + 1, x + 4, H], [y + 4, x + 2, x + 3, h]]); p(x + 1, y + 1, '#ffffff'); p(x + 2, y + 2, W); p(x + 3, y + 2, W); };
+  // ---- 뒤 머리 · 묶은 머리 ----
+  if (side) { orn(5, 12, 8, 16, 2, Hh); r(6, 26, 5, 1, Hd); blob(tail(3, -walk)); for (const y of [10, 15, 20]) r(4 - (y > 14 ? walk : 0), y, 1, 3, Hd); }
+  else { if (!back) { orn(6, 12, 16, 13, 2, Hh); } blob(tail(1, 0)); blob(mir(tail(1, 0))); r(1, 9, 1, 11, Hd); r(26, 9, 1, 11, Hd); r(2, 12, 1, 4, Hd); r(25, 12, 1, 4, Hd); }
+  // ---- 다리 (검정 스타킹) · 통굽 구두 ----
+  const leg = (x, y1, dx) => { const rows = []; for (let y = 34; y <= y1; y++) { const o = Math.round(dx * (y - 34) / Math.max(1, y1 - 34)); rows.push([y, x + o, x + 2 + o, T]); } blob(rows); for (const [y, a] of rows) p(a + 2, y, t); r(rows[rows.length - 1][1], y1, 3, 1, W); p(rows[rows.length - 1][1] + 1, y1, w); };
+  if (side) { if (!walk) { leg(11, 37, 0); leg(13, 37, 0); boot(10, 38, true); boot(12, 38, true); } else { leg(13, 37, -3 * walk); boot(12 - 3 * walk, 38, true); leg(13, 36, 3 * walk); boot(12 + 3 * walk, 37, true); } }
+  else { const lu = fr === 1 && !ph ? 2 : 0, ru = fr === 2 ? 2 : 0; leg(10, 37 - lu, 0); leg(15, 37 - ru, 0); boot(9, 38 - lu); boot(14, 38 - ru, false, true); }
+  // ---- 치마: 허리 높은 검정 + 레이스 끝단 ----
+  const S0 = side ? 10 : 9, S1 = side ? 17 : 18, sk1 = [[29, 0], [30, 1], [31, 2], [32, 3], [33, 4]].map(([y, k]) => [y, S0 - k, S1 + k, B]); blob([...sk1, [34, S0 - 4, S1 + 4, W]]);
+  for (let x = S0 - 4; x <= S1 + 4; x += 2) p(x, 34, w); for (let x = S0 - 3; x <= S1 + 4; x += 3) p(x, 33, W); // 레이스
+  for (const k of side ? [2, 5] : [1, 4, 5, 8]) for (let y = 30; y <= 32; y++) p(S0 + k + Math.round((k - (S1 - S0) / 2) * (y - 29) * 0.2), y, b); // 주름
+  // ---- 블라우스 ----
+  blob(side ? [[24, 11, 16, P], [25, 10, 17, P], [26, 10, 17, P], [27, 10, 17, P], [28, 10, 17, q]] : [[24, 9, 18, P], [25, 8, 19, P], [26, 8, 19, P], [27, 8, 19, P], [28, 9, 18, q]]);
+  if (side) { r(15, 29, 1, 3, X); } else if (!back) for (const [x, y] of [[12, 29], [15, 29], [13, 30], [14, 30], [12, 31], [15, 31]]) p(x, y, X); // 끈 장식
+  // ---- 소매 (봉긋 → 손목 프릴) ----
+  if (ph) { const up = [[24, 6, 7, P], [25, 4, 7, P], [26, 3, 7, P], [27, 4, 8, P], [28, 5, 10, q], [29, 8, 11, W]]; blob(up); blob(mir(up)); }
+  else if (side) { const rows = []; for (let i = 0; i < 10; i++) { const o = Math.round(walk * i / 4), y = 24 + i, wd = i === 1 || i === 2 || i === 3 ? 4 : 3; rows.push([y, 12 + o + (wd === 4 ? 0 : 1), 12 + o + 3, i === 4 ? B : i < 6 ? P : i === 6 ? W : i === 9 ? sk : SK]); } blob(rows); }
+  else { const A = [[24, 6, 7, P], [25, 4, 7, P], [26, 3, 7, P], [27, 3, 7, q], [28, 4, 6, B], [29, 4, 6, P], [30, 3, 6, W], [31, 4, 6, SK], [32, 4, 6, SK], [33, 5, 6, sk]]; blob(A); blob(mir(A)); }
+  // ---- 큰 깃 + 목 리본 / 뒤는 허리 리본 ----
+  if (back) { bow(14, 29, H, h, 5); r(13, 31, 1, 3, H); r(15, 31, 1, 3, H); }
+  else if (side) { r(14, 24, 4, 1, W); r(16, 25, 2, 1, B); r(15, 26, 3, 1, B); r(16, 27, 2, 1, B); p(15, 26, X); }
+  else { r(9, 24, 10, 1, W); for (const x of [8, 10, 17, 19]) p(x, 25, W); for (const m of [0, 1]) { const u = (x, y, n, k) => r(m ? 28 - x - n : x, y, n, 1, k); u(10, 25, 2, B); u(9, 26, 4, B); u(10, 27, 2, B); u(9, 25, 1, CK); u(9, 27, 1, CK); } r(13, 25, 2, 2, X); r(12, 27, 1, 2, B); r(15, 27, 1, 2, B); p(11, 26, b); p(16, 26, b); }
+  // ---- 하트 가방 ----
+  if (ph) { r(10, 25, 8, 7, CK); r(11, 26, 6, 5, H); r(12, 27, 4, 3, fr ? '#bfe4ff' : '#9fe8ff'); r(11, 24, 1, 2, H); r(16, 24, 1, 2, H); blob([[29, 10, 11, SK], [30, 10, 11, SK]]); blob([[29, 16, 17, SK], [30, 16, 17, SK]]); }
+  else if (side) { r(12, 27, 1, 4, b); heart(8, 30); } else if (back) heart(1, 30); else heart(21, 30);
+  // ---- 머리 ----
+  if (side) {
+    orn(5, 4, 18, 18, 5, Hh); orn(13, 11, 9, 11, 3, SK); r(13, 11, 9, 3, SK); r(22, 16, 1, 2, SK); r(13, 10, 9, 3, Hh); for (const x of [14, 17, 20]) p(x, 13, Hh); r(5, 10, 9, 12, Hh); r(13, 13, 2, 9, Hh); r(8, 6, 5, 1, Hd); r(7, 7, 2, 1, Hd); r(6, 12, 1, 7, Hd); r(14, 14, 1, 7, Hd);
+    r(17, 14, 3, 5, '#1b1418'); r(17, 17, 3, 2, L.EY || '#6a4038'); p(17, 14, '#ffffff'); p(17, 15, '#ffffff'); r(16, 13, 5, 1, CK); p(20, 12, CK); r(17, 19, 3, 1, '#ff6f9a'); r(19, 20, 2, 1, '#ff9fb8'); p(21, 21, '#d0406a');
+    bow(8, 6, H, h, 4); r(7, 8, 1, 2, H); r(9, 8, 1, 2, H);
+  } else if (back) {
+    orn(5, 4, 18, 18, 5, Hh); orn(6, 17, 16, 10, 2, Hh); r(6, 15, 16, 3, Hh); r(9, 6, 5, 1, Hd); r(8, 7, 2, 1, Hd); for (let x = 7; x < 22; x += 4) r(x, 19, 1, 6, Hd); r(14, 5, 1, 10, Hd);
+    bow(5, 6, H, h, 4); bow(22, 6, H, h, 4);
+  } else {
+    orn(5, 4, 18, 18, 5, Hh); orn(7, 11, 14, 11, 3, SK); r(7, 11, 14, 3, SK);
+    r(7, 10, 14, 3, Hh); for (const x of [7, 8, 10, 11, 13, 14, 16, 17, 19, 20]) p(x, 13, Hh); r(5, 10, 2, 13, Hh); r(21, 10, 2, 13, Hh); p(6, 23, Hh); p(21, 23, Hh); r(10, 6, 5, 1, Hd); r(9, 7, 2, 1, Hd); r(5, 12, 1, 9, Hd); r(22, 12, 1, 9, Hd); // 일자 앞머리 + 옆머리
+    if (ph) { r(8, 17, 3, 1, '#1b1418'); r(17, 17, 3, 1, '#1b1418'); p(7, 16, CK); p(20, 16, CK); r(8, 18, 3, 1, '#ff6f9a'); r(17, 18, 3, 1, '#ff6f9a'); }
+    else for (const [x, fl] of [[8, -1], [17, 1]]) { r(x, 14, 3, 5, '#1b1418'); r(x, 17, 3, 2, L.EY || '#6a4038'); p(x, 14, '#ffffff'); p(x, 15, '#ffffff'); p(x + 2, 18, '#ffe0ea'); r(x - (fl < 0 ? 1 : 0), 13, 4, 1, CK); r(x, 19, 3, 1, '#ff6f9a'); p(fl < 0 ? x - 1 : x + 3, 18, '#ff8fb0'); }
+    p(7, 20, '#ff9fb8'); p(20, 20, '#ff9fb8'); r(13, 20, 2, 1, '#d0406a'); if (ph && fr) r(13, 20, 2, 2, '#d0406a');
+    bow(5, 6, H, h, 4); bow(22, 6, H, h, 4); for (const x of [4, 6, 21, 23]) r(x, 8, 1, 2, H);
+  }
+  return c;
+}
+
 // ---------- 보리 옷 ----------
 /** kind: sit/sitT · runA/runB. k: b_hanbok · b_robot */
 export function cosBoriPaint(kind, k) {

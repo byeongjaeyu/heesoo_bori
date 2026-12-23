@@ -9,6 +9,7 @@ import { $ } from '../sys/dom.js';
 import { fmtTime } from '../core/util.js';
 import { iconURL } from '../draw/sprite.js';
 import { SND, audioInit, playBgm, setSound, sfx } from '../sys/audio.js';
+import { INP, hideJoy } from '../sys/input.js';
 import { curZone, DUNGEONS, setCurZone, zoneCh, zoneTitle } from '../core/chapter.js';
 import { adventureGo, chapterDd, chapterDdBoot, chapterPick, chapterPickHtml } from '../play/chapter-flow.js';
 import { ENDING, INTRO } from '../chapters/ch1.js';
@@ -22,21 +23,21 @@ import { JOBS, JOB_LV, jobOf } from '../core/job.js';
 import { jobTag, jobTileHtml } from '../features/job.js';
 import { dlgTap, fadeTo, toast } from './dialog.js';
 import { showHUD } from './hud.js';
-import { lobbyMenu, menuClick, openMenu, updateSndBtn } from './menu.js';
+import { confirmBox, lobbyMenu, menuClick, openMenu, updateSndBtn } from './menu.js';
 import { PV, esc, pvpClick, pvpFaceURL, pvpNews, pvpNewsTxt, pvpNickSave, pvpOpen, pvpResClick, pvpSnap } from '../net/pvp.js';
-import { startInfinite } from '../play/inf.js';
+import { infLeave, startInfinite } from '../play/inf.js';
 import { PXI, RK, entryRegister, fmtGold, rankClose, rankOpen, rankSync, rankTab, rewardCards, seasonModalShow, setSmNext } from '../net/rank.js';
 import { cloudOpen } from '../net/cloud.js';
 import { accGateShow, accLoginOpen } from '../net/account.js';
 import { aucOpen } from '../net/auction.js';
 import { dailyAutoOpen, dailyClaimable, dailyOpen, dailyTakeAll } from '../features/daily.js';
 import { shareOpen } from '../features/share.js';
-import { RAID, raidBossURL, raidOpen } from '../net/raid.js';
+import { RAID, raidBossURL, raidEnd, raidOpen } from '../net/raid.js';
 import { achTag } from '../features/achv.js';
 import { idleClaim, idleReady, idleTake, idleTileHtml } from '../features/idle.js';
 import { pack2Open, pack2Seen, packOpen, packSeen, packTileHtml } from '../features/pack.js';
 import { msOpen, msReady, msTake, msTileHtml } from '../features/goal.js';
-import { towerOpen } from '../play/tower.js';
+import { towerEnd, towerOpen } from '../play/tower.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
 import { boardBadge, boardOpen } from '../net/board.js';
 import { npcHint, questReady } from '../features/dadq.js';
@@ -44,12 +45,12 @@ import { endCut, playCut } from '../story/story.js';
 import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
 import { faceURL } from './common.js';
 import { WALK, walkLeft, walkOpen } from '../core/walk.js';
-import { walkLobby } from '../play/walk.js';
+import { walkEnd, walkLobby } from '../play/walk.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
 import { XCH_MAX } from '../core/refine.js';
 import { lobbyTap } from './lobbyact.js';
 import { RULES } from '../core/rules.js';
-import { dbossEndCard, dbossLeft, dbossLobby, dbossLvOk, dbossNew, dbossOpen } from '../play/dboss.js';
+import { dbossEnd, dbossEndCard, dbossLeft, dbossLobby, dbossLvOk, dbossNew, dbossOpen } from '../play/dboss.js';
 import { NOTES, notesOpen } from '../features/notes.js';
 
 export let TITLE_PD = /** @type {any} */ (null);
@@ -118,6 +119,16 @@ function dgSheetHtml(saved) {
   return tt('ui/lobby.115', { tries: DUNGEONS.ev.tries })
     + Object.keys(DUNGEONS).map((id, n) => { const D = DUNGEONS[id], ok = dbossOpen(saved, id), l = dbossLeft(saved, id);
       return `<button class="tdg${ok ? l ? '' : ' done' : ' lock'}" id="tDboss${n ? n + 1 : ''}" data-dg="${id}"><img class="tdbimg" src="${raidBossURL(D.boss)}" alt=""><span><b>${D.name}</b><i>${ok ? l ? tt('ui/lobby.116', { l }) : tt('ui/lobby.117') : dbossLvOk(saved, id) ? tt('ui/lobby.118', { chNeed: D.chNeed }) : tt('ui/lobby.103', { lv: D.lv })}</i></span>${nw.includes(id) ? '<em class="tnew">NEW</em>' : ''}</button>`; }).join('') + '</div></div>';
+}
+/** 필드 「로비로」 버튼 (12/23 사용자 「사냥맵에서 바로 로비로 — 지금은 나가는 방법이 너무 어려워」): 사냥 중엔 저장하고 바로, 보스전·도전 중엔 한 번 물어보고(그 도전의 결과 처리까지) 나감 */
+export function homeGo() {
+  if (G.state !== 'play' || G.pvp || G.plaza) return; const why = tt('ui/lobby.124');
+  const out = () => { if (G.inf) infLeave(); else { saveGame(); showTitle(); } sfx('select'); };
+  const end = G.raid ? () => raidEnd(why) : G.tower ? () => towerEnd(false, why) : G.dboss ? () => dbossEnd(false, why) : G.walk ? () => walkEnd(false, why) : out;
+  if (!(G.raid || G.tower || G.dboss || G.walk || G.inf || (G.boss && !G.boss.dead))) { out(); return; }
+  G.state = 'menu'; INP.atk = false; INP.joy.on = false; hideJoy(); // 물어보는 동안 멈춤
+  const back = f => () => { if (G.state === 'menu') G.state = 'play'; if (f && G.state === 'play') f(); };
+  confirmBox(G.raid ? tt('ui/lobby.125') : G.walk ? tt('ui/lobby.126') : G.tower || G.dboss ? tt('ui/lobby.127') : G.inf ? tt('ui/lobby.128') : tt('ui/lobby.129'), back(end), back());
 }
 export function showTitle() {
   if (G.state !== 'title') TSHEET = ''; // 게임·메뉴에서 돌아오면 시트는 닫힌 채로
@@ -249,6 +260,7 @@ export function setupUI() {
   $('#pvpNickIn').addEventListener('keydown', e => { if (e.key === 'Enter') pvpNickSave(); });
   $('#menu').addEventListener('click', menuClick);
   $('#menuBtn').addEventListener('click', () => { audioInit(); openMenu(); });
+  $('#homeBtn img').src = iconURL('sk_house', ICONS.house); $('#homeBtn').addEventListener('click', () => { audioInit(); homeGo(); });
   $('#sndBtn').addEventListener('click', () => { audioInit(); setSound(!SND.on); updateSndBtn(); });
   $('#dlg').addEventListener('pointerdown', e => { e.stopPropagation(); audioInit(); dlgTap(); });
   $('#skip').addEventListener('click', e => { e.stopPropagation(); if (G.state === 'cut') endCut(); });

@@ -289,9 +289,9 @@ begin
     select power into pa from hb_fighters where user_id = me;
     select power into pb from hb_fighters where user_id = m.defender;
     el := extract(epoch from now() - m.started_at);
-    need := greatest(11, 20 / greatest(1, sqrt(greatest(1, pa)::float8 / greatest(1, pb))));
+    need := greatest(5, 9 / greatest(1, sqrt(greatest(1, pa)::float8 / greatest(1, pb))));
     if p_log is not null then select count(*) into n from jsonb_array_elements(p_log) x where x->>'w' = '1'; end if;
-    why := case when el < need then 'fast' when pb > pa::float8 * 10 then 'gap' when n < 2 then 'log' end;
+    why := case when el < need then 'fast' when pb > pa::float8 * 10 then 'gap' when n < 1 then 'log' end;
     if why is not null then
       insert into hb_flags(user_id, kind, detail) values (me, 'pvp_odd', jsonb_build_object('why', why, 'match', p_match, 'sec', round(el::numeric, 1), 'need', round(need::numeric, 1), 'mine', pa, 'his', pb, 'log', p_log));
       update hb_matches set finished_at = now(), won = true, log = p_log where id = p_match;
@@ -501,7 +501,7 @@ begin
     end if;
     -- 강화: 오른 장비마다 등급 한도(예전에 넘긴 단계는 그대로 둠) + 최소 비용(골드·돌파 강화석)을 재화 한도에서 뺌
     if why is null then
-      jb := '{"dev":["starstick"],"career":["goldpan","limitbag","clutch"],"cheer":["bat","lightstick","uniform","cheercap","spike","cheerbag"],"bride":["bouquet","wdress","veil"],"fish":["net","vest","bucket","rainboot","wingshoes","tackle"]}'::jsonb -> coalesce(p_data ->> 'job', '');
+      jb := '{"dev":["starstick"],"career":["goldpan","limitbag","clutch"],"cheer":["bat","lightstick","uniform","cheercap","spike","cheerbag"],"bride":["bouquet","wdress","veil"],"fish":["net","vest","bucket","rainboot","wingshoes","tackle"],"mind":["lens_heart","glove_lace"]}'::jsonb -> coalesce(p_data ->> 'job', '');
       for e in select x.key, x.value from jsonb_each(coalesce(p_data -> 'enh', '{}'::jsonb)) x where jsonb_typeof(x.value) = 'number' loop
         nv := floor(e.value::text::numeric);
         if prev.data is not null and jsonb_typeof(prev.data -> 'enh' -> e.key) = 'number' then pv := floor((prev.data -> 'enh' ->> e.key)::numeric);
