@@ -14,6 +14,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-24a', date: tt('features/notes.186'), items: [ // 12/24 10장 + 10번 보스 던전
+    ['story', tt('features/notes.187'), tt('features/notes.188')],
+    ['photo', tt('features/notes.189'), tt('features/notes.190')],
+    ['boss', tt('features/notes.191'), tt('features/notes.192')]
+  ] },
   { v: '2026-12-23f', date: tt('features/notes.179'), items: [ // 12/23 몬스터 카드 · 몬스터·보스 그림 다시 그리기
     ['card', tt('features/notes.180'), tt('features/notes.181')],
     ['gift', tt('features/notes.182'), tt('features/notes.183')],

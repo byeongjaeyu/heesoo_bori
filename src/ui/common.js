@@ -17,7 +17,9 @@ import { tt } from '../sys/i18n.js';
 
 export const FINE = window.matchMedia && matchMedia('(pointer: fine)').matches;
 /** 말하는 몬스터 (던전 보스) → 그림 이름 */
-const MON_FACE = { bath: 'bathtub', mon: 'slime', master: 'mascot', kingbream: 'kingbream', bullpen: 'bullpen', cake: 'weddingcake', snorer: 'snorer', cardbill: 'cardbill', robo: 'robovac', nagk: 'nagking' };
+/** 배경 사람 얼굴로 말하는 사람 (10장: 직원·어르신·지나가던 분) */
+const FOLK_FACE = { clerk10: 'clerk', elder10: 'granny', kind10: 'tourM' };
+const MON_FACE = { stor: 'storage', mirr: 'mirror10', phone10: 'storage', bath: 'bathtub', mon: 'slime', master: 'mascot', kingbream: 'kingbream', bullpen: 'bullpen', cake: 'weddingcake', snorer: 'snorer', cardbill: 'cardbill', robo: 'robovac', nagk: 'nagking' };
 /** 몬스터 그림 전체를 정사각 그림 주소로 (대화 얼굴·카드) */
 export function monFaceURL(spr, boss = true) {
   const key = 'mon_' + spr + (boss ? '@' : ''); if (ICONURL[key]) return ICONURL[key];
@@ -40,6 +42,7 @@ export function faceURL(who) {
   if (who === 'bori') { const s = boriSpr('sit'); return hiURL('face2_bori' + (cosOn(G.pd || (G.state === 'title' ? TITLE_PD : null), 'b') || (G.pd && G.pd.beq && G.pd.beq.bcloth) || ''), s.n, 0, 0, 24, 24); }
   if (who === 'hus') return hiURL('face2_hus', husSpr().n, 0, 0, 28, 32);
   if (who === 'vet' || who === 'groom') return hiURL('face2_' + who, folkPaint(who === 'vet' ? 'vet' : 'groomer', 'f', 0), 0, 0, 28, 30);
+  if (FOLK_FACE[who]) return hiURL('face2_' + who, folkPaint(FOLK_FACE[who], 'f', 0), 0, 0, 28, 30);
   if (MON_FACE[who]) return monFaceURL(MON_FACE[who]);
   if (who === 'bori2') return iconURL('face_bori2', BORI2.sit, B2PAL);
   if (who === 'somi') return iconURL('face_somi', BORI2.sit, { F: '#ffffff', f: '#d8d8e0', W: '#ffffff', w: '#e8e8f0', Y: '#ffffff', m: '#ffffff' });
@@ -47,4 +50,4 @@ export function faceURL(who) {
   if (who === 'nurse') return iconURL('face_nurse', [...HS.headF, ...HS.bodyF.slice(0, 4)], { C: '#ffffff', c: '#e0e0e8', N: '#ff7ab8', W: '#bfe6ff', w: '#9cc8e8', G: '#bfe6ff', g: '#9cc8e8', H: '#5a3a2a' });
   return '';
 }
-export const SPEAK = { bori2: { name: tt('ui/common.1'), face: 'bori2' }, cat: { name: tt('ui/common.2'), face: 'cat' }, nurse: { name: tt('ui/common.3'), face: 'nurse' }, somi: { name: tt('ui/common.4'), face: 'somi' }, hee: { name: tt('ui/common.5'), face: 'hee' }, heePh: { name: tt('ui/common.5'), face: 'heePh' }, bori: { name: tt('ui/common.1'), face: 'bori' }, hus: { name: tt('ui/common.6'), face: 'hus' }, kid: { name: tt('ui/common.5'), face: 'kid' }, dad: { name: tt('ui/common.8'), face: 'dad' }, bro: { name: tt('ui/common.9'), face: 'bro' }, mon: { name: tt('ui/common.7'), face: 'mon' }, vet: { name: tt('ui/common.20'), face: 'vet' }, groom: { name: tt('ui/common.21'), face: 'groom' }, bath: { name: tt('ui/common.22'), face: 'bath' }, master: { name: tt('ui/common.10'), face: 'master' }, kingbream: { name: tt('ui/common.11'), face: 'kingbream' }, bullpen: { name: tt('ui/common.12'), face: 'bullpen' }, cake: { name: tt('ui/common.13'), face: 'cake' }, snorer: { name: tt('ui/common.14'), face: 'snorer' }, cardbill: { name: tt('ui/common.15'), face: 'cardbill' }, robo: { name: tt('ui/common.16'), face: 'robo' }, nagk: { name: tt('ui/common.17'), face: 'nagk' }, mom: { name: tt('ui/common.18'), face: 'mom' }, papa: { name: tt('ui/common.19'), face: 'papa' }, sys: {} };
+export const SPEAK = { bori2: { name: tt('ui/common.1'), face: 'bori2' }, cat: { name: tt('ui/common.2'), face: 'cat' }, nurse: { name: tt('ui/common.3'), face: 'nurse' }, somi: { name: tt('ui/common.4'), face: 'somi' }, hee: { name: tt('ui/common.5'), face: 'hee' }, heePh: { name: tt('ui/common.5'), face: 'heePh' }, bori: { name: tt('ui/common.1'), face: 'bori' }, hus: { name: tt('ui/common.6'), face: 'hus' }, kid: { name: tt('ui/common.5'), face: 'kid' }, dad: { name: tt('ui/common.8'), face: 'dad' }, bro: { name: tt('ui/common.9'), face: 'bro' }, mon: { name: tt('ui/common.7'), face: 'mon' }, vet: { name: tt('ui/common.20'), face: 'vet' }, groom: { name: tt('ui/common.21'), face: 'groom' }, bath: { name: tt('ui/common.22'), face: 'bath' }, master: { name: tt('ui/common.10'), face: 'master' }, kingbream: { name: tt('ui/common.11'), face: 'kingbream' }, bullpen: { name: tt('ui/common.12'), face: 'bullpen' }, cake: { name: tt('ui/common.13'), face: 'cake' }, snorer: { name: tt('ui/common.14'), face: 'snorer' }, cardbill: { name: tt('ui/common.15'), face: 'cardbill' }, robo: { name: tt('ui/common.16'), face: 'robo' }, nagk: { name: tt('ui/common.17'), face: 'nagk' }, mom: { name: tt('ui/common.18'), face: 'mom' }, papa: { name: tt('ui/common.19'), face: 'papa' }, stor: { name: tt('ui/common.23'), face: 'stor' }, mirr: { name: tt('ui/common.24'), face: 'mirr' }, phone10: { name: tt('ui/common.25'), face: 'phone10' }, clerk10: { name: tt('ui/common.26'), face: 'clerk10' }, elder10: { name: tt('ui/common.27'), face: 'elder10' }, kind10: { name: tt('ui/common.28'), face: 'kind10' }, sys: {} };

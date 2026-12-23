@@ -17,7 +17,7 @@ test('몬스터 카드: 로비 메뉴 → 팩 뜯기 → 앨범·상세 (여백)
   await expect(page.locator('.mcpack b')).toContainText('2개'); expect(await page.evaluate(() => G.st.atk)).toBeGreaterThanOrEqual(a0);
   await page.click('[data-c="buy"]'); await expect(page.locator('.mcpack b')).toContainText('3개'); expect((await sv(page)).gold).toBe(4900000);
   await page.click('.mcch[data-v="1"]'); const n = await page.evaluate(() => cardOfSet(1).length); await expect(page.locator('.mcb')).toHaveCount(n); await page.click('.mcb >> nth=0'); await expect(page.locator('.mcdet')).toContainText('STAGE 1');
-  await page.click('.mcch[data-v="0"]'); await expect(page.locator('.mcb')).toHaveCount(9); await expect(page.locator('.mcb .lock')).toHaveCount(9);
+  await page.click('.mcch[data-v="0"]'); await expect(page.locator('.mcb')).toHaveCount(10); await expect(page.locator('.mcb .lock')).toHaveCount(10);
 });
 
 test('몬스터 카드: 잡으면 나오고 공격력이 바로 오름 · 보스는 큰 카드 · 첫 가이드 중엔 조용히', async ({ page }) => {

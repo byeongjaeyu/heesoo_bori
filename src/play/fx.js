@@ -42,7 +42,7 @@ export function updateProjs(dt) {
   G.projs = G.projs.filter(p => p.life > 0);
 }
 export function updateFx(dt) {
-  for (const f of G.fx) { f.t += dt; if (f.t >= f.dur && f.onEnd && !f.ended) { f.ended = true; f.onEnd(); } }
+  for (const f of G.fx) { f.t += dt; if (f.onTick && f.t < f.dur) f.onTick(f, dt); if (f.t >= f.dur && f.onEnd && !f.ended) { f.ended = true; f.onEnd(); } }
   G.fx = G.fx.filter(f => f.t < f.dur);
   for (const p of G.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.grav * dt; p.life -= dt; }
   G.parts = G.parts.filter(p => p.life > 0);

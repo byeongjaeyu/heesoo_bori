@@ -15,6 +15,8 @@ import { DLG, dialog, dlgAuto } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { drawLobbyPair } from '../ui/lobbyact.js';
 import { sceneryBack } from '../draw/scenery.js';
+import { frame10 } from '../draw/ch10fx.js';
+import { TITLE_PD } from '../ui/lobby.js';
 import { e2DrawActors, e2DrawLake } from '../minigame/ep2story.js';
 import { tt } from '../sys/i18n.js';
 
@@ -53,7 +55,7 @@ function drawActors(A, mid, gy, T) {
   if (A.hus) {
     const hx = mid + A.hus.x * CUTK; shadow(hx, gy, 12);
     if (A.hus.rodUp) { pxLine(hx + 6, gy - 7, hx + 30, gy - 52, '#3a3a46', 1); pxLine(hx + 5, gy - 6, hx + 9, gy - 12, '#c98a3a', 2); const tx = hx + 30, ty = gy - 52; for (let i = 0; i < 20; i++) fr(tx + i * 0.5, ty + i * 1.6 + Math.sin(i * 0.3) * 1, 1, 1, '#e8e8f0'); fr(tx + 9, ty + 30, 3, 2, '#e8414f'); fr(tx + 9, ty + 32, 3, 2, '#ffffff'); if (A.sparkle) for (let i = 0; i < 4; i++) { const a = T * 4 + i * 1.57; fr(tx + Math.cos(a) * 6, ty + Math.sin(a) * 6, 1, 1, '#ffd84a'); fr(tx + Math.cos(a) * 9, ty + Math.sin(a) * 9, 1, 1, '#fff6b0'); } }
-    else drawHusRod(hx, gy, T); // 오빠는 언제나 찌낚시대를 들고 있음
+    else if (!A.stick10) drawHusRod(hx, gy, T); // 오빠는 언제나 찌낚시대를 들고 있음
     drawSpr(A.hus.tux ? husTuxSpr() : husSpr(), hx, gy);
   }
   if (A.bori && A.bori.x < 400) { const bx = mid + A.bori.x * CUTK, by = gy + (A.bori.y || 2); shadow(bx, by, 10); drawBoriAt(bx, by, A.bori.pose, A.bori.face || 1, T, { pant: A.bori.pant, jump: A.bori.jump ? Math.round(Math.abs(Math.sin(T * 9)) * 5) : 0 }); }
@@ -104,7 +106,7 @@ export function renderTitle() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   const CS = cutScale(), SW = cv.width / CS, SH = cv.height / CS; ctx.setTransform(CS, 0, 0, CS, 0, 0);
   const mid = Math.round(SW / 2), gy = Math.round(SH * 0.56), T = G.time;
-  drawPark(SW, SH, mid, gy, 0, false, T);
+  drawPark(SW, SH, mid, gy, 0, false, T); { const pd = G.pd || TITLE_PD; if (pd && pd.ch10 && pd.ch10.cleared) frame10(mid - Math.min(62, SW * 0.36), gy + 10, T); } // 10장을 깨면 백 번째 사진이 걸림
   const k = FORCE_EASY ? 1 : 1.5; ctx.setTransform(CS * k, 0, 0, CS * k, CS * mid * (1 - k), CS * (gy + 12) * (1 - k)); // 로비: 희수·보리 크게
   drawLobbyPair(mid, gy + 12, CS, k, CS * mid * (1 - k), CS * (gy + 12) * (1 - k)); // 몇 초마다 한 동작씩 · 누르면 반응 (ui/lobbyact.js)
 }

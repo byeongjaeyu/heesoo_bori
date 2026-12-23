@@ -8,5 +8,9 @@
  "draw/render.7": "DARK MENHERA!",
  "draw/jobfx.3": "Train approaching",
  "draw/jobfx.4": "1 min to go",
- "draw/ch9fx.1": "WOOF!!"
+ "draw/ch9fx.1": "WOOF!!",
+ "draw/ch10fx.1": "One",
+ "draw/ch10fx.2": "Two",
+ "draw/ch10fx.3": "Three!",
+ "draw/ch10fx.4": "Storage {v1}%"
 }

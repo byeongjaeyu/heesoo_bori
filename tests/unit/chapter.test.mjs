@@ -84,10 +84,10 @@ describe('4장 (결혼 대작전)', () => {
 });
 
 describe('장 등록부 (src/chapters/chN.js → regChapter)', () => {
-  test('1~9장이 순서대로 등록, 스테이지 번호가 이어짐, 장마다 필요한 게 다 있음', () => {
-    const cs = g.CHAPTERS.filter(Boolean); expect(cs.map(c => c.c)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(cs.map(c => g.CH_Z0[c.c])).toEqual([0, 4, 8, 12, 16, 20, 25, 29, 33]); expect(g.ZONES.length).toBe(37);
-    expect(cs.map(c => g.CH_BASE_L[c.c])).toEqual([0, 9, 20, 24, 28, 32, 36, 40, 44]);
+  test('1~10장이 순서대로 등록, 스테이지 번호가 이어짐, 장마다 필요한 게 다 있음', () => {
+    const cs = g.CHAPTERS.filter(Boolean); expect(cs.map(c => c.c)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(cs.map(c => g.CH_Z0[c.c])).toEqual([0, 4, 8, 12, 16, 20, 25, 29, 33, 37]); expect(g.ZONES.length).toBe(41);
+    expect(cs.map(c => g.CH_BASE_L[c.c])).toEqual([0, 9, 20, 24, 28, 32, 36, 40, 44, 48]);
     for (const ch of cs) {
       ch.zones.forEach((Z, i) => {
         const z = g.CH_Z0[ch.c] + i; expect(g.ZONES[z].name).toBe(Z.name);
@@ -221,5 +221,20 @@ describe('9장 (보리의 비밀 외출, 12/23)', () => {
     const drops = g.CHAPTERS[9].zones.flatMap(Z => g.MONS[Z.boss].drops); expect(drops.sort()).toEqual(ids.slice().sort());
     expect(g.bookIds(g.BOOK_SETS.find(s => s.k === 'bori9')).sort()).toEqual(ids.slice().sort());
     expect(g.ITEMS.o9_brush.atk).toBeGreaterThan(g.ITEMS.k8_turner.atk); expect(g.ITEMS.o9_coat.def).toBeGreaterThan(g.ITEMS.k8_mompe.def); expect(g.ITEMS.toy_yut9.bdmg).toBeGreaterThan(g.ITEMS.toy_pouch8.bdmg);
+  });
+});
+
+describe('10장 (에버랜드, 이번엔 셋이서, 12/24)', () => {
+  test('9장을 깨고 Lv50이면 열림 · ZONES 37~40 = 10장, 난이도 48단계부터 · 사진 장수가 이어짐(0 → 98)', () => {
+    const C = z => ({ zone: z, cleared: 1 }), pd = fresh({ lv: 50, cleared: 5, boriJoined: true, ch2: C(4), ch3: C(8), ch4: C(12), ch5: C(16), ch6: C(20), ch7: C(25), ch8: C(29), ch9: C(33) });
+    expect(g.chOpen(pd, 10)).toBe(true); pd.ch9.cleared = 0; expect(g.chOpen(pd, 10)).toBe(false);
+    expect([37, 38, 39, 40].map(z => g.zoneCh(z))).toEqual([10, 10, 10, 10]); expect(g.zoneL(pd, 37)).toBe(48);
+    expect([37, 38, 39, 40].map(z => g.ZONES[z].photo)).toEqual([[0, 27], [27, 55], [55, 81], [81, 98]]);
+  });
+  test('보스 확정 장비 9종: 부위마다 하나 · 9장보다 셈 · 도감 세트 +12%', () => {
+    const ids = [37, 38, 39, 40].flatMap(z => g.MONS[g.ZONES[z].boss].drops); expect(ids.length).toBe(9); expect(new Set(ids.map(id => g.ITEMS[id].slot)).size).toBe(9);
+    for (const id of ids) { const it = g.ITEMS[id]; expect([it.rar, it.bossOnly, it.ch]).toEqual([4, 1, 10]); }
+    const S = g.BOOK_SETS.find(s => s.k === 'photo10'); expect(g.bookIds(S).sort()).toEqual([...ids].sort()); expect(S.mul).toBe(1.12);
+    expect(g.ITEMS.p10_stick.atk).toBeGreaterThan(g.ITEMS.o9_brush.atk); expect(g.ITEMS.p10_sweat.def).toBeGreaterThan(g.ITEMS.o9_coat.def);
   });
 });

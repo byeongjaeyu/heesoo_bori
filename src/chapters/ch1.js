@@ -181,7 +181,7 @@ function dPillar() {
 }
 
 // ---------- 스테이지 바닥·소품 배치 ----------
-function groundPlaza(X) {
+export function groundPlaza(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
   const tones = ['#ead9b6', '#e5d2ad', '#efdfbf'];
   for (let y = 0; y < WORLD_H; y += 16) for (let x = 0; x < WORLD_W; x += 16) { g.fillStyle = tones[Math.floor(R() * 3)]; g.fillRect(x, y, 16, 16); g.fillStyle = '#d6c39a'; g.fillRect(x, y, 16, 1); g.fillRect(x, y, 1, 16); }
@@ -192,14 +192,14 @@ function groundPlaza(X) {
   W.solids.push({ x: cx, y: fy, r: 29 });
   for (let i = 0; i < 12; i++) { let x, y; for (let k = 0; k < 20; k++) { x = rr(50, WORLD_W - 50); y = rr(110, WORLD_H - 110); if (Math.abs(x - cx) > 60 && Math.hypot(x - cx, y - fy) > 60) break; } pEll(g, x, y, 12, 6, '#2b6a26'); pEll(g, x, y, 11, 5, '#4f9a3f'); for (let k = 0; k < 14; k++) { g.fillStyle = choice(['#ff7aa8', '#ffd84a', '#ffffff', '#ff9a3c']); g.fillRect(Math.round(x + rr(-9, 9)), Math.round(y + rr(-3, 3)), 1, 1); } }
 }
-function groundPastel(X) {
+export function groundPastel(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
   for (let y = 0; y < WORLD_H; y += 16) for (let x = 0; x < WORLD_W; x += 16) { g.fillStyle = ((x + y) / 16) % 2 ? '#f9dceb' : '#ebe0f8'; g.fillRect(x, y, 16, 16); }
   g.fillStyle = '#fff6fb'; g.fillRect(cx - 24, 0, 48, WORLD_H); g.fillStyle = '#ff9fcf'; g.fillRect(cx - 26, 0, 2, WORLD_H); g.fillRect(cx + 24, 0, 2, WORLD_H);
   for (let y = 8; y < WORLD_H; y += 24) { const x = cx - 3; g.fillStyle = '#ffc6e2'; g.fillRect(x, y, 2, 2); g.fillRect(x + 4, y, 2, 2); g.fillRect(x, y + 2, 6, 2); g.fillRect(x + 1, y + 4, 4, 1); g.fillRect(x + 2, y + 5, 2, 1); }
   for (let i = 0; i < 60; i++) { g.fillStyle = choice(['#ffffff', '#ffd84a', '#b8e0ff']); g.fillRect(Math.round(rr(20, WORLD_W - 20)), Math.round(rr(20, WORLD_H - 20)), 1, 1); }
 }
-function groundGrass(X) {
+export function groundGrass(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
   g.fillStyle = '#8cc96e'; g.fillRect(0, 0, WORLD_W, WORLD_H);
   for (let i = 0; i < 5000; i++) { g.fillStyle = R() < 0.6 ? '#7ab95e' : '#a3d987'; g.fillRect(Math.floor(R() * WORLD_W), Math.floor(R() * WORLD_H), 1, R() < 0.3 ? 2 : 1); }
@@ -207,12 +207,12 @@ function groundGrass(X) {
   for (let i = 0; i < 700; i++) { const y = Math.floor(R() * WORLD_H); const px = pathX(y); g.fillStyle = R() < 0.5 ? '#c7a26c' : '#e2c48e'; g.fillRect(Math.round(px + rr(-16, 16)), y, 1, 1); }
   for (let i = 0; i < 40; i++) { g.fillStyle = choice(['#ffffff', '#ffd84a', '#ff9fcf']); const x = Math.round(rr(20, WORLD_W - 20)), y = Math.round(rr(20, WORLD_H - 20)); g.fillRect(x, y, 1, 1); g.fillRect(x - 1, y + 1, 3, 1); }
 }
-function groundCobble(X) {
+export function groundCobble(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
   g.fillStyle = '#6e6878'; g.fillRect(0, 0, WORLD_W, WORLD_H);
   for (let y = 0; y < WORLD_H; y += 7) { const off = (y / 7) % 2 ? 5 : 0; for (let x = -off; x < WORLD_W; x += 10) { const onPath = Math.abs(x + 5 - cx) < 26; g.fillStyle = onPath ? choice(['#b8b0bf', '#b0a8b8', '#bcb4c4']) : choice(['#958ea0', '#8c8598', '#9a93a6']); g.fillRect(x + 1, y + 1, 8, 5); g.fillStyle = onPath ? '#cfc8d6' : '#a8a2b4'; g.fillRect(x + 2, y + 1, 5, 1); } }
 }
-function decorPlaza(X) {
+export function decorPlaza(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
   const lamp = dLamp('#ffe68a');
   for (let y = 120; y < WORLD_H - 70; y += 92) { if (Math.abs(y - 430) < 50) continue; add(lamp, cx - 36, y, 2, 8, { glow: '#ffe68a' }); add(lamp, cx + 36, y, 2, 8, { glow: '#ffe68a' }); }
@@ -222,7 +222,7 @@ function decorPlaza(X) {
   const cart = dBalloonCart(); scatter(4, () => cart, 5, 14);
   W.mainGate = { x: cx, y: WORLD_H + 6 };
 }
-function decorPastel(X) {
+export function decorPastel(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
   add(dCarousel(), 150, 470, 27, 40);
   add(dTower('#e6d6f6', '#b45cff'), 430, 210, 8, 16); add(dTower('#ffe0ec', '#ff7ab8'), 470, 560, 8, 16); add(dTower('#e0f0ff', '#6fb8ff'), 90, 180, 8, 16);
@@ -233,7 +233,7 @@ function decorPastel(X) {
   const t = dTree('#f6a6c8', '#ffd1e3', '#c76a96'); scatter(8, () => t, 6, 16, { avoidBoss: true });
   const cart = dBalloonCart(); scatter(3, () => cart, 5, 14);
 }
-function decorGrass(X) {
+export function decorGrass(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
   const t1 = dTree('#4f9a3f', '#7ccf5a', '#2f6a26'), p1 = dPine('#3f8a34', '#5aa845');
   scatter(22, () => R() < 0.55 ? t1 : p1, 6, 16, { avoidBoss: true });
@@ -241,7 +241,7 @@ function decorGrass(X) {
   const bush = dBush('#4f9a3f', '#7ccf5a'); scatter(14, () => bush, 0, 10);
   add(dJeep(), 120, 560, 12, 24); add(dJeep(), 440, 250, 12, 24);
 }
-function decorCobble(X) {
+export function decorCobble(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
   const houses = [['#ffe3c8', '#c0543c'], ['#d8ecff', '#4a6aa8'], ['#ffd6e6', '#8a4a6a'], ['#e8f6d8', '#6a8a3a'], ['#fff2c0', '#a8603a']];
   let hi = 0;

@@ -2,6 +2,7 @@
 // ---------- HUD ----------
 
 
+import { photoN10 } from '../chapters/ch10.js';
 import { partyCount } from '../net/party.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
@@ -61,7 +62,7 @@ export function updateHUD() {
   hset('zone', v => HE.zone.textContent = v, G.plaza ? (G.plaza.rg && G.plaza.rg !== 'main' ? G.plaza.rgName + ' ' + G.plaza.no : tt('ui/hud.2', { no: G.plaza.no })) : G.raid ? tt('ui/hud.3') : G.tower ? tt('ui/hud.4', { f: G.tower.f }) : G.dboss ? DUNGEONS[G.dboss.id].name : G.walk ? walkHud().zone : G.inf ? tt('ui/hud.5', { wave: G.inf.wave }) : ZONES[G.zone].name + (chCleared(G.pd, G.zone) ? tt('ui/hud.6', { v1: chCleared(G.pd, G.zone) + 1 }) : ''));
   const Z = ZONES[G.zone];
   const zq = zoneQuota(Z); const q = !G.bossSpawned ? tt('ui/hud.7', { v1: Math.min(G.zoneKills, zq), zq }) : (G.boss ? tt('ui/hud.8') : (!isChLast(G.zone) ? tt('ui/hud.9') : tt('ui/hud.10')));
-  hset('quest', v => HE.quest.textContent = v, G.plaza ? (G.plaza.ok ? tt('ui/hud.12', { v1: Object.keys(G.plaza.others).length + 1 }) : tt('ui/hud.13')) : G.raid ? tt('ui/hud.14', { v1: Math.ceil(G.raid.t), v2: Math.round(G.raid.dmg).toLocaleString() }) : G.tower ? tt('ui/hud.15', { v1: Math.ceil(G.tower.t) }) : G.dboss ? tt('ui/hud.24', { v1: Math.ceil(G.dboss.t) }) + (G.dboss.party ? tt('ui/hud.27', { v1: partyCount() }) : '') : G.walk ? walkHud().quest : G.inf ? (G.boss && !G.boss.dead ? tt('ui/hud.16', { kills: G.inf.kills }) : tt('ui/hud.17', { kills: G.inf.kills, waveKills: G.inf.waveKills, INF_WAVE_KILLS })) : q);
+  hset('quest', v => HE.quest.textContent = v, G.plaza ? (G.plaza.ok ? tt('ui/hud.12', { v1: Object.keys(G.plaza.others).length + 1 }) : tt('ui/hud.13')) : G.raid ? tt('ui/hud.14', { v1: Math.ceil(G.raid.t), v2: Math.round(G.raid.dmg).toLocaleString() }) : G.tower ? tt('ui/hud.15', { v1: Math.ceil(G.tower.t) }) : G.dboss ? tt('ui/hud.24', { v1: Math.ceil(G.dboss.t) }) + (G.dboss.party ? tt('ui/hud.27', { v1: partyCount() }) : '') : G.walk ? walkHud().quest : photoN10() != null ? q + tt('ui/hud.29', { v1: photoN10() }) : G.inf ? (G.boss && !G.boss.dead ? tt('ui/hud.16', { kills: G.inf.kills }) : tt('ui/hud.17', { kills: G.inf.kills, waveKills: G.inf.waveKills, INF_WAVE_KILLS })) : q);
   const b = G.boss && !G.boss.dead ? G.boss : null;
   hset('bossOn', v => HE.bossBar.hidden = !v, !!b);
   hset('bossDone', v => HE.bossBar.classList.toggle('done', v), !!(b && b.raidDone));

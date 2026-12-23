@@ -295,15 +295,15 @@ function decorHill9(X) {
 }
 
 // ---------- 보스 공용 ----------
-const o9Top = () => (G.world.top || 34) + 20;
-const o9In = (x, y) => ({ x: clamp(x, 30, G.world.W - 30), y: clamp(y, o9Top(), G.world.H - 30) });
-const o9Ell = (c, r) => { const dx = (G.P.x - c.x) / r, dy = (G.P.y - c.y) / (r * 0.6); return dx * dx + dy * dy <= 1; };
-function o9Slam(e, r, mul, col) { G.shake = 8; sfx('slam'); burst(e.x, e.y, col, 18, 100); G.fx.push({ k: 'ring', x: e.x, y: e.y - 4, r, col, t: 0, dur: 0.4 }); if (Math.hypot(G.P.x - e.x, G.P.y - e.y) < r) hurtPlayer(e.atk * mul, e); }
-function o9Leap(e, r, dur) { e.stT = dur; const p = o9In(G.P.x, G.P.y); e.tx = p.x; e.ty = p.y; e.jx = e.x; e.jy = e.y; e.jT = dur; G.fx.push({ k: 'circle', x: e.tx, y: e.ty, r, t: 0, dur }); }
-function o9LeapMove(e, h) { const p = 1 - Math.max(0, e.stT) / e.jT; e.x = lerp(e.jx, e.tx, p); e.y = lerp(e.jy, e.ty, p); e.hopY = Math.sin(p * Math.PI) * h; }
-function o9Fan(e, kind, n, gap, spd) { const a0 = Math.atan2(G.P.y - e.y, G.P.x - e.x); for (let i = 0; i < n; i++) shootAt(e, kind, a0 + (i - (n - 1) / 2) * gap, spd); }
-function o9Call(e, a, b, n, say) { e.stT = 0.6; for (let i = 0; i < n; i++) spawnEnemy(i % 2 ? b : a, e.x + rand(-50, 50), clamp(e.y + rand(0, 30), o9Top(), G.world.H - 30)); bubble(e, say, 1.2); }
-const roam9 = (e, sp, dt) => { moveToward(e, G.P.x, G.P.y, sp, dt); e.face = G.P.x > e.x ? -1 : 1; };
+export const o9Top = () => (G.world.top || 34) + 20;
+export const o9In = (x, y) => ({ x: clamp(x, 30, G.world.W - 30), y: clamp(y, o9Top(), G.world.H - 30) });
+export const o9Ell = (c, r) => { const dx = (G.P.x - c.x) / r, dy = (G.P.y - c.y) / (r * 0.6); return dx * dx + dy * dy <= 1; };
+export function o9Slam(e, r, mul, col) { G.shake = 8; sfx('slam'); burst(e.x, e.y, col, 18, 100); G.fx.push({ k: 'ring', x: e.x, y: e.y - 4, r, col, t: 0, dur: 0.4 }); if (Math.hypot(G.P.x - e.x, G.P.y - e.y) < r) hurtPlayer(e.atk * mul, e); }
+export function o9Leap(e, r, dur) { e.stT = dur; const p = o9In(G.P.x, G.P.y); e.tx = p.x; e.ty = p.y; e.jx = e.x; e.jy = e.y; e.jT = dur; G.fx.push({ k: 'circle', x: e.tx, y: e.ty, r, t: 0, dur }); }
+export function o9LeapMove(e, h) { const p = 1 - Math.max(0, e.stT) / e.jT; e.x = lerp(e.jx, e.tx, p); e.y = lerp(e.jy, e.ty, p); e.hopY = Math.sin(p * Math.PI) * h; }
+export function o9Fan(e, kind, n, gap, spd) { const a0 = Math.atan2(G.P.y - e.y, G.P.x - e.x); for (let i = 0; i < n; i++) shootAt(e, kind, a0 + (i - (n - 1) / 2) * gap, spd); }
+export function o9Call(e, a, b, n, say) { e.stT = 0.6; for (let i = 0; i < n; i++) spawnEnemy(i % 2 ? b : a, e.x + rand(-50, 50), clamp(e.y + rand(0, 30), o9Top(), G.world.H - 30)); bubble(e, say, 1.2); }
+export const roam9 = (e, sp, dt) => { moveToward(e, G.P.x, G.P.y, sp, dt); e.face = G.P.x > e.x ? -1 : 1; };
 
 regChapter({
   c: 9, name: tt('chapters/ch9.69'), title: tt('chapters/ch9.70'), pick: [tt('chapters/ch9.69'), tt('chapters/ch9.69')], lv: 50, baseL: 44, // 8장 5회차 수준

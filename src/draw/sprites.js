@@ -1399,5 +1399,12 @@ ICONS.bk_zoom = ['.......KK.KK', 'UUU....KFKFK', '....KKKKFFFK', 'UU.KFFFFFEFK',
 ICONS.bk_bark = ['.KK..KK....', '.KFKKFK...R', '.KFFFFFK.R.', 'KFRFFFeeK..', 'KFFFFKKKK.R', 'KFFFKTTK.RR', 'KFFFKTTTK.R', '.KFFFKKK...', '.KFFmmK..R.', '..KKKKK...R'];
 ICONS.bk_beg = ['..Q.....Q..', '.QQQ...QQQ.', '..Q.KKK.Q..', '...KFFFK...', '..KFFKFFK..', '..KFFKFFK..', '..KmmKmmK..', '..KmTKTmK..', '...KKKKK...'];
 ICONS.bk_giant = ['KKK.....KKK', 'KFFK...KFFK', 'KFFFKKKFFFK', 'KFFFFFFFFFK', 'KFRRFFFRRFK', 'KFFRRFRRFFK', 'KFmmKKKmmFK', 'KFmKKKKKmFK', 'KFmKeReRKFK', '.KFKKKKKFK.', '..KKKKKKK..'];
+// 10장 · 10번 던전 아이콘 (12/24): 릴 달린 셀카봉 · 삑삑이 카메라 · 충전 케이블 · 동물 귀 머리띠 · 앨범 · 헤드셋
+ICONS.reel10 = ['.......KKKK', '......KUUUK', '......KULUK', '......KUUUK', '.....KJKKK.', '....KJK....', '..KKKJK....', '.KRRKK.....', '.KRYRK.....', '.KRRK......', 'KJKK.......', 'KKK........'];
+ICONS.cam10 = ['..KKKK.....', '.KQQQQKK...', 'KKKKKKKKKKK', 'KQQQKKKQQYK', 'KQQKUUUKQQK', 'KQQKULUKQQK', 'KQQKUUUKQQK', 'KQQQKKKQQQK', 'KKKKKKKKKKK'];
+ICONS.cable10 = ['.KKKK......', 'KGGGGK.....', 'KGKKGGK....', '.K..KGK....', '...KGGK....', '..KGGK..KKK', '.KGGK..KLLK', '.KGK..KLLLK', '.KGGKKGGKK.', '..KGGGGK...', '...KKKK....'];
+ICONS.i_ears = ['.KK.....KK.', 'KCCK...KCCK', 'KCeCK.KCeCK', 'KCeCK.KCeCK', '.KCCKKKCCK.', '..KRRRRRK..', '.KRKKKKKRK.', 'KRK.....KRK', 'KRK.....KRK', '.K.......K.'];
+ICONS.i_album = ['.KKKKKKKKK.', 'KGGGGGGGGGK', 'KGeeeeeeeGK', 'KGeUUUUUeGK', 'KGeUULUUeGK', 'KGeQQQQQeGK', 'KGeeeeeeeGK', 'KGGGGGGGGGK', 'KgYgggggggK', '.KKKKKKKKK.'];
+ICONS.i_headset = ['...KKKKK...', '.KKCCCCCKK.', 'KCCKKKKKCCK', 'KCK.....KCK', 'KCK.....KCK', 'KKKK...KKKK', 'KCCK...KCCK', 'KCCK...KCCK', 'KCCK...KCCK', '.KK.....KK.'];
 // 몬스터 카드 (12/23): 겹친 카드 두 장 + 별
 ICONS.mcard = ['...KKKKKKK.', '..KUUUUUUK.', 'KKKKKKKUUK.', 'KAAAAAKKUK.', 'KAeeeAAKUK.', 'KAeReRAKUK.', 'KAeRRRAKUK.', 'KAeeReAKUK.', 'KAeeeAAKKK.', 'KAAAAAAK...', 'KKKKKKKK...'];

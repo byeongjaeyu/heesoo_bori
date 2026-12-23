@@ -543,5 +543,8 @@
  "net/pvp.93": "<div class=\"pvp1\"><img src=\"{v1}\" alt=\"\"><span><b>{v2}</b><small>{v3}</small></span><button class=\"btn wh\" data-pv=\"free\" data-i=\"{i}\">Practice</button></div>",
  "net/plaza.70": "To Snowy Apartments Plaza",
  "net/plaza.71": "Snowy Apartments Plaza",
- "net/plaza.72": "Boss Gate · Bath Overlord"
+ "net/plaza.72": "Boss Gate · Bath Overlord",
+ "net/plaza.73": "To Everland Revisited Plaza",
+ "net/plaza.74": "Everland Revisited Plaza",
+ "net/plaza.75": "Boss Gate · Storage Full King"
 }

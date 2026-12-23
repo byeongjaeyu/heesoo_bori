@@ -27,7 +27,7 @@ const PLAZA_NPCS = () => [
 /** 광장 지역 (12/7 보스 던전): 희수 광장(main) → 문 → 지역 광장(던전 id). 지역마다 따로 Realtime 채널(plaza-<지역>-N), 지역 광장 위쪽에 보스 문.
  *  문 at: 'gate' = 맵 위쪽 가운데(스테이지 출구 자리) · 'back' = 시작 위치 아래. to = 갈 지역 / boss = 보스 던전 입장 창 */
 export const PLAZA_REG = () => ({
-  main: { map: 0, name: tt('net/plaza.8'), npcs: true, doors: [{ to: 'ev', at: 'gate', dx: -80, label: tt('net/plaza.41'), col: '#b45cff' }, { to: 'sea', at: 'gate', dx: 0, label: tt('net/plaza.48'), col: '#3a78c0' }, { to: 'ball', at: 'gate', dx: 80, label: tt('net/plaza.51'), col: '#e8414f' }, { to: 'wed', at: 'gate', dx: -80, dy: 66, label: tt('net/plaza.54'), col: '#f28cc0' }, { to: 'snore', at: 'gate', dx: 0, dy: 66, label: tt('net/plaza.57'), col: '#7a5cd0' }, { to: 'bill', at: 'gate', dx: 80, dy: 66, label: tt('net/plaza.60'), col: '#d9a520' }, { to: 'robo', at: 'gate', dx: -80, dy: 132, label: tt('net/plaza.63'), col: '#5aa8c8' }, { to: 'holi', at: 'gate', dx: 0, dy: 132, label: tt('net/plaza.67'), col: '#d0503a' }, { to: 'bath', at: 'gate', dx: 80, dy: 132, label: tt('net/plaza.70'), col: '#7cc8b8' }] }, // 12/23 9번째 문 · 12/15 문 6개 → 3개씩 두 줄(dy), 12/22 셋째 줄 2개
+  main: { map: 0, name: tt('net/plaza.8'), npcs: true, doors: [{ to: 'ev', at: 'gate', dx: -80, label: tt('net/plaza.41'), col: '#b45cff' }, { to: 'sea', at: 'gate', dx: 0, label: tt('net/plaza.48'), col: '#3a78c0' }, { to: 'ball', at: 'gate', dx: 80, label: tt('net/plaza.51'), col: '#e8414f' }, { to: 'wed', at: 'gate', dx: -80, dy: 66, label: tt('net/plaza.54'), col: '#f28cc0' }, { to: 'snore', at: 'gate', dx: 0, dy: 66, label: tt('net/plaza.57'), col: '#7a5cd0' }, { to: 'bill', at: 'gate', dx: 80, dy: 66, label: tt('net/plaza.60'), col: '#d9a520' }, { to: 'robo', at: 'gate', dx: -80, dy: 132, label: tt('net/plaza.63'), col: '#5aa8c8' }, { to: 'holi', at: 'gate', dx: 0, dy: 132, label: tt('net/plaza.67'), col: '#d0503a' }, { to: 'bath', at: 'gate', dx: 80, dy: 132, label: tt('net/plaza.70'), col: '#7cc8b8' }, { to: 'stor', at: 'gate', dx: 0, dy: 198, label: tt('net/plaza.73'), col: '#8ab8ff' }] }, // 12/23 9번째 문 · 12/15 문 6개 → 3개씩 두 줄(dy), 12/22 셋째 줄 2개
   ev: { map: 3, name: tt('net/plaza.42'), doors: [{ boss: 'ev', at: 'gate', label: tt('net/plaza.43'), col: '#7a2fc0' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
   // 12/10 보스 던전 2 (전설의 대왕 돌돔): 2장 낮낚시 맵
   sea: { map: 5, name: tt('net/plaza.49'), doors: [{ boss: 'sea', at: 'gate', label: tt('net/plaza.50'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
@@ -43,7 +43,9 @@ export const PLAZA_REG = () => ({
   // 12/22 보스 던전 8 (명절 잔소리 대마왕): 8장 마당 윷놀이판 맵
   holi: { map: 32, name: tt('net/plaza.68'), doors: [{ boss: 'holi', at: 'gate', label: tt('net/plaza.69'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
   // 12/23 보스 던전 9 (목욕 대마왕): 9장 눈 온 아파트 맵
-  bath: { map: 33, name: tt('net/plaza.71'), doors: [{ boss: 'bath', at: 'gate', label: tt('net/plaza.72'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] }
+  bath: { map: 33, name: tt('net/plaza.71'), doors: [{ boss: 'bath', at: 'gate', label: tt('net/plaza.72'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
+  // 12/24 보스 던전 10 (저장 공간 부족 대마왕): 10장 정문 광장 맵
+  stor: { map: 37, name: tt('net/plaza.74'), doors: [{ boss: 'stor', at: 'gate', label: tt('net/plaza.75'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] }
 });
 import { dbossInfo } from '../play/dboss.js';
 import { banner, fadeTo, toast } from '../ui/dialog.js';

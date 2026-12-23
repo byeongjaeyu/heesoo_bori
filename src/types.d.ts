@@ -113,6 +113,7 @@ interface SaveData {
   ch7?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   ch8?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   ch9?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
+  ch10?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   /** 아직 장비 탭에서 안 본 새 장비 키 (12/22) — 키: 1 */
   nk?: Record<string, number>;
   /** 보리 산책 (12/22): day 날짜·n 오늘 간 횟수·st 지금 도장·tot 모은 도장·clr 끝까지 걸은 횟수·seen 첫 이야기 */

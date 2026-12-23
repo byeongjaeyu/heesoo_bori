@@ -1,7 +1,7 @@
 // 컷신 (12/23 사용자: 「이야기를 누르면 원래 있던 광장이 비치고 버튼이 남음 · 큰 글씨가 김치냉장고 뒤로 감」)
 import { test, expect, withSave, MOCK_SB, URL_MAIN } from './fixtures.mjs';
 const C = { zone: 0, cleared: 1, intro: 1, seen: {} };
-const ALL = { lv: 50, cleared: 3, boriJoined: true, ch2: C, ch3: C, ch4: C, ch5: C, ch6: C, ch7: C, ch8: C, ch9: C };
+const ALL = { lv: 50, cleared: 3, boriJoined: true, ch2: C, ch3: C, ch4: C, ch5: C, ch6: C, ch7: C, ch8: C, ch9: C, ch10: C };
 
 test('모든 이야기 장면이 화면을 빈틈없이 칠함 (빈 자리로 원래 있던 화면이 비치지 않게)', async ({ page }) => {
   await withSave(page, URL_MAIN, ALL);

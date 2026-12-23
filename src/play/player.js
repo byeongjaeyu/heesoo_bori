@@ -114,7 +114,7 @@ function stunFor(e, s) {
   const r = Math.max(0, (e.stunRes || 0) - (G.time - (e.stunAt || 0)) * JOB_BAL.mindResDown), v = s * G.st.stunBoss * (1 - r); if (v > (e.stun || 0) + 0.15) { e.stunRes = Math.min(0.75, r + JOB_BAL.mindRes); e.stunAt = G.time; } return v;
 }
 export function dealDamage(e, raw, o) {
-  o = o || {}; if (e.dead) return 0; if (e.under) raw *= 0.3; if (e.duel) return duelHit(e, raw, o); // PvP: 양쪽 같은 식 (play/duel.js)
+  o = o || {}; if (e.dead) return 0; if (e.under || e.talk10) raw *= 0.3; if (e.duel) return duelHit(e, raw, o); // PvP: 양쪽 같은 식 (play/duel.js)
   const crit = !o.noCrit && Math.random() < G.st.crit + (o.critAdd || 0);
   let dmg = o.trueDmg ? raw : Math.max(raw * 0.2, raw - e.def * 0.5);
   if (e.boss || (G.walk && e.elite)) dmg *= G.st.bossMul || 1;

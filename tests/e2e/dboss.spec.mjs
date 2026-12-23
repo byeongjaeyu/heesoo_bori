@@ -11,7 +11,7 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 9]);
+  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 10]);
   // 위쪽 보랏빛 문 → 에버랜드 광장 (따로 채널)
   await page.evaluate(() => { const D = G.plaza.doors[0]; G.P.x = D.x; G.P.y = D.y + 10; });
   await expect(page.locator('#doorGo')).toHaveText('에버랜드 광장으로');
@@ -74,7 +74,7 @@ test('보스 던전: 레벨 30 아래면 도전 못 함 · 로비 도전 탭 바
   expect(g.n).toBe(6); expect(g.gap).toBeGreaterThanOrEqual(12); expect(g.head).toBeGreaterThanOrEqual(5); expect(g.side).toBeGreaterThanOrEqual(10); expect(g.scroll).toBeLessThanOrEqual(1);
   await page.click('#tDg');
   await expect(page.locator('#tsheet .tsp:not([hidden])')).toHaveAttribute('data-nav', 'dg');
-  await expect(page.locator('#tsheet .tdg')).toHaveCount(9);
+  await expect(page.locator('#tsheet .tdg')).toHaveCount(10);
   const dg = await page.evaluate(() => { const b = [...document.querySelectorAll('.tdg')].map(x => x.getBoundingClientRect()), h = document.querySelector('#tDgBack').getBoundingClientRect(); return { head: b[0].top - h.bottom, side: b[0].left, col: b[1].left - b[0].right, row: b[2].top - b[0].bottom }; });
   expect(dg.head).toBeGreaterThanOrEqual(8); expect(dg.side).toBeGreaterThanOrEqual(10); expect(dg.col).toBeGreaterThanOrEqual(6); expect(dg.row).toBeGreaterThanOrEqual(6);
   await expect(page.locator('#tDboss')).toContainText('Lv30부터');
@@ -103,7 +103,7 @@ test('보스 던전 2: 희수 광장 오른쪽 문 → 바다낚시터 광장 �
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
   const dd = await page.evaluate(() => G.plaza.doors.map(d => [d.to, Math.round(d.x - G.world.gate.x), Math.round(d.y - G.world.gate.y)]));
-  expect(dd).toEqual([['ev', -80, 36], ['sea', 0, 36], ['ball', 80, 36], ['wed', -80, 102], ['snore', 0, 102], ['bill', 80, 102], ['robo', -80, 168], ['holi', 0, 168], ['bath', 80, 168]]); // 12/15 문 6개 → 3개씩 두 줄, 12/23 셋째 줄도 3개
+  expect(dd).toEqual([['ev', -80, 36], ['sea', 0, 36], ['ball', 80, 36], ['wed', -80, 102], ['snore', 0, 102], ['bill', 80, 102], ['robo', -80, 168], ['holi', 0, 168], ['bath', 80, 168], ['stor', 0, 234]]); // 12/15 문 6개 → 3개씩 두 줄, 12/23 셋째 줄도 3개, 12/24 넷째 줄 가운데
   await page.evaluate(() => { const D = G.plaza.doors[1]; G.P.x = D.x; G.P.y = D.y + 10; });
   await expect(page.locator('#doorGo')).toHaveText('바다낚시터 광장으로');
   await page.click('#doorGo');
@@ -493,4 +493,45 @@ test('보스 던전으로 데려가기: 안 가 본 던전 NEW · 도착하면 �
   // 레벨 30이 되는 순간 알림
   await page.evaluate(() => { G.pd.lv = 29; G.pd.xp = 0; G.P = null; gainXp(xpNeed(29)); });
   await expect(page.locator('#toasts')).toContainText('새 보스 던전');
+});
+
+test('보스 던전 10: 희수 광장 넷째 줄 문 → 다시 온 에버랜드 광장 → 저장 공간 부족 대마왕 (Lv50 + 10장 클리어) · 캡처 밟아 지우기 · 100%면 크게 맞음 · 하나 둘 셋이면 비워짐 · 클리어', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const C = z => ({ zone: z, cleared: 1 });
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: C(4), ch3: C(8), ch4: C(12), ch5: Object.assign(C(16), { sword: 1 }), ch6: C(20), ch7: C(25), ch8: C(29), ch9: C(33), ch10: { zone: 37, cleared: 0 } });
+  await plazaIn(page);
+  await tap(page, '#tPlaza');
+  await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
+  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'stor'); G.P.x = D.x; G.P.y = D.y + 10; });
+  await expect(page.locator('#doorGo')).toHaveText('다시 온 에버랜드 광장으로');
+  await page.click('#doorGo');
+  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'stor' && G.plaza.ok, null, { timeout: 8000 });
+  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
+  await page.click('#doorGo');
+  await expect(page.locator('#dbossBody')).toContainText('10장 1번 클리어');
+  await expect(page.locator('[data-db="go"]')).toBeDisabled();
+  await page.evaluate(() => { G.pd.ch10.cleared = 1; saveGame(); dbossInfo('stor'); });
+  await expect(page.locator('[data-db="go"]')).toBeEnabled();
+  await page.screenshot({ path: 'test-results/shots/dboss10-info.png' });
+  await page.click('[data-db="go"]');
+  await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 });
+  await page.waitForTimeout(1200); await page.evaluate(() => endCut());
+  await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([220000000, 6700, 0.13, '저장 공간 부족 대마왕', 40]);
+  await page.evaluate(() => { window.__upd = update; window.update = () => { }; G.dboss.ult = { el: 0, next: 1e9, cur: null, half50: true, enr: true };
+    window.__pat = (ph, name) => { const L = DG10_PATS[ph], B = G.boss; B.hp = B.maxHp * [1, 0.5, 0.2][ph]; B.ph = ph; G.dboss.phase = ph; G.dboss.store = 30; B.fullT = 0; B.dropT = 99; G.enemies = [B]; G.projs = []; G.fx = []; B.spawnT = 0; B.stun = 0; B.x = G.world.W / 2; B.y = 260; B.st = 'roam'; B.stT = name ? 0 : 99; B.cyc = name ? L.indexOf(name) - 1 + L.length : 0; G.P.x = G.world.W / 2; G.P.y = 420; G.P.hp = G.st.hp; G.P.inv = 0; G.P.shield = 0; G.P.kbx = G.P.kby = 0; __upd(1 / 60); return B; }; });
+  // 캡처: 밟으면 줄고, 놔두면 늘어남
+  const shot = await page.evaluate(() => { const run = step => { const B = __pat(0, null); B.dropT = 0; __upd(1 / 60); B.dropT = 99; const f = G.fx.find(q => q.k === 'shot10'); G.dboss.store = 50; const t = step ? 60 : 440; for (let i = 0; i < t; i++) { B.dropT = 99; B.stT = 99; B.x = 60; B.y = 100; G.P.inv = 9; if (step) { G.P.x = f.x; G.P.y = f.y; } else { G.P.x = f.x > G.world.W / 2 ? 40 : G.world.W - 40; G.P.y = f.y; } __upd(1 / 60); } return G.dboss.store - 50 - t / 60 * 1.7; }; return [run(true) < -5, run(false) > 5]; });
+  expect(shot).toEqual([true, true]);
+  // 100%: 못 비우면 최대 HP 55% · 비우면 아슬아슬
+  const full = await page.evaluate(() => { const run = save => { const B = __pat(0, null); G.dboss.store = 100; for (let i = 0; i < 110; i++) { B.dropT = 99; B.stT = 99; if (save && i === 40) G.dboss.store = 60; __upd(1 / 60); } return Math.round((G.st.hp - G.P.hp) / G.st.hp * 100); }; return [run(true), run(false)]; });
+  expect(full[0]).toBeLessThan(15); expect(full[1]).toBeGreaterThanOrEqual(50);
+  // 하나 둘 셋에 성공하면 저장 공간이 크게 비워짐
+  const ch = await page.evaluate(() => { const B = __pat(0, 'cheese'), f = G.fx.find(q => q.k === 'cheese10'); G.dboss.store = 70; for (let i = 0; i < 175 && !f.ended; i++) { B.dropT = 99; G.P.x = f.x; G.P.y = f.y; __upd(1 / 60); } return [G.dboss.store < 62, B.stun > 1]; });
+  expect(ch).toEqual([true, true]);
+  await page.evaluate(() => { __pat(1, 'popup'); G.boss.dropT = 0; for (let i = 0; i < 40; i++) __upd(1 / 60); G.dboss.store = 72; renderGame(); updateHUD(); }); await page.screenshot({ path: 'test-results/shots/dboss10-fight.png' });
+  await page.evaluate(() => { window.update = __upd; G.enemies = [G.boss]; G.boss.hp = 1; G.P.inv = 99; dealDamage(G.boss, 1e9, {}); });
+  await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('#dbossResT')).toContainText('저장 공간 부족 대마왕 클리어');
+  expect(await page.evaluate(() => G.pd.dboss.clr.stor)).toBe(1);
 });

@@ -18,11 +18,11 @@ import { shootAt } from './enemies.js';
 import { tt } from '../sys/i18n.js';
 
 /** 던전 id → 필살기 단계 (없으면 필살기 없음) */
-export const ULT_LV = { wed: 1, snore: 2, bill: 3, robo: 4, holi: 5, bath: 6 };
+export const ULT_LV = { wed: 1, snore: 2, bill: 3, robo: 4, holi: 5, bath: 6, stor: 7 };
 /** 단계별: 간격(초) · 쓸 수 있는 패턴 */
-const ULT_CFG = { 1: { gap: 24, pats: ['half', 'chase', 'judge'] }, 2: { gap: 21, pats: ['half', 'chase', 'judge', 'laser'] }, 3: { gap: 18, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 4: { gap: 15, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 5: { gap: 13, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 6: { gap: 12, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] } };
+const ULT_CFG = { 1: { gap: 24, pats: ['half', 'chase', 'judge'] }, 2: { gap: 21, pats: ['half', 'chase', 'judge', 'laser'] }, 3: { gap: 18, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 4: { gap: 15, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 5: { gap: 13, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 6: { gap: 12, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 7: { gap: 11, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] } };
 export const ULT_DMG = { judge: 0.99, big: 0.5 };
-const ULT_FIRST = 14, ULT_BULLET = { wed: 'heart', snore: 'zzz', bill: 'ticket', robo: 'chip', holi: 'saying', bath: 'soap' };
+const ULT_FIRST = 14, ULT_BULLET = { wed: 'heart', snore: 'zzz', bill: 'ticket', robo: 'chip', holi: 'saying', bath: 'soap', stor: 'pix10' };
 
 const ultW = () => G.world;
 const ultTop = () => (ultW().top || 34) + 10;

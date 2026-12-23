@@ -189,6 +189,18 @@ describe('보스 던전 9 · 목욕 대마왕 (12/23)', () => {
   });
 });
 
+describe('보스 던전 10 · 저장 공간 부족 대마왕 (12/24)', () => {
+  test('등록: Lv50 + 10장 1번 클리어 · 퍼센트 피해 13% · 용량 무제한 세트 7종(불멸 없음) · 9번 던전보다 셈', () => {
+    const d = g.DUNGEONS.stor; expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 10, 2, 40]); expect(g.zoneCh(d.map)).toBe(10);
+    expect(d.stat).toEqual({ hp: 220000000, atk: 6700, def: 420, pct: 0.13 }); expect(d.drop).toEqual({ myth: 0.01, leg: 0.04 });
+    const ids = Object.keys(d.items); expect(ids.length).toBe(7); expect(g.immIds(d).length).toBe(0);
+    expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
+    expect(g.bookIds(g.BOOK_SETS.find(s => s.dg === 'stor')).sort()).toEqual(ids.sort()); expect(g.EQ_SETS.find(s => s.k === 'st_set').tiers.length).toBe(4);
+    expect(g.ITEMS.st_cable.atk).toBeGreaterThan(g.ITEMS.bt_shower.atk); expect(d.stat.hp).toBeGreaterThan(g.DUNGEONS.bath.stat.hp);
+    const pd = fresh({ lv: 50, ch9: { zone: 33, cleared: 2 } }); expect(g.dbossOpen(pd, 'stor')).toBe(false); pd.ch10 = { zone: 37, cleared: 1 }; expect(g.dbossOpen(pd, 'stor')).toBe(true);
+  });
+});
+
 describe('불멸 등급 (12/15)', () => {
   const IMM = ['wed', 'snore', 'bill'];
   test('등급 6 = 불멸 · 4번 던전부터만 (1~3번 던전·일반 드롭엔 없음)', () => {
