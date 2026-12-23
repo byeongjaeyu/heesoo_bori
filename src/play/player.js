@@ -19,8 +19,9 @@ import { toast } from '../ui/dialog.js';
 import { raidHit } from '../net/raid.js';
 import { tt } from '../sys/i18n.js';
 import { jobAbsorb, jobCdRate, jobOnHit, jobRate, jobSpd, mindMul } from './jobskill.js';
-import { skEvo, skEvo2 } from '../core/chapter.js';
+import { boriNow, skEvo, skEvo2 } from '../core/chapter.js';
 import { duelHit } from './duel.js';
+import { barkTxt, boriAbsorb, boriBite, boriSpd } from './borimode.js';
 
 export function newPlayer(x, y) { return { x, y, hp: G.st.hp, mp: G.st.mp, fx: 0, fy: 1, dir: 'down', walkT: 0, moving: false, idleT: 1, atkCd: 0, atkAnim: 0, punch: 0, inv: 0, flash: 0, cds: {}, buffs: {}, eatCd: 0, castT: 0, kbx: 0, kby: 0, phoneT: 0.5, wasPhone: false }; }
 export function newBori(x, y) { return { x, y, t: 0, face: 1, biteCd: 0, barkCd: 3, zoomCd: 6, target: null, run: false, zoom: null, jump: 0 }; }
@@ -40,7 +41,7 @@ export function nearestEnemy(x, y, maxD) { let best = null, bd = maxD; for (cons
 
 // ---------- text / fx helpers ----------
 export function addText(x, y, txt, kind) { G.texts.push({ x: x + rand(-3, 3), y, txt: fmtNumText(txt), kind: kind || 'dmg', t: 0, dur: kind === 'crit' ? 0.9 : 0.75 }); if (G.texts.length > 60) G.texts.shift(); }
-export function bubble(ent, txt, dur) { G.bubbles = G.bubbles.filter(b => b.ent !== ent); G.bubbles.push({ ent, txt, t: 0, dur: dur || 1.6 }); }
+export function bubble(ent, txt, dur) { if (ent && ent === G.P && boriNow()) txt = barkTxt(); G.bubbles = G.bubbles.filter(b => b.ent !== ent); G.bubbles.push({ ent, txt, t: 0, dur: dur || 1.6 }); }
 export function burst(x, y, col, n, spd) { for (let i = 0; i < n; i++) { const a = rand(0, Math.PI * 2), s = rand(20, spd || 70); G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 20, life: rand(0.3, 0.6), max: 0.6, col, sz: Math.random() < 0.3 ? 2 : 1, grav: 120 }); } }
 export function word(x, y, txt, col, size) { G.fx.push({ k: 'word', x, y, txt, col: col || '#fff', size: size || 1.6, t: 0, dur: 0.7 }); }
 
@@ -51,27 +52,28 @@ export function updatePlayer(dt) {
   const [mx, my] = moveVec(); const mag = Math.hypot(mx, my);
   P.moving = mag > 0.18 && P.castT <= 0;
   if (P.moving) {
-    const sp = st.moveSpd * jobSpd() * (P.atkAnim > 0 ? 0.62 : 1) * clamp(mag, 0.55, 1);
+    const sp = st.moveSpd * jobSpd() * (boriNow() ? boriSpd() : 1) * (P.atkAnim > 0 ? 0.62 : 1) * clamp(mag, 0.55, 1);
     P.x += mx / mag * sp * dt; P.y += my / mag * sp * dt;
     if (P.atkAnim <= 0) { P.fx = mx / mag; P.fy = my / mag; P.dir = dirOf(P.fx, P.fy); }
     P.walkT += dt; P.idleT = 0;
   } else P.idleT += dt;
   if (P.kbx || P.kby) { P.x += P.kbx * dt; P.y += P.kby * dt; const k = Math.pow(0.002, dt); P.kbx *= k; P.kby *= k; if (Math.abs(P.kbx) + Math.abs(P.kby) < 2) P.kbx = P.kby = 0; }
-  collide(P, 5);
-  P.atkCd -= dt; P.atkAnim -= dt; P.inv -= dt; P.flash -= dt; P.castT -= dt; P.eatCd -= dt;
+  if (!P.zoomB) collide(P, 5); // 보리 우다다 중엔 소품에 안 걸림
+  P.atkCd -= dt; P.atkAnim -= dt; P.inv -= dt; P.flash -= dt; P.castT -= dt; P.eatCd -= dt; if (P.cone9 > 0) P.cone9 -= dt;
   { const cr = jobCdRate(); for (const k in P.cds) if (P.cds[k] > 0) P.cds[k] -= k === 'job' ? dt : dt * cr; } // 야근 모드: 스킬 쿨타임 2배 빨리
   for (const k in P.buffs) { const b = P.buffs[k]; b.t -= dt; if (Math.random() < dt * 6) G.parts.push({ x: P.x + rand(-6, 6), y: P.y - rand(2, 18), vx: 0, vy: -20, life: 0.5, max: 0.5, col: b.crit ? '#ffd84a' : '#ff6b5a', sz: 1, grav: 0 }); if (b.t <= 0) { delete P.buffs[k]; if (b.after) P.buffs[b.after.id] = Object.assign({}, b.after); calcStats(); if (!b.quiet) toast(tt('play/player.1', { name: b.name }), 'sub'); } }
   if ((INP.atk || (G.auto && G.autoAtk)) && P.atkCd <= 0 && P.castT <= 0) doAttack();
   const onPhone = isOnPhone();
-  if (onPhone && !P.wasPhone) { G.fx.push({ k: 'icon', x: P.x + 6, y: P.y - 14, icon: 'phonePop', t: 0, dur: 0.35 }); }
+  const asB = boriNow(); if (onPhone && !P.wasPhone && !asB) { G.fx.push({ k: 'icon', x: P.x + 6, y: P.y - 14, icon: 'phonePop', t: 0, dur: 0.35 }); }
   P.wasPhone = onPhone;
   const wag = G.bori && Math.hypot(G.bori.x - P.x, G.bori.y - P.y) < 42 ? sk('wag') : 0;
   P.hp = Math.min(st.hp, P.hp + st.hp * (G.pvp ? 0 : 0.004 + (onPhone ? 0.012 : 0) + wag * 0.006) * dt);
   P.mp = Math.min(st.mp, P.mp + st.mp * (0.012 + (onPhone ? 0.03 : 0) + wag * 0.006) * dt);
-  if (onPhone) { P.phoneT -= dt; if (P.phoneT <= 0) { P.phoneT = rand(1.1, 1.8); G.fx.push({ k: 'phone', x: P.x + rand(-4, 6), y: P.y - 25, txt: choice(PHONE_WORDS), t: 0, dur: 1.2 }); } }
+  if (onPhone && !asB) { P.phoneT -= dt; if (P.phoneT <= 0) { P.phoneT = rand(1.1, 1.8); G.fx.push({ k: 'phone', x: P.x + rand(-4, 6), y: P.y - 25, txt: choice(PHONE_WORDS), t: 0, dur: 1.2 }); } }
 }
 
 function doAttack() {
+  if (boriNow()) { boriBite(); return; } // 9장 마지막: 보리가 뭄
   const P = G.P, w = G.st.weapon, fl = sk('fist'), evo = fl > 0 && skEvo(G.pd, 'fist'); // 1장 진화 「등짝 강타」
   const evo2 = evo && skEvo2(G.pd, 'fist'); // 6장 2단 진화 「신혼 등짝 스매싱」
   const fm = 1 + (evo2 ? 0.16 : evo ? 0.14 : 0.1) * fl, slap = evo && (P.fistN = (P.fistN || 0) + 1) % 4 === 0, sm = slap ? 1.5 : 1;
@@ -112,7 +114,7 @@ function stunFor(e, s) {
   const r = Math.max(0, (e.stunRes || 0) - (G.time - (e.stunAt || 0)) * JOB_BAL.mindResDown), v = s * G.st.stunBoss * (1 - r); if (v > (e.stun || 0) + 0.15) { e.stunRes = Math.min(0.75, r + JOB_BAL.mindRes); e.stunAt = G.time; } return v;
 }
 export function dealDamage(e, raw, o) {
-  o = o || {}; if (e.dead) return 0; if (e.duel) return duelHit(e, raw, o); // PvP: 양쪽 같은 식 (play/duel.js)
+  o = o || {}; if (e.dead) return 0; if (e.under) raw *= 0.3; if (e.duel) return duelHit(e, raw, o); // PvP: 양쪽 같은 식 (play/duel.js)
   const crit = !o.noCrit && Math.random() < G.st.crit + (o.critAdd || 0);
   let dmg = o.trueDmg ? raw : Math.max(raw * 0.2, raw - e.def * 0.5);
   if (e.boss || (G.walk && e.elite)) dmg *= G.st.bossMul || 1;
@@ -140,7 +142,7 @@ export function hurtPlayer(raw, src) {
   if (src && src.hpFrac) dmg = Math.max(1, Math.round(G.st.hp * src.hpFrac)); // 12/21 보스 던전 필살기(play/dbult.js): 최대 HP × 비율 그대로 (50%·99%)
   if (src && (src.pct || src.hpFrac) && G.st.bossCut) dmg = Math.max(1, Math.round(dmg * G.st.bossCut)); // 새신부: 보스 퍼센트·필살기 피해 -25% (HP·방어로 못 막는 피해라서)
   if (G.st.taken) dmg = Math.max(1, Math.round(dmg * G.st.taken)); // 산책 간식 (떡꼬치·고구마)
-  dmg = jobAbsorb(dmg); if (dmg <= 0) { P.inv = 0.4; return; } // 새신부 서약 보호막
+  dmg = boriAbsorb(jobAbsorb(dmg)); if (dmg <= 0) { P.inv = 0.4; return; } // 새신부 서약 보호막
   P.hp -= dmg; P.inv = 0.5; P.flash = 0.15;
   addText(P.x, P.y - 24, dmg, 'hurt'); G.shake = Math.max(G.shake, 3); sfx('hurt');
   if (src && !src.noKb) { const a = Math.atan2(P.y - src.y, P.x - src.x); P.kbx += Math.cos(a) * 70; P.kby += Math.sin(a) * 70; }

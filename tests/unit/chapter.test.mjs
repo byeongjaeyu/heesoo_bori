@@ -84,10 +84,10 @@ describe('4장 (결혼 대작전)', () => {
 });
 
 describe('장 등록부 (src/chapters/chN.js → regChapter)', () => {
-  test('1~8장이 순서대로 등록, 스테이지 번호가 이어짐, 장마다 필요한 게 다 있음', () => {
-    const cs = g.CHAPTERS.filter(Boolean); expect(cs.map(c => c.c)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(cs.map(c => g.CH_Z0[c.c])).toEqual([0, 4, 8, 12, 16, 20, 25, 29]); expect(g.ZONES.length).toBe(33);
-    expect(cs.map(c => g.CH_BASE_L[c.c])).toEqual([0, 9, 20, 24, 28, 32, 36, 40]);
+  test('1~9장이 순서대로 등록, 스테이지 번호가 이어짐, 장마다 필요한 게 다 있음', () => {
+    const cs = g.CHAPTERS.filter(Boolean); expect(cs.map(c => c.c)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(cs.map(c => g.CH_Z0[c.c])).toEqual([0, 4, 8, 12, 16, 20, 25, 29, 33]); expect(g.ZONES.length).toBe(37);
+    expect(cs.map(c => g.CH_BASE_L[c.c])).toEqual([0, 9, 20, 24, 28, 32, 36, 40, 44]);
     for (const ch of cs) {
       ch.zones.forEach((Z, i) => {
         const z = g.CH_Z0[ch.c] + i; expect(g.ZONES[z].name).toBe(Z.name);
@@ -195,5 +195,31 @@ describe('8장 (명절 대작전, 12/22)', () => {
     const drops = g.CHAPTERS[8].zones.flatMap(Z => g.MONS[Z.boss].drops); expect(drops.sort()).toEqual(ids.slice().sort());
     expect(g.bookIds(g.BOOK_SETS.find(s => s.k === 'holi8')).sort()).toEqual(ids.slice().sort());
     expect(g.ITEMS.k8_turner.atk).toBeGreaterThan(g.ITEMS.k7_pan.atk); expect(g.ITEMS.k8_mompe.def).toBeGreaterThan(g.ITEMS.k7_apron.def);
+  });
+});
+
+describe('9장 (보리의 비밀 외출, 12/23)', () => {
+  const ch8done = () => { const pd = fresh({ lv: 50, cleared: 5, boriJoined: true }); for (const c of [2, 3, 4, 5, 6, 7, 8]) pd['ch' + c] = { zone: g.CH_Z0[c], cleared: 1 }; return pd; };
+  test('8장을 깨고 Lv50이면 열림 · ZONES 33~36 = 9장(스테이지 4개), 난이도 44단계부터', () => {
+    const pd = ch8done(); expect(g.chOpen(pd, 9)).toBe(true); pd.ch8.cleared = 0; expect(g.chOpen(pd, 9)).toBe(false);
+    expect([33, 34, 35, 36].map(z => g.zoneCh(z))).toEqual([9, 9, 9, 9]); expect(g.zoneL(pd, 33)).toBe(44);
+    expect(g.isChLast(35)).toBe(false); expect(g.isChLast(36)).toBe(true);
+    expect(Object.keys(g.CHAPTERS[9].story.stages).map(Number)).toEqual([1, 2, 3]);
+  });
+  test('앞의 세 곳엔 보리가 없고, 마지막은 보리를 직접 움직임 (다른 장은 그대로)', () => {
+    expect([33, 34, 35, 36].map(z => g.zoneNoBori(z))).toEqual([true, true, true, true]); expect([33, 34, 35, 36].map(z => !!g.ZONES[z].asBori)).toEqual([false, false, false, true]);
+    expect([0, 4, 20, 25, 29, 32].some(z => g.zoneNoBori(z))).toBe(false); expect(g.zoneNoBori(16)).toBe(true); // 5장 어린 시절
+    expect(g.boriNow()).toBe(false); // 필드 밖(랭킹 스냅샷·로비)에선 늘 꺼져 있음
+  });
+  test('보리 기술 네 가지: 이름·설명·아이콘이 다 있고 설명 숫자가 스킬 레벨에 따라 오름', () => {
+    expect(Object.keys(g.BORI_FORM)).toEqual(['smash', 'nag', 'flash', 'menhera']);
+    for (const [k, F] of Object.entries(g.BORI_FORM)) { expect(F.bori, k).toBe(1); expect(F.name && F.short && F.ex && F.color, k).toBeTruthy(); expect(g.ICONS[F.icon], k).toBeTruthy(); expect(F.desc(1, false), k).not.toBe(F.desc(4, false)); expect(F.desc(4, false), k).toMatch(/\d/); }
+  });
+  test('보스 확정 장비 9종(신화) · 도감 세트 bori9 · 8장 장비보다 셈', () => {
+    const ids = Object.keys(g.CHAPTERS[9].items); expect(ids.length).toBe(9);
+    for (const k of ids) { const it = g.ITEMS[k]; expect([it.rar, it.bossOnly, it.ch]).toEqual([4, 1, 9]); }
+    const drops = g.CHAPTERS[9].zones.flatMap(Z => g.MONS[Z.boss].drops); expect(drops.sort()).toEqual(ids.slice().sort());
+    expect(g.bookIds(g.BOOK_SETS.find(s => s.k === 'bori9')).sort()).toEqual(ids.slice().sort());
+    expect(g.ITEMS.o9_brush.atk).toBeGreaterThan(g.ITEMS.k8_turner.atk); expect(g.ITEMS.o9_coat.def).toBeGreaterThan(g.ITEMS.k8_mompe.def); expect(g.ITEMS.toy_yut9.bdmg).toBeGreaterThan(g.ITEMS.toy_pouch8.bdmg);
   });
 });

@@ -3,6 +3,7 @@
 // 보리 스킬 「언니줘!」: HP·MP가 기준 아래로 떨어지면 보리가 음식을 물어다 먹여줌 (최고급 음식 제외)
 
 
+import { boriNow } from '../core/chapter.js';
 import { choice, clamp, rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
 import { FOODS, PREMIUM } from '../core/data.js';
@@ -12,10 +13,10 @@ import { bubble, collide, dealDamage, isOnPhone, moveToward } from './player.js'
 import { eatFood, pickQuickFood, POT_EMERG, potBest, potHp } from './food.js';
 import { tt } from '../sys/i18n.js';
 
-export const boriFeeds = () => !!(!G.walk && sk('feed') && G.bori && !G.bori.hidden && G.pd.boriJoined);
+export const boriFeeds = () => !!(!G.walk && sk('feed') && G.pd.boriJoined && (G.bori ? !G.bori.hidden : G.heeF && boriNow())); // 보리를 직접 움직일 땐 희수가 먹여 줌
 const FEED_TH = [[0, 0], [0.4, 0.3], [0.5, 0.4], [0.6, 0.5]];
 export function autoFeed(dt) {
-  const lv = sk('feed'), P = G.P, B = G.bori, st = G.st; if (!boriFeeds() || !P || G.ult) return;
+  const lv = sk('feed'), P = G.P, B = G.bori || G.heeF, st = G.st; if (!boriFeeds() || !P || G.ult) return;
   G.feedCd = (G.feedCd || 0) - dt; if (G.feedCd > 0 || P.eatCd > 0) return;
   const [th0, tm] = FEED_TH[lv], th = Math.max(th0, potHp() / 100); // 스킬 기준과 메뉴 「음식」 탭 기준 중 높은 쪽 (12/9)
   for (const k of ['hp', 'mp']) {
@@ -23,7 +24,7 @@ export function autoFeed(dt) {
     const emerg = k === 'hp' && cur < POT_EMERG;
     const id = pickQuickFood(k, k === 'hp' ? st.hp - P.hp : st.mp - P.mp, emerg); if (!id || (PREMIUM.includes(id) && !emerg && !potBest())) continue;
     G.fx.push({ k: 'eat', icon: FOODS[id].icon, x: (B.x + P.x) / 2, y: (B.y + P.y) / 2 - 10, t: 0, dur: 0.5 });
-    eatFood(id); G.feedCd = 1.2; bubble(B, choice([tt('play/bori.1'), tt('play/bori.2'), tt('play/bori.3')]), 1.2); return;
+    eatFood(id); G.feedCd = 1.2; bubble(B, B === G.heeF ? choice([tt('play/bori.9'), tt('play/bori.10'), tt('play/bori.11')]) : choice([tt('play/bori.1'), tt('play/bori.2'), tt('play/bori.3')]), 1.2); return;
   }
 }
 export function updateBori(dt) {

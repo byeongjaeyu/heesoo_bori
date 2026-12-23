@@ -51,7 +51,7 @@ function dSeaGate(open) {
 export function buildWorld(zi) {
   const Z = typeof zi === 'string' ? WALK_DEF.places[zi] : ZONES[zi], th = THEME[Z.theme]; const R = mulberry(911 + (typeof zi === 'string' ? Z.seed || 0 : zi) * 131);
   const rr = (a, b) => a + R() * (b - a);
-  const W = { W: WORLD_W, H: WORLD_H, decor: [], solids: [], start: { x: WORLD_W / 2, y: WORLD_H - 76 }, gate: { x: WORLD_W / 2, y: 62 }, theme: th.as || Z.theme, bg: th.bg, tint: th.tint, glowA: th.glow, fountain: null, rails: [], gateClosed: (th.sea ? dSeaGate : dGate)(false), gateOpen: (th.sea ? dSeaGate : dGate)(true), dark: !!th.dark, rain: !!th.rain, field: /** @type {any} */ (null), top: 34 };
+  const W = { W: WORLD_W, H: WORLD_H, decor: [], solids: [], start: { x: WORLD_W / 2, y: WORLD_H - 76 }, gate: { x: WORLD_W / 2, y: 62 }, theme: th.as || Z.theme, bg: th.bg, tint: th.tint, glowA: th.glow, fountain: null, rails: [], gateClosed: (th.sea ? dSeaGate : dGate)(false), gateOpen: (th.sea ? dSeaGate : dGate)(true), dark: !!th.dark, rain: !!th.rain, snow: th.snow || 0, field: /** @type {any} */ (null), top: 34 };
   const gc = mkCanvas(WORLD_W, WORLD_H), g = gc.getContext('2d');
   const cx = WORLD_W / 2;
   const pathX = y => th.winding ? cx + Math.sin(y / 95) * 70 * clamp((WORLD_H - 60 - y) / 120, 0, 1) * clamp((y - 80) / 120, 0, 1) : cx;

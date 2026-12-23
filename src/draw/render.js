@@ -8,7 +8,7 @@ import { clamp, lerp, rand, shadeHex } from '../core/util.js';
 import { SPRC, drawSpr, iconURL, makeSpr, mkCanvas, monSpr, pCirc, pEll, spr, sprFn } from './sprite.js';
 import { HR, boriPaint, broPaint, dadPaint, heeLook, momPaint, papaPaint, heePaint, husPaint, kidPaint } from './hee2.js';
 import { FOODS, ITEMS, SLOTS, ZONES, defOf } from '../core/data.js';
-import { isChLast, kidNow } from '../core/chapter.js';
+import { boriNow, isChLast, kidNow } from '../core/chapter.js';
 import { THEME, dGate } from './world.js';
 import { G } from '../core/state.js';
 import { newPD } from '../core/save.js';
@@ -20,6 +20,7 @@ import { drawRival } from '../net/pvp.js';
 import { ACH_BY, ACH_COL } from '../features/achv.js';
 import { plazaDrawLayer, plazaOverlay } from '../net/plaza.js';
 import { drawJobFx, drawJobGround, drawJobProj, drawJobUlt } from './jobfx.js';
+import { draw9Fx, draw9Ground, draw9Layer, draw9Proj, drawBoriPlayer, drawBoriUlt, drawConeView, drawMound, drawSnow } from './ch9fx.js';
 import { tt } from '../sys/i18n.js';
 
 export const FONT = '"HB", "Galmuri11", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
@@ -56,9 +57,9 @@ const PSPR = {
 const pspr = k => spr('p_' + k, PSPR[k]);
 export const ispr = k => spr('i_' + k, ICONS[k]);
 /** 장비 → 아이콘 (모양별, 11/25). 장비 정의의 icon은 서버 장비표와 맞춰 두고 그림만 바꿈 */
-const ITEM_ICON = { k8_bojagi: 'i_box', k8_mompe: 'i_hoodie', k8_hat: 'i_bucket', k8_gomusin: 'i_kkotsin', sl_hanbok: 'i_hanbok', sl_daenggi: 'i_pin', sl_kkotsin: 'i_kkotsin', sl_pouch: 'i_pouch', rb_robe: 'i_coat', rb_roll: 'i_pin', rb_basket: 'i_tote', k7_ecobag: 'i_tote', k7_scarf: 'i_bucket', k7_apron: 'i_gown', k5_cap: 'i_ballcap', k5_overall: 'i_hoodie', k5_velcro: 'i_chunky', k5_schoolbag: 'i_backpack', h6_carrier: 'i_box', h6_strawhat: 'i_bucket', h6_knit: 'i_hoodie', h6_hiking: 'i_chunky', pv_dress: 'i_gown', pv_heel: 'i_heel', pv_bag: 'i_env', cb_coat: 'i_coat', cb_beret: 'i_bucket', cb_loafer: 'i_chunky', cb_bag: 'i_tote', sn_pajama: 'i_hoodie', sn_cap: 'i_bucket', sn_bag: 'i_backpack', wc_dress: 'i_gown', wc_tiara: 'i_pin', wc_heel: 'i_heel', wc_bag: 'i_env', wo_jacket: 'i_jersey', wo_helmet: 'i_ballcap', wo_cleat: 'i_cleat', wo_bag: 'i_backpack', ev_band: 'i_pin', ev_suit: 'i_hoodie', ev_bag: 'i_cross', sb_hat: 'i_bucket', sb_suit: 'i_lifevest', sb_bag: 'i_cross', bucket: 'i_bucket', cheercap: 'i_ballcap', cap_tiara: 'i_tiaracap', cap_rainbow: 'i_rainbowcap', pearlpin: 'i_pin', hoodie: 'i_hoodie', padding: 'i_pad', aurorapad: 'i_pad', longpad: 'i_longpad', goosepad: 'i_longpad', coat: 'i_coat', vest: 'i_lifevest', uniform: 'i_jersey', wdress: 'i_gown', heels: 'i_heel', spike: 'i_cleat', ugly: 'i_chunky', envbag: 'i_env', backpack: 'i_backpack', ecobag: 'i_tote', crossbag: 'i_cross', aurorabag: 'i_cross', tackle: 'i_box' };
+const ITEM_ICON = { o9_leash: 'i_cross', o9_coat: 'i_longpad', o9_visor: 'i_tiaracap', bt_rain: 'i_coat', bt_towel: 'i_towel', bt_slip: 'i_chunky', bt_basket: 'i_tote', k8_bojagi: 'i_box', k8_mompe: 'i_hoodie', k8_hat: 'i_bucket', k8_gomusin: 'i_kkotsin', sl_hanbok: 'i_hanbok', sl_daenggi: 'i_pin', sl_kkotsin: 'i_kkotsin', sl_pouch: 'i_pouch', rb_robe: 'i_coat', rb_roll: 'i_pin', rb_basket: 'i_tote', k7_ecobag: 'i_tote', k7_scarf: 'i_bucket', k7_apron: 'i_gown', k5_cap: 'i_ballcap', k5_overall: 'i_hoodie', k5_velcro: 'i_chunky', k5_schoolbag: 'i_backpack', h6_carrier: 'i_box', h6_strawhat: 'i_bucket', h6_knit: 'i_hoodie', h6_hiking: 'i_chunky', pv_dress: 'i_gown', pv_heel: 'i_heel', pv_bag: 'i_env', cb_coat: 'i_coat', cb_beret: 'i_bucket', cb_loafer: 'i_chunky', cb_bag: 'i_tote', sn_pajama: 'i_hoodie', sn_cap: 'i_bucket', sn_bag: 'i_backpack', wc_dress: 'i_gown', wc_tiara: 'i_pin', wc_heel: 'i_heel', wc_bag: 'i_env', wo_jacket: 'i_jersey', wo_helmet: 'i_ballcap', wo_cleat: 'i_cleat', wo_bag: 'i_backpack', ev_band: 'i_pin', ev_suit: 'i_hoodie', ev_bag: 'i_cross', sb_hat: 'i_bucket', sb_suit: 'i_lifevest', sb_bag: 'i_cross', bucket: 'i_bucket', cheercap: 'i_ballcap', cap_tiara: 'i_tiaracap', cap_rainbow: 'i_rainbowcap', pearlpin: 'i_pin', hoodie: 'i_hoodie', padding: 'i_pad', aurorapad: 'i_pad', longpad: 'i_longpad', goosepad: 'i_longpad', coat: 'i_coat', vest: 'i_lifevest', uniform: 'i_jersey', wdress: 'i_gown', heels: 'i_heel', spike: 'i_cleat', ugly: 'i_chunky', envbag: 'i_env', backpack: 'i_backpack', ecobag: 'i_tote', crossbag: 'i_cross', aurorabag: 'i_cross', tackle: 'i_box' };
 const iconKey = id => ITEM_ICON[defOf(id)] || ITEMS[id].icon;
-const ICON_PAL = { i_hanbok: 'W', i_kkotsin: 'O', i_pouch: 'G', lens: 'U', glove: 'Q', i_bucket: 'C', i_ballcap: 'C', i_tiaracap: 'C', i_rainbowcap: 'C', i_pin: 'C', i_hoodie: 'W', i_pad: 'W', i_longpad: 'W', i_coat: 'W', i_lifevest: 'W', i_jersey: 'W', i_gown: 'W', i_heel: 'O', i_cleat: 'O', i_chunky: 'O', i_env: 'G', i_backpack: 'G', i_tote: 'G', i_cross: 'G', i_box: 'G' };
+const ICON_PAL = { i_towel: 'e', i_hanbok: 'W', i_kkotsin: 'O', i_pouch: 'G', lens: 'U', glove: 'Q', i_bucket: 'C', i_ballcap: 'C', i_tiaracap: 'C', i_rainbowcap: 'C', i_pin: 'C', i_hoodie: 'W', i_pad: 'W', i_longpad: 'W', i_coat: 'W', i_lifevest: 'W', i_jersey: 'W', i_gown: 'W', i_heel: 'O', i_cleat: 'O', i_chunky: 'O', i_env: 'G', i_backpack: 'G', i_tote: 'G', i_cross: 'G', i_box: 'G' };
 function itemPal(it, ik) { const c = it.color; if (!c) return null; const L = ik && ICON_PAL[ik]; if (L) { const sh = { C: -0.22, W: -0.15, O: -0.18, G: -0.25, U: -0.3, Q: -0.2 }[L]; return { [L]: c, [L.toLowerCase()]: shadeHex(c, sh) }; } if (it.icon === 'hat' || it.icon === 'veil') return { C: c, c: shadeHex(c, -0.22) }; if (it.icon === 'jacket' || it.icon === 'dress') return { W: c, w: shadeHex(c, -0.15) }; if (['shoes', 'sandal', 'boots', 'fishshoe'].includes(it.icon)) return { O: c, o: shadeHex(c, -0.18) }; if (it.icon === 'handbag') return { Q: c, q: shadeHex(c, -0.2) }; if (it.icon === 'bag') return { G: c, g: shadeHex(c, -0.25) }; if (it.slot === 'bcloth') return { Y: c, y: shadeHex(c, -0.2) }; return null; }
 export const itemSpr = id => { const it = ITEMS[id], ik = iconKey(id); return spr('it_' + defOf(id), ICONS[ik], itemPal(it, ik)); };
 export const itemURL = id => { const it = ITEMS[id], ik = iconKey(id); return iconURL('it_' + defOf(id), ICONS[ik], itemPal(it, ik)); };
@@ -160,7 +161,7 @@ export function renderGame() {
     else if (f.k === 'line') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.fillStyle = `rgba(255,60,90,${0.12 + 0.18 * p})`; ctx.fillRect(0, -f.w / 2, f.len, f.w); ctx.fillStyle = 'rgba(255,40,70,0.85)'; ctx.fillRect(0, -f.w / 2, f.len * p, 1); ctx.fillRect(0, f.w / 2 - 1, f.len * p, 1); ctx.restore(); }
     else if (f.k === 'quiz') { // 질문 타임 (8번 던전): 대답 칸 3개 — hint 면 맞는 칸이 초록
       for (const z of f.zones) { pEll(ctx, z.x, z.y, f.r, Math.round(f.r * 0.6), 'rgba(43,16,36,0.42)'); const c = !f.hint ? '255,216,74' : z.ok ? '124,240,124' : '255,60,90'; pEll(ctx, z.x, z.y, f.r, Math.round(f.r * 0.6), `rgba(${c},${0.22 + 0.1 * Math.sin(f.t * 10)})`); pEll(ctx, z.x, z.y, Math.max(1, Math.round(f.r * p)), Math.max(1, Math.round(f.r * 0.6 * p)), `rgba(${c},0.25)`); pRingE(z.x, z.y, f.r, f.r * 0.6, `rgba(${c},0.95)`); } }
-    else drawJobGround(f); // 직업 스킬 장판 (12/22)
+    else if (!draw9Ground(f)) drawJobGround(f); // 9장·보리 조종 바닥(draw/ch9fx.js) · 직업 스킬 장판 (12/22)
   }
   // draw list
   const L = [];
@@ -172,7 +173,7 @@ export function renderGame() {
   if (G.evt && !G.evt.popped) L.push({ y: G.evt.sy, f: () => { const s = pspr('bush'); drawSpr(s, G.evt.sx + Math.round(Math.sin(G.time * 40) * (G.evt.t > 0.4 ? 1 : 0)), G.evt.sy, { scale: 1 }); } });
   if (G.buddy) L.push({ y: G.buddy.y, f: () => drawRival(G.buddy) });
   if (G.plaza || (G.dboss && G.dboss.party)) plazaDrawLayer(L);
-  L.push({ y: G.P.y, f: drawPlayer });
+  draw9Layer(L); L.push({ y: G.P.y, f: boriNow() ? drawBoriPlayer : drawPlayer });
   L.sort((a, b) => a.y - b.y); for (const o of L) o.f();
   // projectiles
   for (const p of G.projs) { if (p.foe) { const r = Math.round((p.r || 5) + 4); ctx.globalAlpha = 0.22; pc(p.x, p.y, r, '#ff3a5a'); ctx.globalAlpha = 0.9; pRingE(p.x, p.y, r, r, '#ff3a5a'); ctx.globalAlpha = 1; } drawProj(p); } // foe = PvP 상대 탄: 붉은 고리
@@ -228,6 +229,7 @@ function drawPlayer() {
   if (G.ult && !G.ult.by && G.ult.t < 1.2) { for (let i = 0; i < 6; i++) { const a = G.time * 4 + i * 1.05; fr(P.x + Math.cos(a) * 11, P.y - 10 + Math.sin(a) * 6, 2, 2, i % 2 ? '#ff7ab8' : '#b45cff'); } }
 }
 function drawEnemy(e) {
+  if (e.under && !e.dead) { drawMound(e); return; } // 땅속 두더지 대왕
   if (e.rival) return drawRival(e);
   const s = monSpr(e.m.spr); const hy = Math.round(e.hopY || 0);
   if (!e.fly || true) shadow(e.x, e.y, Math.max(8, e.w * 0.7));
@@ -255,7 +257,7 @@ function drawDrop(d) {
   else { const it = ITEMS[d.id]; const col = ['#ffffff', '#6fd0ff', '#d08cff', '#ffd84a', '#ff5a8a', '#7ef0ff', '#ff4a2a'][it.rar]; const a = 0.5 + Math.sin(d.t * 6) * 0.3; ctx.globalAlpha = a; pc(d.x, d.y - bob - 5, 7, col); ctx.globalAlpha = 1; drawSpr(itemSpr(d.id), d.x, d.y - bob); if (Math.floor(d.t * 4) % 3 === 0) fr(d.x + 5, d.y - bob - 10, 1, 1, '#ffffff'); }
 }
 function drawProj(p) {
-  if (drawJobProj(p)) return; // 키캡·에러 로그·야구공 (12/22)
+  if (drawJobProj(p) || draw9Proj(p)) return; // 키캡·에러 로그·야구공 (12/22)
   if (p.k === 'nag') { // 장풍 (12/21): 꼬리 달린 기운 덩어리 — 진화형은 금빛
     const a = Math.atan2(p.vy, p.vx), c1 = p.okBird ? '#ffb400' : '#ff3a8a', c2 = p.okBird ? '#fff6c0' : '#ffd1e6', al = Math.min(1, p.life * 4), g = 1 + (0.95 - Math.min(0.95, p.life)) * 0.6;
     for (let i = 3; i >= 1; i--) { ctx.globalAlpha = al * (0.5 - i * 0.12); pc(p.x - Math.cos(a) * i * 5, p.y - Math.sin(a) * i * 5, Math.round((6 - i) * g), c1); }
@@ -335,7 +337,7 @@ function drawFx(f) {
     case 'icon': drawSpr(pspr('phone'), f.x, f.y - p * 4, { alpha: 1 - p }); break;
     case 'camera': drawSpr(ispr('camera'), f.x, f.y, { alpha: 1 - p }); break;
     case 'house': drawSpr(ispr('house'), f.x + Math.sin(f.t * 40) * (p < 0.4 ? 1 : 0), f.y - p * 6, { alpha: 1 - Math.max(0, p - 0.6) / 0.4, scale: 2 }); break;
-    default: drawJobFx(f); // 직업별 스킬 (12/22, draw/jobfx.js)
+    default: if (!draw9Fx(f)) drawJobFx(f); // 직업별 스킬 (12/22, draw/jobfx.js)
   }
 }
 
@@ -345,7 +347,7 @@ function renderScreen() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const [r, g, b, a] = W.tint; ctx.fillStyle = `rgba(${r},${g},${b},${a})`; ctx.fillRect(0, 0, cw, ch);
   if (W.dark && G.P) drawDarkness(W, cw, ch);
-  if (W.rain) drawRain(cw, ch);
+  if (W.rain) drawRain(cw, ch); if (W.snow) drawSnow(cw, ch, W.snow); if (G.P && G.P.cone9 > 0) drawConeView(cw, ch, G.P.cone9);
   ctx.globalCompositeOperation = 'lighter';
   for (const d of W.decor) { if (!d.glow) continue; const [x, y] = W2S(d.x, d.y - (d.gy || 24)); if (x < -60 * S || x > cw + 60 * S || y < -60 * S || y > ch + 60 * S) continue; const rg = ctx.createRadialGradient(x, y, 0, x, y, 26 * S); rg.addColorStop(0, hexA(d.glow, W.glowA)); rg.addColorStop(1, hexA(d.glow, 0)); ctx.fillStyle = rg; ctx.fillRect(x - 26 * S, y - 26 * S, 52 * S, 52 * S); }
   if (G.exitOpen) { const [x, y] = W2S(W.gate.x, W.gate.y - 24); const rg = ctx.createRadialGradient(x, y, 0, x, y, 50 * S); rg.addColorStop(0, 'rgba(255,240,170,0.5)'); rg.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = rg; ctx.fillRect(x - 50 * S, y - 50 * S, 100 * S, 100 * S); }
@@ -405,7 +407,7 @@ function renderScreen() {
 function hexA(hex, a) { const c = hex.replace('#', ''); return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${a})`; }
 
 function drawUlt() { // 12/21 사용자 「대사 좔좔 말고 희수가 제자리에서 정신공격 폭발」: 모으기(0.95초) → 희수 자리에서 충격파
-  if (G.ult.job) { drawJobUlt(G.ult); return; } // 직업 필살기 (12/22)
+  if (G.ult.bori) { drawBoriUlt(G.ult); return; } if (G.ult.job) { drawJobUlt(G.ult); return; } // 직업 필살기 (12/22)
   const U = G.ult, t = U.t, cw = cv.width, ch = cv.height, T0 = 0.95, ev = U.evo;
   const a = t < T0 ? Math.min(0.72, t / 0.45 * 0.72) : Math.max(0, 0.72 * (1 - (t - T0) / (U.dur - T0)));
   ctx.fillStyle = ev ? `rgba(22,0,18,${Math.min(0.85, a * 1.15)})` : `rgba(40,6,56,${a})`; ctx.fillRect(0, 0, cw, ch);

@@ -3,6 +3,7 @@
 // 개발자 핫픽스 배포(터렛)·버그 스택 / 커리어우먼 야근 모드·결재 도장 / 응원단장 떼창·응원 콤보 / 새신부 부케 던지기·서약 / 낚시왕 챔질·손맛 게이지 / 멘헤라 감정 전염·여운
 // PvP 에서도 양쪽 다 씀 (12/22 — 상대도 같은 코드로 싸움, play/duel.js). 광장에서만 꺼짐.
 
+import { boriNow } from '../core/chapter.js';
 import { choice, rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
 import { G } from '../core/state.js';
@@ -20,7 +21,7 @@ export const jobOn = () => !!(G.pd && G.P && !G.plaza && jobOf(G.pd));
 const jSysOn = j => jobOn() && jobOf(G.pd) === j;
 
 export function tryJob() {
-  const P = G.P, pd = G.pd, j = jobOf(pd);
+  const P = G.P, pd = G.pd, j = jobOf(pd); if (boriNow()) return;
   if (!j) { toast(tt('play/jobskill.1'), 'warn'); sfx('warn'); return; }
   if (G.plaza) { toast(tt('play/jobskill.2'), 'warn'); sfx('warn'); return; }
   const S = JOB_SK[j]; if ((P.cds.job || 0) > 0) return;
@@ -30,7 +31,7 @@ export function tryJob() {
 }
 /** 자동사냥: 지금 쓰면 좋은지 */
 export function jobAutoWant(tgt, d, near, bossNear, hpR) {
-  const P = G.P, j = jobOn() && jobOf(G.pd); if (!j) return false;
+  const P = G.P, j = jobOn() && jobOf(G.pd); if (!j || boriNow()) return false;
   const S = JOB_SK[j]; if ((P.cds.job || 0) > 0 || P.mp < S.mp || P.castT > 0) return false;
   if (j === 'dev') return d < 110 && (near(120) >= 3 || bossNear || tgt.elite);
   if (j === 'career') return d < 90 && (near(120) >= 4 || bossNear);

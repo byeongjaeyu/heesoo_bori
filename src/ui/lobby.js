@@ -10,7 +10,7 @@ import { fmtTime } from '../core/util.js';
 import { iconURL } from '../draw/sprite.js';
 import { SND, audioInit, playBgm, setSound, sfx } from '../sys/audio.js';
 import { INP, hideJoy } from '../sys/input.js';
-import { curZone, DUNGEONS, setCurZone, zoneCh, zoneTitle } from '../core/chapter.js';
+import { boriNow, curZone, DUNGEONS, setCurZone, zoneCh, zoneTitle } from '../core/chapter.js';
 import { adventureGo, chapterDd, chapterDdBoot, chapterPick, chapterPickHtml } from '../play/chapter-flow.js';
 import { ENDING, INTRO } from '../chapters/ch1.js';
 import { GRIT, gritN, novice } from '../core/novice.js';
@@ -237,7 +237,7 @@ export function showTitle() {
 export function newGame() { G.pd = newPD(); saveGame(); $('#title').hidden = true; G.world = null; calcStats(); playCut(INTRO, () => startZone(0)); }
 export function showDeath() {
   const gn = gritN(G.pd), ga = Math.round(GRIT.atk * gn * 100), gc = Math.round(GRIT.cut * gn * 100);
-  $('#death p').innerHTML = gn ? tt('ui/lobby.120', { gn, ga, gc }) : G.inf ? tt('ui/lobby.27') : tt('ui/lobby.28'); $('#death').hidden = false;
+  $('#death p').innerHTML = gn ? tt('ui/lobby.120', { gn, ga, gc }) : G.inf ? tt('ui/lobby.27') : boriNow() ? tt('ui/lobby.130') : tt('ui/lobby.28'); $('#death').hidden = false;
   const b = $('#reviveBtn'); if (!b.dataset.txt) b.dataset.txt = b.textContent; b.textContent = b.dataset.txt; clearInterval(G.reviveTimer);
   if (!G.auto) return; let n = AUTO_REVIVE.sec; const tick = () => { b.textContent = tt('ui/lobby.81', { txt: b.dataset.txt, n }); };
   tick(); G.reviveTimer = setInterval(() => { if (G.state !== 'dead' || $('#death').hidden) { clearInterval(G.reviveTimer); return; } if (--n <= 0) { clearInterval(G.reviveTimer); $('#death').hidden = true; respawn(); } else tick(); }, 1000);

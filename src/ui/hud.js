@@ -22,7 +22,7 @@ import { buddyActive, buddyLeftTxt, buddyUsedToday } from '../net/buddy.js';
 import { walkHud } from '../play/walk.js';
 import { LANG, tt } from '../sys/i18n.js';
 import { JOBS, JOB_SK, jobForm, jobOf } from '../core/job.js';
-import { skEvo, skEvoOpen } from '../core/chapter.js';
+import { boriNow, skEvo, skEvoOpen } from '../core/chapter.js';
 import { gritN, novice } from '../core/novice.js';
 
 const HC = {}; let HE = null;
@@ -33,12 +33,12 @@ export function showHUD(on) {
 }
 const SKBTN = [['smash', 'bS1'], ['nag', 'bS2'], ['flash', 'bS3'], ['menhera', 'bULT']];
 export function setHudImages() {
-  $('#pfImg').src = faceURL('hee'); $('#boriImg').src = faceURL('bori'); $('#coinImg').src = iconURL('coin', ICONS.coin);
-  const w = G.pd.eq.weapon; $('#atkImg').src = w === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(w);
+  const asB = boriNow(); $('#pfImg').src = faceURL(asB ? 'bori' : 'hee'); $('#boriImg').src = faceURL('bori'); $('#coinImg').src = iconURL('coin', ICONS.coin);
+  const w = G.pd.eq.weapon; $('#atkImg').src = asB ? iconURL('sk_bk_bite', ICONS.bk_bite) : w === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(w);
   $('#ctrl .atk').classList.toggle('evo', !!skEvo(G.pd, 'fist') && sk('fist') > 0); // 등짝 강타: 공격 버튼 금테
   for (const [id, b] of SKBTN) { // 진화형이면 아이콘·이름표가 바뀜 (SKILL_EVO)
     const F = jobForm(G.pd, id), E = F || (skEvo(G.pd, id) ? SKILL_EVO[id] : null), ic = E ? E.icon : SKILLS[id].icon, el = $('#' + b), sm = $('#' + b + ' small'); // 전직했으면 직업 스킬 (12/22, core/job.js JOB_FORM)
-    if (F) el.style.setProperty('--jc', JOBS[jobOf(G.pd)].color);
+    if (F) el.style.setProperty('--jc', F.color || JOBS[jobOf(G.pd)].color);
     $('#' + b + ' img').src = iconURL('sk_' + ic, ICONS[ic]); if (sm.dataset.base == null) sm.dataset.base = sm.textContent; sm.textContent = E ? E.short : sm.dataset.base; el.classList.toggle('evo', F ? skEvoOpen(G.pd, id) : !!E); el.classList.toggle('jf', !!F);
   }
 }
@@ -80,7 +80,7 @@ export function updateHUD() {
     hset(bid + 't', v => $('#' + bid + ' .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : '');
   }
   { // 직업 전용 스킬 버튼 (Lv50 전직 후, 광장 제외)
-    const j = jobOf(pd), show = !!j && !G.plaza; hset('jobShow', v => $('#bJob').hidden = !v, show);
+    const j = jobOf(pd), show = !!j && !G.plaza && !boriNow(); hset('jobShow', v => $('#bJob').hidden = !v, show);
     if (show) { const S = JOB_SK[j], cd = Math.max(0, P.cds.job || 0), nomp = P.mp < S.mp;
       hset('jobId', v => { const b = $('#bJob'); b.style.setProperty('--jc', JOBS[v].color); $('#bJob img').src = iconURL('jb_' + v, ICONS[JOBS[v].icon]); $('#bJob small').textContent = JOB_SK[v].short; }, j);
       hset('jobc', v => $('#bJob').className = v, 'sk' + (nomp ? ' nomp' : ''));

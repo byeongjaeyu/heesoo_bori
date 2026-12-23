@@ -5,6 +5,8 @@ import { RULES } from './rules.js';
 import { ITEMS, SLOTS, defOf } from './data.js';
 import { G } from './state.js';
 import { healK } from './duel.js';
+import { boriNow } from './chapter.js';
+import { BORI_FORM } from './bori.js';
 import { addItem, ownsDef } from './items.js';
 import { ENH_FX } from './enhance.js';
 import { tt } from '../sys/i18n.js';
@@ -130,7 +132,7 @@ export const JOB_FORM = {
   }
 };
 /** 지금 이 스킬이 직업 스킬이면 그 정의, 아니면 null (직업 없음·광장 = 공용. PvP 는 12/22부터 직업 스킬) */
-export const jobForm = (pd, id) => { const j = G.plaza ? null : jobOf(pd); return (j && JOB_FORM[j][id]) || null; };
+export const jobForm = (pd, id) => { if (boriNow()) return BORI_FORM[id] || null; const j = G.plaza ? null : jobOf(pd); return (j && JOB_FORM[j][id]) || null; };
 /** 직업 장비 보정 (11/25): 내 직업의 대표 장비는 기본 능력치가 그 부위 초월 장비 수준으로 올라감
  * (대표 장비가 신화·전설이라 끼면 오히려 약해지던 문제). 능력치마다 max(원래 값, 그 부위 초월 장비 값). 무기 모양(사거리·속도)은 그대로 */
 const JOB_STATS = ['atk', 'def', 'hp', 'mp', 'crit', 'spd'];

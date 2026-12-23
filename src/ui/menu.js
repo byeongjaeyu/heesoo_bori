@@ -258,7 +258,7 @@ function skillCard(id) {
     : tt('ui/menu.170', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), ch: E.ch, name: E.name, v2: E.desc(Math.max(1, lv)) });
   const evo2 = !F && SKILL_EVO2[id] && eOpen && !E2open ? tt('ui/menu.189', { ch: SKILL_EVO2[id].ch, name: SKILL_EVO2[id].name }) : '';
   const ic = F ? F.icon : eOn ? E.icon : s.icon;
-  return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}${F ? ' jfc' : ''}"${F ? ` style="--jc:${JOBS[jobOf(pd)].color}"` : ''}><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic])}"></div><div class="mid"><div class="nm">${F ? F.name : eOn ? E.name : s.name}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span>${F ? jobTag(jobOf(pd)) : ''}<span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}${evo2}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
+  return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}${F ? ' jfc' : ''}"${F ? ` style="--jc:${F.color || JOBS[jobOf(pd)].color}"` : ''}><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic])}"></div><div class="mid"><div class="nm">${F ? F.name : eOn ? E.name : s.name}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span>${F && !F.bori ? jobTag(jobOf(pd)) : ''}<span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}${evo2}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
 }
 /** 착용 세트 카드 (조각을 하나라도 가지면 보임) */
 function eqSetHtml(pd) {

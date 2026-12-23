@@ -85,6 +85,7 @@ export function autoTick(dt) {
   if (man) G.autoManT = 1.5; G.autoManT -= dt;
   if (G.autoManT > 0) { G.autoMove = null; G.autoAtk = false; return; }
   const P = G.P, w = G.st.weapon, throwW = w.style === 'throw';
+  const gz = G.fx.find(f => f.goto && f.t > 0.3); if (gz) { const dx = gz.goto.x - P.x, dy = gz.goto.y - P.y, d = Math.hypot(dx, dy); G.autoMove = d > 9 ? [dx / d, dy / d] : [0, 0]; G.autoAtk = G.enemies.some(e => !e.dead && e.spawnT <= 0 && Math.hypot(e.x - P.x, e.y - P.y) < w.reach + e.r); return; } // 들어가야 안전한 칸 (9장 분리수거)
   const dz = autoDanger(P); if (dz) { G.autoMove = towardMid(P, dz); G.autoAtk = false; return; }
   let tgt = null, td = 1e9, tk = 1e9;
   for (const e of G.enemies) {

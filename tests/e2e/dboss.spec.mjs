@@ -11,7 +11,7 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 8]);
+  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 9]);
   // 위쪽 보랏빛 문 → 에버랜드 광장 (따로 채널)
   await page.evaluate(() => { const D = G.plaza.doors[0]; G.P.x = D.x; G.P.y = D.y + 10; });
   await expect(page.locator('#doorGo')).toHaveText('에버랜드 광장으로');
@@ -74,7 +74,7 @@ test('보스 던전: 레벨 30 아래면 도전 못 함 · 로비 도전 탭 바
   expect(g.n).toBe(6); expect(g.gap).toBeGreaterThanOrEqual(12); expect(g.head).toBeGreaterThanOrEqual(5); expect(g.side).toBeGreaterThanOrEqual(10); expect(g.scroll).toBeLessThanOrEqual(1);
   await page.click('#tDg');
   await expect(page.locator('#tsheet .tsp:not([hidden])')).toHaveAttribute('data-nav', 'dg');
-  await expect(page.locator('#tsheet .tdg')).toHaveCount(8);
+  await expect(page.locator('#tsheet .tdg')).toHaveCount(9);
   const dg = await page.evaluate(() => { const b = [...document.querySelectorAll('.tdg')].map(x => x.getBoundingClientRect()), h = document.querySelector('#tDgBack').getBoundingClientRect(); return { head: b[0].top - h.bottom, side: b[0].left, col: b[1].left - b[0].right, row: b[2].top - b[0].bottom }; });
   expect(dg.head).toBeGreaterThanOrEqual(8); expect(dg.side).toBeGreaterThanOrEqual(10); expect(dg.col).toBeGreaterThanOrEqual(6); expect(dg.row).toBeGreaterThanOrEqual(6);
   await expect(page.locator('#tDboss')).toContainText('Lv30부터');
@@ -103,7 +103,7 @@ test('보스 던전 2: 희수 광장 오른쪽 문 → 바다낚시터 광장 �
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
   const dd = await page.evaluate(() => G.plaza.doors.map(d => [d.to, Math.round(d.x - G.world.gate.x), Math.round(d.y - G.world.gate.y)]));
-  expect(dd).toEqual([['ev', -80, 36], ['sea', 0, 36], ['ball', 80, 36], ['wed', -80, 102], ['snore', 0, 102], ['bill', 80, 102], ['robo', -42, 168], ['holi', 42, 168]]); // 12/15 문 6개 → 3개씩 두 줄, 12/22 셋째 줄 2개
+  expect(dd).toEqual([['ev', -80, 36], ['sea', 0, 36], ['ball', 80, 36], ['wed', -80, 102], ['snore', 0, 102], ['bill', 80, 102], ['robo', -80, 168], ['holi', 0, 168], ['bath', 80, 168]]); // 12/15 문 6개 → 3개씩 두 줄, 12/23 셋째 줄도 3개
   await page.evaluate(() => { const D = G.plaza.doors[1]; G.P.x = D.x; G.P.y = D.y + 10; });
   await expect(page.locator('#doorGo')).toHaveText('바다낚시터 광장으로');
   await page.click('#doorGo');
@@ -361,7 +361,7 @@ test('보스 던전 7: 희수 광장 셋째 줄 문 → 신혼집 광장 → 낚
   expect(await page.evaluate(() => G.pd.dboss.clr.robo)).toBe(1);
 });
 
-test('보스 던전 8: 희수 광장 셋째 줄 오른쪽 문 → 설날 마당 광장 → 명절 잔소리 대마왕 (Lv50 + 8장 클리어) · 이야기 · 질문 타임 · 한숨 · 클리어', async ({ page }) => {
+test('보스 던전 8: 희수 광장 셋째 줄 가운데 문 → 설날 마당 광장 → 명절 잔소리 대마왕 (Lv50 + 8장 클리어) · 이야기 · 질문 타임 · 한숨 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const C = z => ({ zone: z, cleared: 1 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: C(4), ch3: C(8), ch4: C(12), ch5: Object.assign(C(16), { sword: 1 }), ch6: C(20), ch7: C(25), ch8: { zone: 29, cleared: 0 } });
@@ -405,6 +405,51 @@ test('보스 던전 8: 희수 광장 셋째 줄 오른쪽 문 → 설날 마당 
   await expect(page.locator('#dbossResT')).toContainText('명절 잔소리 대마왕 클리어');
   await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('설날 마당 광장으로');
   expect(await page.evaluate(() => G.pd.dboss.clr.holi)).toBe(1);
+});
+
+test('보스 던전 9: 희수 광장 셋째 줄 오른쪽 문 → 눈 온 아파트 광장 → 목욕 대마왕 (Lv50 + 9장 클리어) · 거품 미끄럼 · 넘치는 물 빈 줄 · 회전 샤워 · 클리어', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const C = z => ({ zone: z, cleared: 1 });
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: C(4), ch3: C(8), ch4: C(12), ch5: Object.assign(C(16), { sword: 1 }), ch6: C(20), ch7: C(25), ch8: C(29), ch9: { zone: 33, cleared: 0 } });
+  await plazaIn(page);
+  await tap(page, '#tPlaza');
+  await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
+  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'bath'); G.P.x = D.x; G.P.y = D.y + 10; });
+  await expect(page.locator('#doorGo')).toHaveText('눈 온 아파트 광장으로');
+  await page.click('#doorGo');
+  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'bath' && G.plaza.ok, null, { timeout: 8000 });
+  expect(await page.evaluate(() => [G.zone, G.world.theme, !!G.bori])).toEqual([33, 'snow9', true]); // 광장에선 보리도 같이
+  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
+  await page.click('#doorGo');
+  await expect(page.locator('#dbossBody')).toContainText('9장 1번 클리어');
+  await expect(page.locator('[data-db="go"]')).toBeDisabled();
+  await page.evaluate(() => { G.pd.ch9.cleared = 1; saveGame(); dbossInfo('bath'); });
+  await expect(page.locator('[data-db="go"]')).toBeEnabled();
+  const gap = await page.evaluate(() => { const h = document.querySelector('#dboss .mhead').getBoundingClientRect(), b = document.querySelector('#dbossBody').firstElementChild.getBoundingClientRect(), p = document.querySelector('#dboss .panel').getBoundingClientRect(); return [b.top - h.bottom, b.left - p.left, p.right - b.right]; });
+  expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
+  await page.screenshot({ path: 'test-results/shots/dboss9-info.png' });
+  await page.click('[data-db="go"]');
+  await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 });
+  await page.waitForTimeout(1500); await page.evaluate(() => endCut());
+  await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([185000000, 6000, 0.12, '목욕 대마왕', 34]);
+  await page.evaluate(() => { window.__upd = update; window.update = () => { }; G.dboss.ult = { el: 0, next: 1e9, cur: null, half50: true, enr: true };
+    window.__pat = (ph, name) => { const L = DG9_PATS[ph], B = G.boss; B.hp = B.maxHp * [1, 0.5, 0.2][ph]; B.ph = ph; G.dboss.phase = ph; G.enemies = [B]; G.projs = []; G.fx = []; B.spawnT = 0; B.x = G.world.W / 2; B.y = 260; B.st = 'roam'; B.stT = 0; B.cyc = L.indexOf(name) - 1 + L.length; G.P.x = G.world.W / 2; G.P.y = 420; G.P.hp = G.st.hp; G.P.inv = 0; G.P.shield = 0; G.P.kbx = G.P.kby = 0; __upd(1 / 60); return B; }; });
+  // 거품 함정: 밟으면 쭉 미끄러지고 조금 아픔
+  const slip = await page.evaluate(() => { const B = __pat(0, 'soap'), n = G.fx.filter(f => f.k === 'soap9').length, f = G.fx.find(f => f.k === 'soap9'); B.stT = 99; for (let i = 0; i < 40; i++) __upd(1 / 60); G.P.x = f.x; G.P.y = f.y; G.P.inv = 0; B.slipT = 0; const y0 = G.P.y, x0 = G.P.x, h0 = G.P.hp; for (let i = 0; i < 30; i++) __upd(1 / 60); return [n, Math.hypot(G.P.x - x0, G.P.y - y0) > 12, G.P.hp < h0]; });
+  expect(slip[0]).toBeGreaterThanOrEqual(5); expect(slip.slice(1)).toEqual([true, true]);
+  // 물 넘친다: 빈 줄이면 안전, 아니면 크게 맞음
+  const flood = await page.evaluate(() => { const run = safe => { const B = __pat(1, 'flood'), L = B.lanes, w = L[0].w; let x = L[0].x; if (safe) for (let i = 0; i < 6; i++) { const q = 20 + w * (i + 0.5); if (!L.some(l => Math.abs(l.x - q) < 2)) x = q; } for (let i = 0; i < 200 && B.lanes; i++) { G.P.x = x; G.P.inv = 0; __upd(1 / 60); } return [L.length, Math.round((G.st.hp - G.P.hp) / G.st.hp * 100)]; }; return [run(true), run(false)]; });
+  expect(flood[0]).toEqual([4, 0]); expect(flood[1][1]).toBeGreaterThanOrEqual(18);
+  // 회전 샤워: 물줄기가 돌고, 닿으면 맞음
+  const jet = await page.evaluate(() => { const B = __pat(2, 'shower'), f = B.jf, a0 = f.ang[0], n = f.ang.length; for (let i = 0; i < 190; i++) { const a = f.ang[0]; if (f.live) { G.P.x = f.x + Math.cos(a) * 50; G.P.y = f.y + 8 + Math.sin(a) * 50; } __upd(1 / 60); } return [n, f.ang[0] !== a0, G.P.hp < G.st.hp]; });
+  expect(jet).toEqual([3, true, true]);
+  await page.evaluate(() => { __pat(1, 'drain'); G.P.inv = 99; for (let i = 0; i < 60; i++) __upd(1 / 60); renderGame(); }); await page.waitForTimeout(80); await page.screenshot({ path: 'test-results/shots/dboss9-drain.png' });
+  await page.evaluate(() => { window.update = __upd; G.P.inv = 99; G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
+  await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#dbossResT')).toContainText('목욕 대마왕 클리어');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('눈 온 아파트 광장으로');
+  expect(await page.evaluate(() => G.pd.dboss.clr.bath)).toBe(1);
 });
 
 test('보스 던전으로 데려가기: 안 가 본 던전 NEW · 도착하면 입장 창이 바로 · 장 클리어 화면 카드 · 레벨 30 알림', async ({ page }) => {

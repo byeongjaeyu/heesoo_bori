@@ -8,7 +8,8 @@ import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { MONS, SKILL_EVO, SKILL_EVO2, SKILLS, ZONES } from '../core/data.js';
 import { jobForm } from '../core/job.js';
-import { CH1_N, CHAPTERS, chCleared, isChLast, kidNow, setCurZone, skEvo2Open, skEvoOpen, zoneCh } from '../core/chapter.js';
+import { CH1_N, CHAPTERS, boriNow, chCleared, isChLast, kidNow, setCurZone, skEvo2Open, skEvoOpen, zoneCh, zoneNoBori } from '../core/chapter.js';
+import { boriEnter, boriHello } from './borimode.js';
 import { chFinish, chStageStory } from './chapter-flow.js';
 import { ENDING } from '../chapters/ch1.js';
 import { buildWorld } from '../draw/world.js';
@@ -90,18 +91,19 @@ function goNextZone() {
 }
 export function startZone(i) {
   G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.walk = null; G.husUsed = false;
+  G.state = 'trans'; // 로비(title)에서 바로 들어와도 보리 조종 판정(boriNow)이 맞게
   G.zone = i; setCurZone(G.pd, i); G.world = buildWorld(i); const W = G.world; G.autoExitSaid = false; G.autoNoFood = false; evoNotice(G.pd);
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = false; G.bossDefeated = false; G.boss = null; G.exitOpen = false; G.spawnT = 1.5; G.ult = null;
-  G.P = null; calcStats(); G.P = newPlayer(W.start.x, W.start.y); G.P.fy = -1; G.P.dir = 'up'; if (gritN(G.pd)) calcStats();
-  const CHD = CHAPTERS[zoneCh(i)]; G.bori = G.pd.boriJoined && !CHD.noBori ? newBori(W.start.x + 14, W.start.y + 3) : null; buddySpawn(); // 5장 어린 시절엔 보리가 없음
+  G.P = null; calcStats(); G.P = newPlayer(W.start.x, W.start.y); G.P.fy = -1; G.P.dir = 'up'; if (gritN(G.pd) || boriNow()) calcStats();
+  const CHD = CHAPTERS[zoneCh(i)]; G.bori = G.pd.boriJoined && !zoneNoBori(i) ? newBori(W.start.x + 14, W.start.y + 3) : null; boriEnter(); buddySpawn(); // 5장 어린 시절·9장 앞의 세 곳엔 보리가 없음
   for (let k = 0; k < 5; k++) { const e = spawnAround(wpick(ZONES[i].mons), 140, 260); if (e) e.spawnT = 0; }
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 12 - VH / 2, 0, Math.max(0, W.H - VH));
   G.state = 'play'; playBgm('field'); showHUD(true); saveGame();
   { const L = loopLv(), RL = chCleared(G.pd, i); banner(RL ? tt('play/zone.13', { v1: RL + 1, sub: ZONES[i].sub }) : ZONES[i].sub, ZONES[i].name, 'stage'); if (L && i === 0) setTimeout(() => { if (G.state === 'play' && !G.pvp) loopIntro(L); }, 1700); }
   if (CHD.onZone) { CHD.onZone(G.pd, i); calcStats(); } // 장별 입장 처리 (5장: STAGE 3 에서 나무자재 → 나무칼)
-  { const st = zoneCh(i) > 1 && chStageStory(i); if (st) { saveGame(); playCut(st, () => { G.state = 'play'; showHUD(true); playBgm('field'); }); } }
-  if (!G.pd.boriJoined && !CHD.noBori) { if (G.pd.lv >= 3) G.pendingEvent = 'bori'; else setTimeout(() => { if (G.state === 'play' && !G.pd.boriJoined) bubble(G.P, tt('play/zone.14'), 2.6); }, 1800); }
+  { const st = zoneCh(i) > 1 && chStageStory(i); if (st) { saveGame(); playCut(st, () => { G.state = 'play'; showHUD(true); playBgm('field'); boriHello(); }); } else setTimeout(() => { if (G.state === 'play') boriHello(); }, 2600); }
+  if (!G.pd.boriJoined && !zoneNoBori(i)) { if (G.pd.lv >= 3) G.pendingEvent = 'bori'; else setTimeout(() => { if (G.state === 'play' && !G.pd.boriJoined) bubble(G.P, tt('play/zone.14'), 2.6); }, 1800); }
 }
 /** 자동 부활: 몇 초 뒤·몇 분 안에 몇 번 쓰러지면 자동사냥을 멈출지 */
 export const AUTO_REVIVE = { sec: 3, max: 5, win: 600 };
@@ -121,7 +123,7 @@ export function playerDie() {
 export function respawn() {
   const pd = G.pd, W = G.world; const nov = novice(), lost = G.inf || nov ? 0 : Math.floor(pd.gold * 0.1); pd.gold -= lost; if (nov) calcStats(); // 처음 1장: 골드 안 잃음 + 오기 반영
   G.P.x = W.start.x; G.P.y = W.start.y; G.P.hp = G.st.hp; G.P.mp = G.st.mp; G.P.inv = 2; G.P.kbx = G.P.kby = 0;
-  if (G.bori) { G.bori.x = G.P.x + 14; G.bori.y = G.P.y + 3; G.bori.zoom = null; }
+  if (G.bori) { G.bori.x = G.P.x + 14; G.bori.y = G.P.y + 3; G.bori.zoom = null; } if (G.heeF) { G.heeF.x = G.P.x - 16; G.heeF.y = G.P.y + 5; } G.P.scare = 0; G.P.zoomB = null; G.P.cone9 = 0; if (G.boss) G.boss.under = 0;
   G.projs = []; for (const e of G.enemies) if (!e.boss && Math.hypot(e.x - G.P.x, e.y - G.P.y) < 140) e.gone = true;
   if (G.boss && !G.inf) { if (!nov) G.boss.hp = G.boss.maxHp; G.boss.st = 'idle'; G.boss.x = W.W / 2; G.boss.y = 290; G.boss.hopY = 0; }
   G.state = 'play'; if (lost) toast(tt('play/zone.17', { lost }), 'sub');
@@ -180,9 +182,9 @@ function husbandSave() {
   for (const e of G.enemies) if (!e.dead && !e.boss && Math.hypot(e.x - P.x, e.y - P.y) < 50) { const a = Math.atan2(e.y - P.y, e.x - P.x); e.kbx = Math.cos(a) * 160; e.kby = Math.sin(a) * 160; e.stun = Math.max(e.stun, 0.8); }
   const kid = kidNow(); // 5장 어린 시절엔 오빠 대신 아빠가 달려옴
   G.fx.push({ k: kid ? 'dad' : 'hus', x: P.x - 16, y: P.y, t: 0, dur: 1.6 }); G.fx.push({ k: 'ring', x: P.x, y: P.y - 8, r: 50, col: '#7ec8ff', t: 0, dur: 0.6 });
-  G.shake = 5; sfx('lvl'); word(P.x, P.y - 34, kid ? tt('play/zone.49') : tt('play/zone.43'), '#7ec8ff', 1.6);
+  G.shake = 5; sfx('lvl'); word(P.x, P.y - 34, kid ? tt('play/zone.49') : boriNow() ? tt('play/zone.61') : tt('play/zone.43'), '#7ec8ff', 1.6);
   bubble(P, kid ? choice([tt('play/zone.50'), tt('play/zone.51'), tt('play/zone.52')]) : choice([tt('play/zone.44'), tt('play/zone.45'), tt('play/zone.46')]), 1.8);
-  toast(kid ? tt('play/zone.53', { v1: lv >= 2 ? 60 : 30, v2: lv >= 2 ? tt('play/zone.47') : '' }) : tt('play/zone.48', { v1: lv >= 2 ? 60 : 30, v2: lv >= 2 ? tt('play/zone.47') : '' }), 'lvl');
+  toast(kid ? tt('play/zone.53', { v1: lv >= 2 ? 60 : 30, v2: lv >= 2 ? tt('play/zone.47') : '' }) : boriNow() ? tt('play/zone.62', { v1: lv >= 2 ? 60 : 30 }) : tt('play/zone.48', { v1: lv >= 2 ? 60 : 30, v2: lv >= 2 ? tt('play/zone.47') : '' }), 'lvl');
   return true;
 }
 

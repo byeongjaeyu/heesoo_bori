@@ -15,6 +15,8 @@ import { tt } from '../sys/i18n.js';
 import { skEvo, skEvoOpen } from '../core/chapter.js';
 import { JF_COL, jobForm } from '../core/job.js';
 import { jobFormCast, jobUltStart, jobUltTick } from './jobform.js';
+import { boriCast, boriUltStart, boriUltTick } from './borimode.js';
+import { BORI_COL } from '../core/bori.js';
 
 /** 「배우기」라고 쓰인 스킬 버튼을 누르면 그 자리에서 배움 (12/22, 예전엔 경고만 나와서 메뉴를 찾아야 했음) */
 export function learnNow(id) {
@@ -31,7 +33,8 @@ export function trySkill(id) {
   P.mp -= S.mp; P.cds[id] = S.cd(lv) * ((G.st && G.st.cdMul) || 1); P.idleT = 0;
   const keepAtk = G.st.atk, form = jobForm(G.pd, id), ev = skEvoOpen(G.pd, id); G.st.atk = Math.round(keepAtk * (G.st.skillMul || 1));
   try {
-    if (form && id === 'menhera') { CAST.menhera(lv); jobUltStart(ev); } // 직업 필살기 (12/22, play/jobform.js)
+    if (form && form.bori) { if (id === 'menhera') { CAST.menhera(lv); boriUltStart(ev); } else boriCast(id, lv, ev); } // 9장 마지막: 보리 기술 (play/borimode.js)
+    else if (form && id === 'menhera') { CAST.menhera(lv); jobUltStart(ev); } // 직업 필살기 (12/22, play/jobform.js)
     else if (form) jobFormCast(id, lv, ev);
     else (skEvo(G.pd, id) && EVO_CAST[id] ? EVO_CAST[id] : CAST[id])(lv);
   } finally { G.st.atk = keepAtk; }
@@ -105,7 +108,8 @@ export function evoUpdate(dt) {
 }
 export function updateUlt(dt) {
   const U = G.ult; U.t += dt;
-  if (U.t < 0.95) { G.shake = Math.max(G.shake || 0, 1 + U.t * 3); if (Math.random() < dt * 40) { const a = rand(0, 6.28), r = rand(40, 90), P = G.P; G.parts.push({ x: P.x + Math.cos(a) * r, y: P.y - 10 + Math.sin(a) * r * 0.7, vx: -Math.cos(a) * r * 1.4, vy: -Math.sin(a) * r, life: 0.6, max: 0.6, col: choice(U.job ? JF_COL[U.job] : U.evo ? ['#ff3a6a', '#7a2fc0'] : ['#b45cff', '#ff7ab8']), sz: 2, grav: 0 }); } } // 모으기: 화면 떨림·기운이 희수에게 빨려 듦
+  if (U.t < 0.95) { G.shake = Math.max(G.shake || 0, 1 + U.t * 3); if (Math.random() < dt * 40) { const a = rand(0, 6.28), r = rand(40, 90), P = G.P; G.parts.push({ x: P.x + Math.cos(a) * r, y: P.y - 10 + Math.sin(a) * r * 0.7, vx: -Math.cos(a) * r * 1.4, vy: -Math.sin(a) * r, life: 0.6, max: 0.6, col: choice(U.bori ? BORI_COL : U.job ? JF_COL[U.job] : U.evo ? ['#ff3a6a', '#7a2fc0'] : ['#b45cff', '#ff7ab8']), sz: 2, grav: 0 }); } } // 모으기: 화면 떨림·기운이 희수에게 빨려 듦
+  if (U.bori) { boriUltTick(U); if (U.t >= U.dur) G.ult = null; return; }
   if (U.job) { jobUltTick(U, dt); if (U.t >= U.dur) G.ult = null; return; } // 직업 필살기는 차례표대로 (play/jobform.js)
   if (!U.applied && U.t >= 0.95) {
     U.applied = true; G.shake = 9; G.flash = 0.2;

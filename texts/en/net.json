@@ -540,5 +540,8 @@
  "net/pvp.64": "<div class=\"pvm\"><img src=\"{v1}\" alt=\"\"><div class=\"pvmb\"><div class=\"pvtags\">{v2}{v3}</div><b>{v4}</b><small>Lv.{v5}{v6} · Power {power}</small><div class=\"pvodd\">{v7}<span><span class=\"up\">Win +{win}</span> · <span class=\"dn\">Lose {lose}</span></span></div></div><button class=\"btn pk\" data-pv=\"fight\" data-i=\"{i}\">Fight</button></div>",
  "net/pvp.81": "<span class=\"{v1}\"><small>{t}s</small><b>{v3}</b><small>Winner HP {h}%</small></span>",
  "net/pvp.92": "<button class=\"pvdef\" data-t=\"log\"><img src=\"{v1}\" alt=\"\"><span><b>Challenged {n} times this week</b><small>You held off {held}</small></span>{v2}</button>",
- "net/pvp.93": "<div class=\"pvp1\"><img src=\"{v1}\" alt=\"\"><span><b>{v2}</b><small>{v3}</small></span><button class=\"btn wh\" data-pv=\"free\" data-i=\"{i}\">Practice</button></div>"
+ "net/pvp.93": "<div class=\"pvp1\"><img src=\"{v1}\" alt=\"\"><span><b>{v2}</b><small>{v3}</small></span><button class=\"btn wh\" data-pv=\"free\" data-i=\"{i}\">Practice</button></div>",
+ "net/plaza.70": "To Snowy Apartments Plaza",
+ "net/plaza.71": "Snowy Apartments Plaza",
+ "net/plaza.72": "Boss Gate · Bath Overlord"
 }

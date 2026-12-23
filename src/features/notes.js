@@ -14,6 +14,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-23e', date: tt('features/notes.172'), items: [ // 12/23 9장 + 9번 보스 던전
+    ['story', tt('features/notes.173'), tt('features/notes.174')],
+    ['walk', tt('features/notes.175'), tt('features/notes.176')],
+    ['boss', tt('features/notes.177'), tt('features/notes.178')]
+  ] },
   { v: '2026-12-23d', date: tt('features/notes.153'), items: [ // 12/23 이야기 다듬기 · 배경 다시 그리기
     ['photo', tt('features/notes.168'), tt('features/notes.169')],
     ['map', tt('features/notes.170'), tt('features/notes.171')]

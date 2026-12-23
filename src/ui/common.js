@@ -8,6 +8,7 @@ import { B2PAL, BORI2, SPR2 } from '../draw/sprites2.js';
 import { ICONURL, iconURL, mkCanvas } from '../draw/sprite.js';
 import { cosOn } from '../core/costume.js';
 import { heeLook } from '../draw/hee2.js';
+import { folkPaint } from '../draw/folk.js';
 import { G } from '../core/state.js';
 import { boriSpr, broSpr, dadSpr, heeSet, husSpr, kidSet, momSpr, papaSpr } from '../draw/render.js';
 import { kidNow } from '../core/chapter.js';
@@ -31,6 +32,8 @@ export function faceURL(who) {
   if (who === 'hee' || who === 'heePh') { const set = heeSet(), s = who === 'hee' ? set.down[0] : set.phone[0]; return hiURL('face2_' + who + JSON.stringify(heeLook(G.pd || (G.state === 'title' ? TITLE_PD : null))), s.n, 0, 0, 28, 32); }
   if (who === 'bori') { const s = boriSpr('sit'); return hiURL('face2_bori' + (cosOn(G.pd || (G.state === 'title' ? TITLE_PD : null), 'b') || (G.pd && G.pd.beq && G.pd.beq.bcloth) || ''), s.n, 0, 0, 24, 24); }
   if (who === 'hus') return hiURL('face2_hus', husSpr().n, 0, 0, 28, 32);
+  if (who === 'vet' || who === 'groom') return hiURL('face2_' + who, folkPaint(who === 'vet' ? 'vet' : 'groomer', 'f', 0), 0, 0, 28, 30);
+  if (who === 'bath') return iconURL('face_bath', MONSPR.bathtub);
   if (who === 'mon') return iconURL('face_mon', MONSPR.slime);
   if (who === 'master') return iconURL('face_master', MONSPR.mascot);
   if (who === 'kingbream') return iconURL('face_kingbream', MONSPR.kingbream);
@@ -46,4 +49,4 @@ export function faceURL(who) {
   if (who === 'nurse') return iconURL('face_nurse', [...HS.headF, ...HS.bodyF.slice(0, 4)], { C: '#ffffff', c: '#e0e0e8', N: '#ff7ab8', W: '#bfe6ff', w: '#9cc8e8', G: '#bfe6ff', g: '#9cc8e8', H: '#5a3a2a' });
   return '';
 }
-export const SPEAK = { bori2: { name: tt('ui/common.1'), face: 'bori2' }, cat: { name: tt('ui/common.2'), face: 'cat' }, nurse: { name: tt('ui/common.3'), face: 'nurse' }, somi: { name: tt('ui/common.4'), face: 'somi' }, hee: { name: tt('ui/common.5'), face: 'hee' }, heePh: { name: tt('ui/common.5'), face: 'heePh' }, bori: { name: tt('ui/common.1'), face: 'bori' }, hus: { name: tt('ui/common.6'), face: 'hus' }, kid: { name: tt('ui/common.5'), face: 'kid' }, dad: { name: tt('ui/common.8'), face: 'dad' }, bro: { name: tt('ui/common.9'), face: 'bro' }, mon: { name: tt('ui/common.7'), face: 'mon' }, master: { name: tt('ui/common.10'), face: 'master' }, kingbream: { name: tt('ui/common.11'), face: 'kingbream' }, bullpen: { name: tt('ui/common.12'), face: 'bullpen' }, cake: { name: tt('ui/common.13'), face: 'cake' }, snorer: { name: tt('ui/common.14'), face: 'snorer' }, cardbill: { name: tt('ui/common.15'), face: 'cardbill' }, robo: { name: tt('ui/common.16'), face: 'robo' }, nagk: { name: tt('ui/common.17'), face: 'nagk' }, mom: { name: tt('ui/common.18'), face: 'mom' }, papa: { name: tt('ui/common.19'), face: 'papa' }, sys: {} };
+export const SPEAK = { bori2: { name: tt('ui/common.1'), face: 'bori2' }, cat: { name: tt('ui/common.2'), face: 'cat' }, nurse: { name: tt('ui/common.3'), face: 'nurse' }, somi: { name: tt('ui/common.4'), face: 'somi' }, hee: { name: tt('ui/common.5'), face: 'hee' }, heePh: { name: tt('ui/common.5'), face: 'heePh' }, bori: { name: tt('ui/common.1'), face: 'bori' }, hus: { name: tt('ui/common.6'), face: 'hus' }, kid: { name: tt('ui/common.5'), face: 'kid' }, dad: { name: tt('ui/common.8'), face: 'dad' }, bro: { name: tt('ui/common.9'), face: 'bro' }, mon: { name: tt('ui/common.7'), face: 'mon' }, vet: { name: tt('ui/common.20'), face: 'vet' }, groom: { name: tt('ui/common.21'), face: 'groom' }, bath: { name: tt('ui/common.22'), face: 'bath' }, master: { name: tt('ui/common.10'), face: 'master' }, kingbream: { name: tt('ui/common.11'), face: 'kingbream' }, bullpen: { name: tt('ui/common.12'), face: 'bullpen' }, cake: { name: tt('ui/common.13'), face: 'cake' }, snorer: { name: tt('ui/common.14'), face: 'snorer' }, cardbill: { name: tt('ui/common.15'), face: 'cardbill' }, robo: { name: tt('ui/common.16'), face: 'robo' }, nagk: { name: tt('ui/common.17'), face: 'nagk' }, mom: { name: tt('ui/common.18'), face: 'mom' }, papa: { name: tt('ui/common.19'), face: 'papa' }, sys: {} };

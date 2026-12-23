@@ -62,6 +62,10 @@ export const curZone = pd => { const c = pd.chap || 1; return c > 1 && chOpen(pd
 export function setCurZone(pd, z) { const c = zoneCh(z); if (c === 1) pd.zone = z; else chOf(pd, c).zone = z; pd.chap = c; }
 /** 지금 어린 시절 장(5장 `kid`) 필드에 있는지 — 어린 희수 그림·나무자재 추억 보정·아빠가 일으켜 주기. 컷신·로비·다른 모드에선 false */
 export const kidNow = () => { if (!G.world || G.inf || G.tower || G.dboss || G.pvp || G.raid || G.plaza || G.walk || ['title', 'lobbyMenu', 'end', 'cut'].includes(G.state)) return false; const ch = CHAPTERS[zoneCh(G.zone || 0)]; return !!(ch && ch.kid); };
+/** 지금 보리를 직접 움직이는 스테이지인지 (9장 마지막, zones 의 asBori) — G.P 가 보리로 그려지고 기술·공격이 보리 것(play/borimode.js). V2 는 자기 희수 그림을 써서 끔 */
+export const boriNow = () => { if (IS_V2 || !G.P || !G.world || G.inf || G.tower || G.dboss || G.pvp || G.raid || G.plaza || G.walk || ['title', 'lobbyMenu', 'end'].includes(G.state)) return false; const z = ZONES[G.zone || 0]; return !!(z && z.asBori); };
+/** 보리가 같이 안 다니는 스테이지: 장 전체(5장 noBori) · 스테이지 하나(9장 앞의 세 곳) · 보리를 직접 움직이는 곳 */
+export const zoneNoBori = i => { const z = ZONES[i] || {}; return !!((CHAPTERS[zoneCh(i)] || /** @type {any} */ ({})).noBori || z.noBori || (z.asBori && !IS_V2)); };
 export const zoneTitle = (pd, z) => { const c = chCleared(pd, z); return (c ? tt('core/chapter.1', { v1: c + 1 }) : '') + ZONES[z].name; };
 
 /** 스킬 진화형을 쓸 수 있는지 (그 장 1번 클리어) */

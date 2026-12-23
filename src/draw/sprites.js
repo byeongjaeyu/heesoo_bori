@@ -1360,3 +1360,42 @@ ICONS.sn_sikhye = ['..KKKKKKK..', '..KWWWWWK..', '..KmmmmmK..', '..KmIImmK..', '
 ICONS.sn_bottle = ['....KKK....', '....KuK....', '...KKKKK...', '..KLLLLLK..', '..KLeLLLK..', '..KUUUUUK..', '..KUOUUUK..', '..KUUUUUK..', '..KUUUUuK..', '...KKKKK...'];
 ICONS.sn_dal = ['..KKKKKKK..', '.KFFFFFFFK.', 'KFFFfFfFFFK', 'KFFfFfFfFFK', 'KFFfFFFfFFK', 'KFFFfFfFFFK', '.KFFFfFFFK.', '..KKKKKKK..', '....KbK....', '....KbK....'];
 ICONS.stamp9 = ['...KKKKKKK...', '..KRRRRRRRK..', '.KRROOROORRK.', 'KRRROOROORRRK', 'KROORRRRROORK', 'KROOROOOROORK', 'KRRROOOOORRRK', 'KRRROOOOORRRK', '.KRRROOORRRK.', '..KRRRRRRRK..', '...KKKKKKK...'];
+
+// ---------- 9장 몬스터 (보리의 비밀 외출 · 눈 온 아파트 / 애견 미용실 / 동물병원 / 뒷산 보물 창고, 12/23) ----------
+Object.assign(MONSPR, {
+  pbot9: padRows(['...KKK...', '...KuK...', '..KKKKK..', '..KLLOK..', '.KLLLLOK.', '.KUUUUUK.', '.KeEUeEK.', '.KUUMUUK.', '.KLLLLOK.', '..KLLLK..', '.KLLLLLK.', '.KKKKKKK.']),
+  cbox9: padRows(['.KK.....KK.', 'KFFK...KFFK', 'KFfFKKKFfFK', '.KKfffffKK.', '.KFFFFFFFK.', '.KFeEFeEFK.', '.KFFFMFFFK.', '.KAAAAAAAK.', '.KFFFFFFFK.', '.KfffffffK.', '.KKKKKKKKK.']),
+  snowb9: padRows(['...KKKKK...', '.KKeeeeeKK.', '.KeeeeeeeK.', 'KeeEeeeEeeK', 'KeeEeeeEeoK', 'Keee333eeoK', 'KeeeeKeeeoK', 'KoeeeeeeooK', '.KoeeeeooK.', '.KKoooooKK.', '...KKKKK...']),
+  vinyl9: padRows(['.KK....KK.', 'KWK....KWK', 'KWKKKKKKWK', '.KWWWWWWK.', 'KWeEWWeEWK', 'KWWWWWWWWK', 'KWRRMMRRWK', 'KWWRRRRWWK', '.KwWWWWwK.', '..KwKKwK..', '...K..K...']),
+  dryer9: padRows(['.KKKKKKK...', 'KQIQQQQQKK.', 'KQeEQeEQqXK', 'KQQQMQQQqXK', 'KqqqqqqqKK.', '.KKKQqKK...', '...KQqK....', '...KQqK....', '...KAaK....', '...KKKK....']),
+  snip9: padRows(['KK.......KK', 'KGK.....KgK', '.KGK...KgK.', '..KGK.KgK..', '...KGKgK...', '....KAK....', '..KKKKKKK..', '.KUeEUeEUK.', '.KUUKMKUUK.', '.KUUK.KUUK.', '..KK...KK..']),
+  foam9: padRows(['....KKKK...', '..KKOOOOK..', '.KOOOOOOOK.', '.KOLOOOOOKK', 'KOOeEOOeEOK', 'KOOOOOOOOLK', 'KLOOOMMOOOK', 'KOOOOOOOLOK', '.KOLOOOOOK.', '..KKKKKKK..']),
+  fur9: padRows(['..K.K.KK.K.', '.KFKFKFFKFK', 'KFFfFFFfFFK', '.KFFmFFFfK.', 'KFeEFFFeEFK', 'KfFFFMMFFfK', '.KFFfFFFFK.', 'KFfFFFfFFFK', '.KFKFFKFFK.', '..K.KK.KK..']),
+  scale9: padRows(['.KKKKKKKKK.', 'KGGGGGGGGGK', 'KGKKKKKKKGK', 'KGK1X1X1KGK', 'KGKKKKKKKGK', 'KGeEGGGeEGK', 'KGGGGMGGGGK', 'KgggggggggK', '.KKKKKKKKK.', '..KK...KK..']),
+  steth9: padRows(['KK......KK', 'KXK....KXK', '.KXK..KXK.', '..KXKKXK..', '...KXXK...', '...KXXK...', '..KKKKKK..', '.KGLLLLGK.', 'KGeELLeEGK', 'KGLLMMLLGK', '.KGLLLLgK.', '..KKKKKK..']),
+  shot9: padRows(['....g....', '....g....', '...KKK...', '.KKOOOKK.', '.KOOOOOK.', '.KeEOeEK.', '.KOOMOOK.', '.KTTTTTK.', '.KTTTTTK.', '.KKKKKKK.', '...KGK...', '..KKKKK..']),
+  treat9: padRows(['.KK.....KK.', 'KDDK...KDDK', 'KDDDKKKDDDK', '.KDDDDDDDK.', '.KDeEDeEDK.', '.KDDDMDDDK.', '.KDDRReeDK.', 'KDDDKKKDDDK', 'KDdK...KDdK', '.KK.....KK.']),
+  mole9: padRows(['...KKKKK...', '..KDDDDDK..', '.KDDDDDDDK.', '.KDEDDDEDK.', '.KDDBBBDDK.', 'KYDDBTBDDYK', 'KYKDeeeDKYK', '.KDDDDDDDK.', '.KdddddddK.', 'KfFfFfFfFfK', '.KKKKKKKKK.']),
+  crow9: padRows(['...KKKK....', '..KPPPPK...', '.KPeEPPPK..', 'KAAPPPPPPK.', 'KLKPPP44PPK', '.K.KP4444PK', '....KP444PK', '.....KKPPPK', '.....a.KKKK']),
+  pine9: padRows(['....KK....', '...KeeK...', '..KeeeeK..', '.KDeDeeDK.', 'KDdDDDDdDK', 'KDeEDDeEDK', 'KdDDMMDDdK', 'KDdDDDDdDK', '.KDdDDdDK.', '..KKddKK..', '....KK....']),
+  stump9: padRows(['..KKKKKKK..', '.KeeeeeeeK.', 'KeYyYYYyYeK', 'KDKKKKKKKDK', 'KDDDDDDDDDK', 'KDeEDDDeEDK', 'KdDDDMDDDdK', 'KDDdDDDdDDK', 'KdKDDKDDKdK', '.K.KK.KK.K.']),
+  recybin: padRows(['..KKK..KKKK..KK..', '.KLLK.KFFfK.KGGK.', '.KLUKKKFFfKKKGgK.', 'KKKKKKKKKKKKKKKKK', 'KUUUUKAAAAAK1111K', 'KUeeUKAeeeAK1ee1K', 'KUUUUKAAAAAK1111K', 'KUKKUUAAAAA11KK1K', 'KUeEKUAAAAA1KeE1K', 'KUEEUUAAAAA11EE1K', 'KUUUKKKKKKKKK111K', 'KuUUKRRRRRRRK112K', 'KuuUKKKKKKKKK122K', 'KuuuuKaaaaaK2222K', 'KKKKKKKKKKKKKKKKK', '.KXK...KXK...KXK.', '.KKK...KKK...KKK.']),
+  hooddryer: padRows(['....KKKKKKKK......', '..KKQQQQQQQQKK....', '.KQIIQQQQQQQQQK...', 'KQIQQQQQQQQQQQqK..', 'KQKKQQQQQQKKQQqKKK', 'KQQKKQQQQKKQQQqXXK', 'KQQeEQQQQeEQQQqXAK', 'KQQEEQQQQEEQQQqXXK', 'KQQKKKKKKKKQQQqXAK', 'KqQKRRTTRRKQQqqXXK', '.KqQKKKKKKQQqqKKKK', '..KKqqqqqqqqKK....', '....KKKQqKKK......', '......KQqK........', '.....KQQqK........', '.....KAAaK........', '......KKK.........']),
+  neckcone: padRows(['KKKKKKKKKKKKKKKKKK', 'KOLLLLLLLLLLLLLLOK', '.KOKKKKKKKKKKKKOK.', '.KOKPPPPPPPPPPKOK.', '.KOKAKPPPPPPKAKOK.', '..KOKAAPPPPAAKOK..', '..KOKAEAPPAEAKOK..', '..KOKPAAPPAAPKOK..', '..KOKPPPPPPPPKOK..', '...KOKRRRRRRKOK...', '...KOKeKeeKeKOK...', '...KOKKKKKKKKOK...', '...KLOOOOOOOOLK...', '....KLLLLLLLLK....', '....KKUUUUUUKK....', '.....KuKKKKuK.....', '.....KKK..KKK.....']),
+  moleking9: padRows(['.....KKKKKKKK.....', '...KKDDDDDDDDKK...', '..KDDDDDDDDDDDDK..', '.KDDDDDDDDDDDDDDK.', '.KDKKDDDDDDDDKKDK.', '.KDDKKDDDDDDKKDDK.', '.KDDeEDBBBBDeEDDK.', '.KDDEEDBTTBDEEDDK.', '.KDDDKKKKKKKKDDDK.', 'KYKDDKeKeeKeKDDKYK', 'KYYKDDKKKKKKDDKYYK', '.KYKDDDDDDDDDDKYK.', '..KKDmmmmmmmmDKK..', '...KDmALmmRmmDK...', '...KdmmmmmmmmdK...', '..KfFfFfFfFfFfFK..', '..KKKKKKKKKKKKKK..']),
+  // 산책 나온 강아지 (장면·지나가는 사람용 — 몬스터 아님, 때리지 않음)
+  poodle9: padRows(['..KKK.......', '.KYYYK......', 'KYYYYYK..KK.', 'KYEYYYK.KYYK', 'EYYYYYKKKYYK', '.KKYYYYYYKK.', '..KYYYYYYK..', '..KyYYYYyK..', '..KYKKKyYK..', '..KYK..KYK..', '.KYYK.KYYK..', '.KKK..KKK...']),
+  bigdog9: padRows(['...KKKK.........', '..KbbbbKK.......', '.KbEbbbbnK......', 'EbbbbbbnnK......', '.bbbbbbbKKKKKK.K', '.KKTKbbbbbbbbbKb', '...KbbbbbbbbbbbK', '...KbbbbbbbbbbK.', '...KnbbbbbbbbnK.', '...KbbKKKKKbbnK.', '...KbK....KbbK..', '...KbK....KbK...', '..KbbK...KbbK...', '..KKK....KKK....'])
+});
+// ---------- 보스 던전 9 · 목욕 대마왕 (12/23): 거품 가득 성난 욕조 + 샤워기 ----------
+MONSPR.bathtub = padRows(['.KKKK.............', 'KGGGGK....KKK.....', 'KGKKGK..KKOOOKK...', 'KGK.KKKKOOOLOOOKK.', 'KgK.KOOOOLOOOOOOOK', '.L.KOOLOOOOOOLOOOK', 'KKKKKKKKKKKKKKKKKK', 'KOOOOOOOOOOOOOOOOK', 'KKKKKKKKKKKKKKKKKK', '.KOKKOOOOOOOOKKOK.', '.KOOKKOOOOOOKKOOK.', '.KOOeEOOOOOOeEOOK.', '.KoOEEOOOOOOEEOoK.', '.KoOOKKKKKKKKOOoK.', '.KooOKRRRRRRKOooK.', '..KooKKKKKKKKooK..', '..KKooooooooooKK..', '..KAaK......KAaK..', '..KKKK......KKKK..']);
+// 브러시 · 윷가락 · 샤워기 · 양머리 수건 · 때밀이 장갑 아이콘 / 보리 기술 아이콘 (12/23)
+ICONS.brush9 = ['........KK.', '.......KQK.', '......KQqK.', '.....KQqK..', '..KKKKqK...', '.KDDDDK....', 'KDeDeDDK...', 'KDDeDeDK...', 'KDeDeDdK...', '.KDddDK....', '..KKKK.....'];
+ICONS.yut9 = ['.......KKK.', '......KYYYK', '.....KYXYK.', '....KYXYK..', '...KYXYK...', '..KYXYK....', '.KYXyK.....', 'KYYyK......', '.KKK.......'];
+ICONS.shower9 = ['....KKKKK..', '..KKGGGGGK.', '.KGGKKKKKGK', '.KGK.L.L.K.', 'KGgK..L.L..', 'KGgK.L.L...', 'KUuK.......', 'KUuK.......', 'KUuK.......', '.KKK.......'];
+ICONS.i_towel = ['.KKK...KKK.', 'KeeeKKKeeeK', 'KeKeeeeeKeK', 'KeeeeeeeeeK', '.KCCCCCCCK.', '.KeeeeeeeK.', '..KKKKKKK..'];
+ICONS.bk_bite = ['..KKKKKKK..', '.KRRRRRRRK.', 'KReRRRRReRK', 'KReeRRReeRK', 'KRReKKKeRRK', 'KRRKKKKKRRK', 'KRReKKKeRRK', 'KReeRRReeRK', '.KRRTTTRRK.', '..KKKKKKK..'];
+ICONS.bk_zoom = ['.......KK.KK', 'UUU....KFKFK', '....KKKKFFFK', 'UU.KFFFFFEFK', '..KFFFFFFFeE', 'UUKFmmmmFKK.', '..KFKKKKFK..', 'U.KFK..KFK..', '.KFK....KFK.', '..K......K..'];
+ICONS.bk_bark = ['.KK..KK....', '.KFKKFK...R', '.KFFFFFK.R.', 'KFRFFFeeK..', 'KFFFFKKKK.R', 'KFFFKTTK.RR', 'KFFFKTTTK.R', '.KFFFKKK...', '.KFFmmK..R.', '..KKKKK...R'];
+ICONS.bk_beg = ['..Q.....Q..', '.QQQ...QQQ.', '..Q.KKK.Q..', '...KFFFK...', '..KFFKFFK..', '..KFFKFFK..', '..KmmKmmK..', '..KmTKTmK..', '...KKKKK...'];
+ICONS.bk_giant = ['KKK.....KKK', 'KFFK...KFFK', 'KFFFKKKFFFK', 'KFFFFFFFFFK', 'KFRRFFFRRFK', 'KFFRRFRRFFK', 'KFmmKKKmmFK', 'KFmKKKKKmFK', 'KFmKeReRKFK', '.KFKKKKKFK.', '..KKKKKKK..'];

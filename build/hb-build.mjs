@@ -15,10 +15,10 @@ export const ORDER = [
   'sys/i18n', 'draw/sprites', 'draw/sprites2',
   'sys/dom', 'core/util', 'core/rules', 'core/events', 'draw/sprite', 'sys/audio', 'sys/input',
   'draw/hee2', 'draw/costume', 'draw/folk', 'draw/scenery', 'core/data', 'core/costume', 'core/chapter', 'play/chapter-flow',
-  'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6', 'chapters/ch7', 'chapters/ch8', 'chapters/dg1', 'chapters/dg2', 'chapters/dg3', 'chapters/dg4', 'chapters/dg5', 'chapters/dg6', 'chapters/dg7', 'chapters/dg8', 'core/walk', 'chapters/walk9',
+  'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6', 'chapters/ch7', 'chapters/ch8', 'chapters/ch9', 'chapters/dg1', 'chapters/dg2', 'chapters/dg3', 'chapters/dg4', 'chapters/dg5', 'chapters/dg6', 'chapters/dg7', 'chapters/dg8', 'chapters/dg9', 'core/walk', 'chapters/walk9',
   'draw/deco', 'draw/world', 'draw/arena', 'core/refine', 'features/refine',
-  'core/state', 'core/save', 'core/items', 'play/player', 'play/skills', 'play/jobskill', 'play/jobform', 'play/bori', 'core/loop', 'core/novice', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'core/coupon', 'play/zone', 'play/fx',
-  'core/job', 'core/duel', 'features/job', 'draw/render', 'draw/jobfx',
+  'core/state', 'core/save', 'core/items', 'play/player', 'play/skills', 'play/jobskill', 'play/jobform', 'play/borimode', 'play/bori', 'core/loop', 'core/novice', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'core/coupon', 'play/zone', 'play/fx',
+  'core/job', 'core/bori', 'core/duel', 'features/job', 'draw/render', 'draw/jobfx', 'draw/ch9fx',
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'ui/lobby', 'ui/lobbyact', 'features/forge',
   'play/duel', 'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/steps', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/pay', 'features/coupon', 'features/goal', 'features/notes', 'features/momq', 'features/dadq',
@@ -28,9 +28,9 @@ export const BASE_URL = 'https://heesoo.online/';
 export const EDITIONS = {
   main: {
     forceEasy: false, out: 'index.html', title: '희수와 보리의 대모험 · 무료 도트 RPG 웹게임',
-    desc: '강아지 보리와 함께하는 무료 도트 액션 RPG 웹게임. 설치 없이 브라우저에서 바로! 놀이공원 대탈출부터 바다낚시터·야구장·결혼식·유럽 신혼여행·신혼집·명절까지 8장 스토리, 자동사냥·강화·PvP·월드 보스.',
+    desc: '강아지 보리와 함께하는 무료 도트 액션 RPG 웹게임. 설치 없이 브라우저에서 바로! 놀이공원 대탈출부터 바다낚시터·야구장·결혼식·유럽 신혼여행·신혼집·명절·보리의 비밀 외출까지 9장 스토리, 자동사냥·강화·PvP·월드 보스.',
     url: BASE_URL, img: BASE_URL + 'og.png',
-    noscript: '<h1>희수와 보리의 대모험</h1><p>아내 희수와 강아지 보리가 주인공인 무료 도트 액션 RPG 웹게임이에요. 휴대폰·PC 브라우저에서 설치 없이 바로 할 수 있어요.</p><ul><li>1장 놀이공원 대탈출 · 2장 바다낚시터 대소동 · 3장 야구장 직관 대소동 · 4장 결혼 대작전 · 5장 신혼여행 전날 밤의 꿈 · 6장 신혼여행 대작전(런던·파리·피렌체·로마) · 7장 신혼집 대소동(마트·대청소·부엌·낚시 대회) · 8장 명절 대작전(귀성길·전 부치기·친정·윷놀이)</li><li>자동사냥·방치 보상·장비 강화와 한계 돌파·재련·전직</li><li>PvP 아레나·랭킹·월드 보스·보스 타워·온라인 광장·경매장</li></ul><p>게임을 하려면 자바스크립트를 켜 주세요. <a href="' + BASE_URL + 'landing/">게임 소개 보기</a></p>'
+    noscript: '<h1>희수와 보리의 대모험</h1><p>아내 희수와 강아지 보리가 주인공인 무료 도트 액션 RPG 웹게임이에요. 휴대폰·PC 브라우저에서 설치 없이 바로 할 수 있어요.</p><ul><li>1장 놀이공원 대탈출 · 2장 바다낚시터 대소동 · 3장 야구장 직관 대소동 · 4장 결혼 대작전 · 5장 신혼여행 전날 밤의 꿈 · 6장 신혼여행 대작전(런던·파리·피렌체·로마) · 7장 신혼집 대소동(마트·대청소·부엌·낚시 대회) · 8장 명절 대작전(귀성길·전 부치기·친정·윷놀이) · 9장 보리의 비밀 외출(눈 온 아파트·애견 미용실·동물병원·뒷산 보물 창고)</li><li>자동사냥·방치 보상·장비 강화와 한계 돌파·재련·전직</li><li>PvP 아레나·랭킹·월드 보스·보스 타워·온라인 광장·경매장</li></ul><p>게임을 하려면 자바스크립트를 켜 주세요. <a href="' + BASE_URL + 'landing/">게임 소개 보기</a></p>'
   },
   onetouch: {
     forceEasy: true, out: 'onetouch/index.html', title: '보리 주세요 · 원터치 에디션',
@@ -185,7 +185,7 @@ export async function renderEdition(name, { globals = false } = {}) {
   // 12/21 사용자 「v2 이동 링크는 삭제」(디시 공개 전): 메인판에 넣던 V2 소개 모달·이동 버튼(src-v2/v1-v2-promo.js·css)을 더는 넣지 않음.
   // src-v2 파일은 그대로 둠(V2 는 사용자가 직접 작업 중). 다시 넣으려면 여기서 main 에디션일 때 두 파일을 init() 앞·css 뒤에 붙이면 됨.
   const font = e.v2 ? await buildV2FontCss(js + css + html) : await buildFontCss(js + css + html);
-  const jsG = js.replace("'use strict';\n", `'use strict';\nconst FORCE_EASY = ${e.forceEasy};\n`), jsE = globals ? jsG : wrapJs(jsG);
+  const jsG = js.replace("'use strict';\n", `'use strict';\nconst FORCE_EASY = ${e.forceEasy}, IS_V2 = ${!!e.v2};\n`), jsE = globals ? jsG : wrapJs(jsG);
   html = html.replace('/*@@FONT@@*/', () => font.css).replace('/*@@CSS@@*/', () => css).replace('/*@@JS@@*/', () => jsE);
   html = html.replace('<title>희수와 보리의 에버랜드 대탈출</title>', `<title>${e.title}</title>`);
   html = html.replace('<meta name="theme-color"', ogTags(e) + '<meta name="theme-color"');

@@ -406,5 +406,9 @@
  "ui/lobby.126": "End the walk? You keep the stamps and rewards so far",
  "ui/lobby.127": "Give up this challenge and leave?",
  "ui/lobby.128": "Leave the Halloween Party?",
- "ui/lobby.129": "You're fighting a boss. Go back to the lobby?"
+ "ui/lobby.129": "You're fighting a boss. Go back to the lobby?",
+ "ui/common.20": "Vet",
+ "ui/common.21": "Groomer",
+ "ui/common.22": "Bath Overlord",
+ "ui/lobby.130": "Bori is worn out and sat down.<br>Heesu is getting a treat out..."
 }

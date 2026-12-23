@@ -10,6 +10,7 @@ import { saveGame } from '../core/save.js';
 import { bubble, burst, dealDamage, hurtPlayer, updatePlayer } from './player.js';
 import { evoUpdate, trySkill, updateUlt } from './skills.js';
 import { autoFeed, updateBori } from './bori.js';
+import { boriModeUpdate } from './borimode.js';
 import { separateEnemies, updateEnemy } from './enemies.js';
 import { updateDrops } from './drops.js';
 import { quickFood } from './food.js';
@@ -81,6 +82,7 @@ export function update(dt) {
   if (G.state === 'play') { autoTick(dt); if (G.buddy) buddyUpdate(dt); } else { G.autoMove = null; G.autoAtk = false; }
   updatePlayer(dt);
   if (!frozen) {
+    boriModeUpdate(dt);
     updateBori(dt);
     for (const e of G.enemies) updateEnemy(e, dt);
     jobUpdate(dt); evoUpdate(dt); jobFormUpdate(dt); separateEnemies(); updateProjs(dt); if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.dboss) dbossUpdate(dt); else if (G.walk) walkUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
