@@ -3,6 +3,7 @@
 //   그림 하나 = art(이름, 칸 폭, 칸 높이, 배율, q => {...}). 화면 크기 = 칸 ÷ 2 (보스는 배율까지 넣은 크기로 그림: 이름 뒤에 '@')
 //   q.L(색, m => {...}, {…}) = 덩어리 하나: m 으로 모양을 찍으면 테두리·빛(왼쪽 위)·그늘(오른쪽 아래)을 알아서 넣음
 //   나머지(안 그린 것)는 예전 글자 도트(MONSPR)를 매끈하게 늘린 뒤 polish 로 빛·그늘만 얹음
+//   보스('@')는 희수·몬스터 옆에서 튀지 않게 그늘 한 겹만(빛·두 번째 그늘 없음), 얼굴은 q.face(콩알 눈 + 짧은 입) — 빨간 눈동자·송곳니·짙은 눈썹 쓰지 말 것
 import { mkCanvas } from './sprite.js';
 
 export const MK = '#2b1b24';
@@ -44,7 +45,7 @@ Mask.prototype = {
 };
 
 /** 그림판 하나 */
-function Pad(w, h) { this.w = w + MGN * 2; this.h = h + MGN * 2; this.c = new Array(this.w * this.h).fill(''); }
+function Pad(w, h, big) { this.big = big; this.w = w + MGN * 2; this.h = h + MGN * 2; this.c = new Array(this.w * this.h).fill(''); }
 Pad.prototype = {
   dot(x, y, c) { x = Math.round(x) + MGN; y = Math.round(y) + MGN; if (c && x >= 0 && y >= 0 && x < this.w && y < this.h) this.c[y * this.w + x] = c; },
   /** 네모 칠하기 (테두리·그늘 없음) */
@@ -55,15 +56,15 @@ Pad.prototype = {
     if (o.in) for (let i = 0; i < m.d.length; i++) if (!o.in.d[i]) m.d[i] = 0;
     let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m.d[y * w + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < x0) return m;
-    const sz = Math.min(x1 - x0 + 1, y1 - y0 + 1), sd = o.sd != null ? o.sd : Math.max(1, Math.round(sz * 0.15)), hd = o.hd != null ? o.hd : Math.max(1, Math.round(sz * 0.09));
-    const lo = o.lo != null ? o.lo : 0.24, hi = o.hi != null ? o.hi : 0.3, C1 = ramp(col, -lo), C2 = ramp(col, -lo * 1.8), CH = ramp(col, hi), ink = o.o != null ? o.o : MK, inner = ramp(col, -0.72);
+    const sz = Math.min(x1 - x0 + 1, y1 - y0 + 1), cap = this.big ? 3 : 99, sd = Math.min(cap, o.sd != null ? o.sd : Math.max(1, Math.round(sz * 0.15))), hd = Math.min(cap, o.hd != null ? o.hd : Math.max(1, Math.round(sz * 0.09)));
+    const lo = o.lo != null ? o.lo : this.big ? 0.18 : 0.24, hi = this.big ? 0 : o.hi != null ? o.hi : 0.3, C1 = ramp(col, -lo), C2 = ramp(col, -lo * 1.8), CH = ramp(col, hi), ink = o.o != null ? o.o : MK, inner = ramp(col, -0.72);
     if (ink) for (let y = Math.max(0, y0 - 1); y <= Math.min(h - 1, y1 + 1); y++) for (let x = Math.max(0, x0 - 1); x <= Math.min(w - 1, x1 + 1); x++) if (!m.d[y * w + x] && (m.has(x - 1, y) || m.has(x + 1, y) || m.has(x, y - 1) || m.has(x, y + 1))) this.c[y * w + x] = this.c[y * w + x] && this.c[y * w + x] !== MK ? inner : ink;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       if (!m.d[y * w + x]) continue; let c = col;
       if (!o.flat) {
         const gx = Math.max(1, Math.round(sd * 0.6)), s1 = !m.has(x + gx, y + sd) || !m.has(x, y + sd), s2 = sd >= 4 && (!m.has(x + Math.round(gx / 2), y + Math.round(sd / 2)) || !m.has(x, y + Math.round(sd / 2)));
         if (s2) c = C2; else if (s1) c = C1;
-        else if (!m.has(x - hd, y - hd) && (hd < 2 || m.has(x - 1, y - 1))) c = CH;
+        else if (hi && !m.has(x - hd, y - hd) && (hd < 2 || m.has(x - 1, y - 1))) c = CH;
       }
       this.c[y * w + x] = c;
     }
@@ -72,35 +73,39 @@ Pad.prototype = {
   /** 테두리 없는 덩어리 (무늬·얼룩) */
   F(col, fn, o) { return this.L(col, fn, Object.assign({ o: 0, flat: 1 }, o || {})); },
   /** 반짝이는 자리 */
-  G(x, y, rx, ry, c) { this.F(c || '#ffffff', m => m.e(x, y, rx, ry)); },
+  G(x, y, rx, ry, c) { if (this.big) { rx = Math.min(rx, 1.6); ry = Math.min(ry, 1.6); } this.F(c || '#ffffff', m => m.e(x, y, rx, ry)); },
   /** 콩알 눈 한 쌍: 가운데 cx, 벌어짐 g(반), 크기 rx·ry. o.b 'a' 화난 눈썹 · 's' 처진 눈썹 / o.c 눈 색 */
   dots(cx, y, g, rx, ry, o) {
     o = o || {}; const c = o.c || '#1b1418';
     for (const d of [-1, 1]) { const x = cx + d * g; this.F(c, m => m.e(x, y, rx, ry)); const gl = Math.max(1, Math.round(rx * 0.7)); this.s(Math.round(x - rx + (rx > 1.6 ? 0.6 : 0)), Math.round(y - ry + (ry > 2 ? 0.6 : 0)), gl, gl, '#ffffff'); if (rx > 2.4) this.dot(x + rx * 0.35, y + ry * 0.4, '#8a7a9a'); }
     if (o.b) { const L = rx * 1.7, t = Math.max(1, Math.round(rx * 0.7)); for (const d of [-1, 1]) { const x = cx + d * g, up = o.b === 'a' ? 1 : -1, yy = y - ry - 1.4 - t / 2; this.F(o.bc || MK, m => m.l([[x + d * L * 0.8, yy - up * L * 0.45], [x - d * L, yy + up * L * 0.45]], t)); } }
   },
-  /** 보스 눈 한 쌍: 흰자 + 눈동자 + 내려온 눈꺼풀. o.i 눈동자 색 · o.w 흰자 색 · o.l 눈꺼풀 색(기본 테두리) · o.d 보는 쪽 */
-  mad(cx, y, g, rx, ry, o) {
-    o = o || {}; const lk = o.d || 0;
+  /** 보스 얼굴 (12/24 사용자 「보스들만 너무 그래픽 좋아서 이질적 · 표정이 특히」 → 희수·몬스터처럼 콩알 눈 + 짧은 입 한 줄). 가운데 cx, 눈 y, 벌어짐 g(반)
+   *  e 눈: 'dot' · 'half' 반쯤 감음(뻔뻔·졸림) · 'sh' 웃는 눈 · 'zz' 감은 눈 · 'x' 질끈 · 'sp' 빙글빙글 / b 눈썹: 'a' 화남 · 's' 울상 · 'f' 무뚝뚝 · '1' 한쪽만 올림
+   *  m 입: '-' · '^' 삐죽 · 'v' 미소 · 'D' 벌린 입 · 'o' · 'w' 울먹 · 's' 한쪽만 씩 (0 = 없음) / r 눈 크기 · w 입 폭 · my 입 y · c 선 색 · ck 볼터치 색(0 = 없음) · tr 눈물 · sw 땀 */
+  face(cx, y, g, o) {
+    o = o || {}; const c = o.c || '#1b1418', r = o.r || 3, ry = r * 1.35, e = o.e || 'dot', t = Math.max(1, Math.round(r * 0.6)), my = o.my != null ? o.my : y + r * 2.6, w = o.w || g * 0.8, k = o.m == null ? '-' : o.m;
+    if (o.ck !== 0) this.cheek(cx, y + r * 1.9, g + r * 1.5, r * 1.1, r * 0.65, o.ck);
+    if (e === 'dot') this.dots(cx, y, g, r, ry, { c });
     for (const d of [-1, 1]) {
-      const x = cx + d * g, W = o.w || '#ffffff', eye = this.L(W, m => { m.e(x, y, rx, ry); m.cut(n => n.p([[x - d * (rx + 2), y - ry * 0.1], [x + d * (rx + 2), y - ry * 1.1], [x + d * (rx + 2), y - ry * 2.4], [x - d * (rx + 2), y - ry * 2.4]].sort((a, b) => 0))); }, { sd: Math.max(1, Math.round(ry * 0.3)), hd: 1, hi: 0, lo: 0.14 });
-      const px = x - d * rx * 0.18 + lk * rx * 0.3, r = Math.min(rx, ry) * 0.62; this.F(o.i || '#e8414f', m => m.e(px, y + ry * 0.2, r, r * 1.1), { in: eye }); this.F('#1b1418', m => m.e(px, y + ry * 0.22, r * 0.55, r * 0.75), { in: eye }); this.s(Math.round(px - r * 0.5), Math.round(y), Math.max(1, Math.round(r * 0.35)), Math.max(1, Math.round(r * 0.35)), '#ffffff');
-      if (o.l !== 0) this.F(o.l || MK, m => m.l([[x + d * (rx + 0.5), y - ry * 1.12], [x - d * (rx + 1), y - ry * 0.12]], Math.max(2, Math.round(ry * 0.5))));
+      const x = cx + d * g;
+      if (e === 'half') this.F(c, m => { m.e(x, y, r, ry); m.cut(n => n.r(x - r - 2, y - ry - 2, r * 2 + 4, ry + 1.5)); m.r(x - r - 1, y - 1, r * 2 + 2, Math.max(1, t - 1)); });
+      else if (e === 'sh') this.F(c, m => m.q([x - r - 1, y + r * 0.6], [x, y - r * 1.5], [x + r + 1, y + r * 0.6], t));
+      else if (e === 'zz') this.F(c, m => m.q([x - r - 1, y - r * 0.3], [x, y + r * 1.6], [x + r + 1, y - r * 0.3], t));
+      else if (e === 'x') this.F(c, m => m.l([[x + d * (r + 0.5), y - r], [x - d * r, y], [x + d * (r + 0.5), y + r]], t));
+      else if (e === 'sp') this.F(c, m => { m.e(x, y, r + 1.6, r + 1.6); m.cut(n => n.e(x, y, r + 1.6 - t, r + 1.6 - t)); m.e(x, y, 1.2, 1.2); });
+      if (o.b) { const by = y - ry - 1.8 - t / 2, u = o.b === 'a' ? 1 : o.b === 's' ? -1 : 0, L = r * 1.3, up = o.b === '1' && d > 0 ? r * 1.1 : 0; this.F(c, m => m.l([[x + d * L, by - u * r * 0.45 - up], [x - d * L, by + u * r * 0.45 - up * 0.6]], Math.max(1, Math.round(r * 0.45)))); }
+      if (o.tr) this.F('#7ac8ff', m => m.r(x - 1, y + ry + 1, 2, r * 2.2));
     }
-  },
-  /** 입: 가운데 cx, 위 y, 폭 w, 높이 h. o.k 'D' 크게 웃는 입 · 'o' 동그란 입 · 'n' 시무룩 · 'z' 이빨 간 입 / o.t 윗니 수 · o.b 아랫니 수 · o.g 혀 */
-  mouth(cx, y, w, h, o) {
-    o = o || {}; const k = o.k || 'D', C = o.c || '#5a1830', hw = w / 2; let m;
-    if (k === 'o') m = this.L(C, a => a.e(cx, y + h / 2, hw, h / 2), { flat: 1 });
-    else if (k === 'n') m = this.L(C, a => { a.e(cx, y + h, hw, h); a.cut(b => b.r(cx - w, y + h, w * 2, h + 2)); }, { flat: 1 });
-    else if (k === 'z') m = this.L('#fff8ec', a => a.rr(cx - hw, y, w, h, Math.min(3, h / 2)), { flat: 1 });
-    else m = this.L(C, a => { a.e(cx, y, hw, h); a.cut(b => b.r(cx - w, y - h * 2, w * 2, h * 2)); a.r(cx - hw, y, w, Math.max(1, Math.round(h * 0.25))); }, { flat: 1 });
-    if (k === 'z') { const n = o.t || 5; for (let i = 1; i < n; i++) this.F('#5a4a58', a => a.r(cx - hw + w * i / n, y, 1, h), { in: m }); this.F('#5a4a58', a => a.r(cx - hw, y + h / 2, w, 1), { in: m }); return m; }
-    if (o.g !== 0) this.F(o.gc || '#ff7a8a', a => a.e(cx + (o.gx || 0), y + h * (k === 'n' ? 1.05 : 0.95), hw * 0.55, h * 0.42), { in: m });
-    const tw = o.tw || w / ((o.t || 4) + 0.6), th = o.th || Math.max(2, h * 0.34);
-    if (o.t) for (let i = 0; i < o.t; i++) { const x = cx - tw * o.t / 2 + tw * (i + 0.5); this.F('#fffaf0', a => o.sq ? a.r(x - tw * 0.42, y - (k === 'n' ? 0 : 1), tw * 0.84, th) : a.p([[x - tw / 2, y - 1], [x + tw / 2, y - 1], [x, y + th]]), { in: m }); }
-    if (o.b) { const bw = w * 0.7 / o.b; for (let i = 0; i < o.b; i++) { const x = cx - bw * o.b / 2 + bw * (i + 0.5); this.F('#fffaf0', a => a.p([[x - bw / 2, y + h + 1], [x + bw / 2, y + h + 1], [x, y + h - th]]), { in: m }); } }
-    return m;
+    if (o.sw) { const x = cx + g + r * 2.6, yy = y - ry - 1; this.F('#7ac8ff', m => { m.e(x, yy + 1.5, 1.8, 2.2); m.r(x - 0.5, yy - 2, 1, 2); }); }
+    const h = w / 2, line = P => this.F(c, m => m.q(P[0], P[1], P[2], t));
+    if (k === '-') this.F(c, m => m.r(cx - h, my, w, t));
+    else if (k === '^') line([[cx - h, my + w * 0.18], [cx, my - w * 0.26], [cx + h, my + w * 0.18]]);
+    else if (k === 'v') line([[cx - h, my - w * 0.12], [cx, my + w * 0.36], [cx + h, my - w * 0.12]]);
+    else if (k === 's') line([[cx - h, my + 0.5], [cx + h * 0.4, my + w * 0.22], [cx + h, my - w * 0.24]]);
+    else if (k === 'w') { const P = []; for (let i = 0; i <= 4; i++) P.push([cx - h + w * i / 4, my + (i % 2) * Math.max(2, r * 0.7)]); this.F(c, m => m.l(P, r > 3.8 ? 2 : 1)); }
+    else if (k === 'o') this.F('#7a2a3a', m => m.e(cx, my + h * 0.7, h * 0.7, h * 0.85));
+    else if (k === 'D') { const m1 = this.F('#7a2a3a', m => { m.e(cx, my, h, w * 0.42); m.cut(n => n.r(cx - w, my - w, w * 2, w)); }); this.F('#ff8a96', m => m.e(cx, my + w * 0.42, h * 0.6, w * 0.17), { in: m1 }); }
   },
   /** 볼터치 */
   cheek(cx, y, g, rx, ry, c) { for (const d of [-1, 1]) this.F(c || '#ff9fa8', m => m.e(cx + d * g, y, rx, ry)); },
@@ -113,7 +118,7 @@ Pad.prototype = {
     g.putImageData(im, 0, 0); return c;
   }
 };
-export function artCanvas(k) { const a = MONART[k], q = new Pad(a.w, a.h); a.paint(q); return q.canvas(a); }
+export function artCanvas(k) { const a = MONART[k], q = new Pad(a.w, a.h, k.endsWith('@')); a.paint(q); return q.canvas(a); }
 
 /** 예전 글자 도트를 늘린 그림에 빛·그늘만 얹기 (새로 안 그린 몬스터) */
 export function polish(c) {
