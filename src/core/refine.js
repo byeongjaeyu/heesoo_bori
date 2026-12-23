@@ -18,7 +18,7 @@ export function xchPlan(pd, k) {
   for (const [cnt, p] of XCH_TIERS) { const a = Math.max(n0, lo), room = Math.max(0, lo + cnt - a); lo += cnt; if (!room || !want) continue; const m = Math.min(room, want, Math.floor(g / p)); n += m; c += m * p; g -= m * p; want -= m; if (m < Math.min(room, want + m)) break; }
   return { n, c };
 }
-export const REF_OPT = {
+const REF_OPT = {
   atkP: { n: tt('core/refine.1'), lo: 2, hi: 8 }, defP: { n: tt('core/refine.2'), lo: 2, hi: 8 }, hpP: { n: tt('core/refine.3'), lo: 3, hi: 10 },
   crit: { n: tt('core/refine.4'), lo: 1, hi: 4 }, critD: { n: tt('core/refine.5'), lo: 5, hi: 20 }, spdP: { n: tt('core/refine.6'), lo: 2, hi: 6 },
   bossP: { n: tt('core/refine.7'), lo: 3, hi: 12 }, goldP: { n: tt('core/refine.8'), lo: 5, hi: 20 }, boriP: { n: tt('core/refine.9'), lo: 3, hi: 12 }

@@ -1,19 +1,15 @@
 // ===================== 몬스터 카드 — 화면 (12/23, 규칙은 core/card.js) =====================
-// 메뉴 성장 「카드」 탭(cardTabHtml, 클릭 data-m="card" data-c=…): 카드로 오른 공격력 · 카드 팩 · 곧 오를 카드 · 앨범(장마다) · 「공격력 올리는 길」.
+// 메뉴 성장 「카드」 탭(cardTabHtml, 클릭 data-m="card" data-c=…): 카드로 오른 공격력 · 카드 팩 · 곧 오를 카드 · 앨범(장마다).
 // 필드: 카드가 나오면 몬스터 자리에서 카드가 빙글 돌며 희수에게(fx 'mcard'), 새 카드·별이 오르면 알림, 보스 카드는 화면 위 큰 카드(#cardpop, 눌러도 게임을 안 막음).
 import { $ } from '../sys/dom.js';
 import { sfx } from '../sys/audio.js';
 import { on } from '../core/events.js';
-import { BOOK_SETS, ITEMS, MONS, SLOTNAME, ZONES } from '../core/data.js';
+import { MONS, ZONES } from '../core/data.js';
 import { CARD, cardAtk, cardBuy, cardChName, cardDef, cardList, cardMax, cardMet, cardN, cardNext, cardOdds, cardOfSet, cardOpen, cardPacks, cardPool, cardPrice, cardSetLv, cardSets, cardStar, cardSync, cardUnit } from '../core/card.js';
 import { DUNGEONS } from '../core/chapter.js';
 import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
-import { bookStats, calcStats } from '../core/items.js';
-import { BRK_MAX } from '../core/enhance.js';
-import { awkLv, towerAura, towerBest } from '../core/progress.js';
-import { REF_GRADE, REF_OPT, refLineN, refOf } from '../core/refine.js';
-import { JOBS } from '../core/job.js';
+import { calcStats } from '../core/items.js';
 import { addText } from '../play/player.js';
 import { monFaceURL } from '../ui/common.js';
 import { esc } from '../net/pvp.js';
@@ -23,7 +19,7 @@ import { fmtGold } from '../net/rank.js';
 import { GUIDE_DONE } from './guide.js';
 import { tt } from '../sys/i18n.js';
 
-const CV = { ch: -1, sel: /** @type {string|null} */ (null), ways: false, got: /** @type {any[]} */ ([]), flip: 0, guard: 0 };
+const CV = { ch: -1, sel: /** @type {string|null} */ (null), got: /** @type {any[]} */ ([]), flip: 0, guard: 0 };
 /** 0.01% 단위 → 「0.15」 */
 const cardPct = u => (Math.round(u) / 100).toString();
 const cardPctF = f => (Math.round(f * 1000) / 10).toString();
@@ -52,26 +48,6 @@ function cardPop(r) {
   el.innerHTML = tt('features/card.49', { v1: cardHtml(r.id, { star: r.star }), v2: r.first ? tt('features/card.8') : tt('features/card.9', { star: r.star }), gain: r.gain });
   el.className = ''; el.hidden = false; void el.offsetWidth; el.className = 'on'; clearTimeout(cardPopT); cardPopT = setTimeout(() => { el.hidden = true; }, 2600);
 }
-
-// ---------- 공격력 올리는 길 ----------
-/** 공격력을 올릴 수 있는 곳들: 지금 얼마나 했고 얼마나 남았는지. go = 바로 가는 메뉴 탭 */
-export function atkWays(pd) {
-  const en = sl => (pd.enh || {})[pd.eq[sl]] || 0, W = ['weapon', 'glove'], itOf = sl => ITEMS[pd.eq[sl]];
-  const rl = W.map(sl => { const it = itOf(sl), r = refOf(pd, pd.eq[sl]); return { n: it && !it.start ? refLineN(it) : 0, v: r ? r.lines.filter(l => l.k === 'atkP').reduce((a, l) => a + l.v, 0) : 0 }; });
-  const O = REF_OPT.atkP, top = O.lo + (O.hi - O.lo) * REF_GRADE[3].b, ref = rl.reduce((a, r) => a + r.v, 0), refTop = 6 * top;
-  const bk = bookStats(pd), bs = BOOK_SETS.filter(s => s.mul), bd = bs.filter(s => bk.done[s.k]).length;
-  const tb = towerBest(pd), ta = towerAura(pd), ca = cardAtk(pd), cm = cardMax(), aw = awkLv('atk'), jb = JOBS[pd.job || ''];
-  return [
-    { n: tt('features/card.10'), s: W.map(sl => `${SLOTNAME[sl]} +${en(sl)}`).join(' · ') + ` / +${BRK_MAX}`, f: (en('weapon') + en('glove')) / (2 * BRK_MAX), go: 'equip' },
-    { n: tt('features/card.11'), s: tt('features/card.12', { v1: cardPctF(ca), v2: cardPctF(cm) }), f: ca / cm, go: '' },
-    { n: tt('features/card.13'), s: tt('features/card.14', { v1: Math.round(ref * 10) / 10, v2: Math.round(refTop) }), f: ref / refTop, go: 'equip' },
-    { n: tt('features/card.15'), s: tt('features/card.16', { bd, length: bs.length }), f: bd / bs.length, go: 'book' },
-    { n: tt('features/card.17'), s: tt('features/card.50', { aw, v1: pd.ap ? tt('features/card.18', { ap: pd.ap }) : '' }), f: Math.min(1, aw / 300), go: 'skill' },
-    { n: tt('features/card.19'), s: tt('features/card.20', { v1: cardPctF(ta), v2: (Math.floor(tb / 10) + 1) * 10 }), f: (tb % 10) / 10, go: '' },
-    { n: tt('features/card.21'), s: jb ? tt('features/card.22', { name: jb.name }) : tt('features/card.23'), f: jb ? 1 : 0, go: 'job' }
-  ];
-}
-const cardWaysHtml = pd => tt('features/card.51', { v1: CV.ways ? ' open' : '', v2: G.st.atk.toLocaleString(), v3: CV.ways ? '▲' : '▼', v4: CV.ways ? `<div class="mcwl">${atkWays(pd).map(w => `<div class="mcw"><div><b>${w.n}</b><small>${w.s}</small><i class="mcg"><i style="width:${Math.round(Math.min(1, w.f) * 100)}%"></i></i></div>${w.go ? tt('features/card.24', { go: w.go }) : ''}</div>`).join('')}</div>` : '' });
 
 // ---------- 카드 탭 ----------
 const cardSetName = c => c ? tt('features/card.25', { c }) : tt('features/card.26');
@@ -106,12 +82,11 @@ export function cardTabHtml() {
   const pd = G.pd; cardSync(pd); if (CV.ch < 0) CV.ch = cardChNow(pd);
   const ca = cardAtk(pd), cm = cardMax(), L = cardList(), have = L.filter(o => cardN(pd, o.id)).length, five = L.filter(o => cardStar(pd, o.id) === 5).length;
   return tt('features/card.39', { v1: cardPctF(ca), v2: Math.max(ca ? 1 : 0, Math.round(ca / cm * 100)), have, length: L.length, five, v3: cardPctF(cm) })
-    + cardPackHtml(pd) + cardWaysHtml(pd) + cardNextHtml(pd) + cardAlbumHtml(pd);
+    + cardPackHtml(pd) + cardNextHtml(pd) + cardAlbumHtml(pd);
 }
 export function cardClick(c, v) {
   const pd = G.pd;
-  if (c === 'ways') { CV.ways = !CV.ways; sfx('select'); renderMenu(); }
-  else if (c === 'ch') { CV.ch = +v; CV.sel = null; sfx('select'); renderMenu(); }
+  if (c === 'ch') { CV.ch = +v; CV.sel = null; sfx('select'); renderMenu(); }
   else if (c === 'sel') { CV.sel = CV.sel === v ? null : v; sfx('select'); renderMenu(); }
   else if (c === 'go') { CV.ch = /** @type {any} */ (cardDef(v)).ch; CV.sel = v; sfx('select'); renderMenu(); const el = $('#mbody .mcdet'); if (el) el.scrollIntoView({ block: 'center' }); }
   else if (c === 'buy') { if (cardBuy(pd)) { saveGame(); sfx('coin'); renderMenu(); } else { sfx('hurt'); toast(tt('features/card.40'), 'warn'); } }

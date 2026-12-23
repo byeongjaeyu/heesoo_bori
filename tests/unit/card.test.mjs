@@ -52,9 +52,8 @@ describe('몬스터 카드', () => {
     const s = pd(), Z = g.ZONES[2]; const r = g.cardAway(s, 2, 1000, never); expect(r.length).toBe(Z.mons.length); for (const x of r) expect(Z.mons.map(m => m[0])).toContain(x.id);
     const t = pd(); g.cardAway(t, 2, 100, never); const sum = Object.values(t.card.p).reduce((a, b) => a + b, 0); expect(sum).toBeLessThanOrEqual(50); expect(sum).toBeGreaterThan(44);
   });
-  test('다음 목표: 갈 수 있는 곳의 카드, 가까운 것부터 · 공격력 올리는 길은 0~1 사이', () => {
+  test('다음 목표: 갈 수 있는 곳의 카드, 가까운 것부터', () => {
     const s = pd({ lv: 50, cleared: 1 }); const id = g.ZONES[1].mons[0][0]; g.cardAdd(s, id); s.card.p[id] = 900; const N = g.cardNext(s, 3); expect(N.length).toBe(3); expect(N[0].o.id).toBe(id); expect(N[0].star).toBe(2);
-    for (const w of g.atkWays(s)) { expect(w.n.length).toBeGreaterThan(1); expect(w.f).toBeGreaterThanOrEqual(0); expect(Number.isFinite(w.f)).toBe(true); }
   });
   test('예전 세이브(card 없음)도 그대로 열리고 탭이 그려짐', () => { const s = pd({ lv: 50 }); delete s.card; expect(g.cardAtk(s)).toBe(0); g.calcStats(); expect(g.cardTabHtml()).toContain('mcgrid'); expect(s.card.pk).toBeGreaterThanOrEqual(1); });
 });

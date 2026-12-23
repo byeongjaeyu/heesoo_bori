@@ -1,7 +1,7 @@
 import { test, expect, withSave, tap, enterZone, URL_MAIN } from './fixtures.mjs';
 const sv = page => page.evaluate(() => loadGame());
 
-test('몬스터 카드: 로비 메뉴 → 팩 뜯기 → 앨범·상세·공격력 올리는 길 (여백)', async ({ page }) => {
+test('몬스터 카드: 로비 메뉴 → 팩 뜯기 → 앨범·상세 (여백)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 2, gold: 5000000 });
   await expect(page.locator('#tBag .dot')).toBeVisible(); await tap(page, '#tBag'); await page.click('#tabs [data-m="tab"][data-v="card"]');
@@ -16,7 +16,6 @@ test('몬스터 카드: 로비 메뉴 → 팩 뜯기 → 앨범·상세·공격�
   await page.waitForTimeout(400); await page.click('#cpk [data-ck="more"]'); await page.click('#cpk', { position: { x: 8, y: 8 } }); await expect(page.locator('#cpk .cpk1.open')).toHaveCount(3); await page.waitForTimeout(450); await page.click('#cpk [data-ck="close"]'); await expect(page.locator('#cpk')).toBeHidden();
   await expect(page.locator('.mcpack b')).toContainText('2개'); expect(await page.evaluate(() => G.st.atk)).toBeGreaterThanOrEqual(a0);
   await page.click('[data-c="buy"]'); await expect(page.locator('.mcpack b')).toContainText('3개'); expect((await sv(page)).gold).toBe(4900000);
-  await page.click('[data-c="ways"]'); await expect(page.locator('.mcw')).toHaveCount(7);
   await page.click('.mcch[data-v="1"]'); const n = await page.evaluate(() => cardOfSet(1).length); await expect(page.locator('.mcb')).toHaveCount(n); await page.click('.mcb >> nth=0'); await expect(page.locator('.mcdet')).toContainText('STAGE 1');
   await page.click('.mcch[data-v="0"]'); await expect(page.locator('.mcb')).toHaveCount(9); await expect(page.locator('.mcb .lock')).toHaveCount(9);
 });
