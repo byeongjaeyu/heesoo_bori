@@ -43,7 +43,7 @@ import { stepsBoot } from './features/steps.js';
 
 /** 필드 한 프레임 (PvP 는 두 희수의 효과를 합쳐서) */
 const drawField = () => { if (G.pvp && G.pvp.A) duelRender(); else renderGame(); };
-let LAST = performance.now();
+let LAST = performance.now(), IN_CUT = false;
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - LAST) / 1000)); LAST = now;
   if (G.away && document.hidden) G.away.sim += dt; // 화면이 꺼져도 게임이 실제로 돈 시간은 몫에서 뺌
@@ -51,6 +51,7 @@ function frame(now) {
     updateDialog(dt);
     if (INP.act.has('ok') && !$('#dlg').hidden) { INP.act.delete('ok'); dlgTap(); }
     INP.act.delete('ok');
+    if (IN_CUT !== (G.state === 'cut')) { IN_CUT = !IN_CUT; document.body.classList.toggle('inCut', IN_CUT); } // 이야기 중엔 광장 채팅창·말 걸기 버튼 같은 필드 화면을 전부 숨김 (style.css, 12/23)
     if (G.state !== 'play' && !(G.state === 'menu' && G.auto && G.P && !G.pvp)) calmFx(dt); // update 가 도는 두 경우(플레이·메뉴 뒤 자동사냥)는 그 안에서
     switch (G.state) {
       case 'title': G.time += dt; renderTitle(); INP.act.clear(); break;

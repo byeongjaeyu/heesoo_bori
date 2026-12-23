@@ -14,7 +14,7 @@ const SRC = path.join(ROOT, 'src');
 export const ORDER = [
   'sys/i18n', 'draw/sprites', 'draw/sprites2',
   'sys/dom', 'core/util', 'core/rules', 'core/events', 'draw/sprite', 'sys/audio', 'sys/input',
-  'draw/hee2', 'core/data', 'core/chapter', 'play/chapter-flow',
+  'draw/hee2', 'draw/costume', 'core/data', 'core/costume', 'core/chapter', 'play/chapter-flow',
   'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6', 'chapters/ch7', 'chapters/ch8', 'chapters/dg1', 'chapters/dg2', 'chapters/dg3', 'chapters/dg4', 'chapters/dg5', 'chapters/dg6', 'chapters/dg7', 'chapters/dg8', 'core/walk', 'chapters/walk9',
   'draw/world', 'draw/arena', 'core/refine', 'features/refine',
   'core/state', 'core/save', 'core/items', 'play/player', 'play/skills', 'play/jobskill', 'play/jobform', 'play/bori', 'core/loop', 'core/novice', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'core/coupon', 'play/zone', 'play/fx',

@@ -36,9 +36,9 @@ describe('쿠폰', () => {
   });
   test('헤어·칭호·모습: 조건 없이 열림', () => {
     const pd = fresh(), H = g.HAIRS.find(h => h.k === 'cherry'); expect(g.hairOk(pd, H)).toBe(false);
-    give(pd, { k: 'hair', id: 'cherry' }, { k: 'hair', id: 'aurora' }, { k: 'title', id: 'cpYt' }, { k: 'look', id: 'pv_dress' });
+    give(pd, { k: 'hair', id: 'cherry' }, { k: 'hair', id: 'aurora' }, { k: 'title', id: 'cpYt' }, { k: 'look', id: 'h_robot' });
     expect(g.hairOk(pd, H)).toBe(true); expect(g.hairOk(pd, g.HAIRS.find(h => h.k === 'aurora'))).toBe(true); expect(pd.look.hair).toBe('cherry'); // 처음 받은 것만 바로 씀
-    expect([!!pd.ach.cpYt, pd.title, pd.book.pv_dress]).toEqual([true, 'cpYt', 1]); expect(g.ACH_BY.cpYt.sp).toBe(1);
+    expect([!!pd.ach.cpYt, pd.title, g.cosOn(pd, 'h')]).toEqual([true, 'cpYt', 'h_robot']); expect(g.ACH_BY.cpYt.sp).toBe(1);
   });
   test('오늘 하루 던전·산책 도전 +n, 패키지는 넘겨줌', () => {
     const pd = fresh({ boriJoined: true, lv: 50 }); const packs = []; g.cpnApply(pd, [{ k: 'dg', n: 2 }, { k: 'walk', n: 1 }, { k: 'pack', n: 1 }], n => packs.push(n));

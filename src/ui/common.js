@@ -6,6 +6,7 @@
 import { HS, MONSPR } from '../draw/sprites.js';
 import { B2PAL, BORI2, SPR2 } from '../draw/sprites2.js';
 import { ICONURL, iconURL, mkCanvas } from '../draw/sprite.js';
+import { cosOn } from '../core/costume.js';
 import { heeLook } from '../draw/hee2.js';
 import { G } from '../core/state.js';
 import { boriSpr, broSpr, dadSpr, heeSet, husSpr, kidSet, momSpr, papaSpr } from '../draw/render.js';
@@ -28,7 +29,7 @@ export function faceURL(who) {
   if (who === 'papa') return hiURL('face2_papa', papaSpr().n, 0, 0, 28, 30);
   if (who === 'bro') return hiURL('face2_bro', broSpr(0).n, 0, 2, 28, 26);
   if (who === 'hee' || who === 'heePh') { const set = heeSet(), s = who === 'hee' ? set.down[0] : set.phone[0]; return hiURL('face2_' + who + JSON.stringify(heeLook(G.pd || (G.state === 'title' ? TITLE_PD : null))), s.n, 0, 0, 28, 32); }
-  if (who === 'bori') { const s = boriSpr('sit'); return hiURL('face2_bori' + ((G.pd && G.pd.beq && G.pd.beq.bcloth) || ''), s.n, 0, 0, 24, 24); }
+  if (who === 'bori') { const s = boriSpr('sit'); return hiURL('face2_bori' + (cosOn(G.pd || (G.state === 'title' ? TITLE_PD : null), 'b') || (G.pd && G.pd.beq && G.pd.beq.bcloth) || ''), s.n, 0, 0, 24, 24); }
   if (who === 'hus') return hiURL('face2_hus', husSpr().n, 0, 0, 28, 32);
   if (who === 'mon') return iconURL('face_mon', MONSPR.slime);
   if (who === 'master') return iconURL('face_master', MONSPR.mascot);

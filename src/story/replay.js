@@ -4,7 +4,7 @@
 
 
 import { $ } from '../sys/dom.js';
-import { playBgm, sfx } from '../sys/audio.js';
+import { SND, playBgm, sfx } from '../sys/audio.js';
 import { CHAPTERS, CH_Z0, chKey, chOpen } from '../core/chapter.js';
 import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
@@ -37,10 +37,10 @@ export function replayHtml(pd) {
 export function replayPlay(v) {
   const [c, i] = String(v).split(':').map(Number), ch = REPLAY.find(x => x.c === c), it = ch && ch.list[i];
   if (!it || !it[2](G.pd)) return;
-  const fromLobby = G.state === 'lobbyMenu'; $('#menu').hidden = true; if (fromLobby) saveGame();
+  const fromLobby = G.state === 'lobbyMenu', song = SND.songName; if (fromLobby) saveGame();
   const back = () => {
     if (fromLobby) { G.state = 'title'; showTitle(); setTimeout(() => lobbyMenu('story'), 0); return; }
-    G.state = 'menu'; showHUD(true); playBgm('field'); setMTab('story'); $('#menu').hidden = false; renderMenu(true);
+    G.state = 'menu'; showHUD(true); playBgm(song || 'field'); setMTab('story'); $('#menu').hidden = false; renderMenu(true);
   };
-  sfx('select'); fadeTo(() => playCut(it[1](), () => fadeTo(back)));
+  sfx('select'); fadeTo(() => { $('#menu').hidden = true; playCut(it[1](), () => fadeTo(back)); }); // 메뉴는 화면이 다 어두워진 뒤에 닫음 (뒤에 있던 광장·필드가 잠깐 보이지 않게)
 }

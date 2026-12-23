@@ -41,7 +41,7 @@ function drawTripCut(SW, SH, mid, gy, T, mode) {
     for (let x = 4; x < SW; x += 40) { fr(x, gy - 28, 30, 30, '#2b1b24'); fr(x + 1, gy - 27, 28, 28, '#3a5a9a'); fr(x + 6, gy - 30, 18, 6, '#2b1b24'); fr(x + 7, gy - 29, 16, 4, '#e8e8f0'); }
   } else if (mode === 'tlondon') {
     // 런던: 비 오는 회색 하늘 · 시계탑 · 다리 · 빨간 2층 버스 · 빨간 공중전화 부스
-    t6Band(SW, 0, gy - 10, ['#6a7482', '#7a8492', '#8c96a4', '#a0a8b4']);
+    t6Band(SW, 0, gy - 2, ['#6a7482', '#7a8492', '#8c96a4', '#a0a8b4']);
     const tx = Math.round(mid + 60 * K); fr(tx - 1, gy - 120, 22, 116, '#2b1b24'); fr(tx, gy - 119, 20, 115, '#b8a070'); for (let y = gy - 110; y < gy - 8; y += 8) fr(tx, y, 20, 1, '#8a7650');
     pc(tx + 10, gy - 96, 8, '#2b1b24'); pc(tx + 10, gy - 96, 7, '#f4ead0'); const ha = T * 0.5; pxLine(tx + 10, gy - 96, Math.round(tx + 10 + Math.cos(ha) * 5), Math.round(gy - 96 + Math.sin(ha) * 5), '#2b1b24'); pxLine(tx + 10, gy - 96, tx + 10, gy - 101, '#2b1b24');
     for (let i = 0; i < 9; i++) fr(tx + 10 - i, gy - 128 + i, i * 2 + 1, 1, '#2b1b24'); fr(tx + 9, gy - 136, 2, 8, '#2b1b24');
@@ -51,7 +51,7 @@ function drawTripCut(SW, SH, mid, gy, T, mode) {
     const kx = Math.round(mid + 112 * K); fr(kx, gy - 40, 16, 38, '#2b1b24'); fr(kx + 1, gy - 39, 14, 36, '#e8414f'); for (let r = 0; r < 4; r++) fr(kx + 3, gy - 34 + r * 7, 10, 5, '#cfeaff'); fr(kx + 1, gy - 39, 14, 3, '#a8222e');
   } else if (mode === 'tparis') {
     // 파리 해 질 녘: 노을 · 에펠탑(철골 격자) · 센강 · 가로등
-    t6Band(SW, 0, gy - 10, ['#5a4a9a', '#a060a8', '#ff8a9a', '#ffb88a', '#ffd8a0']); pc(mid - 70 * K, gy - 30, 12, '#fff0b0');
+    t6Band(SW, 0, gy - 2, ['#5a4a9a', '#a060a8', '#ff8a9a', '#ffb88a', '#ffd8a0']); pc(mid - 70 * K, gy - 30, 12, '#fff0b0');
     const ex = Math.round(mid + 40 * K), top = gy - 140;
     for (let y = top; y < gy - 4; y++) { const p = (y - top) / (gy - 4 - top), w = Math.round(2 + p * p * 46); fr(ex - w, y, 2, 1, '#3a2a3a'); fr(ex + w - 1, y, 2, 1, '#3a2a3a'); if ((y - top) % 6 === 0) fr(ex - w, y, w * 2, 1, '#3a2a3a'); }
     for (let i = 0; i < 18; i++) { const y = top + 10 + i * 7, p = (y - top) / (gy - 4 - top), w = Math.round(2 + p * p * 46); pxLine(ex - w, y, ex + w, y + 6, '#4a3a4a'); }
@@ -61,7 +61,7 @@ function drawTripCut(SW, SH, mid, gy, T, mode) {
     for (const lx of [Math.round(mid - 110 * K), Math.round(mid + 120 * K)]) { fr(lx, gy - 54, 3, 50, '#2b1b24'); fr(lx - 4, gy - 60, 11, 7, '#2b1b24'); fr(lx - 3, gy - 59, 9, 5, '#fff0a0'); }
   } else if (mode === 'tflor') {
     // 피렌체: 주황 노을 · 붉은 기와지붕 · 두오모(커다란 붉은 돔) · 종탑
-    t6Band(SW, 0, gy - 10, ['#ff9a6a', '#ffb87a', '#ffd08a', '#ffe0a8']);
+    t6Band(SW, 0, gy - 2, ['#ff9a6a', '#ffb87a', '#ffd08a', '#ffe0a8']);
     const dx = Math.round(mid + 30 * K), dy = gy - 46; fr(dx - 30, dy, 60, 42, '#2b1b24'); fr(dx - 29, dy + 1, 58, 40, '#f0e6d0'); for (let i = 0; i < 5; i++) fr(dx - 26 + i * 12, dy + 8, 6, 14, '#5a8a5a');
     for (let y = 0; y < 34; y++) { const w = Math.round(Math.sqrt(Math.max(0, 34 * 34 - (34 - y) * (34 - y))) * 0.85); fr(dx - w - 1, dy - 34 + y, w * 2 + 2, 1, '#2b1b24'); fr(dx - w, dy - 34 + y, w * 2, 1, y % 5 ? '#d0603a' : '#b04a2a'); }
     for (const k of [-0.5, 0, 0.5]) pxLine(dx + Math.round(k * 26), dy, dx + Math.round(k * 6), dy - 32, '#f4ead8');

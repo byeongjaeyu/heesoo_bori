@@ -9,10 +9,16 @@ import { G } from '../core/state.js';
 import { hasSave } from '../core/save.js';
 import { iconURL } from '../draw/sprite.js';
 import { ICONS } from '../draw/sprites.js';
+import { cosPic } from '../ui/menu.js';
 import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-23b', date: tt('features/notes.153'), items: [ // 12/23 꾸미기 한 벌 옷
+    ['cos:h_hanbok', tt('features/notes.156'), tt('features/notes.157')],
+    ['cos:b_robot', tt('features/notes.158'), tt('features/notes.159')],
+    ['skill', tt('features/notes.160'), tt('features/notes.161')]
+  ] },
   { v: '2026-12-23', date: tt('features/notes.153'), items: [ // 12/23 쿠폰
     ['gift', tt('features/notes.154'), tt('features/notes.155')]
   ] },
@@ -142,7 +148,7 @@ export const notesNew = (seen = seenV()) => NOTES.filter(n => n.v > seen).slice(
 
 export function notesOpen(list) {
   const L = list && list.length ? list : NOTES.slice(0, 2);
-  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow"><img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt=""><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
+  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow">${k.startsWith('cos:') ? cosPic(k[4], k.slice(4), 1) : `<img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt="">`}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
   $('#notes').hidden = false; setSeen();
 }
 /** 게임을 켤 때 한 번: 세이브가 있고 안 본 업데이트가 있으면 */

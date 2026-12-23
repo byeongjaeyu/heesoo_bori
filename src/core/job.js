@@ -50,15 +50,15 @@ export const SKP = {
 /** 직업 스킬 숫자 (위 배수에 곱함). 균형은 여기서만 고칠 것 — 설명 글도 이 숫자로 만들어짐 */
 export const JF = {
   dev: { kb: 0.55, cap: 0.035, capN: [7, 10], log: 0.55, stun: 1.5, ult: 0.55, tick: 0.09, tickN: [5, 10] },
-  career: { stamp: 1.35, card: 0.78, back: 0.4, ult: 1, ult2: 0.4, exec: 0.3 },
+  career: { cup: 1, spill: 0.07, mail: 0.55, mailBoss: 0.38, hops: [3, 4], back: 0.4, ult: 1, ult2: 0.4, exec: 0.3 }, // 12/23: 도장·명함 난사 → 커피·전체 회신
   cheer: { bat: 0.85, ball: 0.35, ballEv: 0.25, mega: 0.5, megaBoss: 0.85, wave: 0.42, ult: [[0.25, 0.25, 0.25, 0.45], [0.35, 0.35, 0.35, 0.55]] },
   bride: { ring: 1.35, ringSide: 0.5, heal: 0.04, inv: 0.5, invN: l => 4 + Math.ceil(l / 2), invT: [4, 5], bell: 1, zoneHeal: 0.01, ult: 1, ult2: 0.5, ultHeal: [0.35, 0.5], storm: 0.05 },
   fish: { slap: 0.62, bait: 0.6, baitBoss: 0.9, net: 1, ult: 1.15, ult2: 0.5, boss: 1.15 }
 };
 /** 직업 필살기 색 [밝은 색, 둘째 색] */
-export const JF_COL = { dev: ['#36f5a7', '#5ad4ff'], career: ['#ff5247', '#ffd45c'], cheer: ['#ff4e42', '#ffd84a'], bride: ['#ff82b8', '#ffd966'], fish: ['#3dc4ff', '#ffe169'] };
+export const JF_COL = { dev: ['#36f5a7', '#5ad4ff'], career: ['#ffc23a', '#a99bff'], cheer: ['#ff4e42', '#ffd84a'], bride: ['#ff82b8', '#ffd966'], fish: ['#3dc4ff', '#ffe169'] };
 const jfPct = v => Math.round(v * 100);
-/** 직업 → 스킬 → { name 이름, tip 직업 탭 한 줄, short 버튼 글, icon, reach 자동사냥이 쓰는 거리, desc(레벨, 진화), ex 진화하면 더해지는 것, (멘헤라) ult·ultEv 화면 글·sub }
+/** 직업 → 스킬 → { name 이름, tip 직업 탭 한 줄, short 버튼 글, icon, reach 자동사냥이 쓰는 거리, desc(레벨, 진화), ex 진화하면 더해지는 것, (필살기) ult·ultEv 화면 글·sub — 직업 필살기 이름·설명엔 「멘헤라」·「흑화」를 쓰지 말 것 (12/23 사용자: 멘헤라는 따로 직업으로 만들 예정) }
  * @type {Record<string, Record<string, {name: string, tip: string, short: string, icon: string, reach: number, desc: (l: number, ev?: boolean) => string, ex: string, ult?: string, ultEv?: string, sub?: string}>>} */
 export const JOB_FORM = {
   dev: {
@@ -72,14 +72,14 @@ export const JOB_FORM = {
       desc: (l, ev) => tt('core/job.74', { v1: jfPct(SKP.ult(l, ev) * JF.dev.ult), v2: JF.dev.tickN[ev ? 1 : 0], v3: jfPct(SKP.ult(l, ev) * JF.dev.tick) }) }
   },
   career: {
-    smash: { name: tt('core/job.75'), tip: tt('core/job.76'), short: tt('core/job.77'), icon: 'jf_stamp', reach: 125, ex: tt('core/job.78'),
-      desc: (l, ev) => tt('core/job.79', { v1: jfPct(SKP.smash(l, ev) * JF.career.stamp) }) },
-    nag: { name: tt('core/job.80'), tip: tt('core/job.81'), short: tt('core/job.82'), icon: 'jf_cards', reach: 100, ex: tt('core/job.83'),
-      desc: (l, ev) => tt('core/job.84', { v1: SKP.nagN(l), v2: jfPct(SKP.nag(l, ev) * JF.career.card) }) },
+    smash: { name: tt('core/job.161'), tip: tt('core/job.162'), short: tt('core/job.163'), icon: 'jf_cup', reach: 125, ex: tt('core/job.164'),
+      desc: (l, ev) => tt('core/job.165', { v1: jfPct(SKP.smash(l, ev) * JF.career.cup), v2: jfPct(SKP.smash(l, ev) * JF.career.spill * 7) }) },
+    nag: { name: tt('core/job.166'), tip: tt('core/job.167'), short: tt('core/job.168'), icon: 'jf_mail', reach: 140, ex: tt('core/job.169'),
+      desc: (l, ev) => tt('core/job.170', { v1: SKP.nagN(l), v2: JF.career.hops[ev ? 1 : 0], v3: jfPct(SKP.nag(l, ev) * JF.career.mail), v4: jfPct(SKP.nag(l, ev) * JF.career.mailBoss) }) },
     flash: { name: tt('core/job.85'), tip: tt('core/job.86'), short: tt('core/job.87'), icon: 'jf_exit', reach: 74, ex: tt('core/job.88'),
       desc: l => tt('core/job.89', { v1: jfPct(SKP.flash(l)), v2: SKP.stun(l).toFixed(1) }) },
-    menhera: { name: tt('core/job.90'), tip: tt('core/job.91'), short: tt('core/job.92'), icon: 'jf_appr', reach: 0, ex: tt('core/job.93'), ult: tt('core/job.94'), ultEv: tt('core/job.95'), sub: '★ APPROVED ★',
-      desc: (l, ev) => tt('core/job.96', { v1: jfPct(SKP.ult(l, ev) * JF.career.ult), v2: jfPct(JF.career.exec) }) }
+    menhera: { name: tt('core/job.171'), tip: tt('core/job.172'), short: tt('core/job.173'), icon: 'jf_train', reach: 0, ex: tt('core/job.174'), ult: tt('core/job.175'), ultEv: tt('core/job.176'), sub: '★ 18:00 EXPRESS ★',
+      desc: (l, ev) => tt('core/job.177', { v1: jfPct(SKP.ult(l, ev) * JF.career.ult), v2: jfPct(JF.career.exec) }) }
   },
   cheer: {
     smash: { name: tt('core/job.97'), tip: tt('core/job.98'), short: tt('core/job.97'), icon: 'jf_swing', reach: 44, ex: tt('core/job.99'),

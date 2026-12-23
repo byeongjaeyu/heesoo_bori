@@ -10,7 +10,9 @@ type AwakenStat = 'atk' | 'def' | 'hp' | 'mp' | 'crit' | 'skill' | 'bori';
 
 /** 1탄 세이브 (localStorage heesu_bori_save_v1) */
 interface SaveData {
-  /** 꾸미기: 부위별 겉모습 장비(도감에 있어야 적용) + 헤어 색 */
+  /** 꾸미기 한 벌 옷: 희수(h)·보리(b)가 입은 옷 + 가진 옷 (core/costume.js) */
+  cos?: { h?: string; b?: string; own?: Record<string, number> };
+  /** 헤어 색. 부위 칸은 예전 장비 겉모습(12/23부터 안 씀) */
   look?: Partial<Record<HeroSlot, ItemId>> & { hair?: string };
   /** 오늘 데려온 친구 희수 (day=todayKey, left=남은 초) */
   buddy?: { day: string; uid: string; nick: string; snap: any; left: number };

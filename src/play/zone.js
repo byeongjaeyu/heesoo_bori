@@ -7,6 +7,7 @@ import { choice, clamp, rand, wpick } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { MONS, SKILL_EVO, SKILL_EVO2, SKILLS, ZONES } from '../core/data.js';
+import { jobForm } from '../core/job.js';
 import { CH1_N, CHAPTERS, chCleared, isChLast, kidNow, setCurZone, skEvo2Open, skEvoOpen, zoneCh } from '../core/chapter.js';
 import { chFinish, chStageStory } from './chapter-flow.js';
 import { ENDING } from '../chapters/ch1.js';
@@ -190,6 +191,6 @@ function evoNotice(pd) {
   const fresh = Object.keys(SKILL_EVO).filter(id => skEvoOpen(pd, id) && !(pd.evoSeen || {})[id]);
   const fresh2 = Object.keys(SKILL_EVO2).filter(id => skEvo2Open(pd, id) && !(pd.evoSeen || {})[id + '2']); if (!fresh.length && !fresh2.length) return;
   pd.evoSeen = pd.evoSeen || {}; for (const id of fresh) pd.evoSeen[id] = 1; for (const id of fresh2) pd.evoSeen[id + '2'] = 1;
-  const names = [...fresh.filter(id => !fresh2.includes(id)).map(id => SKILLS[id].name + ' → ' + SKILL_EVO[id].name), ...fresh2.map(id => SKILL_EVO[id].name + ' → ' + SKILL_EVO2[id].name)];
+  const names = [...fresh.filter(id => !fresh2.includes(id)).map(id => { const F = jobForm(pd, id); return F ? F.name + ' ▲' : SKILLS[id].name + ' → ' + SKILL_EVO[id].name; }), ...fresh2.map(id => SKILL_EVO[id].name + ' → ' + SKILL_EVO2[id].name)]; // 전직했으면 직업 기술 이름으로 (12/23)
   setTimeout(() => toast(tt('play/zone.54') + names.join(' · ') + tt('play/zone.55'), 'item r5'), 1200);
 }

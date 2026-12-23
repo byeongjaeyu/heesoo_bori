@@ -11,7 +11,7 @@ import { G } from './state.js';
  *  hot·tau 몰아치기 완화(방금 많이 맞았으면 덜 아픔), cap 한 번에 깎을 수 있는 최대 HP 비율 · stun 기절 시간 배수, stunMax 최대, stunImm 풀린 뒤 다시 안 걸리는 시간 · heal 회복 배수 · sharp 상대 컨디션(라운드마다 이 사이에서 무작위: 쉬는 시간·스킬 간격·피하기) · ultFar 필살기에서 멀리 떨어지면 받는 피해 배수(near~far 거리) */
 export const DUEL = { win: 2, time: 45, T0: 9, gear: 0.36, lo: 0.52, hi: 1.95, hot: 0.3, tau: 1.6, cap: 0.34, stun: 0.45, stunMax: 0.85, stunImm: 2.4, heal: 0.15, ultFar: 0.45, near: 70, far: 135, ultCd: 9, sharp: [0.75, 1.35] };
 /** 직업마다 자동 대결 시뮬레이션으로 맞춘 피해 배수 (직업 기술마다 맞는 정도가 달라서) */
-export const DUEL_JOB = { none: 1.2, dev: 1.07, career: 0.87, cheer: 0.99, bride: 0.9, fish: 1.28 };
+export const DUEL_JOB = { none: 1.2, dev: 1.07, career: 0.84, cheer: 0.99, bride: 0.9, fish: 1.28 };
 
 /** 쉬지 않고 때릴 때 초당 피해 어림 (core/walk.js walkEst 에서 보리 몫을 뺀 것) — 이걸로 나눠서 어떤 장비든 「한 방 = 내 몇 초 어치」로 셈 */
 export function duelEst(st, pd) {

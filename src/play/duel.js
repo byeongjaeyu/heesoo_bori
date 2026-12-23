@@ -38,6 +38,7 @@ export function rivalPd(s) {
   const d = s.duel || {}, eq0 = newPD().eq, src = s.vis || s.eq || {}, eq = Object.assign({}, eq0); for (const sl of Object.keys(eq0)) if (src[sl] && ITEMS[src[sl]]) eq[sl] = src[sl];
   const w = s.w || {}, base = ITEMS[w.id] && ITEMS[w.id].w || ITEMS[eq.weapon].w || {}, job = s.job || null, car = job === 'career', cr = d.ev || ((s.cleared || 0) > 0 ? [1] : []);
   const pd = /** @type {any} */ ({ lv: s.lv || 1, aw: s.aw || 0, skills: Object.assign({}, s.sk), eq, beq: {}, enh: {}, foods: {}, stats: { ults: 0 }, gold: 0, job, cleared: cr.includes(1) ? 1 : 0, look: { hair: s.hair || 'base' } });
+  if (typeof src.cos === 'string') pd.cos = { h: src.cos, own: { [src.cos]: 1 } }; // 꾸미기 한 벌 옷
   for (let c = 2; c <= 6; c++) if (cr.includes(c)) pd['ch' + c] = { cleared: 1 };
   if (d.off) { pd.evoOff = {}; for (const k of d.off) pd.evoOff[k] = 1; }
   pd.snapSt = { hp: s.hp || 100, mp: d.mp || 50 + ((s.lv || 1) - 1) * 8, atk: s.atk || 10, def: s.def || 0, spd: s.spd || 1, moveSpd: 66 * (s.spd || 1), crit: Math.min(1, s.crit || 0.08), critMul: s.critMul || 1.6, skillMul: s.skm || 1, cdMul: d.cd || (car ? 0.85 : 1), rateMul: d.rm || (car ? 1.2 : 1), aspd: d.as || 0, pierce: d.pc || (car ? 3 : 0), regen: d.rg || (job === 'bride' ? 0.03 : 0),

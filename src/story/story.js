@@ -9,14 +9,14 @@ import { playBgm } from '../sys/audio.js';
 import { CHAPTERS } from '../core/chapter.js';
 import { HAN_PAL, WED_PAL, husTuxSpr } from '../chapters/ch4.js';
 import { G } from '../core/state.js';
-import { CUTK, cutScale, drawBoriAt, drawEscape, drawHeeAt, drawHome, drawHusRod, drawPark, drawStars, fr, husSpr, ispr, pc, pxLine, setCUTK, shadow, txt } from '../draw/render.js';
+import { CUTK, FONT, cutScale, drawBoriAt, drawEscape, drawHeeAt, drawHome, drawHusRod, drawPark, drawStars, fr, husSpr, ispr, pc, pxLine, setCUTK, shadow, txt } from '../draw/render.js';
 import { DLG, dialog, dlgAuto } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { drawLobbyPair } from '../ui/lobbyact.js';
 import { e2DrawActors, e2DrawLake } from '../minigame/ep2story.js';
 import { tt } from '../sys/i18n.js';
 
-export const CUT = { steps: null, i: -1, t: 0, st: null, A: {}, scene: 'park', linesDone: true, started: false, onEnd: null, light: 0, autoT: 0 };
+export const CUT = { steps: null, i: -1, t: 0, st: null, A: {}, scene: 'park', linesDone: true, started: false, onEnd: null, light: 0, autoT: 0, base: '#2b1b24' };
 export function playCut(steps, onEnd) {
   G.state = 'cut'; CUT.steps = steps; CUT.i = -1; CUT.onEnd = onEnd; CUT.A = {}; CUT.light = 0; CUT.scene = 'park';
   showHUD(false); $('#skip').hidden = false; nextStep();
@@ -66,7 +66,7 @@ function drawActors(A, mid, gy, T) {
 }
 export function renderCut() {
   const A = CUT.A; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
-  const CS = cutScale(), SW = cv.width / CS, SH = cv.height / CS; ctx.setTransform(CS, 0, 0, CS, 0, 0);
+  const CS = cutScale(), SW = cv.width / CS, SH = cv.height / CS; ctx.fillStyle = CUT.base; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(CS, 0, 0, CS, 0, 0); // 바탕부터 칠함: 장면이 덜 칠한 자리로 원래 있던 광장·필드가 비치지 않게 (12/23)
   const mid = Math.round(SW / 2), gy = Math.round(SH * 0.56), T = G.time; setCUTK(clamp(SW / 220, 0.6, 1));
   if (CUT.scene === 'park') drawPark(SW, SH, mid, gy, A.dark || 0, false, T);
   else if (CUT.scene === 'gate') drawPark(SW, SH, mid, gy, 1, true, T);
@@ -91,6 +91,12 @@ export function renderCut() {
   if (A.hee && A.hee.alert) { const x = (mid + A.hee.x * CUTK) * CS, y = (gy - 28) * CS; txt('!', x, y - Math.abs(Math.sin(G.time * 8)) * CS * 2, CS * 10, '#ff4d6d', '#ffffff'); }
   if (A.aura) { const a = 0.18 + Math.sin(G.time * 4) * 0.08; const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.25, cw / 2, ch / 2, Math.max(cw, ch) * 0.7); vg.addColorStop(0, 'rgba(120,30,160,0)'); vg.addColorStop(1, `rgba(120,30,160,${a + 0.25})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch); }
   if (CUT.light > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.9, CUT.light)})`; ctx.fillRect(0, 0, cw, ch); }
+  if (A.big && T > A.big && A.bigText) cutBig(A.bigText, mid * CS, 32 * CS, 13 * CS, cw, Math.min(1, (T - A.big) * 1.6), A.bigCol || '#ffd84a'); // 큰 글씨는 늘 맨 위 (12/23 「김치냉장고 뒤에 자막」 — 예전엔 3장 그림 차례에 그려서 뒤 장의 물건이 덮었음)
+}
+/** 컷신 큰 글씨: 도트 글꼴로, 화면보다 길면 줄여서 (예전엔 글꼴 이름이 달라서 기기 기본 글꼴로 나왔음) */
+function cutBig(s, x, y, size, cw, a, col) {
+  ctx.globalAlpha = a; ctx.font = `bold ${Math.round(size)}px ${FONT}`; const w = ctx.measureText(s).width;
+  txt(s, x, y, Math.min(size, size * cw * 0.9 / Math.max(1, w)), col, '#2b1b24'); ctx.globalAlpha = 1;
 }
 export function renderTitle() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;

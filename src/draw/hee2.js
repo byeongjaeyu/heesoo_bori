@@ -10,6 +10,7 @@ import { mkCanvas } from './sprite.js';
 import { ITEMS, defOf } from '../core/data.js';
 import { newPD } from '../core/save.js';
 import { hairPal, visEq } from '../core/items.js';
+import { cosBoriPaint, cosLook, robotPaint } from './costume.js';
 
 export const HR = 2; // 해상도 배수
 const HEE_LOOK = {
@@ -38,6 +39,7 @@ function heeSeam(src, rows, cols, cx) {
 }
 /** 28×42 캔버스에 희수 한 장 그리기. dir: down/up/right/phone, fr: 0 서기·1·2 걷기 */
 export function heePaint(L, dir, fr) {
+  if (L.cos === 'h_robot') return robotPaint(L, dir, fr); // 꾸미기 한 벌 옷 (draw/costume.js)
   const W = 14 * HR, H = 21 * HR, c = mkCanvas(W, H); let g = c.getContext('2d');
   const r = (x, y, w, h, col) => { if (w > 0 && h > 0 && col) { g.fillStyle = col; g.fillRect(x, y, w, h); } };
   const p = (x, y, col) => r(x, y, 1, 1, col);
@@ -144,7 +146,7 @@ export function heePaint(L, dir, fr) {
       spans.push([topY + d, a - pf, b + pf]);
     }
   }
-  const JG = '#ffe27a', JGd = '#e8c24a'; // 저고리
+  const hb = L.hb || null, JG = hb ? hb.J : '#ffe27a', JGd = hb ? hb.j : '#e8c24a'; // 저고리
   for (const [y, a, b] of spans) r(a, y, b - a + 1, 1, hanbok ? JG : Wc);
   if (hanbok) {
     r(tx, topY + 5, tw, 1, JGd);
@@ -174,9 +176,17 @@ export function heePaint(L, dir, fr) {
     for (const k of on) { const [x, y] = k.split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!on.has((x + dx) + ',' + (y + dy)) && !(gown || dress ? y + dy > topY + 6 : hanbok ? y + dy > topY + 5 : false)) p(x + dx, y + dy, HK); }
   }
   g.drawImage(TC, 0, 0);
-  if (hanbok && !back) { const gx = side ? tx + tw - 4 : 14; r(gx, topY + 3, 2, 2, '#c0306a'); r(gx, topY + 5, 1, 9, '#c0306a'); r(gx + 2, topY + 5, 1, 7, '#e8609a'); p(gx + 1, topY + 4, '#e8609a'); } // 고름
+  if (hb) { // 신년 한복: 털배자(조끼, 허리 아래까지) · 치마 금박 띠
+    const { vest: V, vestd: v, fur: FR, furd: fd, gold: GD } = hb, y0 = topY + 1, y1 = topY + 7;
+    for (let y = y0; y <= y1; y++) { const e = y === y0 ? 2 : 1; if (back) r(tx + e, y, tw - e * 2, 1, V); else if (side) r(tx + e - 1, y, tw - e - 2, 1, V); else { r(tx + e, y, 5 - e, 1, V); r(tx + tw - 5, y, 5 - e, 1, V); } }
+    if (front || dir === 'phone') { for (let y = y0; y <= y1; y++) { p(tx + 5, y, y % 2 ? FR : fd); p(tx + tw - 6, y, y % 2 ? FR : fd); } r(tx, y1 + 1, 6, 1, FR); r(tx + tw - 6, y1 + 1, 6, 1, FR); r(tx, y1 + 2, 6, 1, HK); r(tx + tw - 6, y1 + 2, 6, 1, HK); for (const x of [tx + 2, tx + tw - 3]) { p(x, y0 + 4, GD); p(x, y0 + 5, GD); } }
+    else if (side) { for (let y = y0; y <= y1; y++) p(tx + tw - 3, y, y % 2 ? FR : fd); r(tx - 1, y1 + 1, tw - 1, 1, FR); r(tx - 1, y1 + 2, tw - 1, 1, HK); }
+    else { r(tx, y1 + 1, tw, 1, FR); r(tx, y1 + 2, tw, 1, HK); r(tx + 6, y0 + 3, 2, 2, GD); p(tx + 5, y0 + 4, GD); p(tx + tw - 6, y0 + 4, GD); r(tx + 2, y0 + 6, tw - 4, 1, v); }
+    const hk = y => Math.min(6, Math.round((y - 28) * 0.55)), hx = side ? 9 : 7, hw = side ? 10 : 14; r(hx - hk(36), 36, hw + hk(36) * 2, 1, GD); for (let x = hx - hk(37) + 1; x < hx + hw + hk(37); x += 3) p(x, 37, GD);
+  }
+  if (hanbok && !back) { const gx = side ? tx + tw - 4 : 14; const k1 = hb ? hb.k : '#c0306a', k2 = hb ? hb.K : '#e8609a'; r(gx, topY + 3, 2, 2, k1); r(gx, topY + 5, 1, 9, k1); r(gx + 2, topY + 5, 1, 7, k2); p(gx + 1, topY + 4, k2); } // 고름
   // ---- 팔 (11/25 「팔이 로봇 같다」: 어깨에서 살짝 벌어지며 내려오는 둥근 팔 + 동그란 손) ----
-  const SAEK = ['#ffe27a', '#ffe27a', '#e8414f', '#7ccf5a', '#6fb8ff', '#ff9fcf', '#ffffff']; // 색동 소매
+  const SAEK = hb ? hb.S : ['#ffe27a', '#ffe27a', '#e8414f', '#7ccf5a', '#6fb8ff', '#ff9fcf', '#ffffff']; // 색동 소매
   const sleeveless = gown || dress, armC = sleeveless ? SK : Wc, puffArm = L.cloth === 'pad' || L.cloth === 'longpad';
   const T0 = topY, body = [tx + 1, tx + tw - 2, T0 + 1, bot - 1];
   const armRows = (mir, sh) => { // 왼팔 기준 좌표 → mir면 좌우 뒤집기
@@ -210,6 +220,7 @@ export function heePaint(L, dir, fr) {
   else if (L.bag === 'handbag' && dir !== 'phone') { const x = side ? 14 : 0; orr(x, topY + 11, 6, 5, G0); r(x + 1, topY + 9, 1, 2, HK); r(x + 4, topY + 9, 1, 2, HK); r(x + 1, topY + 9, 4, 1, HK); r(x, topY + 12, 6, 1, g0); p(x + 3, topY + 13, '#ffd84a'); }
   else if (L.bag === 'clutch' && dir !== 'phone') { const x = side ? 14 : 0; orr(x, topY + 10, 6, 4, G0); for (let i = 0; i < 3; i++) { p(x + i, topY + 10 + i, g0); p(x + 5 - i, topY + 10 + i, g0); } p(x + 2, topY + 12, '#e8414f'); p(x + 3, topY + 12, '#e8414f'); }
   else if (L.bag === 'box' && dir !== 'phone') { const x = side ? 14 : 22; orr(x, topY + 11, 6, 5, G0); r(x, topY + 13, 6, 1, g0); r(x + 2, topY + 9, 2, 2, HK); p(x + 2, topY + 14, '#ffd84a'); }
+  else if (L.bag === 'pouch' && !back) { const x = side ? 10 : 20; r(x + 1, topY + 9, 2, 2, g0); orn(x - 1, topY + 11, 5, 5, 2, G0); r(x - 1, topY + 11, 5, 1, g0); r(x + 1, topY + 13, 1, 2, g0); p(x, topY + 13, '#ff8a94'); r(x, topY + 17, 1, 2, g0); r(x + 2, topY + 17, 1, 2, g0); } // 복주머니
   // ---- 머리 ----
   done = layer();
   if (side) {
@@ -262,6 +273,13 @@ export function heePaint(L, dir, fr) {
     if (side) { pearl(5, 6); pearl(8, 4); pearl(11, 6); r(8, 8, 2, 1, '#ffd84a'); }
     else if (back) { pearl(9, 8); pearl(13, 7); pearl(17, 8); }
     else { pearl(18, 5); pearl(21, 7); pearl(20, 3); p(17, 8, '#ffd84a'); r(13, 1, 1, 5, Hd); }
+  } else if (hat === 'ayam') { // 아얌: 다홍 비단에 금박 + 흰 털 + 옆 술 · 뒤로 긴 댕기
+    const fur = (x, y, w) => { orn(x, y, w, 3, 1, '#ffffff'); for (let i = x + 1; i < x + w; i += 3) p(i, y + 2, '#dfe6ef'); };
+    const GD = '#ffd84a', gem = (x, y) => { r(x - 1, y - 1, 5, 5, HK); r(x, y - 1, 3, 5, GD); r(x - 1, y, 5, 3, GD); r(x, y, 3, 3, '#4fd6b0'); p(x, y, '#ffffff'); };
+    const tas = (x, y) => { r(x - 1, y, 4, 8, HK); r(x, y, 2, 1, GD); r(x, y + 1, 2, 5, '#ff6a8a'); r(x, y + 6, 2, 1, '#d63a5c'); };
+    if (side) { orn(4, 1, 18, 7, 3, C0); r(5, 6, 16, 1, c0); for (const x of [7, 11]) { p(x, 3, GD); p(x + 1, 2, GD); p(x + 1, 3, GD); } fur(3, 7, 20); gem(17, 5); tas(10, 10); r(3, 10, 5, 1, HK); r(3, 11, 5, 15, HK); r(4, 11, 3, 14, '#d63a5c'); r(4, 13, 3, 1, GD); r(4, 23, 3, 1, GD); }
+    else if (back) { orn(3, 1, 22, 8, 4, C0); r(4, 6, 20, 1, c0); for (const x of [6, 13, 20]) { p(x, 3, GD); p(x + 1, 2, GD); p(x + 1, 3, GD); } fur(2, 8, 24); r(10, 11, 8, 18, HK); r(11, 11, 6, 17, '#d63a5c'); r(11, 13, 6, 1, GD); r(13, 16, 2, 2, GD); r(13, 21, 2, 2, GD); r(11, 26, 6, 1, GD); }
+    else { orn(3, 0, 22, 9, 4, C0); r(4, 6, 20, 1, c0); for (const x of [6, 20]) { p(x, 3, GD); p(x + 1, 2, GD); p(x + 1, 3, GD); } fur(2, 7, 24); gem(13, 3); tas(2, 10); tas(24, 10); }
   } else if (hat === 'veil') {
     const y = 1;
     if (side) { r(6, y, 10, 2, '#ffd84a'); p(9, y - 1, '#ffd84a'); p(12, y - 1, '#ffd84a'); p(10, y, '#ff7ab8'); p(14, y, '#9fe8ff'); }
@@ -289,6 +307,7 @@ export function heeLook(pd, over) {
   if (ly && !ly.start && ly.color) { L.EY = ly.color; L.ey = shadeHex(ly.color, -0.35); L.heart = defOf(eq.lens) === 'lens_heart' ? 1 : 0; }
   if (gl && !gl.start && gl.color) { L.GL = gl.color; L.gl = shadeHex(gl.color, -0.2); }
   if (defOf(eq.hat) === 'cap_gold') L.N = '#ffffff';
+  if (!over && eq.cos) return cosLook(L, eq.cos); // 꾸미기 한 벌 옷 — 컷신 전용 옷(over)이 있으면 그게 먼저
   return Object.assign(L, over || {});
 }
 
@@ -328,7 +347,9 @@ export function husPaint(o) {
 }
 // ===================== 보리 2배 =====================
 /** kind: sit/sitT(앉음 24×24) · runA/runB(달리기 30×20). cl = 옷 장비 */
-export function boriPaint(kind, cl) {
+/** cos = 꾸미기 한 벌 옷 (있으면 옷 장비 대신) */
+export function boriPaint(kind, cl, cos) {
+  if (cos) return cosBoriPaint(kind, cos);
   const run = kind === 'runA' || kind === 'runB', W = run ? 30 : 24, H = run ? 20 : 24, c = mkCanvas(W, H), g = c.getContext('2d');
   const r = (x, y, w, h, col) => { if (w > 0 && h > 0) { g.fillStyle = col; g.fillRect(x, y, w, h); } }, p = (x, y, col) => r(x, y, 1, 1, col);
   const rf = (x, y, w, h, rad, col) => { for (let i = 0; i < h; i++) { const d = Math.min(i, h - 1 - i), ins = d >= rad ? 0 : Math.round(rad - Math.sqrt(rad * rad - (rad - d) * (rad - d))); r(x + ins, y + i, w - ins * 2, 1, col); } };

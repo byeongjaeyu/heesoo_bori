@@ -13,6 +13,7 @@ import { THEME, dGate } from './world.js';
 import { G } from '../core/state.js';
 import { newPD } from '../core/save.js';
 import { hairPal, visEq } from '../core/items.js';
+import { cosOn } from '../core/costume.js';
 import { isOnPhone } from '../play/player.js';
 import { TITLE_PD } from '../ui/lobby.js';
 import { drawRival } from '../net/pvp.js';
@@ -110,17 +111,19 @@ export function drawHeeAt(x, y, pose, dir, t, o) {
   drawSpr(s, x, y + bob, { flip, white: o.white, alpha: o.alpha });
   if (pose === 'phone') { if (Math.floor(t * 3) % 4 === 0) fr(x - 1, y - 13, 1, 1, '#ffffff'); }
 }
+/** 보리 옷을 볼 세이브 — 로비(타이틀)에선 저장된 희수 것 */
+const boriPd = () => G.pd || (G.state === 'title' ? TITLE_PD : null);
 export function boriSpr(kind) {
-  const cl = G.pd && G.pd.beq ? G.pd.beq.bcloth : null; const key = 'b_' + kind + '|' + (cl || '');
+  const pd = boriPd(), cl = pd && pd.beq ? pd.beq.bcloth : null, cos = cosOn(pd, 'b'); const key = 'b_' + kind + '|' + (cos || cl || '');
   if (SPRC[key]) return SPRC[key];
-  return SPRC[key] = makeSpr(boriPaint(kind, cl && ITEMS[cl] ? cl : null), 2);
+  return SPRC[key] = makeSpr(boriPaint(kind, cl && ITEMS[cl] ? cl : null, cos), 2);
 }
 export function drawBoriAt(x, y, pose, face, t, o) {
   o = o || {}; let s; const j = o.jump || 0;
   if (pose === 'run') s = boriSpr(Math.floor(t * 10) % 2 ? 'runA' : 'runB');
   else s = boriSpr((o.pant && Math.floor(t * 4) % 2) ? 'sitT' : 'sit');
   drawSpr(s, x, y - j, { flip: pose === 'run' && face < 0, alpha: o.alpha });
-  const toy = G.pd && G.pd.beq ? G.pd.beq.btoy : null;
+  const pd = boriPd(), toy = pd && pd.beq && !cosOn(pd, 'b') ? pd.beq.btoy : null; // 꾸미기 옷을 입으면 장난감도 안 보임 (한 벌)
   if (toy && ITEMS[toy]) { const ts = spr('t_' + toy, ICONS[ITEMS[toy].icon]); if (pose === 'run') drawSpr(ts, x + (face < 0 ? -6 : 6), y - j - 3.5 + ts.H / 2, { flip: face < 0, alpha: o.alpha }); else drawSpr(ts, x, y - j - 4 + Math.ceil(ts.H / 2), { alpha: o.alpha }); }
 }
 

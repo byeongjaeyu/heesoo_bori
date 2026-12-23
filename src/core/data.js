@@ -186,8 +186,6 @@ export const bookIds = set => Object.keys(ITEMS).filter(id => { const it = ITEMS
 export const BOOK_ALL = Object.keys(ITEMS).filter(id => !ITEMS[id].start && !ITEMS[id].job && !ITEMS[id].quest);
 
 // ===== 희수 꾸미기 (능력치 없음, 겉모습만) =====
-/** 겉모습을 바꿀 수 있는 부위 (도감에 등록한 장비의 모습으로) */
-export const LOOK_SLOTS = /** @type {HeroSlot[]} */ (['hat', 'armor', 'shoes', 'bag', 'lens', 'glove']);
 /** 헤어 색. need 가 있으면 조건 달성 시 열림 */
 export const HAIRS = [
   { k: 'base', name: tt('core/data.204'), H: '#2a1c1c', h: '#4a3430' },

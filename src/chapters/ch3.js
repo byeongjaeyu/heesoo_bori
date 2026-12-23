@@ -84,10 +84,11 @@ function drawParkCut(SW, SH, mid, gy, T, mode) {
   if (!night) { pc(mid + 60, 22, 10, '#fff6b0'); for (let i = 0; i < 3; i++) cloud(((i * 113 + T * 4) % (SW + 60)) - 30, 14 + i * 10, '#ffffff'); }
   if (mode === 'pgate') {
     // 경기장 외벽 + 매표소
-    fr(0, gy - 60, SW, 50, '#9aa0aa'); for (let x = 6; x < SW; x += 26) { fr(x, gy - 50, 16, 26, '#6a6f7c'); fr(x + 2, gy - 48, 12, 22, '#3a3f50'); }
+    fr(0, gy - 60, SW, 58, '#9aa0aa'); for (let x = 6; x < SW; x += 26) { fr(x, gy - 50, 16, 26, '#6a6f7c'); fr(x + 2, gy - 48, 12, 22, '#3a3f50'); }
     fr(0, gy - 62, SW, 3, '#2b1b24'); fr(0, gy - 4, SW, SH - gy + 4, '#b86a50'); for (let y = gy; y < SH; y += 6) fr(0, y, SW, 1, '#8a4a36');
     const b = dBooth(); ctx.drawImage(b, Math.round(mid + 70 * CUTK - 17), gy - 34);
   } else if (mode === 'pfood') {
+    fr(0, gy - 24, SW, 22, '#d6f0ff'); // 하늘 끝 ~ 바닥 사이 (빈틈으로 원래 있던 화면이 비치던 것, 12/23)
     fr(0, gy - 4, SW, SH - gy + 4, '#e8d8b8'); for (let x = 0; x < SW; x += 14) fr(x, gy, 1, SH - gy, '#c8b590');
     const s1 = dStall('#e8414f'), s2 = dStall('#d9822b'); ctx.drawImage(s1, Math.round(mid - 95 * CUTK - 20), gy - 34); ctx.drawImage(s2, Math.round(mid + 90 * CUTK - 20), gy - 34);
   } else {
@@ -118,10 +119,7 @@ function drawParkCut(SW, SH, mid, gy, T, mode) {
 }
 function drawParkActors(A, mid, gy, T) {
   if (A.chick && A.hus) { const x = Math.round(mid + A.hus.x * CUTK + 14), y = gy - 4; fr(x - 6, y - 7, 12, 8, '#2b1b24'); fr(x - 5, y - 6, 10, 6, '#ffffff'); fr(x - 5, y - 6, 10, 2, '#e8414f'); pc(x - 2, y - 8, 3, '#d9822b'); pc(x + 2, y - 9, 3, '#c97a26'); }
-  if (A.big && T > A.big) { const p = Math.min(1, (T - A.big) * 1.6); ctx.globalAlpha = p; txtCut(A.bigText || '', mid, 34, 12, A.bigCol || '#ffd84a', '#2b1b24'); ctx.globalAlpha = 1; }
 }
-/** 컷신용 큰 글씨 */
-function txtCut(s, x, y, size, col, out) { ctx.font = `bold ${size}px Galmuri11, sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = out; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); }
 const CH3_PROLOGUE = [
   { scene: 'pgate', bgm: 'story',
     init(A) { clearA(A); Object.assign(A, { hee: { x: -24, pose: 'idle', dir: 'down' }, bori: { x: -46, pose: 'sit', face: 1, y: 2 }, hus: { x: 22 } }); },

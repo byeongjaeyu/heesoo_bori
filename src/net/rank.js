@@ -16,6 +16,7 @@ import { calcStats } from '../core/items.js';
 import { giftItems } from '../core/coupon.js';
 import { MAX_LV } from '../core/progress.js';
 import { jobTag } from '../features/job.js';
+import { cosOn } from '../core/costume.js';
 import { boriSpr, heeSet } from '../draw/render.js';
 import { toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
@@ -32,11 +33,11 @@ export const RK = { tab: 'power', cache: {}, from: 'title' };
 const validEq = eq => { const d = newPD().eq; if (!eq || !['weapon', 'hat', 'armor', 'shoes', 'bag'].every(sl => eq[sl] && ITEMS[eq[sl]])) return d; const e = Object.assign({}, eq); for (const sl of SLOTS) if (!e[sl] || !ITEMS[e[sl]]) e[sl] = d[sl]; return e; }; // 11/29 전 스냅샷엔 렌즈·장갑 없음
 export function fighterURL(snap, scale) {
   scale = scale || 4; const key = JSON.stringify([snap.vis || snap.eq, snap.hair, snap.bori, snap.beq, scale]); if (RK.cache[key]) return RK.cache[key];
-  const keep = G.pd; const beq = snap.bori && snap.beq ? { bcloth: ITEMS[snap.beq.bcloth] ? snap.beq.bcloth : null, btoy: ITEMS[snap.beq.btoy] ? snap.beq.btoy : null } : { bcloth: null, btoy: null };
+  const keep = G.pd; const beq = snap.bori && snap.beq ? { bcloth: ITEMS[snap.beq.bcloth] ? snap.beq.bcloth : null, btoy: ITEMS[snap.beq.btoy] ? snap.beq.btoy : null, cos: snap.beq.cos } : { bcloth: null, btoy: null };
   G.pd = /** @type {SaveData} */ (/** @type {unknown} */ ({ eq: validEq(snap.vis || snap.eq), beq, look: { hair: snap.hair } })); // 초상화 렌더용 임시 세이브
   try {
     const hs = heeSet().down[0]; let bs = null, ts = null;
-    if (snap.bori) { bs = boriSpr('sit'); if (beq.btoy) ts = spr('t_' + beq.btoy, ICONS[ITEMS[beq.btoy].icon]); }
+    if (snap.bori) { bs = boriSpr('sit'); if (beq.btoy && !cosOn(G.pd, 'b')) ts = spr('t_' + beq.btoy, ICONS[ITEMS[beq.btoy].icon]); }
     const W = hs.W + (bs ? bs.W + 2 : 0), H = Math.max(hs.H, bs ? bs.H + 1 : 0);
     const c = mkCanvas(W * 2, H * 2), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(2, 2); sprBlit(g, hs, 0, H - hs.H); // 2배 도트 그대로
     if (bs) { const bx = hs.W + 2, by = H - bs.H; sprBlit(g, bs, bx, by); if (ts) g.drawImage(ts.n, bx + Math.round(8 - ts.W / 2) - 2, by + 11 + Math.ceil(ts.H / 2) - ts.H - 3); }

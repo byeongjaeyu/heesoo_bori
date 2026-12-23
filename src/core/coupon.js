@@ -1,9 +1,10 @@
 // ===================== 쿠폰 보상 넣기 (12/23) — 규칙만, 화면은 features/coupon.js · 서버는 supabase/coupon.sql =====================
 // 쿠폰 하나 = 보상 여러 줄 [{ k: 종류, … }]. 종류는 CPN_KINDS (서버 hb_coupon_make 가 같은 목록으로 검사, 테스트가 비교).
 //   gold·stones·lv·sp·stamp n / auto n(시간) / food id·n / item id·n·enh·ilv·ref([[옵션, 등급 0~3], …], 그 부위에 붙는 옵션만 — REF_POOL) / gear rar·n(그 등급 아무거나) / items rar(그 등급 전 부위)
-//   hair id / title id(업적 표의 칭호) / look id(장비 모습 = 도감 등록) / dg n·walk n(오늘 하루 도전 +n) / pack n(1 뉴비·2 성장 패키지)
+//   hair id / title id(업적 표의 칭호) / look id(꾸미기 한 벌 옷 — core/costume.js COSTUMES) / dg n·walk n(오늘 하루 도전 +n) / pack n(1 뉴비·2 성장 패키지)
 // 새 종류를 더할 때: CPN_KINDS · cpnOk · cpnApply · features/coupon.js cpnCard · supabase/coupon.sql (hb_coupon_kinds · hb_coupon_make · 골드처럼 서버가 세는 값이면 hb_coupon_sum).
 import { DUNGEONS } from './chapter.js';
+import { cosGive, costumeOf } from './costume.js';
 import { FOODS, HAIRS, ITEMS } from './data.js';
 import { addItem, keysOf, ownsDef } from './items.js';
 import { MAX_LV } from './progress.js';
@@ -16,7 +17,7 @@ export const CPN_KINDS = ['gold', 'stones', 'auto', 'lv', 'sp', 'food', 'item', 
 export const cpnNorm = s => String(s || '').normalize('NFC').replace(/[\s_-]/g, '').toUpperCase().slice(0, 24);
 
 /** 이 판이 줄 수 있는 보상인지 (예전 판에서 새 장비 쿠폰을 넣으면 false → 새로고침 안내) */
-export const cpnOk = r => !!r && CPN_KINDS.includes(r.k) && (r.k === 'item' || r.k === 'look' ? !!ITEMS[r.id] : r.k === 'food' ? !!FOODS[r.id] : r.k === 'hair' ? HAIRS.some(h => h.k === r.id) : true);
+export const cpnOk = r => !!r && CPN_KINDS.includes(r.k) && (r.k === 'item' ? !!ITEMS[r.id] : r.k === 'look' ? !!costumeOf(r.id) : r.k === 'food' ? !!FOODS[r.id] : r.k === 'hair' ? HAIRS.some(h => h.k === r.id) : true);
 
 /** 해당 등급 장비 전 부위를 주고, 더 높은 등급이면 착용 (운영자 선물 'items' 와 같이 씀) */
 export function giftItems(/** @type {SaveData} */ pd, r) {
@@ -64,7 +65,7 @@ export function cpnApply(/** @type {SaveData} */ pd, rewards, pack = /** @type {
     else if (k === 'items') { out.push({ k, rar: r.rar, n: giftItems(pd, r.rar).length }); continue; }
     else if (k === 'hair') { (pd.hairs = pd.hairs || {})[r.id] = 1; if (!(pd.look && pd.look.hair) || pd.look.hair === 'base') pd.look = Object.assign({}, pd.look, { hair: r.id }); }
     else if (k === 'title') { pd.ach = Object.assign({}, pd.ach, { [r.id]: Date.now() }); if (!pd.title) pd.title = r.id; }
-    else if (k === 'look') (pd.book = pd.book || {})[r.id] = 1;
+    else if (k === 'look') cosGive(pd, r.id);
     else if (k === 'stamp') walkStamp(pd, n);
     else if (k === 'walk') walkOf(pd).n -= n; // 오늘 하루 산책 +n
     else if (k === 'dg') { const d = pd.dboss = pd.dboss || /** @type {NonNullable<SaveData['dboss']>} */ ({}); if (d.day !== todayKey()) { d.day = todayKey(); d.t = {}; } const t = d.t = d.t || {}; for (const id in DUNGEONS) t[id] = (t[id] || 0) - n; }

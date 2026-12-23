@@ -1,0 +1,33 @@
+// 컷신 (12/23 사용자: 「이야기를 누르면 원래 있던 광장이 비치고 버튼이 남음 · 큰 글씨가 김치냉장고 뒤로 감」)
+import { test, expect, withSave, MOCK_SB, URL_MAIN } from './fixtures.mjs';
+const C = { zone: 0, cleared: 1, intro: 1, seen: {} };
+const ALL = { lv: 50, cleared: 3, boriJoined: true, ch2: C, ch3: C, ch4: C, ch5: C, ch6: C, ch7: C, ch8: C };
+
+test('모든 이야기 장면이 화면을 빈틈없이 칠함 (빈 자리로 원래 있던 화면이 비치지 않게)', async ({ page }) => {
+  await withSave(page, URL_MAIN, ALL);
+  for (const [width, height] of [[390, 844], [1280, 720], [844, 390]]) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(150);
+    const bad = await page.evaluate(() => { G.pd = loadGame(); const st = G.state, L = [...new Set(['park', 'gate', 'home', 'escape', ...CHAPTERS.filter(c => c && c.cut).flatMap(c => c.cut.scenes)])], out = []; CUT.base = '#ff00fe'; CUT.A = {}; G.state = 'cut';
+      for (const k of L) { CUT.scene = k; renderCut(); const d = ctx.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 0 && d[i + 2] === 254) n++; if (n) out.push(k + ' ' + n); }
+      CUT.base = '#2b1b24'; G.state = st; G.pd = null; return [L.length > 30, out]; });
+    expect(bad, width + '×' + height).toEqual([true, []]);
+  }
+});
+
+test('큰 글씨는 물건보다 앞: 7장 엔딩 김치냉장고', async ({ page }) => {
+  await withSave(page, URL_MAIN, ALL); await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(150);
+  const n = await page.evaluate(() => { G.pd = loadGame(); G.state = 'cut'; const cnt = A => { clearA(CUT.A); Object.assign(CUT.A, A, { big: 0.1, bigText: '8장 · 명절 대작전', bigCol: '#12ff34' }); CUT.scene = 'hkitchen'; G.time = 50; renderCut(); const d = ctx.getImageData(0, 0, cv.width, cv.height).data; let c = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 18 && d[i + 1] === 255 && d[i + 2] === 52) c++; return c; };
+    const free = cnt({}), hid = cnt({ kfridge: { x: 0 }, fridge: { x: 0 } }); return [free > 50, free === hid]; });
+  expect(n).toEqual([true, true]);
+});
+
+test('광장에서 이야기 다시보기: 보는 동안 채팅창·버튼이 안 보이고, 끝나면 광장 그대로', async ({ page }) => {
+  await withSave(page, URL_MAIN, ALL); await page.evaluate(MOCK_SB);
+  await page.evaluate(() => { localStorage.setItem('hb_acc_ask', String(Date.now())); __rows.push({ user_id: 'u-me', nickname: '광장희수', snap: {}, power: 900, rating: 1000, wins: 0, losses: 0 }); });
+  await page.evaluate(() => plazaOpen()); await expect(page.locator('#plazaUI')).toBeVisible();
+  await page.evaluate(() => { document.querySelectorAll('#accGate').forEach(e => { e.hidden = true; }); openMenu('story'); });
+  await page.click('[data-m=replay][data-v="7:0"]'); await page.waitForFunction(() => G.state === 'cut');
+  await expect(page.locator('#plazaUI')).toBeHidden(); await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#hud')).toBeHidden();
+  await page.click('#skip'); await page.waitForTimeout(150); await expect(page.locator('#plazaUI')).toBeHidden(); // 어두워지는 동안에도 안 보임
+  await page.waitForFunction(() => G.state === 'menu'); await expect(page.locator('#menu')).toBeVisible(); await expect(page.locator('#plazaUI')).toBeVisible(); expect(await page.evaluate(() => !!G.plaza)).toBe(true);
+});

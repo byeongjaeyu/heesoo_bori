@@ -255,7 +255,6 @@
  "play/jobform.1": "asdfghjk!!",
  "play/jobform.2": "ERROR!",
  "play/jobform.3": "BLUE SCREEN!",
- "play/jobform.4": "Take my card!",
  "play/jobform.5": "Way home",
  "play/jobform.6": "Clocking out!",
  "play/jobform.7": "CRACK!",
@@ -380,5 +379,7 @@
  "play/drops.16": "{name} equipped! Stronger than what you had",
  "play/skills.24": "Learned {name}! Tap again to use it",
  "play/dboss.38": "<img src=\"{v1}\" alt=\"\"><span><small>A new boss dungeon is open</small><b>{v2}</b></span><i>Go</i>",
- "play/dboss.39": "{n} boss dungeons you have not tried · Lobby → Battle"
+ "play/dboss.39": "{n} boss dungeons you have not tried · Lobby → Battle",
+ "play/jobform.24": "HOT!",
+ "play/jobform.25": "Reply All!"
 }

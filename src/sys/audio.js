@@ -67,6 +67,8 @@ const SFX = {
   bat: () => { noise(0.07, 0.5, 0, 1900); tone(1250, 0.14, 'triangle', 0.22, 620); },
   bell: () => { [0, 0.22].forEach(d => { tone(1175, 0.7, 'sine', 0.2, null, d); tone(1760, 0.5, 'sine', 0.1, null, d); tone(2349, 0.35, 'sine', 0.06, null, d); }); },
   splash: () => { noise(0.5, 0.5, 0, 700); noise(0.35, 0.3, 0.12, 2600); },
+  chime: () => { [784, 659, 523, 659, 784].forEach((f, i) => tone(f, 0.16, 'triangle', 0.12, null, i * 0.12)); },
+  train: () => { [370, 466, 554].forEach(f => tone(f, 0.55, 'sawtooth', 0.07, f * 0.94)); noise(0.8, 0.4, 0, 420); for (let i = 0; i < 6; i++) noise(0.05, 0.3, 0.12 + i * 0.1, 180); },
   stamp: () => { noise(0.18, 0.55, 0, 260); tone(95, 0.22, 'square', 0.2, 42); }
 };
 export function sfx(n) { if (!SND.ac || !SND.on) return; if (n === 'hit' || n === 'punch') { const now = performance.now(); if (now - SND.lastHit < 45) return; SND.lastHit = now; } try { SFX[n] && SFX[n](); } catch (e) { } }

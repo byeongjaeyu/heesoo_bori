@@ -105,7 +105,8 @@ describe('전직', () => {
         for (const ev of [false, true]) for (const l of [1, 3, 5]) { const d = F.desc(l, ev); expect(d, at).not.toMatch(/NaN|undefined|\{/); expect(d).toMatch(/\d/); }
         expect(seen.has(F.name), at).toBe(false); seen.add(F.name);
       }
-      expect(g.JOB_FORM[j].menhera.name).toContain('멘헤라'); expect(g.JOB_FORM[j].menhera.ultEv).toContain('흑화');
+      const M = g.JOB_FORM[j].menhera; expect(M.ult).toBeTruthy(); expect(M.ultEv).not.toBe(M.ult);
+      for (const id of ['smash', 'nag', 'flash', 'menhera']) { const F = g.JOB_FORM[j][id]; expect([F.name, F.tip, F.short, F.ex, F.ult, F.ultEv, F.sub, F.desc(4, true)].join(' '), j).not.toMatch(/멘헤라|흑화|멘붕/); } // 12/23 사용자: 멘헤라는 따로 직업으로 만들 예정
     }
     const pd = lv50(); g.G.pd = pd; expect(g.jobForm(pd, 'smash')).toBe(null); pd.job = 'fish'; expect(g.jobForm(pd, 'smash').name).toBe('참돔 싸대기'); expect(g.jobForm(pd, 'fist')).toBeFalsy();
   });

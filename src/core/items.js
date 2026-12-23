@@ -6,7 +6,8 @@
 
 import { emit } from './events.js';
 import { sfx } from '../sys/audio.js';
-import { AWK, AWK_CDR, AWK_CDR_MAX, BOOK_ALL, CRIT_OVER, BOOK_PER_HP, BOOK_SETS, BSLOTS, EQ_SETS, HAIRS, ITEMS, LOOK_SLOTS, SLOTS, bookIds, defOf } from './data.js';
+import { cosOn } from './costume.js';
+import { AWK, AWK_CDR, AWK_CDR_MAX, BOOK_ALL, CRIT_OVER, BOOK_PER_HP, BOOK_SETS, BSLOTS, EQ_SETS, HAIRS, ITEMS, SLOTS, bookIds, defOf } from './data.js';
 import { chClr, kidNow } from './chapter.js';
 import { refSum } from './refine.js';
 import { G } from './state.js';
@@ -47,10 +48,9 @@ export function feedEquip(it) {
 }
 /** 실제 착용 장비 이름 (개별 키 → 장비 이름) */
 export function visEqRaw(/** @type {SaveData} */ pd) { const e = /** @type {Record<HeroSlot, ItemId>} */ ({}); for (const sl of SLOTS) e[sl] = defOf(pd.eq[sl]); return e; }
-/** 화면에 보이는 장비 (꾸미기로 바꾼 겉모습 반영. 도감에 있고 색이 있는 장비만) */
+/** 화면에 보이는 모습: 낀 장비 + 꾸미기 한 벌 옷(cos). 예전 장비 겉모습(pd.look 의 부위 칸)은 12/23부터 안 씀 — 세이브 값은 그대로 둠 */
 export function visEq(pd) {
-  const e = visEqRaw(pd), L = pd.look || {}, b = pd.book || {};
-  for (const sl of LOOK_SLOTS) { const id = L[sl], it = id && ITEMS[id]; if (it && it.slot === sl && !it.bori && it.color && b[id]) e[sl] = id; }
+  const e = /** @type {Record<HeroSlot, ItemId> & { cos?: string }} */ (visEqRaw(pd)), k = cosOn(pd, 'h'); if (k) e.cos = k;
   return e;
 }
 /** 착용 세트: 지금 끼고 있는 개수 */

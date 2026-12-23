@@ -43,26 +43,28 @@ test('직업 기술 성격: 유도탄 · 처형+쿨 초기화 · 4연타+보리 
   // 개발자: 뒤에 있는 적도 에러 로그가 쫓아감 · 블루스크린 기절이 더 김
   const dev = await page.evaluate(() => { __prep(0, 'dev'); const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + 60, G.P.y + 55); e.spawnT = 0; e.hp = e.maxHp = 1e9; const f = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + 40, G.P.y); f.spawnT = 0; f.hp = f.maxHp = 1e9; e.atk = f.atk = 0; trySkill('nag'); __step(1.5); return [e.hp < 1e9, f.hp < 1e9]; });
   expect(dev).toEqual([true, true]);
-  // 커리어우먼: 도장은 100px 밖에서도 맞음 · 퇴근은 적 반대쪽으로 · 칼퇴 승인 = HP 30% 아래 처형 + 쿨타임 0 (정예·보스는 처형 안 됨)
+  // 커리어우먼 (12/23 다시 만듦): 커피는 100px 밖에서도 맞고 바닥에 남아 계속 뜨거움 · 메일은 옆 적에게 튕김 · 퇴근은 적 반대쪽으로 · 급행열차 = HP 30% 아래 처형 + 쿨타임 0 (정예·보스는 처형 안 됨)
   const car = await page.evaluate(() => {
     __prep(0, 'career'); const mk = (dx, o) => { const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + dx, G.P.y); e.spawnT = 0; e.elite = false; e.maxHp = 1e9; e.hp = 1e9; e.atk = 0; return Object.assign(e, o || {}); }; // 가끔 정예로 태어나서(처형 제외) 끔
-    const far = mk(105); trySkill('smash'); __step(0.5); const stamp = far.hp < 1e9;
+    const far = mk(105); trySkill('smash'); __step(0.5); const cup = far.hp < 1e9, h1 = far.hp; far.x = G.fx.find(f => f.k === 'jcoffee').x; far.y = G.fx.find(f => f.k === 'jcoffee').y; __step(1); const spill = far.hp < h1 && !G.fx.some(f => f.k === 'jstamp');
+    __prep(0); const near = mk(60), side = mk(190); trySkill('nag'); __step(1.6); const mail = near.hp < 1e9 && side.hp < 1e9; // 150 밖이라 처음엔 못 닿고, 튕겨서만 닿음
+    __prep(0); const one = mk(60); let hits = 0, last = one.hp; trySkill('nag'); for (let i = 0; i < 150; i++) { __step(1 / 60); if (one.hp < last) hits++; last = one.hp; } const loop = hits >= 9; // 혼자여도 되돌아와서 또 맞음
     __prep(0); mk(30); const x0 = G.P.x; trySkill('flash'); __step(0.4); const back = x0 - G.P.x, spd = !!G.P.buffs.clockout;
     __prep(0); const weak = mk(40, { hp: 2e8 }), el = mk(-40, { hp: 2e8, elite: true }), full = mk(60); G.P.cds = { smash: 5, nag: 5, flash: 5 }; trySkill('menhera'); __step(1.05);
-    return { stamp, back: back > 25, spd, weak: !!weak.dead, el: !!el.dead, full: !!full.dead, cds: ['smash', 'nag', 'flash'].map(k => G.P.cds[k] || 0), ult: G.P.cds.menhera > 0 };
+    return { cup, spill, mail, loop, back: back > 25, spd, weak: !!weak.dead, el: !!el.dead, full: !!full.dead, cds: ['smash', 'nag', 'flash'].map(k => G.P.cds[k] || 0), ult: G.P.cds.menhera > 0 };
   });
-  expect(car).toEqual({ stamp: true, back: true, spd: true, weak: true, el: false, full: false, cds: [0, 0, 0], ult: true });
+  expect(car).toEqual({ cup: true, spill: true, mail: true, loop: true, back: true, spd: true, weak: true, el: false, full: false, cds: [0, 0, 0], ult: true });
   // 응원단장: 만루홈런 = 4번 + 공격 버프 + 보리 쿨 0
   const ch = await page.evaluate(() => { __prep(1, 'cheer'); const e = G.enemies[0]; let n = 0, last = e.hp; trySkill('menhera'); for (let i = 0; i < 150; i++) { __step(1 / 60); if (last - e.hp > last * 1e-9 && e.hp < last - G.st.atk * 1.2) n++; last = e.hp; } return [n, !!G.P.buffs.slam, G.ult ? G.ult.blasts.length : 4]; });
   expect(ch[0]).toBeGreaterThanOrEqual(4); expect(ch.slice(1)).toEqual([true, 4]);
-  // 새신부: 부케 폭풍 회복 50%(흑화)·보호막, 웨딩 벨 보호막, 반지 펀치 회복
+  // 새신부: 부케 폭풍 회복 50%(진화)·보호막, 웨딩 벨 보호막, 반지 펀치 회복
   const br = await page.evaluate(() => {
     __prep(2, 'bride'); G.P.hp = Math.round(G.st.hp * 0.2); G.P.shield = 0; G.P.vowT = 0; trySkill('menhera'); __step(1.05); const h = G.P.hp / G.st.hp, s = G.P.shield > 0;
     __prep(2); G.P.shield = 0; G.P.vowT = 5; trySkill('flash'); const bell = G.P.shield > 0;
     __prep(2); G.P.hp = Math.round(G.st.hp * 0.5); trySkill('smash'); return [h >= 0.69 && h < 0.8, s, bell, G.P.hp > G.st.hp * 0.53];
   });
   expect(br).toEqual([true, true, true, true]);
-  // 낚시왕: 투망이 끌어모으고, 해일 챔질은 먼 적까지 모은 뒤 손맛 100
+  // 낚시왕: 투망이 끌어모으고, 해일 폭풍은 먼 적까지 모은 뒤 손맛 100
   const fi = await page.evaluate(() => {
     __prep(0, 'fish'); const mk = dx => { const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + dx, G.P.y); e.spawnT = 0; e.hp = e.maxHp = 1e9; e.atk = 0; return e; }, d = e => Math.hypot(e.x - G.P.x, e.y - G.P.y);
     const a = mk(80); trySkill('flash'); __step(0.6); const net = d(a);
@@ -76,7 +78,7 @@ test('직업 기술 화면: 스킬 탭 카드·직업 줄, 전직 탭 「바뀌�
   await withSave(page, URL_MAIN, Object.assign({}, SAVE, { job: 'bride' })); await enterZone(page, 1);
   await page.evaluate(() => openMenu('skill'));
   await expect(page.locator('.jfbar')).toBeVisible(); await expect(page.locator('.card.jfc')).toHaveCount(4);
-  await expect(page.locator('.card.jfc').first()).toContainText('반지 펀치'); await expect(page.locator('#menu')).toContainText('멘헤라 부케 폭풍');
+  await expect(page.locator('.card.jfc').first()).toContainText('반지 펀치'); await expect(page.locator('#menu')).toContainText('부케 폭풍'); await expect(page.locator('#mbody')).not.toContainText('멘헤라');
   const m = await page.evaluate(() => { const b = document.querySelector('.jfbar').getBoundingClientRect(), c = document.querySelector('.card.jfc').getBoundingClientRect(), w = document.documentElement; return { l: b.left, r: innerWidth - b.right, gap: c.top - b.bottom, over: w.scrollWidth <= innerWidth }; });
   expect(m.l).toBeGreaterThanOrEqual(10); expect(m.r).toBeGreaterThanOrEqual(10); expect(m.gap).toBeGreaterThanOrEqual(6); expect(m.over).toBe(true);
   await page.evaluate(() => document.querySelector('.jfbar').scrollIntoView()); await page.screenshot({ path: 'test-results/jobform-skill.png' });

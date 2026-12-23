@@ -49,8 +49,8 @@
  "features/achv.48": "100 PvP wins",
  "features/achv.49": "Boss Breaker",
  "features/achv.50": "1,000,000 damage in a single raid",
- "features/achv.51": "Menhera Master",
- "features/achv.52": "Use Menhera Attack 1,000 times",
+ "features/achv.51": "Ultimate Master",
+ "features/achv.52": "Use your ultimate 1,000 times",
  "features/achv.53": "Foodie Goddess",
  "features/achv.54": "Eat 500 foods",
  "features/achv.55": "Never Give Up",
@@ -612,7 +612,6 @@
  "features/coupon.12": "Level +{N}",
  "features/coupon.13": "Awakening +{N}",
  "features/coupon.14": "Skill points",
- "features/coupon.15": "Outfit look",
  "features/coupon.16": "Full {v1} gear set",
  "features/coupon.17": "Limited hair",
  "features/coupon.18": "Limited title",
@@ -640,5 +639,12 @@
  "features/coupon.40": "Checking…",
  "features/notes.153": "Dec 23",
  "features/notes.154": "Coupons",
- "features/notes.155": "Enter a coupon code from ⚙ Settings (top right of the lobby) to get gifts. Gold, Enhance Stones, gear, limited hair and titles — every coupon is different"
+ "features/notes.155": "Enter a coupon code from ⚙ Settings (top right of the lobby) to get gifts. Gold, Enhance Stones, gear, limited hair and titles — every coupon is different",
+ "features/coupon.41": "Outfit",
+ "features/notes.156": "The closet is open",
+ "features/notes.157": "Style now has real outfits only. Dress up Heesu and Bori, one full set each. The New Year hanbok is a gift for both! Looks borrowed from gear go back to what you have equipped.",
+ "features/notes.158": "Robot Heesu · Robot Bori",
+ "features/notes.159": "Try them on first in Menu → My Heesu → Style, then buy with gold. Others see this look in the ranking, PvP and the plaza.",
+ "features/notes.160": "New Career Woman skills",
+ "features/notes.161": "Americano Toss (leaves a hot spill) · Reply All (mail that bounces between enemies) · ultimate “Rush Hour Express”. Every job ultimate has a new name too"
 }

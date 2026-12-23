@@ -88,7 +88,7 @@ function drawKidCut(SW, SH, mid, gy, T, mode) {
       else { fr(x - 1, y - 4, 2, 8, '#2b1b24'); fr(x - 3, y - 2, 6, 2, '#2b1b24'); fr(x, y - 3, 1, 6, '#ffd84a'); } }
   } else if (mode === 'kalley') {
     // 공장 옆 골목 (저녁): 벽돌 공장 · 굴뚝 연기 · 함석 담장 · 전봇대
-    band(SW, 0, gy - 30, ['#6a4a9a', '#9a5a9a', '#e0789a', '#ffa87a']);
+    band(SW, 0, gy - 2, ['#6a4a9a', '#9a5a9a', '#e0789a', '#ffa87a']);
     const fx = Math.round(mid - 170 * K); fr(fx, gy - 84, Math.round(230 * K), 80, '#2b1b24'); fr(fx + 1, gy - 83, Math.round(230 * K) - 2, 78, '#9a4a3a');
     for (let y = gy - 80; y < gy - 6; y += 5) for (let x = fx + ((y / 5) % 2 ? 0 : 5); x < fx + 230 * K - 4; x += 10) fr(x, y, 9, 1, '#7a3628');
     for (let i = 0; i < 5; i++) { const x = fx + 10 + i * Math.round(42 * K); fr(x, gy - 70, 22, 16, '#2b1b24'); fr(x + 1, gy - 69, 20, 14, (i + Math.floor(T)) % 3 ? '#ffd88a' : '#ffe8b0'); fr(x + 10, gy - 69, 1, 14, '#2b1b24'); }
@@ -117,7 +117,7 @@ function drawKidCut(SW, SH, mid, gy, T, mode) {
     fr(0, gy - 4, SW, SH - gy + 4, '#c8a070'); for (let i = 0; i < 40; i++) { const x = (i * 47) % SW, y = gy + 2 + (i * 11) % (SH - gy - 4); if (i % 3) fr(x, y, 2, 1, '#b08a5a'); else { fr(x, y - 2, 1, 3, '#5aa845'); fr(x + 2, y - 1, 1, 2, '#5aa845'); } }
   } else if (mode === 'kdusk') {
     // 집으로 가는 길 (노을): 노을 하늘 · 지는 해 · 집들 실루엣 불빛 · 가로등 · 전깃줄
-    band(SW, 0, gy - 10, ['#6a4a9a', '#c060a0', '#ff7a8a', '#ffa86a', '#ffc87a']); pc(mid - 30 * K, gy - 22, 16, '#fff0a0'); pc(mid - 30 * K, gy - 22, 13, '#ffd860');
+    band(SW, 0, gy - 2, ['#6a4a9a', '#c060a0', '#ff7a8a', '#ffa86a', '#ffc87a']); pc(mid - 30 * K, gy - 22, 16, '#fff0a0'); pc(mid - 30 * K, gy - 22, 13, '#ffd860');
     for (let i = 0; i < 8; i++) { const x = Math.round(mid - 200 * K + i * 52 * K), h = 34 + (i * 13) % 20; fr(x, gy - 6 - h, 44, h, '#4a3058'); fr(x + 6, gy - 12 - h, 32, 8, '#4a3058'); for (let k = 0; k < 2; k++) fr(x + 8 + k * 18, gy - h + 4, 8, 7, (i + k) % 3 ? '#ffd86a' : '#ffeaa8'); }
     for (const lx of [Math.round(mid - 90 * K), Math.round(mid + 80 * K)]) { fr(lx, gy - 60, 3, 56, '#2b1b24'); fr(lx - 4, gy - 64, 11, 5, '#2b1b24'); fr(lx - 3, gy - 63, 9, 3, '#fff6b0'); ctx.globalCompositeOperation = 'lighter'; pc(lx + 1, gy - 58, 16, 'rgba(255,230,150,0.18)'); ctx.globalCompositeOperation = 'source-over'; }
     pxLine(0, gy - 74, SW, gy - 70, '#2b1b24'); pxLine(0, gy - 68, SW, gy - 65, '#2b1b24');

@@ -9,13 +9,13 @@ import { choice, fmtTime } from '../core/util.js';
 import { iconURL, mkCanvas, spr, sprBlit } from '../draw/sprite.js';
 import { SND, setSound, sfx } from '../sys/audio.js';
 import { INP, hideJoy } from '../sys/input.js';
-import { AWK, awkNeed, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, bookIds, BSLOTS, defOf, EQ_SETS, FOOD_ORDER, FOODS, HAIRS, ITEMS, LOOK_SLOTS, RARITY, SKILL_EVO, SKILL_EVO2, SKILL_TYPE, SKILLS, SLOTNAME, SLOTS } from '../core/data.js';
+import { AWK, awkNeed, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, bookIds, BSLOTS, defOf, EQ_SETS, FOOD_ORDER, FOODS, HAIRS, ITEMS, RARITY, SKILL_EVO, SKILL_EVO2, SKILL_TYPE, SKILLS, SLOTNAME, SLOTS } from '../core/data.js';
 import { REF_AUTO_N, REF_GRADE, refAim, refLineTxt, refOf, xchPlan } from '../core/refine.js';
 import { refCardHtml, refLock, xchBuy, xchCardHtml } from '../features/refine.js';
 import { forgeOpen } from '../features/forge.js';
 import { G } from '../core/state.js';
-import { ILV_BONUS, ILV_NEED, loadGame, saveGame, sk } from '../core/save.js';
-import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, gearWorth, hairOk, ilvOf, ownsDef, tryGear, visEq } from '../core/items.js';
+import { ILV_BONUS, ILV_NEED, loadGame, newPD, saveGame, sk } from '../core/save.js';
+import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, gearWorth, hairOk, ilvOf, ownsDef, tryGear, visEqRaw } from '../core/items.js';
 import { walkEst } from '../core/walk.js';
 import { bubble } from '../play/player.js';
 import { bookNotify } from '../play/drops.js';
@@ -25,7 +25,8 @@ import { eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js
 import { MAX_LV, awkLv } from '../core/progress.js';
 import { JOBS, JOB_BADGE, JOB_LV, cardWeapon, jobForm, jobOf } from '../core/job.js';
 import { jobAsk, jobHtml, jobTag } from '../features/job.js';
-import { boriSpr, itemURL } from '../draw/render.js';
+import { boriSpr, heeSet, itemURL } from '../draw/render.js';
+import { COSTUMES, cosBuy, cosOn, cosOwned, cosWear, costumeOf } from '../core/costume.js';
 import { toast } from './dialog.js';
 import { WOOD, WOOD_PRICE, buyWood, ch5WeaponLocked, woodBuyable } from '../chapters/ch5.js';
 import { setHudImages } from './hud.js';
@@ -33,7 +34,7 @@ import { skEvo2Open, skEvoOpen } from '../core/chapter.js';
 import { newGame, showTitle } from './lobby.js';
 import { esc } from '../net/pvp.js';
 import { infLeave } from '../play/inf.js';
-import { fighterURL, rankSync } from '../net/rank.js';
+import { fmtGold, rankSync } from '../net/rank.js';
 import { dailyClaimable, dailyHtml, dailyScrollToday } from '../features/daily.js';
 import { achvHtml } from '../features/achv.js';
 import { replayHtml, replayPlay } from '../story/replay.js';
@@ -252,7 +253,7 @@ function skillCard(id) {
   const cur = lv ? dsc(lv) : (id === 'bite' ? s.desc(0) : tt('ui/menu.43'));
   const meta = s.mp ? tt('ui/menu.44', { mp: s.mp, v1: s.cd(Math.max(1, lv)) }) : '';
   const nx = locked ? tt('ui/menu.45') : (!reqOk ? tt('ui/menu.46', { req: s.req }) : (lv < s.max ? tt('ui/menu.47', { v1: dsc(lv + 1) }) : tt('ui/menu.48')));
-  const evo = !E ? '' : F ? `<div class="evo${eOpen ? ' on' : ''}"><img src="${iconURL('sk_' + E.icon, ICONS[E.icon])}" alt=""><div><b>${eOpen ? tt('ui/menu.223', { name: E.name }) : tt('ui/menu.224', { ch: E.ch })}</b><small>${F.ex}</small></div></div>` : eOpen
+  const evo = !E ? '' : F ? `<div class="evo${eOpen ? ' on' : ''}"><img src="${iconURL('sk_' + F.icon, ICONS[F.icon])}" alt=""><div><b>${eOpen ? tt('ui/menu.223') : tt('ui/menu.224', { ch: E.ch })}</b><small>${F.ex}</small></div></div>` : eOpen
     ? tt('ui/menu.171', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), name: E.name, v2: eOn ? tt('ui/menu.172', { name: s.name }) : E.desc(Math.max(1, lv)), v3: eOn ? ' on' : '', id, v4: eOn ? tt('ui/menu.168') : tt('ui/menu.169') })
     : tt('ui/menu.170', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), ch: E.ch, name: E.name, v2: E.desc(Math.max(1, lv)) });
   const evo2 = !F && SKILL_EVO2[id] && eOpen && !E2open ? tt('ui/menu.189', { ch: SKILL_EVO2[id].ch, name: SKILL_EVO2[id].name }) : '';
@@ -269,20 +270,7 @@ function eqSetHtml(pd) {
 const MREN = {
   quest() { return questTabHtml(G.pd); },
   story() { return replayHtml(G.pd); },
-  look() {
-    const pd = G.pd, L = pd.look || {}, b = pd.book || {};
-    const prev = fighterURL({ vis: visEq(pd), hair: L.hair || 'base', bori: pd.boriJoined, beq: pd.beq }, 6);
-    let h = tt('ui/menu.52', { prev });
-    h += tt('ui/menu.53') + HAIRS.filter(hr => !hr.excl || hairOk(pd, hr)).map(hr => { const ok = hairOk(pd, hr), on = (L.hair || 'base') === hr.k;
-      return `<button class="hair${on ? ' on' : ''}${ok ? '' : ' lock'}" data-m="hair" data-v="${hr.k}" ${ok ? '' : 'disabled'}><i style="background:linear-gradient(135deg,${hr.h},${hr.H})"></i><small>${ok ? hr.name : '🔒 ' + hr.cond}</small></button>`; }).join('') + '</div>';
-    for (const sl of LOOK_SLOTS) {
-      const own = Object.keys(b).filter(id => ITEMS[id] && ITEMS[id].slot === sl && !ITEMS[id].bori && ITEMS[id].color).sort((x, y) => ITEMS[x].rar - ITEMS[y].rar || (ITEMS[x].tier || 0) - (ITEMS[y].tier || 0));
-      h += tt('ui/menu.54', { v1: SLOTNAME[sl], length: own.length })
-        + tt('ui/menu.55', { v1: !L[sl] ? ' on' : '', sl })
-        + own.map(id => `<button class="lk${L[sl] === id ? ' on' : ''}" data-m="look" data-v="${sl}:${id}" title="${ITEMS[id].name}"><img src="${itemURL(id)}"><small class="r${ITEMS[id].rar}">${ITEMS[id].name}</small></button>`).join('') + '</div>';
-    }
-    return h;
-  },
+  look() { return cosTabHtml(); },
   book() {
     const pd = G.pd, bk = bookStats(pd), b = pd.book || {};
     let h = tt('ui/menu.56', { n: bk.n, length: BOOK_ALL.length, BOOK_PER_HP, v1: BOOK_PER_HP * bk.n });
@@ -345,6 +333,46 @@ const MREN = {
     return tt('ui/menu.145', { v1: fmtTime(s.time), kills: s.kills, ults: s.ults, eaten: s.eaten, deaths: s.deaths, v2: SND.on ? tt('ui/menu.83') : tt('ui/menu.84'), v3: G.inf ? tt('ui/menu.85') : '' });
   }
 };
+// ---------- 꾸미기 (12/23): 장비 모습 대신 꾸미기 한 벌 옷 — 희수 옷장 · 보리 옷장 ----------
+let COSW = /** @type {'h'|'b'} */ ('h'), COSV = /** @type {string|null} */ (null); // 보고 있는 옷장 · 입어 보는 옷(아직 없는 것)
+const COS_STRIP = /** @type {Record<string, string>} */ ({});
+/** 옷 입은 모습 16칸 이어 붙인 그림 (희수: 네 방향으로 걷기 / 보리: 앉아서 헥헥 → 뛰기). 옷 k 가 없으면 낀 장비대로 */
+function cosStrip(who, k) {
+  const pd = /** @type {SaveData} */ (G.pd || newPD()), hair = (pd.look && pd.look.hair) || 'base', raw = visEqRaw(pd), bq = /** @type {any} */ (pd.beq || {}); const key = who + JSON.stringify(k ? [k, hair] : [raw, bq.bcloth, bq.btoy, hair]); if (COS_STRIP[key]) return COS_STRIP[key];
+  const keep = G.pd, w = who === 'h' ? 28 : 30, h = who === 'h' ? 42 : 24, c = mkCanvas(w * 16, h), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  G.pd = /** @type {SaveData} */ (/** @type {unknown} */ ({ eq: who === 'h' && k ? Object.assign({}, raw, { cos: k }) : raw, beq: who === 'b' && k ? { cos: k } : { bcloth: defOf(bq.bcloth), btoy: defOf(bq.btoy) }, look: { hair } })); // 그림용 임시 세이브
+  const put = (cv2, i, y, flip) => { g.save(); if (flip) { g.translate((i + 1) * w, y); g.scale(-1, 1); } else g.translate(i * w, y); g.drawImage(cv2, Math.floor((w - cv2.width) / 2), 0); g.restore(); };
+  try {
+    if (who === 'h') { const S = heeSet(); ['down', 'right', 'up', 'left'].forEach((d, j) => [0, 1, 0, 2].forEach((f, i) => put(S[d === 'left' ? 'right' : d][f].n, j * 4 + i, 0, d === 'left'))); }
+    else {
+      const toy = !k && G.pd.beq.btoy && ITEMS[G.pd.beq.btoy] ? spr('t_' + G.pd.beq.btoy, ICONS[ITEMS[G.pd.beq.btoy].icon]) : null;
+      for (let i = 0; i < 16; i++) { const run = i >= 8, fl = i >= 12; put(boriSpr(run ? (i % 2 ? 'runB' : 'runA') : i % 2 ? 'sitT' : 'sit').n, i, run ? 4 : 0, fl); if (toy) { const tx = run ? (fl ? 3 : 27) : 15, by = run ? 17 + toy.H : 16 + 2 * Math.ceil(toy.H / 2); g.drawImage(toy.n, Math.round(i * w + tx - toy.W), Math.round(by - toy.H * 2), toy.W * 2, toy.H * 2); } }
+    }
+  } finally { G.pd = keep; }
+  return COS_STRIP[key] = c.toDataURL();
+}
+/** 옷 입은 그림 한 칸 (x = 배율, move 면 움직임) */
+export function cosPic(who, k, x = 2, move = false) {
+  const w = (who === 'h' ? 28 : 30) * x, h = (who === 'h' ? 42 : 24) * x;
+  return `<i class="cospic${move ? ' mv' : ''}" style="width:${w}px;height:${h}px;background-image:url('${cosStrip(who, k)}');background-size:${w * 16}px ${h}px;--cw:${-w * 16}px"></i>`;
+}
+function cosTabHtml() {
+  const pd = G.pd, L = pd.look || {}, who = COSW, met = !!pd.boriJoined; if (COSV && (costumeOf(COSV) || {}).who !== who) COSV = null;
+  const on = cosOn(pd, who), see = COSV || on, c = costumeOf(see), lock = who === 'b' && !met;
+  let h = `<div class="cosstage">${cosPic('h', who === 'h' ? see : cosOn(pd, 'h'), 3, true)}${met ? cosPic('b', who === 'b' ? see : cosOn(pd, 'b'), 3, true) : ''}${COSV ? tt('ui/menu.255') : ''}</div>`;
+  const no = c && COSV ? c.price - pd.gold : 0;
+  h += `<div class="cosinfo"><div><b>${c ? c.name : tt('ui/menu.256')}</b><small>${c ? c.desc : tt('ui/menu.257')}</small></div>${COSV ? `<button class="btn pk" data-m="cosBuy" data-v="${c.k}" ${no > 0 ? 'disabled' : ''}>${fmtGold(c.price)}G<br><small>${no > 0 ? tt('ui/menu.258') : tt('ui/menu.259')}</small></button>` : ''}</div>`;
+  h += `<div class="cosseg">${[['h', tt('ui/menu.260')], ['b', tt('ui/menu.261')]].map(([k, n]) => `<button class="${who === k ? 'on' : ''}" data-m="cosWho" data-v="${k}">${n}</button>`).join('')}</div>`;
+  if (lock) h += tt('ui/menu.262');
+  h += '<div class="cosgrid">' + [null, ...COSTUMES.filter(x => x.who === who)].map(x => {
+    const k = x ? x.k : '', own = !x || cosOwned(pd, k), cur = (on || '') === k;
+    return `<button class="coscard${cur ? ' on' : ''}${COSV && COSV === k ? ' see' : ''}" data-m="cos" data-v="${k}" ${lock ? 'disabled' : ''}>${cosPic(who, k || null, who === 'h' ? 2 : 3)}<b>${x ? x.short : tt('ui/menu.256')}</b><small>${cur ? tt('ui/menu.263') : own ? (x ? tt('ui/menu.264') : tt('ui/menu.265')) : fmtGold(x.price) + 'G'}</small></button>`;
+  }).join('') + '</div>';
+  h += tt('ui/menu.266');
+  if (who === 'h') h += tt('ui/menu.53') + HAIRS.filter(hr => !hr.excl || hairOk(pd, hr)).map(hr => { const ok = hairOk(pd, hr), hon = (L.hair || 'base') === hr.k;
+    return `<button class="hair${hon ? ' on' : ''}${ok ? '' : ' lock'}" data-m="hair" data-v="${hr.k}" ${ok ? '' : 'disabled'}><i style="background:linear-gradient(135deg,${hr.h},${hr.H})"></i><small>${ok ? hr.name : '🔒 ' + hr.cond}</small></button>`; }).join('') + '</div>';
+  return h;
+}
 function boriPreviewURL() {
   const c = mkCanvas(32, 32), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(2, 2); const s = boriSpr('sit'); sprBlit(g, s, 2, 3);
   const toy = G.pd.beq && G.pd.beq.btoy; if (toy && ITEMS[toy]) { const ts = spr('t_' + toy, ICONS[ITEMS[toy].icon]); const bottom = 15 - 4 + Math.ceil(ts.H / 2); g.drawImage(ts.n, Math.round(8 - ts.W / 2), bottom - ts.H); }
@@ -369,9 +397,17 @@ export function menuClick(e) {
   if (m === 'refLock') { const [id, i] = v.split(':'); refLock(id, +i); renderMenu(); return; }
   if (m === 'ttl') { if (v && !(pd.ach || {})[v]) return; pd.title = v || undefined; sfx('ding'); saveGame(); renderMenu(); if (typeof rankSync === 'function') rankSync(true); return; }
   if (m === 'hair') { const hr = HAIRS.find(x => x.k === v); if (!hr || !hairOk(pd, hr)) return; pd.look = Object.assign({}, pd.look, { hair: v }); sfx('ding'); renderMenu(); setHudImages(); saveGame(); return; }
-  if (m === 'look') { const [sl, id] = v.split(':'); pd.look = Object.assign({}, pd.look); if (id) pd.look[sl] = id; else delete pd.look[sl]; sfx('ding'); renderMenu(); setHudImages(); saveGame(); return; }
+  if (m === 'cosWho') { COSW = v === 'b' ? 'b' : 'h'; COSV = null; sfx('select'); renderMenu(); return; }
+  if (m === 'cos') { // 가진 옷은 바로 입고, 없는 옷은 위에서 입어 보기
+    if (v && !cosOwned(pd, v)) { COSV = v; sfx('select'); } else { COSV = null; cosWear(pd, COSW, v || null); sfx('ding'); setHudImages(); saveGame(); }
+    renderMenu(); return;
+  }
+  if (m === 'cosBuy') {
+    const c = costumeOf(v); if (!c || cosOwned(pd, v) || pd.gold < c.price) return;
+    confirmBox(tt('ui/menu.267', { name: c.name, v1: c.price.toLocaleString(), v2: (pd.gold - c.price).toLocaleString() }), () => { if (!cosBuy(pd, v)) return; COSV = null; sfx('lvl'); toast(tt('ui/menu.268', { name: c.name }), 'item r4'); renderMenu(); setHudImages(); saveGame(); }); return;
+  }
   if (m === 'evo') { pd.evoOff = pd.evoOff || {}; if (pd.evoOff[v]) delete pd.evoOff[v]; else pd.evoOff[v] = 1; sfx('select'); renderMenu(); if (G.P) setHudImages(); saveGame(); return; }
-  if (m === 'learn') { const s = SKILLS[v], lv = sk(v); if (pd.sp <= 0 || lv >= s.max || pd.lv < s.req) return; pd.sp--; pd.skills[v] = lv + 1; calcStats(); sfx('ding'); if (!lv && s.btn) toast(tt('ui/menu.88', { name: s.name }), 'item r2'); renderMenu(); saveGame(); return; }
+  if (m === 'learn') { const s = SKILLS[v], lv = sk(v); if (pd.sp <= 0 || lv >= s.max || pd.lv < s.req) return; pd.sp--; pd.skills[v] = lv + 1; calcStats(); sfx('ding'); if (!lv && s.btn) toast(tt('ui/menu.88', { name: (jobForm(pd, v) || s).name }), 'item r2'); renderMenu(); saveGame(); return; }
   if (m === 'awk' || m === 'awk10') { const A = AWK[v], lv = awkLv(v); if (!A || !(pd.ap > 0) || (A.max && lv >= A.max) || (A.bori && !pd.boriJoined)) return; const n = Math.min(m === 'awk10' ? 10 : 1, pd.ap, A.max ? A.max - lv : 1e9); pd.ap -= n; pd.awp = pd.awp || {}; pd.awp[v] = lv + n; calcStats(); sfx('ding'); renderMenu(); saveGame(); return; }
   if (m === 'awkReset') { confirmBox(tt('ui/menu.89'), () => { const n = Object.values(pd.awp || {}).reduce((a, b) => a + b, 0); pd.ap = (pd.ap || 0) + n; pd.awp = {}; calcStats(); renderMenu(); sfx('select'); saveGame(); }); return; }
   if (m === 'reset') { confirmBox(tt('ui/menu.90'), () => { const used = Object.values(pd.skills).reduce((a, b) => a + b, 0); pd.sp += used; pd.skills = {}; if (G.P) G.P.cds = {}; calcStats(); renderMenu(); sfx('select'); saveGame(); }); return; }

@@ -20,12 +20,12 @@ import { jobFormCast, jobUltStart, jobUltTick } from './jobform.js';
 export function learnNow(id) {
   const pd = G.pd, S = SKILLS[id]; if (G.pvp || pd.sp <= 0 || pd.lv < S.req || sk(id)) return false;
   pd.sp--; pd.skills[id] = 1; calcStats(); sfx('lvl'); G.fx.push({ k: 'lvl', x: G.P.x, y: G.P.y, t: 0, dur: 0.9 });
-  toast(tt('play/skills.24', { name: S.name }), 'item r2'); saveGame(); return true;
+  toast(tt('play/skills.24', { name: (jobForm(pd, id) || S).name }), 'item r2'); saveGame(); return true;
 }
 export function trySkill(id) {
   const lv = sk(id), S = SKILLS[id], P = G.P;
   if (!lv && learnNow(id)) return;
-  if (!lv) { toast(tt('play/skills.1', { name: S.name }), 'warn'); sfx('warn'); return; }
+  if (!lv) { toast(tt('play/skills.1', { name: (jobForm(G.pd, id) || S).name }), 'warn'); sfx('warn'); return; }
   if ((P.cds[id] || 0) > 0) return;
   if (P.mp < S.mp) { toast(tt('play/skills.2'), 'warn'); sfx('warn'); return; }
   P.mp -= S.mp; P.cds[id] = S.cd(lv) * ((G.st && G.st.cdMul) || 1); P.idleT = 0;
