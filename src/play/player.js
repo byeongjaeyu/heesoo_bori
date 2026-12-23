@@ -121,7 +121,7 @@ export function dealDamage(e, raw, o) {
   if (e.boss || (G.walk && e.elite)) dmg *= G.st.bossMul || 1;
   if (G.st.stunDmg && !o.link) dmg *= mindMul(e); // 멘헤라: 기절한 적·전염이 걸린 외톨이 보스에게 더 아프게
   dmg *= rand(0.9, 1.1); if (crit) dmg *= G.st.critMul; dmg = Math.max(1, Math.round(dmg));
-  e.hp -= dmg; e.flash = 0.12; if (e.raid) raidHit(e, dmg); partyHit(e, dmg);
+  e.hp -= dmg; if (e.hpMin && e.hp < e.hpMin) e.hp = e.hpMin; e.flash = 0.12; if (e.raid) raidHit(e, dmg); partyHit(e, dmg);
   if (o.kb && !e.boss) { e.kbx += Math.cos(o.ang) * o.kb; e.kby += Math.sin(o.ang) * o.kb; }
   if (o.stun) e.stun = Math.max(e.stun, stunFor(e, o.stun));
   if (o.slow) e.slow = Math.max(e.slow, o.slow);

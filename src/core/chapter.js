@@ -16,7 +16,7 @@ import { G } from './state.js';
  *   themes?: Record<string, any>, items?: Record<string, any>, book?: any, eqSets?: any[], hair?: any, ach?: any[],
  *   kid?: boolean, noBori?: boolean,
  *   onZone?: Function, gate?: Function,
- *   cut?: { scenes: string[], draw: Function, actors: Function }, story: { prologue: [string, any[]], stages: Record<number, [string, any[]]>, ending: [string, any[]] },
+ *   cut?: { scenes: string[], draw: Function, actors: Function }, story: { prologue: [string, any[]], stages: Record<number, [string, any[]]>, mid?: Record<number, [string, any[], string]>, ending: [string, any[]] },
  *   end?: { stats: (lv: string) => string, again: string } }} ChapterDef */
 /** @type {ChapterDef[]} 장 번호로 찾음 (0번은 비어 있음) */
 export const CHAPTERS = [];

@@ -8,21 +8,24 @@
 import { ctx } from '../sys/dom.js';
 import { choice, clamp, rand } from '../core/util.js';
 import { bossSpr, drawSpr, mkCanvas, monSpr, pCirc, pEll, pRect } from '../draw/sprite.js';
-import { sfx } from '../sys/audio.js';
+import { playBgm, sfx } from '../sys/audio.js';
 import { CH_Z0, regChapter } from '../core/chapter.js';
 import { SKILLS, ZONES } from '../core/data.js';
 import { JF_COL, jobForm, jobOf } from '../core/job.js';
 import { OK, WORLD_H, WORLD_W } from '../draw/world.js';
 import { G } from '../core/state.js';
+import { saveGame } from '../core/save.js';
+import { banner } from '../ui/dialog.js';
+import { showHUD } from '../ui/hud.js';
 import { bubble, burst, dealDamage, hurtPlayer, moveToward, word } from '../play/player.js';
 import { aimDash, dashStep, shootAt } from '../play/enemies.js';
 import { CUTK, cloud, drawStars, fr, mixHex, parkBase, pc, pxLine, shadow, txt } from '../draw/render.js';
 import { drawFolk } from '../draw/folk.js';
 import { scat, skyGrad } from '../draw/scenery.js';
-import { FAIL10, album10, bigPhoto10, drawRodOnly, fire10, photo10, shoe10, sock10 } from '../draw/ch10fx.js';
+import { FAIL10, album10, bigPhoto10, drawFake10At, drawRodOnly, fire10, photo10, shoe10, sock10 } from '../draw/ch10fx.js';
 import { o9Call, o9Ell, o9Fan, o9In, o9Leap, o9LeapMove, o9Slam, o9Top, roam9 } from './ch9.js';
 import { decorCobble, decorGrass, decorPastel, decorPlaza, groundCobble, groundGrass, groundPastel, groundPlaza } from '../draw/park.js';
-import { A_, clearA } from '../story/story.js';
+import { A_, clearA, playCut } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
 
 // ---------- 컷신 장면 ----------
@@ -82,6 +85,8 @@ function drawLand10Actors(A, mid, gy, T) {
   if (A.satan10 && A.bori) { const x = Math.round(mid + A.bori.x * K), y = gy + (A.bori.y || 2) - 10; for (let k = 0; k < 3; k++) { const p = (T * 2.2 + k / 3) % 1, r = 9 + p * 26; ctx.globalAlpha = 1 - p; for (let i = -4; i <= 4; i++) fr(x + A.satan10 * Math.cos(i * 0.2) * r, y + Math.sin(i * 0.2) * r, 2, 2, k % 2 ? '#ff3a5a' : '#ff8a3c'); } ctx.globalAlpha = 1; }
   if (A.stick10 && A.rod10) { // 낚싯대 끝에 매단 폰
     const x = Math.round(mid + A.rod10.x * K), tx = Math.round(mid + 2), ty = gy - 58 - (A.stick10.up || 0); pxLine(x - 3, gy - 9, tx, ty, LN10, 3); pxLine(x - 3, gy - 9, tx, ty, '#6a5a4a', 1); fr(x - 5, gy - 13, 5, 9, '#c98a3a'); fr(x - 1, gy - 15, 4, 4, '#9aa0aa'); pxLine(tx, ty, tx, ty + 7, '#e8e8f0'); fr(tx - 5, ty + 7, 10, 15, LN10); fr(tx - 4, ty + 8, 8, 13, '#ff9fcf'); fr(tx - 3, ty + 9, 3, 3, LN10); fr(tx - 2, ty + 10, 1, 1, '#ffffff'); }
+  if (A.crack10) { const C = A.crack10, x = Math.round(mid + C.x * K), y = Math.round(gy - C.y - (C.bob ? Math.abs(Math.sin(T * 3 + C.x)) * 3 : 0)); for (const [a, b, c, d] of [[9, -15, 5, -9], [5, -9, 9, -4], [9, -4, 7, 1], [5, -9, 0, -11], [9, -4, 13, -6]]) { pxLine(x + a + 1, y + b, x + c + 1, y + d, '#ffffff', 1); pxLine(x + a, y + b, x + c, y + d, '#3a4a7a', 1); } }
+  if (A.fake10) { const p = Math.min(1, (T - A.fake10.t0) * 2.2), x = mid + (A.fake10.x + (1 - p) * 34) * K; shadow(x, gy, 12); drawFake10At(x, gy, T, A.fake10.dir || 'down', p); }
   if (A.sock10) sock10(Math.round(mid + A.sock10.x * K), gy + 6);
   if (A.potato10) { const t = T - A.potato10.t0, B = A.bori, q = Math.min(1, t / 0.45), bx = mid + B.x * K + 9, x = t < 1 ? mid - 30 * K : bx, y = t < 1 ? gy + 9 - (1 - q * q) * 80 - (t > 0.45 ? Math.abs(Math.sin((t - 0.45) * 9)) * 5 * (1 - t) : 0) : gy + (B.y || 0) - 5; pEll(ctx, x, y, 7, 4, LN10); pEll(ctx, x, y, 6, 3, '#9a4a5c'); pEll(ctx, x + 3, y, 3, 2, '#ffd23e'); fr(x + 2, y - 1, 2, 1, '#fff0a0'); fr(x - 4, y - 2, 3, 1, '#c07080'); if (t < 2.2) for (let i = 0; i < 2; i++) { const z = (T * 0.8 + i * 0.5) % 1; ctx.globalAlpha = (1 - z) * 0.7; fr(x - 2 + i * 4 + Math.sin(T * 5 + i) * 2, y - 8 - z * 12, 2, 3, '#ffffff'); ctx.globalAlpha = 1; } }
   if (A.stand10) { const x = Math.round(mid + A.stand10.x * K), y = gy + 8; shadow(x, y, 9); for (const d of [-1, 1]) pxLine(x, y - 7, x + d * 5, y, LN10, 2); fr(x - 5, y - 21, 10, 15, LN10); fr(x - 4, y - 20, 8, 13, '#ff9fcf'); fr(x - 3, y - 19, 3, 3, LN10); fr(x - 2, y - 18, 1, 1, '#ffffff'); if (Math.floor(T * 3) % 2) fr(x + 2, y - 19, 1, 2, '#e8414f'); }
@@ -188,6 +193,27 @@ const CH10_EURO = [
       { who: 'hee', text: tt('chapters/ch10.65'), do() { const A = A_(); A.hee.fist = true; A.rod10.g = 'yes'; sfx('smash'); } }] },
   { dur: 0.5 }
 ];
+/** 마지막 보스 체력이 절반 되면 (처음 한 번): 보정 희수가 왜 나오는지 — 12/24 사용자 「2페이즈처럼 다시 대사 넣어주고 왜 나왔는지 확실하게」 */
+const CH10_FAKE = [
+  { scene: 'a10euro', bgm: 'dark',
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -34, pose: 'idle', dir: 'right' }, bori: { x: -10, pose: 'sit', face: 1, y: 6 }, rod10: { x: -78 }, mons: [{ type: 'mirror10', x: 56, y: 5, t0: G.time - 1, sc: 2.3 }], crack10: { x: 56, y: 23, bob: 1 } }); snap(); },
+    update(A) { if (A.sway10 && A.rod10) A.rod10.x = -30 + Math.sin((G.time - A.sway10) * 2.6 - 1.2) * 34; },
+    delay: 0.6, lines: [
+      { who: 'sys', text: tt('chapters/ch10.222') },
+      { who: 'mirr', text: tt('chapters/ch10.223') },
+      { who: 'mirr', text: tt('chapters/ch10.224') },
+      { who: 'sys', text: tt('chapters/ch10.225'), do() { pho('mirrorF', 0, 1); } },
+      { who: 'phone10', text: tt('chapters/ch10.226'), do() { const A = A_(); pho(null); snap(); A.mons = []; A.crack10 = { x: 74, y: 32 }; A.mirror = { x: 74 }; A.fake10 = { x: 30, t0: G.time }; G.shake = 8; sfx('boss'); } },
+      { who: 'hee', text: tt('chapters/ch10.227'), do() { const A = A_(); A.hee.alert = true; sfx('warn'); } },
+      { who: 'fakeh', text: tt('chapters/ch10.228'), do() { A_().hee.alert = false; } },
+      { who: 'fakeh', text: tt('chapters/ch10.229') },
+      { who: 'sys', text: tt('chapters/ch10.230'), do() { const A = A_(); A.sway10 = G.time; A.rod10.g = 'q'; } },
+      { who: 'fakeh', text: tt('chapters/ch10.197'), do() { const A = A_(); A.sway10 = 0; A.rod10 = { x: -78, g: '' }; A.fake10.dir = 'left'; } },
+      { who: 'bori', text: tt('chapters/ch10.198'), do() { const A = A_(); A.satan10 = 1; A.bori.x = 4; A.bori.jump = true; G.shake = 7; sfx('bark'); } },
+      { who: 'hee', text: tt('chapters/ch10.199'), do() { const A = A_(); A.satan10 = 0; A.bori.jump = false; A.rod10.g = 'nod'; } },
+      { who: 'hee', text: tt('chapters/ch10.231'), do() { const A = A_(); A.hee.fist = true; A.rod10.g = 'yes'; sfx('smash'); } }] },
+  { dur: 0.4 }
+];
 const CH10_ENDING = [
   { scene: 'a10euro', bgm: 'story',
     init(A) { clearA(A); Object.assign(A, { hee: { x: -20, pose: 'idle', dir: 'right' }, bori: { x: 2, pose: 'sit', face: 1, y: 6 }, rod10: { x: 34, g: 'q' }, mirror: { x: 78, broken: true } }); },
@@ -242,6 +268,8 @@ function d10Frame(c1, c2) { const c = mkCanvas(54, 50), g = c.getContext('2d'); 
 function d10Booth(col) { const c = mkCanvas(40, 48), g = c.getContext('2d'); pRect(g, 0, 0, 40, 47, OK); pRect(g, 1, 1, 38, 45, col); pRect(g, 1, 1, 38, 9, '#ffffff'); for (let i = 0; i < 4; i++) { pRect(g, 5 + i * 8, 3, 6, 5, OK); pRect(g, 6 + i * 8, 4, 4, 3, ['#a8dcf4', '#ffd1e6', '#ffe08a', '#b8e8a0'][i]); } pRect(g, 4, 12, 19, 34, OK); for (let i = 0; i < 17; i++) pRect(g, 5 + i, 13, 1, 26 + (i % 4 < 2 ? 1 : 0), i % 4 < 2 ? '#8a4a9a' : '#a86ab8'); pRect(g, 26, 14, 11, 14, OK); pRect(g, 27, 15, 9, 12, '#8fd8f8'); pRect(g, 28, 16, 3, 4, '#ffffff'); pRect(g, 27, 31, 9, 4, OK); pRect(g, 28, 32, 7, 1, '#ffffff'); return c; }
 function d10Tripod() { const c = mkCanvas(22, 32), g = c.getContext('2d'); pRect(g, 3, 2, 16, 11, OK); pRect(g, 4, 3, 14, 9, '#4a4e60'); pCirc(g, 11, 8, 4, OK); pCirc(g, 11, 8, 3, '#8fd8f8'); pRect(g, 9, 6, 2, 2, '#ffffff'); pRect(g, 5, 1, 5, 2, OK); pRect(g, 15, 4, 2, 2, '#e8414f'); for (let i = 0; i < 18; i++) { pRect(g, 11 - i * 0.45, 13 + i, 2, 1, OK); pRect(g, 11 + i * 0.45, 13 + i, 2, 1, OK); pRect(g, 11, 13 + i, 1, 1, OK); } return c; }
 function d10Sticks() { const c = mkCanvas(30, 40), g = c.getContext('2d'); [[5, '#ff7ab8'], [12, '#6fb8ff'], [19, '#ffd84a'], [25, '#7ccf5a']].forEach(([x, k], i) => { const y = 2 + (i % 2) * 4; pRect(g, +x - 1, y + 8, 2, 26, OK); pRect(g, +x - 3, y, 6, 10, OK); pRect(g, +x - 2, y + 1, 4, 8, String(k)); }); pRect(g, 2, 27, 26, 12, OK); pRect(g, 3, 28, 24, 10, '#c08a5a'); pRect(g, 3, 31, 24, 1, '#8a5a3a'); pRect(g, 9, 33, 12, 3, '#ffffff'); return c; }
+/** 보정 희수가 걸어 나온 거울 (얼굴 없이 금만 감) */
+function d10BigMirror() { const c = mkCanvas(52, 66), g = c.getContext('2d'); for (const d of [-1, 1]) { pRect(g, 25 + d * 12, 52, 4, 13, OK); pRect(g, 26 + d * 12, 53, 2, 11, '#d9962a'); } pEll(g, 26, 29, 25, 28, OK); pEll(g, 26, 29, 24, 27, '#ffc94a'); pEll(g, 26, 29, 21, 24, '#d9962a'); pEll(g, 26, 29, 20, 23, OK); pEll(g, 26, 29, 19, 22, '#b8d4f0'); g.fillStyle = '#ffffff'; for (let i = 0; i < 16; i++) { g.fillRect(17 + Math.round(i * 0.5), 34 - i, 2, 1); g.fillRect(22 + Math.round(i * 0.5), 32 - i, 1, 1); } g.fillStyle = '#5a6a9a'; for (const [x, y, w, h] of [[27, 12, 1, 5], [28, 17, 1, 4], [27, 21, 1, 3], [25, 24, 2, 1], [24, 25, 1, 5], [25, 30, 1, 6], [29, 19, 4, 1], [33, 18, 5, 1], [20, 28, 4, 1], [15, 29, 5, 1]]) g.fillRect(x, y, w, h); return c; }
 function d10Mirror() { const c = mkCanvas(30, 46), g = c.getContext('2d'); pEll(g, 15, 19, 14, 18, OK); pEll(g, 15, 19, 13, 17, '#ffc94a'); pEll(g, 15, 19, 11, 15, OK); pEll(g, 15, 19, 10, 14, '#dcefff'); for (let i = 0; i < 12; i++) pRect(g, 9 + i, 25 - i, 2, 1, '#ffffff'); pRect(g, 13, 36, 4, 7, OK); pRect(g, 6, 42, 18, 4, OK); pRect(g, 7, 43, 16, 2, '#d89a2a'); return c; }
 
 // ---------- 스테이지 바닥·소품 배치 ----------
@@ -413,8 +441,8 @@ regChapter({
     // 1단계: 삭제 칸 · 거울 빛(반사) · 색 필터 소용돌이 · 하나 둘 셋 · 호출 / 2단계: 내 직업 기술 네 가지를 그대로 따라 함
     mirrorking(e, dt, sp) {
       if (e.root10 > 0) { e.root10 -= dt; sp = 0; } e.stT -= dt;
-      if (e.st === 'idle') { if (e.base10) { Object.assign(e, e.base10); e.form10 = 0; e.talk10 = 0; e.base10 = null; } clearWarn10(); e.st = 'roam'; e.stT = 1.8; e.cyc = -1; if (!e.mgr10) { e.mgr10 = 1; failPhotos10(e, 3.5, 10); } } // 쓰러졌다 다시 하면 1단계부터
-      if (!e.form10 && e.hp < e.maxHp * 0.5) { fake10Start(e); return; }
+      if (e.st === 'idle') { if (e.base10) { Object.assign(e, e.base10); e.form10 = 0; e.talk10 = 0; e.base10 = null; } clearWarn10(); e.st = 'roam'; e.stT = 1.8; e.cyc = -1; if (e.mir10) { G.world.decor = G.world.decor.filter(d => d !== e.mir10); e.mir10 = null; } if (!e.mgr10) { e.mgr10 = 1; failPhotos10(e, 3.5, 10); G.fx.push({ k: 'mgr10', t: 0, dur: 1e9, onTick(f) { if (!e.dead) { half10(e); return; } f.dur = f.t; if (e.mir10) { const m = e.mir10; e.mir10 = null; G.world.decor = G.world.decor.filter(d => d !== m); for (let i = 0; i < 5; i++) burst(m.x + rand(-14, 14), m.y - rand(6, 50), i % 2 ? '#dcefff' : '#ffc94a', 8, 120); G.shake = 8; sfx('slam'); } } }); } } // 쓰러졌다 다시 하면 1단계부터
+      if (half10(e)) return;
       if (e.form10) { fake10(e, dt, sp); return; }
       if (e.st === 'roam') { roam9(e, sp, dt);
         if (e.stT <= 0) { e.cyc++; const pat = ['del', 'beam', 'cheese', 'swirl', 'del', 'beam', 'call'][e.cyc % 7]; e.st = pat; e.shT = 0;
@@ -455,7 +483,7 @@ regChapter({
     { id: 'ev10x5', t: tt('chapters/ch10.188'), d: tt('chapters/ch10.189'), tier: 4, v: pd => (pd.ch10 && pd.ch10.cleared) || 0, g: 5 },
   ],
   cut: { scenes: ['a10gate', 'a10magic', 'a10safari', 'a10euro', 'a10album'], draw: drawLand10, actors: drawLand10Actors },
-  story: { prologue: [tt('chapters/ch10.190'), CH10_PROLOGUE], stages: { 1: [tt('chapters/ch10.191'), CH10_MAGIC], 2: [tt('chapters/ch10.192'), CH10_SAFARI], 3: [tt('chapters/ch10.193'), CH10_EURO] }, ending: [tt('chapters/ch10.186'), CH10_ENDING] },
+  story: { prologue: [tt('chapters/ch10.190'), CH10_PROLOGUE], stages: { 1: [tt('chapters/ch10.191'), CH10_MAGIC], 2: [tt('chapters/ch10.192'), CH10_SAFARI], 3: [tt('chapters/ch10.193'), CH10_EURO] }, mid: { 3: [tt('chapters/ch10.232'), CH10_FAKE, 'fake'] }, ending: [tt('chapters/ch10.186'), CH10_ENDING] },
   end: { stats: lv => tt('chapters/ch10.194', { lv }), again: tt('chapters/ch10.195') }
 });
 
@@ -464,9 +492,17 @@ regChapter({
 const COPY10 = { dev: 'keycap', career: 'card', cheer: 'baseball', bride: 'heart', fish: 'water', mind: 'star10' };
 /** 내 기술 이름 그대로 */
 const skName10 = id => { const F = jobForm(G.pd, id); return (F && F.name) || SKILLS[id].name; };
-function fake10Start(e) {
-  const j = jobOf(G.pd), W = G.world; clearWarn10(); e.base10 = { m: e.m, r: e.r, h: e.h, w: e.w, col: e.col }; e.form10 = 1; e.st = 'talk'; e.talk10 = 1; e.stT = 5.2; e.cyc = -1; e.hopY = 0; e.stun = 0; e.root10 = 0; e.m = Object.assign({}, e.m, { name: tt('chapters/ch10.196') }); e.r = 15; e.h = 34; e.w = 22; e.col = '#ff9fd0'; e.col10 = JF_COL[j] || ['#ff7ab8', '#ffffff']; e.x = clamp(e.x, 60, W.W - 60); e.y = clamp(e.y, o9Top() + 20, W.H - 60);
-  for (const m of G.enemies) if (!m.boss && !m.dead) dealDamage(m, m.maxHp * 2, { trueDmg: 1, noCrit: 1 }); G.projs = G.projs.filter(p => !p.enemy); G.shake = 12; sfx('boss'); burst(e.x, e.y - 20, '#dcefff', 40, 170); G.fx.push({ k: 'snap10', t: 0, dur: 0.6 });
+/** 체력이 절반 되면 보정 희수로. 절반 아래로는 변하기 전까지 안 깎임(한 방에 2단계를 건너뛰지 않게), 내 필살기가 끝난 뒤에 */
+function half10(e) {
+  if (e.form10) return false; e.hpMin = e.maxHp * 0.5; if (e.hp > e.hpMin || G.ult || G.state !== 'play') return false;
+  const C = G.pd.ch10, first = C && !(C.seen && C.seen.fake); e.hpMin = 0; fake10Start(e, first); if (!first) return true;
+  C.seen = C.seen || {}; C.seen.fake = 1; saveGame();
+  playCut(CH10_FAKE, () => { G.state = 'play'; showHUD(true); playBgm('boss'); G.P.inv = Math.max(G.P.inv, 1.8); e.talk10 = 0; e.st = 'roam'; e.stT = 1.6; G.fx.push({ k: 'snap10', t: 0, dur: 0.6 }); G.shake = 6; banner(tt('chapters/ch10.233'), tt('chapters/ch10.196'), 'boss'); sfx('boss'); });
+  return true;
+}
+function fake10Start(e, quiet) {
+  const j = jobOf(G.pd), W = G.world; clearWarn10(); e.base10 = { m: e.m, r: e.r, h: e.h, w: e.w, col: e.col }; e.form10 = 1; e.st = 'talk'; e.talk10 = 1; e.stT = 5.2; e.cyc = -1; e.hopY = 0; e.stun = 0; e.root10 = 0; e.m = Object.assign({}, e.m, { name: tt('chapters/ch10.196') }); e.r = 15; e.h = 34; e.w = 22; e.col = '#ff9fd0'; e.col10 = JF_COL[j] || ['#ff7ab8', '#ffffff']; e.x = clamp(e.x, 60, W.W - 60); e.y = clamp(e.y, o9Top() + 20, W.H - 60); e.mir10 = { img: d10BigMirror(), x: Math.round(e.x), y: Math.round(e.y) }; W.decor.push(e.mir10); e.y = Math.min(W.H - 50, e.y + 14);
+  for (const m of G.enemies) if (!m.boss && !m.dead) dealDamage(m, m.maxHp * 2, { trueDmg: 1, noCrit: 1 }); G.projs = G.projs.filter(p => !p.enemy); G.shake = 12; sfx('boss'); burst(e.x, e.y - 20, '#dcefff', 40, 170); G.fx.push({ k: 'snap10', t: 0, dur: 0.6 }); if (quiet) return;
   const say = /** @type {[number, Function][]} */ ([[0.5, () => bubble(e, tt('chapters/ch10.197'), 2)], [2.5, () => { const B = G.bori; if (B) { B.x = G.P.x + (e.x > G.P.x ? 16 : -16); B.y = G.P.y + 3; word(B.x, B.y - 26, tt('chapters/ch10.198'), '#ff5a5a', 2.1); B.jump = 1.5; G.fx.push({ k: 'sat10', ent: B, face: e.x > B.x ? 1 : -1, t: 0, dur: 1.7 }); G.shake = 6; sfx('bark'); } }], [4.1, () => bubble(G.P, tt('chapters/ch10.199'), 2.2)]]); let i = 0;
   G.fx.push({ k: 'mgr10', t: 0, dur: 6, onTick(f) { if (e.dead) return; while (i < say.length && f.t > say[i][0]) say[i++][1](); } });
 }

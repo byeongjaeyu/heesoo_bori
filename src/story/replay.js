@@ -19,7 +19,7 @@ import { tt } from '../sys/i18n.js';
  * @type {{c: number, name: string, list: [string, () => any[], (pd: any) => boolean][]}[]} */
 const REPLAY = CHAPTERS.filter(Boolean).map(ch => { const c = ch.c, S = ch.story; return { c, name: ch.title, list: [
   [S.prologue[0], () => S.prologue[1], pd => c === 1 || !!(pd[chKey(c)] && pd[chKey(c)].intro)],
-  ...Object.keys(S.stages).map(i => /** @type {[string, () => any[], (pd: any) => boolean]} */ ([S.stages[i][0], () => S.stages[i][1], pd => rpSeen(pd, c, CH_Z0[c] + Number(i))])),
+  ...Object.keys(S.stages).flatMap(i => { const m = S.mid && S.mid[i]; return /** @type {[string, () => any[], (pd: any) => boolean][]} */ ([[S.stages[i][0], () => S.stages[i][1], pd => rpSeen(pd, c, CH_Z0[c] + Number(i))], ...(m ? [[m[0], () => m[1], pd => rpSeen(pd, c, m[2])]] : [])]); }), // mid = 싸우는 도중 이야기 (10장 보정 희수)
   [S.ending[0], () => S.ending[1], pd => c === 1 ? (pd.cleared || 0) > 0 : rpClear(pd, c)]] }; });
 const rpSeen = (pd, c, z) => { const P = pd[chKey(c)]; return !!(P && ((P.seen && P.seen[z]) || P.cleared > 0)); };
 const rpClear = (pd, c) => { const P = pd[chKey(c)]; return !!(P && P.cleared > 0); };
