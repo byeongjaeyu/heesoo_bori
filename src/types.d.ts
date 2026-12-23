@@ -14,6 +14,8 @@ interface SaveData {
   look?: Partial<Record<HeroSlot, ItemId>> & { hair?: string };
   /** 오늘 데려온 친구 희수 (day=todayKey, left=남은 초) */
   buddy?: { day: string; uid: string; nick: string; snap: any; left: number };
+  /** 넣은 쿠폰 { 코드: 받은 시각 } · 쿠폰으로 받은 헤어 */
+  cpn?: Record<string, number>; hairs?: Record<string, number>;
   /** 장비 도감: 한 번이라도 얻은 장비 */
   book?: Record<ItemId, number>;
   /** 첫 걸음 가이드 단계 (GUIDE.length 이상 = 끝) */

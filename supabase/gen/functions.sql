@@ -483,7 +483,7 @@ CREATE OR REPLACE FUNCTION public.hb_save_push(p_data jsonb, p_ep2 jsonb)
  SET search_path TO 'public'
 AS $function$
 declare u uuid := auth.uid(); prev public.hb_saves; h numeric := 0; g record; why text := null; maxenh numeric := 0;
-  gG numeric := 0; gS numeric := 0; gA numeric := 0; gW numeric := 0; gL numeric := 0; gI numeric := 0; dG numeric := 0; dS numeric := 0;
+  gG numeric := 0; gS numeric := 0; gA numeric := 0; gW numeric := 0; gL numeric := 0; gI numeric := 0; gC numeric := 0; dG numeric := 0; dS numeric := 0;
   k text; d record; nNew int := 0; newKeys text[] := '{}';
   bd jsonb; nb jsonb; bG numeric; bS numeric; bW numeric; bL numeric; bA numeric; bI numeric; cG numeric := 0; cS numeric := 0;
   uG numeric := 0; uS numeric := 0; uW numeric := 0; uL numeric := 0; uA numeric := 0; e record; nv int; pv int; cap int; lv int; jb jsonb;
@@ -518,9 +518,11 @@ begin
     end if;
     if why is null and prev.data is not null then
       h := least(24, greatest(0, extract(epoch from (now() - prev.updated_at)) / 3600));
-      for g in select kind, sum(amount) s, max(amount) m, count(*) n from public.hb_grants where user_id = u and claimed_at > prev.updated_at - interval '5 minutes' group by kind loop
+      for g in select q.kind, sum(q.amount) s, max(q.amount) m, count(*) n from (select x.kind, x.amount::numeric amount from public.hb_grants x where x.user_id = u and x.claimed_at > prev.updated_at - interval '5 minutes'
+          union all select c.kind, c.amount from public.hb_coupon_sum(u, prev.updated_at - interval '5 minutes') c) q group by q.kind loop
         if g.kind = 'gold' then gG := g.s; elsif g.kind = 'stones' then gS := g.s; elsif g.kind = 'auto' then gA := g.s;
-        elsif g.kind = 'awaken' then gW := g.m; elsif g.kind = 'stage' then gL := ceil(g.m / 4.0); elsif g.kind = 'items' then gI := g.n * 9; end if;
+        elsif g.kind = 'awaken' then gW := g.m; elsif g.kind = 'stage' then gL := ceil(g.m / 4.0); elsif g.kind = 'items' then gI := gI + g.n * 9;
+        elsif g.kind = 'cpn_item' then gI := gI + g.s; elsif g.kind = 'cpn_aw' then gC := g.s; end if; -- 쿠폰: 장비 개수 · 각성 +n
       end loop;
       select coalesce(sum(amount) filter (where kind = 'gold'), 0), coalesce(sum(amount) filter (where kind = 'stones'), 0) into dG, dS
         from public.hb_escrow where owner = u and created_at >= prev.updated_at;
@@ -544,7 +546,7 @@ begin
       bX := case when bd ->> 'xd' = xd then coalesce((bd ->> 'x')::numeric, 0) else 0 end;
       uG := public.hb_save_num(p_data, 'gold') - public.hb_save_num(prev.data, 'gold') + cG - gG + dG + xG;
       uS := public.hb_save_num(p_data, 'stones') - public.hb_save_num(prev.data, 'stones') + cS - gS + dS - xS;
-      uW := public.hb_save_num(p_data, 'aw') - greatest(public.hb_save_num(prev.data, 'aw'), gW);
+      uW := public.hb_save_num(p_data, 'aw') - greatest(public.hb_save_num(prev.data, 'aw'), gW) - gC;
       uL := public.hb_save_loops(p_data) - public.hb_save_loops(prev.data) - gL;
       uA := public.hb_save_num(p_data, 'autoBonus') - public.hb_save_num(prev.data, 'autoBonus') - gA;
       if uG > bG then why := 'gold';

@@ -3,6 +3,7 @@
 
 
 import { payLive, payOn, payOpen } from '../features/pay.js';
+import { cpnOpen } from '../features/coupon.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
 import { fmtTime } from '../core/util.js';
@@ -171,7 +172,7 @@ export function showTitle() {
     + `<div class="tsp" data-nav="set" hidden>${head(tt('ui/lobby.45'))}`
     + row('tSnd', I('sound'), tt('ui/lobby.65'), tt('ui/lobby.66'), `<i class="tget${SND.on ? '' : ' off'}">${SND.on ? 'ON' : 'OFF'}</i>`)
     + `<button class="trow" id="tLang"><b class="tlg">${langNext().code}</b><span><b>${langNext().name}</b><small>${tt('ui/lobby.67')}</small></span><i class="tget off">›</i></button>`
-    + row('tCloud', I('phone'), tt('ui/lobby.68'), tt('ui/lobby.69'))
+    + (FORCE_EASY ? '' : row('tCpn', I('coupon'), tt('ui/lobby.122'), tt('ui/lobby.123'))) + row('tCloud', I('phone'), tt('ui/lobby.68'), tt('ui/lobby.69'))
     + (saved ? row('tInfo', I('cal'), tt('ui/lobby.70'), tt('ui/lobby.71')) : '') + (FORCE_EASY ? '' : row('tNotes', I('bubble'), tt('ui/lobby.88'), NOTES[0].date + tt('ui/lobby.89'))) + '</div>'
     + (saved ? `<div class="tsp" data-nav="rew" hidden>${head(tt('ui/lobby.44'), rn ? tt('ui/lobby.72', { rn }) : '')}`
       + row('tDaily', I('cal'), tt('ui/lobby.73'), dn ? tt('ui/lobby.74', { dn }) : tt('ui/lobby.75'), dn ? `<i class="tget">${tt('ui/lobby.76')}</i>` : undefined)
@@ -193,6 +194,7 @@ export function showTitle() {
   if ($('#tQuest')) $('#tQuest').onclick = () => { audioInit(); sfx('select'); sheetShow(''); lobbyMenu('quest'); };
   if ($('#tGoal')) $('#tGoal').onclick = () => { audioInit(); sfx('select'); msOpen(); };
   if ($('#tTower')) $('#tTower').onclick = () => { audioInit(); towerOpen(); };
+  if ($('#tCpn')) $('#tCpn').onclick = () => { audioInit(); cpnOpen(); };
   if ($('#tNotes')) $('#tNotes').onclick = () => { audioInit(); sfx('select'); notesOpen(); };
   if ($('#tWalk')) $('#tWalk').onclick = () => { audioInit(); sfx('select'); walkLobby(); };
   if ($('#tDg')) { $('#tDg').onclick = () => { audioInit(); sheetToggle('dg'); }; $('#tDgBack').onclick = () => sheetToggle('play'); }

@@ -510,5 +510,8 @@
  "core/walk.30": "Star Dalgona",
  "core/walk.31": "+3 stamps if you finish the walk",
  "core/walk.32": "No help in a fight",
- "core/progress.12": "New boss dungeon: {name} · Lobby → Battle"
+ "core/progress.12": "New boss dungeon: {name} · Lobby → Battle",
+ "core/data.311": "Cherry Cotton Candy",
+ "core/data.312": "Coupon only",
+ "core/data.313": "Night Sky"
 }

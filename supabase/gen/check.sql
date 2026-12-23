@@ -20,7 +20,7 @@ select x.name from (values
   ('hb_raid_report', 'c36dcc5e933d7a39222d0ce5b16bd40d'),
   ('hb_raid_settle', '7319fac6e5a549df62462a5fc7253b72'),
   ('hb_raid_start', '1c4b4b29b903bb13c615b79fba4ec4b7'),
-  ('hb_save_push', 'b488953dbc980680c7e286c71d2cfe42'),
+  ('hb_save_push', 'bb45acff179d96f925cdb6cf9a418cb9'),
   ('hb_season_rollover', 'a18a90590ffaf61e54c4a6da6b452391'),
   ('hb_submit_fighter', '216de8078eb800f7d2b1799d5619f5c8'),
   ('hb_xchg_ok', 'c657692be1c166a1ed0a220f3027897b'),

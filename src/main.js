@@ -1,5 +1,6 @@
 // ===================== MAIN =====================
 import { payBoot } from './features/pay.js';
+import { cpnBoot } from './features/coupon.js';
 import { npcBoot } from './features/dadq.js';
 
 
@@ -100,7 +101,7 @@ raidBoot();
 buddyBoot();
 achvBoot(); npcBoot();
 idleBoot();
-packBoot(); payBoot();
+packBoot(); payBoot(); cpnBoot();
 goalBoot();
 towerBoot();
 dbossBoot(); walkBoot();

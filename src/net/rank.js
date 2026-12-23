@@ -12,7 +12,8 @@ import { ITEMS, RARITY, SLOTS, ZONES } from '../core/data.js';
 import { CH1_N } from '../core/chapter.js';
 import { G } from '../core/state.js';
 import { SAVEKEY, loadGame, newPD } from '../core/save.js';
-import { addItem, calcStats, keysOf } from '../core/items.js';
+import { calcStats } from '../core/items.js';
+import { giftItems } from '../core/coupon.js';
 import { MAX_LV } from '../core/progress.js';
 import { jobTag } from '../features/job.js';
 import { boriSpr, heeSet } from '../draw/render.js';
@@ -116,17 +117,6 @@ export async function entryRegister() {
   } catch (e) { }
 }
 
-/** 운영자 선물 'items': 해당 등급 장비 전 부위를 주고, 더 높은 등급이면 착용 */
-function giftItems(pd, r) {
-  const ids = Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.rar === r && it.tier && !it.bossOnly; });
-  pd.book = pd.book || {}; pd.beq = pd.beq || { bcloth: null, btoy: null };
-  for (const id of ids) {
-    const it = ITEMS[id], k = keysOf(pd, id)[0] || addItem(pd, id); pd.book[id] = 1;
-    const cur = ITEMS[it.bori ? pd.beq[it.slot] : pd.eq[it.slot]];
-    if (!cur || (cur.rar || 0) < r) { if (it.bori) pd.beq[it.slot] = k; else pd.eq[it.slot] = k; }
-  }
-  return ids;
-}
 // 운영자 선물(hb_grants) 받기: 서버에서 받은 표시를 남기고 세이브에 더함
 export async function claimGifts(pd) {
   if (FORCE_EASY || !pd || !SB) return;

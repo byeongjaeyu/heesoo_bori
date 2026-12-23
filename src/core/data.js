@@ -202,5 +202,8 @@ export const HAIRS = [
   { k: 'aurora', name: tt('core/data.219'), H: '#2a7a8a', h: '#b49cf0', need: 'lp50', cond: tt('core/data.220') },
   { k: 'flame', name: tt('core/data.221'), H: '#b8320e', h: '#ffb020', need: 'tw30', cond: tt('core/data.222') },
   { k: 'acorn', name: tt('core/data.273'), H: '#6a4426', h: '#d69a4e', need: 'walk10', cond: tt('core/data.274') },
-  { k: 'lavender', name: tt('core/data.223'), H: '#6a4cb8', h: '#b49cf0', need: 'pack', cond: tt('core/data.224'), excl: 1 }
+  { k: 'lavender', name: tt('core/data.223'), H: '#6a4cb8', h: '#b49cf0', need: 'pack', cond: tt('core/data.224'), excl: 1 },
+  // 쿠폰 한정 (12/23) — 받은 사람에게만 보임. 새 한정 헤어는 여기 한 줄 + 쿠폰 보상 { k: 'hair', id }
+  { k: 'cherry', name: tt('core/data.311'), H: '#d9739f', h: '#ffc4dc', need: 'cpn', cond: tt('core/data.312'), excl: 1 },
+  { k: 'night', name: tt('core/data.313'), H: '#20244f', h: '#7583e6', need: 'cpn', cond: tt('core/data.312'), excl: 1 }
 ];

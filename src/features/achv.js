@@ -64,6 +64,10 @@ const ACH = [
   { id: 'wk50', t: tt('features/achv.87'), d: tt('features/achv.88'), tier: 3, v: pd => walkOf(pd).clr, g: 50 },
   // 한정 칭호 (가진 사람만 목록에 보임, 업적 보상 없음)
   { id: 'beta', t: tt('features/achv.73'), d: tt('features/achv.74'), tier: 4, sp: 1, v: pd => pd.pack && pd.pack.got ? 1 : 0, g: 1 },
+  // 쿠폰 한정 칭호 (12/23, 쿠폰 보상 { k: 'title', id })
+  { id: 'cpYt', t: tt('features/achv.89'), d: tt('features/achv.90'), tier: 3, sp: 1, v: pd => (pd.ach || {}).cpYt ? 1 : 0, g: 1 },
+  { id: 'cpFan', t: tt('features/achv.91'), d: tt('features/achv.92'), tier: 4, sp: 1, v: pd => (pd.ach || {}).cpFan ? 1 : 0, g: 1 },
+  { id: 'cpEvt', t: tt('features/achv.93'), d: tt('features/achv.94'), tier: 4, sp: 1, v: pd => (pd.ach || {}).cpEvt ? 1 : 0, g: 1 },
 ];
 export const ACH_BY = Object.fromEntries(ACH.map(a => [a.id, a]));
 const achGoal = (a, pd) => typeof a.g === 'function' ? a.g(pd) : a.g;

@@ -2,6 +2,7 @@
 // ---------- menu ----------
 
 
+import { cpnOpen } from '../features/coupon.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
 import { choice, fmtTime } from '../core/util.js';
@@ -423,6 +424,7 @@ export function menuClick(e) {
     confirmBox(tt('ui/menu.148', { v1: [tt('ui/menu.126'), tt('ui/menu.127'), tt('ui/menu.128')][mx], length: ids.length, s }), () => { const r = dismantle(ids); sfx('coin'); toast(tt('ui/menu.129', { n: r.n, s: r.s }), 'lvl'); renderMenu(); saveGame(); }); return; }
   if (m === 'sound') { setSound(!SND.on); renderMenu(); updateSndBtn(); return; }
   if (m === 'infLeave') { infLeave(); return; }
+  if (m === 'coupon') { cpnOpen(); return; }
   if (m === 'title') { saveGame(); $('#menu').hidden = true; showTitle(); return; }
   if (m === 'restart') { confirmBox(tt('ui/menu.130'), () => setTimeout(() => confirmBox(tt('ui/menu.179'), () => { $('#menu').hidden = true; newGame(); }), 50)); return; } // 두 번 확인 (12/5 사용자 「경고성으로 분리」)
 }

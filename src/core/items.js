@@ -59,7 +59,7 @@ export function eqSetN(pd, S) { const b = k => { const d = defOf(k), it = ITEMS[
 export const hairPal = k => HAIRS.find(h => h.k === k) || HAIRS[0];
 /** 헤어 색 해금 여부 */
 export function hairOk(pd, h) {
-  if (!h.need) return true;
+  if (!h.need || (pd.hairs && pd.hairs[h.k])) return true; // hairs = 쿠폰으로 받은 헤어
   if (h.need === 'book10') return bookStats(pd).n >= 10;
   if (h.need === 'book25') return bookStats(pd).n >= 25;
   if (h.need === 'loop5') return (pd.cleared || 0) >= 4;

@@ -65,6 +65,11 @@ export const MOCK_SB = `(() => {
       if (name === 'hb_xchg_propose') { X.list.unshift({ id: 't' + (X.list.length + 1), dir: 'out', state: 'open', who: args.p_nick, give: [], gold: args.p_gold, want: [], want_gold: args.p_want_gold, expires: new Date(Date.now() + 864e5).toISOString() }); return { data: { ok: true, id: 't' + X.list.length }, error: null }; }
       if (name === 'hb_xchg_accept') { const t = X.list.find(x => x.id === args.p_id); t.state = 'done'; for (const it of t.give) (window.__deliver = window.__deliver || []).push({ def: it.def, key: it.def + '#txc001', enh: it.enh }); if (t.gold) __grants.push({ kind: 'gold', amount: Math.floor(t.gold * 0.95), note: '1:1 교환 (수수료 5% 제외)' }); return { data: { ok: true }, error: null }; }
       if (name === 'hb_xchg_cancel') { const t = X.list.find(x => x.id === args.p_id); t.state = t.dir === 'out' ? 'cancelled' : 'declined'; return { data: { ok: true }, error: null }; } }
+    // 쿠폰 (가짜): __cpn = { 코드: { name, rewards } | { reason, … } }, 부른 기록 __cpnCalls. __cpnLost 면 서버엔 기록됐는데 답이 안 온 것처럼
+    if (name.startsWith('hb_coupon_')) { const T = window.__cpn = window.__cpn || {}, C = window.__cpnCalls = window.__cpnCalls || []; C.push([name, args]); const sv = (__db.hb_saves.find(r => r.user_id === 'u-me') || {}).data;
+      if (name === 'hb_coupon_use') { const c = T[args.p_code]; if (!c) return { data: { ok: false, reason: 'none' }, error: null }; if (c.reason) return { data: Object.assign({ ok: false }, c), error: null }; if (!sv) return { data: { ok: false, reason: 'save' }, error: null };
+        if (c.rewards.some(r => !args.p_kinds.includes(r.k))) return { data: { ok: false, reason: 'update' }, error: null }; c.used = true; if (window.__cpnLost) return { data: null, error: { message: 'Failed to fetch' } }; return { data: { ok: true, code: args.p_code, name: c.name, rewards: c.rewards }, error: null }; }
+      return { data: Object.entries(T).filter(([k, c]) => c.used && !((sv && sv.cpn) || {})[k]).map(([code, c]) => ({ code, name: c.name, rewards: c.rewards })), error: null }; }
     if (name === 'hb_make_transfer_code') return { data: [{ code: 'ABCD2345', expires_at: new Date(Date.now() + 600000).toISOString() }], error: null };
     return { data: null, error: null }; };
   // 가짜 Realtime 채널: 테스트가 __chan.emit('broadcast'|'presence', event, payload) 로 다른 희수를 흉내냄
