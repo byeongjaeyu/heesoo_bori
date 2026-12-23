@@ -12,7 +12,7 @@ import { INP } from '../sys/input.js';
 import { ITEMS, SLOTNAME, awkNeed, xpNeed } from '../core/data.js';
 import { DUNGEONS } from '../core/chapter.js';
 import { SNACKS, WALK, WALK_DEF, snackIcon, snackRoll, walkEase, walkEst, walkGoods, walkLeft, walkMods, walkOf, walkOpen, walkPrice, walkStamp, walkStones } from '../core/walk.js';
-import { buildWorld } from '../draw/world.js';
+import { buildWorld, solidNear } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { loadGame, saveGame } from '../core/save.js';
 import { calcStats, ownsDef } from '../core/items.js';
@@ -203,7 +203,7 @@ function dSniff() { const c = mkCanvas(18, 13), g = c.getContext('2d'); pEll(g, 
 function walkSniffPut() {
   const V = G.walk, W = G.world, P = G.P; V.sniff = null;
   for (let k = 0; k < 40; k++) { const a = rand(-Math.PI, 0), d = rand(80, 150), x = clamp(P.x + Math.cos(a) * d * 0.8, 40, W.W - 40), y = clamp(P.y + Math.sin(a) * d, (W.top || 34) + 26, W.H - 40);
-    if (W.solids.some(s => Math.hypot(x - s.x, y - s.y) < s.r + 16)) continue; const o = { img: dSniff(), x: Math.round(x), y: Math.round(y), r: 0, space: 10, glow: '#ffd84a', gy: 5 }; W.decor.push(o); V.sniff = { x, y, o, t: 0, said: false }; return; }
+    if (W.solids.some(s => solidNear(s, x, y, 16))) continue; const o = { img: dSniff(), x: Math.round(x), y: Math.round(y), r: 0, space: 10, glow: '#ffd84a', gy: 5 }; W.decor.push(o); V.sniff = { x, y, o, t: 0, said: false }; return; }
 }
 function walkSniffTick() {
   const V = G.walk, S = V.sniff, P = G.P; if (!S || V.phase === 'boss') return; const d = Math.hypot(P.x - S.x, P.y - S.y);

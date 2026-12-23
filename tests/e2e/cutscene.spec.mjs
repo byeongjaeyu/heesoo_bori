@@ -32,10 +32,19 @@ test('광장에서 이야기 다시보기: 보는 동안 채팅창·버튼이 �
   await page.waitForFunction(() => G.state === 'menu'); await expect(page.locator('#menu')).toBeVisible(); await expect(page.locator('#plazaUI')).toBeVisible(); expect(await page.evaluate(() => !!G.plaza)).toBe(true);
 });
 
-test('맵 소품: 시작 자리·출구·가운데 길·보스 자리를 막지 않고, 모든 스테이지가 그려짐', async ({ page }) => {
+test('맵 소품: 시작 자리·출구·보스 자리를 막지 않고, 갇힌 빈터(몬스터가 생겨도 못 가는 곳)가 없음', async ({ page }) => {
   await withSave(page, URL_MAIN, ALL);
-  const r = await page.evaluate(() => ZONES.map((z, i) => { const W = buildWorld(i), near = (x, y, d) => W.solids.some(s => Math.hypot(s.x - x, s.y - y) < s.r + d); return [z.theme, near(W.start.x, W.start.y, 14), near(W.gate.x, W.gate.y + 26, 14), W.decor.length >= 8]; }));
+  const r = await page.evaluate(() => ZONES.map((z, i) => {
+    const W = buildWorld(i), near = (x, y, d) => W.solids.some(s => solidNear(s, x, y, d)), S = 6, nx = Math.floor(W.W / S), ny = Math.floor(W.H / S), top = W.top || 34;
+    // 시작 자리에서 걸어갈 수 있는 칸을 모두 칠해 봄
+    const free = (x, y, m) => x >= 14 && x <= W.W - 14 && y >= top && y <= W.H - 14 && !near(x, y, m), seen = new Uint8Array(nx * ny), q = [[Math.floor(W.start.x / S), Math.floor(W.start.y / S)]]; seen[q[0][1] * nx + q[0][0]] = 1;
+    while (q.length) { const [a, b] = q.pop(); for (const [c, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = a + c, Y = b + d; if (X < 0 || Y < 0 || X >= nx || Y >= ny || seen[Y * nx + X] || !free(X * S, Y * S, 5)) continue; seen[Y * nx + X] = 1; q.push([X, Y]); } }
+    let pocket = 0; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) if (free(x * S, y * S, 14) && !seen[y * nx + x]) pocket++;
+    return [z.theme, near(W.start.x, W.start.y, 14), near(W.gate.x, W.gate.y + 26, 14) || pocket > 0, W.decor.length >= 8];
+  }));
   for (const [k, a, b, c] of r) expect([k, a, b, c || k === 'stand']).toEqual([k, false, false, true]); // 응원석은 의자가 바닥 그림이라 소품이 적음
+  // 희수 광장: 문 10개와 엄마·아빠 자리가 건물에 안 묻힘
+  expect(await page.evaluate(() => { const W = buildWorld(PLAZA_REG().main.map); return PLAZA_REG().main.doors.map(d => [W.gate.x + (d.dx || 0), W.gate.y + 36 + (d.dy || 0)]).concat([[W.start.x + 52, W.start.y - 74], [W.start.x - 58, W.start.y - 74]]).filter(([x, y]) => W.solids.some(s => solidNear(s, x, y, 8))).length; })).toBe(0);
   // 2장 주차장은 주차장 그대로 (5장 공터와 이름이 겹쳐 바뀌었던 것)
   expect(await page.evaluate(() => [ZONES[4].theme, ZONES[18].theme, buildWorld(4).theme, buildWorld(18).theme, THEME.lot.sea])).toEqual(['lot', 'yard', 'lot', 'lot', 1]);
 });

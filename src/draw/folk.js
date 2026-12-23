@@ -136,7 +136,7 @@ export function drawFolk(k, x, y, o) {
   x = Math.round(x); y = Math.round(y); if (!o.cut && !o.ns) shadow(x, y, 6 * q);
   ctx.save(); ctx.translate(x, y); if (o.flip) ctx.scale(-1, 1); const n = s.n, ch = o.cut ? n.height * (1 - o.cut) : n.height; ctx.drawImage(n, 0, 0, n.width, ch, -w / 2, -h - b, w, h * ch / n.height); ctx.restore();
   const X = FOLK[k].x || [];
-  if (X.includes('case') && !o.cut) folkCase(x + (o.flip ? 1 : -1) * (o.v === 's' ? 11 : 12), y, FOLK[k].K, o.haze, o.a);
+  if (X.includes('case') && !o.cut) folkCase(x + (o.flip ? 1 : -1) * (o.v === 's' ? 9 : 11), y, FOLK[k].K, o.haze, o.a);
   if (X.includes('balloon') && !o.cut && !o.nb) { const bx = x + (o.flip ? -5 : 5), by = y - 30 + Math.round(Math.sin((o.bob || 0) * 1.6) * 1.5), c = k === 'girl' ? '#ff7ab8' : '#ffd84a'; ctx.fillStyle = 'rgba(60,50,70,0.6)'; ctx.fillRect(bx, by + 6, 1, 14); ctx.fillStyle = FK; ctx.beginPath(); ctx.ellipse(bx + 0.5, by, 4.6, 5.6, 0, 0, 6.3); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(bx + 0.5, by, 3.8, 4.8, 0, 0, 6.3); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 1.5, by - 3, 1, 1.5); }
 }
 /** 여행 가방 (2배 도트) */

@@ -10,7 +10,7 @@ import { choice, clamp, lerp, rand } from '../core/util.js';
 import { drawSpr, mkCanvas, monSpr, pCirc, pRect } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
 import { CH_Z0, regChapter } from '../core/chapter.js';
-import { OK, WORLD_H, WORLD_W } from '../draw/world.js';
+import { OK, WORLD_H, WORLD_W, openPt } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { bubble, burst, hurtPlayer, moveToward, word } from '../play/player.js';
 import { aimDash, dashStep, shootAt, spawnEnemy } from '../play/enemies.js';
@@ -296,7 +296,7 @@ function decorHill9(X) {
 
 // ---------- 보스 공용 ----------
 export const o9Top = () => (G.world.top || 34) + 20;
-export const o9In = (x, y) => ({ x: clamp(x, 30, G.world.W - 30), y: clamp(y, o9Top(), G.world.H - 30) });
+export const o9In = (x, y) => openPt(G.world, { x: clamp(x, 30, G.world.W - 30), y: clamp(y, o9Top(), G.world.H - 30) }, 14);
 export const o9Ell = (c, r) => { const dx = (G.P.x - c.x) / r, dy = (G.P.y - c.y) / (r * 0.6); return dx * dx + dy * dy <= 1; };
 export function o9Slam(e, r, mul, col) { G.shake = 8; sfx('slam'); burst(e.x, e.y, col, 18, 100); G.fx.push({ k: 'ring', x: e.x, y: e.y - 4, r, col, t: 0, dur: 0.4 }); if (Math.hypot(G.P.x - e.x, G.P.y - e.y) < r) hurtPlayer(e.atk * mul, e); }
 export function o9Leap(e, r, dur) { e.stT = dur; const p = o9In(G.P.x, G.P.y); e.tx = p.x; e.ty = p.y; e.jx = e.x; e.jy = e.y; e.jT = dur; G.fx.push({ k: 'circle', x: e.tx, y: e.ty, r, t: 0, dur }); }

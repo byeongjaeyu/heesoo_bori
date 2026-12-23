@@ -12,7 +12,7 @@ import { CH1_N, CHAPTERS, boriNow, chCleared, isChLast, kidNow, setCurZone, skEv
 import { boriEnter, boriHello } from './borimode.js';
 import { chFinish, chStageStory } from './chapter-flow.js';
 import { ENDING } from '../chapters/ch1.js';
-import { buildWorld } from '../draw/world.js';
+import { buildWorld, solidNear } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { saveGame, sk } from '../core/save.js';
 import { calcStats } from '../core/items.js';
@@ -46,7 +46,7 @@ export function spawnAround(type, minD, maxD) {
   for (let k = 0; k < 12; k++) {
     const a = rand(0, 6.28), d = rand(minD || 120, maxD || 190), x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d;
     if (x < 30 || x > W.W - 30 || y < (W.top || 34) + 16 || y > W.H - 30) continue;
-    if (W.solids.some(s => Math.hypot(x - s.x, y - s.y) < s.r + 8)) continue;
+    if (W.solids.some(s => solidNear(s, x, y, 8))) continue;
     return spawnEnemy(type, x, y);
   }
   return null;

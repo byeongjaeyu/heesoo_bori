@@ -9,7 +9,7 @@ import { rowsToCanvas } from '../draw/sprite.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { ZONES } from '../core/data.js';
 import { CH1_N, CH_Z0, chKey, chKeys, chOpen, zoneL } from '../core/chapter.js';
-import { buildWorld } from '../draw/world.js';
+import { buildWorld, solidNear } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { loadGame, saveGame } from '../core/save.js';
 import { calcStats } from '../core/items.js';
@@ -55,7 +55,7 @@ function halloweenize(W) {
   const img = rowsToCanvas(PUMPKIN), R = mulberry(31337);
   for (let k = 0, n = 0; k < 200 && n < 16; k++) {
     const x = 30 + R() * (W.W - 60), y = 80 + R() * (W.H - 140);
-    if (W.solids.some(s => Math.hypot(x - s.x, y - s.y) < s.r + 10) || Math.hypot(x - W.start.x, y - W.start.y) < 40) continue;
+    if (W.solids.some(s => solidNear(s, x, y, 10)) || Math.hypot(x - W.start.x, y - W.start.y) < 40) continue;
     W.decor.push({ img, x: Math.round(x), y: Math.round(y), r: 0, space: 10, glow: '#ff9a3c' }); n++;
   }
 }

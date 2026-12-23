@@ -151,7 +151,7 @@ const CH8_INLAW = [
 ];
 const CH8_YUT = [
   { scene: 'nyut', bgm: 'story',
-    init(A) { clearA(A); Object.assign(A, { hee: { x: -34, pose: 'idle', dir: 'down', han: true }, hus: { x: 56 }, bori: { x: -58, pose: 'sit', face: 1, y: 6 }, papa: { x: 28, rod: true }, mom: { x: -6 } }); },
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -34, pose: 'idle', dir: 'down', han: true }, hus: { x: 28 }, bori: { x: -58, pose: 'sit', face: 1, y: 6 }, papa: { x: 56, rod: true }, mom: { x: -6 } }); },
     delay: 0.6, lines: [
       { who: 'sys', text: tt('chapters/ch8.46') },
       { who: 'hee', text: tt('chapters/ch8.47') },
@@ -169,7 +169,7 @@ const CH8_YUT = [
 ];
 const CH8_ENDING = [
   { scene: 'nyut', bgm: 'story',
-    init(A) { clearA(A); Object.assign(A, { hee: { x: -34, pose: 'idle', dir: 'down', han: true }, hus: { x: 56 }, bori: { x: -58, pose: 'sit', face: 1, y: 6 }, papa: { x: 28, rod: true }, mom: { x: -6 } }); },
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -34, pose: 'idle', dir: 'down', han: true }, hus: { x: 28 }, bori: { x: -58, pose: 'sit', face: 1, y: 6 }, papa: { x: 56, rod: true }, mom: { x: -6 } }); },
     delay: 0.8, lines: [
       { who: 'sys', text: tt('chapters/ch8.58'), do() { A_().yutT = G.time; sfx('swing'); } },
       { who: 'sys', text: tt('chapters/ch8.59'), do() { const A = A_(); A.big = G.time + 0.1; A.bigText = tt('chapters/ch8.60'); A.bigCol = '#ffd84a'; G.shake = 5; sfx('lvl'); } },

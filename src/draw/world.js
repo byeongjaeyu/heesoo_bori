@@ -48,6 +48,16 @@ function dSeaGate(open) {
 }
 
 /** 맵 만들기. zi = 스테이지 번호(ZONES) 또는 산책 장소 이름('park' 등, WALK_DEF.places — 산책할 때마다 seed 로 소품 자리가 바뀜) */
+/** 벽(동그라미 r 또는 네모 hw·hh)에 m 만큼 가까운가 */
+export const solidNear = (s, x, y, m) => s.hw ? Math.abs(x - s.x) < s.hw + m && Math.abs(y - s.y) < s.hh + m : Math.hypot(x - s.x, y - s.y) < s.r + m;
+/** 벽에서 밀어내기 (네모는 가장 가까운 변으로) */
+export function solidPush(o, s, r) {
+  const dx = o.x - s.x, dy = o.y - s.y;
+  if (s.hw) { const px = s.hw + r - Math.abs(dx), py = s.hh + r - Math.abs(dy); if (px <= 0 || py <= 0) return; if (px < py) o.x += (dx < 0 ? -px : px); else o.y += (dy < 0 ? -py : py); return; }
+  const d = Math.hypot(dx, dy), m = s.r + r; if (d < m && d > 0.001) { o.x = s.x + dx / d * m; o.y = s.y + dy / d * m; }
+}
+/** 벽 밖의 가장 가까운 자리 (발자국·예고처럼 꼭 갈 수 있어야 하는 곳) */
+export function openPt(W, p, m) { for (let k = 0; k < 3; k++) for (const s of W.solids) solidPush(p, s, m); return p; }
 export function buildWorld(zi) {
   const Z = typeof zi === 'string' ? WALK_DEF.places[zi] : ZONES[zi], th = THEME[Z.theme]; const R = mulberry(911 + (typeof zi === 'string' ? Z.seed || 0 : zi) * 131);
   const rr = (a, b) => a + R() * (b - a);
@@ -86,7 +96,7 @@ export function buildWorld(zi) {
   const add = (img, x, y, r, space, extra) => { const d = Object.assign({ img, x: Math.round(x), y: Math.round(y), r, space: space || 12 }, extra || {}); W.decor.push(d); if (r) W.solids.push({ x: d.x, y: d.y - 2, r }); return d; };
   const scatter = (n, mk, r, space, opt) => { opt = opt || {}; for (let i = 0; i < n; i++) { for (let k = 0; k < 40; k++) { const x = rr(28, WORLD_W - 28), y = rr(opt.ymin || 90, opt.ymax || WORLD_H - 40); if (Math.abs(x - pathX(y)) < (opt.pathGap || 42)) continue; if (W.fountain && Math.hypot(x - W.fountain.x, y - W.fountain.y) < 52) continue; if (opt.avoidBoss && Math.hypot(x - cx, y - 300) < 80) continue; if (opt.noSolid && W.solids.some(q => Math.hypot(x - q.x, y - q.y) < q.r + 8)) continue; if (!free(x, y, space)) continue; add(mk(), x, y, r, space); break; } } };
 
-  X.add = add; X.scatter = scatter; if (th.decor) th.decor(X); decoProps(Z.theme, X, WORLD_W, WORLD_H, free); // 소품 배치 (장 파일 THEME[...].decor)
+  X.add = add; X.scatter = scatter; X.W = W; X.solid = (x, y, r) => W.solids.push({ x, y, r }); X.block = (x0, y0, x1, y1) => W.solids.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: 0, hw: (x1 - x0) / 2, hh: (y1 - y0) / 2 }); if (th.decor) th.decor(X); decoProps(Z.theme, X, WORLD_W, WORLD_H, free); // 소품 배치 (장 파일 THEME[...].decor)
   W.ground = gc;
   return W;
 }

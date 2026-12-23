@@ -21,6 +21,7 @@ import { tt } from '../sys/i18n.js';
 import { jobAbsorb, jobCdRate, jobOnHit, jobRate, jobSpd, mindMul } from './jobskill.js';
 import { boriNow, skEvo, skEvo2 } from '../core/chapter.js';
 import { duelHit } from './duel.js';
+import { solidPush } from '../draw/world.js';
 import { barkTxt, boriAbsorb, boriBite, boriSpd } from './borimode.js';
 
 export function newPlayer(x, y) { return { x, y, hp: G.st.hp, mp: G.st.mp, fx: 0, fy: 1, dir: 'down', walkT: 0, moving: false, idleT: 1, atkCd: 0, atkAnim: 0, punch: 0, inv: 0, flash: 0, cds: {}, buffs: {}, eatCd: 0, castT: 0, kbx: 0, kby: 0, phoneT: 0.5, wasPhone: false }; }
@@ -30,7 +31,7 @@ export function isOnPhone() { const P = G.P; return !!P && G.state === 'play' &&
 
 export function collide(o, r) {
   const W = G.world;
-  for (const s of W.solids) { const dx = o.x - s.x, dy = o.y - s.y, d = Math.hypot(dx, dy), m = s.r + r; if (d < m && d > 0.001) { o.x = s.x + dx / d * m; o.y = s.y + dy / d * m; } }
+  for (const s of W.solids) solidPush(o, s, r);
   if (W.box) { o.x = clamp(o.x, W.box.x0, W.box.x1); o.y = clamp(o.y, W.box.y0, W.box.y1); return; } // PvP 링 안
   o.x = clamp(o.x, 20, W.W - 20); o.y = clamp(o.y, W.top || 34, W.H - 14);
 }

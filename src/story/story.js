@@ -73,9 +73,9 @@ export function renderCut() {
   const CS = cutScale(), SW = cv.width / CS, SH = cv.height / CS; ctx.fillStyle = CUT.base; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(CS, 0, 0, CS, 0, 0); // 바탕부터 칠함: 장면이 덜 칠한 자리로 원래 있던 광장·필드가 비치지 않게 (12/23)
   const mid = Math.round(SW / 2), gy = Math.round(SH * 0.56), T = G.time; setCUTK(clamp(SW / 220, 0.6, 1));
   if (CUT.scene === 'park') drawPark(SW, SH, mid, gy, A.dark || 0, false, T);
-  else if (CUT.scene === 'gate') drawPark(SW, SH, mid, gy, 1, true, T);
+  else if (CUT.scene === 'gate') { drawPark(SW, SH, mid, gy, 1, true, T); txt(tt('story/story.1'), mid + 36 * CUTK, gy + 6 - 54 + 5, 6, '#e8414f', '#ffffff'); }
   else if (CUT.scene === 'home') drawHome(SW, SH, mid, gy, T, A);
-  else if (CUT.scene === 'escape') drawEscape(SW, SH, mid, gy, T);
+  else if (CUT.scene === 'escape') { drawEscape(SW, SH, mid, gy, T); txt(tt('story/story.2'), Math.round(mid - 80 * CUTK), gy + 4 - 54 + 6, 7, '#3f8a34', '#ffffff'); }
   else if (CUT.scene === 'ep2home') drawHome(SW, SH, mid, gy, T, A);
   else if (CUT.scene === 'e2lake') e2DrawLake(SW, SH, mid, gy, T);
   else { const ch = CHAPTERS.find(c => c && c.cut && c.cut.scenes.includes(CUT.scene)); if (ch) ch.cut.draw(SW, SH, mid, gy, T, CUT.scene); else drawStars(SW, SH, T); } // 장 컷신 장면 (장 파일 cut.draw)
@@ -91,7 +91,6 @@ export function renderCut() {
     for (let i = 0; i < 18; i++) { const p = (G.time * (0.05 + (i % 4) * 0.02) + i / 18) % 1, x = ((i * 0.618) % 1) * cw + Math.sin(G.time + i) * CS * 6, y = ch * (1 - p); ctx.globalAlpha = A.dream * Math.sin(p * Math.PI) * 0.9; ctx.fillStyle = i % 3 ? '#fff6ff' : '#ffd0f0'; const z = CS * (i % 3 ? 1 : 2); ctx.fillRect(Math.round(x), Math.round(y), z, z); } ctx.globalAlpha = 1;
   }
   if (A.haze) { ctx.fillStyle = `rgba(255,246,255,${Math.min(1, A.haze)})`; ctx.fillRect(0, 0, cw, ch); } // 꿈으로 넘어갈 때 하얗게
-  if (A.sign) { const x = (mid + 36 * CUTK) * CS, y = (gy + 6 - 54 + 5) * CS; txt(tt('story/story.1'), x, y, CS * 6, '#e8414f', '#ffffff'); }
   if (A.hee && A.hee.alert) { const x = (mid + A.hee.x * CUTK) * CS, y = (gy - 28) * CS; txt('!', x, y - Math.abs(Math.sin(G.time * 8)) * CS * 2, CS * 10, '#ff4d6d', '#ffffff'); }
   if (A.aura) { const a = 0.18 + Math.sin(G.time * 4) * 0.08; const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.25, cw / 2, ch / 2, Math.max(cw, ch) * 0.7); vg.addColorStop(0, 'rgba(120,30,160,0)'); vg.addColorStop(1, `rgba(120,30,160,${a + 0.25})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch); }
   if (CUT.light > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.9, CUT.light)})`; ctx.fillRect(0, 0, cw, ch); }

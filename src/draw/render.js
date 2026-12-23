@@ -147,7 +147,7 @@ export function renderGame() {
   const T = G.time;
   if (W.fountain) { const f = W.fountain; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28 + T * 0.7, r = 9 + ((T * 6 + i * 3) % 12); fr(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r * 0.7, 1, 1, '#ffffff'); } const h = (T * 30) % 14; fr(f.x, f.y - 6 - h, 1, 2, '#d8f4ff'); fr(f.x - 2, f.y - 4 - (h * 0.6), 1, 1, '#d8f4ff'); fr(f.x + 2, f.y - 4 - (h * 0.7), 1, 1, '#d8f4ff'); }
   { const th = THEME[W.theme]; if (th && th.drawOver) th.drawOver(W, T, cy); } // 장 배경 위 움직이는 그림 (3장 응원석 경기)
-  if (W.mainGate && W.mainGate.y - 60 < cy + VH) { const img = W.gateClosed; ctx.drawImage(img, W.mainGate.x - img.width / 2, W.mainGate.y - img.height); }
+  if (W.mainGate && W.mainGate.y - 60 < cy + VH) { const img = W.mainGate.open ? W.gateOpen : W.gateClosed; ctx.drawImage(img, W.mainGate.x - img.width / 2, W.mainGate.y - img.height); }
   // telegraphs
   for (const f of G.fx) {
     const p = f.t / f.dur;
@@ -171,7 +171,7 @@ export function renderGame() {
   }
   // draw list
   const L = [];
-  for (const d of W.decor) { const w = d.img.width, h = d.img.height; if (d.x + w / 2 < cx - 4 || d.x - w / 2 > cx + VW + 4 || d.y < cy - 4 || d.y - h > cy + VH + 4) continue; L.push({ y: d.y, f: () => ctx.drawImage(d.img, Math.round(d.x - w / 2), Math.round(d.y - h)) }); }
+  for (const d of W.decor) { const w = d.img.width, h = d.img.height; if (d.x + w / 2 < cx - 4 || d.x - w / 2 > cx + VW + 4 || d.y < cy - 4 || d.y - h > cy + VH + 4) continue; L.push({ y: d.sy || d.y, f: () => ctx.drawImage(d.img, Math.round(d.x - w / 2), Math.round(d.y - h)) }); }
   if (!G.pvp) L.push({ y: W.gate.y, f: drawGate });
   for (const d of G.drops) L.push({ y: d.y, f: () => drawDrop(d) });
   for (const e of G.enemies) L.push({ y: e.y, f: () => drawEnemy(e) });
@@ -370,7 +370,7 @@ function renderScreen() {
   const U = S;
   // gate label
   if (!G.tower && !G.dboss && !G.raid && !G.plaza && !G.walk && !G.pvp) { const [x, y] = W2S(W.gate.x, W.gate.y - 49); if (y > -20 && y < ch + 20) txt(!isChLast(G.zone) ? '→ ' + ZONES[G.zone].next : tt('draw/render.1'), x, y, U * 4.2, G.exitOpen ? '#7a3a1a' : '#9a8a8a', null, 'center'); }
-  if (W.mainGate) { const [x, y] = W2S(W.mainGate.x, W.mainGate.y - 49); if (y < ch + 20) txt(tt('draw/render.2'), x, y, U * 4, '#a03040'); }
+  if (W.mainGate) { const [x, y] = W2S(W.mainGate.x, W.mainGate.y - 49); if (y < ch + 20) txt(W.mainGate.open ? tt('draw/render.8') : tt('draw/render.2'), x, y, U * 4, W.mainGate.open ? '#3a7a4a' : '#a03040'); }
   // texts
   for (const t of G.texts) {
     const p = t.t / t.dur; const [x, y0] = W2S(t.x, t.y); const y = y0 - p * 14 * U * (t.kind === 'crit' ? 1.2 : 1);
@@ -452,7 +452,19 @@ export function cutScale() { return Math.max(2, Math.floor(Math.min(cv.width / 1
 export function mixHex(a, b, t) { const pa = a.replace('#', ''), pb = b.replace('#', ''); const r = [0, 2, 4].map(i => Math.round(lerp(parseInt(pa.slice(i, i + 2), 16), parseInt(pb.slice(i, i + 2), 16), t))); return '#' + r.map(v => v.toString(16).padStart(2, '0')).join(''); }
 export function skyBands(SW, gy, top, bot) { for (let y = 0; y < gy; y += 3) fr(0, y, SW, 3, mixHex(top, bot, y / gy)); }
 export function cloud(x, y, col) { pc(x, y, 5, col); pc(x + 6, y - 2, 6, col); pc(x + 13, y, 5, col); fr(x - 4, y, 22, 4, col); }
+/** 하늘에 떠다니는 풍선: 동그란 풍선 + 매듭 + 흔들리는 실 (12/24 — 예전엔 막대 사탕처럼 보였음) */
+function parkBalloon(x, y, c, T) {
+  x = Math.round(x); y = Math.round(y); for (let i = 0; i < 9; i++) fr(x + Math.round(Math.sin(T * 2 + i * 0.7)), y + 7 + i, 1, 1, '#8a7a94');
+  for (const [dy, w] of [[-6, 5], [-5, 7], [-4, 9], [-3, 9], [-2, 9], [-1, 9], [0, 9], [1, 9], [2, 7], [3, 7], [4, 5], [5, 3]]) fr(x - (w >> 1), y + dy, w, 1, '#2b1b24');
+  for (const [dy, w] of [[-5, 5], [-4, 7], [-3, 7], [-2, 7], [-1, 7], [0, 7], [1, 7], [2, 5], [3, 5], [4, 3]]) fr(x - (w >> 1), y + dy, w, 1, c);
+  fr(x - 2, y - 4, 2, 2, '#ffffff'); fr(x - 1, y + 6, 3, 1, '#2b1b24');
+}
 export function drawPark(SW, SH, mid, gy, dark, withGate, T) {
+  parkBase(SW, SH, mid, gy, dark, T, true);
+  if (withGate) { const img = dGateCached(); ctx.drawImage(img, Math.round(mid + 36 * CUTK - img.width / 2), Math.round(gy + 6 - img.height)); }
+}
+/** 놀이공원 하늘·성·산울타리·바닥. ride = 오른쪽 롤러코스터까지 (10장 정문은 문 뒤로 레일이 삐져나와서 뺌) */
+export function parkBase(SW, SH, mid, gy, dark, T, ride) {
   skyBands(SW, gy, mixHex('#7ec8f7', '#2a0f3c', dark), mixHex('#d4f0ff', '#8a4ab0', dark));
   if (dark < 0.6) pc(SW - 34, 22, 9, mixHex('#fff3a0', '#d0a0ff', dark)); else { pc(SW - 34, 22, 9, '#e6d0ff'); pc(SW - 30, 19, 8, mixHex('#2a0f3c', '#3a1650', 0.5)); }
   const cc = mixHex('#ffffff', '#6a4a8a', dark);
@@ -464,17 +476,19 @@ export function drawPark(SW, SH, mid, gy, dark, withGate, T) {
   for (const [tx, tw, th] of [[bx - 6, 12, 54], [bx + 16, 14, 64], [bx + 40, 12, 50]]) { fr(tx, gy - th, tw, th, wall); for (let y = 0; y < 14; y++) { const hw = Math.round(y / 14 * (tw / 2 + 2)); fr(tx + tw / 2 - hw, gy - th - 14 + y, hw * 2, 1, roof); } fr(tx + tw / 2 - 2, gy - th + 8, 4, 6, win); }
   fr(bx + 18, gy - 14, 8, 14, mixHex('#c79aff', '#2a1640', dark));
   const lx = mid + 74, ly = gy - 40; const tr = mixHex('#ff6b8a', '#8a2a4a', dark);
-  for (let i = 0; i < 48; i++) { const a = i / 48 * 6.28; fr(lx + Math.cos(a) * 22, ly + Math.sin(a) * 22, 2, 2, tr); }
+  if (ride) {
+  for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; pxLine(lx + 1 + Math.cos(a) * 19, ly + 1 + Math.sin(a) * 19, lx + 1 + Math.cos(a) * 23, ly + 1 + Math.sin(a) * 23, mixHex('#ffb0c0', '#5a1f3a', dark)); }
+  for (let i = 0; i < 150; i++) { const a = i / 150 * 6.28; fr(Math.round(lx + Math.cos(a) * 22), Math.round(ly + Math.sin(a) * 22), 2, 2, tr); }
   for (let x = lx - 60; x < lx + 70; x += 2) { const y = gy - 22 - Math.sin((x - lx) / 18) * 6; fr(x, y, 2, 2, tr); }
   for (const px of [lx - 40, lx - 14, lx + 14, lx + 44]) fr(px, gy - 20, 2, 20, mixHex('#c8c8d8', '#4a3a5a', dark));
   fr(lx - 1, ly + 22, 2, gy - ly - 22, mixHex('#c8c8d8', '#4a3a5a', dark));
-  if (dark < 0.5) { for (let i = 0; i < 5; i++) { const x = mid - 40 + i * 30 + Math.sin(T + i) * 3, y = gy - 70 - ((T * 8 + i * 37) % 60); pc(x, y, 3, ['#ff6b8a', '#6fb8ff', '#ffd84a', '#7ccf5a', '#b45cff'][i]); fr(x, y + 3, 1, 5, '#ffffff'); } }
+  }
+  if (dark < 0.5) { for (let i = 0; i < 5; i++) { const x = mid - 40 + i * 30 + Math.sin(T + i) * 3, y = gy - 70 - ((T * 8 + i * 37) % 60); parkBalloon(x, y, ['#ff6b8a', '#6fb8ff', '#ffd84a', '#7ccf5a', '#b45cff'][i], T + i); } }
   // hedge + ground
   const hg = mixHex('#4f9a3f', '#2a3a3a', dark);
   for (let x = -4; x < SW + 8; x += 8) pc(x, gy - 2, 5, hg);
   fr(0, gy, SW, SH - gy, mixHex('#ead9b6', '#5a4a6a', dark));
   const ln = mixHex('#d6c39a', '#4a3a5a', dark); for (let y = gy + 4; y < SH; y += 8) fr(0, y, SW, 1, ln); for (let y = gy; y < SH; y += 8) for (let x = ((y / 8) % 2) * 8; x < SW; x += 16) fr(x, y, 1, 8, ln);
-  if (withGate) { const img = dGateCached(); ctx.drawImage(img, Math.round(mid + 36 * CUTK - img.width / 2), Math.round(gy + 6 - img.height)); }
 }
 let GATECACHE = null; function dGateCached() { return GATECACHE || (GATECACHE = dGate(false)); }
 export function drawHome(SW, SH, mid, gy, T, A) {
@@ -493,7 +507,7 @@ export function drawEscape(SW, SH, mid, gy, T) {
   for (let i = 0; i < 3; i++) cloud(((i * 97 + T * 3) % (SW + 60)) - 30, 20 + i * 12, '#ffc0d8');
   const sil = '#5a3060';
   fr(mid - 120, gy - 34, 40, 34, sil); fr(mid - 126, gy - 50, 12, 50, sil); fr(mid - 96, gy - 58, 14, 58, sil);
-  for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; fr(mid + 90 + Math.cos(a) * 18, gy - 36 + Math.sin(a) * 18, 2, 2, sil); }
+  if (mid + 108 < SW) for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; fr(mid + 90 + Math.cos(a) * 18, gy - 36 + Math.sin(a) * 18, 2, 2, sil); }
   for (let x = -4; x < SW + 8; x += 8) pc(x, gy - 2, 5, '#4a6a3a');
   fr(0, gy, SW, SH - gy, '#e0c8a0'); for (let y = gy + 4; y < SH; y += 8) fr(0, y, SW, 1, '#cbb08a');
   const img = G.world ? G.world.gateOpen : dGate(true); const gx = Math.round(mid - 80 * CUTK - img.width / 2), gyy = Math.round(gy + 4 - img.height);
