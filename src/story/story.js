@@ -13,6 +13,7 @@ import { CUTK, FONT, cutScale, drawBoriAt, drawEscape, drawHeeAt, drawHome, draw
 import { DLG, dialog, dlgAuto } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { drawLobbyPair } from '../ui/lobbyact.js';
+import { sceneryBack } from '../draw/scenery.js';
 import { e2DrawActors, e2DrawLake } from '../minigame/ep2story.js';
 import { tt } from '../sys/i18n.js';
 
@@ -75,7 +76,7 @@ export function renderCut() {
   else if (CUT.scene === 'ep2home') drawHome(SW, SH, mid, gy, T, A);
   else if (CUT.scene === 'e2lake') e2DrawLake(SW, SH, mid, gy, T);
   else { const ch = CHAPTERS.find(c => c && c.cut && c.cut.scenes.includes(CUT.scene)); if (ch) ch.cut.draw(SW, SH, mid, gy, T, CUT.scene); else drawStars(SW, SH, T); } // 장 컷신 장면 (장 파일 cut.draw)
-  drawActors(A, mid, gy, T); for (const ch of CHAPTERS) if (ch && ch.cut) ch.cut.actors(A, mid, gy, T);
+  sceneryBack(CUT.scene, SW, SH, mid, gy, T, A); drawActors(A, mid, gy, T); for (const ch of CHAPTERS) if (ch && ch.cut) ch.cut.actors(A, mid, gy, T);
   if (A.b2 || A.cat || A.fish) e2DrawActors(A, mid, gy, T);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const cw = cv.width, ch = cv.height;

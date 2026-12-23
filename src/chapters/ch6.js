@@ -17,10 +17,11 @@ import { bubble, burst, hurtPlayer, moveToward } from '../play/player.js';
 import { aimDash, dashStep, shootAt, spawnEnemy } from '../play/enemies.js';
 import { CUTK, fr, pc, pxLine, shadow } from '../draw/render.js';
 import { A_, clearA } from '../story/story.js';
+import { skyGrad } from '../draw/scenery.js';
 import { tt } from '../sys/i18n.js';
 
 // ---------- 컷신 장면 ----------
-function t6Band(SW, y0, y1, cols) { const n = cols.length; for (let y = y0; y < y1; y += 4) { const k = Math.min(n - 1, Math.floor((y - y0) / Math.max(1, y1 - y0) * n)); fr(0, y, SW, 4, cols[k]); } }
+function t6Band(SW, y0, y1, cols) { skyGrad(SW, y0, y1, cols); } // 12/23 띠가 보이지 않게 점을 섞음 (draw/scenery.js)
 function t6Rain(SW, SH, T) { ctx.fillStyle = 'rgba(200,220,255,0.55)'; for (let i = 0; i < 70; i++) { const x = ((i * 47 + T * 30) % (SW + 20)) - 10, y = ((i * 31 + T * 220) % (SH + 20)) - 10; ctx.fillRect(Math.round(x), Math.round(y), 1, 4); } }
 function drawTripCut(SW, SH, mid, gy, T, mode) {
   const K = CUTK;
@@ -53,10 +54,7 @@ function drawTripCut(SW, SH, mid, gy, T, mode) {
     // 파리 해 질 녘: 노을 · 에펠탑(철골 격자) · 센강 · 가로등
     t6Band(SW, 0, gy - 2, ['#5a4a9a', '#a060a8', '#ff8a9a', '#ffb88a', '#ffd8a0']); pc(mid - 70 * K, gy - 30, 12, '#fff0b0');
     const ex = Math.round(mid + 40 * K), top = gy - 140;
-    for (let y = top; y < gy - 4; y++) { const p = (y - top) / (gy - 4 - top), w = Math.round(2 + p * p * 46); fr(ex - w, y, 2, 1, '#3a2a3a'); fr(ex + w - 1, y, 2, 1, '#3a2a3a'); if ((y - top) % 6 === 0) fr(ex - w, y, w * 2, 1, '#3a2a3a'); }
-    for (let i = 0; i < 18; i++) { const y = top + 10 + i * 7, p = (y - top) / (gy - 4 - top), w = Math.round(2 + p * p * 46); pxLine(ex - w, y, ex + w, y + 6, '#4a3a4a'); }
-    fr(ex - 1, top - 10, 2, 10, '#3a2a3a'); if (Math.floor(T * 2) % 2) fr(ex - 1, top - 12, 2, 2, '#ffd84a');
-    const arch = gy - 24; for (let x = -40; x <= 40; x++) { const h = Math.round(Math.sqrt(Math.max(0, 1600 - x * x)) * 0.35); fr(ex + x, arch - h, 1, 1, '#ffb88a'); }
+    t6Eiffel(ex, gy - 4, 136, T);
     fr(0, gy - 4, SW, SH - gy + 4, '#c8b898'); for (let y = gy; y < SH; y += 8) for (let x = (y / 8) % 2 ? 0 : 6; x < SW; x += 12) fr(x, y, 11, 1, '#b0a080');
     for (const lx of [Math.round(mid - 110 * K), Math.round(mid + 120 * K)]) { fr(lx, gy - 54, 3, 50, '#2b1b24'); fr(lx - 4, gy - 60, 11, 7, '#2b1b24'); fr(lx - 3, gy - 59, 9, 5, '#fff0a0'); }
   } else if (mode === 'tflor') {
@@ -73,8 +71,7 @@ function drawTripCut(SW, SH, mid, gy, T, mode) {
     // 로마 트레비 분수: 하얀 궁전 벽 · 기둥 · 가운데 조각상 · 청록 물 · 반짝이는 동전
     t6Band(SW, 0, 30, ['#8fd0ff', '#a8dcff']);
     fr(0, 30, SW, gy - 34, '#f0e8d8'); for (let x = 6; x < SW; x += 26) { fr(x, 40, 8, gy - 60, '#d8ccb4'); fr(x - 2, 38, 12, 3, '#c8bca4'); } fr(0, 30, SW, 6, '#d8ccb4');
-    const nx = Math.round(mid), ny = gy - 70; fr(nx - 18, ny - 10, 36, 46, '#2b1b24'); fr(nx - 17, ny - 9, 34, 45, '#e0d4bc'); pc(nx, ny + 6, 7, '#f8f4ea'); fr(nx - 5, ny + 12, 10, 18, '#f8f4ea'); fr(nx - 9, ny + 16, 4, 8, '#f8f4ea'); fr(nx + 5, ny + 16, 4, 8, '#f8f4ea');
-    for (let i = 0; i < 4; i++) { const p = (T * 0.8 + i / 4) % 1; fr(nx - 30 + i * 20, gy - 24 + p * 12, 2, 4, '#9fe8ff'); }
+    t6Trevi(Math.round(mid), gy, T);
     fr(0, gy - 20, SW, 16, '#2b1b24'); fr(0, gy - 19, SW, 14, '#3ac0c0'); for (let i = 0; i < 16; i++) { const x = (i * 37 + Math.round(Math.sin(T + i) * 3)) % SW; fr(x, gy - 16 + (i % 3) * 4, 6, 1, '#9ff0f0'); if ((Math.floor(T * 3) + i) % 5 === 0) fr(x + 2, gy - 12, 2, 2, '#ffd84a'); }
     fr(0, gy - 4, SW, SH - gy + 4, '#d8ccb4'); for (let y = gy; y < SH; y += 8) for (let x = (y / 8) % 2 ? 0 : 7; x < SW; x += 14) fr(x, y, 13, 1, '#c0b49c');
   } else if (mode === 'thome') {
@@ -85,6 +82,26 @@ function drawTripCut(SW, SH, mid, gy, T, mode) {
     fr(0, gy - 4, SW, SH - gy + 4, '#d8b088'); for (let y = gy; y < SH; y += 7) fr(0, y, SW, 1, '#c49a70');
   }
   if (mode === 'tlondon') t6Rain(SW, SH, T);
+}
+/** 에펠탑: 안으로 휜 다리 · X 자 철골 · 전망대 두 층 · 아래 아치 (12/23 — 예전엔 가로줄 낙서 같았음) */
+function t6Eiffel(x, y1, h, T) {
+  const D = '#3a2a3a', M = '#6a4a58', L = '#a8788a', hw = k => 1.5 + Math.pow(k, 2.3) * h * 0.3; // k 0 꼭대기 ~ 1 바닥
+  for (let i = 0; i <= h; i++) { const k = i / h, w = Math.round(hw(k)), y = y1 - h + i; if (k < 0.62) { fr(x - w, y, w * 2 + 1, 1, M); fr(x - w, y, 1, 1, D); fr(x + w, y, 1, 1, D); }
+    else { const t = Math.round(5 + (k - 0.62) * 24); fr(x - w, y, t, 1, M); fr(x + w - t + 1, y, t, 1, M); fr(x - w, y, 1, 1, D); fr(x - w + t - 1, y, 1, 1, D); fr(x + w, y, 1, 1, D); fr(x + w - t + 1, y, 1, 1, D); } }
+  for (let i = 8; i < h * 0.6; i += 5) { const w = Math.round(hw(i / h)), y = y1 - h + i; pxLine(x - w, y, x + w, y + 5, D); pxLine(x + w, y, x - w, y + 5, D); }
+  for (let i = Math.round(h * 0.66); i < h - 6; i += 7) for (const m of [-1, 1]) { const k = i / h, w = hw(k), t = 5 + (k - 0.62) * 24, w2 = hw((i + 7) / h), t2 = 5 + ((i + 7) / h - 0.62) * 24, y = y1 - h + i; pxLine(Math.round(x + m * w), y, Math.round(x + m * (w2 - t2)), y + 7, D); pxLine(Math.round(x + m * (w - t)), y, Math.round(x + m * w2), y + 7, D); }
+  for (const [k, e, t] of [[0.36, 3, 4], [0.62, 4, 5]]) { const w = Math.round(hw(k)) + e, y = Math.round(y1 - h + h * k); fr(x - w - 1, y - 1, w * 2 + 3, t + 2, D); fr(x - w, y, w * 2 + 1, t, L); for (let i = -w + 1; i < w; i += 3) fr(x + i, y + 1, 1, t - 2, D); }
+  const ay = Math.round(y1 - h * 0.34), aw = Math.round(hw(0.66)) - 2; for (let a = 0; a <= 40; a++) { const q = Math.PI * a / 40, px = Math.round(x - Math.cos(q) * (aw + 5)), py = Math.round(ay + 16 - Math.sin(q) * 14); fr(px, py, 1, 2, D); }
+  fr(x - 1, y1 - h - 12, 3, 12, D); fr(x, y1 - h - 20, 1, 9, D); if (Math.floor(T * 2) % 2) pc(x, y1 - h - 20, 1, '#ffd84a'); for (let i = 0; i < 14; i++) if ((Math.floor(T * 3) + i * 5) % 7 === 0) { const k = 0.1 + i * 0.065; fr(Math.round(x + (i % 2 ? 1 : -1) * hw(k) * 0.7), Math.round(y1 - h + h * k), 1, 1, '#fff0a0'); }
+}
+/** 트레비 분수: 삼각 지붕 · 둥근 벽감 속 조각상 · 돌 위로 흐르는 물 */
+function t6Trevi(x, gy, T) {
+  const y = gy - 20; for (let i = 0; i < 16; i++) { const w = 6 + i * 3; fr(x - w, y - 92 + i, w * 2, 1, i < 2 || i > 14 ? '#b8a888' : '#efe6d2'); fr(x - w - 1, y - 92 + i, 2, 1, '#2b1b24'); fr(x + w - 1, y - 92 + i, 2, 1, '#2b1b24'); } pc(x, y - 82, 4, '#c8b894');
+  fr(x - 52, y - 76, 104, 6, '#2b1b24'); fr(x - 51, y - 75, 102, 4, '#d8ccb4'); fr(x - 48, y - 70, 96, 62, '#f4ecdc'); for (const dx of [-44, -26, 20, 38]) { fr(x + dx, y - 70, 7, 60, '#2b1b24'); fr(x + dx + 1, y - 70, 5, 60, '#e4d8c0'); fr(x + dx + 2, y - 70, 1, 60, '#fffaf0'); fr(x + dx - 1, y - 70, 9, 3, '#c8b894'); }
+  for (let i = 0; i < 44; i++) { const w = i < 14 ? Math.round(Math.sqrt(196 - (14 - i) * (14 - i))) : 14; fr(x - w - 1, y - 60 + i, w * 2 + 2, 1, '#2b1b24'); fr(x - w, y - 60 + i, w * 2, 1, i < 18 ? '#a89878' : '#b8a888'); }
+  const S = '#fffdf6', d = '#d0c4ac'; pc(x, y - 47, 4, '#2b1b24'); pc(x, y - 47, 3, S); fr(x - 1, y - 46, 3, 3, d); fr(x - 6, y - 43, 12, 14, '#2b1b24'); fr(x - 5, y - 42, 10, 12, S); fr(x + 2, y - 41, 2, 10, d); pxLine(x - 5, y - 40, x - 11, y - 33, S, 2); pxLine(x + 5, y - 41, x + 11, y - 47, S, 2); fr(x + 11, y - 56, 1, 26, '#8a7a5a'); fr(x + 9, y - 56, 5, 1, '#8a7a5a'); fr(x + 9, y - 58, 1, 3, '#8a7a5a'); fr(x + 13, y - 58, 1, 3, '#8a7a5a'); fr(x - 6, y - 30, 12, 10, '#2b1b24'); fr(x - 5, y - 30, 10, 9, '#e8dec8'); for (let i = 0; i < 4; i++) fr(x - 4 + i * 3, y - 29, 1, 8, d);
+  for (const [dx, dy, r] of [[-26, -8, 9], [-12, -13, 9], [4, -12, 10], [20, -8, 9], [32, -4, 6], [-36, -4, 6]]) { pc(x + dx, y + dy, r, '#2b1b24'); pc(x + dx, y + dy, r - 1, '#d8ccb4'); pc(x + dx - 2, y + dy - 3, Math.max(1, r - 5), '#f4ecdc'); }
+  for (let i = 0; i < 5; i++) { const wx = x - 22 + i * 10, w = 4 + (i % 2) * 2; for (let k = 0; k < 20; k++) fr(wx, y - 18 + k + (i % 2) * 3, w, 1, (k + Math.floor(T * 14) + i) % 5 < 2 ? '#ffffff' : '#9fe8f0'); }
 }
 function t6Case(x, y, open, rod, T) {
   fr(x - 13, y - 22, 26, 22, '#2b1b24'); fr(x - 12, y - 21, 24, 20, '#6fb8ff'); fr(x - 12, y - 14, 24, 1, '#3a78c0'); fr(x - 12, y - 7, 24, 1, '#3a78c0'); fr(x - 9, y - 18, 5, 3, '#ffd84a');
@@ -149,7 +166,7 @@ const CH6_LONDON = [
       { who: 'sys', text: tt('chapters/ch6.29'), do() { A_().umb.inv = true; G.shake = 3; sfx('pop'); } },
       { who: 'hee', text: tt('chapters/ch6.30'), do() { A_().hee.sweat = true; } },
       { who: 'hus', text: tt('chapters/ch6.31'), do() { A_().hee.sweat = false; } },
-      { who: 'hee', text: tt('chapters/ch6.16') },
+      { who: 'hee', text: tt('chapters/ch6.183') },
       { who: 'hus', text: tt('chapters/ch6.32') },
       { who: 'hee', text: tt('chapters/ch6.33') },
       { who: 'sys', text: tt('chapters/ch6.34'), do() { const t = G.time; G.shake = 4; A_().mons = [{ type: 'bus2', x: 84, y: 6, t0: t }, { type: 'brolly', x: -88, y: -22, t0: t + 0.3 }, { type: 'teacup', x: 104, y: 10, t0: t + 0.5 }]; sfx('pop'); } },
@@ -197,7 +214,7 @@ const CH6_ROME = [
       { who: 'sys', text: tt('chapters/ch6.58') },
       { who: 'hee', text: tt('chapters/ch6.59') },
       { who: 'hus', text: tt('chapters/ch6.60'), do() { A_().coin = { t0: G.time }; sfx('ding'); } },
-      { who: 'hee', text: tt('chapters/ch6.61'), do() { A_().hee.alert = true; A_().hee.shake = true; } },
+      { who: 'hee', text: tt('chapters/ch6.61') },
       { who: 'hee', text: tt('chapters/ch6.62'), do() { A_().hee.alert = false; A_().hee.shake = false; A_().aura = true; G.shake = 5; sfx('ult'); } },
       { who: 'hus', text: tt('chapters/ch6.63'), do() { A_().aura = false; A_().coin = { t0: G.time }; sfx('ding'); } },
       { who: 'hus', text: tt('chapters/ch6.64') },
@@ -224,7 +241,7 @@ const CH6_ENDING = [
       { who: 'hus', text: '…….' },
       { who: 'hee', text: tt('chapters/ch6.78'), do() { A_().hee.sweat = false; } },
       { who: 'hus', text: tt('chapters/ch6.79') },
-      { who: 'hee', text: tt('chapters/ch6.16') },
+      { who: 'hee', text: tt('chapters/ch6.184') },
       { who: 'hee', text: tt('chapters/ch6.80'), do() { A_().sparkle = true; } },
       { who: 'hus', text: tt('chapters/ch6.81') },
       { who: 'sys', text: tt('chapters/ch6.82'), do() { const A = A_(); A.sparkle = false; A.big = G.time + 0.3; A.bigText = tt('chapters/ch6.83'); A.bigCol = '#ff7ab8'; sfx('lvl'); } }] },
@@ -241,7 +258,14 @@ function d6PhoneBox() { const c = mkCanvas(14, 32), g = c.getContext('2d'); pRec
 function d6Brick(col) { const c = mkCanvas(44, 40), g = c.getContext('2d'); pRect(g, 0, 4, 44, 36, OK); pRect(g, 1, 5, 42, 34, col); for (let y = 6; y < 38; y += 4) for (let x = (y / 4) % 2 ? 1 : 5; x < 42; x += 8) pRect(g, x, y, 7, 1, '#00000022'); for (let i = 0; i < 3; i++) { pRect(g, 4 + i * 13, 12, 9, 10, OK); pRect(g, 5 + i * 13, 13, 7, 8, '#ffe8a8'); } pRect(g, 17, 27, 10, 13, OK); pRect(g, 18, 28, 8, 12, '#2a3a5a'); pRect(g, 0, 0, 44, 5, OK); pRect(g, 1, 1, 42, 3, '#3a3a46'); return c; }
 function d6LampPost() { const c = mkCanvas(12, 44), g = c.getContext('2d'); pRect(g, 5, 8, 3, 36, OK); pRect(g, 0, 0, 12, 9, OK); pRect(g, 1, 1, 10, 7, '#fff0a0'); pRect(g, 3, 42, 7, 2, OK); return c; }
 function d6Bus() { const c = mkCanvas(52, 34), g = c.getContext('2d'); pRect(g, 0, 0, 52, 30, OK); pRect(g, 1, 1, 50, 28, '#e8414f'); for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) pRect(g, 3 + i * 10, 3 + r * 13, 7, 7, '#cfeaff'); pRect(g, 1, 14, 50, 1, '#a8222e'); pCirc(g, 10, 30, 4, OK); pCirc(g, 42, 30, 4, OK); return c; }
-function d6Eiffel() { const c = mkCanvas(50, 96), g = c.getContext('2d'); for (let y = 6; y < 96; y++) { const p = (y - 6) / 90, w = Math.round(2 + p * p * 22); pRect(g, 25 - w, y, 2, 1, '#4a3a4a'); pRect(g, 24 + w, y, 2, 1, '#4a3a4a'); if (y % 7 === 0) pRect(g, 25 - w, y, w * 2, 1, '#5a4a5a'); } pRect(g, 24, 0, 2, 7, OK); for (let x = -14; x <= 14; x++) { const h = Math.round(Math.sqrt(Math.max(0, 196 - x * x)) * 0.5); pRect(g, 25 + x, 92 - h, 1, 1, '#2b1b24'); } return c; }
+function d6Eiffel() { // 12/23 다시 그림: 네 다리가 휘어 모이는 철탑 · 전망대 두 층 · X 자 뼈대 · 아래 아치
+  const c = mkCanvas(64, 118), g = c.getContext('2d'), I = '#a87c4e', D = '#6e4a30', L = '#d8ac74', hw = y => Math.max(1.5, 1.5 + 28 * Math.pow((y - 10) / 106, 2.3)), leg = y => Math.max(2, Math.round(3 + (y - 10) * 0.065));
+  for (let y = 10; y < 116; y++) { const w = hw(y), k = leg(y), x0 = Math.round(32 - w), x1 = Math.round(32 + w); if (w < k + 1) { pRect(g, x0 - 1, y, x1 - x0 + 3, 1, OK); pRect(g, x0, y, x1 - x0 + 1, 1, y % 4 < 2 ? I : D); pRect(g, x0, y, 1, 1, L); continue; }
+    for (const [a, b] of [[x0, x0 + k], [x1 - k, x1]]) { pRect(g, a - 1, y, b - a + 3, 1, OK); pRect(g, a, y, b - a + 1, 1, I); pRect(g, a, y, 1, 1, L); const q = y % (k + 2); pRect(g, a + Math.min(q, k), y, 1, 1, D); pRect(g, b - Math.min(q, k), y, 1, 1, D); }
+    if (y < 86 && x1 - x0 > k * 2 + 3) { const n = x1 - x0 - k * 2 - 1, q = Math.round((y * 1.5) % n); pRect(g, x0 + k + 1 + q, y, 1, 1, D); pRect(g, x1 - k - 1 - q, y, 1, 1, D); } }
+  for (const [y, e] of [[50, 3], [86, 3]]) { const w = Math.round(hw(y) + e); pRect(g, 32 - w - 1, y - 1, w * 2 + 3, 6, OK); pRect(g, 32 - w, y, w * 2 + 1, 4, L); pRect(g, 32 - w, y + 2, w * 2 + 1, 2, I); for (let x = 32 - w + 1; x < 32 + w; x += 3) pRect(g, x, y + 1, 1, 2, D); }
+  for (let x = -15; x <= 15; x++) { const h = Math.round(Math.sqrt(Math.max(0, 1 - (x * x) / 240)) * 17); pRect(g, 32 + x, 110 - h, 1, 4, OK); pRect(g, 32 + x, 111 - h, 1, 2, L); }
+  pRect(g, 31, 0, 3, 11, OK); pRect(g, 32, 1, 1, 10, L); pRect(g, 28, 9, 9, 3, OK); pRect(g, 29, 10, 7, 1, L); pRect(g, 0, 114, 15, 4, OK); pRect(g, 1, 115, 13, 2, '#c8b898'); pRect(g, 49, 114, 15, 4, OK); pRect(g, 50, 115, 13, 2, '#c8b898'); return c; }
 function d6Cafe() { const c = mkCanvas(26, 30), g = c.getContext('2d'); for (let y = 0; y < 8; y++) { const w = 4 + y * 3; for (let x = 0; x < w; x++) pRect(g, 13 - w / 2 + x, y, 1, 1, Math.floor(x / 3) % 2 ? '#ffffff' : '#e8414f'); } pRect(g, 1, 8, 24, 1, OK); pRect(g, 12, 8, 2, 18, OK); pRect(g, 5, 18, 16, 3, OK); pRect(g, 6, 19, 14, 1, '#f4ead8'); pRect(g, 0, 21, 5, 9, OK); pRect(g, 1, 22, 3, 3, '#3a78c0'); pRect(g, 21, 21, 5, 9, OK); pRect(g, 22, 22, 3, 3, '#3a78c0'); return c; }
 function d6Flowers() { const c = mkCanvas(24, 12), g = c.getContext('2d'); pRect(g, 0, 5, 24, 7, OK); pRect(g, 1, 6, 22, 5, '#8a5a3a'); for (let i = 0; i < 6; i++) { pCirc(g, 3 + i * 4, 3, 2, ['#ff7ab8', '#ffd84a', '#e8414f'][i % 3]); pRect(g, 3 + i * 4, 4, 1, 2, '#3f8a34'); } return c; }
 function d6Dome() { const c = mkCanvas(60, 54), g = c.getContext('2d'); pRect(g, 4, 30, 52, 24, OK); pRect(g, 5, 31, 50, 23, '#f0e6d0'); for (let i = 0; i < 5; i++) pRect(g, 7 + i * 10, 36, 5, 12, '#5a8a5a'); for (let y = 0; y < 26; y++) { const w = Math.round(Math.sqrt(Math.max(0, 676 - (26 - y) * (26 - y)))); pRect(g, 30 - w - 1, 6 + y, w * 2 + 2, 1, OK); pRect(g, 30 - w, 6 + y, w * 2, 1, y % 4 ? '#d0603a' : '#b04a2a'); } pRect(g, 27, 0, 6, 7, OK); pRect(g, 28, 1, 4, 6, '#f0e6d0'); return c; }

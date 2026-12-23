@@ -22,6 +22,7 @@ import { bubble, burst, hurtPlayer, moveToward } from '../play/player.js';
 import { aimDash, dashStep, shootAt, spawnEnemy } from '../play/enemies.js';
 import { CUTK, broSpr, dadSpr, drawHusSleep, fr, pc, pxLine, shadow } from '../draw/render.js';
 import { A_, clearA } from '../story/story.js';
+import { skyGrad } from '../draw/scenery.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox, lobbyMenu } from '../ui/menu.js';
 import { tt } from '../sys/i18n.js';
@@ -61,7 +62,7 @@ function ch5OnZone(pd, z) {
 }
 
 // ---------- 컷신 장면 ----------
-function band(SW, y0, y1, cols) { const n = cols.length; for (let y = y0; y < y1; y += 4) { const k = Math.min(n - 1, Math.floor((y - y0) / Math.max(1, y1 - y0) * n)); fr(0, y, SW, 4, cols[k]); } }
+function band(SW, y0, y1, cols) { skyGrad(SW, y0, y1, cols); } // 12/23 띠가 보이지 않게 점을 섞음 (draw/scenery.js)
 function drawKidCut(SW, SH, mid, gy, T, mode) {
   const K = CUTK;
   if (mode === 'kroom' || mode === 'kmorn') {
@@ -166,15 +167,13 @@ const CH5_PROLOGUE = [
       { who: 'sys', text: tt('chapters/ch5.138') },
       { who: 'hee', text: tt('chapters/ch5.139') },
       { who: 'hus', text: tt('chapters/ch5.140') },
-      { who: 'sys', text: tt('chapters/ch5.10'), do() { A_().sleepy = true; } },
-      { who: 'hee', text: tt('chapters/ch5.141') }] },
+      { who: 'hee', text: tt('chapters/ch5.141'), do() { A_().sleepy = true; } }] },
   { dur: 1.4, update(A, dt) { A.dream = 1; A.haze = Math.min(1, (A.haze || 0) + dt * 0.9); } },
   // 꿈속: 별이 빙글빙글 · 추억이 떠다님 → 희수가 어린 희수로
   { scene: 'kdream', bgm: 'story',
     init(A) { clearA(A); Object.assign(A, { hee: { x: 0, y: -6, pose: 'idle', dir: 'down' }, dream: 1, haze: 1 }); },
     update(A, dt, t) { A.haze = Math.max(0, A.haze - dt * 0.8); if (A.hee) A.hee.y = -8 + Math.round(Math.sin(t * 2) * 3); },
     delay: 1.0, lines: [
-      { who: 'sys', text: tt('chapters/ch5.142') },
       { who: 'bro', text: tt('chapters/ch5.143') },
       { who: 'hee', text: tt('chapters/ch5.144') },
       { who: 'sys', text: tt('chapters/ch5.145'), do() { const A = A_(); A.hee.kid = true; A.haze = 0.9; sfx('ding'); } },
@@ -187,7 +186,6 @@ const CH5_PROLOGUE = [
       { who: 'sys', text: tt('chapters/ch5.11') },
       { who: 'kid', text: tt('chapters/ch5.12') },
       { who: 'kid', text: tt('chapters/ch5.13'), do() { A_().sparkle = true; sfx('ding'); } },
-      { who: 'kid', text: tt('chapters/ch5.147') },
       { who: 'bro', text: tt('chapters/ch5.14'), do() { A_().sparkle = false; } },
       { who: 'kid', text: tt('chapters/ch5.15'), do() { A_().bros = []; sfx('pop'); } },
       { who: 'kid', text: tt('chapters/ch5.16') },
@@ -349,7 +347,7 @@ regChapter({
   zones: [
     { name: tt('chapters/ch5.71'), sub: 'STAGE 17', quota: 38, max: 13, spawnInt: 1.1, mons: [['shadowkid', 5], ['dust', 4], ['can', 3]], boss: 'tagger', theme: 'alley', next: tt('chapters/ch5.72') },
     { name: tt('chapters/ch5.72'), sub: 'STAGE 18', quota: 40, max: 13, spawnInt: 1.1, mons: [['bobber', 4], ['lure', 4], ['worm', 3], ['reel', 3]], boss: 'fishdream', theme: 'woodshop', next: tt('chapters/ch5.73') },
-    { name: tt('chapters/ch5.73'), sub: 'STAGE 19', quota: 42, max: 14, spawnInt: 1.05, mons: [['kidbro', 5], ['slingbro', 3], ['ddakji', 3], ['kite', 3]], boss: 'bigbro', theme: 'lot', next: tt('chapters/ch5.74') },
+    { name: tt('chapters/ch5.73'), sub: 'STAGE 19', quota: 42, max: 14, spawnInt: 1.05, mons: [['kidbro', 5], ['slingbro', 3], ['ddakji', 3], ['kite', 3]], boss: 'bigbro', theme: 'yard', next: tt('chapters/ch5.74') },
     { name: tt('chapters/ch5.74'), sub: 'FINAL STAGE', quota: 44, max: 14, spawnInt: 1.05, mons: [['nightshade', 4], ['moth', 4], ['tick', 4], ['dust', 2]], boss: 'snooze', theme: 'dusk', next: '' },
   ],
   mons: {
@@ -437,7 +435,8 @@ regChapter({
   themes: {
     alley: { bg: '#6e6874', hedge: ['#8a7a7a', '#a09090', '#5a4a4a'], tint: [80, 30, 70, 0.12], glow: 0.35, wall: 1, ground: groundAlley, decor: decorAlley },
     woodshop: { bg: '#c8945a', hedge: ['#a87438', '#c8945a', '#7a5428'], tint: [70, 40, 10, 0.06], glow: 0.2, wall: 1, ground: groundShop, decor: decorShop },
-    lot: { bg: '#c8a070', hedge: ['#4f9a3f', '#7ccf5a', '#3f7a30'], tint: [40, 40, 10, 0.03], glow: 0.1, ground: groundKidLot, decor: decorKidLot },
+    // 이름 yard: 2장 주차장이 lot 이라 같은 이름이면 덮어씀(12/23 — 2장 STAGE 5 가 공터로 나왔던 것). as = 월드에 적히는 이름(V2 가 lot + 스테이지 번호로 공터를 구분)
+    yard: { as: 'lot', bg: '#c8a070', hedge: ['#4f9a3f', '#7ccf5a', '#3f7a30'], tint: [40, 40, 10, 0.03], glow: 0.1, ground: groundKidLot, decor: decorKidLot },
     dusk: { bg: '#6a5260', hedge: ['#5a3a58', '#7a5a78', '#3a2440'], tint: [110, 40, 60, 0.16], glow: 0.55, wall: 1, ground: groundDusk, decor: decorDusk },
   },
   items: {

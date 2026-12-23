@@ -18,6 +18,7 @@ import { bubble, burst, hurtPlayer, moveToward } from '../play/player.js';
 import { aimDash, dashStep, shootAt, spawnEnemy } from '../play/enemies.js';
 import { CUTK, fr, ispr, pc, pxLine } from '../draw/render.js';
 import { A_, clearA } from '../story/story.js';
+import { drawFolk } from '../draw/folk.js';
 import { tt } from '../sys/i18n.js';
 
 /** 웨딩드레스·면사포 차림 희수 (컷신) */
@@ -28,6 +29,13 @@ export const WED_PAL = { hat: 'veil', cloth: 'gown', shoe: 'heel', bag: 'none', 
 export const husTuxSpr = () => sprFn('husTux2', () => husPaint({ tux: true }), 2);
 
 function wedWall(SW, gy, top, bot, col) { for (let y = 0; y < gy - 4; y += 4) { const k = y / (gy - 4); fr(0, y, SW, 4, k < 0.5 ? top : bot); } fr(0, gy - 6, SW, 2, col); }
+function wedChair(x, y) { fr(x - 6, y - 9, 12, 12, '#2b1b24'); fr(x - 5, y - 8, 10, 10, '#ffffff'); fr(x - 5, y - 1, 10, 3, '#e8dfe6'); fr(x - 3, y - 6, 6, 3, '#ffd1e6'); fr(x - 1, y - 6, 2, 6, '#ff9fcf'); fr(x - 5, y + 3, 1, 4, '#2b1b24'); fr(x + 4, y + 3, 1, 4, '#2b1b24'); }
+/** 셀렉 사진 한 장: 둘이 나란히 · 얼굴 크게 · 신부 혼자 · 보리도 · 멀리서 */
+function wedThumb(x, y, k) {
+  const he = (cx, cy) => { fr(cx - 2, cy, 5, 4, '#2a1c1c'); fr(cx - 2, cy + 2, 5, 3, '#ffdcc2'); fr(cx - 1, cy + 3, 1, 1, '#1b1418'); fr(cx + 1, cy + 3, 1, 1, '#1b1418'); }, br = (cx, cy) => { fr(cx - 3, cy + 5, 7, 6, '#ffffff'); fr(cx - 2, cy - 1, 5, 1, '#ffd84a'); he(cx, cy); }, gr = (cx, cy) => { fr(cx - 2, cy + 5, 6, 6, '#2b2b34'); fr(cx, cy + 5, 1, 3, '#ffffff'); he(cx, cy); };
+  if (k === 0) { br(x - 4, y + 3); gr(x + 4, y + 3); } else if (k === 1) { fr(x - 4, y + 2, 9, 9, '#2a1c1c'); fr(x - 3, y + 5, 7, 6, '#ffdcc2'); fr(x - 2, y + 7, 1, 2, '#1b1418'); fr(x + 2, y + 7, 1, 2, '#1b1418'); fr(x - 1, y + 10, 3, 1, '#d0606a'); fr(x - 4, y + 11, 9, 3, '#ffffff'); }
+  else if (k === 2) { br(x, y + 3); fr(x + 4, y + 8, 3, 3, '#ff7ab8'); } else if (k === 3) { br(x - 5, y + 3); gr(x + 5, y + 3); fr(x - 1, y + 9, 4, 4, '#d9822b'); fr(x - 1, y + 11, 3, 2, '#fbeedd'); } else { fr(x - 6, y + 10, 13, 4, '#7ccf5a'); pc(x + 4, y + 4, 2, '#ffd84a'); fr(x - 2, y + 7, 2, 4, '#ffffff'); fr(x + 1, y + 7, 2, 4, '#2b2b34'); fr(x - 2, y + 5, 2, 2, '#2a1c1c'); fr(x + 1, y + 5, 2, 2, '#2a1c1c'); }
+}
 function drawWedCut(SW, SH, mid, gy, T, mode) {
   if (mode === 'whall' || mode === 'wwed') {
     // 웨딩홀: 아치 창문·샹들리에·레드 카펫
@@ -40,10 +48,11 @@ function drawWedCut(SW, SH, mid, gy, T, mode) {
       // 꽃 아치 + 하객석
       for (let a = 0; a <= 30; a++) { const t = Math.PI * a / 30, x = mid - Math.cos(t) * 46, y = gy - 34 - Math.sin(t) * 34; pc(x, y, 4, a % 3 ? '#ffd1e6' : '#ffffff'); if (a % 4 === 0) fr(x - 1, y - 1, 2, 2, '#ff7ab8'); }
       fr(mid - 48, gy - 36, 4, 34, '#ffffff'); fr(mid + 44, gy - 36, 4, 34, '#ffffff');
-      for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) for (const side of [-1, 1]) { const x = mid + side * (46 + i * 16), y = gy + 14 + r * 16; fr(x - 5, y - 10, 10, 12, '#2b1b24'); fr(x - 4, y - 9, 8, 10, '#ffffff'); const hx = x, hy = y - 14; fr(hx - 3, hy - 4, 6, 6, ['#2a1c1c', '#5a3422', '#3a2a26'][(i + r) % 3]); fr(hx - 2, hy - 1, 4, 3, '#f0bb9c'); }
+      const GST = ['gentA', 'ladyA', 'gentB', 'ladyC', 'bizM', 'ladyB', 'momF', 'uncle', 'girl', 'dadF', 'auntie'];
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) for (const side of [-1, 1]) { const x = mid + side * (36 + i * 15), y = gy + 15 + r * 17; if ((i * 3 + r * 5 + side) % 9 === 0) { wedChair(x, y); continue; } drawFolk(GST[(i * 4 + r * 3 + (side > 0 ? 5 : 0)) % 11], x, y + 9, { v: 'b', cut: 0.4, ns: 1, bob: T * 0.8 + i + r * 2 }); wedChair(x, y); } // 하객 뒷모습 (draw/folk.js)
       for (let i = 0; i < 40; i++) { const x = ((i * 47.3 + T * 14) % (SW + 20)) - 10, y = ((i * 31.7 + T * 26) % (gy + 20)) - 10; fr(x, y, 2, 1, i % 3 ? '#ffd1e6' : '#ffffff'); }
     } else {
-      for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) for (const side of [-1, 1]) { const x = mid + side * (52 + i * 18), y = gy + 16 + r * 18; fr(x - 5, y - 12, 10, 14, '#2b1b24'); fr(x - 4, y - 11, 8, 12, '#ffffff'); fr(x - 2, y - 8, 4, 3, '#ff9fcf'); }
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) for (const side of [-1, 1]) wedChair(mid + side * (38 + i * 16), gy + 16 + r * 18);
     }
   } else if (mode === 'wdress') {
     // 드레스 숍: 분홍 벽 · 피팅룸 커튼 · 마네킹 · 큰 거울
@@ -64,7 +73,7 @@ function drawWedCut(SW, SH, mid, gy, T, mode) {
     wedWall(SW, gy, '#eef0f6', '#e2e6ee', '#9aa0aa');
     const mw = Math.round(Math.min(140, SW * 0.84)), cols = mw >= 120 ? 6 : 5, tw = Math.floor((mw - 6) / cols) - 2, x0 = mid - Math.round(mw / 2);
     fr(x0, gy - 86, mw, 62, '#2b1b24'); fr(x0 + 2, gy - 84, mw - 4, 58, '#30323d');
-    for (let r = 0; r < 3; r++) for (let i = 0; i < cols; i++) { const x = x0 + 4 + i * (tw + 2), y = gy - 80 + r * 18, sel = (i + r * cols) === (Math.floor(T * 1.5) % (cols * 3)); fr(x, y, tw, 16, sel ? '#ffd84a' : '#5a5f6c'); fr(x + 1, y + 1, tw - 2, 14, ['#ffe4ee', '#f4f4f8', '#fff4ea'][(i + r) % 3]); const m = Math.round(tw / 2); fr(x + m - 4, y + 4, 3, 3, '#2a1c1c'); fr(x + m + 1, y + 4, 3, 3, '#2a1c1c'); fr(x + m - 5, y + 8, 5, 6, '#ffffff'); fr(x + m, y + 8, 4, 6, '#2b2b34'); }
+    for (let r = 0; r < 3; r++) for (let i = 0; i < cols; i++) { const x = x0 + 4 + i * (tw + 2), y = gy - 80 + r * 18, sel = (i + r * cols) === (Math.floor(T * 1.5) % (cols * 3)); fr(x, y, tw, 16, sel ? '#ffd84a' : '#5a5f6c'); fr(x + 1, y + 1, tw - 2, 14, ['#ffe4ee', '#dff0ff', '#fff0d8', '#e8f6e0'][(i + r * 2) % 4]); wedThumb(x + Math.round(tw / 2), y + 1, (i + r * cols) % 5); }
     fr(mid - 4, gy - 24, 8, 14, '#2b1b24');
     fr(0, gy - 4, SW, SH - gy + 4, '#c8c0b8'); for (let x = 0; x < SW; x += 16) fr(x, gy, 1, SH - gy, '#b8b0a8');
   }
@@ -90,7 +99,7 @@ const CH4_PROLOGUE = [
       { who: 'hee', text: '……….', do() { A_().sparkle = false; } },
       { who: 'hee', text: tt('chapters/ch4.7'), do() { A_().hee.shake = true; A_().hee.alert = true; } },
       { who: 'hee', text: tt('chapters/ch4.8'), do() { A_().hee.shake = false; A_().hee.alert = false; A_().aura = true; sfx('ult'); } },
-      { who: 'sys', text: tt('chapters/ch4.9') },
+      { who: 'sys', text: tt('chapters/ch4.9'), do() { A_().aura = false; } },
       { who: 'hus', text: tt('chapters/ch4.10') },
       { who: 'hee', text: tt('chapters/ch4.11'), do() { A_().aura = false; A_().sparkle = true; } },
       { who: 'bori', text: tt('chapters/ch4.12'), do() { A_().bori.jump = true; sfx('bark'); } }] },
@@ -252,7 +261,7 @@ function decorStudio(X) {
 function decorSelect(X) {
   const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
   // 위쪽 큰 모니터 벽(웨딩 사진 썸네일) + 셀렉 책상 + 소파
-  for (const x of [cx - 120, cx, cx + 120]) add(dMonitor(), x, 92, 30, 8, { glow: '#bfe4ff' });
+  for (const x of [cx - 184, cx - 100, cx + 100, cx + 184]) add(dMonitor(), x, 92, 30, 8, { glow: '#bfe4ff' });
   const dk = dDesk(); for (let y = 200; y < WORLD_H - 90; y += 110) { add(dk, 64, y, 12, 8, { glow: '#bfe4ff' }); add(dk, WORLD_W - 64, y + 55, 12, 8, { glow: '#bfe4ff' }); }
   scatter(4, () => dSofa(), 8, 16, { avoidBoss: true }); scatter(6, () => dPhotoStand(), 4, 10, { avoidBoss: true });
 }

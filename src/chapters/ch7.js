@@ -17,16 +17,17 @@ import { bubble, burst, hurtPlayer, moveToward } from '../play/player.js';
 import { aimDash, dashStep, shootAt, spawnEnemy } from '../play/enemies.js';
 import { CUTK, fr, pc, pxLine, shadow } from '../draw/render.js';
 import { A_, clearA } from '../story/story.js';
+import { goldCup, skyGrad } from '../draw/scenery.js';
 import { tt } from '../sys/i18n.js';
 
 // ---------- 컷신 장면 ----------
-function h7Band(SW, y0, y1, cols) { const n = cols.length; for (let y = y0; y < y1; y += 4) { const k = Math.min(n - 1, Math.floor((y - y0) / Math.max(1, y1 - y0) * n)); fr(0, y, SW, 4, cols[k]); } }
+function h7Band(SW, y0, y1, cols) { skyGrad(SW, y0, y1, cols); } // 12/23 띠가 보이지 않게 점을 섞음 (draw/scenery.js)
 function drawHomeCut(SW, SH, mid, gy, T, mode) {
   const K = CUTK;
   if (mode === 'hkitchen') {
     // 신혼집 부엌: 하늘색 타일 벽 · 창 · 위 찬장 · 싱크대 · 가스레인지
     fr(0, 0, SW, gy - 4, '#e8f4f6'); for (let y = 0; y < gy - 4; y += 10) for (let x = (y / 10) % 2 ? 0 : 5; x < SW; x += 10) fr(x, y, 1, 10, '#d0e4e8'); for (let y = 0; y < gy - 4; y += 10) fr(0, y, SW, 1, '#d0e4e8');
-    const wx = Math.round(mid - 40 * K); fr(wx - 1, 14, 52, 34, '#2b1b24'); h7Band(52, 15, 47, ['#9fd8ff', '#bfe6ff']); fr(wx, 15, 50, 32, '#a8dcff'); fr(wx + 24, 15, 2, 32, '#2b1b24'); fr(wx, 30, 50, 2, '#2b1b24'); fr(wx - 4, 46, 58, 4, '#f4ead8');
+    const wx = Math.round(mid - 40 * K); fr(wx - 1, 14, 52, 34, '#2b1b24'); fr(wx, 15, 50, 32, '#a8dcff'); fr(wx, 36, 50, 11, '#cfeeff'); fr(wx + 6, 22, 12, 3, '#ffffff'); fr(wx + 9, 20, 6, 2, '#ffffff'); fr(wx + 32, 26, 12, 3, '#ffffff'); fr(wx + 24, 15, 2, 32, '#2b1b24'); fr(wx, 30, 50, 2, '#2b1b24'); fr(wx - 4, 46, 58, 4, '#f4ead8');
     for (let x = 4; x < SW; x += 56) { fr(x, 6, 44, 6, '#2b1b24'); fr(x + 1, 7, 42, 4, '#f6e3c4'); }
     fr(0, gy - 34, SW, 30, '#2b1b24'); fr(0, gy - 33, SW, 4, '#f4ead8'); fr(0, gy - 29, SW, 25, '#ffffff'); for (let x = 14; x < SW; x += 34) { fr(x, gy - 24, 20, 2, '#d8d1c3'); pc(x + 10, gy - 16, 2, '#d8d1c3'); }
     const sx = Math.round(mid + 6 * K); fr(sx, gy - 33, 30, 3, '#a0a6b0'); fr(sx + 12, gy - 46, 3, 13, '#a0a6b0'); fr(sx + 12, gy - 46, 9, 3, '#a0a6b0');
@@ -35,7 +36,7 @@ function drawHomeCut(SW, SH, mid, gy, T, mode) {
   } else if (mode === 'hmart') {
     // 대형마트: 형광등 · 진열대 줄(알록달록 상자) · 매대 사이 통로
     fr(0, 0, SW, gy - 4, '#f4f6f8'); for (let x = 10; x < SW; x += 60) fr(x, 4, 40, 3, '#ffffff');
-    for (let r = 0; r < 3; r++) { const y = 16 + r * 22; fr(0, y + 18, SW, 3, '#a0a6b0'); for (let x = 2; x < SW; x += 9) fr(x, y + 4 + ((x * 7 + r) % 5), 7, 14 - ((x * 7 + r) % 5), ['#ff7ab8', '#ffd84a', '#6fb8ff', '#7ccf5a', '#ff8a3c', '#ffffff'][(x + r * 3) % 6]); }
+    for (let r = 0; r < 3; r++) { const y = 16 + r * 22; fr(0, y + 18, SW, 3, '#a0a6b0'); for (let x = 2; x < SW; x += 9) fr(x, y + 4 + ((x * 7 + r) % 5), 7, 14 - ((x * 7 + r) % 5), ['#ff7ab8', '#ffd84a', '#6fb8ff', '#7ccf5a', '#ff8a3c', '#ffffff'][(Math.floor(x / 9) * 5 + r * 2) % 6]); }
     fr(0, gy - 20, SW, 16, '#2b1b24'); fr(0, gy - 19, SW, 14, '#e8414f'); for (let x = 6; x < SW; x += 30) fr(x, gy - 15, 18, 6, '#ffffff');
     fr(0, gy - 4, SW, SH - gy + 4, '#e8ecf2'); for (let x = 0; x < SW; x += 20) fr(x, gy - 4, 1, SH - gy + 4, '#c8d0dc'); for (let y = gy + 6; y < SH; y += 14) fr(0, y, SW, 1, '#c8d0dc');
   } else if (mode === 'hliving') {
@@ -43,7 +44,7 @@ function drawHomeCut(SW, SH, mid, gy, T, mode) {
     fr(0, 0, SW, gy - 4, '#f6ead8'); for (let x = 0; x < SW; x += 24) fr(x, 0, 1, gy - 4, '#ecdcc6');
     const vx = Math.round(mid + 40 * K), vy = 12; fr(vx - 1, vy - 1, 78, gy - vy - 3, '#2b1b24'); fr(vx, vy, 76, gy - vy - 5, '#bfe6ff'); fr(vx + 37, vy, 2, gy - vy - 5, '#2b1b24'); fr(vx, gy - 30, 76, 2, '#a0a6b0');
     const sx = Math.round(mid - 112 * K); fr(sx, gy - 28, 80, 26, '#2b1b24'); fr(sx + 1, gy - 27, 78, 10, '#ffb3d9'); fr(sx + 1, gy - 17, 78, 12, '#f28cc0'); fr(sx + 1, gy - 34, 8, 30, '#2b1b24'); fr(sx + 2, gy - 33, 6, 28, '#f28cc0'); fr(sx + 71, gy - 34, 8, 30, '#2b1b24'); fr(sx + 72, gy - 33, 6, 28, '#f28cc0');
-    const px = Math.round(mid - 80 * K); fr(px, 18, 30, 22, '#2b1b24'); fr(px + 1, 19, 28, 20, '#ffffff'); fr(px + 3, 21, 24, 16, '#ffd8e8'); pc(px + 11, 29, 3, '#ffdcc2'); pc(px + 19, 29, 3, '#ffdcc2');
+    const px = Math.round(mid - 80 * K); fr(px, 18, 30, 22, '#2b1b24'); fr(px + 1, 19, 28, 20, '#ffffff'); h7Photo(px + 3, 21);
     fr(0, gy - 4, SW, SH - gy + 4, '#d8b088'); for (let y = gy; y < SH; y += 7) fr(0, y, SW, 1, '#c49a70');
   } else if (mode === 'hpier') {
     // 낚시 대회장: 새벽빛 하늘 · 바다 · 방파제 · 깃발 줄
@@ -55,6 +56,8 @@ function drawHomeCut(SW, SH, mid, gy, T, mode) {
   }
   if (mode === 'hkitchen' && A_().smoke) { for (let i = 0; i < 14; i++) { const p = (T * 0.3 + i / 14) % 1, x = Math.round(mid - 80 * K + Math.sin(i * 2 + T) * 30 + i * 8); ctx.globalAlpha = 0.5 * (1 - p); pc(x, Math.round(gy - 40 - p * 90), 6 + Math.round(p * 10), '#8a8e98'); } ctx.globalAlpha = 1; }
 }
+/** 벽에 걸린 결혼사진: 드레스 희수 · 턱시도 오빠 · 보리 */
+function h7Photo(x, y) { fr(x, y, 24, 16, '#ffd8e8'); fr(x, y + 12, 24, 4, '#f6bcd2'); pc(x + 8, y + 5, 3, '#2a1c1c'); fr(x + 6, y + 5, 5, 3, '#ffdcc2'); fr(x + 6, y + 6, 1, 1, '#1b1418'); fr(x + 9, y + 6, 1, 1, '#1b1418'); fr(x + 5, y + 8, 7, 7, '#ffffff'); fr(x + 4, y + 11, 9, 4, '#ffffff'); pc(x + 16, y + 5, 3, '#2a1c1c'); fr(x + 14, y + 5, 5, 3, '#ffdcc2'); fr(x + 14, y + 6, 1, 1, '#1b1418'); fr(x + 17, y + 6, 1, 1, '#1b1418'); fr(x + 13, y + 8, 7, 7, '#2b2b34'); fr(x + 16, y + 8, 1, 3, '#ffffff'); fr(x + 11, y + 12, 4, 3, '#d9822b'); fr(x + 11, y + 13, 2, 1, '#fbeedd'); fr(x + 11, y + 2, 2, 2, '#ff5a8a'); }
 function h7Fridge(x, gy, open, fish, T) {
   fr(x - 16, gy - 70, 32, 70, '#2b1b24'); fr(x - 15, gy - 69, 30, 68, '#f7f3ea'); fr(x - 15, gy - 44, 30, 2, '#2b1b24'); fr(x + 10, gy - 64, 2, 14, '#a0a6b0'); fr(x + 10, gy - 38, 2, 20, '#a0a6b0');
   if (!open) return;
@@ -74,8 +77,7 @@ function drawHomeActors(A, mid, gy, T) {
   if (A.kfridge) { const x = Math.round(mid + A.kfridge.x * K); fr(x - 18, gy - 50, 36, 50, '#2b1b24'); fr(x - 17, gy - 49, 34, 48, '#ffd8e8'); fr(x - 17, gy - 26, 34, 2, '#2b1b24'); fr(x - 6, gy - 42, 12, 3, '#ffffff'); fr(x - 6, gy - 18, 12, 3, '#ffffff'); if (Math.floor(T * 3) % 2) fr(x + 10, gy - 46, 2, 2, '#ffffff'); }
   if (A.cart) { const x = Math.round(mid + A.cart.x * K); shadow(x, gy, 18); h7Cart(x, gy, A.cart.chair); }
   if (A.rods) { const x = Math.round(mid + 78 * K); for (let i = 0; i < A.rods; i++) { const rx = x - 30 + i * 5; pxLine(rx, gy - 4, rx + 6 - (i % 3) * 4, gy - 80 + (i % 4) * 5, '#3a3a46'); fr(rx - 1, gy - 14, 3, 5, '#c98a3a'); } for (let i = 0; i < 3; i++) { fr(x - 36 + i * 20, gy - 14, 18, 12, '#2b1b24'); fr(x - 35 + i * 20, gy - 13, 16, 10, ['#e8414f', '#3a78c0', '#7ccf5a'][i]); } }
-  if (A.guests) for (let i = 0; i < A.guests; i++) { const x = Math.round(mid + (66 + i * 22) * K), y = gy; shadow(x, y, 8); fr(x - 5, y - 26, 10, 22, '#2b1b24'); fr(x - 4, y - 25, 8, 20, i ? '#3f8a34' : '#3a78c0'); pc(x, y - 30, 5, '#2b1b24'); pc(x, y - 30, 4, '#ffdcc2'); fr(x - 5, y - 36, 10, 3, i ? '#ffd84a' : '#e8414f'); fr(x - 2, y - 31, 1, 1, '#2b1b24'); fr(x + 1, y - 31, 1, 1, '#2b1b24'); }
-  if (A.trophy) { const x = Math.round(mid + A.trophy.x * K), y = gy - 40 + Math.round(Math.sin(T * 2) * 3); fr(x - 9, y - 4, 18, 12, '#2b1b24'); fr(x - 8, y - 3, 16, 10, '#ffd84a'); fr(x - 12, y - 2, 4, 6, '#2b1b24'); fr(x + 8, y - 2, 4, 6, '#2b1b24'); fr(x - 2, y + 8, 4, 8, '#d9a520'); fr(x - 7, y + 16, 14, 4, '#2b1b24'); fr(x - 6, y + 17, 12, 2, '#8a5a3a'); fr(x - 6, y - 11, 12, 6, '#2b1b24'); fr(x - 5, y - 10, 10, 4, '#b9c0cc'); if (Math.floor(T * 3) % 2) fr(x + 4, y - 2, 2, 2, '#ffffff'); }
+  if (A.trophy) { const x = Math.round(mid + A.trophy.x * K), y = gy - 28 + Math.round(Math.sin(T * 2) * 3); goldCup(x, y); if (Math.floor(T * 3) % 2) { fr(x + 8, y - 27, 1, 5, '#ffffff'); fr(x + 6, y - 25, 5, 1, '#ffffff'); } }
   if (A.boot && A.hus) { const x = Math.round(mid + A.hus.x * K) + 24, y = gy - 34 + Math.round(Math.sin(T * 5) * 2); pxLine(x, y - 30, x, y, '#ffffff'); fr(x - 4, y, 8, 12, '#2b1b24'); fr(x - 3, y + 1, 6, 10, '#ffd84a'); fr(x - 3, y + 8, 9, 4, '#2b1b24'); fr(x - 2, y + 9, 7, 2, '#ffd84a'); fr(x - 1, y + 12, 1, 3, '#6fb8ff'); }
 }
 
@@ -134,7 +136,7 @@ const CH7_KITCHEN = [
       { who: 'hee', text: tt('chapters/ch7.31') },
       { who: 'sys', text: tt('chapters/ch7.32'), do() { const A = A_(); A.fridge.open = true; A.fridge.fish = true; G.shake = 5; sfx('slam'); } },
       { who: 'hus', text: tt('chapters/ch7.33') },
-      { who: 'hee', text: tt('chapters/ch7.34'), do() { A_().hee.alert = true; A_().hee.shake = true; } },
+      { who: 'hee', text: tt('chapters/ch7.34'), do() { A_().hee.alert = true; } },
       { who: 'hee', text: tt('chapters/ch7.35'), do() { A_().hee.alert = false; A_().hee.shake = false; A_().aura = true; G.shake = 4; sfx('ult'); } },
       { who: 'sys', text: tt('chapters/ch7.36'), do() { const t = G.time; A_().aura = false; A_().mons = [{ type: 'pan7', x: 84, y: 6, t0: t }, { type: 'fegg7', x: -88, y: -4, t0: t + 0.3 }, { type: 'oil7', x: 104, y: -16, t0: t + 0.5 }]; sfx('pop'); } },
       { who: 'hee', text: tt('chapters/ch7.37'), do() { A_().hee.fist = true; sfx('smash'); } }] },
@@ -182,7 +184,7 @@ const CH7_ENDING = [
       { who: 'sys', text: tt('chapters/ch7.59') },
       { who: 'hee', text: tt('chapters/ch7.60') },
       { who: 'hus', text: tt('chapters/ch7.61') },
-      { who: 'hee', text: tt('chapters/ch7.14'), do() { sfx('slam'); } },
+      { who: 'hee', text: tt('chapters/ch7.153') },
       { who: 'hee', text: tt('chapters/ch7.62'), do() { A_().sparkle = true; } },
       { who: 'hus', text: tt('chapters/ch7.63') },
       { who: 'hee', text: tt('chapters/ch7.64') },

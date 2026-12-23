@@ -2,6 +2,7 @@
 
 
 
+import { decoGround, decoProps } from './deco.js';
 import { clamp, mulberry } from '../core/util.js';
 import { mkCanvas, pCirc, pRect } from './sprite.js';
 import { ZONES } from '../core/data.js';
@@ -50,14 +51,14 @@ function dSeaGate(open) {
 export function buildWorld(zi) {
   const Z = typeof zi === 'string' ? WALK_DEF.places[zi] : ZONES[zi], th = THEME[Z.theme]; const R = mulberry(911 + (typeof zi === 'string' ? Z.seed || 0 : zi) * 131);
   const rr = (a, b) => a + R() * (b - a);
-  const W = { W: WORLD_W, H: WORLD_H, decor: [], solids: [], start: { x: WORLD_W / 2, y: WORLD_H - 76 }, gate: { x: WORLD_W / 2, y: 62 }, theme: Z.theme, bg: th.bg, tint: th.tint, glowA: th.glow, fountain: null, rails: [], gateClosed: (th.sea ? dSeaGate : dGate)(false), gateOpen: (th.sea ? dSeaGate : dGate)(true), dark: !!th.dark, rain: !!th.rain, field: /** @type {any} */ (null), top: 34 };
+  const W = { W: WORLD_W, H: WORLD_H, decor: [], solids: [], start: { x: WORLD_W / 2, y: WORLD_H - 76 }, gate: { x: WORLD_W / 2, y: 62 }, theme: th.as || Z.theme, bg: th.bg, tint: th.tint, glowA: th.glow, fountain: null, rails: [], gateClosed: (th.sea ? dSeaGate : dGate)(false), gateOpen: (th.sea ? dSeaGate : dGate)(true), dark: !!th.dark, rain: !!th.rain, field: /** @type {any} */ (null), top: 34 };
   const gc = mkCanvas(WORLD_W, WORLD_H), g = gc.getContext('2d');
   const cx = WORLD_W / 2;
   const pathX = y => th.winding ? cx + Math.sin(y / 95) * 70 * clamp((WORLD_H - 60 - y) / 120, 0, 1) * clamp((y - 80) / 120, 0, 1) : cx;
 
   // ---- base ground (장 파일 THEME[...].ground) ----
   const X = { g, W, R, rr, cx, pathX, Z, add: null, scatter: null };
-  if (th.ground) th.ground(X);
+  if (th.ground) th.ground(X); decoGround(Z.theme, X, WORLD_W, WORLD_H); // 바닥 그림 (draw/deco.js, 12/23)
 
   // ---- hedge border ----
   const [h1, h2, h3] = th.hedge;
@@ -85,7 +86,7 @@ export function buildWorld(zi) {
   const add = (img, x, y, r, space, extra) => { const d = Object.assign({ img, x: Math.round(x), y: Math.round(y), r, space: space || 12 }, extra || {}); W.decor.push(d); if (r) W.solids.push({ x: d.x, y: d.y - 2, r }); return d; };
   const scatter = (n, mk, r, space, opt) => { opt = opt || {}; for (let i = 0; i < n; i++) { for (let k = 0; k < 40; k++) { const x = rr(28, WORLD_W - 28), y = rr(opt.ymin || 90, opt.ymax || WORLD_H - 40); if (Math.abs(x - pathX(y)) < (opt.pathGap || 42)) continue; if (W.fountain && Math.hypot(x - W.fountain.x, y - W.fountain.y) < 52) continue; if (opt.avoidBoss && Math.hypot(x - cx, y - 300) < 80) continue; if (opt.noSolid && W.solids.some(q => Math.hypot(x - q.x, y - q.y) < q.r + 8)) continue; if (!free(x, y, space)) continue; add(mk(), x, y, r, space); break; } } };
 
-  X.add = add; X.scatter = scatter; if (th.decor) th.decor(X); // 소품 배치 (장 파일 THEME[...].decor)
+  X.add = add; X.scatter = scatter; if (th.decor) th.decor(X); decoProps(Z.theme, X, WORLD_W, WORLD_H, free); // 소품 배치 (장 파일 THEME[...].decor)
   W.ground = gc;
   return W;
 }

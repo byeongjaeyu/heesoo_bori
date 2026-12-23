@@ -44,7 +44,7 @@ const DG4_STORY = [
       { who: 'cake', text: tt('chapters/dg4.7') },
       { who: 'cake', text: tt('chapters/dg4.8') },
       { who: 'hus', text: tt('chapters/dg4.9') },
-      { who: 'hee', text: tt('chapters/dg4.10'), do() { A_().hee.shake = true; } },
+      { who: 'hee', text: tt('chapters/dg4.10') },
       { who: 'cake', text: tt('chapters/dg4.11') },
       { who: 'bori', text: tt('chapters/dg4.12') },
       { who: 'hee', text: tt('chapters/dg4.13'), do() { const A = A_(); A.hee.shake = false; A.hee.fist = true; sfx('smash'); } }] }

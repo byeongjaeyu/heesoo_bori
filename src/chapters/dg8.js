@@ -36,19 +36,19 @@ const NK_ASK = () => [
 // ---------- 입장 이야기 (처음 한 번) ----------
 const DG8_STORY = [
   { scene: 'ninlaw', bgm: 'story',
-    init(A) { clearA(A); Object.assign(A, { hee: { x: -26, pose: 'idle', dir: 'down', han: true }, hus: { x: 14 }, bori: { x: -54, pose: 'sit', face: 1, y: 4 } }); },
+    init(A) { clearA(A); Object.assign(A, { kin: true, hee: { x: -26, pose: 'idle', dir: 'down', han: true }, hus: { x: 14 }, bori: { x: -54, pose: 'sit', face: 1, y: 4 } }); },
     delay: 0.8, lines: [
       { who: 'sys', text: tt('chapters/dg8.17') },
       { who: 'sys', text: tt('chapters/dg8.18') },
       { who: 'hee', text: tt('chapters/dg8.19'), do() { A_().hee.sweat = true; } },
       { who: 'hus', text: tt('chapters/dg8.20') },
       { who: 'sys', text: tt('chapters/dg8.21'), do() { A_().hee.sweat = false; G.shake = 8; sfx('boss'); } }] },
-  { scene: 'ninlaw', bgm: 'dark', init(A) { clearA(A); Object.assign(A, { hee: { x: -30, pose: 'idle', dir: 'right', han: true }, hus: { x: -6 }, bori: { x: -54, pose: 'sit', face: 1, y: 2 }, mons: [] }); },
+  { scene: 'ninlaw', bgm: 'dark', init(A) { clearA(A); Object.assign(A, { kin: true, hee: { x: -30, pose: 'idle', dir: 'right', han: true }, hus: { x: -6 }, bori: { x: -54, pose: 'sit', face: 1, y: 2 }, mons: [] }); },
     update(A, dt, t) { if (t > 0.8 && !A.mons.length) { A.mons = [{ type: 'nagking', x: 56, y: 0, t0: G.time, sc: 2.2 }]; G.shake = 6; sfx('boss'); } }, dur: 1.6 },
   { delay: 0.2, lines: [
       { who: 'nagk', text: tt('chapters/dg8.22') },
       { who: 'nagk', text: tt('chapters/dg8.23') },
-      { who: 'hee', text: tt('chapters/dg8.24'), do() { A_().hee.alert = true; A_().hee.shake = true; } },
+      { who: 'hee', text: tt('chapters/dg8.24'), do() { A_().aura = true; } },
       { who: 'hus', text: tt('chapters/dg8.25'), do() { A_().hee.alert = false; A_().hee.shake = false; } },
       { who: 'hee', text: tt('chapters/dg8.26') },
       { who: 'hee', text: tt('chapters/dg8.27'), do() { A_().hee.fist = true; sfx('smash'); } }] }

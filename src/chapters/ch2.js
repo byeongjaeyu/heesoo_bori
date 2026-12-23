@@ -16,16 +16,17 @@ import { bubble, burst, hurtPlayer, moveToward } from '../play/player.js';
 import { aimDash, dashStep, shootAt, spawnEnemy } from '../play/enemies.js';
 import { CUTK, cloud, fr, pc, skyBands } from '../draw/render.js';
 import { A_, clearA } from '../story/story.js';
+import { scat } from '../draw/scenery.js';
 import { tt } from '../sys/i18n.js';
 
 function drawSeaCut(SW, SH, mid, gy, T, mode) {
   const night = mode === 'seaN' || mode === 'rocks', sunset = mode === 'seaS';
   skyBands(SW, gy - 24, night ? '#0a1030' : sunset ? '#6a3a9a' : '#6fb8ff', night ? '#2a3a6a' : sunset ? '#ffb07a' : '#d6f0ff');
-  if (night) { for (let i = 0; i < 50; i++) { const x = (i * 97.3) % SW, y = (i * 41.7) % (gy - 30); if ((Math.floor(T * 2 + i) % 6) !== 0) fr(x, y, 1, 1, '#ffffff'); } pc(mid + 50, 26, 9, '#fff6d0'); pc(mid + 53, 24, 8, mode === 'rocks' ? '#3a4a7a' : '#0a1030'); }
+  if (night) { for (let i = 0; i < 70; i++) { const x = scat(i) * SW, y = scat(i, 2) * (gy - 34); if ((Math.floor(T * 2 + i) % 6) !== 0) fr(x, y, 1, 1, i % 4 ? '#ffffff' : '#9fb4e8'); } pc(mid + 50, 26, 9, '#fff6d0'); pc(mid + 53, 24, 8, mode === 'rocks' ? '#3a4a7a' : '#0a1030'); }
   else if (sunset) { pc(mid - 50, gy - 30, 14, '#ffe070'); } else { pc(mid + 60, 24, 10, '#fff6b0'); for (let i = 0; i < 3; i++) cloud(((i * 113 + T * 4) % (SW + 60)) - 30, 16 + i * 10, '#ffffff'); }
   // 바다
   const sea = night ? ['#0c2244', '#2a4c80'] : sunset ? ['#5a4a9a', '#ffb88a'] : ['#2f7fc0', '#9fd8ff'];
-  fr(0, gy - 24, SW, 24, sea[0]); for (let i = 0; i < 40; i++) { const x = ((i * 53 + T * 10) % (SW + 10)) - 5, y = gy - 22 + (i * 7) % 20; fr(x, y, 4, 1, sea[1]); }
+  fr(0, gy - 24, SW, 24, sea[0]); for (let i = 0; i < 40; i++) { const x = ((scat(i, 4) * (SW + 10) + T * (6 + (i % 3) * 3)) % (SW + 10)) - 5, y = gy - 22 + Math.floor(scat(i, 5) * 20); fr(x, y, 4, 1, sea[1]); }
   if (mode === 'lot') {
     fr(0, gy - 4, SW, SH - gy + 4, '#4a4a54'); for (let x = 10; x < SW; x += 34) fr(x, gy + 6, 2, 22, '#e8e8ee'); fr(0, gy + 4, SW, 1, '#e8e8ee');
     const car = dCar('#3a78c0'); ctx.drawImage(car, Math.round(mid - 70 * CUTK - 15), gy - 14);

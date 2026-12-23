@@ -26,7 +26,7 @@ const RV_HOME = ['parcel7', 'line7', 'sock7', 'mop7', 'oil7', 'tissue7'];
 // ---------- 입장 이야기 (처음 한 번) ----------
 const DG7_STORY = [
   { scene: 'hliving', bgm: 'story',
-    init(A) { clearA(A); Object.assign(A, { hee: { x: -24, pose: 'idle', dir: 'down' }, hus: { x: 14 }, bori: { x: -52, pose: 'sit', face: 1, y: 4 } }); },
+    init(A) { clearA(A); Object.assign(A, { night: 1, hee: { x: -24, pose: 'idle', dir: 'down' }, hus: { x: 14 }, bori: { x: -52, pose: 'sit', face: 1, y: 4 } }); },
     delay: 0.8, lines: [
       { who: 'sys', text: tt('chapters/dg7.1') },
       { who: 'sys', text: tt('chapters/dg7.2'), do() { const A = A_(); A.big = G.time + 0.2; A.bigText = tt('chapters/dg7.3'); A.bigCol = '#ff4d6d'; G.shake = 5; sfx('warn'); } },
@@ -35,7 +35,7 @@ const DG7_STORY = [
       { who: 'hee', text: tt('chapters/dg7.6'), do() { A_().hee.alert = false; A_().hee.shake = false; A_().aura = true; sfx('ult'); } },
       { who: 'bori', text: tt('chapters/dg7.7'), do() { A_().aura = false; sfx('bark'); } },
       { who: 'sys', text: tt('chapters/dg7.8'), do() { G.shake = 8; sfx('boss'); } }] },
-  { scene: 'hliving', bgm: 'dark', init(A) { clearA(A); Object.assign(A, { hee: { x: -30, pose: 'idle', dir: 'right' }, hus: { x: -6 }, bori: { x: -54, pose: 'sit', face: 1, y: 2 }, mons: [] }); },
+  { scene: 'hliving', bgm: 'dark', init(A) { clearA(A); Object.assign(A, { night: 1, hee: { x: -30, pose: 'idle', dir: 'right' }, hus: { x: -6 }, bori: { x: -54, pose: 'sit', face: 1, y: 2 }, mons: [] }); },
     update(A, dt, t) { if (t > 0.8 && !A.mons.length) { A.mons = [{ type: 'robovac', x: 56, y: 0, t0: G.time, sc: 2.2 }]; G.shake = 6; sfx('boss'); } }, dur: 1.6 },
   { delay: 0.2, lines: [
       { who: 'robo', text: tt('chapters/dg7.9') },

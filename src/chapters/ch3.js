@@ -17,6 +17,7 @@ import { bubble, burst, hurtPlayer, moveToward } from '../play/player.js';
 import { aimDash, dashStep, shootAt, spawnEnemy } from '../play/enemies.js';
 import { CUTK, cloud, fr, pc, skyBands } from '../draw/render.js';
 import { A_, CUT, clearA } from '../story/story.js';
+import { scat } from '../draw/scenery.js';
 import { tt } from '../sys/i18n.js';
 
 /** 다이아몬드 기하: 홈(hx,hy), 1·3루 가로 거리 w, 2루까지 세로 d2, 외야 펜스 wallY */
@@ -33,10 +34,13 @@ function bbDiamond(g, F, grass, tarp) {
   g.fillStyle = '#ffffff'; g.fillRect(hx - 1, hy, 3, 2);
 }
 /** 멀리 보이는 선수 한 명 (발 위치 x,y) */
+/** 선수 한 명 (12/23 다시 그림: 모자·유니폼·바지·다리 — 예전엔 막대 하나) */
 function bbFig(x, y, shirt, cap, arm) {
-  x = Math.round(x); y = Math.round(y);
-  fr(x - 1, y - 2, 1, 2, '#e8e8ee'); fr(x + 1, y - 2, 1, 2, '#e8e8ee'); fr(x - 1, y - 5, 3, 3, shirt); fr(x - 1, y - 7, 3, 2, '#f6d2b4'); fr(x - 1, y - 8, 3, 1, cap);
-  if (arm) fr(x + 2, y - 9, 1, 4, '#f6d2b4');
+  x = Math.round(x); y = Math.round(y); const K = '#1e1a24', run = Math.floor(G.time * 8 + x) % 2;
+  fr(x - 3, y - 11, 7, 11, 'rgba(30,26,36,0.55)'); // 부드러운 테두리
+  fr(x - 2, y - 3, 2, 3, '#f0f0f4'); fr(x + 1, y - 3, 2, 3, '#f0f0f4'); fr(x - 2, y - 1, 2, 1, K); fr(x + 1, y - 1, 2, 1, K); fr(x - 2, y - 7, 5, 4, shirt); fr(x, y - 7, 1, 4, cap); fr(x - 3, y - 6, 1, 2 + run, '#f6d2b4'); if (!arm) fr(x + 3, y - 6, 1, 3 - run, '#f6d2b4');
+  fr(x - 1, y - 9, 3, 2, '#f6d2b4'); fr(x - 2, y - 11, 5, 2, cap); fr(x + 2, y - 9, 2, 1, cap);
+  if (arm) { fr(x + 3, y - 11, 1, 5, '#f6d2b4'); fr(x + 3, y - 12, 1, 1, '#ffffff'); }
 }
 function bbBall(x, y, r) { x = Math.round(x); y = Math.round(y); if (r > 1) { fr(x - 1, y - 1, 3, 3, '#2b1b24'); fr(x, y, 1, 1, '#ffffff'); fr(x - 1, y, 3, 1, '#ffffff'); fr(x, y - 1, 1, 3, '#ffffff'); } else fr(x, y, 1, 1, '#ffffff'); }
 /** 베이스를 도는 경로: 주어진 베이스 순서를 t(0~1)로 */
@@ -74,8 +78,8 @@ function bbPlay(F, T, cfg) {
   if (runner) bbFig(runner[0], runner[1], os, oc);
   bbFig(batter[0], batter[1], os, oc);
   if (!(ev && t > 0.8 && ev.kind === 'hr') && !(ev && t > 0.6 && ev.kind === 'hit')) { const bx = Math.round(batter[0]), by = Math.round(batter[1]); if (swing && (!ev || t < 0.6)) fr(bx + 1, by - 5, 6, 1, '#c98a3a'); else fr(bx - 2, by - 11, 1, 6, '#c98a3a'); }
-  fr(hx - 1, hy + 4, 3, 2, ds); fr(hx - 1, hy + 2, 3, 2, '#3a3a46'); // 포수
-  fr(hx - 1, hy + 8, 3, 3, '#2b2b3a'); fr(hx - 1, hy + 6, 3, 2, '#f6d2b4'); // 심판
+  fr(hx - 2, hy + 3, 5, 4, dc); fr(hx - 1, hy + 1, 3, 2, '#3a3a46'); fr(hx + 2, hy + 3, 2, 2, '#8a4a2a'); // 포수 (앉아서 미트)
+  fr(hx - 2, hy + 10, 5, 4, '#26263a'); fr(hx - 1, hy + 8, 3, 2, '#f6d2b4'); fr(hx - 2, hy + 7, 5, 1, '#26263a'); // 심판
   if (ball) bbBall(ball[0], ball[1], ball[2]);
 }
 function drawParkCut(SW, SH, mid, gy, T, mode) {
@@ -96,7 +100,9 @@ function drawParkCut(SW, SH, mid, gy, T, mode) {
     const A = (CUT && CUT.A) || {}, wallY = Math.round(gy * 0.34), by = wallY - 26, hy = gy - 42;
     fr(0, by, SW, 26, night ? '#262a36' : '#4a4f5c'); fr(0, by, SW, 1, '#2b1b24');
     const land = A.hr && T - A.hr > 2.15 && T - A.hr < 5;
-    for (let i = 0; i < SW * 4.2; i++) { const x = (i * 37.7) % SW, y = by + 3 + (i * 13) % 21, right = x > SW * 0.6; const hop = (land && right) ? -Math.abs(Math.round(Math.sin(T * 12 + i) * 2)) : (Math.floor(T * 3 + i) % 5 === 0 ? -1 : 0); fr(x, y + hop, 2, 2, right ? ['#3a5ab0', '#ffffff', '#5a7ad0', '#f0bb9c'][i % 4] : ['#e8414f', '#ffffff', '#ffd84a', '#f0bb9c', '#e8414f'][i % 5]); }
+    for (let r = 0; r < 4; r++) for (let i = 0; i * 5 < SW + 4; i++) { // 관중 한 명씩: 머리 + 옷 (12/23 — 예전엔 색 점을 뿌려 놓은 것)
+      const n = r * 97 + i, x = i * 5 + (r % 2) * 2 - 1, right = x > SW * 0.6; if (scat(n, 3) < 0.1) continue; const hop = (land && right) ? -Math.abs(Math.round(Math.sin(T * 12 + n) * 2)) : (Math.floor(T * 3 + scat(n) * 9) % 6 === 0 ? -1 : 0), y = by + 2 + r * 6 + hop, q = scat(n, 1);
+      fr(x, y + 2, 4, 4, right ? (q < 0.6 ? '#3a5ab0' : q < 0.8 ? '#ffffff' : '#5a7ad0') : (q < 0.5 ? '#e8414f' : q < 0.75 ? '#ffffff' : '#ffd84a')); fr(x + 1, y, 2, 2, '#f0bb9c'); fr(x + 1, y - 1, 2, 1, scat(n, 2) < 0.4 ? (right ? '#2a4288' : '#c8283a') : '#2a1c1c'); if (q > 0.86) { fr(x, y - 2, 1, 4, right ? '#9fc4ff' : '#ff8a94'); fr(x + 3, y - 2, 1, 4, right ? '#9fc4ff' : '#ffd84a'); } }
     for (const lx of [Math.round(SW * 0.07), Math.round(SW * 0.93)]) { fr(lx, by - 44, 2, 46, '#6a6f7c'); fr(lx - 7, by - 52, 16, 8, '#2b1b24'); fr(lx - 6, by - 51, 14, 6, night ? '#fff6d0' : '#d0d6e0'); if (night) { ctx.globalCompositeOperation = 'lighter'; pc(lx + 1, by - 48, 16, 'rgba(255,250,210,0.25)'); ctx.globalCompositeOperation = 'source-over'; } }
     const sc = dScore(); ctx.drawImage(sc, Math.round(mid - sc.width / 2), Math.max(2, by - sc.height - 4));
     const g1 = night ? '#24502c' : '#3a7a44', g2 = night ? '#204828' : '#347040';
@@ -183,7 +189,7 @@ const CH3_ENDING = [
       { who: 'sys', text: tt('chapters/ch3.33'), do() { A_().walk = G.time; A_().big = G.time + 1.6; A_().bigText = tt('chapters/ch3.34'); setTimeout(() => { G.shake = 6; sfx('lvl'); }, 350); } },
       { who: 'hee', text: tt('chapters/ch3.35'), do() { A_().sparkle = true; A_().bori.jump = true; } },
       { who: 'hus', text: tt('chapters/ch3.36') },
-      { who: 'hee', text: tt('chapters/ch3.14'), do() { A_().sparkle = false; A_().aura = true; } },
+      { who: 'hee', text: tt('chapters/ch3.107'), do() { A_().sparkle = false; } },
       { who: 'hus', text: tt('chapters/ch3.37'), do() { A_().aura = false; } },
       { who: 'hee', text: tt('chapters/ch3.38'), do() { A_().sparkle = true; sfx('ding'); } },
       { who: 'hus', text: tt('chapters/ch3.39') },

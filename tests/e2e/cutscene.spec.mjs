@@ -31,3 +31,11 @@ test('광장에서 이야기 다시보기: 보는 동안 채팅창·버튼이 �
   await page.click('#skip'); await page.waitForTimeout(150); await expect(page.locator('#plazaUI')).toBeHidden(); // 어두워지는 동안에도 안 보임
   await page.waitForFunction(() => G.state === 'menu'); await expect(page.locator('#menu')).toBeVisible(); await expect(page.locator('#plazaUI')).toBeVisible(); expect(await page.evaluate(() => !!G.plaza)).toBe(true);
 });
+
+test('맵 소품: 시작 자리·출구·가운데 길·보스 자리를 막지 않고, 모든 스테이지가 그려짐', async ({ page }) => {
+  await withSave(page, URL_MAIN, ALL);
+  const r = await page.evaluate(() => ZONES.map((z, i) => { const W = buildWorld(i), near = (x, y, d) => W.solids.some(s => Math.hypot(s.x - x, s.y - y) < s.r + d); return [z.theme, near(W.start.x, W.start.y, 14), near(W.gate.x, W.gate.y + 26, 14), W.decor.length >= 8]; }));
+  for (const [k, a, b, c] of r) expect([k, a, b, c || k === 'stand']).toEqual([k, false, false, true]); // 응원석은 의자가 바닥 그림이라 소품이 적음
+  // 2장 주차장은 주차장 그대로 (5장 공터와 이름이 겹쳐 바뀌었던 것)
+  expect(await page.evaluate(() => [ZONES[4].theme, ZONES[18].theme, buildWorld(4).theme, buildWorld(18).theme, THEME.lot.sea])).toEqual(['lot', 'yard', 'lot', 'lot', 1]);
+});

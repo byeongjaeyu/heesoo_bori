@@ -17,10 +17,11 @@ import { bubble, burst, hurtPlayer, moveToward, word } from '../play/player.js';
 import { aimDash, dashStep, shootAt, spawnEnemy } from '../play/enemies.js';
 import { CUTK, drawHusRod, fr, momSpr, papaSpr, pc, pxLine, shadow } from '../draw/render.js';
 import { A_, clearA } from '../story/story.js';
+import { skyGrad } from '../draw/scenery.js';
 import { tt } from '../sys/i18n.js';
 
 // ---------- 컷신 장면 ----------
-function n8Band(SW, y0, y1, cols) { const n = cols.length; for (let y = y0; y < y1; y += 4) { const k = Math.min(n - 1, Math.floor((y - y0) / Math.max(1, y1 - y0) * n)); fr(0, y, SW, 4, cols[k]); } }
+function n8Band(SW, y0, y1, cols) { skyGrad(SW, y0, y1, cols); } // 12/23 띠가 보이지 않게 점을 섞음 (draw/scenery.js)
 /** 멈춰 선 차 한 대 (옆모습) */
 function n8Car(x, y, col) { fr(x + 5, y - 13, 14, 6, '#2b1b24'); fr(x + 6, y - 12, 12, 5, '#cfeaff'); fr(x + 11, y - 12, 1, 5, '#2b1b24'); fr(x, y - 8, 25, 7, '#2b1b24'); fr(x + 1, y - 7, 23, 5, col); fr(x + 23, y - 6, 1, 2, '#ff363c'); fr(x + 1, y - 6, 1, 2, '#fff2b0'); pc(x + 6, y - 1, 2, '#2b1b24'); pc(x + 19, y - 1, 2, '#2b1b24'); }
 function drawHoliCut(SW, SH, mid, gy, T, mode) {
@@ -92,7 +93,7 @@ const CH8_PROLOGUE = [
       { who: 'hee', text: tt('chapters/ch8.5') },
       { who: 'hus', text: tt('chapters/ch8.6') },
       { who: 'sys', text: tt('chapters/ch8.7'), do() { A_().hee.alert = true; } },
-      { who: 'hee', text: tt('chapters/ch8.8'), do() { const A = A_(); A.hee.alert = false; A.aura = true; sfx('ult'); } },
+      { who: 'hee', text: tt('chapters/ch8.8'), do() { A_().hee.alert = false; } },
       { who: 'hus', text: tt('chapters/ch8.9'), do() { A_().aura = false; } }] },
   { dur: 0.5 },
   { scene: 'nrest', bgm: 'story',
@@ -141,7 +142,7 @@ const CH8_INLAW = [
       { who: 'papa', text: tt('chapters/ch8.38'), do() { const A = A_(); A.sparkle = false; A.gift = null; A.papa.rod = true; } },
       { who: 'hus', text: tt('chapters/ch8.39') },
       { who: 'papa', text: tt('chapters/ch8.40') },
-      { who: 'hee', text: tt('chapters/ch8.41'), do() { A_().hee.alert = true; A_().hee.shake = true; G.shake = 4; } },
+      { who: 'hee', text: tt('chapters/ch8.41') },
       { who: 'hee', text: tt('chapters/ch8.42'), do() { const A = A_(); A.hee.alert = false; A.hee.shake = false; A.aura = true; sfx('ult'); } },
       { who: 'mom', text: tt('chapters/ch8.43'), do() { A_().aura = false; } },
       { who: 'sys', text: tt('chapters/ch8.44'), do() { const t = G.time; G.shake = 6; A_().mons = [{ type: 'fishduo', x: 92, y: -20, t0: t, sc: 1.3 }, { type: 'tv8', x: -92, y: 8, t0: t + 0.3 }]; sfx('boss'); } },
@@ -190,7 +191,7 @@ const CH8_ENDING = [
       { who: 'hus', text: tt('chapters/ch8.72') },
       { who: 'hee', text: tt('chapters/ch8.73') },
       { who: 'hus', text: tt('chapters/ch8.74') },
-      { who: 'hee', text: tt('chapters/ch8.75'), do() { sfx('slam'); } },
+      { who: 'hee', text: tt('chapters/ch8.75') },
       { who: 'hee', text: tt('chapters/ch8.76'), do() { A_().sparkle = true; } },
       { who: 'bori', text: tt('chapters/ch8.52'), do() { A_().bori.jump = true; sfx('bark'); } },
       { who: 'sys', text: tt('chapters/ch8.77'), do() { const A = A_(); A.sparkle = false; A.big = G.time + 0.3; A.bigText = tt('chapters/ch8.78'); A.bigCol = '#ff7ab8'; sfx('lvl'); } }] },
