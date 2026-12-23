@@ -1399,3 +1399,5 @@ ICONS.bk_zoom = ['.......KK.KK', 'UUU....KFKFK', '....KKKKFFFK', 'UU.KFFFFFEFK',
 ICONS.bk_bark = ['.KK..KK....', '.KFKKFK...R', '.KFFFFFK.R.', 'KFRFFFeeK..', 'KFFFFKKKK.R', 'KFFFKTTK.RR', 'KFFFKTTTK.R', '.KFFFKKK...', '.KFFmmK..R.', '..KKKKK...R'];
 ICONS.bk_beg = ['..Q.....Q..', '.QQQ...QQQ.', '..Q.KKK.Q..', '...KFFFK...', '..KFFKFFK..', '..KFFKFFK..', '..KmmKmmK..', '..KmTKTmK..', '...KKKKK...'];
 ICONS.bk_giant = ['KKK.....KKK', 'KFFK...KFFK', 'KFFFKKKFFFK', 'KFFFFFFFFFK', 'KFRRFFFRRFK', 'KFFRRFRRFFK', 'KFmmKKKmmFK', 'KFmKKKKKmFK', 'KFmKeReRKFK', '.KFKKKKKFK.', '..KKKKKKK..'];
+// 몬스터 카드 (12/23): 겹친 카드 두 장 + 별
+ICONS.mcard = ['...KKKKKKK.', '..KUUUUUUK.', 'KKKKKKKUUK.', 'KAAAAAKKUK.', 'KAeeeAAKUK.', 'KAeReRAKUK.', 'KAeRRRAKUK.', 'KAeeReAKUK.', 'KAeeeAAKKK.', 'KAAAAAAK...', 'KKKKKKKK...'];

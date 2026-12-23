@@ -14,6 +14,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-23f', date: tt('features/notes.179'), items: [ // 12/23 몬스터 카드 · 몬스터·보스 그림 다시 그리기
+    ['card', tt('features/notes.180'), tt('features/notes.181')],
+    ['gift', tt('features/notes.182'), tt('features/notes.183')],
+    ['photo', tt('features/notes.184'), tt('features/notes.185')]
+  ] },
   { v: '2026-12-23e', date: tt('features/notes.172'), items: [ // 12/23 9장 + 9번 보스 던전
     ['story', tt('features/notes.173'), tt('features/notes.174')],
     ['walk', tt('features/notes.175'), tt('features/notes.176')],
@@ -153,7 +158,7 @@ export const NOTES = [
   ] }
 ];
 /** 줄 앞 픽셀 아이콘 (ICONS 키) */
-const NOTE_IC = { gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords' };
+const NOTE_IC = { card: 'mcard', gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords' };
 const SEEN_KEY = 'hb_notes_seen';
 const seenV = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch (e) { return ''; } };
 const setSeen = () => { try { localStorage.setItem(SEEN_KEY, NOTES[0].v); } catch (e) { } };

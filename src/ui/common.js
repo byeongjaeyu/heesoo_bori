@@ -3,9 +3,9 @@
 
 
 
-import { HS, MONSPR } from '../draw/sprites.js';
+import { HS } from '../draw/sprites.js';
 import { B2PAL, BORI2, SPR2 } from '../draw/sprites2.js';
-import { ICONURL, iconURL, mkCanvas } from '../draw/sprite.js';
+import { ICONURL, bossSpr, iconURL, mkCanvas, monSpr } from '../draw/sprite.js';
 import { cosOn } from '../core/costume.js';
 import { heeLook } from '../draw/hee2.js';
 import { folkPaint } from '../draw/folk.js';
@@ -16,6 +16,13 @@ import { TITLE_PD } from './lobby.js';
 import { tt } from '../sys/i18n.js';
 
 export const FINE = window.matchMedia && matchMedia('(pointer: fine)').matches;
+/** 말하는 몬스터 (던전 보스) → 그림 이름 */
+const MON_FACE = { bath: 'bathtub', mon: 'slime', master: 'mascot', kingbream: 'kingbream', bullpen: 'bullpen', cake: 'weddingcake', snorer: 'snorer', cardbill: 'cardbill', robo: 'robovac', nagk: 'nagking' };
+/** 몬스터 그림 전체를 정사각 그림 주소로 (대화 얼굴·카드) */
+export function monFaceURL(spr, boss = true) {
+  const key = 'mon_' + spr + (boss ? '@' : ''); if (ICONURL[key]) return ICONURL[key];
+  const c = (boss ? bossSpr(spr) : monSpr(spr)).n, n = Math.max(c.width, c.height), o = mkCanvas(n, n); o.getContext('2d').drawImage(c, (n - c.width) >> 1, (n - c.height) >> 1); return ICONURL[key] = o.toDataURL();
+}
 /** 2배 도트 캔버스 일부를 정사각 아이콘(64px)으로 */
 function hiURL(key, src, sx, sy, sw, sh) {
   if (ICONURL[key]) return ICONURL[key];
@@ -33,16 +40,7 @@ export function faceURL(who) {
   if (who === 'bori') { const s = boriSpr('sit'); return hiURL('face2_bori' + (cosOn(G.pd || (G.state === 'title' ? TITLE_PD : null), 'b') || (G.pd && G.pd.beq && G.pd.beq.bcloth) || ''), s.n, 0, 0, 24, 24); }
   if (who === 'hus') return hiURL('face2_hus', husSpr().n, 0, 0, 28, 32);
   if (who === 'vet' || who === 'groom') return hiURL('face2_' + who, folkPaint(who === 'vet' ? 'vet' : 'groomer', 'f', 0), 0, 0, 28, 30);
-  if (who === 'bath') return iconURL('face_bath', MONSPR.bathtub);
-  if (who === 'mon') return iconURL('face_mon', MONSPR.slime);
-  if (who === 'master') return iconURL('face_master', MONSPR.mascot);
-  if (who === 'kingbream') return iconURL('face_kingbream', MONSPR.kingbream);
-  if (who === 'bullpen') return iconURL('face_bullpen', MONSPR.bullpen);
-  if (who === 'cake') return iconURL('face_cake', MONSPR.weddingcake);
-  if (who === 'snorer') return iconURL('face_snorer', MONSPR.snorer);
-  if (who === 'cardbill') return iconURL('face_cardbill', MONSPR.cardbill);
-  if (who === 'robo') return iconURL('face_robo', MONSPR.robovac);
-  if (who === 'nagk') return iconURL('face_nagk', MONSPR.nagking);
+  if (MON_FACE[who]) return monFaceURL(MON_FACE[who]);
   if (who === 'bori2') return iconURL('face_bori2', BORI2.sit, B2PAL);
   if (who === 'somi') return iconURL('face_somi', BORI2.sit, { F: '#ffffff', f: '#d8d8e0', W: '#ffffff', w: '#e8e8f0', Y: '#ffffff', m: '#ffffff' });
   if (who === 'cat') return iconURL('face_cat', SPR2.cat);

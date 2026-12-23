@@ -4,6 +4,7 @@
 // 둘째부터 '이름#xxxx'. ITEMS[키]는 원래 장비 정의를 돌려줌(data.js Proxy). 세이브 밖으로 나갈 땐 defOf로 이름만.
 
 
+import { cardAtk } from './card.js';
 import { emit } from './events.js';
 import { sfx } from '../sys/audio.js';
 import { cosOn } from './costume.js';
@@ -119,6 +120,8 @@ export function calcStats() {
   for (const S of EQ_SETS) if (S.tiers) { const n = eqSetN(pd, S); for (const [need, m] of S.tiers) if (n >= need) { st.atk *= 1 + (m.atk || 0); st.def *= 1 + (m.def || 0); st.hp = Math.round(st.hp * (1 + (m.hp || 0))); st.critMul += m.cd || 0; st.bossMul += m.boss || 0; st.crit += m.crit || 0; } }
   // 탑의 기운: 보스 타워 10층마다 +1%
   { const ta = towerAura(pd); st.towerAura = ta; if (ta) { st.atk *= 1 + ta; st.def *= 1 + ta; st.hp = Math.round(st.hp * (1 + ta)); } }
+  // 몬스터 카드: 모은 카드만큼 공격력 % (core/card.js)
+  { const ca = cardAtk(pd); st.cardAtk = ca; st.atk *= 1 + ca; }
   // 각성 HP·MP: 1pt당 +0.5% (고정값보다 작으면 고정값), MP 는 스킬 쿨타임도 줄임
   { const h = awkLv('hp'), m = awkLv('mp'); st.hp = Math.round(st.hp + Math.max(AWK.hp.flat * h, st.hp * AWK.hp.per * h)); st.mp += Math.max(AWK.mp.flat * m, st.mp * AWK.mp.per * m); st.cdMul = 1 - Math.min(AWK_CDR_MAX, AWK_CDR * m); }
   st.atk = Math.round(st.atk); st.def = Math.round(st.def); st.mp = Math.round(st.mp);

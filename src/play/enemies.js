@@ -3,7 +3,7 @@
 
 
 import { choice, clamp, rand, randi, wpick } from '../core/util.js';
-import { monSpr } from '../draw/sprite.js';
+import { bossSpr, monSpr } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
 import { FOODS, FOOD_ORDER, MONS } from '../core/data.js';
 import { CHAPTERS, DUNGEONS } from '../core/chapter.js';
@@ -12,6 +12,9 @@ import { G } from '../core/state.js';
 import { addText, bubble, burst, collide, hurtPlayer, moveAway, moveToward, wander } from './player.js';
 import { DROP_MUL, killStones, loopMul, rollDrop } from '../core/loop.js';
 import { spawnDrop } from './drops.js';
+import { CARD, cardKill } from '../core/card.js';
+import { calcStats } from '../core/items.js';
+import { emit } from '../core/events.js';
 import { gainXp } from '../core/progress.js';
 import { onBossDefeated } from './zone.js';
 import { infKill, infWaveMul } from './inf.js';
@@ -22,7 +25,7 @@ import { guideEv } from '../features/guide.js';
 import { tt } from '../sys/i18n.js';
 
 export function spawnEnemy(type, x, y) {
-  const m = MONS[type], s = monSpr(m.spr), sc = m.scale || 1;
+  const m = MONS[type], s = m.boss ? bossSpr(m.spr) : monSpr(m.spr), sc = m.scale || 1;
   const LM = loopMul(); let sc2 = sc, hpM = LM.hp, atkM = LM.atk * (!m.boss && novice() ? FIRST_MON : 1); const elite = LM.L > 0 && !m.boss && !G.pvp && Math.random() < LM.elite; if (elite) { hpM *= 2.5; atkM *= 1.3; sc2 = sc * 1.25; }
   const WM = infWaveMul(); const hp0 = Math.round(m.hp * hpM * WM.hp);
   const e = { type, m, x, y, hp: hp0, maxHp: hp0, atk: m.atk * atkM * WM.atk, def: m.def + LM.def, spd: m.spd * LM.spd, elite, r: m.r, h: s.H * sc2, w: s.W * sc2, sc: sc2, boss: !!m.boss, col: m.col, t: rand(0, 10), atkCd: rand(0.5, 1.2), kbx: 0, kby: 0, stun: 0, slow: 0, fear: 0, confuse: 0, mental: 0, flash: 0, wx: 0, wy: 0, wT: 0, st: 'idle', stT: 0, spawnT: 0.45, id: ++G.eid, fly: !!m.fly, face: 1, hopY: 0 };
@@ -84,6 +87,7 @@ export function killEnemy(e) {
   e.dead = true; e.deadT = 0.25; e.hp = 0; G.pd.stats.kills++; dailyAdd('kill'); guideEv('kill'); if (e.boss) { dailyAdd('boss'); G.pd.stats.boss = (G.pd.stats.boss || 0) + 1; }
   burst(e.x, e.y - e.h / 2, e.col, e.boss ? 40 : 10, e.boss ? 140 : 80); burst(e.x, e.y - e.h / 2, '#ffffff', 4);
   if (G.walk) { sfx('pop'); walkKill(e); return; } // 보리 산책: 골드·경험치·드롭은 산책이 끝날 때 한 번에
+  { const r = cardKill(G.pd, e.type, e.elite ? CARD.elite : 1); if (r) { if (r.up) calcStats(); emit('card', r, e); } } // 몬스터 카드
   const LM = loopMul(), em = e.elite ? 1 : 0, RW = infWaveMul().rew;
   sfx('pop'); gainXp(Math.round(e.m.xp * LM.xp * (em ? 3 : 1) * RW));
   const gold = Math.round(randi(e.m.gold[0], e.m.gold[1]) * G.st.goldMul * LM.gold * (em ? 4 : 1) * RW);

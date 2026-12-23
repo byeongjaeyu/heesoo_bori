@@ -24,6 +24,7 @@ import { RULES } from '../core/rules.js';
 import { TITLE_PD, showTitle } from '../ui/lobby.js';
 import { PXI, rewardCards, seasonModalShow, setSmNext } from '../net/rank.js';
 import { GUIDE_DONE } from './guide.js';
+import { cardAway } from '../core/card.js';
 import { tt } from '../sys/i18n.js';
 
 const IDLE_MAX = 12 * 3600, IDLE_MIN = 600, IDLE_KPH = 300, IDLE_STONE = 0.03;
@@ -100,10 +101,13 @@ function awayGrant(pd, sec, kph, z, inGame) {
   r.gold = Math.min(r.gold, Math.floor(RULES.save.gold[0] * 0.8)); r.stones = Math.min(r.stones, Math.floor(RULES.save.stones[0] * 0.8));
   if (pd.lv >= MAX_LV) { let cap = -(pd.xp || 0); for (let i = 0; i < Math.floor(RULES.save.aw[0] * 0.8); i++) cap += awkNeed((pd.aw || 0) + i); r.xp = Math.max(0, Math.min(r.xp, cap)); } // 각성도 한도 80%까지
   pd.gold += r.gold; pd.stones = (pd.stones || 0) + r.stones; pd.stats.kills = (pd.stats.kills || 0) + r.kills; dailyAdd('kill', r.kills);
+  r.cards = cardAway(pd, ZONES[z] ? z : curZone(pd), r.kills); // 몬스터 카드 (화면 꺼진 몫은 절반)
   const up = inGame ? (gainXp(r.xp), null) : idleXp(pd, r.xp); pd.idleT = Date.now(); delete pd.autoAway;
   return { r, up, sec };
 }
 const awayLabel = s => s >= 3600 ? tt('features/idle.2', { v1: Math.floor(s / 3600), v2: Math.floor(s % 3600 / 60) }) : Math.max(1, Math.round(s / 60)) + tt('features/idle.15');
+/** 그동안 나온 몬스터 카드 한 줄 */
+const cardsTxt = r => { const n = (r.cards || []).reduce((a, c) => a + c.got, 0), g = (r.cards || []).reduce((a, c) => a + c.gain, 0); return n ? tt('features/idle.20', { n, v1: g > 0 ? tt('features/idle.19', { v1: Math.round(g * 100) / 100 }) : '' }) : ''; };
 /** 화면이 돌아왔을 때 (게임 안) */
 export function awayEnd() {
   const A = G.away; G.away = null; const pd = G.pd; if (!A || !pd) return;
@@ -111,7 +115,7 @@ export function awayEnd() {
   if (sec < AWAY_MIN || !G.auto || (G.state !== 'play' && G.state !== 'menu')) { saveGame(); return; }
   const { r, sec: used } = awayGrant(pd, sec, A.kph, A.z, true); calcStats(); saveGame();
   if (!r.kills) { if (!AUTO_BETA.free) toast(tt('features/idle.16'), 'sub'); return; }
-  sfx('lvl'); toast(tt('features/idle.17', { v1: awayLabel(used), v2: r.kills.toLocaleString(), v3: r.gold.toLocaleString(), v4: r.xp.toLocaleString(), v5: r.stones.toLocaleString() }), 'lvl');
+  sfx('lvl'); toast(tt('features/idle.17', { v1: awayLabel(used), v2: r.kills.toLocaleString(), v3: r.gold.toLocaleString(), v4: r.xp.toLocaleString(), v5: r.stones.toLocaleString() }) + cardsTxt(r), 'lvl');
 }
 /** 화면이 꺼진 채 앱이 닫혔다가 다시 켰을 때 (로비) */
 export function awayLobby() {
@@ -121,7 +125,7 @@ export function awayLobby() {
   const { r, up, sec: used } = awayGrant(pd, sec, A.kph, A.z, false); saveGame();
   if (!r.kills) return; sfx('lvl');
   const extra = [up && up.lv ? tt('features/idle.10', { lv: up.lv }) : '', up && up.aw ? tt('features/idle.11', { aw: up.aw }) : ''].filter(Boolean).join(' · ');
-  $('#seasonModalBody').innerHTML = tt('features/idle.18', { v1: PXI('chest'), v2: awayLabel(used), v3: r.kills.toLocaleString(), v4: extra ? '<br><b>' + extra + '</b>' : '' })
+  $('#seasonModalBody').innerHTML = tt('features/idle.18', { v1: PXI('chest'), v2: awayLabel(used), v3: r.kills.toLocaleString(), v4: (extra ? '<br><b>' + extra + '</b>' : '') + (cardsTxt(r) ? '<br><b>' + cardsTxt(r).replace(' · ', '') + '</b>' : '') })
     + rewardCards([{ kind: 'gold', amount: r.gold }, { kind: 'xp', amount: r.xp }, { kind: 'stones', amount: r.stones }], true) + '</div>';
   setSmNext(() => showTitle()); seasonModalShow();
 }

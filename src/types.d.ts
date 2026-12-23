@@ -18,6 +18,8 @@ interface SaveData {
   buddy?: { day: string; uid: string; nick: string; snap: any; left: number };
   /** 넣은 쿠폰 { 코드: 받은 시각 } · 쿠폰으로 받은 헤어 */
   cpn?: Record<string, number>; hairs?: Record<string, number>;
+  /** 몬스터 카드 (core/card.js): n 카드 수 · p 마지막 카드 뒤로 잡은 수 · pk 안 뜯은 팩 · ch 팩을 받은 장 · day/buy 오늘 산 팩 */
+  card?: { n: Record<string, number>; p: Record<string, number>; pk: number; ch: Record<string, number>; day?: string; buy?: number };
   /** 장비 도감: 한 번이라도 얻은 장비 */
   book?: Record<ItemId, number>;
   /** 첫 걸음 가이드 단계 (GUIDE.length 이상 = 끝) */

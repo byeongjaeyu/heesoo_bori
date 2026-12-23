@@ -38,7 +38,7 @@ const DG4_STORY = [
       { who: 'hus', text: tt('chapters/dg4.4') },
       { who: 'hee', text: tt('chapters/dg4.5') },
       { who: 'bori', text: tt('chapters/dg4.6') }] },
-  { scene: 'whall', bgm: 'dark', init(A) { A.dark = 0; A.mons = []; A.hee.alert = false; A.hee.x = -40; A.hee.dir = 'right'; A.bori.x = -60; A.hus.x = 30; },
+  { scene: 'whall', bgm: 'dark', init(A) { A.dark = 0; A.mons = []; A.hee.alert = false; A.hee.x = -40; A.hee.dir = 'right'; A.bori.x = -60; A.hus.x = 16; },
     update(A, dt, t) { A.dark = Math.min(0.65, t / 1.6); if (t > 0.5 && !A.th) { A.th = 1; CUT.light = 1; sfx('thunder'); } if (t > 1.3 && !A.mons.length) { A.mons = [{ type: 'weddingcake', x: 62, y: 0, t0: G.time, sc: 2.2 }]; sfx('boss'); } }, dur: 2.2 },
   { delay: 0.2, lines: [
       { who: 'cake', text: tt('chapters/dg4.7') },

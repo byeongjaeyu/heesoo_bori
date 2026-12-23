@@ -2,6 +2,7 @@
 // ---------- screens ----------
 
 
+import { cardPacks, cardPool } from '../core/card.js';
 import { payLive, payOn, payOpen } from '../features/pay.js';
 import { cpnOpen } from '../features/coupon.js';
 import { ICONS } from '../draw/sprites.js';
@@ -161,7 +162,7 @@ export function showTitle() {
   // 아래: 장 고르기 + 모험 계속하기 (한 카드)
   $('#tbtns').innerHTML = saved ? `<div class="tadv">${chapterPickHtml(saved)}<button class="btn pk tstart" id="tCont"><span>${tt('ui/lobby.46')}</span><small>${zoneCh(curZone(saved)) === 2 ? tt('ui/lobby.24') : ''}${zoneTitle(saved, curZone(saved))} · Lv.${saved.lv}</small></button></div>` : tt('ui/lobby.25') + `<button class="tlogin" id="tLogin">${tt('net/account.36')}</button>`;
   // 맨 아래 탭
-  const bagDot = saved && ((saved.lv >= JOB_LV && !JOBS[saved.job]) || saved.sp > 0 || saved.newItem || saved.newBori || saved.achNew || (saved.ap || 0) > 0);
+  const bagDot = saved && ((saved.lv >= JOB_LV && !JOBS[saved.job]) || saved.sp > 0 || saved.newItem || saved.newBori || saved.achNew || (saved.ap || 0) > 0 || (cardPacks(saved) > 0 && cardPool(saved).length > 0));
   const nh = npcHint(saved);
   const nv = (k, id, ic, name, dot) => `<button class="tnv" data-nav="${k}" id="${id}">${I(ic)}<small>${name}</small>${dot ? '<em class="dot"></em>' : ''}</button>`;
   $('#tnav').innerHTML = nv('home', 'tHome', 'house', tt('ui/lobby.47')) + (saved ? nv('grow', 'tBag', 'bag', tt('ui/lobby.48'), bagDot) + nv('play', 'tPlay', 'swords', tt('ui/lobby.49'), walkLeft(saved) > 0 || dbossNew(saved).length > 0) + nv('shop', 'tShop', 'auc', tt('ui/lobby.50')) : '') + nv('soc', 'tSoc', 'chat', tt('ui/lobby.51'), nh.dot);

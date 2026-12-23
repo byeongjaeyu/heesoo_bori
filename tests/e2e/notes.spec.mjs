@@ -6,8 +6,8 @@ test('업데이트 소식: 안 본 업데이트가 있으면 로비에서 한 �
   await page.evaluate(() => { localStorage.removeItem('hb_notes_seen'); });
   await page.reload();
   await expect(page.locator('#notes')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#notesBody')).toContainText('몬스터 카드로 공격력을 올려요');
   await expect(page.locator('#notesBody')).toContainText('보리를 직접 움직여요');
-  await expect(page.locator('#notesBody')).toContainText('이야기를 다듬었어요');
   const gap = await page.evaluate(() => { const b = document.querySelector('.notesbox').getBoundingClientRect(), h = document.querySelector('.notesbox h2').getBoundingClientRect(), c = document.querySelector('.ntv').getBoundingClientRect(); return [c.top - h.bottom, c.left - b.left, b.right - c.right]; });
   expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
   await page.screenshot({ path: 'test-results/shots/notes.png' });

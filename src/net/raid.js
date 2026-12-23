@@ -6,7 +6,7 @@
 
 import { $, VH, VW } from '../sys/dom.js';
 import { choice, clamp } from '../core/util.js';
-import { mkCanvas, monSpr } from '../draw/sprite.js';
+import { bossSpr } from '../draw/sprite.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { MONS } from '../core/data.js';
@@ -37,7 +37,7 @@ async function raidLoad() {
   try { await sbInit(); const { data, error } = await SB.rpc('hb_raid_info'); if (error) throw error; RAID.info = data; } catch (e) { RAID.info = null; throw e; }
   return RAID.info;
 }
-export const raidBossURL = boss => { try { const m = MONS[boss], s = monSpr(m.spr), k = 6, c = mkCanvas(s.W * k, s.H * k), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(s.n, 0, 0, s.W * k, s.H * k); return c.toDataURL(); } catch (e) { return ''; } };
+export const raidBossURL = boss => { try { const m = MONS[boss], s = bossSpr(m.spr); return s.n.toDataURL(); } catch (e) { return ''; } };
 const raidLeft = I => { const s = Math.max(0, (new Date(I.ends_at).getTime() - Date.now()) / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return d ? tt('net/raid.5', { d, h }) : tt('net/raid.6', { h, v1: Math.floor(s % 3600 / 60) }); };
 
 export function raidOpen() {

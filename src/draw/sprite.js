@@ -3,6 +3,7 @@
 
 
 import { BASEPAL, MONSPR } from './sprites.js';
+import { MONART, artCanvas, polish } from './monart.js';
 import { ctx } from '../sys/dom.js';
 
 export function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -40,8 +41,6 @@ function scale2x(src) {
   }
   og.putImageData(od, 0, 0); return o;
 }
-/** 2배 해상도 스프라이트 (EPX로 자동 2배) */
-function sprHi(key, rows, pal) { if (!SPRC[key]) SPRC[key] = makeSpr(scale2x(rowsToCanvas(rows, pal)), 2); return SPRC[key]; }
 export const SPRC = {};
 export function spr(key, rows, pal) { if (!SPRC[key]) SPRC[key] = makeSpr(rowsToCanvas(rows, pal)); return SPRC[key]; }
 export function sprFn(key, fn, r) { if (!SPRC[key]) SPRC[key] = makeSpr(fn(), r); return SPRC[key]; }
@@ -70,5 +69,11 @@ export function iconURL(key, rows, pal) {
   return ICONURL[key] = o.toDataURL();
 }
 
-/** 몬스터 도트 (2배 매끈하게) */
-export const monSpr = n => sprHi('m_' + n, MONSPR[n]);
+/** 몬스터 도트: 새로 그린 것(draw/monart.js MONART)이 있으면 그것, 없으면 예전 글자 도트를 2배로 매끈하게 */
+export function monSpr(n) {
+  const k = 'm_' + n; if (SPRC[k]) return SPRC[k];
+  const a = MONART[n]; if (!a) return (SPRC[k] = makeSpr(polish(scale2x(rowsToCanvas(MONSPR[n]))), 2));
+  const s = /** @type {any} */ (makeSpr(artCanvas(n), 2 * a.sc)); s.art = a; return (SPRC[k] = s);
+}
+/** 보스 그림 (이름 뒤에 '@' — 큰 크기로 따로 그린 것). 없으면 일반 그림 */
+export const bossSpr = n => monSpr(MONART[n + '@'] ? n + '@' : n);
