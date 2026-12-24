@@ -15,6 +15,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-24f', date: tt('features/notes.215'), items: [ // 12/24 던전 골드 · 보리 장비 재련
+    ['gold', tt('features/notes.216'), tt('features/notes.217')],
+    ['bone', tt('features/notes.218'), tt('features/notes.219')]
+  ] },
   { v: '2026-12-24e', date: tt('features/notes.208'), items: [ // 12/24 노래·몬스터 움직임·소리 크기
     ['song', tt('features/notes.209'), tt('features/notes.210')],
     ['mon:balloon', tt('features/notes.211'), tt('features/notes.212')],
@@ -181,7 +185,7 @@ export const NOTES = [
   ] }
 ];
 /** 줄 앞 픽셀 아이콘 (ICONS 키) */
-const NOTE_IC = { card: 'mcard', gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords', song: 'sound' };
+const NOTE_IC = { card: 'mcard', gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords', song: 'sound', gold: 'coin', bone: 'tbone' };
 const SEEN_KEY = 'hb_notes_seen';
 const seenV = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch (e) { return ''; } };
 const setSeen = () => { try { localStorage.setItem(SEEN_KEY, NOTES[0].v); } catch (e) { } };

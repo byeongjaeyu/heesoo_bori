@@ -100,7 +100,7 @@ regDungeon({
   desc: tt('chapters/dg3.29'),
   // 4인 기준 능력치 — 12/11 시뮬레이션(자동 전투, 5분)으로 맞춤: 3장 클리어급(테브급) 혼자 약 25~30% → 4명이면 약 4분
   stat: { hp: 46000000, atk: 2200, def: 140, pct: 0.06 }, // 12/14 공격은 최대 HP 비례 (한 대 = 6%)
-  reward: { gold: 600000, stones: 180, first: 600 },
+  reward: { gold: 1500000, stones: 180, first: 600 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
   drop: { myth: 0.01, leg: 0.04 },
   story: DG3_STORY,

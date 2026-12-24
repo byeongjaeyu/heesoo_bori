@@ -6,7 +6,7 @@
 
 
 import { $, VH, VW } from '../sys/dom.js';
-import { clamp, todayKey } from '../core/util.js';
+import { clamp, rand, todayKey } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { mus } from '../sys/music.js';
 import { INP } from '../sys/input.js';
@@ -16,16 +16,17 @@ import { buildWorld } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { loadGame, saveGame } from '../core/save.js';
 import { calcStats, ownsDef } from '../core/items.js';
-import { bubble, newBori, newPlayer } from './player.js';
+import { bubble, moveToward, newBori, newPlayer, word } from './player.js';
+import { updateFx } from './fx.js';
 import { spawnEnemy } from './enemies.js';
-import { giveItem } from './drops.js';
+import { giveItem, pickup, spawnDrop } from './drops.js';
 import { autoOff } from './auto.js';
 import { banner, fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { showTitle } from '../ui/lobby.js';
 import { itemURL } from '../draw/render.js';
 import { esc } from '../net/pvp.js';
-import { rewardCards } from '../net/rank.js';
+import { fmtGold, rewardCards } from '../net/rank.js';
 import { raidBossURL } from '../net/raid.js';
 import { buddySpawn } from '../net/buddy.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
@@ -34,7 +35,7 @@ import { partyCancelQ, partyEnd, partyJoinQ, partyMates, partyQueued, partyRende
 import { playCut } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
 
-const DB = { busy: false, id: '' };
+const DB = { busy: false, id: '', coin: 0 };
 /** 오늘 기록 (날짜가 바뀌면 도전 횟수 0) */
 /** @param {SaveData} pd */
 function dbOf(pd) { const d = pd.dboss = pd.dboss || /** @type {NonNullable<SaveData['dboss']>} */ ({}); if (d.day !== todayKey()) { d.day = todayKey(); d.t = {}; } d.t = d.t || {}; d.clr = d.clr || {}; d.seen = d.seen || {}; return d; }
@@ -135,6 +136,24 @@ export function dbossUpdate(dt) {
   dbultUpdate(dt);
   V.t -= dt; if (V.t <= 0) { V.t = 0; dbossEnd(false, tt('play/dboss.12')); }
 }
+/** 땅에 떨어진 것 다 줍기: 음식·강화석·장비는 바로, 골드는 합계를 돌려줌(결과 카드 하나로) */
+function dbossSweep() { let g = 0; for (const d of G.drops) { if (d.gone) continue; if (d.kind === 'gold') g += d.amt; else pickup(d); d.gone = true; } G.drops = []; return g; }
+/** 보스가 있던 자리에서 금화가 쏟아져 희수에게 (그림만 — 골드는 이미 들어감). base 가 클수록 많이 */
+function dbossCoins(base, gold) {
+  const P = G.P, b = G.enemies.find(e => e.boss && e.dead) || P, n = 24 + Math.round(base / 250000);
+  for (let i = 0; i < n; i++) { spawnDrop('gold', null, 0, b.x, b.y - 10); const d = G.drops[G.drops.length - 1]; d.vz = rand(70, 170); d.vx *= rand(1.2, 3.4); d.vy *= rand(1.2, 3); d.wait = 0.55 + i / n * 0.45; }
+  word(b.x, b.y - (b.h || 30) - 14, '+' + fmtGold(gold) + 'G', '#ffd84a', 2);
+}
+/** 이긴 뒤 결과 창이 뜨기 전 1.5초: 보스가 사라지고 금화가 날아옴 (main.js frame 'dbossEnd') */
+export function dbossIdle(dt) {
+  updateFx(dt); const P = G.P; if (!P) return;
+  for (const e of G.enemies) if (e.dead) e.deadT -= dt; G.enemies = G.enemies.filter(e => !e.dead || e.deadT > 0);
+  let got = 0; for (const d of G.drops) {
+    d.t += dt; if (d.z > 0 || d.vz > 0) { d.vz -= 260 * dt; d.z += d.vz * dt; if (d.z <= 0) { d.z = 0; d.vz = Math.abs(d.vz) > 25 ? -d.vz * 0.4 : 0; } d.x += d.vx * dt; d.y += d.vy * dt; }
+    if (d.t > d.wait) { d.vx = d.vy = 0; moveToward(d, P.x, P.y - 8, 220 + (d.t - d.wait) * 600, dt); if (Math.hypot(P.x - d.x, P.y - 8 - d.y) < 8) { d.gone = true; got++; } }
+  }
+  if (got) { G.drops = G.drops.filter(d => !d.gone); DB.coin = (DB.coin || 0) + got; if (DB.coin >= 4) { DB.coin = 0; sfx('coin'); } }
+}
 export function dbossEnd(win, why) {
   const V = G.dboss; if (!V || V.over) return; V.over = true; INP.atk = false;
   const mates = partyMates(); if (V.party) partyEnd(win);
@@ -143,15 +162,16 @@ export function dbossEnd(win, why) {
   if (win) {
     G.boss = null; for (const o of G.enemies) if (!o.dead) { o.dead = true; o.deadT = 0.25; } G.projs = [];
     const first = !d.clr[V.id]; d.clr[V.id] = (d.clr[V.id] || 0) + 1;
-    const rw = [{ kind: 'gold', amount: def.reward.gold }, { kind: 'stones', amount: def.reward.stones + (first ? def.reward.first : 0) }];
-    pd.gold += def.reward.gold; pd.stones = (pd.stones || 0) + rw[1].amount;
+    const gold = def.reward.gold + dbossSweep(); // 12/24 보스·부하가 떨어뜨린 것까지 전부 (예전엔 전투가 바로 끝나서 땅에 떨어진 골드·음식이 사라졌음)
+    const rw = [{ kind: 'gold', amount: gold }, { kind: 'stones', amount: def.reward.stones + (first ? def.reward.first : 0) }];
+    pd.gold += gold; pd.stones = (pd.stones || 0) + rw[1].amount;
     const got = dbossRoll(pd, V.id, Math.random()); let gotHtml = '';
     if (got && ITEMS[got].rar === 6) { G.shake = 14; toast(tt('play/dboss.29', { name: ITEMS[got].name }), 'item r6'); }
     if (got) { const out = giveItem(got); gotHtml = `<div class="dbgot r${ITEMS[got].rar}"><img src="${itemURL(got)}" alt=""><b>${esc(ITEMS[got].name)}</b><small>${out === 'new' ? tt('play/dboss.13') : out === 'keep' ? tt('play/dboss.14') : tt('play/dboss.15')}</small></div>`; }
     else gotHtml = def.drop.imm ? tt('play/dboss.30', { v1: pctTxt(def.drop.imm), v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) }) : tt('play/dboss.16', { v1: Math.round(def.drop.myth * 100), v2: Math.round(def.drop.leg * 100) });
     body = tt('play/dboss.22', { used, v1: first ? tt('play/dboss.17') : '', gotHtml, v2: rewardCards(rw, true) });
     if (mates.length) body += tt('play/dboss.34', { v1: mates.map(esc).join(', ') });
-    sfx('lvl'); G.shake = 8; calcStats(); saveGame();
+    sfx('lvl'); G.shake = 8; calcStats(); saveGame(); dbossCoins(def.reward.gold, gold);
     $('#dbossResT').textContent = tt('play/dboss.18', { name: def.name });
   } else {
     saveGame(); const hp = G.boss && !G.boss.dead ? Math.max(0, G.boss.hp / G.boss.maxHp) : 0;
@@ -160,7 +180,7 @@ export function dbossEnd(win, why) {
   }
   $('#dbossResS').innerHTML = body;
   $('#dbossRes [data-dr="plaza"]').textContent = tt('play/dboss.26', { region: def.region }); // 12/10 돌돔인데 「에버랜드 광장으로」라고 나오던 것
-  setTimeout(() => { $('#dbossRes').hidden = false; }, win ? 900 : 300);
+  setTimeout(() => { $('#dbossRes').hidden = false; }, win ? 1500 : 300);
 }
 function dbossResAct(a) {
   const id = G.dboss ? G.dboss.id : DB.id, def = DUNGEONS[id];

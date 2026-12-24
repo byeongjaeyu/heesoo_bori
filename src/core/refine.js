@@ -21,16 +21,19 @@ export function xchPlan(pd, k) {
 const REF_OPT = {
   atkP: { n: tt('core/refine.1'), lo: 2, hi: 8 }, defP: { n: tt('core/refine.2'), lo: 2, hi: 8 }, hpP: { n: tt('core/refine.3'), lo: 3, hi: 10 },
   crit: { n: tt('core/refine.4'), lo: 1, hi: 4 }, critD: { n: tt('core/refine.5'), lo: 5, hi: 20 }, spdP: { n: tt('core/refine.6'), lo: 2, hi: 6 },
-  bossP: { n: tt('core/refine.7'), lo: 3, hi: 12 }, goldP: { n: tt('core/refine.8'), lo: 5, hi: 20 }, boriP: { n: tt('core/refine.9'), lo: 3, hi: 12 }
+  bossP: { n: tt('core/refine.7'), lo: 3, hi: 12 }, goldP: { n: tt('core/refine.8'), lo: 5, hi: 20 }
 };
+/** 없앤 옵션 「보리 공격」 (12/24 사용자 「보리장비에 붙은 보리공격이 의미가 있어? 그냥 공격력으로 바꿔도 될 거 같은데」 — 실제 세이브 4개로 재 보니 보리 몫이 전체 피해의 10~20%라
+ *  신화 여섯 줄이어도 +0~11%, 공격력 여섯 줄은 +37~70%). 예전 줄은 refUp 이 같은 등급·같은 자리의 공격력으로 바꿈 */
+const REF_BORI = { lo: 3, hi: 12 };
 /** 부위마다 붙을 수 있는 옵션 (12/22 사용자 「모든 장비에 공공공이면 무조건 이득 — 장비당 뜨는 옵션을 제한해줘」).
- *  공격력은 무기·장갑에만, 골드 획득은 신발·가방·보리 장난감에만. 같은 옵션 여러 줄(공공공)은 그 부위 안에서 그대로 가능.
+ *  공격력은 무기·장갑·보리 장비에만, 골드 획득은 신발·가방·보리 장난감에만. 같은 옵션 여러 줄(공공공)은 그 부위 안에서 그대로 가능.
  *  예전에 다른 부위에 붙은 줄은 효과 그대로 두고(소급 안 함) 다시 굴릴 때만 새 표로 나옴 — refOld */
 export const REF_POOL = {
   weapon: ['atkP', 'crit', 'critD', 'bossP'], glove: ['atkP', 'crit', 'critD', 'defP'], lens: ['crit', 'critD', 'bossP', 'hpP'],
   hat: ['crit', 'bossP', 'defP', 'hpP'], armor: ['bossP', 'defP', 'hpP', 'spdP'],
   shoes: ['spdP', 'goldP', 'defP', 'hpP'], bag: ['goldP', 'spdP', 'defP', 'hpP'],
-  bcloth: ['boriP', 'defP', 'hpP'], btoy: ['boriP', 'bossP', 'goldP']
+  bcloth: ['atkP', 'defP', 'hpP'], btoy: ['atkP', 'bossP', 'goldP']
 };
 export const refPool = it => REF_POOL[it.slot] || REF_POOL.weapon;
 /** 이 장비엔 이제 안 나오는 예전 옵션인지 */
@@ -44,7 +47,7 @@ export const REF_GRADE = [{ n: tt('core/refine.10'), p: 0.70, a: 0, b: 0.4 }, { 
 const REF_GRADE_V1 = [{ a: 0, b: 0.4 }, { a: 0.4, b: 0.7 }, { a: 0.7, b: 0.95 }, { a: 1, b: 1.5 }];
 const REF_COST = [50000, 100000, 200000, 400000, 800000, 1500000, 3000000];
 export const refLineN = it => it.rar <= 1 ? 1 : it.rar <= 3 ? 2 : 3;
-export const refOf = (pd, id) => (pd.ref && pd.ref[id]) || null;
+export const refOf = (pd, id) => { const r = (pd.ref && pd.ref[id]) || null; if (r) for (const l of r.lines || []) refUp(l); return r; };
 export const refCost = (pd, id) => { const it = ITEMS[id], r = refOf(pd, id), locks = r ? r.lines.filter(l => l.lk).length : 0; return REF_COST[Math.min(6, it.rar)] * (1 + locks); };
 export function refRoll(pool, used) {
   const ks = pool.filter(k => !used.includes(k)), k = ks[Math.floor(Math.random() * ks.length)], o = REF_OPT[k];
@@ -54,21 +57,21 @@ export function refRoll(pool, used) {
 }
 /** 예전 표로 뽑은 줄(x 없음)을 새 표로 한 번 올림 — 그 등급 안에서의 자리(비율)는 그대로, 값은 내려가지 않음 */
 export function refUp(l) {
-  if (!l || l.x) return; const o = REF_OPT[l.k], G1 = REF_GRADE_V1[l.g], G2 = REF_GRADE[l.g]; l.x = 1; if (!o || !G1 || !G2) return;
-  const f = (l.v - o.lo) / (o.hi - o.lo), t = Math.max(0, Math.min(1, (f - G1.a) / (G1.b - G1.a)));
-  l.v = Math.max(l.v, Math.round((o.lo + (o.hi - o.lo) * (G2.a + t * (G2.b - G2.a))) * 10) / 10);
+  if (!l) return; const o = l.k === 'boriP' ? REF_BORI : REF_OPT[l.k], G1 = REF_GRADE_V1[l.g], G2 = REF_GRADE[l.g];
+  if (!l.x) { l.x = 1; if (o && G1 && G2) { const f = (l.v - o.lo) / (o.hi - o.lo), t = Math.max(0, Math.min(1, (f - G1.a) / (G1.b - G1.a))); l.v = Math.max(l.v, Math.round((o.lo + (o.hi - o.lo) * (G2.a + t * (G2.b - G2.a))) * 10) / 10); } }
+  if (l.k === 'boriP') { const n = REF_OPT.atkP; l.k = 'atkP'; l.v = Math.round((n.lo + (l.v - o.lo) / (o.hi - o.lo) * (n.hi - n.lo)) * 10) / 10; } // 없앤 「보리 공격」 → 같은 자리의 공격력
 }
 /** 세이브의 모든 재련 줄을 새 표로 (loadGame) */
 export function refUpAll(pd) { for (const r of Object.values(pd.ref || {})) for (const l of (r && r.lines) || []) refUp(l); }
 /** 착용 장비의 추가 옵션 합계 */
 export function refSum(pd) {
   const s = {}; const ids = [...SLOTS.map(sl => pd.eq[sl]), ...(pd.boriJoined ? BSLOTS.map(sl => (pd.beq || {})[sl]) : [])];
-  for (const id of ids) { const r = id && refOf(pd, id); if (r) for (const l of r.lines) { refUp(l); s[l.k] = (s[l.k] || 0) + l.v; } } // 거래로 받은 예전 줄도 여기서 올림
+  for (const id of ids) { const r = id && refOf(pd, id); if (r) for (const l of r.lines) s[l.k] = (s[l.k] || 0) + l.v; } // 거래로 받은 예전 줄은 refOf 가 올림
   return s;
 }
 /** 자동 재련 목표 (기본: 아무 옵션 · 전설↑ · 최대 200번) */
 export const REF_AUTO_N = [50, 200, 1000];
-export const refAim = pd => Object.assign({ k: 'any', g: 2, n: 200 }, pd.refAim || {});
+export const refAim = pd => { const a = Object.assign({ k: 'any', g: 2, n: 200 }, pd.refAim || {}); if (a.k === 'boriP') a.k = 'atkP'; return a; };
 /** 잠그지 않은 줄 중 목표(옵션·최소 등급)에 맞는 줄 */
 export const refHit = (lines, aim) => (lines || []).find(l => !l.lk && l.g >= aim.g && (aim.k === 'any' || l.k === aim.k)) || null;
 export const refOptName = k => REF_OPT[k].n;
@@ -76,4 +79,4 @@ export const refOptName = k => REF_OPT[k].n;
 export const refFrac = l => { const o = REF_OPT[l.k]; return o ? clamp((l.v - o.lo) / ((o.hi - o.lo) * REF_GRADE[3].b), 0.04, 1) : 0; };
 /** 옵션 k 가 등급 g 로 나올 때 값 범위 */
 export const refRange = (k, g) => { const o = REF_OPT[k], G2 = REF_GRADE[g], r = f => Math.round((o.lo + (o.hi - o.lo) * f) * 10) / 10; return [r(G2.a), r(G2.b)]; };
-export const refLineTxt = l => `${REF_OPT[l.k].n} +${l.v}%`;
+export const refLineTxt = l => { refUp(l); return `${REF_OPT[l.k].n} +${l.v}%`; }; // 경매장·교환 목록은 서버가 준 줄이라 여기서도

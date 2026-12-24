@@ -27,7 +27,7 @@ export function updateDrops(dt) {
   }
   G.drops = G.drops.filter(d => !d.gone);
 }
-function pickup(d) {
+export function pickup(d) {
   const pd = G.pd, P = G.P;
   if (d.kind === 'gold') { pd.gold += d.amt; addText(P.x, P.y - 28, '+' + d.amt + 'G', 'gold'); sfx('coin'); }
   else if (d.kind === 'stone') { pd.stones = (pd.stones || 0) + d.amt; addText(P.x, P.y - 32, tt('play/drops.1') + d.amt, 'mana'); sfx('ding'); }

@@ -118,7 +118,7 @@ test('재련 부위별 옵션 (12/22): 붙는 옵션·부위 표가 보임 · �
   const r = await page.evaluate(() => ({ n: G.pd.ref.aurorabag.n, ks: G.pd.ref.aurorabag.lines.map(l => l.k), pool: REF_POOL.bag })); expect(r.n).toBe(4); expect(r.ks[0]).toBe('atkP'); expect(r.ks.slice(1).every(k => r.pool.includes(k))).toBe(true);
   // 한 번 굴린 뒤엔 안 물어봄
   await page.locator('.refc > [data-m="refine"]').click(); await expect(page.locator('#confirm')).toBeHidden(); expect(await page.evaluate(() => G.pd.ref.aurorabag.n)).toBe(5); await forgeDoneWait(page); await forgeClose(page);
-  await page.locator('.refmap summary').click(); await expect(page.locator('.refmap p')).toHaveCount(9); await expect(page.locator('.refmap i.on')).toHaveCount(4);
+  await page.locator('.refmap summary').click(); await expect(page.locator('.refmap p')).toHaveCount(8); await expect(page.locator('.refmap i.on')).toHaveCount(4);
   const m = await page.evaluate(() => { const c = document.querySelector('.eqdet').getBoundingClientRect(), d = document.querySelector('.refmap').getBoundingClientRect(), a = document.querySelector('.refauto').getBoundingClientRect(), i = [...document.querySelectorAll('.refmap i')].every(e => e.getBoundingClientRect().right <= d.right - 6); return [d.top - a.bottom, d.left - c.left, c.right - d.right, c.bottom - d.bottom, i]; });
   expect(m[0]).toBeGreaterThanOrEqual(8); expect(m[1]).toBeGreaterThanOrEqual(10); expect(m[2]).toBeGreaterThanOrEqual(10); expect(m[3]).toBeGreaterThanOrEqual(8); expect(m[4]).toBe(true);
   await page.locator('.refmap').scrollIntoViewIfNeeded(); await page.screenshot({ path: 'test-results/refmap.png' });

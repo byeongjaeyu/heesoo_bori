@@ -95,10 +95,12 @@ function awayUse(pd, sec) {
   if (AUTO_BETA.free) return sec;
   const left = autoLeft(); sec = Math.min(sec, left); let s = sec; const a = Math.min(pd.auto.left, s); pd.auto.left -= a; s -= a; pd.autoBonus = Math.max(0, (pd.autoBonus || 0) - s); return sec;
 }
+/** 화면 꺼진 동안 자동사냥 골드 한 번 최대 (서버 한도와 따로 — 12/24 서버 한도를 올릴 때 이 값은 그대로 둠) */
+const AWAY_GOLD = 40000000;
 function awayGrant(pd, sec, kph, z, inGame) {
   sec = awayUse(pd, Math.min(IDLE_MAX, sec)); const r = idleCalc(pd, sec, kph, ZONES[z] ? z : curZone(pd), AWAY_STONE);
-  // 서버 세이브 검사 한도(RULES.save 기본값)의 80%를 넘지 않게 — 넘으면 세이브가 거절돼서 통째로 되돌아감
-  r.gold = Math.min(r.gold, Math.floor(RULES.save.gold[0] * 0.8)); r.stones = Math.min(r.stones, Math.floor(RULES.save.stones[0] * 0.8));
+  // 골드는 한 번에 AWAY_GOLD 까지. 강화석·각성은 서버 세이브 검사 한도(RULES.save 기본값)의 80%를 넘지 않게 — 넘으면 세이브가 거절돼서 통째로 되돌아감
+  r.gold = Math.min(r.gold, AWAY_GOLD); r.stones = Math.min(r.stones, Math.floor(RULES.save.stones[0] * 0.8));
   if (pd.lv >= MAX_LV) { let cap = -(pd.xp || 0); for (let i = 0; i < Math.floor(RULES.save.aw[0] * 0.8); i++) cap += awkNeed((pd.aw || 0) + i); r.xp = Math.max(0, Math.min(r.xp, cap)); } // 각성도 한도 80%까지
   pd.gold += r.gold; pd.stones = (pd.stones || 0) + r.stones; pd.stats.kills = (pd.stats.kills || 0) + r.kills; dailyAdd('kill', r.kills);
   r.cards = cardAway(pd, ZONES[z] ? z : curZone(pd), r.kills); // 몬스터 카드 (화면 꺼진 몫은 절반)

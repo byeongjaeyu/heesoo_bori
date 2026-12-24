@@ -93,7 +93,7 @@ regDungeon({
   desc: tt('chapters/dg5.29'),
   // 4인 기준 능력치 · 공격은 최대 HP 비례(pct: 기본 한 대 = 최대 HP 8%) — 12/14 시뮬레이션은 CLAUDE.md 참고
   stat: { hp: 90000000, atk: 3600, def: 220, pct: 0.08 },
-  reward: { gold: 1000000, stones: 300, first: 1000 },
+  reward: { gold: 3000000, stones: 300, first: 1000 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
   drop: { imm: 0.005, myth: 0.01, leg: 0.04 }, // 12/15 불멸 0.5% (4번 < 5번 < 6번)
   story: DG5_STORY,

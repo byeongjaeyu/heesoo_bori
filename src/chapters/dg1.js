@@ -86,7 +86,7 @@ regDungeon({
   desc: tt('chapters/dg1.25'),
   // 4인 기준 능력치 (레벨 30 희수: HP 약 1,500 · 공격 약 200 · 방어 약 130 · 초당 피해 약 1,200 → 4명 약 3분)
   stat: { hp: 800000, atk: 480, def: 60 },
-  reward: { gold: 150000, stones: 50, first: 200 },
+  reward: { gold: 500000, stones: 50, first: 200 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (12/10 사용자 「드롭률 너무 높아」: 4%·16% + 첫 클리어 확정 → 1%·4%) */
   drop: { myth: 0.01, leg: 0.04 },
   story: DG1_STORY,

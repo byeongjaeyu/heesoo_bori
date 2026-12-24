@@ -32,11 +32,11 @@ describe('장비 재련', () => {
     const ks = pd.ref.starstick.lines.map(l => l.k); expect(new Set(ks).size).toBe(1);
     const st1 = g.G.st.atk; pd.ref.starstick.lines = [{ k: 'atkP', v: 10, g: 2, x: 1 }, { k: 'atkP', v: 10, g: 2, x: 1 }, { k: 'atkP', v: 10, g: 2, x: 1 }]; g.calcStats(); expect(g.refSum(pd).atkP).toBe(30); expect(g.G.st.atk).toBeGreaterThan(st1);
   });
-  test('부위별 옵션 (12/22): 공격력은 무기·장갑, 골드는 신발·가방·보리 장난감 — 굴려도 그 부위 옵션만 · 공공공은 그대로 가능 · 예전 옵션은 유지', () => {
+  test('부위별 옵션 (12/22): 공격력은 무기·장갑·보리 장비, 골드는 신발·가방·보리 장난감 — 굴려도 그 부위 옵션만 · 공공공은 그대로 가능 · 예전 옵션은 유지', () => {
     expect(Object.keys(g.REF_POOL).sort()).toEqual([...g.SLOTS, ...g.BSLOTS].sort());
     for (const sl of g.SLOTS) { expect(g.REF_POOL[sl]).toHaveLength(4); expect(new Set(g.REF_POOL[sl]).size).toBe(4); }
     for (const k of g.REF_KEYS) expect(g.refSlotsOf(k).length, k).toBeGreaterThan(0);
-    expect(g.refSlotsOf('atkP')).toEqual(['weapon', 'glove']); expect(g.refSlotsOf('goldP')).toEqual(['shoes', 'bag', 'btoy']);
+    expect(g.refSlotsOf('atkP')).toEqual(['weapon', 'glove', 'bcloth', 'btoy']); expect(g.REF_KEYS).not.toContain('boriP'); expect(g.refSlotsOf('goldP')).toEqual(['shoes', 'bag', 'btoy']);
     const pick = sl => Object.keys(g.ITEMS).find(id => g.ITEMS[id].slot === sl && !g.ITEMS[id].start && g.ITEMS[id].rar >= 4);
     for (const sl of [...g.SLOTS, ...g.BSLOTS]) {
       const id = pick(sl), pd = fresh({ lv: 50, gold: 1e12, boriJoined: true }); pd.inv[id] = 1; const seen = new Set();
@@ -65,6 +65,14 @@ describe('장비 재련', () => {
     g.refUp(L[0]); expect(L[0].v).toBe(11); // 두 번 안 올림
     const pd = fresh({ lv: 50 }); pd.inv.starstick = 1; pd.eq.weapon = 'starstick'; pd.ref = { starstick: { n: 1, lines: [{ k: 'critD', v: 18.25, g: 2 }] } }; g.calcStats();
     expect(pd.ref.starstick.lines[0]).toMatchObject({ v: 25.7, x: 1 }); // 장착 장비는 calcStats 에서도 올림(거래로 받은 예전 줄)
+  });
+  test('없앤 옵션 「보리 공격」 (12/24)은 같은 등급·같은 자리의 공격력으로 — 세이브·거래로 받은 줄·경매장 글·자동 재련 목표 모두', () => {
+    const G2 = g.REF_GRADE, id = 'toy_carp', pd = fresh({ lv: 50, boriJoined: true }); pd.inv[id] = 1; pd.beq.btoy = id; g.calcStats(); const a0 = g.G.st.atk, b0 = g.G.st.boriMul;
+    pd.ref = { [id]: { n: 1, lines: [{ k: 'boriP', v: 25.5, g: 3, x: 1, lk: 1 }, { k: 'boriP', v: 3, g: 0, x: 1 }, { k: 'boriP', v: 16.5, g: 3 }] } }; g.calcStats();
+    const L = pd.ref[id].lines; expect(L.map(l => l.k)).toEqual(['atkP', 'atkP', 'atkP']); expect(L[0]).toMatchObject({ v: 17, g: 3, lk: 1 }); expect(L[1].v).toBe(2); expect(L[2].v).toBe(17);
+    for (const l of L) { expect(l.v).toBeGreaterThanOrEqual(2 + 6 * G2[l.g].a - 0.05); expect(l.v).toBeLessThanOrEqual(2 + 6 * G2[l.g].b + 0.05); }
+    expect(g.G.st.atk).toBeGreaterThan(a0 * 1.3); expect(g.G.st.boriMul).toBeCloseTo(b0, 5); // 보리 장비 자체의 보리 공격은 그대로
+    expect(g.refLineTxt({ k: 'boriP', v: 12, g: 2, x: 1 })).toBe('공격력 +8%'); pd.refAim = { k: 'boriP', g: 2, n: 50 }; expect(g.refAimIt(pd, g.ITEMS[id]).k).toBe('atkP');
   });
   test('골드 부족하면 안 됨, 시작 장비는 재련 불가', () => {
     const pd = fresh({ gold: 10 }); pd.inv.starstick = 1; pd.eq.weapon = 'starstick';

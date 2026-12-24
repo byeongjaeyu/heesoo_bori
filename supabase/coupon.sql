@@ -93,7 +93,7 @@ end $$;
 create or replace function public.hb_coupon_make(p_code text, p_name text, p_rewards jsonb, p_src text default '', p_max int default null, p_days numeric default null, p_min_lv int default 1, p_new_days int default null)
 returns text language plpgsql security definer set search_path = public as $$
 declare k text := hb_coupon_norm(p_code); r jsonb; kd text; rr int; sl text; l jsonb;
-  pool jsonb := '{"weapon":["atkP","crit","critD","bossP"],"glove":["atkP","crit","critD","defP"],"lens":["crit","critD","bossP","hpP"],"hat":["crit","bossP","defP","hpP"],"armor":["bossP","defP","hpP","spdP"],"shoes":["spdP","goldP","defP","hpP"],"bag":["goldP","spdP","defP","hpP"],"bcloth":["boriP","defP","hpP"],"btoy":["boriP","bossP","goldP"]}'; -- 부위별 재련 옵션 (core/refine.js REF_POOL)
+  pool jsonb := '{"weapon":["atkP","crit","critD","bossP"],"glove":["atkP","crit","critD","defP"],"lens":["crit","critD","bossP","hpP"],"hat":["crit","bossP","defP","hpP"],"armor":["bossP","defP","hpP","spdP"],"shoes":["spdP","goldP","defP","hpP"],"bag":["goldP","spdP","defP","hpP"],"bcloth":["atkP","defP","hpP"],"btoy":["atkP","bossP","goldP"]}'; -- 부위별 재련 옵션 (core/refine.js REF_POOL)
 begin
   if length(k) < 2 then raise exception '코드는 두 글자 이상'; end if;
   if jsonb_typeof(p_rewards) <> 'array' or jsonb_array_length(p_rewards) = 0 then raise exception '보상이 없음'; end if;

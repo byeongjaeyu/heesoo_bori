@@ -36,7 +36,7 @@ import { plazaBoot } from './net/plaza.js';
 import { renderCut, renderTitle, updateCut } from './story/story.js';
 import { e2Frame, e2RenderMenuBg } from './minigame/ep2core.js';
 import { tt } from './sys/i18n.js';
-import { dbossBoot } from './play/dboss.js';
+import { dbossBoot, dbossIdle } from './play/dboss.js';
 import { walkBoot } from './play/walk.js';
 import { notesBoot } from './features/notes.js';
 import { stepsBoot } from './features/steps.js';
@@ -74,6 +74,7 @@ function frame(now) {
         } else G.time += dt;
         if (G.world) renderGame(); updateHUD(); break;
       }
+      case 'dbossEnd': G.time += dt; dbossIdle(dt); if (G.world) drawField(); INP.act.clear(); break; // 던전을 끝낸 뒤: 금화가 쏟아져 날아옴
       case 'dead': G.time += dt; updateFx(dt); updateCam(dt); renderGame(); updateHUD(); INP.act.clear(); break;
       default: G.time += dt; if (G.world) drawField(); INP.act.clear(); break;
     }

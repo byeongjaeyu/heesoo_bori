@@ -87,7 +87,7 @@ regDungeon({
   desc: tt('chapters/dg9.31'),
   // 4인 기준 능력치 · 공격은 최대 HP 비례(pct: 기본 한 대 = 최대 HP 12%)
   stat: { hp: 185000000, atk: 6000, def: 380, pct: 0.12 },
-  reward: { gold: 1800000, stones: 540, first: 1800 },
+  reward: { gold: 7000000, stones: 540, first: 1800 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (불멸 없음) */
   drop: { myth: 0.01, leg: 0.04 },
   story: DG9_STORY,

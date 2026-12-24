@@ -528,7 +528,7 @@ begin
         from public.hb_escrow where owner = u and created_at >= prev.updated_at;
       -- 남은 한도(bud): 기본값까지 쌓이고 시간당 채워짐 → 늘어난 만큼 깎임 (11/30: 예전엔 저장마다 기본값이 새로 생겨서 1분마다 조금씩 올리면 통과)
       bd := coalesce(prev.bud, '{}'::jsonb);
-      bG := least(50000000, coalesce((bd ->> 'g')::numeric, 50000000) + 30000000 * h);
+      bG := least(200000000, coalesce((bd ->> 'g')::numeric, 200000000) + 100000000 * h);
       bS := least(20000, coalesce((bd ->> 's')::numeric, 20000) + 5000 * h);
       bW := least(30, coalesce((bd ->> 'w')::numeric, 30) + 15 * h);
       bL := least(5, coalesce((bd ->> 'l')::numeric, 5) + 15 * h);

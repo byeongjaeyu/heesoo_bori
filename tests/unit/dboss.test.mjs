@@ -266,3 +266,12 @@ describe('운명 등급 (12/18)', () => {
     expect(g.fatePlan(pd, 'pv_ring').why).toBe('done');
   });
 });
+
+describe('던전 골드 (12/24)', () => {
+  test('첫 던전 50만 ~ 열 번째 800만, 뒤로 갈수록 많음 · 하루에 다 돌아도 서버 세이브 검사 기본 한도 안', () => {
+    const D = Object.values(g.DUNGEONS).sort((a, b) => a.ch - b.ch), base = D.map(d => d.reward.gold); expect(base[0]).toBe(500000); expect(base[base.length - 1]).toBe(8000000);
+    for (let i = 1; i < base.length; i++) expect(base[i]).toBeGreaterThan(base[i - 1]);
+    let day = 0; for (const d of D) { g.G.dboss = { L: d.L }; const m = g.loopMul().gold; g.G.dboss = null; day += d.tries * (d.reward.gold + g.MONS[d.boss].gold[1] * m * 2.5); } // 골드 획득 +150% 까지 붙은 희수
+    expect(day).toBeLessThan(g.RULES.save.gold[0]);
+  });
+});
