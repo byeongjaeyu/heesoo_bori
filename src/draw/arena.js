@@ -26,14 +26,14 @@ export function buildArena(bw, bh) {
   };
   let n = 0;
   for (let y = 6; y < my0 - 24; y += 13) for (let x = (n++ % 2) * 7 - 2; x < GW + 6; x += 14) seat(Math.round(x + arR(n, x) * 2), y, n * 97 + x, false);
-  for (let y = my0 - 10; y < my1 + 10; y += 14) for (const side of [-1, 1]) for (let k = 0; k < 6; k++) { const x = side < 0 ? mx0 - 26 - k * 14 : mx1 + 26 + k * 14; seat(Math.round(x + ((y / 14) % 2) * 5), Math.round(y), y * 3 + k * 7 + side, false); }
+  for (let y = my0 - 10; y < my1 + 10; y += 14) for (const side of [-1, 1]) for (let k = 0; k < 6; k++) { const x = side < 0 ? mx0 - 21 - k * 14 : mx1 + 21 + k * 14; seat(Math.round(x - side * ((y / 14) % 2) * 5), Math.round(y), y * 3 + k * 7 + side, false); }
   for (let y = my1 + 34; y < GH + 8; y += 14) for (let x = (n++ % 2) * 7 - 2; x < GW + 6; x += 15) seat(Math.round(x + arR(n, x) * 2), y, n * 131 + x, true);
   g.fillStyle = 'rgba(24,10,38,0.5)'; g.fillRect(0, 0, GW, GH); // 관중석은 어둡게 — 링이 눈에 들어오게
   // 링 옆면(두께) + 바닥
   pRect(g, mx0 - 5, my0 - 5, mx1 - mx0 + 10, my1 - my0 + 30, OK); pRect(g, mx0 - 4, my1 + 2, mx1 - mx0 + 8, 21, '#c0407a'); pRect(g, mx0 - 4, my1 + 2, mx1 - mx0 + 8, 3, '#ff9ccb');
   for (let i = 0; i < Math.floor((mx1 - mx0) / 22); i++) { const x = mx0 + 11 + i * 22, y = my1 + 14; if (i % 2) { pCirc(g, x - 2, y - 1, 2, '#ffd1e6'); pCirc(g, x + 2, y - 1, 2, '#ffd1e6'); pRect(g, x - 3, y, 7, 1, '#ffd1e6'); pRect(g, x - 2, y + 1, 5, 1, '#ffd1e6'); pRect(g, x - 1, y + 2, 3, 1, '#ffd1e6'); pRect(g, x, y + 3, 1, 1, '#ffd1e6'); } else pRect(g, x - 1, y - 1, 3, 3, '#ff7ab8'); }
   pRect(g, mx0 - 4, my0 - 4, mx1 - mx0 + 8, my1 - my0 + 6, '#ff7ab8'); pRect(g, mx0 - 1, my0 - 1, mx1 - mx0 + 2, my1 - my0 + 2, OK);
-  for (let y = my0; y < my1; y++) for (let x = mx0; x < mx1; x += 12) { const v = (Math.floor(x / 12) + Math.floor(y / 12)) % 2, l = x < cx; g.fillStyle = l ? (v ? '#ffeef4' : '#fff6f0') : (v ? '#eaf3ff' : '#f4f8ff'); g.fillRect(x, y, Math.min(12, mx1 - x), 1); }
+  for (let y = my0; y < my1; y++) for (let x = mx0; x < mx1; x += 12) { const v = (Math.floor(x / 12) + Math.floor(y / 12)) % 2, l = x < cx; const w = Math.min(12, mx1 - x), L = l ? Math.min(w, Math.ceil(cx - x)) : 0; if (L) { g.fillStyle = v ? '#ffeef4' : '#fff6f0'; g.fillRect(x, y, L, 1); } if (w > L) { g.fillStyle = v ? '#eaf3ff' : '#f4f8ff'; g.fillRect(x + L, y, w - L, 1); } }
   // 코너 색 + 가운데 원·선
   const tri = (x, y, dx, dy, c) => { for (let i = 0; i < 26; i++) { g.fillStyle = c; g.fillRect(dx > 0 ? x : x - (26 - i), y + dy * i, 26 - i, 1); } };
   tri(mx0, my0, 1, 1, 'rgba(255,122,184,0.45)'); tri(mx0, my1 - 1, 1, -1, 'rgba(255,122,184,0.45)'); tri(mx1, my0, -1, 1, 'rgba(94,160,255,0.45)'); tri(mx1, my1 - 1, -1, -1, 'rgba(94,160,255,0.45)');

@@ -60,10 +60,10 @@ export function setTitlePd(pd) { TITLE_PD = pd; }
 /** 로비 오른쪽 버튼 줄(패키지·보상함)은 프로필 아래, 로고는 그 줄과 안 겹치게 글자 크기를 줄임 */
 function titleLayout() {
   if (FORCE_EASY || $('#title').hidden) return;
-  const top0 = $('#title').getBoundingClientRect().top, tb = $('#tbar').getBoundingClientRect().bottom - top0;
+  const T0 = $('#title'), tr = T0.getBoundingClientRect(), z = tr.width / T0.offsetWidth || 1, tb = ($('#tbar').getBoundingClientRect().bottom - tr.top) / z; // z = 큰 화면 확대(--uz). 옛 브라우저는 잰 값이 이미 나눠져 있어서 1
   const R0 = $('#tsideR'); R0.style.transform = ''; R0.classList.remove('tight'); R0.style.top = Math.round(tb + 8) + 'px';
   { const h1 = $('.ttl h1'); h1.style.fontSize = ''; const lr = h1.getBoundingClientRect(), cx = lr.left + lr.width / 2, rr = R0.getBoundingClientRect();
-    const room = (R0.children.length ? Math.min(rr.left - cx, cx - (innerWidth - rr.right)) : innerWidth / 2 - 10) - 6, half = lr.width / 2;
+    const room = (R0.children.length ? Math.min(rr.left - cx, cx - (tr.width - rr.right)) : tr.width / 2 - 10) - 6, half = lr.width / 2;
     if (half > room && room > 20) h1.style.fontSize = (parseFloat(getComputedStyle(h1).fontSize) * room / half).toFixed(1) + 'px'; }
   // 오른쪽 줄이 아래 모험 카드에 닿으면 작게, 그래도 넘치면 비율로 줄임
   const lim = $('#tbtns').getBoundingClientRect().top - 6;

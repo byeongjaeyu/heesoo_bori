@@ -540,9 +540,11 @@ body.inCut :is(#hud,#ctrl,#keyHint,#plazaUI,#plazaList,#momTalk,#dadTalk,#doorGo
   body:has(#dlg:not([hidden])) #keyHint { display: none }
   #keyHint b { color: #ffd84a; margin-right: 4px }
 }
-@media (pointer: fine) and (min-width: 900px) and (min-height: 600px) { .guiding #toasts{top:266px} .guiding:has(#guide .ggo) #toasts{top:324px} #moveHint{left:26%;bottom:150px} }
-@media (pointer: fine) and (min-width: 1600px) and (min-height: 1000px) { .guiding #toasts{top:308px} .guiding:has(#guide .ggo) #toasts{top:376px} }
-@media (pointer: fine) and (min-width: 1600px) and (min-height: 1000px) { #hud, #ctrl { zoom: 1.5 } #plazaUI { zoom: 1.3 } }
+@media (pointer: fine) and (min-width: 900px) and (min-height: 600px) { #toasts { zoom: 1.3 } #moveHint{left:26%;bottom:150px} }
+@media (pointer: fine) and (min-width: 1600px) and (min-height: 900px) { #hud, #ctrl, #toasts { zoom: 1.5 } #plazaUI { zoom: 1.3 } }
+/* 태블릿(손가락·큰 화면): 휴대폰 크기 그대로라 버튼이 작았음 (12/24) */
+@media (pointer: coarse) and (min-width: 700px) and (min-height: 600px) { #hud, #ctrl, #toasts { zoom: 1.25 } #plazaUI { zoom: 1.2 } }
+@media (pointer: coarse) and (min-width: 1000px) and (min-height: 900px) { #hud, #ctrl, #toasts { zoom: 1.45 } #plazaUI { zoom: 1.35 } }
 
 /* 한계 돌파 */
 .card.enh.brk{background:linear-gradient(135deg,#fff6d0,#ffe0f0)}.card.enh.brk .nm{color:#a8224c}
@@ -1207,3 +1209,45 @@ body.inCut #cardpop{display:none}
 .volr input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border:2px solid #2b1b24;border-radius:7px;background:#ffd84a;box-shadow:0 2px 0 #2b1b24}
 .volr input::-moz-range-thumb{width:18px;height:18px;border:2px solid #2b1b24;border-radius:7px;background:#ffd84a}
 #menu .info + .volbox,#menu h3 + .volbox{margin-top:6px}
+
+/* ===== 큰 화면·낮은 화면 정리 (12/24 사용자 「PC·태블릿에서 화면 깨지거나 넘어가거나 안 보이는 것」) =====
+   --uz = 창·로비 확대 배율. 큰 모니터에서 창이 우표만 하던 것 → 화면에 맞춰 키움. V2 는 자기 디자인이라 안 건드림 */
+:root{--uz:1}
+@media (min-width:700px) and (min-height:900px){:root{--uz:1.15}}
+@media (min-width:1500px) and (min-height:860px){:root{--uz:1.25}}
+@media (min-width:2200px) and (min-height:1150px){:root{--uz:1.55}}
+@media (min-width:3000px) and (min-height:1600px){:root{--uz:2.1}}
+body:not(.v2) .ovl>:is(.panel,.dbox){zoom:var(--uz);max-height:min(820px,calc((100vh - var(--sat) - var(--sab) - 20px)/var(--uz)))}
+@supports (height:1dvh){body:not(.v2) .ovl>:is(.panel,.dbox){max-height:min(820px,calc((100dvh - var(--sat) - var(--sab) - 20px)/var(--uz)))}}
+body:not(.v2) .ovl>.dbox:not(.notesbox){overflow-y:auto} /* 창이 화면보다 길면 안에서 넘겨 봄 — 예전엔 위아래가 잘리고 「닫기」가 화면 밖이었음 */
+body:not(.v2) .pvpanel{overflow-y:auto}
+body:not(.v2) :is(#dlg,#skip,#banner,#cardpop,#duelMsg){zoom:var(--uz)}
+/* 로비: 프로필 카드·시트·아래 탭이 화면 끝까지 늘어나던 것 */
+body:not(.v2) #title{zoom:var(--uz)}
+@media (min-width:700px){
+  body:not(.v2) #title .tprof{flex:0 1 400px}body:not(.v2) #title .tgear{margin-left:auto}
+  body:not(.v2) .tsh-box{width:100%;max-width:720px;margin:0 auto}
+  body:not(.v2) .tnav{justify-content:center}body:not(.v2) .tnv{max-width:150px}
+  body:not(.v2) #plazaBar{max-width:760px;margin:0 auto}
+}
+/* 출석: 옆으로 숨어 있던 5~7일 칸을 두 줄로 */
+body:not(.v2) .attrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+body:not(.v2) .attc{min-height:66px}body:not(.v2) .attc:last-child{grid-column:span 2}
+/* 낮은 화면(눕힌 휴대폰·작은 창) */
+@media (max-height:560px){
+  body:not(.v2) #endScr{justify-content:flex-start;overflow-y:auto}body:not(.v2) #endScr>:first-child{margin-top:auto}body:not(.v2) #endScr>:last-child{margin-bottom:auto}
+  body:not(.v2) #endScr h1{font-size:34px}body:not(.v2) #endScr h2{margin:2px 0 8px}body:not(.v2) #endScr .est{padding:6px 14px;margin-bottom:8px;line-height:1.55;flex:none}
+}
+@media (max-height:500px){
+  body:not(.v2) #bossBar{width:clamp(180px,calc(100vw - 540px),380px)}
+}
+@media (max-height:500px) and (min-width:600px){
+  body:not(.v2) #title:not(.big) .tbtns{align-self:flex-end;width:min(46vw,380px);margin-right:78px}
+  body:not(.v2) #title:not(.big) .ttl{align-self:flex-start;margin-left:max(12px,calc(24vw - 110px))}body:not(.v2) #title:not(.big) .ttl h1{font-size:30px}
+}
+/* PvP 등장 장면: 넓은 화면에서 두 희수가 양 끝에 붙어 있던 것 */
+@media (min-aspect-ratio:1/1){.vsc{justify-content:center}.vsc img{height:min(46vh,30vw,520px)}.vsc.l{padding:20px max(84px,9vw) 40px 16px}.vsc.r{padding:20px 16px 40px max(84px,9vw)}.vsn b{font-size:clamp(22px,2.9vw,52px)}}
+@media (min-width:1500px) and (min-height:860px){.vsn small{font-size:19px}.vsn span{font-size:22px}.vsx{font-size:140px}.vsf{font-size:19px}#duelHud{zoom:1.7}}
+body:not(.v2) #endScr{zoom:var(--uz)}
+/* 장비 알림: 등급 글자색이 바탕색과 비슷해서 초월·전설 알림 글이 안 보이던 것 (12/24) */
+.toast.item{color:#fff}
