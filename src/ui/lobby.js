@@ -244,7 +244,7 @@ export function showDeath() {
   tick(); G.reviveTimer = setInterval(() => { if (G.state !== 'dead' || $('#death').hidden) { clearInterval(G.reviveTimer); return; } if (--n <= 0) { clearInterval(G.reviveTimer); $('#death').hidden = true; respawn(); } else tick(); }, 1000);
 }
 function showEnd() {
-  G.state = 'end'; $('#endScr h2').textContent = tt('ui/lobby.29'); const s = G.pd.stats; showHUD(false);
+  G.state = 'end'; $('#endScr h1').textContent = tt('play/chapter-flow.6', { c: 1 }); $('#endScr h2').textContent = tt('ui/lobby.29'); const s = G.pd.stats; showHUD(false);
   $('#endStats').innerHTML = tt('ui/lobby.30', { lv: G.pd.lv, kills: s.kills, ults: s.ults, eaten: s.eaten, deaths: s.deaths, v1: fmtTime(s.time) });
   $('#endBtns').innerHTML = tt('ui/lobby.39', { v1: G.pd.cleared + 1, v2: G.pd.cleared >= 2 ? tt('ui/lobby.31') : (G.pd.cleared >= 1 ? tt('ui/lobby.32') : '') });
   $('#endScr').hidden = false;

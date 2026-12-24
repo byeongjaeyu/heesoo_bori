@@ -28,6 +28,7 @@
  "play/chapter-flow.3": "🎉 Ch.{c} Run {cleared} cleared! Auto-hunt starts Run {v1}",
  "play/chapter-flow.4": "Final level <b>Lv.{lv}</b>{v1}<br>Monsters defeated <b>{v2}</b>",
  "play/chapter-flow.5": "<button class=\"btn pk\" id=\"eAgain\">Start Ch.{c} Run {v1}<small>{again}</small></button><button class=\"btn wh\" id=\"eTitle\">To Lobby</button>",
+ "play/chapter-flow.6": "Ch.{c} Clear!",
  "play/drops.1": "Enhance Stones +",
  "play/drops.2": "Got {name}! Premium stamina food",
  "play/drops.3": "Bori",

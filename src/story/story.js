@@ -15,9 +15,7 @@ import { DLG, dialog, dlgAuto } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { drawLobbyPair } from '../ui/lobbyact.js';
 import { sceneryBack } from '../draw/scenery.js';
-import { frame10 } from '../draw/ch10fx.js';
 import { cutProps, noteCard } from '../draw/cutprop.js';
-import { TITLE_PD } from '../ui/lobby.js';
 import { e2DrawActors, e2DrawLake } from '../minigame/ep2story.js';
 import { tt } from '../sys/i18n.js';
 
@@ -106,7 +104,7 @@ export function renderTitle() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   const CS = cutScale(), SW = cv.width / CS, SH = cv.height / CS; ctx.setTransform(CS, 0, 0, CS, 0, 0);
   const mid = Math.round(SW / 2), gy = Math.round(SH * 0.56), T = G.time;
-  drawPark(SW, SH, mid, gy, 0, false, T); { const pd = G.pd || TITLE_PD; if (pd && pd.ch10 && pd.ch10.cleared) frame10(mid - Math.min(62, SW * 0.36), gy + 10, T); } // 10장을 깨면 백 번째 사진이 걸림
+  drawPark(SW, SH, mid, gy, 0, false, T);
   const k = FORCE_EASY ? 1 : 1.5; ctx.setTransform(CS * k, 0, 0, CS * k, CS * mid * (1 - k), CS * (gy + 12) * (1 - k)); // 로비: 희수·보리 크게
   drawLobbyPair(mid, gy + 12, CS, k, CS * mid * (1 - k), CS * (gy + 12) * (1 - k)); // 몇 초마다 한 동작씩 · 누르면 반응 (ui/lobbyact.js)
 }

@@ -51,6 +51,7 @@
  "play/chapter-flow.3": "🎉 {c}장 {cleared}회차 클리어! 자동사냥으로 {v1}회차 시작",
  "play/chapter-flow.4": "최종 레벨 <b>Lv.{lv}</b>{v1}<br>처치한 몬스터 <b>{v2}</b>마리",
  "play/chapter-flow.5": "<button class=\"btn pk\" id=\"eAgain\">{c}장 {v1}회차 시작<small>{again}</small></button><button class=\"btn wh\" id=\"eTitle\">로비로</button>",
+ "play/chapter-flow.6": "{c}장 끝!",
  "play/dboss.1": "<div class=\"dbsec\"><b>도전 조건</b><ul class=\"dbcond\"><li class=\"{v1}\">레벨 {lv} 이상 (지금 Lv.{lv2}{v2})</li>{v5}<li class=\"{v3}\">오늘 남은 도전 {left}/{tries}번</li><li>제한 시간 {v4}분 · 자동사냥 불가 · 혼자서도 파티(2~4명)로도 도전</li></ul></div>",
  "play/dboss.2": "<div class=\"dbsec\"><b>보상</b><p>매번 골드 {v1} · 강화석 {stones} · 처음 클리어 강화석 {first}</p><p>세트 장비 확률: 신화 {v2}% · 전설 {v3}%</p></div>",
  "play/dboss.3": "클리어 {clr}번",

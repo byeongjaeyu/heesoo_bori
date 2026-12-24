@@ -48,7 +48,7 @@ test('10장: 하나 둘 셋(멈추면 찰칵·움직이면 흔들림·밖이면 
   expect(sun[0]).toBe(0); expect(sun[1]).toBeGreaterThan(0);
 });
 
-test('10장 마지막 보스: 망한 사진을 주우면 1~9장 보스가 도와줌 · 절반부터 보정 희수(내 직업 기술 이름) · 보리가 짖음 · 다시 하면 1단계부터 · 깨면 로비에 액자', async ({ page }) => {
+test('10장 마지막 보스: 망한 사진을 주우면 1~9장 보스가 도와줌 · 절반부터 보정 희수(내 직업 기술 이름) · 보리가 짖음 · 다시 하면 1단계부터 · 깨면 「10장 끝!」', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, Object.assign({}, SAVE, { job: 'career', ch10: { zone: 40, cleared: 0, intro: 1, seen: { 38: 1, 39: 1, 40: 1, fake: 1 } } }));
@@ -62,10 +62,11 @@ test('10장 마지막 보스: 망한 사진을 주우면 1~9장 보스가 도와
   await page.evaluate(() => { __run(0.3); renderGame(); }); await page.screenshot({ path: 'test-results/shots/ch10-fake.png' });
   // 쓰러졌다 다시 하면 거울부터
   expect(await page.evaluate(() => { const e = G.boss; e.st = 'idle'; e.hp = e.maxHp; __run(0.1); return [e.m.name, !!e.form10]; })).toEqual(['보정 대마왕', false]);
-  // 깨면 로비에 백 번째 사진
+  // 깨면 다른 장처럼 「10장 끝!」 (12/24 사용자: 마무리 느낌은 빼기 — 앨범·로비 액자·대단원 없음)
   await page.evaluate(() => { window.update = __upd; chFinish(10); });
   await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 }); await page.waitForTimeout(700); await page.click('#skip');
-  await expect(page.locator('#endScr h2')).toContainText('이번엔 셋이서', { timeout: 5000 }); await expect(page.locator('#eDg')).toBeVisible();
+  await expect(page.locator('#endScr h1')).toHaveText('10장 끝!', { timeout: 5000 }); await expect(page.locator('#endScr h2')).toContainText('이번엔 셋이서'); await expect(page.locator('#endStats')).toContainText('다음 나들이에서 계속');
+  expect(await page.evaluate(() => { toast('알림 하나'); const h = document.querySelector('#endScr h1').getBoundingClientRect(); return [...document.querySelectorAll('#toasts .toast')].every(t => t.getBoundingClientRect().top > h.bottom); })).toBe(true); // 업적 알림이 제목을 안 가림 await expect(page.locator('#eDg')).toBeVisible();
   await page.screenshot({ path: 'test-results/shots/ch10-end.png' });
   await page.click('#eTitle'); await expect(page.locator('#title')).toBeVisible(); await page.waitForTimeout(500); await page.screenshot({ path: 'test-results/shots/ch10-lobby.png' });
   expect(await page.evaluate(() => G.pd.ch10.cleared)).toBe(1);

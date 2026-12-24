@@ -12,7 +12,7 @@ import { playBgm, sfx } from '../sys/audio.js';
 import { CH_Z0, regChapter } from '../core/chapter.js';
 import { SKILLS, ZONES } from '../core/data.js';
 import { JF_COL, jobForm, jobOf } from '../core/job.js';
-import { OK, WORLD_H, WORLD_W } from '../draw/world.js';
+import { OK, WORLD_W } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
 import { banner } from '../ui/dialog.js';
@@ -22,7 +22,7 @@ import { aimDash, dashStep, shootAt } from '../play/enemies.js';
 import { CUTK, cloud, drawStars, fr, mixHex, parkBase, pc, pxLine, shadow, txt } from '../draw/render.js';
 import { drawFolk } from '../draw/folk.js';
 import { scat, skyGrad } from '../draw/scenery.js';
-import { FAIL10, album10, bigPhoto10, drawFake10At, drawRodOnly, fire10, photo10, shoe10, sock10 } from '../draw/ch10fx.js';
+import { FAIL10, bigPhoto10, drawFake10At, drawRodOnly, fire10, photo10, shoe10, sock10 } from '../draw/ch10fx.js';
 import { o9Call, o9Ell, o9Fan, o9In, o9Leap, o9LeapMove, o9Slam, o9Top, roam9 } from './ch9.js';
 import { decorCobble, decorGrass, decorPastel, decorPlaza, groundCobble, groundGrass, groundPastel, groundPlaza } from '../draw/park.js';
 import { A_, clearA, playCut } from '../story/story.js';
@@ -72,7 +72,7 @@ export function drawLand10(SW, SH, mid, gy, T, mode) {
     const H = [['#ffe3c8', '#c0543c'], ['#d8ecff', '#4a6aa8'], ['#ffd6e6', '#8a4a6a'], ['#e8f6d8', '#6a8a3a'], ['#fff2c0', '#a8603a']]; for (let i = -1, x = -14; x < SW; i++) { const w = 34 + (i + 5) % 3 * 7; a10House(x, gy, w, 44 + ((i + 5) * 17) % 26, H[(i + 5) % 5][0], H[(i + 5) % 5][1]); x += w + 3; }
     fr(0, gy, SW, SH - gy, '#6e6878'); for (let y = gy + 1, r = 0; y < SH; y += 7, r++) for (let x = (r % 2) * -5; x < SW; x += 10) { fr(x + 1, y + 1, 8, 5, scat(x, y) < 0.5 ? '#958ea0' : '#8c8598'); fr(x + 2, y + 1, 5, 1, '#a8a2b4'); } for (let x = 0; x <= SW; x += 9) { const y = gy - 84 + Math.sin(x / 36 * 3.14) ** 2 * 9; fr(x, y, 9, 1, '#3a2c50'); pc(x + 4, y + 3, 2, (Math.floor(T * 2) + x / 9) % 3 ? '#ffe08a' : '#ffffff'); }
     if (A.mirror) { const x = Math.round(mid + A.mirror.x * K); if (!A.mirror.broken) { fr(x - 24, gy - 71, 48, 9, LN10); fr(x - 23, gy - 70, 46, 7, '#b48af0'); for (let i = 0; i < 6; i++) fr(x - 23 + i * 8, gy - 63, 7, 3, i % 2 ? '#ffffff' : '#b48af0'); for (const d of [-1, 1]) pxLine(x + d * 9, gy - 10, x + d * 14, gy + 3, LN10, 3); pEll(ctx, x, gy - 30, 19, 28, LN10); pEll(ctx, x, gy - 30, 18, 27, '#ffc94a'); pEll(ctx, x, gy - 30, 15, 24, LN10); pEll(ctx, x, gy - 30, 14, 23, '#bfe0f8'); ctx.save(); ctx.beginPath(); ctx.ellipse(x, gy - 30, 13, 22, 0, 0, 6.2832); ctx.clip(); fr(x - 14, gy - 22, 28, 20, '#a8a0c0'); pxLine(x - 10, gy - 26, x - 2, gy - 48, '#ffffff', 2); pxLine(x - 5, gy - 24, x + 2, gy - 44, '#ffffff', 1); ctx.restore(); } if (A.mirror.broken) { for (let i = 0; i < 9; i++) { const q = scat(i) * 40 - 20; fr(x + q, gy + 2 + (i % 3) * 3, 5, 3, LN10); fr(x + q + 1, gy + 2 + (i % 3) * 3, 3, 2, '#dcefff'); } } }
-  } else if (mode === 'a10album') album10(SW, SH, mid, gy, T, A.alb ? Math.max(0, (T - A.alb) / 0.62) : 0);
+  }
   else drawStars(SW, SH, T);
 }
 function drawLand10Actors(A, mid, gy, T) {
@@ -91,7 +91,6 @@ function drawLand10Actors(A, mid, gy, T) {
   if (A.potato10) { const t = T - A.potato10.t0, B = A.bori, q = Math.min(1, t / 0.45), bx = mid + B.x * K + 9, x = t < 1 ? mid - 30 * K : bx, y = t < 1 ? gy + 9 - (1 - q * q) * 80 - (t > 0.45 ? Math.abs(Math.sin((t - 0.45) * 9)) * 5 * (1 - t) : 0) : gy + (B.y || 0) - 5; pEll(ctx, x, y, 7, 4, LN10); pEll(ctx, x, y, 6, 3, '#9a4a5c'); pEll(ctx, x + 3, y, 3, 2, '#ffd23e'); fr(x + 2, y - 1, 2, 1, '#fff0a0'); fr(x - 4, y - 2, 3, 1, '#c07080'); if (t < 2.2) for (let i = 0; i < 2; i++) { const z = (T * 0.8 + i * 0.5) % 1; ctx.globalAlpha = (1 - z) * 0.7; fr(x - 2 + i * 4 + Math.sin(T * 5 + i) * 2, y - 8 - z * 12, 2, 3, '#ffffff'); ctx.globalAlpha = 1; } }
   if (A.stand10) { const x = Math.round(mid + A.stand10.x * K), y = gy + 8; shadow(x, y, 9); for (const d of [-1, 1]) pxLine(x, y - 7, x + d * 5, y, LN10, 2); fr(x - 5, y - 21, 10, 15, LN10); fr(x - 4, y - 20, 8, 13, '#ff9fcf'); fr(x - 3, y - 19, 3, 3, LN10); fr(x - 2, y - 18, 1, 1, '#ffffff'); if (Math.floor(T * 3) % 2) fr(x + 2, y - 19, 1, 2, '#e8414f'); }
   if (A.shoe10) { const t = T - A.shoe10.t0, q = Math.min(1, t / 0.4); const x = mid + A.shoe10.x * K, y = gy + 4 - (1 - q * q) * 80 - (t > 0.4 ? Math.abs(Math.sin((t - 0.4) * 9)) * 6 * Math.max(0, 1 - (t - 0.4)) : 0); shadow(x, gy + 8, 9); shoe10(x, y, 0.62); }
-  if (A.frame100) { const x = Math.round(mid + A.frame100 * K), y = gy + 2; ctx.save(); ctx.translate(x, y); ctx.rotate(-0.08); ctx.fillStyle = LN10; ctx.fillRect(-16, -26, 32, 29); ctx.fillStyle = '#fffdf6'; ctx.fillRect(-15, -25, 30, 27); photo10('p100', -13, -23, 26, 18, T); ctx.restore(); }
   if (A.pho10) bigPhoto10(A.pho10.k, mid, gy, T, T - A.pho10.t0, !!A.pho10.w, !!A.pho10.live);
   if (A.snap10 && T - A.snap10 < 0.45) { ctx.fillStyle = `rgba(255,255,255,${1 - (T - A.snap10) / 0.45})`; ctx.fillRect(-10, -10, 2000, 2000); }
 }
@@ -242,9 +241,6 @@ const CH10_ENDING = [
       { who: 'hee', text: tt('chapters/ch10.211') },
       { who: 'hee', text: tt('chapters/ch10.212'), do() { const A = A_(); pho(null); A.hee.dir = 'down'; A.bori.jump = true; } }] },
   { dur: 0.6 },
-  { scene: 'a10album', bgm: 'title', init(A) { clearA(A); A.alb = G.time + 0.4; }, dur: 7.4 },
-  { delay: 0.1, lines: [{ who: 'sys', text: tt('chapters/ch10.213') }] },
-  { dur: 0.5 },
   { scene: 'home', bgm: 'home',
     init(A) { clearA(A); Object.assign(A, { hee: { x: -28, pose: 'idle', dir: 'right' }, hus: { x: 22 }, bori: { x: -4, pose: 'sit', face: 1, y: 8 }, sock10: { x: -54 } }); },
     delay: 0.8, lines: [
@@ -253,14 +249,9 @@ const CH10_ENDING = [
       { who: 'hus', text: tt('chapters/ch10.216') },
       { who: 'sys', text: tt('chapters/ch10.217'), do() { A_().bori.pant = true; } },
       { who: 'hus', text: tt('chapters/ch10.218'), do() { const A = A_(); A.hus.rodUp = true; A.sparkle = true; sfx('lvl'); } },
-      { who: 'hee', text: tt('chapters/ch10.219'), do() { const A = A_(); A.sparkle = false; A.hee.dir = 'down'; A.bori.jump = true; } }] },
-  { dur: 0.5 },
-  { scene: 'bhill', bgm: 'story',
-    init(A) { clearA(A); Object.assign(A, { hole: { x: 14, n: 6 }, frame100: 14, bori: { x: -26, pose: 'sit', face: 1, y: 6 } }); },
-    delay: 0.8, lines: [
-      { who: 'sys', text: tt('chapters/ch10.220') },
-      { who: 'sys', text: tt('chapters/ch10.221'), do() { const A = A_(); pho('p100', 1); A.sparkle = true; A.big = G.time + 0.3; A.bigText = 'THE END'; A.bigCol = '#ffd84a'; sfx('lvl'); } }] },
-  { dur: 1.2 }
+      { who: 'hee', text: tt('chapters/ch10.219'), do() { const A = A_(); A.sparkle = false; A.hee.dir = 'down'; A.bori.jump = true; } },
+      { who: 'sys', text: tt('chapters/ch10.220'), do() { const A = A_(); A.bori.jump = false; A.bori.pant = false; A.bori.hold = 'photo'; A.bori.x = -6; A.bori.face = 1; A.hee.dir = 'right'; sfx('select'); } }] },
+  { dur: 0.5 }
 ];
 
 // ---------- 스테이지 소품 (1장의 네 곳 + 사진 찍는 것들) ----------
@@ -482,7 +473,7 @@ regChapter({
     { id: 'ev10', t: tt('chapters/ch10.186'), d: tt('chapters/ch10.187'), tier: 4, v: pd => (pd.ch10 && pd.ch10.cleared) || 0, g: 1 },
     { id: 'ev10x5', t: tt('chapters/ch10.188'), d: tt('chapters/ch10.189'), tier: 4, v: pd => (pd.ch10 && pd.ch10.cleared) || 0, g: 5 },
   ],
-  cut: { scenes: ['a10gate', 'a10magic', 'a10safari', 'a10euro', 'a10album'], draw: drawLand10, actors: drawLand10Actors },
+  cut: { scenes: ['a10gate', 'a10magic', 'a10safari', 'a10euro'], draw: drawLand10, actors: drawLand10Actors },
   story: { prologue: [tt('chapters/ch10.190'), CH10_PROLOGUE], stages: { 1: [tt('chapters/ch10.191'), CH10_MAGIC], 2: [tt('chapters/ch10.192'), CH10_SAFARI], 3: [tt('chapters/ch10.193'), CH10_EURO] }, mid: { 3: [tt('chapters/ch10.232'), CH10_FAKE, 'fake'] }, ending: [tt('chapters/ch10.186'), CH10_ENDING] },
   end: { stats: lv => tt('chapters/ch10.194', { lv }), again: tt('chapters/ch10.195') }
 });

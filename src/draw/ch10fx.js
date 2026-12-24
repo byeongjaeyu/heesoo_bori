@@ -1,10 +1,9 @@
 // ===================== 10장·10번 던전 그림 (12/24) =====================
 // draw10Ground 바닥(하나 둘 셋 발자국·지우기 칸·역광·망한 사진·캡처 화면) · draw10Fx 효과 · draw10Proj 탄 · draw10Over 화면 덮기(엄지·찰칵·저장 공간 막대)
-// draw10Fake 보정 희수 · drawRodOnly 안 보이는 오빠의 낚싯대 · photo10 사진(컷신·로비 액자) · album10 크레딧 앨범. render.js·story.js·chapters/ch10.js 가 부름.
-import { DPR, ctx, cv } from '../sys/dom.js';
+// draw10Fake 보정 희수 · drawRodOnly 안 보이는 오빠의 낚싯대 · photo10 사진(컷신). render.js·story.js·chapters/ch10.js 가 부름.
+import { DPR, ctx } from '../sys/dom.js';
 import { G } from '../core/state.js';
-import { CHAPTERS } from '../core/chapter.js';
-import { CUTK, FONT, boriSpr, drawBoriAt, drawHeeAt, drawHusRod, drawPark, fr, heeSet, husSpr, mixHex, pRingE, pc, pxLine, setCUTK, shadow, txt } from './render.js';
+import { boriSpr, drawHusRod, fr, heeSet, husSpr, mixHex, pRingE, pc, pxLine, shadow, txt } from './render.js';
 import { bossSpr, drawSpr, inkNow, makeSpr, mkCanvas, monSpr, pEll } from './sprite.js';
 import { drawFolk } from './folk.js';
 import { PHOTO1 } from './cutprop.js';
@@ -180,22 +179,3 @@ export function bigPhoto10(kind, mid, gy, T, t, wide, live) {
     ctx.translate(-mid, -(y + h / 2)); fr(x - 6, y - 6, w + 12, h + 24, LK10); fr(x - 5, y - 5, w + 10, h + 22, '#fffdf6'); photo10(kind, x, y, w, h, T); }
   ctx.restore();
 }
-
-const ALB = [];
-/** 크레딧 앨범: 장마다 실제 장면을 작은 사진으로 n 장까지 */
-export function album10(SW, SH, mid, gy, T, n) {
-  fr(0, 0, SW, SH, '#8a5a3a'); for (let y = 0; y < SH; y += 9) fr(0, y, SW, 1, '#7a4c30'); const cols = 2, pw = Math.min(88, (SW - 36) / 2), ph = pw * 0.62, x0 = mid - pw - 6, top = 12; fr(x0 - 8, top - 6, pw * 2 + 28, SH - 24, LK10); fr(x0 - 7, top - 5, pw * 2 + 26, SH - 26, '#fff6e6'); fr(mid - 1, top - 5, 2, SH - 26, '#e8d8c0');
-  const row = Math.min(ph + 19, (gy + 8 - top) / 5);
-  for (let i = 0; i < 10; i++) { if (i >= n) break; const x = x0 + (i % cols) * (pw + 12), y = top + 2 + Math.floor(i / cols) * row, h = Math.min(ph, row - 17), age = Math.min(1, (n - i) * 2.2); ctx.save(); ctx.translate(x + pw / 2, y + h / 2); ctx.scale(1 + (1 - age) * 0.4, 1 + (1 - age) * 0.4); ctx.rotate((h10(i) - 0.5) * 0.07); ctx.globalAlpha = age; ctx.translate(-pw / 2, -h / 2); ctx.fillStyle = LK10; ctx.fillRect(-3, -3, pw + 6, h + 15); ctx.fillStyle = '#ffffff'; ctx.fillRect(-2, -2, pw + 4, h + 13); ctx.drawImage(shot10(i + 1), 0, 0, pw, h); ctx.fillStyle = '#ffd84a'; ctx.fillRect(pw / 2 - 9, -6, 18, 6); { const s = CHAPTERS[i + 1].title; ctx.font = `bold 6px ${FONT}`; txt(s, pw / 2, h + 8.4, Math.min(6, 6 * pw * 0.97 / Math.max(1, ctx.measureText(s).width)), '#5a3a4a', null); } ctx.restore(); }
-}
-const SH10 = ['park', 'lot', 'pwin', 'wwed', 'kdream', 'tparis', 'hliving', 'nyut', 'bhill', 'a10euro'];
-/** 그 장의 장면을 작은 캔버스에 한 번만 (본 화면에 그려서 옮겨 담음) */
-function shot10(c) {
-  if (ALB[c]) return ALB[c]; const W = 136, H = 84, k = 3, out = mkCanvas(W * k, H * k), K0 = CUTK, scene = SH10[c - 1], ch = CHAPTERS[c]; const keep = mkCanvas(W * k, H * k); keep.getContext('2d').drawImage(cv, 0, 0);
-  ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = 1; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); setCUTK(0.62); const mid = W / 2, gy = 66, A0 = G.time;
-  try { if (scene === 'park') drawPark(W, H, mid, gy, 1, true, 3); else ch.cut.draw(W, H, mid, gy, 3, scene); } catch (e) { fr(0, 0, W, H, '#bfe8ff'); }
-  shadow(mid - 16, gy + 6, 12); drawHeeAt(mid - 16, gy + 6, 'idle', 'down', A0, { kid: c === 5 }); if (c !== 5) { drawBoriAt(mid + 3, gy + 8, 'sit', 1, 0, {}); drawHusRod(mid + 24, gy + 6, 3); drawSpr(husSpr(), mid + 24, gy + 6); } else for (const [d, n] of [[22, 'uncle'], [40, 'boy']]) drawFolk(n, mid + /** @type {number} */ (d), gy + 5, {});
-  ctx.restore(); out.getContext('2d').drawImage(cv, 0, 0, W * k, H * k, 0, 0, W * k, H * k); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(keep, 0, 0); ctx.restore(); setCUTK(K0); return (ALB[c] = out);
-}
-/** 로비에 걸리는 백 번째 사진 (10장을 깨면): 이젤 위 액자 */
-export function frame10(x, y, T) { for (const d of [-1, 1]) pxLine(x, y - 30, x + d * 13, y + 2, '#8a5a3a', 2); fr(x - 15, y - 9, 30, 2, LK10); fr(x - 19, y - 42, 38, 32, LK10); fr(x - 18, y - 41, 36, 30, '#ffc94a'); fr(x - 18, y - 41, 36, 1, '#ffe69a'); fr(x - 16, y - 39, 32, 26, LK10); photo10('p100', x - 15, y - 38, 30, 24, T); if (Math.floor(T * 1.4) % 4 === 0) { fr(x + 12, y - 43, 5, 1, '#ffffff'); fr(x + 14, y - 45, 1, 5, '#ffffff'); } }

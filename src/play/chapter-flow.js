@@ -67,7 +67,7 @@ export function chFinish(c) {
 }
 function showEndCh(c) {
   const def = CHAPTERS[c], P = chOf(G.pd, c), z0 = CH_Z0[c]; G.state = 'end'; const s = G.pd.stats; showHUD(false);
-  $('#endScr h2').textContent = def.title;
+  $('#endScr h1').textContent = tt('play/chapter-flow.6', { c }); $('#endScr h2').textContent = def.title;
   const lv = tt('play/chapter-flow.4', { lv: G.pd.lv, v1: G.pd.aw ? ` ★${G.pd.aw}` : '', v2: s.kills.toLocaleString() });
   $('#endStats').innerHTML = def.end.stats(lv);
   $('#endBtns').innerHTML = tt('play/chapter-flow.5', { c, v1: P.cleared + 1, again: def.end.again });
