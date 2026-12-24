@@ -66,8 +66,12 @@ begin
       end if;
       xd := to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD');
       bX := case when bd ->> 'xd' = xd then coalesce((bd ->> 'x')::numeric, 0) else 0 end;
-      uG := public.hb_save_num(p_data, 'gold') - public.hb_save_num(prev.data, 'gold') + cG - gG + dG + xG;
-      uS := public.hb_save_num(p_data, 'stones') - public.hb_save_num(prev.data, 'stones') + cS - gS + dS - xS;
+      uG := public.hb_save_num(p_data, 'gold') - public.hb_save_num(prev.data, 'gold') + cG - gG + xG;
+      uS := public.hb_save_num(p_data, 'stones') - public.hb_save_num(prev.data, 'stones') + cS - gS - xS;
+      -- 그 사이 맡긴 돈(입찰·교환): 서버 세이브(prev)에선 맡길 때 이미 빠졌음 → 설명 안 되게 늘어난 만큼까지만 한 번 더 셈(맡긴 돈 되살리기 막기).
+      -- 12/24: 예전엔 맡긴 돈을 통째로 늘어난 걸로 쳐서, 연달아 입찰하거나 한 번에 5천만 넘게 입찰하면 멀쩡한 세이브가 계속 거절됐음
+      uG := uG + least(dG, greatest(0, uG));
+      uS := uS + least(dS, greatest(0, uS));
       uW := public.hb_save_num(p_data, 'aw') - greatest(public.hb_save_num(prev.data, 'aw'), gW) - gC;
       uL := public.hb_save_loops(p_data) - public.hb_save_loops(prev.data) - gL;
       uA := public.hb_save_num(p_data, 'autoBonus') - public.hb_save_num(prev.data, 'autoBonus') - gA;

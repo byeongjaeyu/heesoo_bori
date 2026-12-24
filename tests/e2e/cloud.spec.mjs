@@ -60,6 +60,19 @@ test('서버 세이브 검사: 거절되면 마지막 정상 기록으로 되돌
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => loadGame().gold)).toBe(100);
   await expect(page.locator('#toasts')).toContainText('마지막 정상 기록으로 되돌렸어요');
+  // 되돌린 직후 또 거절되면 새로고침을 되풀이하지 않음 (12/23 경매 연속 입찰 때 1초에 네 번씩 새로고침)
+  let loads = 0; page.on('load', () => loads++);
+  await page.evaluate(MOCK_SB);
+  await page.evaluate(() => { __rpc.hb_save_push = () => ({ ok: false, reason: 'gold', data: Object.assign(newPD(), { lv: 5, gold: 7, guide: 99 }), ep2: null }); });
+  for (let i = 0; i < 3; i++) await page.evaluate(() => cloudSync(true));
+  await page.waitForTimeout(600);
+  expect(loads).toBe(0);
+  expect(await page.evaluate(() => loadGame().gold)).toBe(100); // 지금 기록은 그대로 두고
+  await expect(page.locator('#toasts')).toContainText('지금은 서버에 저장이 안 되고 있어요');
+  // 1분이 지난 뒤에도 거절되면 그때 한 번 더 되돌림
+  await Promise.all([page.waitForEvent('load'), page.evaluate(() => { sessionStorage.setItem('hb_cloud_rv', JSON.stringify({ t: Date.now() - 61000, n: 1 })); return cloudSync(true); })]);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => [loadGame().gold, JSON.parse(sessionStorage.getItem('hb_cloud_rv')).n])).toEqual([7, 2]);
 });
 
 test('거래 기반: 돈·장비 맡기기 → 취소하면 돌아옴, 착용·낮은 등급은 못 맡김', async ({ page }) => {

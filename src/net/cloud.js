@@ -34,9 +34,19 @@ async function cloudPushNow() {
   if (r && r.ok === false) { if (r.data) cloudRevert(r); return false; }
   CLOUD.has = true; CLOUD.last = body; return true;
 }
-const CLOUD_REVERT_FLAG = 'heesu_bori_cloud_revert';
+const CLOUD_REVERT_FLAG = 'heesu_bori_cloud_revert', CLOUD_RV = 'hb_cloud_rv', RV_WAIT = [60000, 300000, 900000];
+let rvTold = false;
+/** 되돌린 지 얼마 안 됐는데 또 거절되면 새로고침하지 않음(1분 → 5분 → 15분) — 12/23 경매 연속 입찰 때 1초에 네 번씩 새로고침되던 것 */
+function cloudRvOk() {
+  let o = null; try { o = JSON.parse(sessionStorage.getItem(CLOUD_RV) || 'null'); } catch (e) { }
+  const now = Date.now(), n = o && now - o.t < 1800000 ? o.n : 0;
+  if (n && now - o.t < RV_WAIT[Math.min(n, RV_WAIT.length) - 1]) return false;
+  try { sessionStorage.setItem(CLOUD_RV, JSON.stringify({ t: now, n: n + 1 })); } catch (e) { return false; }
+  return true;
+}
 /** 서버가 거절한 세이브 → 마지막 정상 세이브로 되돌리고 새로고침 */
 function cloudRevert(r) {
+  if (!cloudRvOk()) { if (!rvTold) { rvTold = true; toast(tt('net/cloud.19'), 'warn'); } return; }
   setSaveLock(true); // 새로고침 전에 지금 값이 다시 저장되지 않게
   try {
     localStorage.setItem(SAVEKEY, JSON.stringify(r.data)); if (r.ep2) localStorage.setItem(E2KEY, JSON.stringify(r.ep2));

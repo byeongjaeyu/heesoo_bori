@@ -207,6 +207,7 @@
  "net/cloud.16": "Loaded the Heesu from another device!",
  "net/cloud.17": "Loaded {nick}'s Heesu! Welcome back",
  "net/cloud.18": "This device's current progress (Lv.{lv}{v1}) will be erased\nand replaced with the Heesu from the code. Continue?",
+ "net/cloud.19": "Cloud save isn't working right now · we'll try again shortly",
  "net/plaza.1": "Heesu",
  "net/plaza.2": "Start the adventure first to visit the plaza",
  "net/plaza.3": "Connecting to the plaza...",
