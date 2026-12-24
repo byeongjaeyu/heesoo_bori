@@ -323,7 +323,7 @@
  "core/enhance.3": "방어 +{v1} · HP +{v2}",
  "core/enhance.4": "이속 +{v1}% · 방어 +{v2}",
  "core/enhance.5": "MP +{v1} · 치명 +{v2}%",
- "core/enhance.6": "보리 공격 +{v1}%",
+ "core/enhance.6": "희수 공격 +{v1} · 보리 공격 +{v2}%",
  "core/enhance.7": "치명타 +{v1}% · HP +{v2}",
  "core/enhance.8": "공격 +{v1} · 방어 +{v2}",
  "core/items.1": "장비 레벨업! {name} Lv.{v1} (기본 스탯 +{v2}%)",

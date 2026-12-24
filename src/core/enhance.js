@@ -41,8 +41,9 @@ export const ENH_FX = {
   bag:    { mp: 6, crit: 0.003, txt: en => tt('core/enhance.5', { v1: 6 * en, v2: +(0.3 * en).toFixed(1) }) },
   lens:   { crit: 0.0015, hp: 6, txt: en => tt('core/enhance.7', { v1: +(0.15 * en).toFixed(2), v2: 6 * en }) },
   glove:  { atk: 0.8, def: 0.4, txt: en => tt('core/enhance.8', { v1: +(0.8 * en).toFixed(1), v2: +(0.4 * en).toFixed(1) }) },
-  bcloth: { boriMul: 0.03, txt: en => tt('core/enhance.6', { v1: 3 * en }) },
-  btoy:   { boriMul: 0.03, txt: en => tt('core/enhance.6', { v1: 3 * en }) }
+  // 보리 장비: 보리 공격만 오르면 티가 안 나서(보리 몫이 전체 피해의 10~20%) 희수 공격도 같이 (12/24 — 무기 2.5 와 장갑 0.8 사이)
+  bcloth: { atk: 1.5, boriMul: 0.03, txt: en => tt('core/enhance.6', { v1: +(1.5 * en).toFixed(1), v2: 3 * en }) },
+  btoy:   { atk: 1.5, boriMul: 0.03, txt: en => tt('core/enhance.6', { v1: +(1.5 * en).toFixed(1), v2: 3 * en }) }
 };
 // 분해 강화석 (등급별, 화면에 숫자로 보임)
 const STONE_YIELD = [1, 2, 4, 10, 25, 60, 150];

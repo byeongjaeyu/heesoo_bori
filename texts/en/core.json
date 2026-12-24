@@ -284,7 +284,7 @@
  "core/enhance.3": "DEF +{v1} · HP +{v2}",
  "core/enhance.4": "Speed +{v1}% · DEF +{v2}",
  "core/enhance.5": "MP +{v1} · Crit +{v2}%",
- "core/enhance.6": "Bori ATK +{v1}%",
+ "core/enhance.6": "Heesu ATK +{v1} · Bori ATK +{v2}%",
  "core/enhance.7": "Crit +{v1}% · HP +{v2}",
  "core/enhance.8": "ATK +{v1} · DEF +{v2}",
  "core/items.1": "Gear level up! {name} Lv.{v1} (base stats +{v2}%)",

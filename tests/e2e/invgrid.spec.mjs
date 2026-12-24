@@ -82,4 +82,9 @@ test('보리 탭도 같은 방식: 장난감 칸 → 장난감만 · 비교 → 
   await page.screenshot({ path: 'test-results/invgrid-bori.png' });
   await page.locator('#eqgrid .invdet [data-m="equip"]').click();
   expect(await page.evaluate(() => G.pd.beq.btoy)).toBe(other);
+  // 보리 장비 강화 → 희수 공격도 오름 (12/24), 위 줄 숫자 = 실제로 오른 만큼
+  const up = await page.evaluate(id => { const a0 = G.st.atk; G.pd.enh[id] = 20; calcStats(); const a1 = G.st.atk; renderMenu(); return a1 - a0; }, other);
+  expect(up).toBeGreaterThanOrEqual(30);
+  await expect(page.locator('.gbar', { hasText: '강화로 오른 희수 공격' })).toContainText('+' + up);
+  await expect(page.locator('.eqdet')).toContainText('희수 공격 +30 · 보리 공격 +60%');
 });

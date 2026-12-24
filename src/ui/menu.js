@@ -124,9 +124,11 @@ function cmpHtml(/** @type {SaveData} */ pd, id, worn) {
   if (!better && to > e) { const c = tryGear(pd, id, to), r = gearWorth(c, pd) / gearWorth(a, pd); if (r > 1.005) h += tt('ui/menu.246', { to, v1: Math.max(0, pct(walkEst(a, pd), walkEst(c, pd))) }); }
   return h;
 }
+/** 보리 장비 강화로 희수 공격력이 실제로 얼마나 올랐는지 (세트·재련·카드 배수까지 곱한 값, 보리 탭 위 줄) */
+const boriEnhAtk = pd => BSLOTS.reduce((n, sl) => { const id = (pd.beq || {})[sl]; return n + (id && (pd.enh || {})[id] ? tryGear(pd, id).atk - tryGear(pd, id, 0).atk : 0); }, 0);
 function invDetHtml(/** @type {SaveData} */ pd, id, worn) {
   const it = ITEMS[id], eq = id === worn, e = (pd.enh || {})[id] || 0, fate = isFate(pd, id), rar = rarOf(pd, id);
-  const ds = it.bori ? tt('ui/menu.247', { v1: Math.round(it.bdmg * 100), v2: e ? tt('ui/menu.72', { v1: 3 * e }) : '', v3: it.slot === 'btoy' ? tt('ui/menu.70') : '' }) : statStr(it) + (fate ? tt('ui/menu.206', { v1: Math.round((FATE.mul - 1) * 100) }) : '');
+  const ds = it.bori ? tt('ui/menu.247', { v1: Math.round(it.bdmg * 100), v2: e ? tt('ui/menu.72', { v1: 3 * e, v2: +(ENH_FX[it.slot].atk * e).toFixed(1) }) : '', v3: it.slot === 'btoy' ? tt('ui/menu.70') : '' }) : statStr(it) + (fate ? tt('ui/menu.206', { v1: Math.round((FATE.mul - 1) * 100) }) : '');
   const btns = eq ? tt('ui/menu.248') : tt('ui/menu.249', { id, v1: it.start || it.quest || fate ? '' : tt('ui/menu.66', { id, v1: sellPrice(id).toLocaleString() }), v2: canDismantle(id) ? tt('ui/menu.67', { id, v1: stoneYield(id) }) : '' });
   return `<div class="invdet"><div class="ivtop"><img src="${itemURL(id)}" alt=""><div><b class="r${rar}">${it.name}${ilvTag(id)}${e ? ' +' + e : ''}</b><span class="tag">${RARITY[rar]}</span></div></div><div class="ds">${ds}${ilvLine(id, eq)}${refLine(id)}${it.desc ? `<br><small>${it.desc}</small>` : ''}</div>${eq ? '' : cmpHtml(pd, id, worn)}${btns}</div>`;
 }
@@ -304,7 +306,7 @@ const MREN = {
     const pd = G.pd, st = G.st; let h = '';
     if (!pd.boriJoined) h += tt('ui/menu.68');
     else {
-      h += tt('ui/menu.139', { v1: boriPreviewURL(), v2: Math.round((st.boriMul - 1) * 100), v3: '' });
+      h += tt('ui/menu.139', { v1: boriPreviewURL(), v2: Math.round((st.boriMul - 1) * 100), v4: boriEnhAtk(pd).toLocaleString(), v3: '' });
       h += eqPickHtml(BSLOTS) + eqDetailHtml(BSLOTS) + invGridHtml(pd, BSLOTS, true) + eqSetHtml(pd);
       h += tidyHtml(tt('ui/menu.63', { v1: pd.stones || 0 }) + mergeListHtml(pd, BSLOTS));
     }

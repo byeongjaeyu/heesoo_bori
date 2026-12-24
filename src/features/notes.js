@@ -15,6 +15,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-24g', date: tt('features/notes.220'), items: [ // 12/24 보리 장비 강화
+    ['bone', tt('features/notes.221'), tt('features/notes.222')]
+  ] },
   { v: '2026-12-24f', date: tt('features/notes.215'), items: [ // 12/24 던전 골드 · 보리 장비 재련
     ['gold', tt('features/notes.216'), tt('features/notes.217')],
     ['bone', tt('features/notes.218'), tt('features/notes.219')]

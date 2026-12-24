@@ -53,6 +53,16 @@ describe('tryEnhance', () => {
     pd.enh[pd.eq.weapon] = 10; g.calcStats();
     expect(g.G.st.atk - a0).toBe(25); expect(g.G.st.crit - c0).toBeCloseTo(0.1);
   });
+  test('보리 장비 강화: 보리 공격뿐 아니라 희수 공격도 오름 · 한계 돌파는 보리 공격 기본값에도 붙음', () => {
+    const pd = fresh({ boriJoined: true }); pd.inv.toy_bone = 1; pd.beq.btoy = 'toy_bone'; pd.inv.b_pad = 1; pd.beq.bcloth = 'b_pad'; g.calcStats(); const a0 = g.G.st.atk, b0 = g.G.st.boriMul;
+    pd.enh.toy_bone = 10; pd.enh.b_pad = 10; g.calcStats();
+    expect(g.G.st.atk - a0).toBe(30); expect(g.G.st.boriMul - b0).toBeCloseTo(0.6, 5);
+    expect(g.ENH_FX.btoy.txt(10)).toBe('희수 공격 +15 · 보리 공격 +30%');
+    // 다른 부위와 견주어 너무 세거나 약하지 않게: 장갑보다 세고 무기보다 약함
+    for (const sl of g.BSLOTS) { expect(g.ENH_FX[sl].atk).toBeGreaterThan(g.ENH_FX.glove.atk); expect(g.ENH_FX[sl].atk).toBeLessThan(g.ENH_FX.weapon.atk); }
+    pd.enh.b_pad = 0; pd.enh.toy_bone = 25; g.calcStats(); const b25 = g.G.st.boriMul; pd.enh.toy_bone = 30; g.calcStats();
+    expect(g.G.st.boriMul - b25).toBeCloseTo(0.15 + g.ITEMS.toy_bone.bdmg * 0.15, 5);
+  });
   test('강화석 사용 시 파괴 대신 하락(saved)', () => {
     const pd = fresh({ gold: 1e9, stones: 500 }); pd.inv.aurorapad = 1; pd.eq.armor = 'aurorapad'; const id = pd.eq.armor; pd.enh[id] = 22;
     const o = g.enhOdds(22, true); const r = withRandom(o.p + o.dn + o.ds / 2, () => g.tryEnhance(true, 'armor'));
