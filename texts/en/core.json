@@ -563,6 +563,12 @@
  "core/costume.16": "Heesu scribbled in the corner of a notebook during a meeting. Runs at the sight of an eraser.",
  "core/costume.17": "Cartoon Bori",
  "core/costume.18": "Drawn in a hurry, so nobody got around to coloring. Insists he was always a white dog.",
+ "core/costume.19": "Sea Bream Heesu",
+ "core/costume.20": "Sea Bream",
+ "core/costume.21": "Oppa cannot take his eyes off this one. Stay away from landing nets.",
+ "core/costume.22": "Moonlight Fairy Heesu",
+ "core/costume.23": "Moon Fairy",
+ "core/costume.24": "The wings shimmer when the moon is up. Every time she takes off, Bori bites the hem.",
  "core/bori.1": "Zoomies",
  "core/bori.2": "A dash straight through your enemies",
  "core/bori.3": "Runs through more enemies and slams once more at the end",
@@ -580,5 +586,7 @@
  "core/bori.15": "Grows as big as a house and barks three times",
  "core/bori.16": "Even bigger, with burning eyes",
  "core/bori.17": "Mega Giant Bori",
- "core/bori.18": "Grows as big as a house and barks three times at the whole screen. {v1}% damage in total"
+ "core/bori.18": "Grows as big as a house and barks three times at the whole screen. {v1}% damage in total",
+ "core/boost.1": "Your XP Booster ran out",
+ "core/boost.2": "Your Gold Booster ran out"
 }

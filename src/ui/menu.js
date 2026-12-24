@@ -2,6 +2,7 @@
 // ---------- menu ----------
 
 
+import { boostAct, boostMineHtml, jellyBuy, jellyCosId, jellyIcon, jellyOn } from '../features/jelly.js';
 import { cpnOpen } from '../features/coupon.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
@@ -318,7 +319,7 @@ const MREN = {
     const pot = tt('ui/menu.190', { v1: POT_HPS.map(v => `<button class="aucchip${v === ph ? ' on' : ''}" data-m="pothp" data-v="${v}">HP ${v}%</button>`).join('') })
       + tt('ui/menu.191', { v1: best ? '' : ' on', v2: best ? ' on' : '' })
       + tt('ui/menu.195', { v1: best ? tt('ui/menu.192') : tt('ui/menu.193') });
-    return `<div class="gbar"><span>HP ${Math.ceil(G.P.hp)}/${G.st.hp} · MP ${Math.floor(G.P.mp)}/${G.st.mp}</span></div>` + pot + FOOD_ORDER.map(id => { const f = FOODS[id], n = pd.foods[id] || 0; return tt('ui/menu.142', { v1: n ? '' : 'dim', v2: iconURL('f_' + id, ICONS[f.icon]), v3: f.rar ? 'r' + f.rar : '', name: f.name, v4: f.rar === 3 ? tt('ui/menu.73') : '', n, desc: f.desc, id, v5: n ? '' : 'disabled' }); }).join('') + tt('ui/menu.74');
+    return `<div class="gbar"><span>HP ${Math.ceil(G.P.hp)}/${G.st.hp} · MP ${Math.floor(G.P.mp)}/${G.st.mp}</span></div>` + boostMineHtml(pd, 'm') + pot + FOOD_ORDER.map(id => { const f = FOODS[id], n = pd.foods[id] || 0; return tt('ui/menu.142', { v1: n ? '' : 'dim', v2: iconURL('f_' + id, ICONS[f.icon]), v3: f.rar ? 'r' + f.rar : '', name: f.name, v4: f.rar === 3 ? tt('ui/menu.73') : '', n, desc: f.desc, id, v5: n ? '' : 'disabled' }); }).join('') + tt('ui/menu.74');
   },
   shop() {
     const pd = G.pd;
@@ -367,13 +368,13 @@ function cosTabHtml() {
   const pd = G.pd, L = pd.look || {}, who = COSW, met = !!pd.boriJoined; if (COSV && (costumeOf(COSV) || {}).who !== who) COSV = null;
   const on = cosOn(pd, who), see = COSV || on, c = costumeOf(see), lock = who === 'b' && !met;
   let h = `<div class="cosstage">${cosPic('h', who === 'h' ? see : cosOn(pd, 'h'), 3, true)}${met ? cosPic('b', who === 'b' ? see : cosOn(pd, 'b'), 3, true) : ''}${COSV ? tt('ui/menu.255') : ''}</div>`;
-  const no = c && COSV ? c.price - pd.gold : 0;
-  h += `<div class="cosinfo"><div><b>${c ? c.name : tt('ui/menu.256')}</b><small>${c ? c.desc : tt('ui/menu.257')}</small></div>${COSV ? `<button class="btn pk" data-m="cosBuy" data-v="${c.k}" ${no > 0 ? 'disabled' : ''}>${fmtGold(c.price)}G<br><small>${no > 0 ? tt('ui/menu.258') : tt('ui/menu.259')}</small></button>` : ''}</div>`;
+  const no = c && COSV && !c.jelly ? c.price - pd.gold : 0;
+  h += `<div class="cosinfo"><div><b>${c ? c.name : tt('ui/menu.256')}</b><small>${c ? c.desc : tt('ui/menu.257')}</small></div>${COSV && c.jelly ? `<button class="jlp" data-m="cosJelly" data-v="${c.k}">${jellyIcon()}<b>${c.jelly.toLocaleString()}</b></button>` : COSV ? `<button class="btn pk" data-m="cosBuy" data-v="${c.k}" ${no > 0 ? 'disabled' : ''}>${fmtGold(c.price)}G<br><small>${no > 0 ? tt('ui/menu.258') : tt('ui/menu.259')}</small></button>` : ''}</div>`;
   h += `<div class="cosseg">${[['h', tt('ui/menu.260')], ['b', tt('ui/menu.261')]].map(([k, n]) => `<button class="${who === k ? 'on' : ''}" data-m="cosWho" data-v="${k}">${n}</button>`).join('')}</div>`;
   if (lock) h += tt('ui/menu.262');
-  h += '<div class="cosgrid">' + [null, ...COSTUMES.filter(x => x.who === who)].map(x => {
+  h += '<div class="cosgrid">' + [null, ...COSTUMES.filter(x => x.who === who && (!x.jelly || jellyOn() || cosOwned(pd, x.k)))].map(x => {
     const k = x ? x.k : '', own = !x || cosOwned(pd, k), cur = (on || '') === k;
-    return `<button class="coscard${cur ? ' on' : ''}${COSV && COSV === k ? ' see' : ''}" data-m="cos" data-v="${k}" ${lock ? 'disabled' : ''}>${cosPic(who, k || null, who === 'h' ? 2 : 3)}<b>${x ? x.short : tt('ui/menu.256')}</b><small>${cur ? tt('ui/menu.263') : own ? (x ? tt('ui/menu.264') : tt('ui/menu.265')) : fmtGold(x.price) + 'G'}</small></button>`;
+    return `<button class="coscard${cur ? ' on' : ''}${COSV && COSV === k ? ' see' : ''}" data-m="cos" data-v="${k}" ${lock ? 'disabled' : ''}>${cosPic(who, k || null, who === 'h' ? 2 : 3)}<b>${x ? x.short : tt('ui/menu.256')}</b><small>${cur ? tt('ui/menu.263') : own ? (x ? tt('ui/menu.264') : tt('ui/menu.265')) : x.jelly ? `${jellyIcon()}${x.jelly}` : fmtGold(x.price) + 'G'}</small></button>`;
   }).join('') + '</div>';
   h += tt('ui/menu.266');
   if (who === 'h') h += tt('ui/menu.53') + HAIRS.filter(hr => !hr.excl || hairOk(pd, hr)).map(hr => { const ok = hairOk(pd, hr), hon = (L.hair || 'base') === hr.k;
@@ -410,6 +411,8 @@ export function menuClick(e) {
     if (v && !cosOwned(pd, v)) { COSV = v; sfx('select'); } else { COSV = null; cosWear(pd, COSW, v || null); sfx('ding'); setHudImages(); saveGame(); }
     renderMenu(); return;
   }
+  if (m === 'boost' || m === 'batauto') { if (boostAct(m, v)) renderMenu(); return; }
+  if (m === 'cosJelly') { jellyBuy(jellyCosId(v)); return; }
   if (m === 'cosBuy') {
     const c = costumeOf(v); if (!c || cosOwned(pd, v) || pd.gold < c.price) return;
     confirmBox(tt('ui/menu.267', { name: c.name, v1: c.price.toLocaleString(), v2: (pd.gold - c.price).toLocaleString() }), () => { if (!cosBuy(pd, v)) return; COSV = null; sfx('lvl'); toast(tt('ui/menu.268', { name: c.name }), 'item r4'); renderMenu(); setHudImages(); saveGame(); }); return;

@@ -5,12 +5,14 @@
 // 새 옷 = 여기 한 줄 + draw/costume.js 그림(cosLook·heePaint 또는 cosBoriPaint) + 쿠폰으로도 주려면 supabase/coupon.sql hb_coupon_make 의 옷 목록.
 import { tt } from '../sys/i18n.js';
 
-/** who h 희수 · b 보리 / free = 누구나 바로 입음, 아니면 price(골드) */
+/** who h 희수 · b 보리 / free = 누구나 바로 입음, price = 골드로 삼, jelly = 젤리 상점(12/24 — 값은 RULES.jelly.shop 과 같게) */
 export const COSTUMES = [
   { k: 'h_hanbok', who: 'h', free: 1, name: tt('core/costume.1'), short: tt('core/costume.2'), desc: tt('core/costume.3') },
   { k: 'h_robot', who: 'h', price: 5000000, name: tt('core/costume.4'), short: tt('core/costume.5'), desc: tt('core/costume.6') },
   { k: 'h_ribbon', who: 'h', price: 5000000, name: tt('core/costume.11'), short: tt('core/costume.12'), desc: tt('core/costume.13') },
   { k: 'h_cartoon', who: 'h', price: 5000000, name: tt('core/costume.14'), short: tt('core/costume.15'), desc: tt('core/costume.16') },
+  { k: 'h_fish', who: 'h', jelly: 600, name: tt('core/costume.19'), short: tt('core/costume.20'), desc: tt('core/costume.21') },
+  { k: 'h_fairy', who: 'h', jelly: 800, name: tt('core/costume.22'), short: tt('core/costume.23'), desc: tt('core/costume.24') },
   { k: 'b_hanbok', who: 'b', free: 1, name: tt('core/costume.7'), short: tt('core/costume.2'), desc: tt('core/costume.8') },
   { k: 'b_robot', who: 'b', price: 3000000, name: tt('core/costume.9'), short: tt('core/costume.5'), desc: tt('core/costume.10') },
   { k: 'b_cartoon', who: 'b', price: 3000000, name: tt('core/costume.17'), short: tt('core/costume.15'), desc: tt('core/costume.18') }

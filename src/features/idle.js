@@ -4,6 +4,7 @@
 
 
 
+import { boostAway } from '../core/boost.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
 import { iconURL } from '../draw/sprite.js';
@@ -99,6 +100,7 @@ function awayUse(pd, sec) {
 const AWAY_GOLD = 40000000;
 function awayGrant(pd, sec, kph, z, inGame) {
   sec = awayUse(pd, Math.min(IDLE_MAX, sec)); const r = idleCalc(pd, sec, kph, ZONES[z] ? z : curZone(pd), AWAY_STONE);
+  r.xp = Math.round(r.xp * boostAway(pd, 'x', sec)); r.gold = Math.round(r.gold * boostAway(pd, 'g', sec)); // 켜 둔 부스터 (젤리 상점)
   // 골드는 한 번에 AWAY_GOLD 까지. 강화석·각성은 서버 세이브 검사 한도(RULES.save 기본값)의 80%를 넘지 않게 — 넘으면 세이브가 거절돼서 통째로 되돌아감
   r.gold = Math.min(r.gold, AWAY_GOLD); r.stones = Math.min(r.stones, Math.floor(RULES.save.stones[0] * 0.8));
   if (pd.lv >= MAX_LV) { let cap = -(pd.xp || 0); for (let i = 0; i < Math.floor(RULES.save.aw[0] * 0.8); i++) cap += awkNeed((pd.aw || 0) + i); r.xp = Math.max(0, Math.min(r.xp, cap)); } // 각성도 한도 80%까지

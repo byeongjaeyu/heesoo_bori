@@ -1,0 +1,56 @@
+import { test, expect, withSave, tap, enterZone, openTab, MOCK_SB, URL_MAIN } from './fixtures.mjs';
+
+// 젤리 상점 (12/24, features/jelly.js): 유료 재화로 코디·부스터·보조배터리·골드·강화석
+const SAVE = { lv: 50, cleared: 3, gold: 1000000, stones: 10, boriJoined: true, skills: { smash: 5, nag: 5, flash: 5, menhera: 4, fist: 5 } };
+const wallet = (page, paid, free) => page.evaluate(async ([a, b]) => { window.__wallet = { paid: a, free: b }; await jellyLoad(); }, [paid, free]);
+
+test('젤리가 없고 테스트 기기도 아니면 안 보임 → 젤리가 생기면 로비·상점·옷장에 보임(충전 탭은 없음) · 여백', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, SAVE); await page.evaluate(MOCK_SB); await page.evaluate(() => jellyLoad());
+  await expect(page.locator('#tJel')).toHaveCount(0); await tap(page, '#tShop'); await expect(page.locator('#tPay')).toHaveCount(0);
+  await page.evaluate(() => { sheetShow(''); lobbyMenu('look'); }); await expect(page.locator('[data-m="cos"][data-v="h_fish"]')).toHaveCount(0); await page.evaluate(() => closeMenu());
+  await wallet(page, 0, 700); await expect(page.locator('#tJel')).toContainText('700');
+  await page.click('#tJel'); await expect(page.locator('#pay')).toBeVisible(); await expect(page.locator('#payTabs')).toBeHidden(); await expect(page.locator('#payJel')).toHaveText('700');
+  const g = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), p = r('#pay .panel'), h = r('#pay .mhead'), a = r('.jlcosg'), f = r('#payBody'); return [document.querySelector('#payBody').firstElementChild.getBoundingClientRect().top - h.bottom, a.left - p.left, p.right - a.right, f.right - f.left]; });
+  expect(g[0]).toBeGreaterThanOrEqual(10); expect(g[1]).toBeGreaterThanOrEqual(10); expect(g[2]).toBeGreaterThanOrEqual(10);
+  await page.screenshot({ path: 'test-results/shots/jelly-shop.png' });
+  // 모자라면 안 삼
+  await page.click('[data-pay="jbuy"][data-v="co2"]'); await expect(page.locator('#toasts')).toContainText('100개 모자라요'); await expect(page.locator('#confirm')).toBeHidden();
+});
+
+test('옷 사기: 확인 → 덤 젤리부터 빠짐 → 바로 입음 · 답을 못 받아도 한 번만 빠짐 · 가진 옷은 다시 못 삼', async ({ page }) => {
+  await withSave(page, URL_MAIN + '?paytest=1', SAVE); await page.evaluate(MOCK_SB); await wallet(page, 500, 450); await page.evaluate(() => { window.__jLost = 1; });
+  await page.evaluate(() => lobbyMenu('look')); await page.click('[data-m="cos"][data-v="h_fish"]'); await page.click('[data-m="cosJelly"]');
+  await expect(page.locator('#confirmT')).toContainText('젤리 600개'); await expect(page.locator('#confirmT')).toContainText('350개 남아요'); await page.click('#cfYes');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem(SAVEKEY)).cos?.h === 'h_fish');
+  expect(await page.evaluate(() => [__wallet, __jBuys.length, G.pd.cos, cosOn(G.pd, 'h')])).toEqual([{ paid: 350, free: 0 }, 1, { h: 'h_fish', own: { h_fish: 1 } }, 'h_fish']);
+  await page.evaluate(() => { closeMenu(); payOpen(); }); await expect(page.locator('.jlcos').first().locator('button')).toHaveText('입는 중'); await expect(page.locator('[data-pay="jbuy"][data-v="co1"]')).toHaveCount(0);
+  // 골드·강화석
+  await page.click('[data-pay="jbuy"][data-v="go1"]'); await page.click('#cfYes'); await page.waitForFunction(() => JSON.parse(localStorage.getItem(SAVEKEY)).gold === 11000000);
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem(SAVEKEY)).stones || 0); await page.click('[data-pay="jbuy"][data-v="st1"]'); await page.click('#cfYes'); await page.waitForFunction(n => JSON.parse(localStorage.getItem(SAVEKEY)).stones >= n + 1000, st); expect(await page.evaluate(() => jellyN())).toBe(220);
+});
+
+test('부스터: 음식 탭에서 켬 → 화면에 남은 시간 → 잡은 몬스터 경험치 두 배', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, Object.assign({}, SAVE, { boost: { x: 1, b: 2 } })); await enterZone(page, 1);
+  const xp = () => page.evaluate(() => { const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x, G.P.y - 40); e.spawnT = 0; e.elite = false; const a = G.pd.xp, w = G.pd.aw || 0; killEnemy(e); return [G.pd.xp - a, (G.pd.aw || 0) - w]; });
+  await page.evaluate(() => { G.pd.aw = 500; G.pd.xp = 0; }); const a = await xp(); expect(a[1]).toBe(0);
+  await openTab(page, 'food'); await expect(page.locator('.bmine')).toContainText('보조배터리'); await page.click('[data-m="boost"][data-v="x"]'); await expect(page.locator('.bmine')).toContainText('남음'); await page.evaluate(() => closeMenu());
+  await expect(page.locator('#boostHud')).toContainText('59:'); const b = await xp(); expect(Math.abs(b[0] - a[0] * 2)).toBeLessThanOrEqual(1);
+  const hud = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r('#boostHud'); return ['#quest', '#boriHud', '#hudR'].map(q => { const c = r(q); return a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom; }); }); expect(hud).toEqual([false, false, false]);
+});
+
+test('보조배터리: 쓰러진 자리에서 바로 — 골드·보스 체력 그대로 · 없으면 젤리로 바로 · 자동사냥 자동 꽂기', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, Object.assign({}, SAVE, { boost: { b: 1 } })); await page.evaluate(MOCK_SB); await wallet(page, 0, 65); await enterZone(page, 1);
+  const die = () => page.evaluate(() => { husbandSave = () => false; G.P.x += 30; G.P.hp = 0; playerDie(); return [Math.round(G.P.x), Math.round(G.P.y)]; });
+  await page.evaluate(() => { const b = spawnEnemy(ZONES[G.zone].boss, G.P.x + 90, G.P.y - 60); b.spawnT = 0; b.atk = 0; b.hp = Math.round(b.maxHp * 0.4); G.boss = b; G.bossSpawned = true; window.__bh = b.hp; });
+  const at = await die(); await expect(page.locator('#death')).toBeVisible(); await expect(page.locator('#batBtn')).toContainText('1개 있음'); await page.screenshot({ path: 'test-results/shots/jelly-battery.png' });
+  const gap = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r('#batBtn'), b = r('#reviveBtn'), d = r('#death .dbox'); return [b.top - a.bottom, a.left - d.left, d.right - a.right]; }); expect(Math.min(...gap)).toBeGreaterThanOrEqual(8);
+  await page.click('#batBtn'); const s = await page.evaluate(() => [G.state, G.pd.gold, G.boss.hp <= window.__bh, G.boss.hp > window.__bh * 0.5, G.P.hp > G.st.hp * 0.9, boostN(G.pd, 'b'), Math.round(G.P.x), Math.round(G.P.y)]);
+  expect(s.slice(0, 6)).toEqual(['play', 1000000, true, true, true, 0]); expect(Math.hypot(s[6] - at[0], s[7] - at[1])).toBeLessThan(20);
+  // 배터리가 없으면 젤리로 바로 하나 사서 일어남
+  await die(); await expect(page.locator('#batBtn')).toContainText('젤리 30개'); await page.click('#batBtn'); await page.waitForFunction(() => G.state === 'play'); expect(await page.evaluate(() => [jellyN(), boostN(G.pd, 'b'), G.pd.gold])).toEqual([35, 0, 1000000]);
+  // 자동사냥 + 자동 꽂기: 저절로 (골드 안 잃음)
+  await page.evaluate(() => { G.boss.gone = true; G.boss = null; G.pd.boost = { b: 2, auto: 1 }; G.auto = true; }); await die(); await expect(page.locator('#batBtn')).toContainText('자동'); await page.waitForFunction(() => G.state === 'play', null, { timeout: 8000 });
+  expect(await page.evaluate(() => [boostN(G.pd, 'b'), G.pd.gold >= 1000000])).toEqual([1, true]);
+  // 젤리도 배터리도 없으면 버튼 없음
+  await page.evaluate(() => { G.auto = false; G.pd.boost = {}; window.__wallet = { paid: 0, free: 0 }; return jellyLoad(); }); await die(); await expect(page.locator('#death')).toBeVisible(); await expect(page.locator('#batBtn')).toBeHidden();
+});

@@ -35,6 +35,9 @@ begin
   update hb_orders set status = 'paid', payment_key = p_key, method = p_method, test = p_test, paid_at = now(), raw = p_raw, granted = ok_grant where order_id = p_order;
   if ok_grant then
     for g in select * from jsonb_array_elements(o.reward) loop
+      if g ->> 0 in ('jelly', 'jellyf') then -- 젤리는 지갑으로 (12/24, supabase/jelly.sql)
+        perform hb_wallet_add(o.user_id, case when g ->> 0 = 'jelly' then (g ->> 1)::int else 0 end, case when g ->> 0 = 'jellyf' then (g ->> 1)::int else 0 end, 'charge', o.order_id); continue;
+      end if;
       insert into hb_grants (user_id, kind, amount, note) values (o.user_id, g ->> 0, (g ->> 1)::int, '결제 · ' || o.name);
     end loop;
   end if;

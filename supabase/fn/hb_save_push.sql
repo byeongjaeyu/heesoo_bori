@@ -10,6 +10,7 @@ declare u uuid := auth.uid(); prev public.hb_saves; h numeric := 0; g record; wh
   bd jsonb; nb jsonb; bG numeric; bS numeric; bW numeric; bL numeric; bA numeric; bI numeric; cG numeric := 0; cS numeric := 0;
   uG numeric := 0; uS numeric := 0; uW numeric := 0; uL numeric := 0; uA numeric := 0; e record; nv int; pv int; cap int; lv int; jb jsonb;
   xp numeric := 0; xS numeric := 0; xG numeric := 0; xLo numeric := 0; xd text; bX numeric := 0; t jsonb;
+  gX numeric := 0; gB numeric := 0; gT numeric := 0; vX numeric := 0; vG numeric := 0; vB numeric := 0;
 begin
   if u is null then raise exception 'hb:auth'; end if;
   if p_data is null and p_ep2 is null then return jsonb_build_object('ok', false, 'reason', 'empty'); end if;
@@ -44,7 +45,8 @@ begin
           union all select c.kind, c.amount from public.hb_coupon_sum(u, prev.updated_at - interval '5 minutes') c) q group by q.kind loop
         if g.kind = 'gold' then gG := g.s; elsif g.kind = 'stones' then gS := g.s; elsif g.kind = 'auto' then gA := g.s;
         elsif g.kind = 'awaken' then gW := g.m; elsif g.kind = 'stage' then gL := ceil(g.m / 4.0); elsif g.kind = 'items' then gI := gI + g.n * 9;
-        elsif g.kind = 'cpn_item' then gI := gI + g.s; elsif g.kind = 'cpn_aw' then gC := g.s; end if; -- 쿠폰: 장비 개수 · 각성 +n
+        elsif g.kind = 'cpn_item' then gI := gI + g.s; elsif g.kind = 'cpn_aw' then gC := g.s;
+        elsif g.kind = 'bxp' then gX := g.s; elsif g.kind = 'bgold' then gB := g.s; elsif g.kind = 'bat' then gT := g.s; end if; -- 쿠폰: 장비 개수 · 각성 +n
       end loop;
       select coalesce(sum(amount) filter (where kind = 'gold'), 0), coalesce(sum(amount) filter (where kind = 'stones'), 0) into dG, dS
         from public.hb_escrow where owner = u and created_at >= prev.updated_at;
@@ -75,7 +77,13 @@ begin
       uW := public.hb_save_num(p_data, 'aw') - greatest(public.hb_save_num(prev.data, 'aw'), gW) - gC;
       uL := public.hb_save_loops(p_data) - public.hb_save_loops(prev.data) - gL;
       uA := public.hb_save_num(p_data, 'autoBonus') - public.hb_save_num(prev.data, 'autoBonus') - gA;
-      if uG > bG then why := 'gold';
+      -- 부스터·보조배터리(12/24, 젤리 상점): 받은 만큼만 늘 수 있음(개수 × 1시간 + 켜 둔 초). 쓴 시간만큼은 골드·각성 한도를 한 배 더
+      vX := coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'xt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'x'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'xt'), 0) - gX * 3600;
+      vG := coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'gt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'g'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'gt'), 0) - gB * 3600;
+      vB := coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'b'), 0) - gT;
+      uG := uG - greatest(0, -vG) / 3600 * {{save.gold.1}}; uW := uW - greatest(0, -vX) / 3600 * {{save.aw.1}};
+      if vX > 1 or vG > 1 or vB > 0 then why := 'boost';
+      elsif uG > bG then why := 'gold';
       elsif uS > bS then why := 'stones';
       elsif uW > bW then why := 'aw';
       elsif uL > bL then why := 'loops';
@@ -83,7 +91,17 @@ begin
       elsif bX + xS > 2 * {{stoneShop.max}} then why := 'xch';
       end if;
     elsif why is null then
-      if public.hb_save_num(p_data, 'gold') > {{save.first.gold}} or public.hb_save_num(p_data, 'stones') > {{save.first.stones}} or public.hb_save_num(p_data, 'aw') > {{save.first.aw}} then why := 'first'; end if;
+      if public.hb_save_num(p_data, 'gold') > {{save.first.gold}} or public.hb_save_num(p_data, 'stones') > {{save.first.stones}} or public.hb_save_num(p_data, 'aw') > {{save.first.aw}} then why := 'first';
+      elsif coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) > coalesce((select sum(q.amount) from public.hb_grants q where q.user_id = u and q.kind in ('bxp', 'bgold', 'bat')), 0) then why := 'boost'; end if;
+    end if;
+    -- 젤리 상점 옷: 산 적(선물함)·쿠폰으로 받은 적이 있어야 새로 가질 수 있음
+    if why is null then
+      for k in select jsonb_object_keys(coalesce(p_data -> 'cos' -> 'own', '{}'::jsonb)) loop
+        continue when coalesce(prev.data -> 'cos' -> 'own' ? k, false) or not exists (select 1 from jsonb_array_elements({{json jelly.shop}}) j where j ->> 2 = 'cos_' || k);
+        continue when exists (select 1 from public.hb_grants q where q.user_id = u and q.kind = 'cos_' || k);
+        continue when exists (select 1 from public.hb_coupon_uses q join public.hb_coupons c on c.code = q.code where q.user_id = u and c.rewards @> jsonb_build_array(jsonb_build_object('k', 'look', 'id', k)));
+        why := 'cos'; exit;
+      end loop;
     end if;
     if why is null then
       for k in select jsonb_object_keys(coalesce(p_data -> 'inv', '{}'::jsonb)) loop

@@ -6,7 +6,7 @@ import { mkCanvas } from './sprite.js';
 import { shadeHex } from '../core/util.js';
 
 const CK = '#2b1b24';
-function cosPen(W, H) {
+export function cosPen(W, H) {
   const c = mkCanvas(W, H), g = c.getContext('2d');
   const r = (x, y, w, h, col) => { if (w > 0 && h > 0) { g.fillStyle = col; g.fillRect(x, y, w, h); } }, p = (x, y, col) => r(x, y, 1, 1, col);
   const rf = (x, y, w, h, rad, col) => { for (let i = 0; i < h; i++) { const d = Math.min(i, h - 1 - i), ins = d >= rad ? 0 : Math.round(rad - Math.sqrt(rad * rad - (rad - d) * (rad - d))); r(x + ins, y + i, w - ins * 2, 1, col); } };

@@ -3,7 +3,9 @@
 
 
 import { cardPacks, cardPool } from '../core/card.js';
-import { payLive, payOn, payOpen } from '../features/pay.js';
+import { payOn, payOpen } from '../features/pay.js';
+import { JELLY_UI, jellyGo, jellyIcon, jellyItem, jellyN, jellyOn } from '../features/jelly.js';
+import { boostN } from '../core/boost.js';
 import { cpnOpen } from '../features/coupon.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
@@ -20,7 +22,7 @@ import { G } from '../core/state.js';
 import { hasSave, loadGame, newPD, saveGame } from '../core/save.js';
 import { calcStats, visEq } from '../core/items.js';
 import { towerBest } from '../core/progress.js';
-import { AUTO_REVIVE, respawn, startZone } from '../play/zone.js';
+import { AUTO_REVIVE, batteryRevive, respawn, startZone } from '../play/zone.js';
 import { JOBS, JOB_LV, jobOf } from '../core/job.js';
 import { jobTag, jobTileHtml } from '../features/job.js';
 import { dlgTap, fadeTo, toast } from './dialog.js';
@@ -156,7 +158,7 @@ export function showTitle() {
     const nick = (typeof PV !== 'undefined' && PV.me && PV.me.nickname) || tt('ui/lobby.7');
     prof = tt('ui/lobby.34', { v1: pvpFaceURL(visEq(saved), saved.look && saved.look.hair), v2: saved.title && (saved.ach || {})[saved.title] ? achTag(saved.title) : '', v3: jobTag(jobOf(saved)), v4: esc(nick), lv: saved.lv, v5: saved.aw ? ' ★' + saved.aw : '', v6: saved.cleared ? ' · ' + (saved.cleared + 1) + tt('ui/lobby.8') : '', v7: pw.toLocaleString() }); }
   $('#tbar').innerHTML = prof + `<button class="ticon tgear" id="tGear" aria-label="${tt('ui/lobby.45')}">${I('gear')}</button>`
-    + (saved ? `<div class="tcur"><span>${I('gcoin')}${fmtGold(saved.gold)}</span><span>${I('stone')}${(saved.stones || 0).toLocaleString()}</span></div>` : '');
+    + (saved ? `<div class="tcur"><span>${I('gcoin')}${fmtGold(saved.gold)}</span><span>${I('stone')}${(saved.stones || 0).toLocaleString()}</span>${jellyOn() ? `<button id="tJel" class="tjel">${jellyIcon()}<b>${jellyN().toLocaleString()}</b><i>+</i></button>` : ''}</div>` : '');
   // 오른쪽: 기간 한정(패키지·전직 가능) + 보상함
   const rn = rewCount(saved);
   $('#tsideR').innerHTML = saved ? packTileHtml(saved) + jobTileHtml(saved) + `<button class="ticon trew" id="tRew">${I('chest')}<small>${tt('ui/lobby.44')}</small>${rn ? `<em class="dot n">${rn}</em>` : ''}</button>` : '';
@@ -175,9 +177,10 @@ export function showTitle() {
   $('#tsheet').innerHTML = `<div class="tsh-bg"></div><div class="tsh-box"><i class="tsh-grab"></i>`
     + (saved ? playSheetHtml(saved, head, raidBossURL(rb)) + dgSheetHtml(saved)
       + `<div class="tsp" data-nav="shop" hidden>${head(tt('ui/lobby.50'))}`
+      + (jellyOn() ? row('tPay', jellyIcon(), tt('ui/lobby.131'), tt('ui/lobby.132'), `<i class="tjn">${jellyIcon()}${jellyN().toLocaleString()}</i>`) : '')
       + row('tXch', I('stone'), tt('ui/lobby.53'), tt('ui/lobby.54', { max: XCH_MAX.toLocaleString() }))
       + row('tAuc', I('auc'), tt('ui/lobby.55'), tt('ui/lobby.56'))
-      + row('tXc', I('swords'), tt('ui/lobby.57'), tt('ui/lobby.58')) + (payOn() ? row('tPay', I('gift'), tt('ui/lobby.92'), payLive() ? tt('ui/lobby.93') : tt('ui/lobby.94')) : '') + '</div>' : '')
+      + row('tXc', I('swords'), tt('ui/lobby.57'), tt('ui/lobby.58')) + '</div>' : '')
     + `<div class="tsp" data-nav="soc" hidden>${head(tt('ui/lobby.51'))}`
     + row('tRank', I('trophy'), tt('ui/lobby.59'), tt('ui/lobby.60'))
     + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), nh.sub || tt('ui/lobby.62'), nh.tag ? `<i class="tget">${nh.tag}</i>` : undefined) + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
@@ -214,7 +217,7 @@ export function showTitle() {
   for (const b of document.querySelectorAll('.tdg')) /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); dbossLobby(b.getAttribute('data-dg')); };
   if ($('#tXch')) $('#tXch').onclick = () => { audioInit(); sfx('select'); lobbyMenu('shop'); };
   if ($('#tXc')) $('#tXc').onclick = () => { audioInit(); aucOpen('xchg'); };
-  if ($('#tPay')) $('#tPay').onclick = () => { audioInit(); payOpen(); };
+  if ($('#tPay')) $('#tPay').onclick = () => { audioInit(); payOpen(); }; if ($('#tJel')) $('#tJel').onclick = () => { audioInit(); payOpen(payOn() && !jellyN() ? 'charge' : 'shop'); };
   if ($('#tInfo')) $('#tInfo').onclick = () => { audioInit(); sfx('select'); lobbyMenu('info'); };
   if (saved) { $('#tRaid').onclick = () => { audioInit(); raidOpen(); }; $('#tPvp').onclick = () => { audioInit(); pvpOpen(); }; $('#tInf').onclick = () => { audioInit(); fadeTo(startInfinite, tt('ui/lobby.26')); };
     $('#tShare').onclick = () => { audioInit(); shareOpen(); };
@@ -236,13 +239,21 @@ export function showTitle() {
   titleLayout(); requestAnimationFrame(() => titleLayout()); setTimeout(() => { try { titleLayout(); } catch (e) { } }, 400); if (document.fonts) document.fonts.ready.then(() => { try { titleLayout(); } catch (e) { } });
   playBgm(mus('title'));
 }
+JELLY_UI.title = () => showTitle();
 export function newGame() { G.pd = newPD(); saveGame(); $('#title').hidden = true; G.world = null; calcStats(); playCut(INTRO, () => startZone(0)); }
 export function showDeath() {
   const gn = gritN(G.pd), ga = Math.round(GRIT.atk * gn * 100), gc = Math.round(GRIT.cut * gn * 100);
   $('#death p').innerHTML = gn ? tt('ui/lobby.120', { gn, ga, gc }) : G.inf ? tt('ui/lobby.27') : boriNow() ? tt('ui/lobby.130') : tt('ui/lobby.28'); $('#death').hidden = false;
   const b = $('#reviveBtn'); if (!b.dataset.txt) b.dataset.txt = b.textContent; b.textContent = b.dataset.txt; clearInterval(G.reviveTimer);
-  if (!G.auto) return; let n = AUTO_REVIVE.sec; const tick = () => { b.textContent = tt('ui/lobby.81', { txt: b.dataset.txt, n }); };
-  tick(); G.reviveTimer = setInterval(() => { if (G.state !== 'dead' || $('#death').hidden) { clearInterval(G.reviveTimer); return; } if (--n <= 0) { clearInterval(G.reviveTimer); $('#death').hidden = true; respawn(); } else tick(); }, 1000);
+  // 보조배터리 (12/24, 젤리 상점): 그 자리에서 바로 — 골드·보스 체력 그대로. 없으면 젤리로 바로 하나 사서 꽂기. 「자동 꽂기」면 자동사냥 중 저절로
+  let q = $('#batBtn'); if (!q) { q = document.createElement('button'); q.id = 'batBtn'; b.parentNode.insertBefore(q, b); }
+  const bats = boostN(G.pd, 'b'), ba = jellyItem('ba1'), buy = !bats && jellyOn() && ba && jellyN() >= Number(ba[1]), self = !!(G.auto && bats && G.pd.boost && G.pd.boost.auto);
+  const label = s => `<img src="${iconURL('i_battery', ICONS.battery)}" alt=""><span><b>${bats ? tt('ui/lobby.133') : tt('ui/lobby.134')}${s || ''}</b><small>${bats ? tt('ui/lobby.135', { bats }) : tt('ui/lobby.136', { v1: ba ? ba[1] : 0 })}</small></span>`;
+  q.hidden = !(bats || buy); q.disabled = false; q.className = 'btn batbtn'; q.innerHTML = label();
+  const plug = () => { clearInterval(G.reviveTimer); $('#death').hidden = true; batteryRevive(); };
+  q.onclick = async () => { if (bats) { plug(); return; } q.disabled = true; clearInterval(G.reviveTimer); b.textContent = b.dataset.txt; if (await jellyGo('ba1') && G.state === 'dead' && !$('#death').hidden) plug(); else showDeath(); };
+  if (!G.auto) return; let n = AUTO_REVIVE.sec; const tick = () => { const s = tt('ui/lobby.81', { txt: '', n }); if (self) q.innerHTML = label(s); else b.textContent = tt('ui/lobby.81', { txt: b.dataset.txt, n }); };
+  tick(); G.reviveTimer = setInterval(() => { if (G.state !== 'dead' || $('#death').hidden) { clearInterval(G.reviveTimer); return; } if (--n <= 0) { if (self) plug(); else { clearInterval(G.reviveTimer); $('#death').hidden = true; respawn(); } } else tick(); }, 1000);
 }
 function showEnd() {
   G.state = 'end'; $('#endScr h1').textContent = tt('play/chapter-flow.6', { c: 1 }); $('#endScr h2').textContent = tt('ui/lobby.29'); const s = G.pd.stats; showHUD(false);

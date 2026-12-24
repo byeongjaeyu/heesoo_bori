@@ -4,6 +4,7 @@
 // 둘째부터 '이름#xxxx'. ITEMS[키]는 원래 장비 정의를 돌려줌(data.js Proxy). 세이브 밖으로 나갈 땐 defOf로 이름만.
 
 
+import { boostMul } from './boost.js';
 import { cardAtk } from './card.js';
 import { emit } from './events.js';
 import { sfx } from '../sys/audio.js';
@@ -116,7 +117,7 @@ export function calcStats() {
   if (G.P && G.P.buffs) { let ba = 0, bc = 0; for (const k in G.P.buffs) { ba += G.P.buffs[k].atk || 0; bc += G.P.buffs[k].crit || 0; } st.atk *= 1 + ba; st.crit += bc; }
   // 재련 추가 옵션
   { const R = refSum(pd); st.atk *= 1 + (R.atkP || 0) / 100; st.def *= 1 + (R.defP || 0) / 100; st.hp = Math.round(st.hp * (1 + (R.hpP || 0) / 100)); st.crit += (R.crit || 0) / 100; st.critMul += (R.critD || 0) / 100;
-    st.spd *= 1 + (R.spdP || 0) / 100; st.goldMul *= 1 + (R.goldP || 0) / 100; st.bossMul = 1 + (R.bossP || 0) / 100; }
+    st.spd *= 1 + (R.spdP || 0) / 100; st.goldMul *= (1 + (R.goldP || 0) / 100) * boostMul(pd, 'g'); st.bossMul = 1 + (R.bossP || 0) / 100; }
   // 단계 세트 (보스 던전 장비): 끼고 있는 개수마다 단계별 효과 (공격·방어·HP %, 치명 피해 cd, 보스 피해 boss, 치명 crit)
   for (const S of EQ_SETS) if (S.tiers) { const n = eqSetN(pd, S); for (const [need, m] of S.tiers) if (n >= need) { st.atk *= 1 + (m.atk || 0); st.def *= 1 + (m.def || 0); st.hp = Math.round(st.hp * (1 + (m.hp || 0))); st.critMul += m.cd || 0; st.bossMul += m.boss || 0; st.crit += m.crit || 0; } }
   // 탑의 기운: 보스 타워 10층마다 +1%

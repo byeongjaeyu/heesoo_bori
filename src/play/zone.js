@@ -2,6 +2,7 @@
 // ---------- spawning / quest ----------
 
 
+import { batteryUse, boostN } from '../core/boost.js';
 import { VH, VW } from '../sys/dom.js';
 import { choice, clamp, rand, wpick } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
@@ -120,6 +121,14 @@ export function playerDie() {
   if (G.auto && !novice()) { const now = Date.now(); G.autoDeaths = (G.autoDeaths || []).filter(t => now - t < AUTO_REVIVE.win * 1000); G.autoDeaths.push(now);
     if (G.autoDeaths.length >= AUTO_REVIVE.max) { G.autoDeaths = []; autoOff(); setTimeout(() => toast(tt('play/zone.56', { v1: AUTO_REVIVE.win / 60, max: AUTO_REVIVE.max }), 'warn'), 800); } }
   setTimeout(() => showDeath(), 700);
+}
+/** 보조배터리 (12/24, core/boost.js): 쓰러진 자리에서 바로 — 골드·몬스터·보스 체력 그대로, 둘레 적은 잠깐 멍해짐 */
+export function batteryRevive() {
+  const pd = G.pd, P = G.P; if (G.state !== 'dead' || !P || !batteryUse(pd)) return false;
+  P.hp = G.st.hp; P.mp = G.st.mp; P.inv = 3; P.kbx = P.kby = 0; P.scare = 0; P.zoomB = null; P.cone9 = 0; P.flash = 0;
+  G.projs = []; for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - P.x, e.y - P.y) < 90) e.stun = Math.max(e.stun || 0, e.boss ? 0.8 : 1.5);
+  G.state = 'play'; burst(P.x, P.y - 10, '#7ccf5a', 26, 120); burst(P.x, P.y - 14, '#ffd84a', 12, 80); G.fx.push({ k: 'ring', x: P.x, y: P.y - 6, r: 60, col: '#7ccf5a', t: 0, dur: 0.5 }); sfx('lvl');
+  bubble(P, choice([tt('play/zone.69'), tt('play/zone.70'), tt('play/zone.71')]), 1.8); toast(tt('play/zone.72', { v1: boostN(pd, 'b') }), 'lvl'); saveGame(); return true;
 }
 export function respawn() {
   const pd = G.pd, W = G.world; const nov = novice(), lost = G.inf || nov ? 0 : Math.floor(pd.gold * 0.1); pd.gold -= lost; if (nov) calcStats(); // 처음 1장: 골드 안 잃음 + 오기 반영

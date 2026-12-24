@@ -223,6 +223,7 @@ begin
   if u is null then return false; end if;
   if exists (select 1 from public.hb_saves where user_id = u) or exists (select 1 from public.hb_fighters where user_id = u) then return false; end if;
   if exists (select 1 from public.hb_grants where user_id = u and claimed_at is null) then return false; end if;
+  if exists (select 1 from public.hb_wallet where user_id = u and paid + free > 0) then return false; end if; -- 젤리가 있으면 안 지움 (12/24)
   if not exists (select 1 from auth.users where id = u and coalesce(is_anonymous, false) = false) then return false; end if;
   delete from auth.users where id = u;
   return true;

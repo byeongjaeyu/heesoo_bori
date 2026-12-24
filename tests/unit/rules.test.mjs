@@ -42,7 +42,7 @@ describe('서버가 경매장에 올리는 장비 (RULES.auc.npcGear.pool)', () 
 });
 
 describe('실제 결제 상품표 (RULES.pay, 12/21)', () => {
-  test('상품 id 겹침 없음 · 가격 100원 이상 정수 · 지급은 pack1·pack2/stones/auto · 패키지는 한 번만', () => {
+  test('상품 id 겹침 없음 · 가격 100원 이상 정수 · 지급은 패키지·젤리 · 패키지는 한 번만', () => {
     const P = g.RULES.pay.products, ids = P.map(p => p[0]);
     expect(new Set(ids).size).toBe(ids.length);
     expect(['off', 'test', 'live']).toContain(g.RULES.pay.mode);
@@ -50,7 +50,7 @@ describe('실제 결제 상품표 (RULES.pay, 12/21)', () => {
       expect(Number.isInteger(price) && price >= 100, id).toBe(true);
       expect(typeof name === 'string' && name.length > 0 && name.length <= 100, id).toBe(true);
       expect([0, 1]).toContain(once);
-      for (const [k, n] of give) { expect(['pack1', 'pack2', 'stones', 'auto'], id).toContain(k); expect(Number.isInteger(n) && n > 0, id).toBe(true); }
+      for (const [k, n] of give) { expect(['pack1', 'pack2', 'jelly', 'jellyf'], id).toContain(k); expect(Number.isInteger(n) && n > 0, id).toBe(true); }
       if (id.startsWith('pack')) expect(once, id).toBe(1);
     }
   });

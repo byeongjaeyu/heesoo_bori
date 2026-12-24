@@ -232,13 +232,39 @@ begin
   return jsonb_build_object('ok', true, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power);
 end $function$;
 
+CREATE OR REPLACE FUNCTION public.hb_jelly_buy(p_item text, p_req text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); it jsonb; w hb_wallet; pr int; f int; kd text; k text := left(coalesce(p_req, ''), 40);
+begin
+  -- 젤리 상점에서 사기 (12/24, features/jelly.js): 값·주는 것은 서버 표(RULES.jelly.shop) → 지갑에서 빼고 선물함으로. 같은 요청 번호(p_req)는 한 번만
+  if u is null then return jsonb_build_object('ok', false, 'why', 'auth'); end if;
+  select e into it from jsonb_array_elements('[["bx1",50,"bxp",1,0,"경험치 부스터"],["bx5",200,"bxp",5,0,"경험치 부스터 5개"],["bg1",50,"bgold",1,0,"골드 부스터"],["bg5",200,"bgold",5,0,"골드 부스터 5개"],["ba1",30,"bat",1,0,"보조배터리"],["ba10",250,"bat",10,0,"보조배터리 10개"],["go1",30,"gold",10000000,0,"골드 1,000만"],["go2",120,"gold",50000000,0,"골드 5,000만"],["go3",600,"gold",300000000,0,"골드 3억"],["st1",100,"stones",1000,0,"강화석 1,000개"],["st2",500,"stones",5500,0,"강화석 5,500개"],["st3",1000,"stones",12000,0,"강화석 12,000개"],["au1",100,"auto",10800,0,"자동사냥 3시간"],["au2",300,"auto",36000,0,"자동사냥 10시간"],["au3",800,"auto",108000,0,"자동사냥 30시간"],["co1",600,"cos_h_fish",1,1,"참돔 희수"],["co2",800,"cos_h_fairy",1,1,"달빛 요정 희수"]]'::jsonb) e where e ->> 0 = p_item;
+  if it is null or length(k) < 8 then return jsonb_build_object('ok', false, 'why', 'item'); end if;
+  insert into hb_wallet (user_id) values (u) on conflict (user_id) do nothing;
+  select * into w from hb_wallet where user_id = u for update;
+  if exists (select 1 from hb_wallet_log l where l.user_id = u and l.req = k) then return jsonb_build_object('ok', true, 'dup', true, 'paid', w.paid, 'free', w.free, 'used', true); end if;
+  pr := (it ->> 1)::int; kd := it ->> 2;
+  if (it ->> 4)::int = 1 and exists (select 1 from hb_grants g where g.user_id = u and g.kind = kd) then return jsonb_build_object('ok', false, 'why', 'owned', 'paid', w.paid, 'free', w.free); end if;
+  if w.paid + w.free < pr then return jsonb_build_object('ok', false, 'why', 'short', 'paid', w.paid, 'free', w.free); end if;
+  if (select count(*) from hb_wallet_log l where l.user_id = u and l.kind = 'buy' and l.at > now() - interval '1 minute') >= 40 then return jsonb_build_object('ok', false, 'why', 'many', 'paid', w.paid, 'free', w.free); end if;
+  f := least(w.free, pr); -- 덤 젤리부터 씀 (충전한 젤리는 환불할 수 있게 남겨 둠)
+  update hb_wallet set free = free - f, paid = paid - (pr - f), updated_at = now() where user_id = u returning * into w;
+  insert into hb_wallet_log (user_id, kind, ref, req, paid, free, bal) values (u, 'buy', p_item, k, -(pr - f), -f, w.paid + w.free);
+  insert into hb_grants (user_id, kind, amount, note) values (u, kd, (it ->> 3)::int, '젤리 상점 · ' || (it ->> 5));
+  return jsonb_build_object('ok', true, 'paid', w.paid, 'free', w.free, 'used', true);
+end $function$;
+
 CREATE OR REPLACE FUNCTION public.hb_pay_order(p_product text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare uid uuid := auth.uid(); P jsonb := '[["pack1",1000,"뉴비 패키지",[["pack1",1]],1],["pack2",3300,"성장 패키지",[["pack2",1]],1],["st1",1100,"강화석 1,000개",[["stones",1000]],0],["st2",5500,"강화석 5,500개",[["stones",5500]],0],["st3",11000,"강화석 12,000개",[["stones",12000]],0],["au1",1100,"자동사냥 3시간",[["auto",10800]],0],["au2",3300,"자동사냥 10시간",[["auto",36000]],0],["au3",8800,"자동사냥 30시간",[["auto",108000]],0]]'::jsonb; mode text := 'test'; pr jsonb; oid text;
+declare uid uuid := auth.uid(); P jsonb := '[["pack1",1000,"뉴비 패키지",[["pack1",1]],1],["pack2",3300,"성장 패키지",[["pack2",1]],1],["je1",1100,"젤리 100개",[["jelly",100]],0],["je2",5500,"젤리 550개",[["jelly",500],["jellyf",50]],0],["je3",11000,"젤리 1,150개",[["jelly",1000],["jellyf",150]],0],["je4",33000,"젤리 3,600개",[["jelly",3000],["jellyf",600]],0],["je5",55000,"젤리 6,250개",[["jelly",5000],["jellyf",1250]],0]]'::jsonb; mode text := 'test'; pr jsonb; oid text;
 begin
   -- 결제 주문 만들기 (12/21, features/pay.js): 가격·이름·지급은 서버 상품표(RULES.pay)로 — 승인은 Edge Function hb-pay-confirm → hb_pay_settle
   if uid is null then return jsonb_build_object('ok', false, 'why', 'auth'); end if;
@@ -488,6 +514,7 @@ declare u uuid := auth.uid(); prev public.hb_saves; h numeric := 0; g record; wh
   bd jsonb; nb jsonb; bG numeric; bS numeric; bW numeric; bL numeric; bA numeric; bI numeric; cG numeric := 0; cS numeric := 0;
   uG numeric := 0; uS numeric := 0; uW numeric := 0; uL numeric := 0; uA numeric := 0; e record; nv int; pv int; cap int; lv int; jb jsonb;
   xp numeric := 0; xS numeric := 0; xG numeric := 0; xLo numeric := 0; xd text; bX numeric := 0; t jsonb;
+  gX numeric := 0; gB numeric := 0; gT numeric := 0; vX numeric := 0; vG numeric := 0; vB numeric := 0;
 begin
   if u is null then raise exception 'hb:auth'; end if;
   if p_data is null and p_ep2 is null then return jsonb_build_object('ok', false, 'reason', 'empty'); end if;
@@ -522,7 +549,8 @@ begin
           union all select c.kind, c.amount from public.hb_coupon_sum(u, prev.updated_at - interval '5 minutes') c) q group by q.kind loop
         if g.kind = 'gold' then gG := g.s; elsif g.kind = 'stones' then gS := g.s; elsif g.kind = 'auto' then gA := g.s;
         elsif g.kind = 'awaken' then gW := g.m; elsif g.kind = 'stage' then gL := ceil(g.m / 4.0); elsif g.kind = 'items' then gI := gI + g.n * 9;
-        elsif g.kind = 'cpn_item' then gI := gI + g.s; elsif g.kind = 'cpn_aw' then gC := g.s; end if; -- 쿠폰: 장비 개수 · 각성 +n
+        elsif g.kind = 'cpn_item' then gI := gI + g.s; elsif g.kind = 'cpn_aw' then gC := g.s;
+        elsif g.kind = 'bxp' then gX := g.s; elsif g.kind = 'bgold' then gB := g.s; elsif g.kind = 'bat' then gT := g.s; end if; -- 쿠폰: 장비 개수 · 각성 +n
       end loop;
       select coalesce(sum(amount) filter (where kind = 'gold'), 0), coalesce(sum(amount) filter (where kind = 'stones'), 0) into dG, dS
         from public.hb_escrow where owner = u and created_at >= prev.updated_at;
@@ -553,7 +581,13 @@ begin
       uW := public.hb_save_num(p_data, 'aw') - greatest(public.hb_save_num(prev.data, 'aw'), gW) - gC;
       uL := public.hb_save_loops(p_data) - public.hb_save_loops(prev.data) - gL;
       uA := public.hb_save_num(p_data, 'autoBonus') - public.hb_save_num(prev.data, 'autoBonus') - gA;
-      if uG > bG then why := 'gold';
+      -- 부스터·보조배터리(12/24, 젤리 상점): 받은 만큼만 늘 수 있음(개수 × 1시간 + 켜 둔 초). 쓴 시간만큼은 골드·각성 한도를 한 배 더
+      vX := coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'xt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'x'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'xt'), 0) - gX * 3600;
+      vG := coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'gt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'g'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'gt'), 0) - gB * 3600;
+      vB := coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'b'), 0) - gT;
+      uG := uG - greatest(0, -vG) / 3600 * 100000000; uW := uW - greatest(0, -vX) / 3600 * 15;
+      if vX > 1 or vG > 1 or vB > 0 then why := 'boost';
+      elsif uG > bG then why := 'gold';
       elsif uS > bS then why := 'stones';
       elsif uW > bW then why := 'aw';
       elsif uL > bL then why := 'loops';
@@ -561,7 +595,17 @@ begin
       elsif bX + xS > 2 * 5000 then why := 'xch';
       end if;
     elsif why is null then
-      if public.hb_save_num(p_data, 'gold') > 1000000000 or public.hb_save_num(p_data, 'stones') > 100000 or public.hb_save_num(p_data, 'aw') > 3000 then why := 'first'; end if;
+      if public.hb_save_num(p_data, 'gold') > 1000000000 or public.hb_save_num(p_data, 'stones') > 100000 or public.hb_save_num(p_data, 'aw') > 3000 then why := 'first';
+      elsif coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) > coalesce((select sum(q.amount) from public.hb_grants q where q.user_id = u and q.kind in ('bxp', 'bgold', 'bat')), 0) then why := 'boost'; end if;
+    end if;
+    -- 젤리 상점 옷: 산 적(선물함)·쿠폰으로 받은 적이 있어야 새로 가질 수 있음
+    if why is null then
+      for k in select jsonb_object_keys(coalesce(p_data -> 'cos' -> 'own', '{}'::jsonb)) loop
+        continue when coalesce(prev.data -> 'cos' -> 'own' ? k, false) or not exists (select 1 from jsonb_array_elements('[["bx1",50,"bxp",1,0,"경험치 부스터"],["bx5",200,"bxp",5,0,"경험치 부스터 5개"],["bg1",50,"bgold",1,0,"골드 부스터"],["bg5",200,"bgold",5,0,"골드 부스터 5개"],["ba1",30,"bat",1,0,"보조배터리"],["ba10",250,"bat",10,0,"보조배터리 10개"],["go1",30,"gold",10000000,0,"골드 1,000만"],["go2",120,"gold",50000000,0,"골드 5,000만"],["go3",600,"gold",300000000,0,"골드 3억"],["st1",100,"stones",1000,0,"강화석 1,000개"],["st2",500,"stones",5500,0,"강화석 5,500개"],["st3",1000,"stones",12000,0,"강화석 12,000개"],["au1",100,"auto",10800,0,"자동사냥 3시간"],["au2",300,"auto",36000,0,"자동사냥 10시간"],["au3",800,"auto",108000,0,"자동사냥 30시간"],["co1",600,"cos_h_fish",1,1,"참돔 희수"],["co2",800,"cos_h_fairy",1,1,"달빛 요정 희수"]]'::jsonb) j where j ->> 2 = 'cos_' || k);
+        continue when exists (select 1 from public.hb_grants q where q.user_id = u and q.kind = 'cos_' || k);
+        continue when exists (select 1 from public.hb_coupon_uses q join public.hb_coupons c on c.code = q.code where q.user_id = u and c.rewards @> jsonb_build_array(jsonb_build_object('k', 'look', 'id', k)));
+        why := 'cos'; exit;
+      end loop;
     end if;
     if why is null then
       for k in select jsonb_object_keys(coalesce(p_data -> 'inv', '{}'::jsonb)) loop

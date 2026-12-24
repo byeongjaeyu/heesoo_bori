@@ -27,14 +27,14 @@ create or replace function public.hb_coupon_norm(p text) returns text language s
   select left(upper(regexp_replace(normalize(coalesce(p, ''), NFC), '[[:space:]_-]', '', 'g')), 24) $$;
 -- 보상 종류 (core/coupon.js CPN_KINDS 와 같게 — tests/unit/coupon.test.mjs 가 비교)
 create or replace function public.hb_coupon_kinds() returns text[] language sql immutable set search_path = public as $$
-  select array['gold', 'stones', 'auto', 'lv', 'sp', 'food', 'item', 'gear', 'items', 'hair', 'title', 'look', 'stamp', 'dg', 'walk', 'pack'] $$;
+  select array['gold', 'stones', 'auto', 'lv', 'sp', 'food', 'item', 'gear', 'items', 'hair', 'title', 'look', 'stamp', 'dg', 'walk', 'pack', 'jelly', 'bxp', 'bgold', 'bat'] $$;
 
 -- 세이브 검사(hb_save_push)가 쓰는 합계: p_from 뒤에 받은 쿠폰의 골드·강화석·자동사냥(초)·장비 개수·각성
 create or replace function public.hb_coupon_sum(p_user uuid, p_from timestamptz) returns table(kind text, amount numeric) language sql stable security definer set search_path = public as $$
   with r as (select x.value v, greatest(1, coalesce((x.value ->> 'n')::numeric, 1)) n, coalesce((x.value ->> 'enh')::numeric, 0) e
     from hb_coupon_uses u join hb_coupons c on c.code = u.code cross join lateral jsonb_array_elements(c.rewards) x
     where u.user_id = p_user and u.given_at > p_from)
-  select v ->> 'k', n from r where v ->> 'k' in ('gold', 'stones')
+  select v ->> 'k', n from r where v ->> 'k' in ('gold', 'stones', 'bxp', 'bgold', 'bat')
   union all select 'auto', n * 3600 from r where v ->> 'k' = 'auto'
   union all select 'cpn_aw', n from r where v ->> 'k' = 'lv'
   union all select 'cpn_item', n from r where v ->> 'k' in ('item', 'gear')
@@ -72,6 +72,8 @@ begin
   if exists (select 1 from jsonb_array_elements(c.rewards) r where not (r.value ->> 'k') = any(p_kinds)) then return jsonb_build_object('ok', false, 'reason', 'update'); end if;
   insert into hb_coupon_uses (code, user_id, sid, lv) values (k, u, s.sid, lv);
   update hb_coupons set uses = uses + 1 where code = k;
+  -- 젤리는 세이브가 아니라 지갑으로 (supabase/jelly.sql) — 처음 넣을 때 한 번만
+  perform hb_wallet_add(u, 0, (select coalesce(sum((r.value ->> 'n')::int), 0)::int from jsonb_array_elements(c.rewards) r where r.value ->> 'k' = 'jelly'), 'coupon', k);
   return jsonb_build_object('ok', true, 'code', c.code, 'name', c.name, 'rewards', c.rewards);
 end $$;
 
@@ -101,7 +103,7 @@ begin
     kd := r ->> 'k';
     if kd is null or not kd = any(hb_coupon_kinds()) then raise exception '모르는 보상 종류: %', r; end if;
     if r ? 'n' and (jsonb_typeof(r -> 'n') <> 'number' or (r ->> 'n')::numeric < 1 or (r ->> 'n')::numeric <> floor((r ->> 'n')::numeric)) then raise exception 'n 은 1 이상의 정수: %', r; end if;
-    if kd in ('gold', 'stones', 'auto', 'lv', 'sp', 'stamp', 'dg', 'walk', 'pack') and not r ? 'n' then raise exception 'n 이 없음: %', r; end if;
+    if kd in ('gold', 'stones', 'auto', 'lv', 'sp', 'stamp', 'dg', 'walk', 'pack', 'jelly', 'bxp', 'bgold', 'bat') and not r ? 'n' then raise exception 'n 이 없음: %', r; end if;
     if kd in ('food', 'item', 'hair', 'title', 'look') and coalesce(r ->> 'id', '') = '' then raise exception 'id 가 없음: %', r; end if;
     if kd in ('gear', 'items') and not coalesce((r ->> 'rar')::int between 0 and (case kd when 'items' then 5 else 6 end), false) then raise exception 'rar(등급) 이 이상함: %', r; end if;
     if kd in ('item', 'gear') then
@@ -115,7 +117,7 @@ begin
         if not coalesce(pool -> sl ? (l ->> 0), false) or not coalesce((l ->> 1)::int between 0 and 3, false) then raise exception '이 부위(%)에 안 붙는 재련 옵션: %', sl, l; end if;
       end loop;
     end if;
-    if kd = 'look' and not (r ->> 'id') = any(array['h_hanbok', 'h_robot', 'h_ribbon', 'h_cartoon', 'b_hanbok', 'b_robot', 'b_cartoon']) then raise exception '없는 꾸미기 옷: %', r ->> 'id'; end if; -- 게임 core/costume.js COSTUMES 와 같게 (테스트가 비교)
+    if kd = 'look' and not (r ->> 'id') = any(array['h_hanbok', 'h_robot', 'h_ribbon', 'h_cartoon', 'h_fish', 'h_fairy', 'b_hanbok', 'b_robot', 'b_cartoon']) then raise exception '없는 꾸미기 옷: %', r ->> 'id'; end if; -- 게임 core/costume.js COSTUMES 와 같게 (테스트가 비교)
     if kd = 'pack' and (r ->> 'n')::int > 2 then raise exception '패키지는 1(뉴비)·2(성장): %', r; end if;
   end loop;
   insert into hb_coupons (code, name, rewards, src, max_uses, ends_at, min_lv, new_days)
@@ -132,7 +134,7 @@ grant execute on function public.hb_coupon_use(text, text[]), public.hb_coupon_p
 --   순서: 코드, 이름, 보상, 어디에 뿌리는지, 선착순 몇 명(null = 무제한), 며칠 동안(null = 계속), 몇 레벨부터(1), 가입 며칠 안(null = 모두)
 -- 보상 종류: gold·stones·sp·stamp n | auto n(시간) | lv n(레벨 +n, 50 넘으면 각성) | food id·n | item id·n·enh·ilv·ref([["atkP",3],["atkP",3],["atkP",3]] = 공격 신화 세 줄 — 옵션 atkP·crit·critD·bossP·defP·hpP·spdP·goldP·boriP, 등급 0 일반 ~ 3 신화, 그 부위에 붙는 것만)
 --   gear rar(0 일반 ~ 6 불멸)·n·enh = 그 등급 아무 장비 | items rar(~5) = 그 등급 전 부위 | hair id(cherry·night 또는 아무 헤어) | title id(cpYt·cpFan·cpEvt 또는 업적 id)
---   look id = 꾸미기 한 벌 옷(h_hanbok·h_robot·h_ribbon·h_cartoon·b_hanbok·b_robot·b_cartoon) | dg n·walk n = 오늘 하루 보스 던전·산책 +n번 | pack 1(뉴비)·2(성장)
+--   look id = 꾸미기 한 벌 옷(h_hanbok·h_robot·h_ribbon·h_cartoon·h_fish·h_fairy·b_hanbok·b_robot·b_cartoon) | dg n·walk n = 오늘 하루 보스 던전·산책 +n번 | jelly n = 젤리(서버 지갑) | bxp·bgold·bat n = 경험치 부스터·골드 부스터·보조배터리 | pack 1(뉴비)·2(성장)
 -- 끄기: update hb_coupons set active = false where code = '희수보리';
 -- 얼마나 썼는지: select code, name, src, uses, max_uses, ends_at, active from hb_coupons order by created_at desc;
 -- 누가 썼는지: select x.code, f.nickname, x.lv, x.at at time zone 'Asia/Seoul' 시각, x.done from hb_coupon_uses x left join hb_fighters f on f.user_id = x.user_id order by x.at desc limit 50;

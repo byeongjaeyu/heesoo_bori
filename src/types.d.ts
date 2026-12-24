@@ -138,6 +138,8 @@ interface SaveData {
   auto?: { day: string; left: number };
   /** 선물 받은 자동사냥 시간(초), 자정에 안 사라짐 */
   autoBonus?: number;
+  /** 젤리 상점 소모품 (core/boost.js): x·g 부스터 개수 · xt·gt 켜 둔 초 · b 보조배터리 · auto 자동 꽂기 */
+  boost?: { x?: number; g?: number; xt?: number; gt?: number; b?: number; auto?: number };
   /** 할로윈파티 최고 웨이브 */
   infBest?: number;
   /** 출석: 마지막 출석일(todayKey), 누적 일수 */

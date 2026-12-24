@@ -70,6 +70,12 @@ export const MOCK_SB = `(() => {
       if (name === 'hb_coupon_use') { const c = T[args.p_code]; if (!c) return { data: { ok: false, reason: 'none' }, error: null }; if (c.reason) return { data: Object.assign({ ok: false }, c), error: null }; if (!sv) return { data: { ok: false, reason: 'save' }, error: null };
         if (c.rewards.some(r => !args.p_kinds.includes(r.k))) return { data: { ok: false, reason: 'update' }, error: null }; c.used = true; if (window.__cpnLost) return { data: null, error: { message: 'Failed to fetch' } }; return { data: { ok: true, code: args.p_code, name: c.name, rewards: c.rewards }, error: null }; }
       return { data: Object.entries(T).filter(([k, c]) => c.used && !((sv && sv.cpn) || {})[k]).map(([code, c]) => ({ code, name: c.name, rewards: c.rewards })), error: null }; }
+    // 젤리 지갑 (가짜): __wallet = { paid, free }, 산 기록 __jBuys. __jLost 면 처음 한 번은 서버엔 됐는데 답이 안 온 것처럼
+    if (name === 'hb_jelly_mine') { const w = window.__wallet; return { data: Object.assign({ ok: true, used: !!w, paid: 0, free: 0 }, w), error: null }; }
+    if (name === 'hb_jelly_buy') { const w = window.__wallet = window.__wallet || { paid: 0, free: 0 }, B = window.__jBuys = window.__jBuys || [], it = RULES.jelly.shop.find(p => p[0] === args.p_item), n = it ? it[1] : 0;
+      if (!B.some(b => b.req === args.p_req)) { if (!it) return { data: { ok: false, why: 'item' }, error: null }; if (w.paid + w.free < n) return { data: { ok: false, why: 'short', ...w }, error: null };
+        const f = Math.min(w.free, n); w.free -= f; w.paid -= n - f; B.push({ item: it[0], req: args.p_req }); __grants.push({ kind: it[2], amount: it[3], note: '젤리 상점 · ' + it[5] }); if (window.__jLost) { window.__jLost = 0; return { data: null, error: { message: 'Failed to fetch' } }; } }
+      return { data: { ok: true, used: true, ...w }, error: null }; }
     if (name === 'hb_make_transfer_code') return { data: [{ code: 'ABCD2345', expires_at: new Date(Date.now() + 600000).toISOString() }], error: null };
     return { data: null, error: null }; };
   // 가짜 Realtime 채널: 테스트가 __chan.emit('broadcast'|'presence', event, payload) 로 다른 희수를 흉내냄

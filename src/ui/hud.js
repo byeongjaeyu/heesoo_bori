@@ -2,6 +2,8 @@
 // ---------- HUD ----------
 
 
+import { boostLeft } from '../core/boost.js';
+import { boostTime } from '../features/jelly.js';
 import { photoN10 } from '../chapters/ch10.js';
 import { partyCount } from '../net/party.js';
 import { ICONS } from '../draw/sprites.js';
@@ -49,6 +51,14 @@ export function hudGold(n) {
   if (LANG !== 'ko') return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
   return n < 1e8 ? Math.floor(n / 1e4).toLocaleString() + tt('ui/hud.25') : (Math.floor(n / 1e7) / 10).toLocaleString() + tt('ui/hud.26');
 }
+/** 켜 둔 부스터 (12/24, 젤리 상점): 왼쪽 보리 줄 아래 아이콘 + 남은 시간 */
+function boostHud(pd) {
+  const on = !G.plaza && !G.walk && !G.raid && !G.pvp, t = on ? [['x', 'boostx', tt('ui/hud.30')], ['g', 'boostg', tt('ui/hud.31')]].filter(([k]) => boostLeft(pd, k) > 0).map(([k, ic, n]) => ic + '|' + n + '|' + boostTime(boostLeft(pd, k))).join('/') : '';
+  hset('boost', v => {
+    let el = $('#boostHud'); if (!el) { if (!v) return; el = document.createElement('div'); el.id = 'boostHud'; $('#hud').appendChild(el); }
+    el.hidden = !v; el.innerHTML = v ? v.split('/').map(q => { const [ic, n, s] = q.split('|'); return `<span title="${n}"><img src="${iconURL('i_' + ic, ICONS[ic])}" alt="${n}">${s}</span>`; }).join('') : '';
+  }, t);
+}
 export function updateHUD() {
   const P = G.P, st = G.st, pd = G.pd; if (!P || !st) return;
   if (!HE) HE = { lv: $('#lv'), hpF: $('#hpF'), hpT: $('#hpT'), mpF: $('#mpF'), mpT: $('#mpT'), xpF: $('#xpF'), gold: $('#goldT'), zone: $('#zoneT'), quest: $('#questT'), bossBar: $('#bossBar'), bossName: $('#bossName'), bossF: $('#bossF'), badge: $('#spBadge'), boriHud: $('#boriHud'), hp: $('#bHP'), mp: $('#bMP') };
@@ -71,6 +81,7 @@ export function updateHUD() {
   hset('bori', v => HE.boriHud.hidden = !v, !!pd.boriJoined && !G.pvp && !!G.bori); // 5장(어린 시절)엔 보리 없음
   const gn = gritN(pd), bt = (gn ? [tt('ui/hud.28', { n: gn })] : []).concat(Object.values(P.buffs || {}).map(b => tt('ui/hud.18', { name: b.name, v1: Math.ceil(b.t) }))).join(' · ');
   hset('buff', v => { const el = $('#buffHud'); el.hidden = !v; el.textContent = v; }, bt);
+  boostHud(pd);
   const nov = novice(); // 처음 1장: 아직 레벨이 안 되는 스킬 버튼은 숨김
   for (const [id, bid] of SKBTN) {
     const S = SKILLS[id], lv = sk(id), cd = Math.max(0, P.cds[id] || 0), tot = lv ? S.cd(lv) * ((G.st && G.st.cdMul) || 1) : 1;

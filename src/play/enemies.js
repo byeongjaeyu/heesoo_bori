@@ -2,6 +2,7 @@
 // ---------- enemies ----------
 
 
+import { boostMul } from '../core/boost.js';
 import { choice, clamp, rand, randi, wpick } from '../core/util.js';
 import { bossSpr, monSpr } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
@@ -91,7 +92,7 @@ export function killEnemy(e) {
   if (G.walk) { sfx('pop'); walkKill(e); return; } // 보리 산책: 골드·경험치·드롭은 산책이 끝날 때 한 번에
   { const r = cardKill(G.pd, e.type, e.elite ? CARD.elite : 1); if (r) { if (r.up) calcStats(); emit('card', r, e); } } // 몬스터 카드
   const LM = loopMul(), em = e.elite ? 1 : 0, RW = infWaveMul().rew;
-  sfx('pop'); gainXp(Math.round(e.m.xp * LM.xp * (em ? 3 : 1) * RW));
+  sfx('pop'); gainXp(Math.round(e.m.xp * LM.xp * (em ? 3 : 1) * RW * boostMul(G.pd, 'x')));
   const gold = Math.round(randi(e.m.gold[0], e.m.gold[1]) * G.st.goldMul * LM.gold * (em ? 4 : 1) * RW);
   if (em) { addText(e.x, e.y - e.h - 8, tt('play/enemies.2'), 'crit'); G.shake = 3; }
   if (gold > 0) { const n = Math.min(e.boss ? 12 : 4, Math.max(1, Math.ceil(gold / 6))); let left = gold; for (let i = 0; i < n; i++) { const a = i === n - 1 ? left : Math.floor(gold / n); left -= a; spawnDrop('gold', null, a, e.x, e.y); } }

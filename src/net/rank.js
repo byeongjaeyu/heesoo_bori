@@ -16,10 +16,11 @@ import { calcStats } from '../core/items.js';
 import { giftItems } from '../core/coupon.js';
 import { MAX_LV } from '../core/progress.js';
 import { jobTag } from '../features/job.js';
-import { cosOn } from '../core/costume.js';
+import { COSTUMES, cosGive, cosOn, costumeOf } from '../core/costume.js';
+import { BOOST_KIND, boostGive } from '../core/boost.js';
 import { boriSpr, heeSet } from '../draw/render.js';
 import { toast } from '../ui/dialog.js';
-import { showHUD } from '../ui/hud.js';
+import { setHudImages, showHUD } from '../ui/hud.js';
 import { showTitle } from '../ui/lobby.js';
 import { PV, SB, esc, pvErr, pvpLoadMe, pvpNickBox, pvpUpload, sbInit } from './pvp.js';
 import { tradeClaim } from './trade.js';
@@ -123,7 +124,7 @@ export async function entryRegister() {
 // 운영자 선물(hb_grants) 받기: 서버에서 받은 표시를 남기고 세이브에 더함
 export async function claimGifts(pd) {
   if (FORCE_EASY || !pd || !SB) return;
-  const { data, error } = await SB.rpc('hb_claim_grants', { p_kinds: ['auto', 'gold', 'stage', 'awaken', 'stones', 'level', 'items', 'pack1', 'pack2'] }); if (error || !data || !data.length) return;
+  const { data, error } = await SB.rpc('hb_claim_grants', { p_kinds: ['auto', 'gold', 'stage', 'awaken', 'stones', 'level', 'items', 'pack1', 'pack2', 'bxp', 'bgold', 'bat', ...COSTUMES.filter(c => c.jelly).map(c => 'cos_' + c.k)] }); if (error || !data || !data.length) return;
   const tgt = G.pd || pd; // 그 사이 게임을 시작했으면 실제 플레이 중인 세이브에 넣음
   const season = { rank: 0, items: /** @type {any[]} */ ([]) }, raid = { rank: 0, killed: false, items: /** @type {any[]} */ ([]) };
   for (const g of data) {
@@ -135,7 +136,7 @@ export async function claimGifts(pd) {
       if (g.kind === 'stones') tgt.stones = (tgt.stones || 0) + n; else if (g.kind === 'gold') tgt.gold = (tgt.gold || 0) + n; else tgt.autoBonus = (tgt.autoBonus || 0) + n;
       continue;
     }
-    const bm = /^(.*)님이 내 희수를 데려갔어요/.exec(note), lead = bm ? '🤝 ' + tt('net/rank.47', { v1: bm[1] }) : /^결제 · /.test(note) ? tt('net/rank.63') : tt('net/rank.22');
+    const bm = /^(.*)님이 내 희수를 데려갔어요/.exec(note), lead = bm ? '🤝 ' + tt('net/rank.47', { v1: bm[1] }) : /^젤리 상점 · /.test(note) ? tt('net/rank.64') : /^결제 · /.test(note) ? tt('net/rank.63') : tt('net/rank.22');
     if (g.kind === 'auto') {
       const sec = Number(g.amount) || 0; if (!sec) continue;
       tgt.autoBonus = (tgt.autoBonus || 0) + sec;
@@ -165,6 +166,10 @@ export async function claimGifts(pd) {
       // 결제로 산 패키지 (features/pay.js · 서버 hb_pay_settle) — kind 따로(서버가 같은 kind 를 합침), 양 = 산 개수
       const n = Math.min(10, Number(g.amount) || 0); let ok = false; for (let i = 0; i < n; i++) ok = packGrant(tgt, g.kind === 'pack1' ? 1 : 2) || ok;
       if (ok) { toast(`${lead} ${note.replace(/^결제 · /, '').split(' / ')[0]}`, 'lvl'); sfx('lvl'); }
+    } else if (BOOST_KIND[g.kind]) { // 젤리 상점: 부스터·보조배터리
+      const n = Number(g.amount) || 0; if (!boostGive(tgt, g.kind, n)) continue; toast(tt('net/rank.68', { lead, v1: g.kind === 'bxp' ? tt('net/rank.65') : g.kind === 'bgold' ? tt('net/rank.66') : tt('net/rank.67'), n }), 'lvl'); sfx('lvl');
+    } else if (String(g.kind).startsWith('cos_')) { // 젤리 상점: 꾸미기 옷 → 바로 입음
+      const k = String(g.kind).slice(4), c = costumeOf(k); if (!c || !cosGive(tgt, k, true)) continue; toast(`${lead} 「${c.name}」`, 'item r5'); sfx('lvl'); if (G.pd === tgt && G.P) setHudImages();
     } else if (g.kind === 'gold') {
       const n = Number(g.amount) || 0; if (!n) continue;
       tgt.gold = (tgt.gold || 0) + n; toast(`${lead} ${n.toLocaleString()}G`, 'lvl'); sfx('coin');

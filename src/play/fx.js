@@ -2,6 +2,7 @@
 // ---------- fx update ----------
 
 
+import { boostTick } from '../core/boost.js';
 import { VH, VW } from '../sys/dom.js';
 import { choice, clamp, lerp } from '../core/util.js';
 import { INP } from '../sys/input.js';
@@ -88,7 +89,7 @@ export function update(dt) {
     jobUpdate(dt); evoUpdate(dt); jobFormUpdate(dt); separateEnemies(); updateProjs(dt); if (G.raid) raidUpdate(dt); else if (G.tower) towerUpdate(dt); else if (G.dboss) dbossUpdate(dt); else if (G.walk) walkUpdate(dt); else if (G.plaza) plazaUpdate(dt); else if (G.inf) infSpawner(dt); else updateSpawner(dt);
   }
   G.enemies = G.enemies.filter(e => !e.gone);
-  updateDrops(dt); updateFx(dt);
+  updateDrops(dt); updateFx(dt); boostTick(dt);
   if (G.state === 'play' && !G.inf && !G.walk) updateQuest();
   updateCam(dt);
   calmFx(dt);

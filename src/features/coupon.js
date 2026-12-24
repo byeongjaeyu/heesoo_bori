@@ -24,6 +24,7 @@ import { SB, esc, pvErr, sbInit } from '../net/pvp.js';
 import { cloudSync } from '../net/cloud.js';
 import { fmtGold } from '../net/rank.js';
 import { ACH_BY, achTag } from './achv.js';
+import { jellyLoad } from './jelly.js';
 import { packGrant } from './pack.js';
 import { tt } from '../sys/i18n.js';
 
@@ -76,6 +77,10 @@ function cpnCard(o, i) {
   else if (o.k === 'dg') { img = ic('swords'); t = tt('features/coupon.20', { N }); s = tt('features/coupon.21'); }
   else if (o.k === 'walk') { img = ic('stamp9'); t = tt('features/coupon.20', { N }); s = tt('features/coupon.22'); }
   else if (o.k === 'pack') { img = ic('gift'); t = n === 1 ? tt('features/coupon.23') : tt('features/coupon.24'); s = tt('features/coupon.25'); }
+  else if (o.k === 'jelly') { img = ic('jelly'); t = tt('features/coupon.8', { N }); s = tt('features/coupon.42'); }
+  else if (o.k === 'bxp') { img = ic('boostx'); t = tt('features/coupon.8', { N }); s = tt('features/coupon.43'); }
+  else if (o.k === 'bgold') { img = ic('boostg'); t = tt('features/coupon.8', { N }); s = tt('features/coupon.44'); }
+  else if (o.k === 'bat') { img = ic('battery'); t = tt('features/coupon.8', { N }); s = tt('features/coupon.45'); }
   return `<div class="cpnc${rar >= 0 ? ' r' + rar : ''}" style="animation-delay:${Math.min(i, 12) * 0.09}s">${img}<b>${o.k === 'title' ? achTag(o.id) : esc(t)}</b><small>${esc(s)}</small></div>`;
 }
 function cpnResult(name, cards) {
@@ -108,7 +113,7 @@ async function cpnGive(list) {
   if (!names.length) return 0;
   try { localStorage.setItem(SAVEKEY, JSON.stringify(pd)); } catch (e) { }
   if (G.pd === pd) calcStats();
-  cpnResult(names.join(' · '), cards);
+  cpnResult(names.join(' · '), cards); if (cards.some(c => c.k === 'jelly')) jellyLoad();
   if (await cloudSync(true)) ls(WAIT_KEY, '');
   return names.length;
 }

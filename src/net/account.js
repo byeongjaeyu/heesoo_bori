@@ -137,6 +137,11 @@ function accSkip(save) {
   $('#accGate').hidden = true;
   if (save) { try { localStorage.setItem(ACC_ASK, String(Date.now())); } catch (e) { } toast(tt('net/account.38'), 'sub'); }
 }
+/** 게스트인지 (연결할 수 있는 로그인이 있을 때만 true) — 젤리 충전 탭이 「저장해 두기」를 권할 때. open = 저장 창도 바로 띄움 */
+export async function accGuest(open = false) {
+  try { if (!ACC.prov) ACC.prov = await accFetchProv(); if (!(ACC.prov || []).length || await accState()) return false; } catch (e) { return false; }
+  if (open) accBoxShow(true); return true;
+}
 /** 첫 화면 「하던 희수가 있어요 · 로그인」 */
 export async function accLoginOpen() {
   try { if (!ACC.prov) ACC.prov = await accFetchProv(); } catch (e) { toast(tt('net/account.4'), 'warn'); return; }
