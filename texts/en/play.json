@@ -164,10 +164,6 @@
  "play/zone.18": "Let's try again...!",
  "play/zone.19": "...Huh? What's that sound?",
  "play/zone.20": "Woof!",
- "play/zone.21": "Woof! Woof woof woof!! (tail propeller engaged)",
- "play/zone.22": "BORI!!! Where did you go T_T Sis looked everywhere for you!!",
- "play/zone.23": "Whimper~ (snuggle snuggle)",
- "play/zone.24": "I'm never letting go again. Let's get out of here together!",
  "play/zone.25": "Bori joined the party!",
  "play/zone.26": "Bori bites monsters on his own. He's so cute the monsters can't bring themselves to attack him.",
  "play/zone.27": "Bonus Skill Point +1! You can learn Bori skills in Menu → Skills too.",
@@ -412,5 +408,11 @@
  "play/borimode.18": "Stranger spotted! Bori's Guard Mode · ATK +25% · Bite speed +40%",
  "play/zone.61": "Bori!!",
  "play/zone.62": "Oppa ran in and picked Bori up! (HP {v1}%)",
- "play/borimode.19": "Go, Bori!"
+ "play/borimode.19": "Go, Bori!",
+ "play/zone.63": "Bori!!! Where have you BEEN, I looked everywhere for you!!",
+ "play/zone.64": "Bori sets down what she was carrying. It's Heesu's new headband.",
+ "play/zone.65": "This... did a balloon take it? I didn't even notice it was gone.",
+ "play/zone.66": "...You ran off to get it back for me.",
+ "play/zone.67": "Woof! Woof woof!!",
+ "play/zone.68": "The phone stays in my bag from now on. I'm never losing you again. Let's get out of here together!"
 }

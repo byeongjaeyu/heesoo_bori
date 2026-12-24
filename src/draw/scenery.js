@@ -68,7 +68,7 @@ const SCN = {
   kmorn(o) { const { mid, gy, K, T } = o; clock(Math.round(mid - 6 * K), gy - 70, T); shelf(Math.round(mid - 104 * K), gy - 62, 38); lampC(mid, gy - 100, '#ffd0a0'); },
   kshop(o) { const { mid, gy, K } = o; lampC(mid - 20, gy - 86, '#e8c078'); shelf(Math.round(mid + 40 * K), gy - 78, 44); },
   klot(o) { const { SW, gy } = o; tree(SW * 0.86, gy - 4, '#5aa84a', '#86cc6a'); },
-  kdusk(o) { const { Wk } = o; o.hz = '#7a3a5a'; o.a = 0.16; Wk('uncle', -5, 0.5, -5); },
+  kdusk(o) { const { Wk } = o; if (o.A.mons) return; o.hz = '#7a3a5a'; o.a = 0.16; Wk('uncle', -5, 0.5, -5); },
   tairport(o) { const { mid, gy, P, Wk, T } = o; sign(mid + 34, gy - 106, 46, '#2f4f8a', (x, y) => { fr(x - 16, y - 1, 10, 3, '#ffffff'); fr(x - 12, y - 4, 3, 9, '#ffffff'); fr(x - 2, y - 3, 16, 2, '#ffd84a'); fr(x - 2, y + 1, 11, 2, '#ffffff'); });
     o.hz = '#dfe8f2'; P('bizM', -66, -6, { v: 's' }); Wk('pilot', 9, 0.05, -7); Wk('crew', 9, 0.22, -7); Wk('travF', -7, 0.6, -5); P('travM', 74, -5, { flip: 1 }); if (Math.floor(T) % 9 === 0) fr(mid + 18, gy - 103, 2, 2, '#ff4d6d'); },
   tplane(o) { const { SW, gy, T, P } = o; for (let x = 0; x < SW; x += 44) { ob(x + 3, gy - 94, 38, 14, '#f8f2e6'); fr(x + 4, gy - 84, 36, 3, '#d8cfc0'); fr(x + 19, gy - 88, 6, 1, '#a89e8c'); } o.hz = '#efe6d8'; const L = ['uncle', 'ladyC', 'bizM', 'momF', 'tourM', 'gentB', 'britB', 'dadF']; for (let i = 0, x = 19; x < SW; x += 40, i++) drawFolk(L[i % 8], x, gy - 5, { cut: 0.36, haze: o.hz, a: 0.08, bob: T * 0.5 + i, ns: 1 }); for (let x = 4; x < SW; x += 40) { fr(x, gy - 13, 30, 15, LN); fr(x + 1, gy - 12, 28, 13, '#3a5a9a'); fr(x + 1, gy - 12, 28, 2, '#5a7aba'); } },

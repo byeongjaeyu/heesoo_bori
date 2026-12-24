@@ -17,6 +17,7 @@ import { aimDash, dashStep, shootAt, spawnEnemy } from '../play/enemies.js';
 import { CUTK, fr, pc, pxLine, shadow } from '../draw/render.js';
 import { drawFolk } from '../draw/folk.js';
 import { scat, skyGrad } from '../draw/scenery.js';
+import { band1At } from '../draw/cutprop.js';
 import { A_, clearA } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
 
@@ -75,7 +76,7 @@ function drawOutCut(SW, SH, mid, gy, T, mode) {
 /** 보물 창고 구덩이: n 개까지 보물이 보임 */
 function b9Hole(x, y, n, T) {
   fr(x - 19, y - 5, 38, 8, LN9); fr(x - 21, y - 3, 42, 4, LN9); fr(x - 18, y - 4, 36, 6, '#4a3222'); fr(x - 22, y + 1, 9, 3, '#7a5a3a'); fr(x + 14, y + 1, 9, 3, '#7a5a3a');
-  if (n > 0) { fr(x - 17, y - 9, 8, 2, '#e8414f'); fr(x - 18, y - 13, 3, 4, '#2b1b24'); fr(x - 11, y - 13, 3, 4, '#2b1b24'); } // 놀이공원 머리띠
+  if (n > 0) band1At(x - 13, y - 7, -0.12); // 놀이공원 머리띠 (1장)
   if (n > 1) { fr(x - 7, y - 10, 1, 2, '#ffd84a'); fr(x - 8, y - 8, 3, 2, '#e8414f'); fr(x - 8, y - 6, 3, 2, '#ffffff'); } // 오빠 찌
   if (n > 2) { pc(x - 1, y - 6, 3, '#ffffff'); fr(x - 3, y - 7, 1, 2, '#e8414f'); fr(x + 1, y - 7, 1, 2, '#e8414f'); } // 야구공
   if (n > 3) { fr(x + 4, y - 8, 7, 4, '#ffd1e6'); fr(x + 7, y - 10, 1, 2, '#ffd84a'); } // 반지 쿠션

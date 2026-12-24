@@ -48,70 +48,107 @@ function drawSeaActors(A, mid, gy, T) {
   if (A.hus && A.hus.zz) { const hx = mid + A.hus.x * CUTK; for (let i = 0; i < 3; i++) { const p = (T * 0.6 + i / 3) % 1; ctx.globalAlpha = 1 - p; const x = Math.round(hx + 8 + p * 10), y = Math.round(gy - 26 - p * 16); fr(x, y, 4, 1, '#ffffff'); fr(x + 2, y + 1, 1, 1, '#ffffff'); fr(x + 1, y + 2, 1, 1, '#ffffff'); fr(x, y + 3, 4, 1, '#ffffff'); } ctx.globalAlpha = 1; }
   if (A.splash) { const x = mid + A.splash * CUTK; for (let i = 0; i < 8; i++) { const a = T * 6 + i; fr(x + Math.cos(a) * 8, gy - 20 + Math.sin(a * 1.3) * 4 - Math.abs(Math.sin(T * 8 + i)) * 6, 2, 2, '#d6f0ff'); } }
 }
+// 이야기 뼈대(12/24 다시 씀): 오빠는 내 말을 듣고 있긴 한 걸까? → 희수가 12시간 동안 오빠가 「낚시 말고 한 말」을 셈(A.note).
+//   실제 에피소드(12시간권 · 밥하러 온 거지 · 장비만 좋았다면 → 다 팔아 · 잠만 잘 거면 오지 마 · 시간 다 됐는데 연장할까)는 그대로 두고 그 사이를 이음.
+const note2 = (n, h) => { const N = A_().note; A_().note = { title: tt('chapters/ch2.99'), rows: [[tt('chapters/ch2.100', { h })]], big: tt('chapters/ch2.101', { n }), t0: N ? N.t0 : G.time, pop: G.time, w: 108 }; };
 const CH2_PROLOGUE = [
   { scene: 'lot', bgm: 'story',
-    init(A) { clearA(A); Object.assign(A, { hee: { x: -24, pose: 'idle', dir: 'down' }, bori: { x: -6, pose: 'sit', face: 1, y: 2 }, hus: { x: 34 } }); },
-    update(A, dt) { if (A.hus && A.hus.run) A.hus.x += dt * 110; },
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -20, pose: 'idle', dir: 'down' }, bori: { x: -44, pose: 'sit', face: 1, y: 2 }, hus: { x: 26 } }); },
+    update(A, dt) { if (A.hus && A.hus.run) { A.hus.x += dt * 90; if (A.hus.x > 150) A.hus = null; } },
     delay: 0.8, lines: [
-      { who: 'sys', text: tt('chapters/ch2.1') },
-      { who: 'hus', text: tt('chapters/ch2.2'), do() { A_().hus.rodUp = true; sfx('ding'); } },
-      { who: 'hee', text: tt('chapters/ch2.3'), do() { A_().hee.sweat = true; } },
-      { who: 'sys', text: tt('chapters/ch2.4'), do() { const t = G.time; A_().mons = [{ type: 'worm', x: -70, y: 10, t0: t }, { type: 'shrimp', x: 76, y: 8, t0: t + 0.3 }, { type: 'mosquito', x: 14, y: -34, t0: t + 0.6 }]; A_().hee.sweat = false; A_().hee.alert = true; sfx('pop'); } },
-      { who: 'mon', text: tt('chapters/ch2.5') },
-      { who: 'hus', text: tt('chapters/ch2.6'), do() { A_().hus.rodUp = false; A_().hus.run = true; } },
-      { who: 'hee', text: tt('chapters/ch2.7'), do() { A_().hee.alert = false; A_().aura = true; sfx('ult'); } }] },
+      { who: 'sys', text: tt('chapters/ch2.102') },
+      { who: 'hee', text: tt('chapters/ch2.103') },
+      { who: 'hus', text: tt('chapters/ch2.104') },
+      { who: 'hee', text: tt('chapters/ch2.105') },
+      { who: 'hus', text: tt('chapters/ch2.106'), do() { A_().hus.rodUp = true; A_().sparkle = true; sfx('ding'); } },
+      { who: 'hee', text: tt('chapters/ch2.107'), do() { A_().sparkle = false; A_().hus.rodUp = false; } },
+      { who: 'hus', text: tt('chapters/ch2.108') },
+      { who: 'hee', text: tt('chapters/ch2.109'), do() { note2(0, 12); sfx('open'); } },
+      { who: 'sys', text: tt('chapters/ch2.110'), do() { const t = G.time; A_().mons = [{ type: 'worm', x: 60, y: 6, t0: t }, { type: 'shrimp', x: -70, y: 10, t0: t + 0.3 }, { type: 'mosquito', x: 84, y: -26, t0: t + 0.5 }]; G.shake = 4; sfx('pop'); } },
+      { who: 'hus', text: tt('chapters/ch2.111') },
+      { who: 'hee', text: tt('chapters/ch2.112') },
+      { who: 'hus', text: tt('chapters/ch2.113') },
+      { who: 'hee', text: tt('chapters/ch2.114'), do() { A_().note.pop = G.time; sfx('fizz'); } },
+      { who: 'hus', text: tt('chapters/ch2.115'), do() { A_().hus.run = true; } },
+      { who: 'hee', text: tt('chapters/ch2.7'), do() { A_().hee.fist = true; sfx('smash'); } }] },
   { dur: 0.4 }
 ];
 const CH2_DAY = [
   { scene: 'sea', bgm: 'story',
-    init(A) { clearA(A); Object.assign(A, { hee: { x: -34, pose: 'idle', dir: 'down' }, bori: { x: -60, pose: 'sit', face: 1, y: 2 }, hus: { x: 40 }, pot: true }); },
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -24, pose: 'idle', dir: 'down' }, bori: { x: -68, pose: 'sit', face: 1, y: 2 }, hus: { x: 34 }, pot: true }); },
     delay: 0.6, lines: [
-      { who: 'sys', text: tt('chapters/ch2.8') },
-      { who: 'hee', text: tt('chapters/ch2.9'), do() { A_().hee.sweat = true; } },
-      { who: 'hee', text: tt('chapters/ch2.10') },
-      { who: 'hus', text: tt('chapters/ch2.11'), do() { A_().hus.rodUp = true; sfx('ding'); } },
-      { who: 'sys', text: tt('chapters/ch2.12'), do() { const t = G.time; A_().mons = [{ type: 'bream', x: 80, y: -6, t0: t }, { type: 'stripe', x: -4, y: 10, t0: t + 0.3 }]; A_().hee.sweat = false; A_().hee.alert = true; sfx('pop'); } },
-      { who: 'hee', text: tt('chapters/ch2.13'), do() { A_().hee.alert = false; A_().aura = true; sfx('ult'); } }] },
+      { who: 'sys', text: tt('chapters/ch2.116'), do() { note2(0, 8); } },
+      { who: 'hee', text: tt('chapters/ch2.117') },
+      { who: 'hus', text: tt('chapters/ch2.118') },
+      { who: 'hee', text: tt('chapters/ch2.119'), do() { A_().hee.sweat = true; } },
+      { who: 'hus', text: tt('chapters/ch2.120'), do() { A_().hee.sweat = false; A_().sparkle = true; } },
+      { who: 'sys', text: tt('chapters/ch2.121') },
+      { who: 'hus', text: tt('chapters/ch2.122'), do() { A_().sparkle = false; } },
+      { who: 'hee', text: '…….', do() { A_().note.pop = G.time; sfx('fizz'); } },
+      { who: 'hus', text: tt('chapters/ch2.123'), do() { A_().hus.rodUp = true; sfx('ding'); } },
+      { who: 'sys', text: tt('chapters/ch2.124'), do() { const t = G.time; A_().hus.rodUp = false; A_().mons = [{ type: 'bream', x: 84, y: -6, t0: t }, { type: 'stripe', x: -82, y: 4, t0: t + 0.3 }, { type: 'bream', x: 104, y: 8, t0: t + 0.5 }]; G.shake = 4; sfx('slam'); } },
+      { who: 'hee', text: tt('chapters/ch2.13'), do() { A_().hee.shake = true; A_().hee.fist = true; sfx('smash'); } }] },
   { dur: 0.4 }
 ];
 const CH2_NIGHT = [
   { scene: 'seaS', bgm: 'story',
-    init(A) { clearA(A); Object.assign(A, { hee: { x: -30, pose: 'idle', dir: 'down' }, bori: { x: -52, pose: 'sit', face: 1, y: 2 }, hus: { x: 36 } }); },
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -24, pose: 'idle', dir: 'down' }, bori: { x: -48, pose: 'sit', face: 1, y: 2 }, hus: { x: 30 } }); },
     delay: 0.6, lines: [
-      { who: 'sys', text: tt('chapters/ch2.14') },
+      { who: 'sys', text: tt('chapters/ch2.125'), do() { note2(0, 3); } },
       { who: 'hus', text: tt('chapters/ch2.15') },
       { who: 'hee', text: tt('chapters/ch2.16'), do() { A_().hee.shake = true; A_().hee.alert = true; } },
       { who: 'hee', text: tt('chapters/ch2.17'), do() { A_().hee.shake = false; A_().hee.alert = false; A_().aura = true; sfx('ult'); } },
-      { who: 'bori', text: tt('chapters/ch2.18'), do() { A_().aura = false; } }] },
+      { who: 'hus', text: tt('chapters/ch2.126'), do() { A_().aura = false; } }] },
   { scene: 'seaN',
     init(A) { Object.assign(A.hus, { zz: true, rodUp: false }); A.aura = false; },
     update(A, dt) { if (A.hus && A.hus.drag) { A.hus.x += dt * 70; A.splash = A.hus.x + 10; if (A.hus.x > 140) A.hus = null; } },
     delay: 0.6, lines: [
-      { who: 'sys', text: tt('chapters/ch2.19') },
-      { who: 'hus', text: tt('chapters/ch2.20') },
-      { who: 'hee', text: tt('chapters/ch2.21') },
-      { who: 'sys', text: tt('chapters/ch2.22'), do() { A_().hus.zz = false; A_().hus.rodUp = true; G.shake = 4; sfx('slam'); } },
+      { who: 'sys', text: tt('chapters/ch2.127') },
+      { who: 'hus', text: tt('chapters/ch2.128') },
+      { who: 'hee', text: tt('chapters/ch2.129'), do() { A_().hee.alert = true; } },
+      { who: 'hus', text: tt('chapters/ch2.130'), do() { A_().hee.alert = false; } },
+      { who: 'hee', text: tt('chapters/ch2.131'), do() { A_().note.pop = G.time; sfx('fizz'); } },
+      { who: 'sys', text: tt('chapters/ch2.132'), do() { A_().hus.zz = false; A_().hus.rodUp = true; A_().note = null; G.shake = 4; sfx('slam'); } },
       { who: 'hus', text: tt('chapters/ch2.23'), do() { A_().hus.drag = true; } },
       { who: 'hee', text: tt('chapters/ch2.24'), do() { A_().hee.alert = true; A_().hee.shake = true; } },
       { who: 'hee', text: tt('chapters/ch2.25'), do() { A_().hee.alert = false; A_().hee.shake = false; A_().hee.fist = true; sfx('smash'); } }] },
+  { dur: 0.4 }
+];
+const CH2_ROCK = [
+  { scene: 'rocks', bgm: 'story',
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -46, pose: 'idle', dir: 'right' }, bori: { x: -68, pose: 'sit', face: 1, y: 2 }, hus: { x: 40, y: -9, sea: true, rodUp: true } }); },
+    update(A, dt, t) { if (A.hus && A.hus.rodUp) { A.hus.x = 30 + Math.sin(t * 2.2) * 26; } },
+    delay: 0.6, lines: [
+      { who: 'sys', text: tt('chapters/ch2.133') },
+      { who: 'hee', text: tt('chapters/ch2.134'), do() { A_().hee.shake = true; } },
+      { who: 'hus', text: tt('chapters/ch2.135') },
+      { who: 'hee', text: tt('chapters/ch2.136'), do() { A_().hee.shake = false; A_().hee.sweat = true; } },
+      { who: 'sys', text: tt('chapters/ch2.137'), do() { A_().hee.sweat = false; A_().mons = [{ type: 'grouper', x: 72, y: -9, t0: G.time, sc: 2.6, sea: true }]; G.shake = 8; A_().hus.x = 6; sfx('boss'); } },
+      { who: 'hus', text: tt('chapters/ch2.138') },
+      { who: 'hee', text: '…….' },
+      { who: 'hee', text: tt('chapters/ch2.139'), do() { note2(1, 1); A_().note.bigCol = '#3f9a4a'; sfx('ding'); } },
+      { who: 'hee', text: tt('chapters/ch2.140'), do() { A_().hee.fist = true; sfx('smash'); } }] },
   { dur: 0.4 }
 ];
 const CH2_ENDING = [
   { scene: 'rocks', bgm: 'story',
     init(A) { clearA(A); Object.assign(A, { hee: { x: -26, pose: 'idle', dir: 'down' }, bori: { x: -48, pose: 'sit', face: 1, y: 2 }, hus: { x: 30 } }); },
     delay: 0.8, lines: [
-      { who: 'sys', text: tt('chapters/ch2.26') },
-      { who: 'hus', text: tt('chapters/ch2.27') },
-      { who: 'hee', text: tt('chapters/ch2.28') },
-      { who: 'hus', text: tt('chapters/ch2.29'), do() { A_().hus.rodUp = true; } },
-      { who: 'hee', text: tt('chapters/ch2.30'), do() { A_().hee.shake = true; A_().hee.alert = true; } },
-      { who: 'sys', text: tt('chapters/ch2.31'), do() { A_().hee.shake = false; A_().hee.alert = false; A_().aura = true; sfx('ult'); } },
+      { who: 'sys', text: tt('chapters/ch2.141') },
+      { who: 'hus', text: tt('chapters/ch2.142') },
+      { who: 'hee', text: tt('chapters/ch2.143') },
+      { who: 'hus', text: tt('chapters/ch2.144') },
+      { who: 'hee', text: '…….', do() { A_().sparkle = true; sfx('ding'); } },
+      { who: 'hee', text: tt('chapters/ch2.145'), do() { note2(2, 0); A_().note.bigCol = '#3f9a4a'; } },
+      { who: 'hus', text: tt('chapters/ch2.146'), do() { A_().sparkle = false; } },
+      { who: 'hus', text: tt('chapters/ch2.147'), do() { A_().hus.rodUp = true; } },
+      { who: 'hee', text: tt('chapters/ch2.30'), do() { A_().hee.shake = true; A_().hee.alert = true; G.shake = 5; } },
+      { who: 'sys', text: tt('chapters/ch2.148'), do() { A_().note = null; A_().hee.shake = false; A_().hee.alert = false; A_().aura = true; sfx('ult'); } },
       { who: 'hus', text: tt('chapters/ch2.32'), do() { A_().hus.rodUp = false; } },
-      { who: 'hee', text: tt('chapters/ch2.33'), do() { A_().aura = false; A_().sparkle = true; sfx('ding'); } },
-      { who: 'bori', text: tt('chapters/ch2.34'), do() { A_().bori.jump = true; sfx('bark'); } }] },
+      { who: 'hee', text: tt('chapters/ch2.149'), do() { A_().aura = false; A_().sparkle = true; sfx('ding'); } },
+      { who: 'sys', text: tt('chapters/ch2.150'), do() { A_().sparkle = false; A_().bori.hold = 'float'; A_().bori.face = -1; } }] },
   { dur: 1.0 }
 ];
-
 
 // ---------- 스테이지 소품 ----------
 function dCar(col) { const c = mkCanvas(30, 18), g = c.getContext('2d'); pRect(g, 1, 6, 28, 9, OK); pRect(g, 2, 7, 26, 7, col); pRect(g, 7, 1, 16, 7, OK); pRect(g, 8, 2, 6, 5, '#9fe8ff'); pRect(g, 16, 2, 6, 5, '#9fe8ff'); pRect(g, 2, 10, 26, 1, shadeHex(col, -0.25)); pCirc(g, 7, 15, 3, OK); pCirc(g, 7, 15, 1, '#6a6f7c'); pCirc(g, 23, 15, 3, OK); pCirc(g, 23, 15, 1, '#6a6f7c'); pRect(g, 27, 8, 2, 2, '#ffd84a'); return c; }
@@ -279,6 +316,6 @@ regChapter({
     { id: 'c2x5', t: tt('chapters/ch2.91'), d: tt('chapters/ch2.92'), tier: 4, v: pd => (pd.ch2 && pd.ch2.cleared) || 0, g: 5 },
   ],
   cut: { scenes: ['lot', 'sea', 'seaS', 'seaN', 'rocks'], draw: drawSeaCut, actors: drawSeaActors },
-  story: { prologue: [tt('chapters/ch2.93'), CH2_PROLOGUE], stages: { 1: [tt('chapters/ch2.94'), CH2_DAY], 2: [tt('chapters/ch2.95'), CH2_NIGHT] }, ending: [tt('chapters/ch2.96'), CH2_ENDING] },
+  story: { prologue: [tt('chapters/ch2.93'), CH2_PROLOGUE], stages: { 1: [tt('chapters/ch2.94'), CH2_DAY], 2: [tt('chapters/ch2.95'), CH2_NIGHT], 3: [tt('chapters/ch2.151'), CH2_ROCK] }, ending: [tt('chapters/ch2.96'), CH2_ENDING] },
   end: { stats: lv => tt('chapters/ch2.97', { lv }), again: tt('chapters/ch2.98') }
 });

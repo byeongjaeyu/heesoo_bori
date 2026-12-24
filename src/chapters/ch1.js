@@ -6,7 +6,7 @@
 
 
 
-import { $ } from '../sys/dom.js';
+import { $, ctx } from '../sys/dom.js';
 import { choice, clamp, lerp, rand, shadeHex } from '../core/util.js';
 import { mkCanvas, pCirc, pEll, pRect, pRing } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
@@ -17,23 +17,33 @@ import { G } from '../core/state.js';
 import { bubble, burst, hurtPlayer, moveToward } from '../play/player.js';
 import { shootAt, spawnEnemy } from '../play/enemies.js';
 import { A_, CUT, clearA } from '../story/story.js';
+import { drawLand10 } from './ch10.js';
 import { tt } from '../sys/i18n.js';
 
+// 이야기 뼈대(12/24 다시 씀): 다들 폰만 보고 아무것도 안 봐 줘서 놀이공원이 삐졌다(1번 던전의 진짜 주인과 같은 까닭).
+//   희수도 폰을 보다가 머리띠가 날아간 줄 몰랐고, 보리는 그 머리띠를 쫓아간 것(필드 보리 합류 play/zone.js boriEvent) → 구역마다 「나 좀 봐 줘」 → 끝까지 봐 준 희수.
+//   사진 백 장 찍기로 한 날 건진 건 대왕 콧구멍 한 장(9·10장에서 다시 나옴). 머리띠·입장권은 보리가 가져감(9장 보물 창고).
+/** 1장 구역 장면: 10장과 같은 네 곳(ch10.js drawLand10)이 그날의 보랏빛 하늘 아래 — 손님은 다 도망가고 없음 */
+function drawPark1(SW, SH, mid, gy, T, mode) {
+  drawLand10(SW, SH, mid, gy, T, 'a10' + mode.slice(2)); ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.fillStyle = 'rgba(150,80,210,0.5)'; ctx.fillRect(0, 0, SW, SH); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = mode === 'p1euro' ? '#e8d8ff' : '#c8a8ea'; ctx.fillRect(0, 0, SW, SH); ctx.restore();
+}
 export const INTRO = [
   { scene: 'park', bgm: 'story',
-    init(A) { clearA(A); Object.assign(A, { hee: { x: -140, pose: 'walk', dir: 'right' }, bori: { x: -122, pose: 'run', face: 1, y: 2 }, leash: true, dark: 0 }); },
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -140, pose: 'walk', dir: 'right', band: true }, bori: { x: -122, pose: 'run', face: 1, y: 2 }, leash: true, dark: 0 }); },
     update(A, dt, t) { A.hee.x = Math.min(-14, -110 + t * 64); if (A.bori.pose === 'run') A.bori.x = A.hee.x + 18; if (A.hee.x >= -14 && A.hee.pose === 'walk') { A.hee.pose = 'idle'; A.hee.dir = 'down'; A.bori.pose = 'sit'; A.bori.pant = true; } },
     delay: 0.7, lines: [
-      { who: 'sys', text: tt('chapters/ch1.1') },
-      { who: 'hee', text: tt('chapters/ch1.3') },
-      { who: 'bori', text: tt('chapters/ch1.4') }] },
-  { init(A) { A.hee.pose = 'phone'; }, delay: 0.5, lines: [{ who: 'heePh', text: tt('chapters/ch1.5') }] },
-  { init(A) { A.balloon = { x: -90, y: -34 }; },
-    update(A, dt, t) { A.balloon.x += dt * 38; A.balloon.y = -34 + Math.sin(t * 3) * 4 - t * 4; if (t > 0.9) { A.leash = false; A.bori.pose = 'run'; A.bori.pant = false; A.bori.face = 1; A.bori.x += dt * (80 + t * 30); } if (t > 1.1 && !A.bk) { A.bk = 1; sfx('bark'); } }, dur: 2.4 },
-  { init(A) { A.bori.x = 999; A.balloon = null; }, delay: 0.3, lines: [
-      { who: 'sys', text: tt('chapters/ch1.6') },
-      { who: 'hee', text: tt('chapters/ch1.7'), do() { A_().hee.pose = 'idle'; A_().hee.alert = true; } },
-      { who: 'hee', text: tt('chapters/ch1.8'), do() { A_().hee.shake = true; } }] },
+      { who: 'sys', text: tt('chapters/ch1.54') },
+      { who: 'hee', text: tt('chapters/ch1.55') },
+      { who: 'bori', text: tt('chapters/ch1.56') }] },
+  { init(A) { A.hee.pose = 'phone'; }, delay: 0.5, lines: [{ who: 'heePh', text: tt('chapters/ch1.57') }] },
+  // 폰을 보는 사이: 풍선이 머리띠를 낚아채 가고, 보리만 그걸 보고 쫓아감 (대사 없음)
+  { init(A) { A.band1 = { x: -96, y: -14 }; },
+    update(A, dt, t) { const B = A.band1; B.x += dt * 66; B.y = -19 + Math.sin(t * 3) * 2 - Math.max(0, t - 1.2) * 11; if (B.x > A.hee.x && !B.on) { B.on = true; A.hee.band = false; sfx('pop'); }
+      if (t > 1.7) { A.leash = false; A.bori.pose = 'run'; A.bori.pant = false; A.bori.face = 1; A.bori.x += dt * (70 + t * 40); } if (t > 1.7 && !A.bk) { A.bk = 1; sfx('bark'); } }, dur: 3 },
+  { init(A) { A.bori.x = 999; A.band1 = null; }, delay: 0.3, lines: [
+      { who: 'sys', text: tt('chapters/ch1.58') },
+      { who: 'hee', text: tt('chapters/ch1.59'), do() { A_().hee.pose = 'idle'; A_().hee.alert = true; } },
+      { who: 'hee', text: tt('chapters/ch1.60'), do() { A_().hee.shake = true; } }] },
   { bgm: 'dark', init(A) { A.hee.alert = false; A.hee.shake = false; A.mons = []; },
     update(A, dt, t) {
       A.dark = Math.min(1, t / 1.8);
@@ -42,14 +52,54 @@ export const INTRO = [
       if (t > 2.0 && t < 2.9 && Math.random() < dt * 4) sfx('pop');
     }, dur: 2.7 },
   { delay: 0, lines: [
-      { who: 'sys', text: tt('chapters/ch1.9') },
-      { who: 'mon', text: tt('chapters/ch1.11') },
-      { who: 'hee', text: tt('chapters/ch1.12'), do() { A_().hee.alert = true; } }] },
+      { who: 'sys', text: tt('chapters/ch1.61') },
+      { who: 'balloon1', text: tt('chapters/ch1.62') },
+      { who: 'hee', text: tt('chapters/ch1.63'), do() { A_().hee.alert = true; } }] },
   { scene: 'gate', init(A) { A.mons = []; A.hee.x = -40; A.hee.dir = 'right'; A.hee.pose = 'idle'; A.hee.alert = false; A.dark = 1; A.sign = true; }, delay: 0.6, lines: [
-      { who: 'sys', text: tt('chapters/ch1.14') },
-      { who: 'hee', text: tt('chapters/ch1.15'), do() { A_().hee.dir = 'down'; } },
-      { who: 'hee', text: tt('chapters/ch1.16'), do() { A_().hee.fist = true; sfx('smash'); } }] },
+      { who: 'sys', text: tt('chapters/ch1.64') },
+      { who: 'hee', text: tt('chapters/ch1.65'), do() { A_().hee.dir = 'down'; } },
+      { who: 'hee', text: tt('chapters/ch1.66'), do() { A_().hee.fist = true; sfx('smash'); } }] },
   { scene: 'stars', init(A) { A.hee = null; A.sign = false; A.dark = 0; $('#mission').hidden = false; $('#skip').hidden = true; }, dur: 2.8 }
+];
+// 구역 입장 이야기: 첫 회차에 문을 지나 들어갈 때만 (처음 10분은 짧게 — 6줄 안팎)
+const CH1_MAGIC = [
+  { scene: 'p1magic', bgm: 'dark',
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -34, pose: 'idle', dir: 'down' }, bori: { x: -58, pose: 'sit', face: 1, y: 2 }, dark: 1 }); },
+    delay: 0.6, lines: [
+      { who: 'sys', text: tt('chapters/ch1.67') },
+      { who: 'hee', text: tt('chapters/ch1.68') },
+      { who: 'horse1', text: tt('chapters/ch1.69'), do() { A_().mons = [{ type: 'horse', x: 4, y: 10, t0: G.time }]; sfx('pop'); } },
+      { who: 'hee', text: tt('chapters/ch1.70'), do() { A_().hee.sweat = true; } },
+      { who: 'horse1', text: tt('chapters/ch1.71'), do() { const t = G.time; A_().hee.sweat = false; A_().mons.push({ type: 'soldier', x: 78, y: 8, t0: t }, { type: 'horse', x: -86, y: 12, t0: t + 0.3 }); G.shake = 4; sfx('slam'); } },
+      { who: 'hee', text: tt('chapters/ch1.72'), do() { A_().hee.fist = true; sfx('smash'); } }] },
+  { dur: 0.4 }
+];
+const CH1_SAFARI = [
+  { scene: 'p1safari', bgm: 'dark',
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -30, pose: 'idle', dir: 'down' }, bori: { x: -54, pose: 'sit', face: 1, y: 2 }, dark: 1 }); },
+    delay: 0.6, lines: [
+      { who: 'sys', text: tt('chapters/ch1.73') },
+      { who: 'hee', text: tt('chapters/ch1.74'), do() { A_().mons = [{ type: 'bear', x: 36, y: 8, t0: G.time }]; sfx('pop'); } },
+      { who: 'bear1', text: tt('chapters/ch1.75') },
+      { who: 'hee', text: tt('chapters/ch1.76') },
+      { who: 'bear1', text: tt('chapters/ch1.77') },
+      { who: 'sys', text: tt('chapters/ch1.78'), do() { A_().bori.x = -40; A_().bori.jump = true; sfx('bark'); } },
+      { who: 'bear1', text: tt('chapters/ch1.79'), do() { const t = G.time; A_().bori.jump = false; A_().mons.push({ type: 'bear', x: 84, y: 10, t0: t }, { type: 'raccoon', x: -88, y: 10, t0: t + 0.3 }); G.shake = 5; sfx('slam'); } },
+      { who: 'hee', text: tt('chapters/ch1.80'), do() { A_().hee.fist = true; sfx('smash'); } }] },
+  { dur: 0.4 }
+];
+const CH1_EURO = [
+  { scene: 'p1euro', bgm: 'dark',
+    init(A) { clearA(A); Object.assign(A, { hee: { x: -34, pose: 'idle', dir: 'down' }, bori: { x: -58, pose: 'sit', face: 1, y: 2 }, dark: 1 }); },
+    delay: 0.6, lines: [
+      { who: 'sys', text: tt('chapters/ch1.81'), do() { A_().mons = [{ type: 'clown', x: 44, y: 6, t0: G.time, sc: 1.4 }]; } },
+      { who: 'clown1', text: tt('chapters/ch1.82') },
+      { who: 'hee', text: tt('chapters/ch1.83') },
+      { who: 'clown1', text: tt('chapters/ch1.84') },
+      { who: 'hee', text: tt('chapters/ch1.85') },
+      { who: 'clown1', text: tt('chapters/ch1.86'), do() { const t = G.time; A_().mons.push({ type: 'coaster', x: 92, y: 12, t0: t }, { type: 'clown', x: -88, y: 10, t0: t + 0.3 }); G.shake = 6; sfx('boss'); } },
+      { who: 'hee', text: tt('chapters/ch1.87'), do() { A_().hee.fist = true; sfx('smash'); } }] },
+  { dur: 0.4 }
 ];
 
 export const ENDING = [
@@ -57,22 +107,24 @@ export const ENDING = [
     init(A) { clearA(A); Object.assign(A, { hee: { x: -150, pose: 'walk', dir: 'right' }, bori: { x: -132, pose: 'run', face: 1, y: 2 } }); },
     update(A, dt, t) { A.hee.x = Math.min(10, -150 + t * 52); if (A.bori.pose === 'run') A.bori.x = A.hee.x + 18; if (A.hee.x >= 10 && A.hee.pose === 'walk') { A.hee.pose = 'idle'; A.hee.dir = 'down'; A.bori.pose = 'sit'; A.bori.pant = true; } },
     delay: 2.2, lines: [
-      { who: 'sys', text: tt('chapters/ch1.17') },
-      { who: 'sys', text: tt('chapters/ch1.18') },
-      { who: 'hee', text: tt('chapters/ch1.19') },
-      { who: 'bori', text: tt('chapters/ch1.20') }] },
+      { who: 'sys', text: tt('chapters/ch1.88') },
+      { who: 'hee', text: tt('chapters/ch1.89'), do() { A_().hee.pose = 'phone'; } },
+      { who: 'sys', text: tt('chapters/ch1.90'), do() { A_().pho10 = { k: 'nose1', w: true, t0: G.time }; sfx('open'); } },
+      { who: 'hee', text: tt('chapters/ch1.91') },
+      { who: 'bori', text: tt('chapters/ch1.56'), do() { A_().pho10 = null; A_().hee.pose = 'idle'; A_().bori.jump = true; sfx('bark'); } }] },
   { scene: 'home', bgm: 'home',
     init(A) { clearA(A); Object.assign(A, { hus: { x: 30 }, hee: { x: -86, pose: 'walk', dir: 'right' }, bori: { x: -102, pose: 'run', face: 1, y: 3 }, door: true }); },
-    update(A, dt, t) { A.hee.x = Math.min(-22, -86 + t * 44); A.bori.x = Math.min(-40, A.hee.x - 16); if (A.hee.x >= -22 && A.hee.pose === 'walk') { A.hee.pose = 'idle'; A.bori.pose = 'sit'; A.door = false; } },
+    update(A, dt, t) { if (A.gone) { A.bori.x += dt * 70; return; } A.hee.x = Math.min(-22, -86 + t * 44); A.bori.x = Math.min(-40, A.hee.x - 16); if (A.hee.x >= -22 && A.hee.pose === 'walk') { A.hee.pose = 'idle'; A.bori.pose = 'sit'; A.door = false; } },
     delay: 1.8, lines: [
       { who: 'hee', text: tt('chapters/ch1.21') },
-      { who: 'hee', text: tt('chapters/ch1.22') },
-      { who: 'hus', text: tt('chapters/ch1.23'), do() { A_().hus.rodUp = true; A_().sparkle = true; sfx('ding'); } },
-      { who: 'hus', text: tt('chapters/ch1.24') },
-      { who: 'hee', text: '..........', do() { A_().hee.sweat = true; } },
-      { who: 'hee', text: tt('chapters/ch1.25') },
-      { who: 'sys', text: tt('chapters/ch1.26'), do() { A_().aura = true; sfx('ult'); } },
-      { who: 'bori', text: tt('chapters/ch1.27'), do() { A_().bori.jump = true; sfx('bark'); } }] },
+      { who: 'hee', text: tt('chapters/ch1.92') },
+      { who: 'hus', text: tt('chapters/ch1.93') },
+      { who: 'hee', text: tt('chapters/ch1.94'), do() { A_().hee.sweat = true; } },
+      { who: 'hus', text: tt('chapters/ch1.95'), do() { A_().hee.sweat = false; A_().hus.rodUp = true; A_().sparkle = true; sfx('ding'); } },
+      { who: 'hee', text: tt('chapters/ch1.96'), do() { A_().sparkle = false; } },
+      { who: 'hus', text: tt('chapters/ch1.97') },
+      { who: 'sys', text: tt('chapters/ch1.98'), do() { A_().aura = true; sfx('ult'); } },
+      { who: 'sys', text: tt('chapters/ch1.99'), do() { const A = A_(); A.aura = false; A.bori.pose = 'run'; A.bori.face = 1; A.bori.y = 6; A.bori.hold = 'loot'; A.gone = true; sfx('pop'); } }] },
   { dur: 1.0 }
 ];
 
@@ -177,5 +229,6 @@ regChapter({
     grass: { bg: '#2f6a26', hedge: ['#2f7a2a', '#4f9a3f', '#1f5a1c'], tint: [40, 20, 90, 0.16], glow: 0.2, winding: 1, ground: groundGrass, decor: decorGrass },
     cobble: { bg: '#2a2a36', hedge: ['#36603a', '#4f7f4a', '#22402a'], tint: [30, 8, 70, 0.34], glow: 0.32, ground: groundCobble, decor: decorCobble },
   },
-  story: { prologue: [tt('chapters/ch1.52'), INTRO], stages: {}, ending: [tt('chapters/ch1.53'), ENDING] }
+  cut: { scenes: ['p1magic', 'p1safari', 'p1euro'], draw: drawPark1, actors() {} },
+  story: { prologue: [tt('chapters/ch1.52'), INTRO], stages: { 1: [tt('chapters/ch1.100'), CH1_MAGIC], 2: [tt('chapters/ch1.101'), CH1_SAFARI], 3: [tt('chapters/ch1.102'), CH1_EURO] }, ending: [tt('chapters/ch1.53'), ENDING] }
 });

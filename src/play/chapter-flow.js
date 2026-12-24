@@ -53,9 +53,9 @@ export function adventureGo(pd) {
   if (c > 1 && !chOf(pd, c).intro) { chOf(pd, c).intro = 1; saveGame(); $('#title').hidden = true; playCut(CHAPTERS[c].story.prologue[1], () => fadeTo(() => startZone(CH_Z0[c]))); return; }
   $('#title').hidden = true; fadeTo(() => startZone(z));
 }
-/** 2장 이상 스테이지에 처음 들어갈 때 이야기 (스테이지별 한 번, 자동사냥이어도). 본 기록은 스테이지 번호(z)로 저장 */
+/** 스테이지에 처음 들어갈 때 이야기 (스테이지별 한 번, 자동사냥이어도). 본 기록은 스테이지 번호(z)로 저장. 1장은 첫 회차에 문을 지나 들어갈 때만(zone.js startZone) */
 export function chStageStory(z) {
-  const c = zoneCh(z); if (c === 1) return null; const P = G.pd[chKey(c)]; if (!P) return null;
+  const c = zoneCh(z); if (c === 1 && !G.pd.ch1) G.pd.ch1 = {}; const P = G.pd[chKey(c)]; if (!P) return null;
   P.seen = P.seen || {}; const s = CHAPTERS[c].story.stages[z - CH_Z0[c]], story = s && s[1];
   if (!story || P.seen[z]) return null; P.seen[z] = 1; return story;
 }

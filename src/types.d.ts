@@ -103,6 +103,8 @@ interface SaveData {
   /** 자동 재련 목표 (12/15): 옵션(any = 아무거나)·최소 등급(1 희귀·2 전설·3 신화)·최대 횟수 */
   refAim?: { k: string; g: number; n: number };
   /** 2장 진행도 (zone 4~7) */
+  /** 1장은 진행도가 zone·cleared 에 있고, 여기엔 본 구역 이야기만 */
+  ch1?: { seen?: Record<string, number> };
   ch2?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   /** 3장 진행도 (zone 8~11) */
   ch3?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };

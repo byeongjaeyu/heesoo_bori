@@ -5,7 +5,7 @@
 
 import { $ } from '../sys/dom.js';
 import { SND, playBgm, sfx } from '../sys/audio.js';
-import { CHAPTERS, CH_Z0, chKey, chOpen } from '../core/chapter.js';
+import { CHAPTERS, CH_Z0, chClr, chKey, chOpen } from '../core/chapter.js';
 import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
 import { fadeTo } from '../ui/dialog.js';
@@ -21,7 +21,7 @@ const REPLAY = CHAPTERS.filter(Boolean).map(ch => { const c = ch.c, S = ch.story
   [S.prologue[0], () => S.prologue[1], pd => c === 1 || !!(pd[chKey(c)] && pd[chKey(c)].intro)],
   ...Object.keys(S.stages).flatMap(i => { const m = S.mid && S.mid[i]; return /** @type {[string, () => any[], (pd: any) => boolean][]} */ ([[S.stages[i][0], () => S.stages[i][1], pd => rpSeen(pd, c, CH_Z0[c] + Number(i))], ...(m ? [[m[0], () => m[1], pd => rpSeen(pd, c, m[2])]] : [])]); }), // mid = 싸우는 도중 이야기 (10장 보정 희수)
   [S.ending[0], () => S.ending[1], pd => c === 1 ? (pd.cleared || 0) > 0 : rpClear(pd, c)]] }; });
-const rpSeen = (pd, c, z) => { const P = pd[chKey(c)]; return !!(P && ((P.seen && P.seen[z]) || P.cleared > 0)); };
+const rpSeen = (pd, c, z) => { const P = pd[chKey(c)]; return chClr(pd, c) > 0 || !!(P && P.seen && P.seen[z]); };
 const rpClear = (pd, c) => { const P = pd[chKey(c)]; return !!(P && P.cleared > 0); };
 export function replayHtml(pd) {
   let n = 0;

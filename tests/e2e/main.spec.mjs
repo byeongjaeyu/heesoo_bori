@@ -407,7 +407,7 @@ test('2장: Lv30 전엔 잠김 → 열리면 프롤로그 후 STAGE 5', async ({
 });
 
 test('2장 마지막 보스 → 엔딩 → 2장 클리어 기록·칭호', async ({ page }) => {
-  await withSave(page, URL_MAIN, { lv: 50, cleared: 3, chap: 2, ch2: { zone: 7, cleared: 0, intro: 1, seen: { 5: 1, 6: 1 } } });
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 3, chap: 2, ch2: { zone: 7, cleared: 0, intro: 1, seen: { 5: 1, 6: 1, 7: 1 } } });
   await page.click('#tCont');
   await page.waitForFunction(() => G.state === 'play' && G.zone === 7, null, { timeout: 8000 });
   await page.evaluate(() => { onBossDefeated({}); G.P.x = G.world.gate.x; G.P.y = G.world.gate.y + 4; });
@@ -425,7 +425,7 @@ test('2장 이야기: 자동사냥 중에도 처음 들어가는 스테이지에
   await page.waitForFunction(() => G.state === 'play' && G.zone === 4, null, { timeout: 8000 });
   await page.evaluate(() => { G.auto = true; startZone(5); });
   await page.waitForFunction(() => G.state === 'cut');
-  await page.waitForFunction(() => G.state === 'play' && G.zone === 5, null, { timeout: 30000 }); // 탭 없이 끝까지
+  test.setTimeout(120000); await page.waitForFunction(() => G.state === 'play' && G.zone === 5, null, { timeout: 80000 }); // 탭 없이 끝까지
   expect(await page.evaluate(() => [G.auto, loadGame().ch2.seen[5]])).toEqual([true, 1]);
 });
 
@@ -907,8 +907,8 @@ test('이야기 다시보기: 본 장면만 열리고, 보고 나면 메뉴 「�
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/replay.png' });
   const r = await page.evaluate(() => ({ open: [...document.querySelectorAll('.rprow:not(.lock)')].map(b => b.textContent), lock: document.querySelectorAll('.rprow.lock').length }));
-  expect(r.open.length).toBe(4); // 1장 프롤로그·엔딩 + 2장 프롤로그·낮낚시
-  expect(r.lock).toBe(2); // 2장 밤낚시·엔딩
+  expect(r.open.length).toBe(7); // 1장 프롤로그·구역 셋·엔딩 + 2장 프롤로그·낮낚시
+  expect(r.lock).toBe(3); // 2장 밤낚시·대물탕·엔딩
   await page.click('.rprow[data-v="2:1"]');
   await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 });
   await page.evaluate(() => endCut());

@@ -49,6 +49,7 @@ export const FOLK = {
   auntie: { h: 'perm', H: '#2a1c1c', t: 'apron', T: '#e8a0b8', A: '#f4e6d0', b: 'pants', B: '#6a5a7a' },
   vet: { h: 'bun', H: '#3a2218', t: 'coat', T: '#ffffff', u: '#4fae9a', b: 'pants', B: '#7cc8b8', x: ['glasses'] },
   groomer: { h: 'pony', H: '#8a4a2a', t: 'apron', T: '#ffffff', A: '#ff9fc4', b: 'pants', B: '#6a5a7a' },
+  mil8: { h: 'bun', H: '#6a5a5e', t: 'apron', T: '#7fb08a', A: '#fff2dc', b: 'skirt', B: '#8a5a7a', x: ['glasses'] },
   uncle: { h: 'short', H: '#4a4450', t: 'knit', T: '#8a5a3a', b: 'pants', B: '#4a4452', x: ['glasses'] }
 };
 const FC = {};

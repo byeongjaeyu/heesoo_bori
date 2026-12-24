@@ -7,6 +7,7 @@ import { CHAPTERS } from '../core/chapter.js';
 import { CUTK, FONT, boriSpr, drawBoriAt, drawHeeAt, drawHusRod, drawPark, fr, heeSet, husSpr, mixHex, pRingE, pc, pxLine, setCUTK, shadow, txt } from './render.js';
 import { bossSpr, drawSpr, inkNow, makeSpr, mkCanvas, monSpr, pEll } from './sprite.js';
 import { drawFolk } from './folk.js';
+import { PHOTO1 } from './cutprop.js';
 import { tt } from '../sys/i18n.js';
 
 const LK10 = '#2b1b24';
@@ -131,7 +132,7 @@ const SKYP = { closed: ['#8fd0f4', '#d4f0ff'], peek: ['#8fd0f4', '#d4f0ff'], cro
 const FLR10 = { sock: '#d9a878', backlit: '#8a4a34', mirror: '#5a4a68', mirror0: '#5a4a68', mirrorF: '#5a4a68', sky99: '#6a5a78', p100: '#6a5a78' };
 /** 사진 한 장 (w × h 안에). kind: sock 양말이 찍힌 거실 · closed 눈 감은 오빠 · peek 화면 속 오빠(손 흔듦) · crowd 셀카 찍는 사람들 · horse 목마 탄 오빠 · thumb 엄지 · backlit 새까만 셋 · mirror 거울 속 셋 · mirror0 거울만 · mirrorF 보정된 희수 · sky99 흔들린 하늘 · p100 백 번째 */
 export function photo10(kind, x, y, w, h, T) {
-  ctx.save(); ctx.beginPath(); ctx.rect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); ctx.clip(); const C = SKYP[kind] || SKYP.peek, gy = y + h * 0.8, mx = x + w / 2, B = y + h; for (let i = 0; i < h; i += 2) fr(x, y + i, w, 2, mixHex(C[0], C[1], i / h)); fr(x, gy, w, h, FLR10[kind] || '#d8c8a0');
+  ctx.save(); ctx.beginPath(); ctx.rect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); ctx.clip(); if (PHOTO1[kind]) { PHOTO1[kind](x, y, w, h, T); ctx.restore(); return; } const C = SKYP[kind] || SKYP.peek, gy = y + h * 0.8, mx = x + w / 2, B = y + h; for (let i = 0; i < h; i += 2) fr(x, y + i, w, 2, mixHex(C[0], C[1], i / h)); fr(x, gy, w, h, FLR10[kind] || '#d8c8a0');
   if (kind === 'sock') { fr(x + w * 0.08, y + 8, w * 0.26, 20, '#ffffff'); fr(x + w * 0.08 + 1, y + 9, w * 0.26 - 2, 18, '#a8dcf4'); fr(x, gy - 1, w, 2, '#c08a5a'); big10(heeSet(null).down[0], x + w * 0.24, B + 6, 1.9); big10(boriSpr('sitT'), x + w * 0.52, B + 4, 1.9); const X = x + w * 0.74, Y = B - 23; ctx.save(); ctx.translate(X, Y); ctx.scale(1.5, 1.5); sock10(0, 0); ctx.restore(); dash10(Math.round(X - 4), Math.round(Y - 4), 29, 26, T, '#ffffff', '#e8414f'); }
   else if (kind === 'closed') { fr(x + w * 0.05, gy - 26, w * 0.2, 26, '#f3e6ff'); fr(x + w * 0.76, gy - 34, w * 0.2, 34, '#ffd8e8'); big10(husSpr(), mx + w * 0.12, B + 8, 2.1); eyes10(mx + w * 0.12, B + 8, 2.1); big10(heeSet(null).down[0], mx - w * 0.2, B + 10, 1.9); big10(boriSpr('sitT'), mx - w * 0.04, B + 3, 1.7); }
   else if (kind === 'peek') { // 화면 속 오빠: 낚싯대를 든 채 다른 손을 흔듦
@@ -163,9 +164,9 @@ export function sock10(x, y) { const R = [[0, 5], [0, 5], [1, 5], [1, 5], [1, 5]
 /** 도망간 신발 한 짝 (가운데 기준) */
 export function shoe10(x, y, k) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); fr(-13, -9, 14, 13, LK10); fr(-3, -4, 17, 11, LK10); fr(-13, 1, 27, 6, LK10); fr(-12, -8, 12, 11, '#5a7ac8'); fr(0, -3, 13, 6, '#5a7ac8'); fr(-12, 3, 25, 3, '#ffffff'); fr(-2, -4, 6, 2, '#ffffff'); ctx.restore(); }
 /** 그림 크게 (가운데 아래 기준) */
-function big10(s, x, y, k) { s = inkNow(s); ctx.imageSmoothingEnabled = !!s.sm; ctx.drawImage(s.n, Math.round(x - s.W * k / 2), Math.round(y - s.H * k), Math.round(s.W * k), Math.round(s.H * k)); }
+export function big10(s, x, y, k) { s = inkNow(s); ctx.imageSmoothingEnabled = !!s.sm; ctx.drawImage(s.n, Math.round(x - s.W * k / 2), Math.round(y - s.H * k), Math.round(s.W * k), Math.round(s.H * k)); }
 /** 오빠 눈 감기기 (얼굴 위에 살색을 덮고 선만) */
-function eyes10(x, y, k) { const q = k / 2, ox = x - 14 * q, oy = y - 42 * q; for (const e of [7, 16]) { ctx.fillStyle = '#ffdcc2'; ctx.fillRect(ox + e * q, oy + 11 * q, 5 * q, 6 * q); ctx.fillStyle = LK10; ctx.fillRect(ox + (e + 0.5) * q, oy + 14.4 * q, 4 * q, 1.2 * q); } }
+export function eyes10(x, y, k) { const q = k / 2, ox = x - 14 * q, oy = y - 42 * q; for (const e of [7, 16]) { ctx.fillStyle = '#ffdcc2'; ctx.fillRect(ox + e * q, oy + 11 * q, 5 * q, 6 * q); ctx.fillStyle = LK10; ctx.fillRect(ox + (e + 0.5) * q, oy + 14.4 * q, 4 * q, 1.2 * q); } }
 /** 불꽃놀이 */
 export function fire10(x0, y0, w, h, T) {
   const C = [['#ff7ab8', '#ffd1e6'], ['#ffd84a', '#fff6c0'], ['#6fd0ff', '#dff6ff'], ['#b48aff', '#ecdcff'], ['#8af0a0', '#e0ffe6']];
@@ -173,9 +174,10 @@ export function fire10(x0, y0, w, h, T) {
 }
 /** 사진을 화면 가운데 크게 (컷신) — t 뜬 뒤 지난 시간 · wide 넓게 · live 찍기 전 폰 화면(테두리·격자·셔터) */
 export function bigPhoto10(kind, mid, gy, T, t, wide, live) {
-  const w = wide ? 132 : 100, h = wide ? 84 : 76, q = Math.min(1, t * 5), y = gy - 118 + (1 - q) * -30, x = mid - w / 2; ctx.save(); ctx.globalAlpha = q;
+  const w = wide ? 132 : 100, h = wide ? 84 : 76, q = Math.min(1, t * 5), y0 = wide && !live ? Math.max(gy - 128, Math.min(8, gy - 118)) : gy - 118, y = y0 + (1 - q) * -30, x = mid - w / 2; ctx.save(); ctx.globalAlpha = q; // 넓은 사진은 머리를 안 가리게 조금 위로
   if (live) { const s = Math.round(x - 14), W = w + 34; fr(s - 1, y - 6, W + 2, h + 12, LK10); fr(s, y - 7, W, h + 14, LK10); fr(s, y - 5, W, h + 10, '#3a3548'); fr(s + 1, y - 6, W - 2, 1, '#6a6280'); fr(x - 1, y - 1, w + 2, h + 2, LK10); pc(s + 7, y + h / 2, 2, LK10); photo10(kind, x, y, w, h, T); ctx.globalAlpha = q * 0.22; for (const k of [1, 2]) { fr(x + w * k / 3, y, 1, h, '#ffffff'); fr(x, y + h * k / 3, w, 1, '#ffffff'); } ctx.globalAlpha = q; corners10(Math.round(x + 5), Math.round(y + 5), w - 10, h - 10, 7, '#ffffff'); if (Math.floor(T * 2) % 2) pc(x + w - 9, y + 9, 2, '#e8414f'); pc(x + w + 10, y + h / 2, 6, '#ffffff'); pc(x + w + 10, y + h / 2, 5, LK10); pc(x + w + 10, y + h / 2, 4, '#ffffff'); }
-  else { ctx.translate(mid, y + h / 2); ctx.rotate((1 - q) * 0.2 - 0.03); ctx.translate(-mid, -(y + h / 2)); fr(x - 6, y - 6, w + 12, h + 24, LK10); fr(x - 5, y - 5, w + 10, h + 22, '#fffdf6'); photo10(kind, x, y, w, h, T); }
+  else { ctx.translate(mid, y + h / 2); ctx.rotate((1 - q) * 0.2 - (PHOTO1[kind] ? 0 : 0.03)); // 줄마다 그린 그림(PHOTO1)은 기울이면 줄무늬가 생김
+    ctx.translate(-mid, -(y + h / 2)); fr(x - 6, y - 6, w + 12, h + 24, LK10); fr(x - 5, y - 5, w + 10, h + 22, '#fffdf6'); photo10(kind, x, y, w, h, T); }
   ctx.restore();
 }
 

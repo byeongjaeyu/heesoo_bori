@@ -48,7 +48,7 @@ function a10House(x, y, w, h, wall, roof) {
   fr(x - 1, y - h - 1, w + 2, h + 1, LN10); fr(x, y - h, w, h, wall); for (let k = 0; k < 15; k++) { const z = Math.round((w / 2 + 3) * (k + 1) / 15); fr(x + w / 2 - z - 1, y - h - 16 + k, z * 2 + 2, 1, LN10); fr(x + w / 2 - z, y - h - 16 + k, z * 2, 1, roof); } for (let r = 0; r * 20 + 26 < h; r++) for (let q = 0; q * 15 + 14 < w; q++) { fr(x + 5 + q * 15, y - h + 7 + r * 20, 9, 11, LN10); fr(x + 6 + q * 15, y - h + 8 + r * 20, 7, 9, '#ffe08a'); fr(x + 9 + q * 15, y - h + 8 + r * 20, 1, 9, LN10); } fr(x + w / 2 - 6, y - 17, 12, 17, LN10); fr(x + w / 2 - 5, y - 16, 10, 16, mixHex(roof, '#2b1b24', 0.3)); fr(x + 2, y - 21, w - 4, 4, LN10); for (let k = 0; k < w - 6; k += 4) fr(x + 3 + k, y - 20, 4, 3, (k / 4) % 2 ? '#ffffff' : roof);
 }
 function a10Acacia(x, y, k, c) { fr(x - 2 * k, y - 34 * k, 4 * k, 34 * k, c); pxLine(x, y - 26 * k, x - 14 * k, y - 38 * k, c, 2); pxLine(x, y - 24 * k, x + 15 * k, y - 37 * k, c, 2); for (const [dx, dy, w] of [[-15, -40, 15], [14, -39, 16], [0, -46, 19]]) for (let i = -4; i <= 3; i++) { const q = Math.sqrt(Math.max(0, 1 - (i / 4.6) ** 2)) * w * k; fr(x + dx * k - q, y + dy * k + i * k, q * 2, Math.ceil(k), c); } }
-function drawLand10(SW, SH, mid, gy, T, mode) {
+export function drawLand10(SW, SH, mid, gy, T, mode) {
   const K = CUTK, A = A_();
   if (mode === 'a10gate') { // 정문, 문 여는 시간: 아침 해 · 매표소
     parkBase(SW, SH, mid, gy, 0, T, false); const gx = Math.round(mid + 44 * K), LG = LN10; a10Wheel(gx, gy - 88, 30, T);

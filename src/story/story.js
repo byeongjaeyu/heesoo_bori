@@ -16,6 +16,7 @@ import { showHUD } from '../ui/hud.js';
 import { drawLobbyPair } from '../ui/lobbyact.js';
 import { sceneryBack } from '../draw/scenery.js';
 import { frame10 } from '../draw/ch10fx.js';
+import { cutProps, noteCard } from '../draw/cutprop.js';
 import { TITLE_PD } from '../ui/lobby.js';
 import { e2DrawActors, e2DrawLake } from '../minigame/ep2story.js';
 import { tt } from '../sys/i18n.js';
@@ -51,12 +52,12 @@ export const A_ = () => CUT.A;
 
 function drawActors(A, mid, gy, T) {
   if (A.balloon) { const x = mid + A.balloon.x * CUTK, y = gy + A.balloon.y; pc(x, y, 4, '#2b1b24'); pc(x, y, 3, '#ff4d6d'); fr(x - 1, y - 2, 1, 1, '#fff'); pxLine(x, y + 4, x - 2, y + 18, '#9aa0aa'); }
-  if (A.mons) for (const m of A.mons) { const p = clamp((T - m.t0) * 4, 0, 1); if (p <= 0) continue; const big = (m.sc || 1) > 1 || !MONART[m.type], s = big ? bossSpr(m.type) : monSpr(m.type), sc = m.sc || (big ? 2 : 1); shadow(mid + m.x * CUTK, gy + m.y, Math.max(10, s.W * sc * 0.62)); drawSpr(s, mid + m.x * CUTK, gy + m.y - Math.abs(Math.sin(T * 3 + m.x)) * 3 - (1 - p) * 10, { alpha: p, white: p < 0.6, scale: sc, flip: !!(s.art && s.art.dir && m.x * s.art.dir > 0) }); }
+  if (A.mons) for (const m of A.mons) { const p = clamp((T - m.t0) * 4, 0, 1); if (p <= 0) continue; const big = (m.sc || 1) > 1 || !MONART[m.type], s = big ? bossSpr(m.type) : monSpr(m.type), sc = m.sc || (big ? 2 : 1); if (!m.sea || IS_V2) shadow(mid + m.x * CUTK, gy + m.y, Math.max(10, s.W * sc * 0.62)); drawSpr(s, mid + m.x * CUTK, gy + m.y - Math.abs(Math.sin(T * 3 + m.x)) * 3 - (1 - p) * 10, { alpha: p, white: p < 0.6, scale: sc, flip: !!(s.art && s.art.dir && m.x * s.art.dir > 0) }); }
   if (A.hus) {
-    const hx = mid + A.hus.x * CUTK; shadow(hx, gy, 12);
+    const hx = mid + A.hus.x * CUTK, y0 = gy; gy += A.hus.y || 0; if (!A.hus.sea) shadow(hx, gy, 12);
     if (A.hus.rodUp) { pxLine(hx + 6, gy - 7, hx + 30, gy - 52, '#3a3a46', 1); pxLine(hx + 5, gy - 6, hx + 9, gy - 12, '#c98a3a', 2); const tx = hx + 30, ty = gy - 52; for (let i = 0; i < 20; i++) fr(tx + i * 0.5, ty + i * 1.6 + Math.sin(i * 0.3) * 1, 1, 1, '#e8e8f0'); fr(tx + 9, ty + 30, 3, 2, '#e8414f'); fr(tx + 9, ty + 32, 3, 2, '#ffffff'); if (A.sparkle) for (let i = 0; i < 4; i++) { const a = T * 4 + i * 1.57; fr(tx + Math.cos(a) * 6, ty + Math.sin(a) * 6, 1, 1, '#ffd84a'); fr(tx + Math.cos(a) * 9, ty + Math.sin(a) * 9, 1, 1, '#fff6b0'); } }
     else if (!A.stick10) drawHusRod(hx, gy, T); // 오빠는 언제나 찌낚시대를 들고 있음
-    drawSpr(A.hus.tux ? husTuxSpr() : husSpr(), hx, gy);
+    drawSpr(A.hus.tux ? husTuxSpr() : husSpr(), hx, gy); gy = y0;
   }
   if (A.bori && A.bori.x < 400) { const bx = mid + A.bori.x * CUTK, by = gy + (A.bori.y || 2); shadow(bx, by, 10); drawBoriAt(bx, by, A.bori.pose, A.bori.face || 1, T, { pant: A.bori.pant, jump: A.bori.jump ? Math.round(Math.abs(Math.sin(T * 9)) * 5) : 0 }); }
   if (A.leash && A.hee && A.bori) pxLine(mid + A.hee.x * CUTK + 5, gy - 7, mid + A.bori.x * CUTK - 3, gy + (A.bori.y || 2) - 7, '#e8414f');
@@ -79,7 +80,7 @@ export function renderCut() {
   else if (CUT.scene === 'ep2home') drawHome(SW, SH, mid, gy, T, A);
   else if (CUT.scene === 'e2lake') e2DrawLake(SW, SH, mid, gy, T);
   else { const ch = CHAPTERS.find(c => c && c.cut && c.cut.scenes.includes(CUT.scene)); if (ch) ch.cut.draw(SW, SH, mid, gy, T, CUT.scene); else drawStars(SW, SH, T); } // 장 컷신 장면 (장 파일 cut.draw)
-  sceneryBack(CUT.scene, SW, SH, mid, gy, T, A); drawActors(A, mid, gy, T); for (const ch of CHAPTERS) if (ch && ch.cut) ch.cut.actors(A, mid, gy, T);
+  sceneryBack(CUT.scene, SW, SH, mid, gy, T, A); drawActors(A, mid, gy, T); cutProps(A, mid, gy, T); for (const ch of CHAPTERS) if (ch && ch.cut) ch.cut.actors(A, mid, gy, T); if (A.note) noteCard(A.note, mid, gy, T);
   if (A.b2 || A.cat || A.fish) e2DrawActors(A, mid, gy, T);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const cw = cv.width, ch = cv.height;

@@ -90,6 +90,7 @@ function goNextZone() {
   fadeTo(() => { startZone(G.zone + 1); setTimeout(() => { if (G.state === 'play' || G.state === 'dialog') { toast(tt('play/zone.11', { n }), 'item r2'); sfx('coin'); if (G.P) bubble(G.P, tt('play/zone.12'), 1.4); } }, 2900); });
 }
 export function startZone(i) {
+  const thru1 = i > 0 && zoneCh(i) === 1 && G.zone === i - 1 && G.bossDefeated && !G.pd.cleared && G.pd.boriJoined; // 1장 첫 회차에 앞 구역 문을 지나 들어옴 → 구역 이야기
   G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.walk = null; G.husUsed = false;
   G.state = 'trans'; // 로비(title)에서 바로 들어와도 보리 조종 판정(boriNow)이 맞게
   G.zone = i; setCurZone(G.pd, i); G.world = buildWorld(i); const W = G.world; G.autoExitSaid = false; G.autoNoFood = false; evoNotice(G.pd);
@@ -102,7 +103,7 @@ export function startZone(i) {
   G.state = 'play'; playBgm('field'); showHUD(true); saveGame();
   { const L = loopLv(), RL = chCleared(G.pd, i); banner(RL ? tt('play/zone.13', { v1: RL + 1, sub: ZONES[i].sub }) : ZONES[i].sub, ZONES[i].name, 'stage'); if (L && i === 0) setTimeout(() => { if (G.state === 'play' && !G.pvp) loopIntro(L); }, 1700); }
   if (CHD.onZone) { CHD.onZone(G.pd, i); calcStats(); } // 장별 입장 처리 (5장: STAGE 3 에서 나무자재 → 나무칼)
-  { const st = zoneCh(i) > 1 && chStageStory(i); if (st) { saveGame(); playCut(st, () => { G.state = 'play'; showHUD(true); playBgm('field'); boriHello(); }); } else setTimeout(() => { if (G.state === 'play') boriHello(); }, 2600); }
+  { const st = (zoneCh(i) > 1 || thru1) && chStageStory(i); if (st) { saveGame(); playCut(st, () => { G.state = 'play'; showHUD(true); playBgm('field'); boriHello(); }); } else setTimeout(() => { if (G.state === 'play') boriHello(); }, 2600); }
   if (!G.pd.boriJoined && !zoneNoBori(i)) { if (G.pd.lv >= 3) G.pendingEvent = 'bori'; else setTimeout(() => { if (G.state === 'play' && !G.pd.boriJoined) bubble(G.P, tt('play/zone.14'), 2.6); }, 1800); }
 }
 /** 자동 부활: 몇 초 뒤·몇 분 안에 몇 번 쓰러지면 자동사냥을 멈출지 */
@@ -147,10 +148,12 @@ export function updateEvent(dt) {
   if (E.arrived && !E.talked && E.t > E.at + 0.8) {
     E.talked = true;
     dialog([
-      { who: 'bori', text: tt('play/zone.21') },
-      { who: 'hee', text: tt('play/zone.22') },
-      { who: 'bori', text: tt('play/zone.23') },
-      { who: 'hee', text: tt('play/zone.24') },
+      { who: 'hee', text: tt('play/zone.63') },
+      { who: 'sys', text: tt('play/zone.64') },
+      { who: 'hee', text: tt('play/zone.65') },
+      { who: 'hee', text: tt('play/zone.66') },
+      { who: 'bori', text: tt('play/zone.67') },
+      { who: 'hee', text: tt('play/zone.68') },
       { who: 'sys', text: tt('play/zone.25') },
       { who: 'sys', text: tt('play/zone.26') },
       { who: 'sys', text: tt('play/zone.27') }
