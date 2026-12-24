@@ -83,9 +83,11 @@ export function separateEnemies() {
   const L = G.enemies;
   for (let i = 0; i < L.length; i++) { const a = L[i]; if (a.dead) continue; for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (b.dead) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = (a.r + b.r) * 0.8; if (d < m && d > 0.01) { const p = (m - d) / 2, wa = a.boss ? 0.1 : 1, wb = b.boss ? 0.1 : 1; a.x -= dx / d * p * wa; a.y -= dy / d * p * wa; b.x += dx / d * p * wb; b.y += dy / d * p * wb; } } }
 }
+/** 쓰러진 자리의 뿅 연기 (그림 draw/monmove.js) */
+export const poofAt = e => { G.fx.push({ k: 'poof', x: e.x, y: e.y - (e.hopY || 0) - e.h * 0.45, r: clamp(e.h * 0.42, 7, 34), col: e.col, big: !!e.boss, seed: (e.id || 0) % 6, t: e.boss ? -0.12 : -0.1, dur: e.boss ? 0.85 : 0.38 }); };
 export function killEnemy(e) {
   e.dead = true; e.deadT = 0.25; e.hp = 0; G.pd.stats.kills++; dailyAdd('kill'); guideEv('kill'); if (e.boss) { dailyAdd('boss'); G.pd.stats.boss = (G.pd.stats.boss || 0) + 1; }
-  burst(e.x, e.y - e.h / 2, e.col, e.boss ? 40 : 10, e.boss ? 140 : 80); burst(e.x, e.y - e.h / 2, '#ffffff', 4);
+  burst(e.x, e.y - e.h / 2, e.col, e.boss ? 40 : 10, e.boss ? 140 : 80); burst(e.x, e.y - e.h / 2, '#ffffff', 4); poofAt(e);
   if (G.walk) { sfx('pop'); walkKill(e); return; } // 보리 산책: 골드·경험치·드롭은 산책이 끝날 때 한 번에
   { const r = cardKill(G.pd, e.type, e.elite ? CARD.elite : 1); if (r) { if (r.up) calcStats(); emit('card', r, e); } } // 몬스터 카드
   const LM = loopMul(), em = e.elite ? 1 : 0, RW = infWaveMul().rew;

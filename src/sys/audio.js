@@ -1,18 +1,28 @@
 // ===================== 소리 (효과음·배경음) =====================
+// 배경음악 악보·악기는 sys/music.js (12/24). 여기는 틀기·바꾸기·크기.
+import { MUS_LV, SONGS, mNote, musBus, songBuild } from './music.js';
 // ---------- audio ----------
-export const SND = { ac: null, on: true, master: null, bgmG: null, sfxG: null, song: null, songName: '', step: 0, next: 0, lastHit: 0 };
+export const SND = { ac: null, on: true, master: null, bgmG: null, sfxG: null, song: null, songName: '', lastHit: 0, bus: null, trk: null, ei: 0, t0: 0, pos: {}, vol: [7, 7], vb: null };
 export function audioInit() {
   if (SND.ac) { if (SND.ac.state === 'suspended') SND.ac.resume().catch(() => { }); return; }
   try {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     const a = SND.ac = new AC();
     SND.master = a.createGain(); SND.master.gain.value = SND.on ? 0.7 : 0; SND.master.connect(a.destination);
-    SND.bgmG = a.createGain(); SND.bgmG.gain.value = 0.2; SND.bgmG.connect(SND.master);
-    SND.sfxG = a.createGain(); SND.sfxG.gain.value = 0.5; SND.sfxG.connect(SND.master);
+    SND.bgmG = a.createGain(); SND.bgmG.gain.value = 0.052; SND.bgmG.connect(SND.master); SND.bus = musBus(a, SND.bgmG);
+    SND.sfxG = a.createGain(); SND.sfxG.gain.value = 0.5; SND.sfxG.connect(SND.master); volApply();
     setInterval(bgmTick, 40);
     if (SND.pending) { const p = SND.pending; SND.pending = null; playBgm(p); }
   } catch (e) { SND.ac = null; }
 }
+/** 음악·효과음 크기 0~10 (7 = 보통). i 0 음악 · 1 효과음. V2 판은 소리 길을 따로 만들어서 처음 크기(vb)를 기억해 두고 곱함 */
+export function volSet(i, v) { SND.vol[i] = Math.max(0, Math.min(10, Math.round(v))); try { localStorage.setItem('hb_vol', SND.vol.join(',')); } catch (e) { } volApply(); }
+function volApply() {
+  if (!SND.bgmG || !SND.sfxG) return; if (!SND.vb) SND.vb = [SND.bgmG.gain.value, SND.sfxG.gain.value];
+  [SND.bgmG, SND.sfxG].forEach((g, i) => { g.gain.value = SND.vb[i] * Math.pow(SND.vol[i] / 7, 2); });
+}
+try { const v = (localStorage.getItem('hb_vol') || '').split(',').map(Number); if (v.length === 2 && v.every(x => x >= 0 && x <= 10)) SND.vol = v; } catch (e) { }
+document.addEventListener('pointerdown', () => { if (!SND.vb) setTimeout(volApply, 80); });
 export function setSound(on) { SND.on = on; if (SND.master) SND.master.gain.value = on ? 0.7 : 0; try { localStorage.setItem('hb_sound', on ? '1' : '0'); } catch (e) { } }
 export function tone(f, d, type, v, f2, delay, dest) {
   const a = SND.ac; if (!a) return;
@@ -77,43 +87,22 @@ const SFX = {
 };
 export function sfx(n) { if (!SND.ac || !SND.on) return; if (n === 'hit' || n === 'punch') { const now = performance.now(); if (now - SND.lastHit < 45) return; SND.lastHit = now; } try { SFX[n] && SFX[n](); } catch (e) { } }
 
-const NOTEI = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
-function nf(s) { const m = s.match(/^([A-G]#?)(\d)$/); if (!m) return 0; const n = NOTEI[m[1]] + (+m[2] + 1) * 12; return 440 * Math.pow(2, (n - 69) / 12); }
-const SONGS = {
-  field: { bpm: 132, w: 'square', bw: 'triangle', v: 0.07,
-    mel: 'E5 . G5 . C6 . G5 . A5 . G5 E5 G5 . . . F5 . A5 . D6 . A5 . G5 . F5 D5 E5 . . . E5 . G5 . C6 . E6 . D6 . C6 A5 C6 . . . B5 . G5 . D6 . B5 . C6 . G5 . C6 . . .',
-    bass: 'C3 . G3 . C3 . G3 . F3 . C4 . F3 . C4 . D3 . A3 . D3 . A3 . G2 . D3 . G2 . D3 . C3 . G3 . C3 . G3 . F3 . C4 . F3 . C4 . G2 . D3 . G2 . D3 . C3 . G3 . C3 . . .' },
-  boss: { bpm: 168, w: 'square', bw: 'sawtooth', v: 0.06,
-    mel: 'A4 C5 E5 A5 G5 E5 C5 E5 F4 A4 C5 F5 E5 C5 A4 C5 G4 B4 D5 G5 F5 D5 B4 D5 E5 . E5 . G#5 . B5 . A5 . E5 . C6 . B5 A5 F5 . A5 . C6 . D6 . E6 . D6 C6 B5 G5 B5 D6 E6 . . . E6 . . .',
-    bass: 'A2 A2 A3 A2 A2 A3 A2 A3 F2 F2 F3 F2 F2 F3 F2 F3 G2 G2 G3 G2 G2 G3 G2 G3 E2 E2 E3 E2 E2 E3 E2 E3' },
-  story: { bpm: 96, w: 'triangle', bw: 'triangle', v: 0.12,
-    mel: 'C5 . E5 . G5 . E5 . F5 . A5 . G5 . . . E5 . G5 . C6 . B5 . A5 . G5 . . . . . F5 . E5 . D5 . C5 . D5 . E5 . G5 . . . E5 . D5 . C5 . . . . . . . . . . .',
-    bass: 'C3 . . . G3 . . . F3 . . . C3 . . . A2 . . . E3 . . . F2 . . . G2 . . .' },
-  dark: { bpm: 80, w: 'sawtooth', bw: 'square', v: 0.05,
-    mel: 'A4 . . . G#4 . . . G4 . . . F#4 . . . F4 . . . E4 . . . D#4 . . . E4 . . .',
-    bass: 'A2 . A2 . A2 . A2 . G#2 . G#2 . G#2 . G#2 . F2 . F2 . F2 . F2 . E2 . E2 . E2 . E2 .' },
-  home: { bpm: 112, w: 'square', bw: 'triangle', v: 0.06,
-    mel: 'G5 . E5 . C5 . E5 . G5 . . . A5 . G5 . F5 . D5 . F5 . A5 . . . G5 . F5 . E5 . D5 . C5 . E5 . G5 . . . C6 . . . . . . .',
-    bass: 'C3 . G3 . C3 . G3 . F3 . C4 . F3 . C4 . G2 . D3 . G2 . D3 . C3 . G3 . C3 . . .' }
-};
+/** 노래 바꾸기: 하던 노래는 0.35초 동안 작아지고, 사냥 노래로 돌아오면 멈췄던 마디 묶음부터 이어서 (늘 첫 마디만 듣지 않게) */
 export function playBgm(name) {
   if (!SND.ac) { SND.pending = name; return; }
   if (SND.songName === name && SND.song) return;
-  SND.songName = name; const s = SONGS[name];
-  if (!s) { SND.song = null; return; }
-  if (!s.m) { s.m = s.mel.split(/\s+/); s.b = s.bass.split(/\s+/); }
-  SND.song = s; SND.step = 0; SND.next = SND.ac.currentTime + 0.15;
+  const a = SND.ac, now = a.currentTime;
+  if (SND.trk) { const g = SND.trk, G0 = g.gain; if (SND.song) SND.pos[SND.songName] = { s: secAt(SND.song, SND.ei), at: Date.now() }; try { G0.cancelScheduledValues(now); G0.setValueAtTime(G0.value, now); G0.linearRampToValueAtTime(0, now + 0.35); } catch (e) { } setTimeout(() => { try { g.disconnect(); } catch (e) { } }, 900); SND.trk = null; }
+  SND.songName = name; const s = SONGS[name]; if (!s) { SND.song = null; return; }
+  const B = s.built || (s.built = songBuild(s)), P = SND.pos[name], k = P && Date.now() - P.at < 600000 ? P.s % B.sec.length : 0;
+  SND.trk = a.createGain(); SND.trk.gain.value = MUS_LV[name] || 1; SND.trk.connect(SND.bus); SND.song = B; SND.ei = B.sec[k][1]; SND.t0 = now + 0.15 - B.sec[k][0];
 }
+const secAt = (B, ei) => { let k = 0; while (k + 1 < B.sec.length && B.sec[k + 1][1] <= ei) k++; return k; };
 function bgmTick() {
-  const a = SND.ac, s = SND.song; if (!a || !s || !SND.on) { if (a && s) SND.next = a.currentTime + 0.1; return; }
-  const sd = 60 / s.bpm / 2;
-  if (SND.next < a.currentTime - 0.5) SND.next = a.currentTime + 0.05;
-  while (SND.next < a.currentTime + 0.25) {
-    const delay = Math.max(0, SND.next - a.currentTime);
-    const mn = s.m[SND.step % s.m.length];
-    if (mn && mn !== '.') { let len = 1; while (len < 4 && s.m[(SND.step + len) % s.m.length] === '.') len++; tone(nf(mn), sd * Math.min(len, 2) * 0.95, s.w, s.v, null, delay, SND.bgmG); }
-    const bn = s.b[SND.step % s.b.length];
-    if (bn && bn !== '.') tone(nf(bn), sd * 1.7, s.bw, 0.1, null, delay, SND.bgmG);
-    SND.step++; SND.next += sd;
+  const a = SND.ac, B = SND.song; if (!a || !B || !SND.trk) return; const now = a.currentTime, E = B.ev;
+  if (!SND.on || document.hidden || SND.t0 + E[SND.ei][0] < now - 0.5) { SND.t0 = now + 0.08 - E[SND.ei][0]; if (!SND.on || document.hidden) return; } // 꺼 두었거나 화면이 꺼졌던 만큼은 멈춰 있다가 그 자리부터
+  for (let n = 0; n < 200 && SND.t0 + E[SND.ei][0] < now + 0.25; n++) {
+    const e = E[SND.ei]; mNote(a, SND.trk, e, Math.max(now + 0.005, SND.t0 + e[0]));
+    if (++SND.ei >= E.length) { SND.ei = 0; SND.t0 += B.len; }
   }
 }

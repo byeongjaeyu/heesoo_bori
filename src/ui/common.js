@@ -13,7 +13,18 @@ import { G } from '../core/state.js';
 import { boriSpr, broSpr, dadSpr, heeSet, husSpr, kidSet, momSpr, papaSpr } from '../draw/render.js';
 import { kidNow } from '../core/chapter.js';
 import { TITLE_PD } from './lobby.js';
+import { updateSndBtn } from './menu.js';
+import { SND, audioInit, setSound, sfx, volSet } from '../sys/audio.js';
 import { tt } from '../sys/i18n.js';
+
+/** 음악·효과음 크기 막대 (로비 설정 시트 · 메뉴 도움말). 움직이는 건 아래 'input' 하나로 */
+export const volHtml = () => `<div class="volbox${SND.on ? '' : ' off'}">` + [tt('ui/common.35'), tt('ui/common.36')].map((n, i) => `<label class="volr"><b>${n}</b><input type="range" min="0" max="10" step="1" value="${SND.vol[i]}" data-vol="${i}" aria-label="${n}" style="--v:${SND.vol[i] * 10}%"><i>${SND.vol[i]}</i></label>`).join('') + '</div>';
+document.addEventListener('input', e => {
+  const el = /** @type {HTMLInputElement} */ (e.target), k = el && el.dataset ? el.dataset.vol : null; if (k == null) return;
+  audioInit(); const v = +el.value; volSet(+k, v); el.style.setProperty('--v', v * 10 + '%'); if (el.nextElementSibling) el.nextElementSibling.textContent = String(v);
+  if (!SND.on && v > 0) { setSound(true); updateSndBtn(); for (const b of document.querySelectorAll('.volbox')) b.classList.remove('off'); for (const b of document.querySelectorAll('#tSnd .tget')) { b.classList.remove('off'); b.textContent = 'ON'; } }
+  if (k === '1') sfx('coin');
+});
 
 export const FINE = window.matchMedia && matchMedia('(pointer: fine)').matches;
 /** 말하는 몬스터 (던전 보스) → 그림 이름 */

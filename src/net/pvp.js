@@ -6,6 +6,7 @@ import { $ } from '../sys/dom.js';
 import { ICONS } from '../draw/sprites.js';
 import { drawSpr, iconURL, inkURL, mkCanvas } from '../draw/sprite.js';
 import { playBgm, sfx } from '../sys/audio.js';
+import { mus } from '../sys/music.js';
 import { INP } from '../sys/input.js';
 import { ITEMS, defOf } from '../core/data.js';
 import { curZone } from '../core/chapter.js';
@@ -170,7 +171,7 @@ async function pvpFight(opp) {
   } catch (e) { toast(pvErr(e), 'warn'); } finally { PV.busy = false; }
 }
 const pvpFree = opp => pvpGo(opp, { free: true });
-function pvpGo(opp, o) { $('#pvp').hidden = true; $('#pvpRes').hidden = true; fadeTo(() => { showHUD(true); startDuel(opp, Object.assign({ me: PV.me }, o)); playBgm('boss'); }); }
+function pvpGo(opp, o) { $('#pvp').hidden = true; $('#pvpRes').hidden = true; fadeTo(() => { showHUD(true); startDuel(opp, Object.assign({ me: PV.me }, o)); playBgm(mus('duel')); }); }
 const PEND = 'hb_pvp_pend';
 /** 결과를 못 보낸 대결이 있으면 다시 보냄 (인터넷이 끊겼을 때) */
 async function pvpPending() { let p = null; try { p = JSON.parse(localStorage.getItem(PEND) || 'null'); } catch (e) { } if (!p) return; await pvpSend(p).catch(() => { }); }

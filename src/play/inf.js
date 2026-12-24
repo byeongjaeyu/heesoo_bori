@@ -7,6 +7,7 @@ import { $, VH, VW } from '../sys/dom.js';
 import { choice, clamp, mulberry, rand, wpick } from '../core/util.js';
 import { rowsToCanvas } from '../draw/sprite.js';
 import { playBgm, sfx } from '../sys/audio.js';
+import { mus } from '../sys/music.js';
 import { ZONES } from '../core/data.js';
 import { CH1_N, CH_Z0, chKey, chKeys, chOpen, zoneL } from '../core/chapter.js';
 import { buildWorld, solidNear } from '../draw/world.js';
@@ -70,7 +71,7 @@ export function startInfinite() {
   G.bori = pd.boriJoined ? newBori(W.start.x + 14, W.start.y + 3) : null; buddySpawn();
   for (let k = 0; k < 8; k++) { const e = spawnAround(wpick(ZONES[b.zone].mons), 120, 240); if (e) e.spawnT = 0; }
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 12 - VH / 2, 0, Math.max(0, W.H - VH));
-  $('#title').hidden = true; G.state = 'play'; playBgm('boss'); showHUD(true);
+  $('#title').hidden = true; G.state = 'play'; playBgm(mus('party')); showHUD(true);
   banner(tt('play/inf.3') + infBasisLabel(b), tt('play/inf.4'), 'boss');
   setTimeout(() => { if (G.inf && G.state === 'play') { toast(tt('play/inf.5'), 'lvl'); bubble(G.P, choice([tt('play/inf.6'), tt('play/inf.7'), tt('play/inf.8')]), 1.8); } }, 1600);
 }

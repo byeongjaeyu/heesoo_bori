@@ -20,6 +20,7 @@ import { TITLE_PD } from '../ui/lobby.js';
 import { drawRival } from '../net/pvp.js';
 import { ACH_BY, ACH_COL } from '../features/achv.js';
 import { plazaDrawLayer, plazaOverlay } from '../net/plaza.js';
+import { drawPoof, monDiePose, monPose, monSpawnPose, withPose } from './monmove.js';
 import { drawJobFx, drawJobGround, drawJobProj, drawJobUlt } from './jobfx.js';
 import { draw10Fake, draw10Fx, draw10Ground, draw10Layer, draw10Over, draw10Proj } from './ch10fx.js';
 import { draw9Fx, draw9Ground, draw9Layer, draw9Proj, drawBoriPlayer, drawBoriUlt, drawConeView, drawMound, drawSnow } from './ch9fx.js';
@@ -242,18 +243,19 @@ function drawEnemy(e) {
   const s = e.m.boss ? bossSpr(e.m.spr) : monSpr(e.m.spr), art = s.art; const hy = Math.round(e.hopY || 0);
   if (!e.fly || true) shadow(e.x, e.y, Math.max(8, e.w * 0.7));
   if (e.elite && !e.dead) { ctx.globalAlpha = 0.45 + 0.25 * Math.sin(G.time * 6); pEll(ctx, Math.round(e.x), Math.round(e.y), Math.round(e.w * 0.5), 3, '#ffd84a'); ctx.globalAlpha = 1; }
-  if (e.spawnT > 0 && !e.boss) { const p = 1 - e.spawnT / 0.45; drawSpr(s, e.x, e.y - hy, { alpha: p, white: true, scale: e.sc }); return; }
+  if (e.spawnT > 0 && !e.boss) { const p = 1 - e.spawnT / 0.45; withPose(e.x, e.y - hy, e.h, monSpawnPose(p), () => drawSpr(s, e.x, e.y - hy, { alpha: Math.min(1, p * 2), white: p < 0.7, scale: e.sc })); return; }
   if (e.spawnT > 0 && e.boss) { const p = 1 - e.spawnT / 1.3; drawSpr(s, e.x, e.y - hy - (1 - p) * 40, { alpha: p, scale: e.sc, white: Math.floor(G.time * 12) % 2 === 0 }); return; }
-  const dy = e.dead ? (1 - e.deadT / 0.25) * 4 : 0;
-  const sq = e.m.ai === 'hop' && hy === 0 && (e.t % 1.1) > 1.0;
+  const dp = e.dead ? 1 - e.deadT / 0.25 : 0;
   if (e.type === 'horse' && !art) { fr(e.x - 1, e.y - hy - e.h - 6, 2, e.h + 8, '#d9a520'); fr(e.x - 1, e.y - hy - e.h - 6, 1, e.h + 8, '#ffd84a'); }
   // 새 그림은 보는 방향이 있는 것만 뒤집음 (글자·숫자가 있는 보스가 거울처럼 뒤집히지 않게). 보스 AI 는 희수가 오른쪽이면 face = -1, 몬스터는 face = 1
   const flip = !art ? e.face < 0 : !art.dir ? false : (e.m.boss ? -e.face : e.face) * art.dir < 0;
-  drawSpr(s, e.x, e.y - hy + dy + (sq ? 1 : 0), { flip, white: e.flash > 0 || e.dead, alpha: e.dead ? e.deadT / 0.25 : e.ghost != null ? e.ghost : 1, scale: e.sc });
+  withPose(e.x, e.y - hy, e.h, e.dead ? monDiePose(dp) : monPose(e), () => {
+  drawSpr(s, e.x, e.y - hy, { flip, white: e.flash > 0 || e.dead, alpha: e.dead ? Math.min(1, 2 - dp * 2) : e.ghost != null ? e.ghost : 1, scale: e.sc });
   if (e.m.stick && !art && !e.dead) { const k = e.sc || 1, hx = e.x + (e.face > 0 ? 5 : -6) * k; fr(hx, e.y - hy - 13 * k, 2 * k, 10 * k, '#2b1b24'); fr(hx, e.y - hy - 12 * k, k, 8 * k, '#d8a868'); }
   if (e.type === 'soldier' && !art) { const hx = e.x + (e.face > 0 ? 5 : -6); fr(hx, e.y - hy - 13, 2, 9, '#2b1b24'); fr(hx, e.y - hy - 12, 1, 7, '#c98a3a'); }
-  if (e.m.crown && art && art.crown !== 0) { const k = e.sc / art.sc / 2, c = art.crown || [art.w / 2, 2]; drawSpr(monSpr('crown'), e.x + (flip ? -1 : 1) * (c[0] - art.w / 2) * k, e.y - hy + dy - (art.h + (art.ob || 0) - c[1] - 4) * k, { scale: e.sc / art.sc }); }
+  if (e.m.crown && art && art.crown !== 0) { const k = e.sc / art.sc / 2, c = art.crown || [art.w / 2, 2]; drawSpr(monSpr('crown'), e.x + (flip ? -1 : 1) * (c[0] - art.w / 2) * k, e.y - hy - (art.h + (art.ob || 0) - c[1] - 4) * k, { scale: e.sc / art.sc }); }
   else if (e.elite || (e.m.crown && !art)) drawSpr(monSpr(e.m.boss ? 'crown' : 'crownS'), e.x, e.y - hy - e.h + 3);
+  });
   if (!e.boss && !e.dead && e.hp < e.maxHp) { const w = 12, x = Math.round(e.x - w / 2), y = Math.round(e.y - hy - e.h - 4); fr(x - 1, y - 1, w + 2, 4, '#2b1b24'); fr(x, y, w, 2, '#5a2030'); fr(x, y, Math.max(1, Math.round(w * e.hp / e.maxHp)), 2, '#ff5a6e'); }
   if (e.bug > 0 && !e.dead) { const by = Math.round(e.y - hy - e.h - 9); for (let i = 0; i < e.bug; i++) { const bx = Math.round(e.x - 6 + i * 3); fr(bx - 1, by - 1, 3, 3, '#2b1b24'); fr(bx, by, 1, 1, '#6fe0a0'); } } // 개발자 버그 스택
   if (e.stun > 0 && !e.dead) { for (let i = 0; i < 3; i++) { const a = G.time * 6 + i * 2.1; fr(e.x + Math.cos(a) * 6, e.y - hy - e.h - 2 + Math.sin(a) * 2, 1, 1, '#ffd84a'); } }
@@ -321,6 +323,7 @@ function drawFx(f) {
       const c = Math.cos((1 - up) * 14 + go * 5), w = Math.max(1, Math.round(13 * k * Math.abs(c))), h = Math.round(17 * k), col = f.kind === 'm' ? '#7ec8ff' : f.kind === 'b' ? '#ffd84a' : '#d08aff', X = Math.round(x - w / 2), Y = Math.round(y - h / 2);
       fr(X - 1, Y - 1, w + 2, h + 2, '#2b1b24'); fr(X, Y, w, h, col); if (w > 4) { fr(X + 1, Y + 1, w - 2, h - 2, c > 0 ? '#fffaf0' : '#ff8fbe'); if (c > 0) { const s = (f.kind === 'm' ? monSpr : bossSpr)(f.spr).n, q = Math.min((w - 2) / s.width, (h - 4) / s.height); ctx.drawImage(s, x - s.width * q / 2, y - s.height * q / 2, s.width * q, s.height * q); } }
       if (go <= 0) for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + f.t * 2, r = 12 * big + Math.sin(f.t * 9 + i) * 2; fr(x + Math.cos(a) * r, y + Math.sin(a) * r, 1, 1, i % 2 ? '#ffffff' : col); } break; }
+    case 'poof': drawPoof(f); break;
     case 'nagwave': { // 「악!」 장풍 손앞 충격파: 진행 방향으로 퍼지는 반원 줄 3개
       const c = f.evo ? '#ffd84a' : '#ff5aa8'; ctx.save(); const [sx, sy] = [f.x, f.y]; ctx.globalAlpha = 1 - p;
       for (let k = 0; k < 3; k++) { const r = 6 + p * 34 + k * 7; for (let i = -5; i <= 5; i++) { const aa = f.a + i * 0.16; fr(sx + Math.cos(aa) * r - 1, sy + Math.sin(aa) * r - 1, 2, 2, k === 0 ? '#ffffff' : c); } }

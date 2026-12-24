@@ -29,7 +29,7 @@ test('메뉴 탭이 모두 열리고 강화 버튼이 동작', async ({ page }) 
 test('장비 화면: 부위 고르기 → 강화석 스위치 켜면 강화석 쓰는 강화, 재련 탭·가방 정리는 접힘', async ({ page }) => {
   await withSave(page, URL_MAIN, { lv: 30, gold: 1e6, stones: 200, zone: 1 });
   await enterZone(page, 1);
-  await page.evaluate(() => { G.pd.inv.starstick = 1; G.pd.eq.weapon = 'starstick'; G.pd.enh = { starstick: 21 }; calcStats(); }); // 등급 한도(일반 +10) 때문에 초월 무기로
+  await page.evaluate(() => { G.pd.inv.starstick = 1; G.pd.eq.weapon = 'starstick'; G.pd.enh = { starstick: 21 }; G.pd.ach = Object.fromEntries(ACH.map(a => [a.id, 1])); calcStats(); }); // 등급 한도(일반 +10) 때문에 초월 무기로 · 업적 보상(강화석)이 1초마다 끼어들지 않게 다 받은 걸로
   await openTab(page, 'equip');
   await expect(page.locator('.eqp.on')).toContainText('+21');
   await expect(page.locator('.eqtidy [data-m="bulk"]')).toHaveCount(0);

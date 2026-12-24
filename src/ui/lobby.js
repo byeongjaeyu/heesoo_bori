@@ -10,6 +10,7 @@ import { $ } from '../sys/dom.js';
 import { fmtTime } from '../core/util.js';
 import { iconURL } from '../draw/sprite.js';
 import { SND, audioInit, playBgm, setSound, sfx } from '../sys/audio.js';
+import { mus } from '../sys/music.js';
 import { INP, hideJoy } from '../sys/input.js';
 import { boriNow, curZone, DUNGEONS, setCurZone, zoneCh, zoneTitle } from '../core/chapter.js';
 import { adventureGo, chapterDd, chapterDdBoot, chapterPick, chapterPickHtml } from '../play/chapter-flow.js';
@@ -44,7 +45,7 @@ import { boardBadge, boardOpen } from '../net/board.js';
 import { npcHint, questReady } from '../features/dadq.js';
 import { endCut, playCut } from '../story/story.js';
 import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
-import { faceURL } from './common.js';
+import { faceURL, volHtml } from './common.js';
 import { WALK, walkLeft, walkOpen } from '../core/walk.js';
 import { walkEnd, walkLobby } from '../play/walk.js';
 import { tt, langNext, langToggle } from '../sys/i18n.js';
@@ -145,7 +146,7 @@ export function showTitle() {
     $('#tbtns').innerHTML = tt('ui/lobby.33', { v1: e2s ? tt('ui/lobby.1') : tt('ui/lobby.2'), v2: e2s ? tt('ui/lobby.3') + e2n + '/24' : tt('ui/lobby.4'), v3: SND.on ? tt('ui/lobby.5') : tt('ui/lobby.6') });
     $('#tEp2').onclick = () => { audioInit(); e2Open(); };
     $('#tSnd').onclick = () => { audioInit(); setSound(!SND.on); showTitle(); };
-    playBgm('story'); return;
+    playBgm(mus('title')); return;
   }
   if (saved) { packSeen(saved); pack2Seen(saved); }
   TITLE_PD = saved; const I = (k, ic) => `<img src="${iconURL('i_' + k, ICONS[ic || k])}" alt="">`;
@@ -182,7 +183,7 @@ export function showTitle() {
     + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), nh.sub || tt('ui/lobby.62'), nh.tag ? `<i class="tget">${nh.tag}</i>` : undefined) + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
     + (FORCE_EASY ? '' : row('tBoard', I('bubble'), tt('ui/lobby.79'), tt('ui/lobby.80'))) + '</div>'
     + `<div class="tsp" data-nav="set" hidden>${head(tt('ui/lobby.45'))}`
-    + row('tSnd', I('sound'), tt('ui/lobby.65'), tt('ui/lobby.66'), `<i class="tget${SND.on ? '' : ' off'}">${SND.on ? 'ON' : 'OFF'}</i>`)
+    + row('tSnd', I('sound'), tt('ui/lobby.65'), tt('ui/lobby.66'), `<i class="tget${SND.on ? '' : ' off'}">${SND.on ? 'ON' : 'OFF'}</i>`) + volHtml()
     + `<button class="trow" id="tLang"><b class="tlg">${langNext().code}</b><span><b>${langNext().name}</b><small>${tt('ui/lobby.67')}</small></span><i class="tget off">›</i></button>`
     + (FORCE_EASY ? '' : row('tCpn', I('coupon'), tt('ui/lobby.122'), tt('ui/lobby.123'))) + row('tCloud', I('phone'), tt('ui/lobby.68'), tt('ui/lobby.69'))
     + (saved ? row('tInfo', I('cal'), tt('ui/lobby.70'), tt('ui/lobby.71')) : '') + (FORCE_EASY ? '' : row('tNotes', I('bubble'), tt('ui/lobby.88'), NOTES[0].date + tt('ui/lobby.89'))) + '</div>'
@@ -233,7 +234,7 @@ export function showTitle() {
   if ($('#tLogin')) $('#tLogin').onclick = () => { audioInit(); sfx('select'); accLoginOpen(); };
   $('#tSnd').onclick = () => { audioInit(); setSound(!SND.on); showTitle(); };
   titleLayout(); requestAnimationFrame(() => titleLayout()); setTimeout(() => { try { titleLayout(); } catch (e) { } }, 400); if (document.fonts) document.fonts.ready.then(() => { try { titleLayout(); } catch (e) { } });
-  playBgm('story');
+  playBgm(mus('title'));
 }
 export function newGame() { G.pd = newPD(); saveGame(); $('#title').hidden = true; G.world = null; calcStats(); playCut(INTRO, () => startZone(0)); }
 export function showDeath() {

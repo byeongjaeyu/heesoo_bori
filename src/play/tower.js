@@ -7,6 +7,7 @@
 import { $, VH, VW } from '../sys/dom.js';
 import { choice, clamp } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
+import { mus } from '../sys/music.js';
 import { INP } from '../sys/input.js';
 import { MONS, ZONES } from '../core/data.js';
 import { buildWorld } from '../draw/world.js';
@@ -57,7 +58,7 @@ export function towerOpen() {
   const saved = loadGame(); if (!saved) return;
   if (!(saved.cleared >= 1)) { toast(tt('play/tower.1'), 'warn'); return; }
   G.pd = saved; G.P = null; calcStats(); G.pvp = null; G.raid = null; G.inf = null; G.tower = null;
-  $('#title').hidden = true; showHUD(false); G.state = 'towerLobby'; playBgm('boss');
+  $('#title').hidden = true; showHUD(false); G.state = 'towerLobby'; playBgm(mus('duel'));
   towerRender(); $('#tower').hidden = false;
 }
 function towerRender() {
@@ -94,7 +95,7 @@ function startTower(f) {
   if (f % 10 === 0) { e.sc *= 1.2; e.w *= 1.2; e.h *= 1.2; e.r = Math.round(e.r * 1.15); }
   e.m = Object.assign({}, m0, { name: tt('play/tower.22', { f, v1: f % 10 === 0 ? tt('play/tower.10') : '', name: m0.name }), drops: [] }); G.boss = e;
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
-  G.state = 'play'; showHUD(true); playBgm('boss'); banner(tt('play/tower.9', { f }), m0.name, 'boss'); sfx('boss');
+  G.state = 'play'; showHUD(true); playBgm(mus('duel')); banner(tt('play/tower.9', { f }), m0.name, 'boss'); sfx('boss');
   bubble(G.P, choice([tt('play/tower.11'), tt('play/tower.12'), tt('play/tower.13')]), 1.6);
 }
 export function towerUpdate(dt) {
@@ -125,7 +126,7 @@ export function towerEnd(win, why) {
 function towerResAct(a) {
   $('#towerRes').hidden = true; G.tower = null; G.enemies = []; G.boss = null; G.bori = null; showHUD(false);
   if (a === 'next') { const f = towerBest(G.pd) + 1; fadeTo(() => startTower(f), tt('play/tower.9', { f })); }
-  else if (a === 'lobby') { G.state = 'towerLobby'; towerRender(); $('#tower').hidden = false; playBgm('boss'); }
+  else if (a === 'lobby') { G.state = 'towerLobby'; towerRender(); $('#tower').hidden = false; playBgm(mus('duel')); }
   else showTitle();
 }
 export function towerBoot() {

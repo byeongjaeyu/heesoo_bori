@@ -10,10 +10,16 @@ import { hasSave } from '../core/save.js';
 import { iconURL } from '../draw/sprite.js';
 import { ICONS } from '../draw/sprites.js';
 import { cosPic } from '../ui/menu.js';
+import { monFaceURL } from '../ui/common.js';
 import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-24e', date: tt('features/notes.208'), items: [ // 12/24 노래·몬스터 움직임·소리 크기
+    ['song', tt('features/notes.209'), tt('features/notes.210')],
+    ['mon:balloon', tt('features/notes.211'), tt('features/notes.212')],
+    ['ui', tt('features/notes.213'), tt('features/notes.214')]
+  ] },
   { v: '2026-12-24d', date: tt('features/notes.203'), items: [ // 12/24 1~8장 이야기 다시 쓰기
     ['story', tt('features/notes.204'), tt('features/notes.205')],
     ['photo', tt('features/notes.206'), tt('features/notes.207')]
@@ -175,7 +181,7 @@ export const NOTES = [
   ] }
 ];
 /** 줄 앞 픽셀 아이콘 (ICONS 키) */
-const NOTE_IC = { card: 'mcard', gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords' };
+const NOTE_IC = { card: 'mcard', gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords', song: 'sound' };
 const SEEN_KEY = 'hb_notes_seen';
 const seenV = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch (e) { return ''; } };
 const setSeen = () => { try { localStorage.setItem(SEEN_KEY, NOTES[0].v); } catch (e) { } };
@@ -184,7 +190,7 @@ export const notesNew = (seen = seenV()) => NOTES.filter(n => n.v > seen).slice(
 
 export function notesOpen(list) {
   const L = list && list.length ? list : NOTES.slice(0, 2);
-  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow">${k.startsWith('cos:') ? cosPic(k[4], k.slice(4), 1) : `<img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt="">`}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
+  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow">${k.startsWith('cos:') ? cosPic(k[4], k.slice(4), 1) : k.startsWith('mon:') ? `<img src="${monFaceURL(k.slice(4), false)}" alt="">` : `<img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt="">`}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
   $('#notes').hidden = false; setSeen();
 }
 /** 게임을 켤 때 한 번: 세이브가 있고 안 본 업데이트가 있으면 */

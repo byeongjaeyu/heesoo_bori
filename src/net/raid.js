@@ -8,6 +8,7 @@ import { $, VH, VW } from '../sys/dom.js';
 import { choice, clamp } from '../core/util.js';
 import { bossSpr } from '../draw/sprite.js';
 import { playBgm, sfx } from '../sys/audio.js';
+import { mus } from '../sys/music.js';
 import { INP } from '../sys/input.js';
 import { MONS } from '../core/data.js';
 import { CH1_N } from '../core/chapter.js';
@@ -43,7 +44,7 @@ const raidLeft = I => { const s = Math.max(0, (new Date(I.ends_at).getTime() - D
 export function raidOpen() {
   if (FORCE_EASY) return; const saved = loadGame(); if (!saved) { toast(tt('net/raid.7'), 'warn'); return; }
   G.pd = saved; G.P = null; calcStats(); G.pvp = null; G.raid = null;
-  $('#title').hidden = true; showHUD(false); G.state = 'raidLobby'; playBgm('boss');
+  $('#title').hidden = true; showHUD(false); G.state = 'raidLobby'; playBgm(mus('dg'));
   $('#raid').hidden = false; $('#raidBody').innerHTML = tt('net/raid.8');
   (async () => { try { await raidLoad(); if (!PV.me) await pvpLoadMe().catch(() => { }); raidRender(); } catch (e) { $('#raidBody').innerHTML = tt('net/raid.9', { v1: esc(pvErr(e)) }); } })();
 }
@@ -90,7 +91,7 @@ function startRaidArena(I) {
   e.maxHp = Math.max(1, Number(I.max_hp) || 1); e.hp = Math.max(1, Number(I.hp) || 1); G.boss = e;
   const done = !!I.killed_at || Number(I.hp) <= 0; if (done) raidDone(e, false);
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
-  G.state = 'play'; showHUD(true); playBgm('boss'); banner(tt('net/raid.23'), done ? tt('net/raid.26') : m0.name, 'boss'); sfx('boss');
+  G.state = 'play'; showHUD(true); playBgm(mus('dg')); banner(tt('net/raid.23'), done ? tt('net/raid.26') : m0.name, 'boss'); sfx('boss');
   bubble(G.P, done ? choice([tt('net/raid.27'), tt('net/raid.28')]) : choice([tt('net/raid.29'), tt('net/raid.30'), tt('net/raid.31')]), 1.8);
 }
 /** dealDamage 에서 호출: 레이드 보스는 죽지 않고 피해만 쌓임 */
@@ -121,7 +122,7 @@ export async function raidEnd(why) {
 }
 function raidResAct(a) {
   $('#raidRes').hidden = true; G.raid = null; G.enemies = []; G.boss = null; showHUD(false);
-  if (a === 'lobby') { G.state = 'raidLobby'; $('#raid').hidden = false; raidRender(); playBgm('boss'); (async () => { try { await raidLoad(); raidRender(); } catch (e) { } })(); }
+  if (a === 'lobby') { G.state = 'raidLobby'; $('#raid').hidden = false; raidRender(); playBgm(mus('dg')); (async () => { try { await raidLoad(); raidRender(); } catch (e) { } })(); }
   else showTitle();
 }
 export function raidBoot() {

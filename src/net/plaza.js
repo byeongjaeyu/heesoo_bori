@@ -7,6 +7,7 @@
 import { $, VH, VW, ctx } from '../sys/dom.js';
 import { clamp, rand } from '../core/util.js';
 import { playBgm } from '../sys/audio.js';
+import { chBgm } from '../core/chapter.js';
 import { buildWorld } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { loadGame } from '../core/save.js';
@@ -107,7 +108,7 @@ function startPlaza(saved, rg = 'main') {
     rg, rgName: R.name, openB: '', openT: 0, doors: R.doors.map(d => Object.assign({}, d, d.at === 'gate' ? { x: W.gate.x + (d.dx || 0), y: W.gate.y + 36 + (d.dy || 0) } : { x: W.start.x, y: Math.min(W.H - 24, W.start.y + 34) }, { near: false })), door: null };
   G.plaza.mom = G.plaza.npcs[0] || null; G.plaza.dad = G.plaza.npcs[1] || null;
   $('#title').hidden = true; G.state = 'play'; showHUD(true); document.body.classList.add('inPlaza'); $('#plazaUI').hidden = false; $('#plazaLog').innerHTML = ''; $('#plazaIn').value = '';
-  playBgm('home'); banner(R.name, rg === 'main' ? tt('net/plaza.10') : tt('net/plaza.45'), 'lvl');
+  playBgm(rg === 'main' ? 'home' : chBgm(R.map)); banner(R.name, rg === 'main' ? tt('net/plaza.10') : tt('net/plaza.45'), 'lvl');
   if (rg === 'main') { plazaSys(tt('net/plaza.11')); plazaSys(tt('net/plaza.34')); plazaSys(tt('net/plaza.46')); } // 엄마·아빠 안내
   else plazaSys(R.name + tt('net/plaza.47'));
   plazaJoin(1);

@@ -8,7 +8,7 @@ import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { MONS, SKILL_EVO, SKILL_EVO2, SKILLS, ZONES } from '../core/data.js';
 import { jobForm } from '../core/job.js';
-import { CH1_N, CHAPTERS, boriNow, chCleared, isChLast, kidNow, setCurZone, skEvo2Open, skEvoOpen, zoneCh, zoneNoBori } from '../core/chapter.js';
+import { CH1_N, CHAPTERS, boriNow, chBgm, chCleared, isChLast, kidNow, setCurZone, skEvo2Open, skEvoOpen, zoneCh, zoneNoBori } from '../core/chapter.js';
 import { boriEnter, boriHello } from './borimode.js';
 import { chFinish, chStageStory } from './chapter-flow.js';
 import { ENDING } from '../chapters/ch1.js';
@@ -74,7 +74,7 @@ export function onBossDefeated(e) {
   for (const o of G.enemies) if (!o.dead && o !== e) { o.dead = true; o.deadT = 0.25; burst(o.x, o.y - o.h / 2, o.col, 6); }
   G.projs = G.projs.filter(p => !p.enemy);
   setTimeout(() => { if (G.state === 'play') banner('CLEAR!', !isChLast(G.zone) ? tt('play/zone.5') : tt('play/zone.6'), 'clear'); }, 600);
-  sfx('open'); playBgm('field'); G.shake = 8; saveGame();
+  sfx('open'); playBgm(chBgm(G.zone)); G.shake = 8; saveGame();
   bubble(G.P, choice([tt('play/zone.7'), tt('play/zone.8'), tt('play/zone.9')]), 1.8);
 }
 function goNextZone() {
@@ -100,10 +100,10 @@ export function startZone(i) {
   const CHD = CHAPTERS[zoneCh(i)]; G.bori = G.pd.boriJoined && !zoneNoBori(i) ? newBori(W.start.x + 14, W.start.y + 3) : null; boriEnter(); buddySpawn(); // 5장 어린 시절·9장 앞의 세 곳엔 보리가 없음
   for (let k = 0; k < 5; k++) { const e = spawnAround(wpick(ZONES[i].mons), 140, 260); if (e) e.spawnT = 0; }
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 12 - VH / 2, 0, Math.max(0, W.H - VH));
-  G.state = 'play'; playBgm('field'); showHUD(true); saveGame();
+  G.state = 'play'; playBgm(chBgm(G.zone)); showHUD(true); saveGame();
   { const L = loopLv(), RL = chCleared(G.pd, i); banner(RL ? tt('play/zone.13', { v1: RL + 1, sub: ZONES[i].sub }) : ZONES[i].sub, ZONES[i].name, 'stage'); if (L && i === 0) setTimeout(() => { if (G.state === 'play' && !G.pvp) loopIntro(L); }, 1700); }
   if (CHD.onZone) { CHD.onZone(G.pd, i); calcStats(); } // 장별 입장 처리 (5장: STAGE 3 에서 나무자재 → 나무칼)
-  { const st = (zoneCh(i) > 1 || thru1) && chStageStory(i); if (st) { saveGame(); playCut(st, () => { G.state = 'play'; showHUD(true); playBgm('field'); boriHello(); }); } else setTimeout(() => { if (G.state === 'play') boriHello(); }, 2600); }
+  { const st = (zoneCh(i) > 1 || thru1) && chStageStory(i); if (st) { saveGame(); playCut(st, () => { G.state = 'play'; showHUD(true); playBgm(chBgm(G.zone)); boriHello(); }); } else setTimeout(() => { if (G.state === 'play') boriHello(); }, 2600); }
   if (!G.pd.boriJoined && !zoneNoBori(i)) { if (G.pd.lv >= 3) G.pendingEvent = 'bori'; else setTimeout(() => { if (G.state === 'play' && !G.pd.boriJoined) bubble(G.P, tt('play/zone.14'), 2.6); }, 1800); }
 }
 /** 자동 부활: 몇 초 뒤·몇 분 안에 몇 번 쓰러지면 자동사냥을 멈출지 */

@@ -8,6 +8,7 @@
 
 
 import { BOOK_ALL, BOOK_SETS, EQ_SETS, HAIRS, ITEM_DEFS, MONS, SKILL_EVO, SKILL_EVO2, ZONES } from './data.js';
+import { mus } from '../sys/music.js';
 import { loopEff } from './loop.js';
 import { tt } from '../sys/i18n.js';
 import { G } from './state.js';
@@ -43,6 +44,8 @@ export function regDungeon(def) {
   if (def.eqSets) EQ_SETS.push(...def.eqSets);
 }
 export const chKeys = () => CHAPTERS.filter(Boolean).map(ch => ch.c);
+/** 그 스테이지의 사냥 노래 (장마다 다름, 악보는 sys/music.js) */
+export const chBgm = z => mus('f' + zoneCh(z));
 export const zoneCh = z => { for (let c = CHAPTERS.length - 1; c > 1; c--) if (CHAPTERS[c] && z >= CH_Z0[c]) return c; return 1; };
 const chLast = c => CH_Z0[c] + CHAPTERS[c].zones.length - 1;
 export const isChLast = z => z >= chLast(zoneCh(z));

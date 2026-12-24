@@ -8,6 +8,7 @@ import { choice, clamp, fmtTime, rand, randi, wpick } from '../core/util.js';
 import { iconURL, mkCanvas, pCirc, pEll, pRect } from '../draw/sprite.js';
 import { ICONS } from '../draw/sprites.js';
 import { playBgm, sfx } from '../sys/audio.js';
+import { mus } from '../sys/music.js';
 import { INP } from '../sys/input.js';
 import { ITEMS, SLOTNAME, awkNeed, xpNeed } from '../core/data.js';
 import { DUNGEONS } from '../core/chapter.js';
@@ -45,7 +46,7 @@ export function walkLobby() {
   const saved = loadGame(); if (!saved) return;
   if (!walkOpen(saved)) { toast(tt('play/walk.1'), 'warn'); sfx('warn'); return; }
   G.pd = saved; G.P = null; G.bori = null; G.walk = null; calcStats();
-  $('#title').hidden = true; showHUD(false); G.state = 'walkLobby'; playBgm('story'); WKUI.tab = 'go';
+  $('#title').hidden = true; showHUD(false); G.state = 'walkLobby'; playBgm(mus('walk')); WKUI.tab = 'go';
   walkRender(); $('#walk').hidden = false; $('#walkBody').scrollTop = 0;
 }
 function walkRender() {
@@ -91,7 +92,7 @@ function startWalk() {
   G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.husUsed = false; G.autoNoFood = true; G.buddy = null;
   G.walk = { seg: 0, place: 'park', last: '', path: [], snacks: [], kills: 0, goal: 0, stamps: 0, base: 0, bossK: 1, ease: walkEase(pd), phase: 'pick', t: 0, sniff: null, clover: 0, life: 0, regenT: 0, over: false, raw: false };
   G.P = null; walkWorld('park'); G.enemies = [];
-  $('#title').hidden = true; showHUD(true); playBgm('field'); G.state = 'play'; calcStats(); G.P.hp = G.st.hp; G.P.mp = G.st.mp;
+  $('#title').hidden = true; showHUD(true); playBgm(mus('walk')); G.state = 'play'; calcStats(); G.P.hp = G.st.hp; G.P.mp = G.st.mp;
   if (first) { walkOf(pd).seen = 1; saveGame();
     dialog([{ who: 'hee', text: tt('play/walk.22') }, { who: 'bori', text: tt('play/walk.23') }, { who: 'sys', text: tt('play/walk.24') }, { who: 'hus', text: tt('play/walk.25') }, { who: 'hee', text: tt('play/walk.26') }, { who: 'hus', text: tt('play/walk.27') }, { who: 'hee', text: tt('play/walk.28') }], () => walkFork());
   } else walkFork();
@@ -228,7 +229,7 @@ export function walkEnd(win, why) {
   const pd = G.pd, d = walkOf(pd), n = V.path.length;
   if (win) { const plus = WALK.finish + walkMods(V.snacks).stamp; V.stamps += plus; walkStamp(pd, plus); d.clr++; }
   const s = walkStones(n, win), g = dailyGold(pd) * (n + (win ? 3 : 0)), x = Math.round((pd.lv >= MAX_LV ? awkNeed(pd.aw || 0) * 0.3 : xpNeed(pd.lv) * 0.8) * (win ? 1 : n * 0.12));
-  pd.stones = (pd.stones || 0) + s; pd.gold += g; if (x) gainXp(x); saveGame(); sfx(win ? 'lvl' : 'warn'); playBgm('story');
+  pd.stones = (pd.stones || 0) + s; pd.gold += g; if (x) gainXp(x); saveGame(); sfx(win ? 'lvl' : 'warn'); playBgm(mus('walk'));
   $('#walkResT').textContent = win ? tt('play/walk.71') : why || tt('play/walk.72');
   $('#walkResS').innerHTML = `<div class="wkpaws">${Array.from({ length: WALK.segs }, (_, i) => `<i class="${i < n ? 'on' : ''}">${icImg('paw')}<small>${i < n ? PLACE(V.path[i]).name.split(' ').pop() : '·'}</small></i>`).join('')}</div>`
     + tt('play/walk.73', { v1: stampIc(), stamps: V.stamps, v2: d.st.toLocaleString() }) + rewardCards([{ kind: 'stones', amount: s }, { kind: 'gold', amount: g }, { kind: 'xp', amount: x }])

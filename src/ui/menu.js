@@ -40,6 +40,7 @@ import { achvHtml } from '../features/achv.js';
 import { replayHtml, replayPlay } from '../story/replay.js';
 import { cardPacks, cardPool } from '../core/card.js';
 import { cardClick, cardTabHtml } from '../features/card.js';
+import { volHtml } from './common.js';
 import { tt } from '../sys/i18n.js';
 import { questTabHtml, questReady, dadClaim } from '../features/dadq.js';
 import { momClaim } from '../features/momq.js';
@@ -333,7 +334,7 @@ const MREN = {
   },
   info() {
     const s = G.pd.stats;
-    return tt('ui/menu.145', { v1: fmtTime(s.time), kills: s.kills, ults: s.ults, eaten: s.eaten, deaths: s.deaths, v2: SND.on ? tt('ui/menu.83') : tt('ui/menu.84'), v3: G.inf ? tt('ui/menu.85') : '' });
+    return `<h3>${tt('ui/lobby.65')}</h3>` + volHtml() + tt('ui/menu.145', { v1: fmtTime(s.time), kills: s.kills, ults: s.ults, eaten: s.eaten, deaths: s.deaths, v2: SND.on ? tt('ui/menu.83') : tt('ui/menu.84'), v3: G.inf ? tt('ui/menu.85') : '' });
   }
 };
 // ---------- 꾸미기 (12/23): 장비 모습 대신 꾸미기 한 벌 옷 — 희수 옷장 · 보리 옷장 ----------

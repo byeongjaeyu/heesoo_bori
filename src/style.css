@@ -1196,3 +1196,14 @@ body:has(#pvpRes:not([hidden])) #toasts,body:has(#pvpRes:not([hidden])) #duelHud
 body.inCut #cardpop{display:none}
 .toast.mcardt{border-color:#6fa8d8}
 @media (prefers-reduced-motion:reduce){.cpkf{transition:none}.mc.s5::after{animation:none}}
+/* 음악·효과음 크기 (12/24): 로비 설정 시트 · 메뉴 도움말 */
+.volbox{display:flex;flex-direction:column;gap:12px;margin:0 0 10px;padding:12px 12px 13px;border:2px solid #2b1b24;border-radius:14px;background:#fff8ee}
+.volbox.off{opacity:.55}
+.volr{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink)}
+.volr b{flex:none;width:46px}.volr i{flex:none;width:20px;text-align:right;font-style:normal;font-weight:bold;color:#e0407a}
+.volr input{flex:1;min-width:0;height:26px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+.volr input::-webkit-slider-runnable-track{height:12px;border:2px solid #2b1b24;border-radius:7px;background:linear-gradient(90deg,#ff7bb5 var(--v,50%),#fff var(--v,50%))}
+.volr input::-moz-range-track{height:8px;border:2px solid #2b1b24;border-radius:7px;background:linear-gradient(90deg,#ff7bb5 var(--v,50%),#fff var(--v,50%))}
+.volr input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border:2px solid #2b1b24;border-radius:7px;background:#ffd84a;box-shadow:0 2px 0 #2b1b24}
+.volr input::-moz-range-thumb{width:18px;height:18px;border:2px solid #2b1b24;border-radius:7px;background:#ffd84a}
+#menu .info + .volbox,#menu h3 + .volbox{margin-top:6px}

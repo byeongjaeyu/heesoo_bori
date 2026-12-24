@@ -8,6 +8,7 @@
 import { $, VH, VW } from '../sys/dom.js';
 import { clamp, todayKey } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
+import { mus } from '../sys/music.js';
 import { INP } from '../sys/input.js';
 import { EQ_SETS, ITEMS, MONS, SLOTNAME } from '../core/data.js';
 import { DUNGEONS, chClr } from '../core/chapter.js';
@@ -124,7 +125,7 @@ export function startDboss(id) {
   const e = spawnEnemy(def.boss, W.start.x, W.start.y - 160);
   e.maxHp = def.stat.hp; e.hp = e.maxHp; e.atk = def.stat.atk; e.def = def.stat.def; e.pct = def.stat.pct || 0; e.spawnT = 1.5; e.elite = false; e.m = Object.assign({}, MONS[def.boss], { drops: [] }); G.boss = e;
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
-  G.state = 'play'; showHUD(true); playBgm('boss'); banner(tt('play/dboss.9'), MONS[def.boss].name, 'boss'); sfx('boss'); G.shake = 6;
+  G.state = 'play'; showHUD(true); playBgm(mus('dg')); banner(tt('play/dboss.9'), MONS[def.boss].name, 'boss'); sfx('boss'); G.shake = 6;
   bubble(G.P, tt('play/dboss.10'), 1.6);
 }
 export function dbossUpdate(dt) {
