@@ -1,6 +1,5 @@
 // 꾸미기 한 벌 옷 (12/23): 옷장(희수·보리) · 입어 보기 · 사기 · 로비·필드·랭킹 스냅샷에 그대로
-import { test, expect } from '@playwright/test';
-import { URL_MAIN, enterZone, openTab, withSave } from './fixtures.mjs';
+import { test, expect, URL_MAIN, enterZone, openTab, withSave } from './fixtures.mjs';
 
 const px = page => page.evaluate(() => [drawHash(heeSet().down[0].n), drawHash(boriSpr('sit').n)]);
 const HASH = () => { window.drawHash = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 7; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) | 0; return h; }; };

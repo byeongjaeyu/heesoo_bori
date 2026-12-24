@@ -336,7 +336,7 @@
   - `hb_xchg_accept(id)`: 받는 사람(B)의 장비·골드를 보관한 뒤 한 번에 맞바꿈(`hb_xchg_pay`: 장비 → `hb_escrow_settle` 받을 장비, 골드 → 받는 쪽에 **수수료 5%** 뗀 금액 선물함, 수수료 `hb_ledger` 'trade_fee' = 골드 소모처). `hb_xchg_cancel(id)`: 보낸 사람 = 취소, 받은 사람 = 거절 → 보낸 사람에게 반환. 24시간 지나면 `hb_xchg_expire_due`(pg_cron 10분마다 + mine·accept 때)가 반환. `hb_xchg_mine()` = {why, list(in/out, 받는 쪽에만 내 장비 key)}.
   - 클라: 제안·수락 전 `cloudSync(true)`, 성공하면 로컬에서 장비 제거(`pd.tkeys`)·골드 차감, 수락하면 `claimGifts`+`tradeClaim`. 표 `hb_trades`. e2e 가짜 SB `__xc`(why·list·partner)·`__xcCalls`.
 - 서버 함수는 운영 DB에서 `do $$ ... raise exception 'RESULT: %' ... $$` 로 감싸 실행하면 롤백되므로 안전하게 검증 가능.
-- 클라이언트는 공개(anon) 키로 RLS 범위만 접근. 테스트는 Supabase·CDN 요청을 차단하고 가짜 SB로 돔 — 운영 DB를 건드리지 말 것.
+- 클라이언트는 공개(anon) 키로 RLS 범위만 접근. 테스트는 Supabase·CDN 요청을 차단하고 가짜 SB로 돔 — 운영 DB를 건드리지 말 것. **e2e 는 꼭 `fixtures.mjs` 의 `test` 를 가져다 쓸 것**(12/24: costume.spec 이 `@playwright/test` 를 바로 써서 12/23~24 검사 때마다 빈 익명 계정이 생겼음, modules.test 가 검사). 손으로 돌리는 캡처 스크립트도 `page.route` 로 서버를 막을 것.
 - **랭킹 등록·갱신은 `hb_submit_fighter(snap, nick)` RPC로만** (직접 쓰기 권한 없음). 서버가 `hb_power(snap)`로 전투력을 계산하고 범위 밖 값은 거절.
   - 전투력 공식은 `RULES.power`(core/rules.js) 하나 — 게임 `powerOf`와 서버 `hb_power`(틀)가 같이 씀. snap 에 새 값이 필요하면 `RULES.snapMax`·hb_submit_fighter 틀에도 추가.
   - 세이브 고유 번호 `sid`(SaveData.sid)로 같은 희수 중복 등록 차단 (기기 옮긴 뒤 옛 기기 → 'moved').
