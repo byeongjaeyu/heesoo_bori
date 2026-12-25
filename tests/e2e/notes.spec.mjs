@@ -6,8 +6,8 @@ test('업데이트 소식: 안 본 업데이트가 있으면 로비에서 한 �
   await page.evaluate(() => { localStorage.removeItem('hb_notes_seen'); });
   await page.reload();
   await expect(page.locator('#notes')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#notesBody')).toContainText('2장 낚시터를 새로 지었어요');
   await expect(page.locator('#notesBody')).toContainText('불멸이 나오는 순간');
-  await expect(page.locator('#notesBody')).toContainText('불멸 장비가 7개에서 27개로');
   const gap = await page.evaluate(() => { const b = document.querySelector('.notesbox').getBoundingClientRect(), h = document.querySelector('.notesbox h2').getBoundingClientRect(), c = document.querySelector('.ntv').getBoundingClientRect(); return [c.top - h.bottom, c.left - b.left, b.right - c.right]; });
   expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
   await page.screenshot({ path: 'test-results/shots/notes.png' });

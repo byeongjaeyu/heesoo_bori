@@ -10,7 +10,8 @@ import { choice, clamp, lerp, rand, shadeHex } from '../core/util.js';
 import { mkCanvas, pCirc, pEll, pRect } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
 import { regChapter } from '../core/chapter.js';
-import { OK, WORLD_H, WORLD_W, dLamp } from '../draw/world.js';
+import { OK } from '../draw/world.js';
+import { csBait, csSuv, decorLot, decorNight, decorPier, decorRock, groundLot, groundNight, groundPier, groundRock, overCoast } from '../draw/coast.js';
 import { G } from '../core/state.js';
 import { bubble, burst, hurtPlayer, moveToward } from '../play/player.js';
 import { aimDash, dashStep, shootAt, spawnEnemy } from '../play/enemies.js';
@@ -29,12 +30,11 @@ function drawSeaCut(SW, SH, mid, gy, T, mode) {
   fr(0, gy - 24, SW, 24, sea[0]); for (let i = 0; i < 40; i++) { const x = ((scat(i, 4) * (SW + 10) + T * (6 + (i % 3) * 3)) % (SW + 10)) - 5, y = gy - 22 + Math.floor(scat(i, 5) * 20); fr(x, y, 4, 1, sea[1]); }
   if (mode === 'lot') {
     fr(0, gy - 4, SW, SH - gy + 4, '#4a4a54'); for (let x = 10; x < SW; x += 34) fr(x, gy + 6, 2, 22, '#e8e8ee'); fr(0, gy + 4, SW, 1, '#e8e8ee');
-    const car = dCar('#3a78c0'); ctx.drawImage(car, Math.round(mid - 70 * CUTK - 15), gy - 14);
-    const shop = dBaitShop(); ctx.drawImage(shop, Math.round(mid + 80 * CUTK - 20), gy - 30);
+    ctx.drawImage(csBait(), Math.round(mid + 40 * CUTK), gy - 92); ctx.drawImage(csSuv('#4a86d0'), Math.round(mid - 92 * CUTK - 24), gy - 38); // 맵과 같은 가게·차
   } else if (mode === 'rocks') {
-    // 대물탕: 콘크리트 데크 + 앞쪽 수조 테두리
-    fr(0, gy - 4, SW, SH - gy + 4, '#5a606c'); for (let x = 0; x < SW; x += 30) fr(x, gy - 4, 1, SH - gy + 4, '#4a505c'); fr(0, gy + 14, SW, 1, '#4a505c');
-    fr(0, gy - 6, SW, 3, '#c0c6d0'); fr(0, gy - 3, SW, 1, '#2b1b24');
+    // 대물탕: 갯바위 (맵 draw/coast.js 와 같은 색) — 바위에 부딪히는 물거품 + 넓적한 바위
+    fr(0, gy - 4, SW, SH - gy + 4, '#6c687c'); for (let i = 0; i < 26; i++) { const x = scat(i, 7) * SW, y = gy + 6 + scat(i, 8) * Math.max(10, SH - gy - 12), a = 10 + (i % 5) * 4; pEll(ctx, x, y + 2, a, Math.round(a * 0.4), '#55516a'); pEll(ctx, x, y, a, Math.round(a * 0.4), i % 2 ? '#767288' : '#7c788c'); }
+    for (let x = 0; x < SW; x += 6) { const h = 3 + Math.round(Math.sin(x / 9) * 2 + Math.sin(T * 1.6 + x / 14) * 1.5); fr(x, gy - 5 - h, 6, h + 3, '#4e4a5e'); fr(x, gy - 7 - h, 6, 2, '#eaf6ff'); }
     for (const lx of [mid - 90, mid + 95]) { ctx.globalCompositeOperation = 'lighter'; pc(lx, gy - 22, 14, 'rgba(255,200,90,0.25)'); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(dLantern(), lx - 4, gy - 26); }
   } else {
     fr(0, gy - 4, SW, SH - gy + 4, night ? '#4e3c28' : '#c49460'); for (let y = gy; y < SH; y += 6) fr(0, y, SW, 1, night ? '#2e2418' : '#8a6440');
@@ -151,73 +151,9 @@ const CH2_ENDING = [
 ];
 
 // ---------- 스테이지 소품 ----------
-function dCar(col) { const c = mkCanvas(30, 18), g = c.getContext('2d'); pRect(g, 1, 6, 28, 9, OK); pRect(g, 2, 7, 26, 7, col); pRect(g, 7, 1, 16, 7, OK); pRect(g, 8, 2, 6, 5, '#9fe8ff'); pRect(g, 16, 2, 6, 5, '#9fe8ff'); pRect(g, 2, 10, 26, 1, shadeHex(col, -0.25)); pCirc(g, 7, 15, 3, OK); pCirc(g, 7, 15, 1, '#6a6f7c'); pCirc(g, 23, 15, 3, OK); pCirc(g, 23, 15, 1, '#6a6f7c'); pRect(g, 27, 8, 2, 2, '#ffd84a'); return c; }
-function dCone() { const c = mkCanvas(9, 12), g = c.getContext('2d'); for (let y = 1; y < 10; y++) { const hw = Math.round(y / 2.4); pRect(g, 4 - hw - 1, y, hw * 2 + 3, 1, OK); pRect(g, 4 - hw, y, hw * 2 + 1, 1, y % 4 === 2 ? '#ffffff' : '#ff7a2a'); } pRect(g, 0, 10, 9, 2, OK); pRect(g, 1, 10, 7, 1, '#ff7a2a'); return c; }
-function dBaitShop() { const c = mkCanvas(40, 34), g = c.getContext('2d'); pRect(g, 3, 12, 34, 22, OK); pRect(g, 4, 13, 32, 21, '#d8ecff'); pRect(g, 0, 6, 40, 8, OK); for (let x = 1; x < 39; x++) pRect(g, x, 7, 1, 6, (Math.floor(x / 3) % 2) ? '#ffffff' : '#3a78c0'); pRect(g, 8, 18, 10, 8, OK); pRect(g, 9, 19, 8, 6, '#9fe8ff'); pRect(g, 23, 20, 9, 14, OK); pRect(g, 24, 21, 7, 13, '#8a5a3a'); pRect(g, 10, 0, 20, 7, OK); pRect(g, 11, 1, 18, 5, '#ffd84a'); pRect(g, 13, 3, 14, 1, '#2b1b24'); return c; }
-function dChair() { const c = mkCanvas(14, 16), g = c.getContext('2d'); pRect(g, 2, 0, 10, 9, OK); pRect(g, 3, 1, 8, 7, '#3a78c0'); pRect(g, 1, 8, 12, 4, OK); pRect(g, 2, 9, 10, 2, '#6fb8ff'); pRect(g, 2, 12, 1, 4, OK); pRect(g, 11, 12, 1, 4, OK); return c; }
-function dCooler() { const c = mkCanvas(16, 11), g = c.getContext('2d'); pRect(g, 0, 2, 16, 9, OK); pRect(g, 1, 3, 14, 7, '#ffffff'); pRect(g, 1, 3, 14, 2, '#3a78c0'); pRect(g, 5, 0, 6, 3, OK); pRect(g, 6, 1, 4, 1, '#c0c6d0'); return c; }
-function dParasol(col) { const c = mkCanvas(30, 34), g = c.getContext('2d'); pRect(g, 14, 9, 2, 25, OK); for (let y = 1; y <= 10; y++) { const hw = Math.round(y * 1.4); pRect(g, 15 - hw - 1, y, hw * 2 + 2, 1, OK); for (let x = -hw; x <= hw; x++) pRect(g, 15 + x, y, 1, 1, (Math.floor((x + 30) / 4) % 2) ? '#ffffff' : col); } pRect(g, 1, 11, 28, 1, OK); return c; }
-function dRod() { const c = mkCanvas(20, 30), g = c.getContext('2d'); for (let i = 0; i < 26; i++) pRect(g, 3 + Math.round(i * 0.55), 28 - i, 1, 1, OK); pRect(g, 2, 24, 3, 6, '#c98a3a'); pRect(g, 5, 22, 3, 3, OK); pRect(g, 6, 23, 1, 1, '#c0c6d0'); for (let y = 2; y < 18; y++) pRect(g, 17, y, 1, 1, '#d6e8ff'); return c; }
-function dBuoy() { const c = mkCanvas(14, 14), g = c.getContext('2d'); pCirc(g, 7, 7, 6, OK); pCirc(g, 7, 7, 5, '#ff7a2a'); pCirc(g, 7, 7, 2, OK); for (const [x, y] of [[7, 2], [7, 12], [2, 7], [12, 7]]) pRect(g, x - 1, y - 1, 2, 2, '#ffffff'); return c; }
-function dSeaRock(dark) { const c = mkCanvas(26, 16), g = c.getContext('2d'); pEll(g, 13, 9, 12, 7, OK); pEll(g, 13, 9, 11, 6, dark ? '#3a3a48' : '#6a6878'); pEll(g, 11, 7, 7, 3, dark ? '#4e4e60' : '#8a8898'); pRect(g, 8, 5, 3, 1, dark ? '#6a6a80' : '#aaa8b8'); return c; }
 function dLantern() { const c = mkCanvas(9, 26), g = c.getContext('2d'); pRect(g, 4, 8, 1, 18, OK); pRect(g, 2, 24, 5, 2, OK); pRect(g, 2, 0, 5, 1, OK); pRect(g, 1, 1, 7, 7, OK); pRect(g, 2, 2, 5, 5, '#ffcf6a'); pRect(g, 3, 3, 2, 2, '#fff6d0'); return c; }
 
-// ---------- 스테이지 바닥·소품 배치 ----------
-function groundLot(X) {
-  const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
-  // 주차장: 아스팔트 + 주차선, 위쪽은 바다로 이어지는 낚시터 입구
-  g.fillStyle = '#4a4a54'; g.fillRect(0, 0, WORLD_W, WORLD_H);
-  for (let i = 0; i < 6000; i++) { g.fillStyle = R() < 0.5 ? '#43434c' : '#55555f'; g.fillRect(Math.floor(R() * WORLD_W), Math.floor(R() * WORLD_H), 1, 1); }
-  g.fillStyle = '#f0d040'; for (let y = 0; y < WORLD_H; y += 22) g.fillRect(cx - 1, y, 2, 12);
-  g.fillStyle = '#e8e8ee'; for (const side of [-1, 1]) for (let y = 120; y < WORLD_H - 60; y += 46) { const x0 = side < 0 ? 40 : cx + 60; g.fillRect(x0, y, cx - 100, 2); for (let x = x0; x <= x0 + cx - 100; x += 46) g.fillRect(x, y, 2, 40); }
-}
-function groundPier(X) {
-  const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
-  // 좌대: 나무 데크 (밤에는 어둡게)
-  const nt = Z.theme === 'night', tones = nt ? ['#5a4630', '#4e3c28', '#64503a'] : ['#c49460', '#b98a56', '#cc9e6a'];
-  for (let y = 0; y < WORLD_H; y += 8) { let x = -Math.floor(R() * 40); while (x < WORLD_W) { const w = 30 + Math.floor(R() * 50); g.fillStyle = choice(tones); g.fillRect(x, y, w, 7); g.fillStyle = nt ? '#2e2418' : '#8a6440'; g.fillRect(x + w - 1, y, 1, 7); x += w; } g.fillStyle = nt ? '#241a12' : '#7a5434'; g.fillRect(0, y + 7, WORLD_W, 1); }
-  for (let i = 0; i < 160; i++) { g.fillStyle = nt ? '#3a2c1e' : '#9a7048'; g.fillRect(Math.floor(R() * WORLD_W), Math.floor(R() * WORLD_H), 2, 1); }
-  // 데크 가운데 낚시 구멍(바다가 보이는 칸)
-  for (const [hx, hy] of [[150, 300], [410, 420], [140, 560], [420, 190]]) { pRect(g, hx - 22, hy - 12, 44, 24, '#2b1b24'); pRect(g, hx - 20, hy - 10, 40, 20, nt ? '#0c2a4a' : '#2f7fc0'); for (let k = 0; k < 6; k++) pRect(g, hx - 16 + k * 6, hy - 4 + (k % 2) * 6, 4, 1, nt ? '#3a6aa0' : '#9fd8ff'); W.solids.push({ x: hx, y: hy, r: 14 }); }
-}
-function groundRock(X) {
-  const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
-  // 대물탕: 콘크리트 바닥 + 사각 수조(탕) 4개
-  g.fillStyle = '#7a808c'; g.fillRect(0, 0, WORLD_W, WORLD_H);
-  for (let i = 0; i < 5000; i++) { g.fillStyle = R() < 0.5 ? '#727884' : '#848a96'; g.fillRect(Math.floor(R() * WORLD_W), Math.floor(R() * WORLD_H), 1, 1); }
-  g.fillStyle = '#6a707c'; for (let y = 0; y < WORLD_H; y += 40) g.fillRect(0, y, WORLD_W, 1); for (let x = 0; x < WORLD_W; x += 40) g.fillRect(x, 0, 1, WORLD_H);
-  const pw = 110, ph = 60;
-  for (const [px, py] of [[cx - 175, 210], [cx + 175, 250], [cx - 175, 480], [cx + 175, 520]]) {
-    pRect(g, px - pw / 2 - 5, py - ph / 2 - 5, pw + 10, ph + 10, '#2b1b24'); pRect(g, px - pw / 2 - 4, py - ph / 2 - 4, pw + 8, ph + 8, '#c0c6d0');
-    pRect(g, px - pw / 2, py - ph / 2, pw, ph, '#2b1b24'); pRect(g, px - pw / 2 + 1, py - ph / 2 + 1, pw - 2, ph - 2, '#1c4a7a');
-    pRect(g, px - pw / 2 + 1, py - ph / 2 + 1, pw - 2, 4, '#163a62');
-    for (let k = 0; k < 14; k++) pRect(g, px - pw / 2 + 6 + R() * (pw - 16), py - ph / 2 + 8 + R() * (ph - 14), 5, 1, '#4a8ac0');
-    for (let k = 0; k < 3; k++) { const fx = px - 30 + k * 28, fy = py - 6 + (k % 2) * 14; pEll(g, fx, fy, 6, 2, '#0e2e52'); }
-    for (let x = px - pw / 2 + 12; x <= px + pw / 2 - 12; x += 24) for (const yy of [py - 14, py + 14]) W.solids.push({ x, y: yy, r: 17 });
-  }
-}
-function decorLot(X) {
-  const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
-  const cols = ['#e8414f', '#f7f3ea', '#3a78c0', '#2b2b34', '#b9c0cc', '#7ccf5a'];
-  for (const side of [-1, 1]) for (let y = 160; y < WORLD_H - 60; y += 46) { if (R() < 0.35) continue; const x = side < 0 ? rr(60, cx - 90) : rr(cx + 90, WORLD_W - 60); add(dCar(choice(cols)), x, y, 12, 18); }
-  const cone = dCone(); for (let y = 140; y < WORLD_H - 80; y += 70) { add(cone, cx - 30, y, 2, 6); add(cone, cx + 30, y + 35, 2, 6); }
-  add(dBaitShop(), 90, 110, 16, 30); add(dBaitShop(), WORLD_W - 90, 110, 16, 30);
-  const lamp = dLamp('#ffe68a'); for (let y = 200; y < WORLD_H - 70; y += 150) { add(lamp, 30, y, 2, 8, { glow: '#ffe68a' }); add(lamp, WORLD_W - 30, y, 2, 8, { glow: '#ffe68a' }); }
-}
-function decorPier(X) {
-  const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
-  const nt = Z.theme === 'night';
-  const chair = dChair(), cooler = dCooler(), rod = dRod(), buoy = dBuoy();
-  for (let y = 130; y < WORLD_H - 70; y += 64) { add(rod, 30, y, 0, 8); add(chair, 46, y + 4, 4, 8); add(rod, WORLD_W - 30, y + 30, 0, 8); add(chair, WORLD_W - 46, y + 34, 4, 8); }
-  scatter(7, () => cooler, 5, 14); scatter(5, () => buoy, 0, 12);
-  if (!nt) { const p1 = dParasol('#e8414f'), p2 = dParasol('#3a78c0'); scatter(6, () => R() < 0.5 ? p1 : p2, 3, 22, { avoidBoss: true }); }
-  const lan = nt ? dLantern() : dLamp('#ffe68a'); for (let y = 150; y < WORLD_H - 70; y += nt ? 110 : 160) { add(lan, cx - 40, y, 2, 8, { glow: '#ffcf6a' }); add(lan, cx + 40, y + (nt ? 55 : 0), 2, 8, { glow: '#ffcf6a' }); }
-}
-function decorRock(X) {
-  const { g, W, R, rr, cx, pathX, add, scatter, Z } = X;
-  scatter(5, () => dChair(), 3, 12, { avoidBoss: true, noSolid: true }); scatter(5, () => dCooler(), 4, 12, { avoidBoss: true, noSolid: true });
-  const lan = dLantern(); for (let y = 160; y < WORLD_H - 70; y += 140) { add(lan, cx - 44, y, 2, 8, { glow: '#ffcf6a' }); add(lan, cx + 44, y + 70, 2, 8, { glow: '#ffcf6a' }); }
-}
+// 스테이지 맵 네 곳은 draw/coast.js (12/25 새로 그림)
 
 regChapter({
   c: 2, name: tt('chapters/ch2.35'), title: tt('chapters/ch2.36'), pick: [tt('chapters/ch2.35'), tt('chapters/ch2.37')], lv: 30, baseL: 9, // 1장 10회차 수준
@@ -292,12 +228,12 @@ regChapter({
       if (e.stT <= 0) { e.st = 'walk'; e.stT = enr ? 1.3 : 2.1; }
     }
   },
-  // 가장자리는 산울타리 대신 바다
+  // 맵 그림은 draw/coast.js — 가장자리(바다)도 거기서 그림(bare)
   themes: {
-    lot: { bg: '#2f6fae', hedge: ['#3a3a42', '#55555f', '#2a2a30'], tint: [40, 30, 90, 0.10], glow: 0.16, sea: 1, ground: groundLot, decor: decorLot },
-    pier: { bg: '#2f6fae', hedge: ['#8a6a44', '#b98a5a', '#5e4430'], tint: [20, 40, 90, 0.06], glow: 0.10, sea: 1, ground: groundPier, decor: decorPier },
-    night: { bg: '#0e1a33', hedge: ['#4a3a2a', '#6a5238', '#2e2418'], tint: [8, 12, 50, 0.30], glow: 0.55, sea: 1, dark: 1, ground: groundPier, decor: decorPier },
-    rock: { bg: '#182848', hedge: ['#3a3a48', '#55556a', '#262632'], tint: [30, 20, 80, 0.26], glow: 0.4, sea: 1, ground: groundRock, decor: decorRock },
+    lot: { bg: '#2f6fae', hedge: ['', '', ''], tint: [255, 240, 210, 0.04], glow: 0.10, sea: 1, bare: 1, ground: groundLot, decor: decorLot, drawOver: overCoast },
+    pier: { bg: '#2f6fae', hedge: ['', '', ''], tint: [255, 240, 200, 0.05], glow: 0.10, sea: 1, bare: 1, ground: groundPier, decor: decorPier, drawOver: overCoast },
+    night: { bg: '#0c2244', hedge: ['', '', ''], tint: [8, 12, 50, 0.24], glow: 0.5, sea: 1, bare: 1, dark: 1, ground: groundNight, decor: decorNight, drawOver: overCoast },
+    rock: { bg: '#1a3a66', hedge: ['', '', ''], tint: [30, 20, 80, 0.18], glow: 0.4, sea: 1, bare: 1, ground: groundRock, decor: decorRock, drawOver: overCoast },
   },
   items: {
     net:      { slot: 'weapon', name: tt('chapters/ch2.69'), rar: 3, atk: 40, crit: 0.06, icon: 'net', tier: 5, bossOnly: 1, w: { reach: 30, arc: 140, mul: 1, rate: 2.0, kb: 120, style: 'swing' }, desc: tt('chapters/ch2.70') },

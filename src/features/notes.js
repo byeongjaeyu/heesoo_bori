@@ -15,6 +15,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-25f', date: tt('features/notes.260'), items: [ // 12/25 2장 사냥 맵 네 곳 새로 그림
+    ['town', tt('features/notes.261'), tt('features/notes.262')]
+  ] },
   { v: '2026-12-25e', date: tt('features/notes.255'), items: [ // 12/25 이번 주 던전 · 불멸 연출
     ['boss', tt('features/notes.256'), tt('features/notes.257')],
     ['imm', tt('features/notes.258'), tt('features/notes.259')]
