@@ -7,7 +7,7 @@ const wallet = (page, paid, free) => page.evaluate(async ([a, b]) => { window.__
 test('젤리가 없고 테스트 기기도 아니면 안 보임 → 젤리가 생기면 로비·상점·옷장에 보임(충전 탭은 없음) · 여백', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, SAVE); await page.evaluate(MOCK_SB); await page.evaluate(() => jellyLoad());
   await expect(page.locator('#tJel')).toHaveCount(0); await tap(page, '#tShop'); await expect(page.locator('#tPay')).toHaveCount(0);
-  await page.evaluate(() => { sheetShow(''); lobbyMenu('look'); }); await expect(page.locator('[data-m="cos"][data-v="h_fish"]')).toHaveCount(0); await page.evaluate(() => closeMenu());
+  await page.evaluate(() => { sheetShow(''); lobbyMenu('look'); }); await expect(page.locator('[data-m="cos"][data-v="h_ribbon"]')).toHaveCount(0); await page.evaluate(() => closeMenu());
   await wallet(page, 0, 700); await expect(page.locator('#tJel')).toContainText('700');
   await page.click('#tJel'); await expect(page.locator('#pay')).toBeVisible(); await expect(page.locator('#payTabs')).toBeHidden(); await expect(page.locator('#payJel')).toHaveText('700');
   const g = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), p = r('#pay .panel'), h = r('#pay .mhead'), a = r('.jlg'), f = r('#payBody'); return [document.querySelector('#payBody').firstElementChild.getBoundingClientRect().top - h.bottom, a.left - p.left, p.right - a.right, f.right - f.left]; });
@@ -22,11 +22,11 @@ test('젤리가 없고 테스트 기기도 아니면 안 보임 → 젤리가 �
 
 test('옷 사기: 확인 → 덤 젤리부터 빠짐 → 바로 입음 · 답을 못 받아도 한 번만 빠짐 · 가진 옷은 다시 못 삼', async ({ page }) => {
   await withSave(page, URL_MAIN + '?paytest=1', SAVE); await page.evaluate(MOCK_SB); await wallet(page, 500, 450); await page.evaluate(() => { window.__jLost = 1; });
-  await page.evaluate(() => lobbyMenu('look')); await page.click('[data-m="cos"][data-v="h_fish"]'); await page.click('[data-m="cosJelly"]');
+  await page.evaluate(() => lobbyMenu('look')); await page.click('[data-m="cos"][data-v="h_ribbon"]'); await page.click('[data-m="cosJelly"]');
   await expect(page.locator('#confirmT')).toContainText('젤리 600개'); await expect(page.locator('#confirmT')).toContainText('350개 남아요'); await page.click('#cfYes');
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem(SAVEKEY)).cos?.h === 'h_fish');
-  expect(await page.evaluate(() => [__wallet, __jBuys.length, G.pd.cos, cosOn(G.pd, 'h')])).toEqual([{ paid: 350, free: 0 }, 1, { h: 'h_fish', b: 'b_fish', own: { h_fish: 1 } }, 'h_fish']);
-  await page.click('[data-m="cosWho"][data-v="b"]'); await expect(page.locator('[data-m="cos"][data-v="b_fish"]')).toContainText('입는 중'); await page.evaluate(() => { closeMenu(); payOpen(); });
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem(SAVEKEY)).cos?.h === 'h_ribbon');
+  expect(await page.evaluate(() => [__wallet, __jBuys.length, G.pd.cos, cosOn(G.pd, 'h')])).toEqual([{ paid: 350, free: 0 }, 1, { h: 'h_ribbon', b: 'b_ribbon', own: { h_ribbon: 1 } }, 'h_ribbon']);
+  await page.click('[data-m="cosWho"][data-v="b"]'); await expect(page.locator('[data-m="cos"][data-v="b_ribbon"]')).toContainText('입는 중'); await page.evaluate(() => { closeMenu(); payOpen(); });
   // 골드·강화석
   await page.click('[data-pay="jbuy"][data-v="go1"]'); await page.click('#cfYes'); await page.waitForFunction(() => JSON.parse(localStorage.getItem(SAVEKEY)).gold === 11000000);
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem(SAVEKEY)).stones || 0); await page.click('[data-pay="jbuy"][data-v="st1"]'); await page.click('#cfYes'); await page.waitForFunction(n => JSON.parse(localStorage.getItem(SAVEKEY)).stones >= n + 1000, st); expect(await page.evaluate(() => jellyN())).toBe(220);

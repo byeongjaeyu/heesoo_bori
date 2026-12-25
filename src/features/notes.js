@@ -18,7 +18,7 @@ export const NOTES = [
   { v: '2026-12-25a', date: tt('features/notes.223'), items: [ // 12/25 젤리 상점 열림 · 전원 5,000개
     ['jelly', tt('features/notes.224'), tt('features/notes.225')],
     ['batt', tt('features/notes.226'), tt('features/notes.227')],
-    ['cos:h_fish', tt('features/notes.228'), tt('features/notes.229')],
+    ['cos:h_fairy', tt('features/notes.228'), tt('features/notes.229')],
     ['ui', tt('features/notes.230'), tt('features/notes.231')]
   ] },
   { v: '2026-12-24g', date: tt('features/notes.220'), items: [ // 12/24 보리 장비 강화

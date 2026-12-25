@@ -6,29 +6,30 @@
 import { tt } from '../sys/i18n.js';
 
 /** who h 희수 · b 보리 / free = 누구나 바로 입음, price = 골드로 삼, jelly = 젤리로 삼(12/24 — 값은 RULES.jelly.shop 과 같게)
- * 희수 옷마다 보리 짝이 있어야 함(12/25 사용자 「희수만 만들게 아니라 보리도 같이 세트로」 — h_이름 · b_이름, 테스트가 검사). 젤리 옷은 한 번 사면 둘 다: 가진 기록은 h_ 쪽 하나만(cosKey) */
+ * 희수 옷마다 보리 짝이 있어야 함(12/25 사용자 「희수만 만들게 아니라 보리도 같이 세트로」 — h_이름 · b_이름, 테스트가 검사). 젤리 옷은 한 번 사면 둘 다: 가진 기록은 h_ 쪽 하나만(cosKey)
+ * 예쁘거나 독특한 옷 = 젤리, 웃긴 옷 = 골드 (12/25 사용자 「이쁘고 유니크한 걸 젤리로 하고 밤티인 걸 골드로」). old = 예전에 보리 옷만 골드로 산 사람도 그대로 입음 */
 export const COSTUMES = [
   { k: 'h_hanbok', who: 'h', free: 1, name: tt('core/costume.1'), short: tt('core/costume.2'), desc: tt('core/costume.3') },
   { k: 'h_robot', who: 'h', price: 5000000, name: tt('core/costume.4'), short: tt('core/costume.5'), desc: tt('core/costume.6') },
-  { k: 'h_ribbon', who: 'h', price: 5000000, name: tt('core/costume.11'), short: tt('core/costume.12'), desc: tt('core/costume.13') },
-  { k: 'h_cartoon', who: 'h', price: 5000000, name: tt('core/costume.14'), short: tt('core/costume.15'), desc: tt('core/costume.16') },
-  { k: 'h_fish', who: 'h', jelly: 600, name: tt('core/costume.19'), short: tt('core/costume.20'), desc: tt('core/costume.21') },
+  { k: 'h_fish', who: 'h', price: 5000000, name: tt('core/costume.19'), short: tt('core/costume.20'), desc: tt('core/costume.21') },
+  { k: 'h_ribbon', who: 'h', jelly: 600, name: tt('core/costume.11'), short: tt('core/costume.12'), desc: tt('core/costume.13') },
   { k: 'h_fairy', who: 'h', jelly: 800, name: tt('core/costume.22'), short: tt('core/costume.23'), desc: tt('core/costume.24') },
+  { k: 'h_cartoon', who: 'h', jelly: 1000, name: tt('core/costume.14'), short: tt('core/costume.15'), desc: tt('core/costume.16') },
   { k: 'b_hanbok', who: 'b', free: 1, name: tt('core/costume.7'), short: tt('core/costume.2'), desc: tt('core/costume.8') },
   { k: 'b_robot', who: 'b', price: 3000000, name: tt('core/costume.9'), short: tt('core/costume.5'), desc: tt('core/costume.10') },
-  { k: 'b_ribbon', who: 'b', price: 3000000, name: tt('core/costume.25'), short: tt('core/costume.12'), desc: tt('core/costume.26') },
-  { k: 'b_cartoon', who: 'b', price: 3000000, name: tt('core/costume.17'), short: tt('core/costume.15'), desc: tt('core/costume.18') },
-  { k: 'b_fish', who: 'b', jelly: 600, name: tt('core/costume.27'), short: tt('core/costume.20'), desc: tt('core/costume.28') },
-  { k: 'b_fairy', who: 'b', jelly: 800, name: tt('core/costume.29'), short: tt('core/costume.23'), desc: tt('core/costume.30') }
+  { k: 'b_fish', who: 'b', price: 3000000, name: tt('core/costume.27'), short: tt('core/costume.20'), desc: tt('core/costume.28') },
+  { k: 'b_ribbon', who: 'b', jelly: 600, old: 1, name: tt('core/costume.25'), short: tt('core/costume.12'), desc: tt('core/costume.26') },
+  { k: 'b_fairy', who: 'b', jelly: 800, name: tt('core/costume.29'), short: tt('core/costume.23'), desc: tt('core/costume.30') },
+  { k: 'b_cartoon', who: 'b', jelly: 1000, old: 1, name: tt('core/costume.17'), short: tt('core/costume.15'), desc: tt('core/costume.18') }
 ];
 export const costumeOf = k => COSTUMES.find(c => c.k === k) || null;
-/** 짝 옷 (h_fish ↔ b_fish) */
+/** 짝 옷 (h_robot ↔ b_robot) */
 export const cosMate = k => (k[0] === 'h' ? 'b' : 'h') + k.slice(1);
 /** 가졌는지 적는 이름: 젤리 옷은 세트라 희수 쪽 하나로 (서버 세이브 검사도 이 이름만 봄) */
 export const cosKey = k => { const c = costumeOf(k); return c && c.jelly ? 'h' + k.slice(1) : k; };
-/** 보여 줄 이름: 젤리 옷은 「참돔 세트」 */
+/** 보여 줄 이름: 젤리 옷은 「카툰 세트」 */
 export const cosName = k => { const c = costumeOf(k); return !c ? '' : c.jelly ? tt('core/costume.31', { short: c.short }) : c.name; };
-export const cosOwned = (/** @type {SaveData} */ pd, k) => { const c = costumeOf(k); return !!c && (!!c.free || !!(pd.cos && pd.cos.own && pd.cos.own[cosKey(k)])); };
+export const cosOwned = (/** @type {SaveData} */ pd, k) => { const c = costumeOf(k); const own = pd.cos && pd.cos.own; return !!c && (!!c.free || !!(own && (own[cosKey(k)] || (c.old && own[k])))); };
 /** 지금 입은 옷 (없으면 null). 초상화용 임시 세이브(스냅샷)는 eq.cos · beq.cos 에 실려 옴 */
 export function cosOn(/** @type {SaveData|null} */ pd, /** @type {'h'|'b'} */ who) {
   if (!pd) return null;

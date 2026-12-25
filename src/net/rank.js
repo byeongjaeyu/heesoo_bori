@@ -124,7 +124,7 @@ export async function entryRegister() {
 // 운영자 선물(hb_grants) 받기: 서버에서 받은 표시를 남기고 세이브에 더함
 export async function claimGifts(pd) {
   if (FORCE_EASY || !pd || !SB) return;
-  const { data, error } = await SB.rpc('hb_claim_grants', { p_kinds: ['auto', 'gold', 'stage', 'awaken', 'stones', 'level', 'items', 'pack1', 'pack2', 'bxp', 'bgold', 'bat', ...COSTUMES.filter(c => c.jelly && c.who === 'h').map(c => 'cos_' + c.k)] }); if (error || !data || !data.length) return;
+  const { data, error } = await SB.rpc('hb_claim_grants', { p_kinds: ['auto', 'gold', 'stage', 'awaken', 'stones', 'level', 'items', 'pack1', 'pack2', 'bxp', 'bgold', 'bat', ...COSTUMES.map(c => 'cos_' + c.k)] }); if (error || !data || !data.length) return;
   const tgt = G.pd || pd; // 그 사이 게임을 시작했으면 실제 플레이 중인 세이브에 넣음
   const season = { rank: 0, items: /** @type {any[]} */ ([]) }, raid = { rank: 0, killed: false, items: /** @type {any[]} */ ([]) };
   for (const g of data) {

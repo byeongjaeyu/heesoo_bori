@@ -19,12 +19,13 @@ describe('젤리 상점 물건표 (RULES.jelly)', () => {
     for (const k in by) { const L = by[k].sort((a, b) => a[0] - b[0]); for (let i = 1; i < L.length; i++) expect(L[i][1], L[i][2]).toBeLessThanOrEqual(L[i - 1][1]); }
   });
   test('젤리 값이 있는 옷은 모두 상점에 있고 골드로는 못 삼 · 설명에 요체 없음', () => {
-    const J = g.COSTUMES.filter(c => c.jelly); expect(J.map(c => c.k)).toEqual(['h_fish', 'h_fairy', 'b_fish', 'b_fairy']);
+    const J = g.COSTUMES.filter(c => c.jelly); expect(J.map(c => c.k)).toEqual(['h_ribbon', 'h_fairy', 'h_cartoon', 'b_ribbon', 'b_fairy', 'b_cartoon']); // 예쁘거나 독특한 옷만 젤리, 웃긴 옷(로봇·참돔)은 골드
     for (const c of J) { expect(S.some(p => p[2] === 'cos_' + g.cosKey(c.k))).toBe(true); const pd = fresh({ gold: 1e12 }); expect(g.cosBuy(pd, c.k)).toBe(false); expect(c.desc).not.toMatch(/요[.!?]|요$/); }
   });
   test('젤리 옷은 세트: 하나를 받으면 희수·보리 둘 다 · 가진 기록은 h_ 하나만 (서버 검사와 같게)', () => {
-    const pd = fresh(); pd.boriJoined = true; expect(g.cosGive(pd, 'h_fish', true)).toBe(true); expect([g.cosOn(pd, 'h'), g.cosOn(pd, 'b'), pd.cos.own]).toEqual(['h_fish', 'b_fish', { h_fish: 1 }]);
-    expect([g.cosOwned(pd, 'b_fish'), g.cosOwned(pd, 'b_fairy')]).toEqual([true, false]); pd.cos = { b: 'b_fairy', own: { b_fairy: 1 } }; expect(g.cosOn(pd, 'b')).toBe(null); // b_ 이름을 써 넣어도 가진 게 아님
+    const pd = fresh(); pd.boriJoined = true; expect(g.cosGive(pd, 'h_ribbon', true)).toBe(true); expect([g.cosOn(pd, 'h'), g.cosOn(pd, 'b'), pd.cos.own]).toEqual(['h_ribbon', 'b_ribbon', { h_ribbon: 1 }]);
+    expect([g.cosOwned(pd, 'b_ribbon'), g.cosOwned(pd, 'b_fairy')]).toEqual([true, false]); pd.cos = { b: 'b_fairy', own: { b_fairy: 1 } }; expect(g.cosOn(pd, 'b')).toBe(null); // b_ 이름을 써 넣어도 가진 게 아님
+    pd.cos = { own: { b_cartoon: 1 } }; expect([g.cosOwned(pd, 'b_cartoon'), g.cosOwned(pd, 'h_cartoon')]).toEqual([true, false]); pd.cos = { own: { h_cartoon: 1 } }; expect([g.cosOwned(pd, 'b_cartoon'), g.cosOwned(pd, 'h_cartoon')]).toEqual([true, true]); // 골드로 팔던 때 산 옷은 그대로
   });
   test('충전: 많이 살수록 덤이 많음 · 충전분(jelly)과 덤(jellyf)을 나눠 줌', () => {
     const P = g.RULES.pay.products.filter(p => p[0].startsWith('je')); let was = -1;
@@ -54,7 +55,7 @@ describe('부스터 · 보조배터리', () => {
     pd.boost = { xt: 7200 }; expect(g.boostAway(pd, 'x', 3600)).toBe(2); expect(g.boostLeft(pd, 'x')).toBe(3600); expect(g.boostAway(pd, 'g', 3600)).toBe(1);
   });
   test('쿠폰: 부스터·배터리는 세이브로, 젤리는 세이브에 안 적힘(서버 지갑)', () => {
-    const pd = fresh(), o = g.cpnApply(pd, [{ k: 'bxp', n: 2 }, { k: 'bgold', n: 1 }, { k: 'bat', n: 5 }, { k: 'jelly', n: 300 }, { k: 'look', id: 'h_fish' }]);
-    expect(pd.boost).toEqual({ x: 2, g: 1, b: 5 }); expect(o.map(x => [x.k, x.n])).toEqual([['bxp', 2], ['bgold', 1], ['bat', 5], ['jelly', 300], ['look', 1]]); expect(JSON.stringify(pd)).not.toContain('jelly'); expect(g.cosOn(pd, 'h')).toBe('h_fish');
+    const pd = fresh(), o = g.cpnApply(pd, [{ k: 'bxp', n: 2 }, { k: 'bgold', n: 1 }, { k: 'bat', n: 5 }, { k: 'jelly', n: 300 }, { k: 'look', id: 'h_ribbon' }]);
+    expect(pd.boost).toEqual({ x: 2, g: 1, b: 5 }); expect(o.map(x => [x.k, x.n])).toEqual([['bxp', 2], ['bgold', 1], ['bat', 5], ['jelly', 300], ['look', 1]]); expect(JSON.stringify(pd)).not.toContain('jelly'); expect(g.cosOn(pd, 'h')).toBe('h_ribbon');
   });
 });

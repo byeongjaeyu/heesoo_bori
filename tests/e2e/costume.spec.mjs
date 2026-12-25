@@ -8,7 +8,7 @@ test('꾸미기 탭: 장비 모습은 없고 꾸미기 옷만 — 입기·입어
   await withSave(page, URL_MAIN, { lv: 30, gold: 5000500, boriJoined: true, inv: { fist: 1, cap_grey: 1, fleece: 1, sneakers: 1, silverbag: 1, cap_sky: 1, aurorabag: 1 }, book: { cap_sky: 1, aurorabag: 1 } });
   await enterZone(page, 1); await page.evaluate(HASH); const base = await px(page), atk0 = await page.evaluate(() => G.st.atk);
   await openTab(page, 'look');
-  await expect(page.locator('#menu [data-m=look]')).toHaveCount(0); await expect(page.locator('.coscard')).toHaveCount(5); // 장비 그대로 · 신년 한복 · 로봇 · 핑크 리본 · 카툰
+  await expect(page.locator('#menu [data-m=look]')).toHaveCount(0); await expect(page.locator('.coscard')).toHaveCount(4); // 장비 그대로 · 신년 한복 · 로봇 · 참돔 (젤리 옷은 젤리가 있는 사람에게만)
   // 여백: 무대 위 10px↑ · 좌우 10px↑ · 가로로 안 넘침
   const b = await page.evaluate(() => { const r = s => { const e = document.querySelector(s); return e.getBoundingClientRect(); }, m = r('#menu .panel'), st = r('.cosstage'), hd = r('#menu .mhead'), g = r('.cosgrid'); return { top: st.top - hd.bottom, l: st.left - m.left, r: m.right - st.right, over: document.querySelector('.cosgrid').scrollWidth - g.width, seg: r('.cosseg').bottom - g.top }; });
   { expect(b.top).toBeGreaterThanOrEqual(8); expect(b.l).toBeGreaterThanOrEqual(10); expect(b.r).toBeGreaterThanOrEqual(10); expect(b.over).toBeLessThanOrEqual(1); expect(b.seg).toBeLessThanOrEqual(-8); }
