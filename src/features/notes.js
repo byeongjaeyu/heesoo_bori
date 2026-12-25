@@ -15,6 +15,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-25e', date: tt('features/notes.255'), items: [ // 12/25 이번 주 던전 · 불멸 연출
+    ['boss', tt('features/notes.256'), tt('features/notes.257')],
+    ['imm', tt('features/notes.258'), tt('features/notes.259')]
+  ] },
   { v: '2026-12-25d', date: tt('features/notes.242'), items: [ // 12/25 템 전면 개편
     ['rose', tt('features/notes.243'), tt('features/notes.244')],
     ['star', tt('features/notes.245'), tt('features/notes.246')],

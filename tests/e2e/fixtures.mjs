@@ -108,6 +108,8 @@ export const test = base.extend({
     // 실제 서버/외부 CDN 은 막음 (테스트가 운영 DB 를 건드리지 않게)
     await page.route(/supabase\.co|cdn\.jsdelivr\.net|tosspayments\.com/, r => r.abort());
     page.errors = errors;
+    // 던전에서 불멸이 나오면(1~2%) 결과 창 앞에 큰 연출이 뜸 → 알아서 눌러 넘김 (연출 자체는 weekly.spec 이 removeLocatorHandler 하고 봄)
+    await page.addLocatorHandler(page.locator('#immshow.s2'), async () => { await page.waitForTimeout(750); await page.locator('#immshow').click({ force: true, timeout: 2000 }).catch(() => { }); });
     await use(page);
     expect(errors, '페이지 JS 오류').toEqual([]);
   }
@@ -117,8 +119,11 @@ export { expect };
 /** 세이브를 심고 새로고침 (기본: 보리 합류 완료·오늘 출석 완료 → 스토리 대화나 출석 창이 끼어들지 않게) */
 export async function withSave(page, url, patch = {}) {
   await page.goto(url);
-  await page.evaluate(p => { const pd = Object.assign(newPD(), { boriJoined: true, guide: 99, att: { last: todayKey(), n: 1 } }, p); localStorage.setItem(SAVEKEY, JSON.stringify(pd)); localStorage.setItem('hb_notes_seen', '9999'); }, patch);
-  await page.reload(); await page.waitForTimeout(500);
+  for (let i = 0; i < 4; i++) { // 크롬이 새로고침 직전에 쓴 localStorage 를 늦게 저장해서 세이브가 없는 채로 뜰 때가 있음 → 없으면 다시 (12/25)
+    await page.evaluate(p => { const pd = Object.assign(newPD(), { boriJoined: true, guide: 99, att: { last: todayKey(), n: 1 } }, p); localStorage.setItem(SAVEKEY, JSON.stringify(pd)); localStorage.setItem('hb_notes_seen', '9999'); localStorage.setItem('hb_noweek', '1'); }, patch);
+    await page.reload(); await page.waitForTimeout(500);
+    if (await page.evaluate(() => !!localStorage.getItem(SAVEKEY) && localStorage.getItem('hb_noweek') === '1')) break;
+  }
 }
 /** 게임 화면으로 바로 진입 */
 export async function enterZone(page, zone = 1) {

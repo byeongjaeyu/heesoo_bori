@@ -225,7 +225,6 @@
  "play/dboss.24": "Clear Chapter {ch} once to challenge",
  "play/dboss.26": "To {region}",
  "play/dboss.27": "Boss hits deal % of max HP ({p}% per basic hit · ignores DEF)",
- "play/dboss.29": "Immortal gear! {name}",
  "play/dboss.30": "<p class=\"smsub\">No set gear this time (Immortal {v1}% · Mythic {v2}% · Legendary {v3}%)</p>",
  "play/dboss.31": "D{v1} {v2}",
  "play/dboss.32": "<div class=\"dbsec imm\"><b>Immortal \"{v1}\" · {v2}% per clear</b><div class=\"dbitems\">{v3}</div><p>This dungeon drops {v4} · other pieces drop elsewhere ({where})</p>{v5}<p class=\"dbfate\">Immortal gear at Limit Break +30 can be promoted to Destiny in the Gear tab</p></div>",
@@ -419,5 +418,13 @@
  "play/zone.70": "Phone’s on! Round two!",
  "play/zone.71": "100%! Where’d that one go?",
  "play/zone.72": "Back up with a Power Bank · {v1} left",
- "play/dboss.40": "<p>If nothing drops in {IMM_PITY} clears, the next one is guaranteed (so far {v1})</p>"
+ "play/dboss.40": "<p>If nothing drops in {IMM_PITY} clears, the next one is guaranteed (so far {v1})</p>",
+ "play/dboss.41": "<i>Immortal odds ×{imm}</i><i>Gold ×{gold}</i>",
+ "play/dboss.42": "<i>{stones} stones</i>",
+ "play/dboss.43": "{n} days left",
+ "play/dboss.44": "last day",
+ "play/dboss.45": "<div class=\"dbwk\"><b>Dungeon of the Week</b><em>{v1}</em></div>",
+ "play/dboss.46": " · +{stones} Enhance Stones",
+ "play/dboss.47": "<button class=\"twk\" id=\"tWeek\"><img src=\"{v1}\" alt=\"\"><span><small>Dungeon of the Week · {v2}</small><b>{v3}</b><em>{v4}</em></span><u>›</u></button>",
+ "play/dboss.48": "<p class=\"dbwkr\">Dungeon of the Week bonus!<em>Gold ×{gold}{v1}</em></p>"
 }

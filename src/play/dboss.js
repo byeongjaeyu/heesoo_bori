@@ -27,6 +27,7 @@ import { showHUD } from '../ui/hud.js';
 import { showTitle } from '../ui/lobby.js';
 import { itemURL } from '../draw/render.js';
 import { itA } from '../ui/itemcard.js';
+import { immShow } from '../ui/gotshow.js';
 import { esc } from '../net/pvp.js';
 import { fmtGold, rewardCards } from '../net/rank.js';
 import { raidBossURL } from '../net/raid.js';
@@ -48,6 +49,30 @@ export const dbossChOk = (pd, id) => !DUNGEONS[id].chNeed || chClr(pd, DUNGEONS[
 /** 들어갈 수 있는지 (레벨·장) */
 export const dbossOpen = (pd, id) => dbossLvOk(pd, id) && dbossChOk(pd, id);
 export const dbossClr = (pd, id) => (dbOf(pd).clr[id] || 0);
+/** 이번 주 던전 (12/25 — 서버 기록: 전투력 1등도 4번 던전부터 한 번도 안 가 봄): 월요일 0시(한국)마다 하나씩 돌아감. 불멸 확률·클리어 골드 배수 + 그 주 첫 클리어 강화석.
+ *  ids = 4~10번을 쉬운 것·어려운 것 번갈아, 첫 칸이 from(12/21) 주 */
+export const WEEK = { ids: ['wed', 'holi', 'snore', 'robo', 'bill', 'bath', 'stor'], from: 2973, imm: 2, gold: 2, stones: 500 };
+const KST = 9 * 3600000, DAY = 86400000;
+/** 한국 시간 월요일 0시에 1씩 늘어나는 주 번호 */
+export const weekNo = (now = Date.now()) => Math.floor((Math.floor((now + KST) / DAY) + 3) / 7);
+/** 이번 주가 끝날 때까지 남은 날 (오늘 포함, 월요일 = 7) */
+export const weekDays = (now = Date.now()) => 7 - (Math.floor((now + KST) / DAY) + 3) % 7;
+/** 내 이번 주 던전: 모두 같은 곳, 아직 못 들어가면 내가 갈 수 있는 가장 뒤 던전. hb_noweek = 끄기(자동 검사가 주마다 달라지지 않게) */
+export function weekDg(/** @type {SaveData} */ pd, now = Date.now()) {
+  if (FORCE_EASY || !pd) return ''; try { if (localStorage.getItem('hb_noweek')) return ''; } catch (e) { }
+  const id = WEEK.ids[(((weekNo(now) - WEEK.from) % WEEK.ids.length) + WEEK.ids.length) % WEEK.ids.length]; if (dbossOpen(pd, id)) return id;
+  return Object.keys(DUNGEONS).filter(k => dbossOpen(pd, k)).pop() || '';
+}
+/** 지금 불멸 확률 */
+export const immP = (pd, id) => DUNGEONS[id].drop.imm * (weekDg(pd) === id ? WEEK.imm : 1);
+/** 이번 주 첫 클리어 강화석을 아직 안 받았는지 */
+const weekFirst = pd => dbOf(pd).wk !== weekNo();
+const weekChips = pd => tt('play/dboss.41', { imm: WEEK.imm, gold: WEEK.gold }) + (weekFirst(pd) ? tt('play/dboss.42', { stones: WEEK.stones }) : '');
+/** 로비 모험 카드 위 한 줄 (오늘 도전이 남았을 때만). V2 는 자기 로비라 안 넣음 */
+export function weekCardHtml(pd) {
+  const id = IS_V2 ? '' : weekDg(pd); if (!id || !dbossLeft(pd, id)) return ''; const D = DUNGEONS[id], n = weekDays();
+  return tt('play/dboss.47', { v1: raidBossURL(D.boss), v2: n > 1 ? tt('play/dboss.43', { n }) : tt('play/dboss.44'), v3: esc(D.name), v4: weekChips(pd) });
+}
 /** 도전 횟수 1번 쓰기 (파티 출발 때 — 혼자일 땐 dbossGo) */
 export function dbossUse(pd, id) { const d = dbOf(pd); d.t[id] = (d.t[id] || 0) + 1; }
 /** 들어갈 수 있는데 아직 한 번도 안 가 본 던전 (12/22 「만들어 둔 던전을 잘 안 감」): 로비 NEW 표시·장 클리어 화면 안내 */
@@ -70,7 +95,7 @@ const mythIds = def => setItems(def).filter(k => def.items[k].rar === 4 || def.i
 function immSecHtml(def, card) {
   const S = immSet(def), ids = Object.keys(DUNGEONS), slotTxt = d => immIds(d).map(k => SLOTNAME[ITEMS[k].slot]).join('·');
   const where = ids.filter(id => immSet(DUNGEONS[id]) === S).map(id => { const t = tt('play/dboss.31', { v1: ids.indexOf(id) + 1, v2: slotTxt(DUNGEONS[id]) }); return DUNGEONS[id] === def ? `<b>${t}</b>` : t; }).join(' · ');
-  return tt('play/dboss.32', { v1: esc(S.name), v2: pctTxt(def.drop.imm), v3: immIds(def).map(card).join(''), v4: slotTxt(def), where, v5: tt('play/dboss.40', { IMM_PITY, v1: pityOf(G.pd, def) }) + S.tiers.map(t => `<i class="eqtier">${esc(tierTxt(t))}</i>`).join('') });
+  return tt('play/dboss.32', { v1: esc(S.name), v2: pctTxt(immP(G.pd, def.id)), v3: immIds(def).map(card).join(''), v4: slotTxt(def), where, v5: tt('play/dboss.40', { IMM_PITY, v1: pityOf(G.pd, def) }) + S.tiers.map(t => `<i class="eqtier">${esc(tierTxt(t))}</i>`).join('') });
 }
 /** 같은 불멸 세트 던전을 깨고도 불멸이 안 나온 횟수 (12/25 천장) */
 const pityOf = (/** @type {SaveData} */ pd, def) => (dbOf(pd).pity || {})[immSet(def).imm] || 0;
@@ -82,7 +107,7 @@ const pctTxt = p => (Math.round(p * 1000) / 10).toString();
 /** 클리어 보상 장비 굴리기 (12/10 사용자 「드롭률이 너무 높아」: 처음 클리어 전설 확정 없앰). r = 0~1 난수 */
 export function dbossRoll(pd, id, r) {
   const def = DUNGEONS[id], pick = L0 => { const L = L0.filter(k => !ITEMS[k].bori || pd.boriJoined), nw = L.filter(k => !ownsDef(pd, k)); const P = nw.length ? nw : L; return P[Math.floor(Math.random() * P.length)]; };
-  const im = def.drop.imm;
+  const im = immP(pd, id);
   if (r < im) return pick(immIds(def));
   r -= im;
   if (r < def.drop.myth) return pick(mythIds(def));
@@ -94,11 +119,12 @@ export function dbossRoll(pd, id, r) {
 export function dbossInfo(id) {
   const def = DUNGEONS[id], pd = G.pd; if (!def || !pd) return; DB.id = id;
   if (partyQueued()) { $('#dboss').hidden = false; partyRender(); return; } // 파티 모집 중이면 모집 화면
-  const left = dbossLeft(pd, id), lvOk = dbossLvOk(pd, id), chOk = dbossChOk(pd, id), clr = dbossClr(pd, id), m = MONS[def.boss], S = def.eqSets[0];
+  const left = dbossLeft(pd, id), lvOk = dbossLvOk(pd, id), chOk = dbossChOk(pd, id), clr = dbossClr(pd, id), m = MONS[def.boss], S = def.eqSets[0], wk = weekDg(pd) === id;
   const card = k => `<div class="dbit"${itA(k)}><img src="${itemURL(k)}" alt=""><small class="r${ITEMS[k].rar}">${esc(ITEMS[k].name)}</small></div>`;
   $('#dbossBody').innerHTML = `<div class="dbtop"><img src="${raidBossURL(def.boss)}" alt=""><div><b>${esc(m.name)}</b><p>${esc(def.desc)}</p></div></div>`
+    + (wk ? tt('play/dboss.45', { v1: weekChips(pd) }) : '')
     + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time / 60, v5: (def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '') + (def.stat.pct ? `<li>${tt('play/dboss.27', { p: Math.round(def.stat.pct * 100) })}</li>` : '') })
-    + tt('play/dboss.2', { v1: def.reward.gold.toLocaleString(), stones: def.reward.stones, first: def.reward.first, v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) })
+    + tt('play/dboss.2', { v1: (def.reward.gold * (wk ? WEEK.gold : 1)).toLocaleString(), stones: def.reward.stones, first: def.reward.first, v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) })
     + (ULT_LV[id] ? tt('play/dboss.37', { v1: ULT_LV[id], v2: ULT_LV[id] >= 2 ? tt('play/dboss.35') : '', v3: ULT_LV[id] >= 3 ? tt('play/dboss.36') : '' }) : '')
     + `<div class="dbsec"><b>${esc(S.name)}</b><div class="dbitems">${S.ids.map(card).join('')}</div>${S.tiers.map(t => `<i class="eqtier">${esc(tierTxt(t))}</i>`).join('')}</div>`
     + immSecHtml(def, card)
@@ -162,18 +188,19 @@ export function dbossEnd(win, why) {
   const V = G.dboss; if (!V || V.over) return; V.over = true; INP.atk = false;
   const mates = partyMates(); if (V.party) partyEnd(win);
   const pd = G.pd, def = DUNGEONS[V.id], used = Math.round(def.time - V.t), d = dbOf(pd);
-  G.state = 'dbossEnd'; let body = '';
+  G.state = 'dbossEnd'; let body = '', imm = '';
   if (win) {
     G.boss = null; for (const o of G.enemies) if (!o.dead) { o.dead = true; o.deadT = 0.25; } G.projs = [];
     const first = !d.clr[V.id]; d.clr[V.id] = (d.clr[V.id] || 0) + 1;
-    const gold = def.reward.gold + dbossSweep(); // 12/24 보스·부하가 떨어뜨린 것까지 전부 (예전엔 전투가 바로 끝나서 땅에 떨어진 골드·음식이 사라졌음)
-    const rw = [{ kind: 'gold', amount: gold }, { kind: 'stones', amount: def.reward.stones + (first ? def.reward.first : 0) }];
+    const wk = weekDg(pd) === V.id, wf = wk && weekFirst(pd), gold = def.reward.gold * (wk ? WEEK.gold : 1) + dbossSweep(); // 12/24 보스·부하가 떨어뜨린 것까지 전부 (예전엔 전투가 바로 끝나서 땅에 떨어진 골드·음식이 사라졌음)
+    const rw = [{ kind: 'gold', amount: gold }, { kind: 'stones', amount: def.reward.stones + (first ? def.reward.first : 0) + (wf ? WEEK.stones : 0) }]; if (wf) d.wk = weekNo();
     pd.gold += gold; pd.stones = (pd.stones || 0) + rw[1].amount;
-    const got = dbossRoll(pd, V.id, dbossRand(pd, def)); dbossPity(pd, def, got); let gotHtml = '';
-    if (got && ITEMS[got].rar === 6) { G.shake = 14; toast(tt('play/dboss.29', { name: ITEMS[got].name }), 'item r6'); }
+    const imP = immP(pd, V.id), got = dbossRoll(pd, V.id, dbossRand(pd, def)); dbossPity(pd, def, got); let gotHtml = '';
+    if (got && ITEMS[got].rar === 6) { imm = got; document.body.classList.add('immWait'); } // 결과 창 앞에 큰 연출 (ui/gotshow.js) — 그 전에 알림으로 새지 않게
     if (got) { const out = giveItem(got); gotHtml = `<div class="dbgot r${ITEMS[got].rar}"${itA(got)}><img src="${itemURL(got)}" alt=""><b>${esc(ITEMS[got].name)}</b><small>${out === 'new' ? tt('play/dboss.13') : out === 'keep' ? tt('play/dboss.14') : tt('play/dboss.15')}</small></div>`; }
-    else gotHtml = tt('play/dboss.30', { v1: pctTxt(def.drop.imm), v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) });
+    else gotHtml = tt('play/dboss.30', { v1: pctTxt(imP), v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) });
     body = tt('play/dboss.22', { used, v1: first ? tt('play/dboss.17') : '', gotHtml, v2: rewardCards(rw, true) });
+    if (wk) body = tt('play/dboss.48', { gold: WEEK.gold, v1: wf ? tt('play/dboss.46', { stones: WEEK.stones }) : '' }) + body;
     if (mates.length) body += tt('play/dboss.34', { v1: mates.map(esc).join(', ') });
     sfx('lvl'); G.shake = 8; calcStats(); saveGame(); dbossCoins(def.reward.gold, gold);
     $('#dbossResT').textContent = tt('play/dboss.18', { name: def.name });
@@ -184,7 +211,8 @@ export function dbossEnd(win, why) {
   }
   $('#dbossResS').innerHTML = body;
   $('#dbossRes [data-dr="plaza"]').textContent = tt('play/dboss.26', { region: def.region }); // 12/10 돌돔인데 「에버랜드 광장으로」라고 나오던 것
-  setTimeout(() => { $('#dbossRes').hidden = false; }, win ? 1500 : 300);
+  const open = () => { $('#dbossRes').hidden = false; };
+  setTimeout(() => { if (imm) immShow(imm, open); else open(); }, win ? 1500 : 300);
 }
 function dbossResAct(a) {
   const id = G.dboss ? G.dboss.id : DB.id, def = DUNGEONS[id];

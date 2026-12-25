@@ -3,6 +3,7 @@
 
 
 import { $, CH, CW, ctx, cv } from '../sys/dom.js';
+import { LOBBY_LIM } from '../ui/lobby.js';
 import { clamp } from '../core/util.js';
 import { bossSpr, drawSpr, monSpr } from '../draw/sprite.js';
 import { MONART } from '../draw/monart.js';
@@ -103,9 +104,10 @@ function cutBig(s, x, y, size, cw, a, col) {
 export function renderTitle() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   const CS = cutScale(), SW = cv.width / CS, SH = cv.height / CS; ctx.setTransform(CS, 0, 0, CS, 0, 0);
-  const mid = Math.round(SW / 2), gy = Math.round(SH * 0.56), T = G.time;
+  const mid = Math.round(SW / 2), T = G.time, land = !FORCE_EASY && !IS_V2 && CH <= 500 && CW >= 600;
+  let gy = Math.round(SH * 0.56); if (!FORCE_EASY && !IS_V2 && !land && LOBBY_LIM > CH * 0.4) gy = Math.min(gy, Math.floor(LOBBY_LIM / CH * SH) - 18); // 이번 주 던전 줄이 붙으면 희수·보리가 버튼에 안 가리게 위로 (12/25)
   drawPark(SW, SH, mid, gy, 0, false, T);
-  const mx = !FORCE_EASY && !IS_V2 && CH <= 500 && CW >= 600 ? Math.round(SW * 0.24) : mid; // 눕힌 휴대폰: 버튼은 오른쪽, 희수·보리는 왼쪽 (버튼에 가려서 안 보이던 것 12/24)
+  const mx = land ? Math.round(SW * 0.24) : mid; // 눕힌 휴대폰: 버튼은 오른쪽, 희수·보리는 왼쪽 (버튼에 가려서 안 보이던 것 12/24)
   const k = FORCE_EASY ? 1 : 1.5; ctx.setTransform(CS * k, 0, 0, CS * k, CS * mx * (1 - k), CS * (gy + 12) * (1 - k)); // 로비: 희수·보리 크게
   drawLobbyPair(mx, gy + 12, CS, k, CS * mx * (1 - k), CS * (gy + 12) * (1 - k)); // 몇 초마다 한 동작씩 · 누르면 반응 (ui/lobbyact.js)
 }

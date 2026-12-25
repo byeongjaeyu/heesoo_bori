@@ -12,6 +12,7 @@ import { setHudImages } from '../ui/hud.js';
 import { addText, bubble, moveToward } from './player.js';
 import { dupStones } from '../core/enhance.js';
 import { toast } from '../ui/dialog.js';
+import { skyShow } from '../ui/gotshow.js';
 import { tt } from '../sys/i18n.js';
 
 export function spawnDrop(kind, id, amt, x, y) { const a = rand(0, 6.28), s = rand(15, 45); G.drops.push({ kind, id, amt, x, y, z: 4, vz: rand(40, 70), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6, t: 0 }); }
@@ -36,14 +37,14 @@ export function pickup(d) {
 }
 /** 장비 하나 받기 (주운 드롭·아빠 상자 공용): 새 장비면 가방(보리 용품은 빈 칸이면 착용), 이미 있으면 「같은 장비 또 나오면」 설정대로 보관·장비 레벨 재료·강화석. 결과 'new'|'keep'|'fed'|'dup' */
 export function giveItem(id) {
-  const pd = G.pd, P = G.P, d = { id }; let out = 'new';
+  const pd = G.pd, P = G.P, d = { id }; let out = 'new'; const say = (m, r) => r === 5 ? skyShow(id, m) : toast(m, 'item r' + r); // 초월은 알림 줄 대신 작은 연출 (12/25, ui/gotshow.js)
   {
     const it = ITEMS[d.id], own = ownsDef(pd, d.id), keep = own && keepDupOf(pd, it);
     const fed = !keep && feedEquip(it), isNewBook = !(pd.book || {})[d.id];
-    if (keep) { out = 'keep'; addItem(pd, d.id); if (it.bori) pd.newBori = true; else pd.newItem = true; toast(tt('play/drops.14', { name: it.name, v1: it.bori ? tt('play/drops.3') : tt('play/drops.4') }), 'item r' + it.rar); sfx('ding'); }
+    if (keep) { out = 'keep'; addItem(pd, d.id); if (it.bori) pd.newBori = true; else pd.newItem = true; say(tt('play/drops.14', { name: it.name, v1: it.bori ? tt('play/drops.3') : tt('play/drops.4') }), it.rar); sfx('ding'); }
     else if (own) { if (fed) return 'fed'; out = 'dup'; const s = dupStones(d.id); pd.stones = (pd.stones || 0) + s; toast(s ? tt('play/drops.5', { name: it.name, s }) : tt('play/drops.6', { name: it.name }), 'sub'); if (s) sfx('coin'); }
-    else if (it.bori) { const k = addItem(pd, d.id); if (!pd.beq[it.slot]) { pd.beq[it.slot] = k; calcStats(); toast(tt('play/drops.15', { name: it.name, v1: it.slot === 'btoy' ? tt('play/drops.7') : tt('play/drops.8') }), 'item r' + it.rar); if (G.bori) bubble(G.bori, tt('play/drops.9'), 1.4); } else { pd.newBori = true; toast(tt('play/drops.10', { name: it.name }), 'item r' + it.rar); } sfx('ding'); }
-    else { const k = addItem(pd, d.id); if (!noviceWear(pd, k)) { pd.newItem = true; toast(tt('play/drops.11', { name: it.name }), 'item r' + it.rar); } sfx('ding'); }
+    else if (it.bori) { const k = addItem(pd, d.id); if (!pd.beq[it.slot]) { pd.beq[it.slot] = k; calcStats(); say(tt('play/drops.15', { name: it.name, v1: it.slot === 'btoy' ? tt('play/drops.7') : tt('play/drops.8') }), it.rar); if (G.bori) bubble(G.bori, tt('play/drops.9'), 1.4); } else { pd.newBori = true; say(tt('play/drops.10', { name: it.name }), it.rar); } sfx('ding'); }
+    else { const k = addItem(pd, d.id); if (!noviceWear(pd, k)) { pd.newItem = true; say(tt('play/drops.11', { name: it.name }), it.rar); } sfx('ding'); }
     if (isNewBook) bookNotify(d.id);
   }
   return out;

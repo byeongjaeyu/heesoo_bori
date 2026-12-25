@@ -460,5 +460,10 @@
  "ui/itemcard.17": "<div class=\"panel itpanel\"><div class=\"mhead rkhead\"><b>Item Details</b><button class=\"btn wh\" data-itd=\"x\">Close</button></div><div id=\"itdBody\"></div></div>",
  "ui/itemcard.18": "<button class=\"btn pk itgo\" data-itd=\"bag\">View in bag</button>",
  "ui/itemcard.19": "Remove from trade",
- "ui/itemcard.20": "Pick for trade"
+ "ui/itemcard.20": "Pick for trade",
+ "ui/gotshow.1": "<p class=\"imq\">Wait… is this…?</p><div class=\"imcore\"><i class=\"rays\"></i>{sp}<div class=\"imbox\"><img src=\"{v1}\" alt=\"\"></div></div>",
+ "ui/gotshow.2": "<div class=\"imtxt\"><small>{v1} · {v2}</small><b>{v3}</b><p>{v4}</p><em>{v5}</em></div>{folk}<span class=\"imtap\">Tap to continue</span>",
+ "ui/gotshow.3": "<div class=\"skc\"><span class=\"skic\"><i class=\"rays\"></i><img src=\"{v1}\" alt=\"\"></span><div><small>Transcendent gear!</small><b>{v2}</b><em>{v3}</em></div></div>",
+ "ui/lobby.137": "<em class=\"tnew wk\">This week ×2</em>",
+ "ui/townmap.5": "<u class=\"tmwk\">This week ×2</u>"
 }

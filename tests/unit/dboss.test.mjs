@@ -272,3 +272,22 @@ describe('던전 골드 (12/24)', () => {
     expect(day).toBeLessThan(g.RULES.save.gold[0]);
   });
 });
+
+describe('이번 주 던전 (12/25)', () => {
+  const KST = (y, m, d, h = 0, mi = 0) => Date.UTC(y, m - 1, d, h - 9, mi), all = Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9, 10].map(c => ['ch' + c, { cleared: 1 }]));
+  const live = f => { localStorage.removeItem('hb_noweek'); try { return f(); } finally { localStorage.setItem('hb_noweek', '1'); } };
+  test('월요일 0시(한국)에 바뀌고 7주에 한 바퀴 · 12/21 주는 4번, 12/28 주는 8번 던전', () => live(() => {
+    const pd = Object.assign(g.newPD(), { lv: 50, cleared: 1 }, all), at = t => g.weekDg(pd, t);
+    expect(at(KST(2026, 12, 21))).toBe('wed'); expect(at(KST(2026, 12, 27, 23, 59))).toBe('wed'); expect(at(KST(2026, 12, 28))).toBe('holi'); expect(at(KST(2026, 12, 20, 23, 59))).toBe('stor'); expect(at(KST(2027, 2, 8))).toBe('wed');
+    expect([g.weekDays(KST(2026, 12, 21)), g.weekDays(KST(2026, 12, 25, 12)), g.weekDays(KST(2026, 12, 27, 23))]).toEqual([7, 3, 1]);
+    expect([...g.WEEK.ids].sort()).toEqual(Object.keys(g.DUNGEONS).filter(k => g.DUNGEONS[k].ch >= 4).sort());
+  }));
+  test('아직 못 들어가면 갈 수 있는 마지막 던전, 하나도 없으면 없음 · 확률은 그 던전만 2배', () => live(() => {
+    const T = KST(2026, 12, 22), low = Object.assign(g.newPD(), { lv: 50, cleared: 1, ch2: { cleared: 1 }, ch3: { cleared: 1 } }); expect(g.weekDg(low, T)).toBe('ball'); expect(g.weekDg(Object.assign(g.newPD(), { lv: 10 }), T)).toBe('');
+    const pd = Object.assign(g.newPD(), { lv: 50, cleared: 1 }, all), w = g.weekDg(pd); for (const k in g.DUNGEONS) expect(g.immP(pd, k)).toBeCloseTo(g.DUNGEONS[k].drop.imm * (k === w ? 2 : 1), 6);
+  }));
+  test('2배로 받아도 하루 던전 골드가 서버 세이브 검사 기본 한도 안', () => {
+    let day = 0, top = 0; for (const d of Object.values(g.DUNGEONS)) { g.G.dboss = { L: d.L }; const m = g.loopMul().gold; g.G.dboss = null; day += d.tries * (d.reward.gold + g.MONS[d.boss].gold[1] * m * 2.5); top = Math.max(top, d.tries * d.reward.gold * (g.WEEK.gold - 1)); }
+    expect(day + top).toBeLessThan(g.RULES.save.gold[0]); expect(g.WEEK.stones).toBeLessThan(g.RULES.save.stones[0]);
+  });
+});

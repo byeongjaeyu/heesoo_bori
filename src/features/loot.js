@@ -8,6 +8,7 @@ import { G } from '../core/state.js';
 import { monFaceURL } from '../ui/common.js';
 import { itemURL } from '../draw/render.js';
 import { itA } from '../ui/itemcard.js';
+import { immP, weekDg } from '../play/dboss.js';
 import { esc } from '../net/pvp.js';
 import { tt } from '../sys/i18n.js';
 
@@ -37,7 +38,7 @@ function dungeonHtml(/** @type {SaveData} */ pd, id) {
   const D = DUNGEONS[id], ks = Object.keys(D.items), I = immSet(D), pity = ((pd.dboss || {}).pity || {})[I ? I.imm : ''] || 0;
   const row = (r, name, p) => tt('features/loot.12', { r, v1: RARITY[r], v2: esc(name), v3: pctS(p) });
   return `<div class="lbox"><h4>${esc(D.name)}</h4>`
-    + (I ? row(6, I.name, D.drop.imm) + grid(pd, immIds(D)) + tt('features/loot.13', { IMM_PITY, pity }) : '')
+    + (I ? row(6, I.name, immP(pd, id)) + (weekDg(pd) === id ? tt('features/loot.18') : '') + grid(pd, immIds(D)) + tt('features/loot.13', { IMM_PITY, pity }) : '')
     + row(4, D.eqSets[0].name, D.drop.myth) + grid(pd, ks.filter(k => D.items[k].rar === 4)) + row(3, D.eqSets[0].name, D.drop.leg) + grid(pd, ks.filter(k => D.items[k].rar === 3))
     + '</div>' + setBox(I) + setBox(D.eqSets[0]);
 }

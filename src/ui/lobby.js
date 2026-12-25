@@ -54,12 +54,14 @@ import { tt, langNext, langToggle } from '../sys/i18n.js';
 import { XCH_MAX } from '../core/refine.js';
 import { lobbyTap } from './lobbyact.js';
 import { RULES } from '../core/rules.js';
-import { dbossEnd, dbossEndCard, dbossLeft, dbossLobby, dbossLvOk, dbossNew, dbossOpen } from '../play/dboss.js';
+import { dbossEnd, dbossEndCard, dbossLeft, dbossLobby, dbossLvOk, dbossNew, dbossOpen, weekCardHtml, weekDg } from '../play/dboss.js';
 import { NOTES, notesOpen } from '../features/notes.js';
 
 export let TITLE_PD = /** @type {any} */ (null);
 export function setTitlePd(pd) { TITLE_PD = pd; }
 /** 로비 오른쪽 버튼 줄(패키지·보상함)은 프로필 아래, 로고는 그 줄과 안 겹치게 글자 크기를 줄임 */
+/** 로비 아래 버튼 묶음의 위 끝 (화면 px) — 희수·보리가 그 위에 서게 (story.js renderTitle) */
+export let LOBBY_LIM = 0;
 function titleLayout() {
   if (FORCE_EASY || $('#title').hidden) return;
   const T0 = $('#title'), tr = T0.getBoundingClientRect(), z = tr.width / T0.offsetWidth || 1, tb = ($('#tbar').getBoundingClientRect().bottom - tr.top) / z; // z = 큰 화면 확대(--uz). 옛 브라우저는 잰 값이 이미 나눠져 있어서 1
@@ -70,6 +72,7 @@ function titleLayout() {
   // 오른쪽 줄이 아래 모험 카드에 닿으면 작게, 그래도 넘치면 비율로 줄임
   const lim = $('#tbtns').getBoundingClientRect().top - 6;
   if (R0.getBoundingClientRect().bottom > lim) R0.classList.add('tight');
+  LOBBY_LIM = $('#tbtns').getBoundingClientRect().top;
   const b = R0.getBoundingClientRect(); if (b.bottom > lim && b.height > 0) { R0.style.transformOrigin = 'top right'; R0.style.transform = `scale(${Math.max(0.55, (lim - b.top) / b.height).toFixed(3)})`; }
 }
 // 타일 글이 바뀌어 높이가 달라질 때(방치 보상 시간·회차 보상 등)도 다시 맞춤
@@ -119,10 +122,10 @@ function playSheetHtml(saved, head, raidImg) {
 }
 /** 보스 던전 고르기: 8개를 두 칸씩. 남은 횟수 또는 여는 조건만 */
 function dgSheetHtml(saved) {
-  const nw = dbossNew(saved);
+  const nw = dbossNew(saved), wk = weekDg(saved);
   return tt('ui/lobby.115', { tries: DUNGEONS.ev.tries })
-    + Object.keys(DUNGEONS).map((id, n) => { const D = DUNGEONS[id], ok = dbossOpen(saved, id), l = dbossLeft(saved, id);
-      return `<button class="tdg${ok ? l ? '' : ' done' : ' lock'}" id="tDboss${n ? n + 1 : ''}" data-dg="${id}"><img class="tdbimg" src="${raidBossURL(D.boss)}" alt=""><span><b>${D.name}</b><i>${ok ? l ? tt('ui/lobby.116', { l }) : tt('ui/lobby.117') : dbossLvOk(saved, id) ? tt('ui/lobby.118', { chNeed: D.chNeed }) : tt('ui/lobby.103', { lv: D.lv })}</i></span>${nw.includes(id) ? '<em class="tnew">NEW</em>' : ''}</button>`; }).join('') + '</div></div>';
+    + Object.keys(DUNGEONS).map((id, n) => { /* 이번 주 던전은 맨 위 두 칸 (CSS order) */ const D = DUNGEONS[id], ok = dbossOpen(saved, id), l = dbossLeft(saved, id);
+      return `<button class="tdg${ok ? l ? '' : ' done' : ' lock'}${wk === id ? ' wk' : ''}" id="tDboss${n ? n + 1 : ''}" data-dg="${id}"><img class="tdbimg" src="${raidBossURL(D.boss)}" alt=""><span><b>${D.name}</b><i>${ok ? l ? tt('ui/lobby.116', { l }) : tt('ui/lobby.117') : dbossLvOk(saved, id) ? tt('ui/lobby.118', { chNeed: D.chNeed }) : tt('ui/lobby.103', { lv: D.lv })}</i></span>${wk === id ? tt('ui/lobby.137') : nw.includes(id) ? '<em class="tnew">NEW</em>' : ''}</button>`; }).join('') + '</div></div>';
 }
 /** 필드 「로비로」 버튼 (12/23 사용자 「사냥맵에서 바로 로비로 — 지금은 나가는 방법이 너무 어려워」): 사냥 중엔 저장하고 바로, 보스전·도전 중엔 한 번 물어보고(그 도전의 결과 처리까지) 나감 */
 export function homeGo() {
@@ -163,7 +166,7 @@ export function showTitle() {
   const rn = rewCount(saved);
   $('#tsideR').innerHTML = saved ? packTileHtml(saved) + jobTileHtml(saved) + `<button class="ticon trew" id="tRew">${I('chest')}<small>${tt('ui/lobby.44')}</small>${rn ? `<em class="dot n">${rn}</em>` : ''}</button>` : '';
   // 아래: 장 고르기 + 모험 계속하기 (한 카드)
-  $('#tbtns').innerHTML = saved ? `<div class="tadv">${chapterPickHtml(saved)}<button class="btn pk tstart" id="tCont"><span>${tt('ui/lobby.46')}</span><small>${zoneCh(curZone(saved)) === 2 ? tt('ui/lobby.24') : ''}${zoneTitle(saved, curZone(saved))} · Lv.${saved.lv}</small></button></div>` : tt('ui/lobby.25') + `<button class="tlogin" id="tLogin">${tt('net/account.36')}</button>`;
+  $('#tbtns').innerHTML = saved ? weekCardHtml(saved) + `<div class="tadv">${chapterPickHtml(saved)}<button class="btn pk tstart" id="tCont"><span>${tt('ui/lobby.46')}</span><small>${zoneCh(curZone(saved)) === 2 ? tt('ui/lobby.24') : ''}${zoneTitle(saved, curZone(saved))} · Lv.${saved.lv}</small></button></div>` : tt('ui/lobby.25') + `<button class="tlogin" id="tLogin">${tt('net/account.36')}</button>`;
   // 맨 아래 탭
   const bagDot = saved && ((saved.lv >= JOB_LV && !JOBS[saved.job]) || saved.sp > 0 || saved.newItem || saved.newBori || saved.achNew || (saved.ap || 0) > 0 || (cardPacks(saved) > 0 && cardPool(saved).length > 0));
   const nh = npcHint(saved);
@@ -212,6 +215,7 @@ export function showTitle() {
   if ($('#tTower')) $('#tTower').onclick = () => { audioInit(); towerOpen(); };
   if ($('#tCpn')) $('#tCpn').onclick = () => { audioInit(); cpnOpen(); };
   if ($('#tNotes')) $('#tNotes').onclick = () => { audioInit(); sfx('select'); notesOpen(); };
+  if ($('#tWeek')) $('#tWeek').onclick = () => { audioInit(); sfx('select'); dbossLobby(weekDg(saved)); };
   if ($('#tWalk')) $('#tWalk').onclick = () => { audioInit(); sfx('select'); walkLobby(); };
   if ($('#tDg')) { $('#tDg').onclick = () => { audioInit(); sheetToggle('dg'); }; $('#tDgBack').onclick = () => sheetToggle('play'); }
   for (const b of document.querySelectorAll('.tdg')) /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); dbossLobby(b.getAttribute('data-dg')); };

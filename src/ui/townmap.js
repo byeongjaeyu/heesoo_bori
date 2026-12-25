@@ -9,7 +9,7 @@ import { DUNGEONS } from '../core/chapter.js';
 import { ICONS } from '../draw/sprites.js';
 import { iconURL } from '../draw/sprite.js';
 import { buildWorld } from '../draw/world.js';
-import { dbossOpen, dbossLeft, dbossLvOk } from '../play/dboss.js';
+import { dbossOpen, dbossLeft, dbossLvOk, weekDg } from '../play/dboss.js';
 import { raidBossURL } from '../net/raid.js';
 import { PLAZA_ORDER, PLAZA_REG, plazaGo } from '../net/plaza.js';
 
@@ -25,8 +25,8 @@ function townPic(id) {
 function bossTxt(pd, id) { const D = DUNGEONS[id], l = dbossLeft(pd, id); return dbossOpen(pd, id) ? l ? tt('ui/lobby.116', { l }) : tt('ui/lobby.117') : dbossLvOk(pd, id) ? tt('ui/lobby.118', { chNeed: D.chNeed }) : tt('ui/lobby.103', { lv: D.lv }); }
 export function townMapOpen() {
   const Z = G.plaza, pd = G.pd; if (!Z || !pd || Z.going) return; const REG = PLAZA_REG();
-  $('#tmapBody').innerHTML = `<p class="tmlead">${tt('ui/townmap.1')}</p><div class="tmgrid">` + PLAZA_ORDER.map((id, i) => { const R = REG[id], here = Z.rg === id, ok = dbossOpen(pd, R.boss), l = dbossLeft(pd, R.boss);
-    return `<button class="tmc${here ? ' here' : ''}" data-tm="${id}"${here ? ' disabled' : ''}><span class="tmpic"${TM_PIC[id] ? ` style="background-image:url(${TM_PIC[id]})"` : ''}><em>${i + 1}</em>${here ? `<strong>${tt('ui/townmap.2')}</strong>` : ''}</span><b>${R.name}</b><i class="${ok ? l ? '' : 'done' : 'lock'}"><img src="${raidBossURL(DUNGEONS[R.boss].boss)}" alt="">${bossTxt(pd, R.boss)}</i></button>`; }).join('') + '</div>';
+  $('#tmapBody').innerHTML = `<p class="tmlead">${tt('ui/townmap.1')}</p><div class="tmgrid">` + PLAZA_ORDER.map((id, i) => { const R = REG[id], here = Z.rg === id, ok = dbossOpen(pd, R.boss), l = dbossLeft(pd, R.boss), wk = weekDg(pd) === R.boss;
+    return `<button class="tmc${here ? ' here' : ''}" data-tm="${id}"${here ? ' disabled' : ''}><span class="tmpic"${TM_PIC[id] ? ` style="background-image:url(${TM_PIC[id]})"` : ''}><em>${i + 1}</em>${here ? `<strong>${tt('ui/townmap.2')}</strong>` : ''}${wk ? tt('ui/townmap.5') : ''}</span><b>${R.name}</b><i class="${ok ? l ? '' : 'done' : 'lock'}"><img src="${raidBossURL(DUNGEONS[R.boss].boss)}" alt="">${bossTxt(pd, R.boss)}</i></button>`; }).join('') + '</div>';
   $('#tmap').hidden = false; const h = $('#tmapBody .here'); if (h) h.scrollIntoView({ block: 'center' });
   // 그림은 하나씩 (휴대폰에서 창이 늦게 뜨지 않게)
   const L = PLAZA_ORDER.filter(id => !TM_PIC[id]), step = () => { if ($('#tmap').hidden) return; const id = L.shift(); if (!id) return; const el = /** @type {HTMLElement} */ ($(`[data-tm="${id}"] .tmpic`)); if (el) el.style.backgroundImage = `url(${townPic(id)})`; setTimeout(step, 20); }; setTimeout(step, 60);
