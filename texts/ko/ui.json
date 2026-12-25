@@ -231,8 +231,6 @@
  "ui/menu.47": "다음 레벨: {v1}",
  "ui/menu.48": "MAX 레벨!",
  "ui/menu.49": "<b>현재</b> ",
- "ui/menu.50": "세트 효과 켜짐 · ",
- "ui/menu.51": "{length}개를 모두 끼면 {txt}",
  "ui/menu.53": "<h3>헤어 색</h3><div class=\"hairs\">",
  "ui/menu.56": "<div class=\"bookhead\"><b>장비 도감</b><span>{n} / {length}</span></div><div class=\"gbar\"><span>1칸마다 최대 HP +{BOOK_PER_HP}</span><span>지금 +{v1}</span></div>",
  "ui/menu.57": "<div class=\"bookset{v1}\"><div class=\"bsh\"><b class=\"{v2}\">{name}</b><span>{got}/{length}</span><em>{v3}완성 보너스: {txt}</em></div><div class=\"bgrid\">",
@@ -433,8 +431,14 @@
  "ui/menu.268": "「{name}」 옷을 입었어요!",
  "ui/menu.269": "카드",
  "ui/menu.270": "<p class=\"cosno\">젤리 충전은 준비 중이라 지금은 입어 보기만 돼요.</p>",
+ "ui/menu.271": "<div class=\"invdet\"><div class=\"ivtop\"><img src=\"{v1}\" alt=\"\"><div><b class=\"r{rar}\">{name}{v2}{v3}</b><span class=\"tag\">{v4}</span></div></div><div class=\"ds\">{ds}{v5}{v6}{v7}<br><small class=\"ivwh\">나오는 곳: {v8}</small></div>{v9}{btns}</div>",
+ "ui/menu.272": "<div class=\"lootseg\"><button class=\"btn sm{v1}\" data-m=\"bookseg\" data-v=\"book\">도감</button><button class=\"btn sm{v2}\" data-m=\"bookseg\" data-v=\"loot\">어디서 나와?</button></div>",
+ "ui/menu.273": "<div class=\"mergebar xfer\"><div class=\"mtx\"><b>강화 물려받기 +{en}{d}</b><small>지금 낀 {name}의 강화·장비 레벨·재련 옵션을 그대로 옮겨요 · 골드 {v1} · 강화석 {v2}개</small></div><button class=\"btn sm pk\" data-m=\"xfer\" data-v=\"{id}\"{v3}>물려받기</button></div>",
+ "ui/menu.274": "{name} +{en}의 강화를 {name2}에 물려줄까요? 골드 {v1}·강화석 {v2}개를 써요. 원래 장비는 +0이 되고, 받는 장비에 있던 재련 옵션은 사라져요.",
+ "ui/menu.275": "{name} +{en} 장착!",
  "ui/townmap.1": "길을 따라 걸어가도 되고, 눌러서 바로 가도 돼요",
  "ui/townmap.2": "지금 여기",
  "ui/townmap.3": "지도",
- "ui/townmap.4": "닫기"
+ "ui/townmap.4": "닫기",
+ "ui/menu.277": " <em>때리는 힘 ▲{d}%</em>"
 }

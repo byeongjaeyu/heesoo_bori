@@ -215,7 +215,6 @@
  "play/dboss.13": "New gear!",
  "play/dboss.14": "Kept in bag",
  "play/dboss.15": "Already owned → materials·stones",
- "play/dboss.16": "<p class=\"smsub\">No set gear this time (Mythic {v1}% · Legendary {v2}%)</p>",
  "play/dboss.17": " <b>First clear!</b>",
  "play/dboss.18": "{name} Cleared!",
  "play/dboss.19": "Failed",
@@ -419,5 +418,6 @@
  "play/zone.69": "Fully charged! Where was I?",
  "play/zone.70": "Phone’s on! Round two!",
  "play/zone.71": "100%! Where’d that one go?",
- "play/zone.72": "Back up with a Power Bank · {v1} left"
+ "play/zone.72": "Back up with a Power Bank · {v1} left",
+ "play/dboss.40": "<p>If nothing drops in {IMM_PITY} clears, the next one is guaranteed (so far {v1})</p>"
 }

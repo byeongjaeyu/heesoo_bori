@@ -38,6 +38,17 @@ begin
         cG := cG + floor({{enh.cost.base}} * (power({{enh.cost.mul}}::numeric, nv) - power({{enh.cost.mul}}::numeric, pv)) / ({{enh.cost.mul}} - 1));
         for lv in greatest(pv, 25) .. nv - 1 loop cS := cS + coalesce((array[{{list enh.brkStone}}])[lv - 24], 0); end loop;
       end loop;
+      -- 강화 물려주기(12/25): 다른 장비에서 내려간 단계만큼은 이미 치른 값이라 뺌 (받은 장비가 오른 만큼 준 장비가 내려감)
+      if why is null and prev.data is not null and (cG > 0 or cS > 0) then
+        for e in select x.key, x.value from jsonb_each(coalesce(prev.data -> 'enh', '{}'::jsonb)) x where jsonb_typeof(x.value) = 'number' loop
+          pv := least({{save.enh}}, floor(e.value::text::numeric));
+          nv := case when jsonb_typeof(p_data -> 'enh' -> e.key) = 'number' then floor((p_data -> 'enh' ->> e.key)::numeric) else 0 end;
+          continue when nv >= pv;
+          cG := cG - floor({{enh.cost.base}} * (power({{enh.cost.mul}}::numeric, pv) - power({{enh.cost.mul}}::numeric, nv)) / ({{enh.cost.mul}} - 1));
+          for lv in greatest(nv, 25) .. pv - 1 loop cS := cS - coalesce((array[{{list enh.brkStone}}])[lv - 24], 0); end loop;
+        end loop;
+        cG := greatest(0, cG); cS := greatest(0, cS);
+      end if;
     end if;
     if why is null and prev.data is not null then
       h := least({{save.h}}, greatest(0, extract(epoch from (now() - prev.updated_at)) / 3600));

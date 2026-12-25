@@ -100,7 +100,7 @@ regDungeon({
   stat: { hp: 70000000, atk: 3000, def: 180, pct: 0.07 }, // 12/14 공격은 최대 HP 비례 (한 대 = 7%)
   reward: { gold: 2000000, stones: 240, first: 800 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
-  drop: { imm: 0.02, myth: 0.01, leg: 0.04 }, // 불멸 2% (12/25 사용자, 예전 0.5%). (4번 던전부터 — 4번 < 5번 < 6번)
+  drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js
   story: DG4_STORY,
   mons: {
     weddingcake: { name: tt('chapters/dg4.26'), spr: 'weddingcake', scale: 3.4, crown: 1, hp: 70000000, atk: 3000, def: 180, spd: 34, xp: 380000, gold: [40000, 48000], r: 27, ai: 'weddingcake', boss: 1, col: '#ffb3d9', drops: [] }
@@ -114,18 +114,13 @@ regDungeon({
     wc_bag: { slot: 'bag', name: tt('chapters/dg4.38'), rar: 3, atk: 12, mp: 80, crit: 0.06, color: '#f0d8a8', icon: 'handbag', tier: 4, desc: tt('chapters/dg4.39') },
     wc_lens: { slot: 'lens', acc: 1, name: tt('chapters/dg4.40'), rar: 3, atk: 15, crit: 0.06, hp: 105, cd: 0.21, color: '#ff9fa8', icon: 'lens', tier: 4, desc: tt('chapters/dg4.41') },
     wc_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg4.42'), rar: 3, atk: 29, def: 14, aspd: 0.09, color: '#fff6fb', icon: 'glove', tier: 4, desc: tt('chapters/dg4.43') },
-    // 불멸 (12/15): 세트 조각 자리(base)로 같이 셈 — 4번 던전 불멸이 가장 약하고 5번·6번으로 갈수록 셈
     // 불멸 「평생 서약」 세트 (12/17 사용자 「불멸을 세트로 — 4번에선 옷, 5번부턴 다른 부위」): 4번 던전 = 옷·신발
-    pv_dress: { slot: 'armor', name: tt('chapters/dg4.52'), rar: 6, ims: 'pv', def: 70, hp: 760, crit: 0.04, color: '#fff1c8', icon: 'dress', tier: 8, desc: tt('chapters/dg4.53') },
-    pv_heel: { slot: 'shoes', name: tt('chapters/dg4.54'), rar: 6, ims: 'pv', def: 16, spd: 0.42, crit: 0.03, color: '#ffe08a', icon: 'shoes', tier: 8, desc: tt('chapters/dg4.55') }
+    pv_dress: { slot: 'armor', name: tt('chapters/dg4.52'), rar: 6, ims: 'pv', def: 78, hp: 850, crit: 0.05, color: '#fff1c8', icon: 'dress', tier: 8, desc: tt('chapters/dg4.53') },
+    pv_heel: { slot: 'shoes', name: tt('chapters/dg4.54'), rar: 6, ims: 'pv', def: 23, spd: 0.48, crit: 0.04, color: '#ffe08a', icon: 'shoes', tier: 8, desc: tt('chapters/dg4.55') }
   },
   book: { k: 'dg_wed', name: tt('chapters/dg4.44'), txt: tt('chapters/dg4.45'), mul: 1.07 },
   eqSets: [{ k: 'wc_set', name: tt('chapters/dg4.46'), ids: ['wc_knife', 'wc_dress', 'wc_tiara', 'wc_heel', 'wc_bag', 'wc_lens', 'wc_glove'],
-    tiers: [[2, { atk: 0.09 }], [3, { def: 0.14 }], [5, { cd: 0.4, boss: 0.22 }], [7, { atk: 0.16, hp: 0.16, boss: 0.22 }]],
-    tierTxt: [tt('chapters/dg4.47'), tt('chapters/dg4.48'), tt('chapters/dg4.49'), tt('chapters/dg4.50')],
-    txt: tt('chapters/dg4.51') },
-    { k: 'pv_set', imm: 1, name: tt('chapters/dg4.56'), ids: ['pv_ring', 'pv_dress', 'pv_tiara', 'pv_heel', 'pv_bag', 'pv_lens', 'pv_glove'],
-      tiers: [[2, { atk: 0.12 }], [3, { def: 0.2 }], [5, { cd: 0.55, boss: 0.3 }], [7, { atk: 0.25, hp: 0.25, boss: 0.35 }]],
-      tierTxt: [tt('chapters/dg4.57'), tt('chapters/dg4.58'), tt('chapters/dg4.59'), tt('chapters/dg4.60')],
-      txt: tt('chapters/dg4.61') }]
+    tiers: [[2, { atk: 0.09 }], [3, { def: 0.14 }], [4, { hp: 0.1 }], [5, { cd: 0.4, boss: 0.22 }], [7, { atk: 0.16, hp: 0.16, boss: 0.22 }]] },
+    { k: 'pv_set', imm: 'pv', name: tt('chapters/dg4.56'), ids: ['pv_ring', 'pv_dress', 'pv_tiara', 'pv_heel', 'pv_bag', 'pv_lens', 'pv_glove', 'pv_bori', 'pv_toy'], // 보리 두 부위는 chapters/sets.js (12/25)
+      tiers: [[2, { atk: 0.19 }], [3, { def: 0.28 }], [5, { cd: 0.75, boss: 0.4 }], [7, { atk: 0.33, hp: 0.33, boss: 0.42 }], [9, { skill: 0.16, regen: 0.03 }]] }]
 });

@@ -63,7 +63,7 @@ function halloweenize(W) {
 export function startInfinite() {
   const saved = loadGame(); if (!saved) { toast(tt('play/inf.2'), 'warn'); return; }
   G.pd = saved; const b = infBasis(G.pd), pd = G.pd;
-  G.pvp = null; G.husUsed = false; G.inf = { zone: b.zone, loop: b.loop, wave: 1, kills: 0, waveKills: 0 };
+  G.pvp = null; G.husUsed = false; G.inf = { zone: b.zone, c: b.c, loop: b.loop, wave: 1, kills: 0, waveKills: 0 };
   G.zone = b.zone; G.world = buildWorld(b.zone); const W = G.world; halloweenize(W);
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.boss = null; G.exitOpen = false; G.spawnT = 0.8; G.ult = null; G.pendingEvent = null;

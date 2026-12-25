@@ -10,12 +10,13 @@ import { clamp, rand, todayKey } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { mus } from '../sys/music.js';
 import { INP } from '../sys/input.js';
-import { EQ_SETS, ITEMS, MONS, SLOTNAME } from '../core/data.js';
+import { ITEMS, MONS, SLOTNAME } from '../core/data.js';
 import { DUNGEONS, chClr } from '../core/chapter.js';
 import { buildWorld } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { loadGame, saveGame } from '../core/save.js';
-import { calcStats, ownsDef } from '../core/items.js';
+import { calcStats, ownsDef, tierTxt } from '../core/items.js';
+import { IMM_PITY, immIds, immSet } from '../core/loot.js';
 import { bubble, moveToward, newBori, newPlayer, word } from './player.js';
 import { updateFx } from './fx.js';
 import { spawnEnemy } from './enemies.js';
@@ -64,21 +65,23 @@ export function dbossNudge() { if (nudged || FORCE_EASY) return; const n = dboss
 const setItems = def => Object.keys(def.items);
 const legIds = def => setItems(def).filter(k => def.items[k].rar === 3);
 const mythIds = def => setItems(def).filter(k => def.items[k].rar === 4 || def.items[k].rar === 5);
-/** 불멸 장비 (12/15 — 4번 던전부터, 던전마다 더 셈: 4번 < 5번 < 6번) */
-export const immIds = def => setItems(def).filter(k => def.items[k].rar === 6);
-/** 불멸 세트 (12/17 「불멸을 세트로 — 4번에선 옷·신발, 5번부턴 다른 부위」): 4·5·6번 던전이 한 세트를 부위별로 나눠 떨굼 */
-export const immSet = () => EQ_SETS.find(s => s.imm);
+/** 불멸 칸: 이 던전이 떨구는 부위 · 같은 세트를 나눠 가진 다른 던전 · 천장 · 세트 효과 (12/25 — 세트 3개: 던전 1~3 · 4~6 · 7~10, chapters/sets.js) */
 function immSecHtml(def, card) {
-  const S = immSet(), ids = Object.keys(DUNGEONS), slotTxt = d => immIds(d).map(k => SLOTNAME[ITEMS[k].slot]).join('·');
-  const where = ids.filter(id => DUNGEONS[id].drop.imm && immIds(DUNGEONS[id]).length).map(id => { const t = tt('play/dboss.31', { v1: ids.indexOf(id) + 1, v2: slotTxt(DUNGEONS[id]) }); return DUNGEONS[id] === def ? `<b>${t}</b>` : t; }).join(' · ');
-  return tt('play/dboss.32', { v1: esc(S ? S.name : ''), v2: pctTxt(def.drop.imm), v3: immIds(def).map(card).join(''), v4: slotTxt(def), where, v5: S ? S.tierTxt.map(t => `<i class="eqtier">${esc(t)}</i>`).join('') : '' });
+  const S = immSet(def), ids = Object.keys(DUNGEONS), slotTxt = d => immIds(d).map(k => SLOTNAME[ITEMS[k].slot]).join('·');
+  const where = ids.filter(id => immSet(DUNGEONS[id]) === S).map(id => { const t = tt('play/dboss.31', { v1: ids.indexOf(id) + 1, v2: slotTxt(DUNGEONS[id]) }); return DUNGEONS[id] === def ? `<b>${t}</b>` : t; }).join(' · ');
+  return tt('play/dboss.32', { v1: esc(S.name), v2: pctTxt(def.drop.imm), v3: immIds(def).map(card).join(''), v4: slotTxt(def), where, v5: tt('play/dboss.40', { IMM_PITY, v1: pityOf(G.pd, def) }) + S.tiers.map(t => `<i class="eqtier">${esc(tierTxt(t))}</i>`).join('') });
 }
+/** 같은 불멸 세트 던전을 깨고도 불멸이 안 나온 횟수 (12/25 천장) */
+const pityOf = (/** @type {SaveData} */ pd, def) => (dbOf(pd).pity || {})[immSet(def).imm] || 0;
+/** 이번 클리어의 난수: 천장이면 0(= 불멸 확정). 굴린 뒤 dbossPity 로 기록 */
+export const dbossRand = (/** @type {SaveData} */ pd, def) => pityOf(pd, def) >= IMM_PITY ? 0 : Math.random();
+export function dbossPity(/** @type {SaveData} */ pd, def, got) { const d = dbOf(pd), k = immSet(def).imm; d.pity = d.pity || {}; d.pity[k] = got && ITEMS[got].rar === 6 ? 0 : (d.pity[k] || 0) + 1; }
 const pctTxt = p => (Math.round(p * 1000) / 10).toString();
 
 /** 클리어 보상 장비 굴리기 (12/10 사용자 「드롭률이 너무 높아」: 처음 클리어 전설 확정 없앰). r = 0~1 난수 */
 export function dbossRoll(pd, id, r) {
-  const def = DUNGEONS[id], pick = L => { const nw = L.filter(k => !ownsDef(pd, k)); const P = nw.length ? nw : L; return P[Math.floor(Math.random() * P.length)]; };
-  const im = def.drop.imm && immIds(def).length ? def.drop.imm : 0;
+  const def = DUNGEONS[id], pick = L0 => { const L = L0.filter(k => !ITEMS[k].bori || pd.boriJoined), nw = L.filter(k => !ownsDef(pd, k)); const P = nw.length ? nw : L; return P[Math.floor(Math.random() * P.length)]; };
+  const im = def.drop.imm;
   if (r < im) return pick(immIds(def));
   r -= im;
   if (r < def.drop.myth) return pick(mythIds(def));
@@ -96,8 +99,8 @@ export function dbossInfo(id) {
     + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time / 60, v5: (def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '') + (def.stat.pct ? `<li>${tt('play/dboss.27', { p: Math.round(def.stat.pct * 100) })}</li>` : '') })
     + tt('play/dboss.2', { v1: def.reward.gold.toLocaleString(), stones: def.reward.stones, first: def.reward.first, v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) })
     + (ULT_LV[id] ? tt('play/dboss.37', { v1: ULT_LV[id], v2: ULT_LV[id] >= 2 ? tt('play/dboss.35') : '', v3: ULT_LV[id] >= 3 ? tt('play/dboss.36') : '' }) : '')
-    + `<div class="dbsec"><b>${esc(S.name)}</b><div class="dbitems">${S.ids.map(card).join('')}</div>${S.tierTxt.map(t => `<i class="eqtier">${esc(t)}</i>`).join('')}</div>`
-    + (def.drop.imm && immIds(def).length ? immSecHtml(def, card) : '')
+    + `<div class="dbsec"><b>${esc(S.name)}</b><div class="dbitems">${S.ids.map(card).join('')}</div>${S.tiers.map(t => `<i class="eqtier">${esc(tierTxt(t))}</i>`).join('')}</div>`
+    + immSecHtml(def, card)
     + `<p class="dbrec">${clr ? tt('play/dboss.3', { clr }) : tt('play/dboss.4')}</p>`
     + `<button class="btn pk dbgo" data-db="go"${lvOk && chOk && left ? '' : ' disabled'}>${!lvOk ? tt('play/dboss.5', { lv: def.lv }) : !chOk ? tt('play/dboss.24', { ch: def.chNeed }) : left ? tt('play/dboss.6', { left }) : tt('play/dboss.7')}</button>`
     + (G.plaza && G.plaza.ok && lvOk && chOk && left ? tt('play/dboss.33') : '');
@@ -165,10 +168,10 @@ export function dbossEnd(win, why) {
     const gold = def.reward.gold + dbossSweep(); // 12/24 보스·부하가 떨어뜨린 것까지 전부 (예전엔 전투가 바로 끝나서 땅에 떨어진 골드·음식이 사라졌음)
     const rw = [{ kind: 'gold', amount: gold }, { kind: 'stones', amount: def.reward.stones + (first ? def.reward.first : 0) }];
     pd.gold += gold; pd.stones = (pd.stones || 0) + rw[1].amount;
-    const got = dbossRoll(pd, V.id, Math.random()); let gotHtml = '';
+    const got = dbossRoll(pd, V.id, dbossRand(pd, def)); dbossPity(pd, def, got); let gotHtml = '';
     if (got && ITEMS[got].rar === 6) { G.shake = 14; toast(tt('play/dboss.29', { name: ITEMS[got].name }), 'item r6'); }
     if (got) { const out = giveItem(got); gotHtml = `<div class="dbgot r${ITEMS[got].rar}"><img src="${itemURL(got)}" alt=""><b>${esc(ITEMS[got].name)}</b><small>${out === 'new' ? tt('play/dboss.13') : out === 'keep' ? tt('play/dboss.14') : tt('play/dboss.15')}</small></div>`; }
-    else gotHtml = def.drop.imm ? tt('play/dboss.30', { v1: pctTxt(def.drop.imm), v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) }) : tt('play/dboss.16', { v1: Math.round(def.drop.myth * 100), v2: Math.round(def.drop.leg * 100) });
+    else gotHtml = tt('play/dboss.30', { v1: pctTxt(def.drop.imm), v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) });
     body = tt('play/dboss.22', { used, v1: first ? tt('play/dboss.17') : '', gotHtml, v2: rewardCards(rw, true) });
     if (mates.length) body += tt('play/dboss.34', { v1: mates.map(esc).join(', ') });
     sfx('lvl'); G.shake = 8; calcStats(); saveGame(); dbossCoins(def.reward.gold, gold);

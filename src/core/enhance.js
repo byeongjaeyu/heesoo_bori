@@ -6,6 +6,7 @@
 import { emit } from './events.js';
 import { BSLOTS, ITEMS, defOf } from './data.js';
 import { JOBS } from './job.js';
+import { refLineN } from './refine.js';
 import { RULES } from './rules.js';
 import { G } from './state.js';
 import { ILV_NEED, saveGame } from './save.js';
@@ -150,4 +151,27 @@ export function mergeDo(/** @type {SaveData} */ pd, id) {
   pd.ilv[m.target] = (pd.ilv[m.target] || 0) + Math.floor(e / ILV_NEED); pd.iexp[m.target] = e % ILV_NEED;
   if (G.pd === pd) calcStats();
   return m;
+}
+
+// ---------- 강화 물려주기 (12/25 템 개편) — 새 장비를 먹어도 강화가 아까워서 못 갈아타던 것 ----------
+// 지금 낀 장비의 강화·장비 레벨·재련 옵션을 같은 부위 다른 장비로 그대로 옮기고, 원래 장비는 +0 이 됨. 받는 장비의 등급 한도까지만.
+// 값은 다시 강화하는 것보다 훨씬 싸게(+25 골드 500만·강화석 1,000개 / +30 골드 3,000만·강화석 3,000개). 운명 장비는 귀속이라 못 넘김.
+// 서버 세이브 검사(hb_save_push)는 다른 장비에서 내려간 단계만큼 강화 비용을 빼 줌.
+const XFER = { gold: 200000, stones: 40, brkGold: 5000000, brkStones: 400, min: 5 };
+/** 물려주기 계획 { from, to, en, gold, stones, ok } — 못 하면 null. to = 받을 장비 키(가방), 주는 쪽은 같은 부위에 낀 장비 */
+export function xferPlan(/** @type {SaveData} */ pd, to) {
+  const it = ITEMS[to]; if (!it || it.start || it.quest || !pd.inv[to]) return null;
+  const from = it.bori ? (pd.beq || {})[it.slot] : pd.eq[it.slot]; if (!from || from === to || isFate(pd, from)) return null;
+  const E = pd.enh || {}, en = Math.min(E[from] || 0, enhTop(to)); if (en < XFER.min || en <= (E[to] || 0)) return null;
+  const b = Math.min(en, ENH_MAX), x = en - b, gold = b * XFER.gold + x * XFER.brkGold, stones = b * XFER.stones + x * XFER.brkStones;
+  return { from, to, en, gold, stones, ok: pd.gold >= gold && (pd.stones || 0) >= stones };
+}
+/** 물려주고 받은 장비를 바로 낌 */
+export function xferDo(/** @type {SaveData} */ pd, to) {
+  const P = xferPlan(pd, to); if (!P || !P.ok) return null; const it = ITEMS[to], { from } = P;
+  pd.gold -= P.gold; pd.stones = (pd.stones || 0) - P.stones; pd.enh = pd.enh || {}; pd.enh[to] = P.en; delete pd.enh[from];
+  pd.ilv = pd.ilv || {}; pd.iexp = pd.iexp || {}; if ((pd.ilv[from] || 0) > (pd.ilv[to] || 0)) for (const m of [pd.ilv, pd.iexp]) { const a = m[from] || 0, b = m[to] || 0; m[to] = a; m[from] = b; } // 장비 레벨은 높은 쪽이 받는 장비로
+  const R = pd.ref = pd.ref || {}, A = R[from]; if (A && A.lines && A.lines.length) { const n = refLineN(it), more = ((R[to] || {}).lines || []).slice(A.lines.length); R[to] = Object.assign({}, A, { lines: A.lines.concat(more).slice(0, n) }); delete R[from]; }
+  if (it.bori) pd.beq[it.slot] = to; else /** @type {any} */ (pd.eq)[it.slot] = to;
+  if (pd.nk) delete pd.nk[to]; calcStats(); saveGame(); return P;
 }

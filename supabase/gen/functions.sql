@@ -168,7 +168,7 @@ CREATE OR REPLACE FUNCTION public.hb_auc_npc_tick()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare c jsonb := '{"perDay":5000,"lot":[100,600],"price":[9000,18000],"start":[0.5,0.8],"hours":[12,24]}'::jsonb; cg jsonb := '{"leg":6,"myth":1,"imm":0.3,"perBuyer":2,"price":{"3":[2000000,5000000],"4":[20000000,50000000],"6":[200000000,500000000]},"pool":{"3":["handbag","pan","lightstick","cap_gold","longpad","skates","toy_bone","clutch","b_jump","toy_duck","lens_violet","glove_bat"],"4":["goldpan","cap_rainbow","goosepad","airshoes","limitbag","b_xmas","toy_goldbone","lens_heart","glove_lace"],"6":["pv_ring","pv_dress","pv_tiara","pv_heel","pv_bag","pv_lens","pv_glove"]},"start":[0.5,0.8],"hours":[12,24]}'::jsonb; kst timestamp := now() at time zone 'Asia/Seoul'; posted int; q int; per int; buy bigint; n int := 0;
+declare c jsonb := '{"perDay":5000,"lot":[100,600],"price":[9000,18000],"start":[0.5,0.8],"hours":[12,24]}'::jsonb; cg jsonb := '{"leg":6,"myth":1,"imm":0.5,"perBuyer":2,"price":{"3":[2000000,5000000],"4":[20000000,50000000],"6":[200000000,500000000]},"pool":{"3":["handbag","pan","lightstick","cap_gold","longpad","skates","toy_bone","clutch","b_jump","toy_duck","lens_violet","glove_bat"],"4":["goldpan","cap_rainbow","goosepad","airshoes","limitbag","b_xmas","toy_goldbone","lens_heart","glove_lace"],"6":["fd_rose","fd_ribbon","fd_dress","fd_shoes","fd_bag","fd_lens","fd_glove","fd_bori","fd_toy","pv_ring","pv_dress","pv_tiara","pv_heel","pv_bag","pv_lens","pv_glove","pv_bori","pv_toy","bn_cane","bn_pin","bn_cardi","bn_shoes","bn_bag","bn_lens","bn_glove","bn_bori","bn_toy"]},"start":[0.5,0.8],"hours":[12,24]}'::jsonb; kst timestamp := now() at time zone 'Asia/Seoul'; posted int; q int; per int; buy bigint; n int := 0;
   rr int; have int; want int; pool jsonb; did text; sl text;
   pre text[] := array['낚시왕', '보리', '월척', '에버랜드', '사직', '강화', '새신부', '멘헤라', '야근', '퇴근', '응원', '감성', '딸기', '말랑', '초코', '고양이'];
   suf text[] := array['희수', '언니', '보리맘', '장인', '러버', '덕후', '요정', '공주', '대장', '마스터'];
@@ -542,6 +542,17 @@ begin
         cG := cG + floor(140 * (power(1.3::numeric, nv) - power(1.3::numeric, pv)) / (1.3 - 1));
         for lv in greatest(pv, 25) .. nv - 1 loop cS := cS + coalesce((array[1000, 1500, 2000, 2500, 3000])[lv - 24], 0); end loop;
       end loop;
+      -- 강화 물려주기(12/25): 다른 장비에서 내려간 단계만큼은 이미 치른 값이라 뺌 (받은 장비가 오른 만큼 준 장비가 내려감)
+      if why is null and prev.data is not null and (cG > 0 or cS > 0) then
+        for e in select x.key, x.value from jsonb_each(coalesce(prev.data -> 'enh', '{}'::jsonb)) x where jsonb_typeof(x.value) = 'number' loop
+          pv := least(30, floor(e.value::text::numeric));
+          nv := case when jsonb_typeof(p_data -> 'enh' -> e.key) = 'number' then floor((p_data -> 'enh' ->> e.key)::numeric) else 0 end;
+          continue when nv >= pv;
+          cG := cG - floor(140 * (power(1.3::numeric, pv) - power(1.3::numeric, nv)) / (1.3 - 1));
+          for lv in greatest(nv, 25) .. pv - 1 loop cS := cS - coalesce((array[1000, 1500, 2000, 2500, 3000])[lv - 24], 0); end loop;
+        end loop;
+        cG := greatest(0, cG); cS := greatest(0, cS);
+      end if;
     end if;
     if why is null and prev.data is not null then
       h := least(24, greatest(0, extract(epoch from (now() - prev.updated_at)) / 3600));

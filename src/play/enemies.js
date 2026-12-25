@@ -11,7 +11,8 @@ import { CHAPTERS, DUNGEONS } from '../core/chapter.js';
 import { FIRST_MON, novice } from '../core/novice.js';
 import { G } from '../core/state.js';
 import { addText, bubble, burst, collide, hurtPlayer, moveAway, moveToward, wander } from './player.js';
-import { DROP_MUL, killStones, loopMul, rollDrop } from '../core/loop.js';
+import { DROP_MUL, killStones, loopMul } from '../core/loop.js';
+import { rollLoot, rollSky } from '../core/loot.js';
 import { spawnDrop } from './drops.js';
 import { CARD, cardKill } from '../core/card.js';
 import { calcStats } from '../core/items.js';
@@ -92,18 +93,19 @@ export function killEnemy(e) {
   if (G.walk) { sfx('pop'); walkKill(e); return; } // 보리 산책: 골드·경험치·드롭은 산책이 끝날 때 한 번에
   { const r = cardKill(G.pd, e.type, e.elite ? CARD.elite : 1); if (r) { if (r.up) calcStats(); emit('card', r, e); } } // 몬스터 카드
   const LM = loopMul(), em = e.elite ? 1 : 0, RW = infWaveMul().rew;
-  sfx('pop'); gainXp(Math.round(e.m.xp * LM.xp * (em ? 3 : 1) * RW * boostMul(G.pd, 'x')));
+  sfx('pop'); gainXp(Math.round(e.m.xp * LM.xp * (em ? 3 : 1) * RW * boostMul(G.pd, 'x') * (G.st.xpMul || 1)));
   const gold = Math.round(randi(e.m.gold[0], e.m.gold[1]) * G.st.goldMul * LM.gold * (em ? 4 : 1) * RW);
   if (em) { addText(e.x, e.y - e.h - 8, tt('play/enemies.2'), 'crit'); G.shake = 3; }
   if (gold > 0) { const n = Math.min(e.boss ? 12 : 4, Math.max(1, Math.ceil(gold / 6))); let left = gold; for (let i = 0; i < n; i++) { const a = i === n - 1 ? left : Math.floor(gold / n); left -= a; spawnDrop('gold', null, a, e.x, e.y); } }
   { const ns = killStones(e, LM.L); // 보스는 바로 지급(보스 타워는 처치 즉시 끝나서 땅에 떨어진 건 못 주움)
     if (ns > 0 && e.boss) { G.pd.stones = (G.pd.stones || 0) + ns; addText(e.x, e.y - e.h - 18, tt('play/enemies.3') + ns, 'mana'); } else if (ns > 0) spawnDrop('stone', null, ns, e.x, e.y); }
-  if (e.boss) { spawnDrop('food', 'eel', 1, e.x, e.y); if (G.zone >= 1) spawnDrop('food', G.zone % 2 ? 'banhmi' : 'jjukkumi', 1, e.x, e.y); for (let i = 0; i < 3; i++) spawnDrop('food', rollFood(), 1, e.x, e.y); if (!G.inf) for (const id of (e.m.drops || [])) spawnDrop('item', id, 1, e.x, e.y); { const id = rollDrop(DROP_MUL.boss); if (id) spawnDrop('item', id, 1, e.x, e.y); } }
+  if (e.boss) { spawnDrop('food', 'eel', 1, e.x, e.y); if (G.zone >= 1) spawnDrop('food', G.zone % 2 ? 'banhmi' : 'jjukkumi', 1, e.x, e.y); for (let i = 0; i < 3; i++) spawnDrop('food', rollFood(), 1, e.x, e.y); if (!G.inf) for (const id of (e.m.drops || [])) spawnDrop('item', id, 1, e.x, e.y); lootDrop(rollLoot(DROP_MUL.boss), e); if (!G.inf && !G.tower && !G.dboss && !G.raid) { const id = rollSky(G.zone); if (id) lootDrop({ id }, e); } }
   else {
     if (Math.random() < 0.14) spawnDrop('food', rollFood(), 1, e.x, e.y);
     if (em) spawnDrop('food', rollFood(), 1, e.x, e.y);
-    { const id = rollDrop(em ? DROP_MUL.elite : DROP_MUL.normal); if (id) spawnDrop('item', id, 1, e.x, e.y); }
+    lootDrop(rollLoot(em ? DROP_MUL.elite : DROP_MUL.normal), e);
   }
   if (G.inf) infKill(e); else if (e.boss) onBossDefeated(e); else if (!G.bossSpawned) G.zoneKills++;
 }
+const lootDrop = (l, e) => { if (l) spawnDrop(l.stone ? 'stone' : 'item', l.id || null, l.stone || 1, e.x, e.y); };
 const rollFood = () => wpick(FOOD_ORDER.map(id => [id, FOODS[id].w]));

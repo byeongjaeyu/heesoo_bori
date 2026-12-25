@@ -102,7 +102,7 @@ regDungeon({
   stat: { hp: 46000000, atk: 2200, def: 140, pct: 0.06 }, // 12/14 공격은 최대 HP 비례 (한 대 = 6%)
   reward: { gold: 1500000, stones: 180, first: 600 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
-  drop: { myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.01, myth: 0.02, leg: 0.06 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js
   story: DG3_STORY,
   mons: {
     bullpen: { name: tt('chapters/dg3.26'), spr: 'bullpen', scale: 3.4, crown: 1, hp: 46000000, atk: 2200, def: 140, spd: 36, xp: 260000, gold: [30000, 36000], r: 26, ai: 'bullpen', boss: 1, col: '#f7f3ea', drops: [] }
@@ -119,7 +119,5 @@ regDungeon({
   },
   book: { k: 'dg_ball', name: tt('chapters/dg3.44'), txt: tt('chapters/dg3.45'), mul: 1.06 },
   eqSets: [{ k: 'wo_set', name: tt('chapters/dg3.46'), ids: ['wo_bat', 'wo_jacket', 'wo_helmet', 'wo_cleat', 'wo_bag', 'wo_lens', 'wo_glove'],
-    tiers: [[2, { atk: 0.08 }], [3, { def: 0.12 }], [5, { cd: 0.35, boss: 0.2 }], [7, { atk: 0.14, hp: 0.14, boss: 0.2 }]],
-    tierTxt: [tt('chapters/dg3.47'), tt('chapters/dg3.48'), tt('chapters/dg3.49'), tt('chapters/dg3.50')],
-    txt: tt('chapters/dg3.51') }]
+    tiers: [[2, { atk: 0.08 }], [3, { def: 0.12 }], [4, { crit: 0.04 }], [5, { cd: 0.35, boss: 0.2 }], [7, { atk: 0.14, hp: 0.14, boss: 0.2 }]] }]
 });

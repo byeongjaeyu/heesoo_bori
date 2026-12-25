@@ -89,7 +89,7 @@ regDungeon({
   stat: { hp: 185000000, atk: 6000, def: 380, pct: 0.12 },
   reward: { gold: 7000000, stones: 540, first: 1800 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (불멸 없음) */
-  drop: { myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js
   story: DG9_STORY,
   mons: {
     bathking: { name: tt('chapters/dg9.28'), spr: 'bathtub', scale: 3.0, crown: 1, hp: 185000000, atk: 6000, def: 380, spd: 36, xp: 900000, gold: [88000, 105000], r: 27, ai: 'bathking', boss: 1, col: '#9fe8ff', drops: [] }
@@ -106,7 +106,5 @@ regDungeon({
   },
   book: { k: 'dg_bath', name: tt('chapters/dg9.46'), txt: tt('chapters/dg9.47'), mul: 1.12 },
   eqSets: [{ k: 'bt_set', name: tt('chapters/dg9.48'), ids: ['bt_shower', 'bt_rain', 'bt_towel', 'bt_slip', 'bt_basket', 'bt_lens', 'bt_glove'],
-    tiers: [[2, { atk: 0.14 }], [3, { def: 0.24 }], [5, { cd: 0.65, boss: 0.34 }], [7, { atk: 0.26, hp: 0.26, boss: 0.34 }]],
-    tierTxt: [tt('chapters/dg9.49'), tt('chapters/dg9.50'), tt('chapters/dg9.51'), tt('chapters/dg9.52')],
-    txt: tt('chapters/dg9.53') }]
+    tiers: [[2, { atk: 0.14 }], [3, { def: 0.24 }], [4, { cdr: 0.05, hp: 0.06 }], [5, { cd: 0.65, boss: 0.34 }], [7, { atk: 0.26, hp: 0.26, boss: 0.34 }]] }]
 });

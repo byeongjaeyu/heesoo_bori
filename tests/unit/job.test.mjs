@@ -79,7 +79,7 @@ describe('전직', () => {
   test('낚시왕: 보스 피해 +15%, 직업 칸으로 공격 +20%·드롭 +30%', () => {
     const pd = lv50({ inv: { fist: 1, net: 1, vest: 1 } }); Object.assign(pd.eq, { weapon: 'net', armor: 'vest' });
     const b = stat(pd); const a0 = b.atk, bm = b.bossMul; g.jobSet(pd, 'fish'); const st = stat(pd);
-    expect(st.bossMul).toBeCloseTo(bm + 0.15); expect(st.atk).toBeGreaterThanOrEqual(Math.round(a0 * 1.2)); expect(st.dropMul).toBeCloseTo(1.3);
+    expect(st.bossMul).toBeCloseTo(bm + 0.15); expect(st.atk).toBeGreaterThanOrEqual(Math.round(a0 * 1.2)); expect(st.dropMul).toBeCloseTo(b.dropMul * 1.3); expect(b.dropMul).toBeCloseTo(1.05); // 바다낚시 세트 2개 = 드롭 +5% (12/25)
   });
   test('대표 장비 보정: 같은 강화면 대표 장비가 초월 장비보다 세짐 (직업이 맞을 때만)', () => {
     const top = { weapon: 'starstick', hat: 'cap_tiara', armor: 'aurorapad', shoes: 'wingshoes', bag: 'aurorabag' };

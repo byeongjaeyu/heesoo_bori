@@ -126,7 +126,7 @@ interface SaveData {
   /** 물약(음식) 먹는 기준 (12/9 게시판 8·9번): HP 몇 % 아래에서 먹을지(30~70, 기본 50) · 고르는 방식 save 아껴 먹기 / best 좋은 것부터 */
   potHp?: number;
   potMode?: 'save' | 'best';
-  dboss?: { day?: string; t?: Record<string, number>; clr?: Record<string, number>; seen?: Record<string, number> };
+  dboss?: { day?: string; t?: Record<string, number>; clr?: Record<string, number>; seen?: Record<string, number>; pity?: Record<string, number> };
 
   /** 각성 단계 (Lv50 이후) */
   aw?: number;
@@ -169,8 +169,12 @@ interface ItemDef {
   name: string;
   /** 0 일반 · 1 희귀 · 2 영웅 · 3 전설 · 4 신화 · 5 초월 · 6 불멸(12/15, 4번 던전부터) */
   rar: number;
-  /** 불멸 장비: 착용 세트에서 이 장비(원래 세트 조각) 자리로 셈 */
-  base?: string;
+  /** 초월 하늘 세트 (12/25: 'star' 별똥별 · 'fire' 불꽃놀이 — 오로라는 예전 장비라 표시 없음) */
+  sky?: string;
+  /** 불멸 부부 세트 ('fd' 첫 데이트 · 'pv' 평생 서약 · 'bn' 백년해로) */
+  ims?: string;
+  /** 옷 무늬 (hee2 — star·fire·heart·gold) */
+  pt?: string;
   tier?: number;
   price?: number;
   desc?: string;

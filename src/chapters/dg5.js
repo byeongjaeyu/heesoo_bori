@@ -95,7 +95,7 @@ regDungeon({
   stat: { hp: 90000000, atk: 3600, def: 220, pct: 0.08 },
   reward: { gold: 3000000, stones: 300, first: 1000 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
-  drop: { imm: 0.02, myth: 0.01, leg: 0.04 }, // 불멸 2% (12/25 사용자, 예전 0.5%). (4번 < 5번 < 6번)
+  drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js
   story: DG5_STORY,
   mons: {
     snorer: { name: tt('chapters/dg5.26'), spr: 'snorer', scale: 3.4, crown: 1, hp: 90000000, atk: 3600, def: 220, spd: 32, xp: 500000, gold: [50000, 60000], r: 27, ai: 'snorer', boss: 1, col: '#b9a8ff', drops: [] }
@@ -111,13 +111,11 @@ regDungeon({
     sn_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg5.42'), rar: 3, atk: 31, def: 15, aspd: 0.095, color: '#b9a8ff', icon: 'glove', tier: 4, desc: tt('chapters/dg5.43') },
     // 불멸 (12/15): 4번 던전 불멸보다 셈
     // 불멸 「평생 서약」 세트: 5번 던전 = 모자·장갑·렌즈
-    pv_tiara: { slot: 'hat', name: tt('chapters/dg5.52'), rar: 6, ims: 'pv', def: 26, mp: 160, crit: 0.1, color: '#fffaf0', icon: 'veil', tier: 8, desc: tt('chapters/dg5.53') },
-    pv_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg5.54'), rar: 6, ims: 'pv', atk: 52, def: 24, aspd: 0.15, color: '#fff6e0', icon: 'glove', tier: 8, desc: tt('chapters/dg5.55') },
-    pv_lens: { slot: 'lens', acc: 1, name: tt('chapters/dg5.56'), rar: 6, ims: 'pv', atk: 27, crit: 0.1, hp: 200, cd: 0.38, color: '#ffc8e8', icon: 'lens', tier: 8, desc: tt('chapters/dg5.57') }
+    pv_tiara: { slot: 'hat', name: tt('chapters/dg5.52'), rar: 6, ims: 'pv', def: 38, mp: 255, crit: 0.115, color: '#fffaf0', icon: 'veil', tier: 8, desc: tt('chapters/dg5.53') },
+    pv_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg5.54'), rar: 6, ims: 'pv', atk: 72, def: 32, aspd: 0.18, color: '#fff6e0', icon: 'glove', tier: 8, desc: tt('chapters/dg5.55') },
+    pv_lens: { slot: 'lens', acc: 1, name: tt('chapters/dg5.56'), rar: 6, ims: 'pv', atk: 35, crit: 0.115, hp: 278, cd: 0.52, color: '#ffc8e8', icon: 'lens', tier: 8, desc: tt('chapters/dg5.57') }
   },
   book: { k: 'dg_snore', name: tt('chapters/dg5.44'), txt: tt('chapters/dg5.45'), mul: 1.08 },
   eqSets: [{ k: 'sn_set', name: tt('chapters/dg5.46'), ids: ['sn_pillow', 'sn_pajama', 'sn_cap', 'sn_slipper', 'sn_bag', 'sn_lens', 'sn_glove'],
-    tiers: [[2, { atk: 0.1 }], [3, { def: 0.16 }], [5, { cd: 0.45, boss: 0.25 }], [7, { atk: 0.18, hp: 0.18, boss: 0.25 }]],
-    tierTxt: [tt('chapters/dg5.47'), tt('chapters/dg5.48'), tt('chapters/dg5.49'), tt('chapters/dg5.50')],
-    txt: tt('chapters/dg5.51') }]
+    tiers: [[2, { atk: 0.1 }], [3, { def: 0.16 }], [4, { regen: 0.02 }], [5, { cd: 0.45, boss: 0.25 }], [7, { atk: 0.18, hp: 0.18, boss: 0.25 }]] }]
 });

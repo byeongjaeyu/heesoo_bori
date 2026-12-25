@@ -176,9 +176,9 @@ export function jobApply(pd, st) {
   if (j === 'dev') { st.skillMul += 0.15; st.atk *= 1.2; } // 12/15 사용자: 맥북뿐 아니라 무기 전부(불멸 무기 껴도) 공격 ×1.2
   else if (j === 'career') { st.goldMul *= 1.2; st.rateMul = 1.2; st.pierce = 3; st.crit += 0.05; st.cdMul = (st.cdMul || 1) * JOB_BAL.careerCd; st.weapon = cardWeapon(st.weapon); } // 어떤 무기든 명함 투척 · 스킬 쿨타임 -20%
   else if (j === 'cheer') { st.boriMul += 0.2; st.buddyMul = 1.3; st.atk *= 1 + 0.04 * n; }
-  else if (j === 'bride') { const m = 1 + 0.07 * n; st.hp *= 1.15 * m; st.def *= 1.1 * m; st.atk *= JOB_BAL.brideAtk; st.bossCut = JOB_BAL.brideCut; if (n >= 3) { st.regen = 0.03; st.boriMul += 0.1; } }
+  else if (j === 'bride') { const m = 1 + 0.07 * n; st.hp *= 1.15 * m; st.def *= 1.1 * m; st.atk *= JOB_BAL.brideAtk; st.bossCut = JOB_BAL.brideCut; if (n >= 3) { st.regen = (st.regen || 0) + 0.03; st.boriMul += 0.1; } }
   else if (j === 'mind') { st.stunMul = 1.3; st.stunBoss = JOB_BAL.mindBoss; st.stunDmg = JOB_BAL.mindDmg; st.atk *= JOB_BAL.mindAtk; } // 기절 시간·보스 기절·기절한 적 피해 (play/player.js dealDamage)
-  else if (j === 'fish') { st.bossMul += 0.15; st.atk *= 1 + 0.04 * n; st.dropMul = 1 + 0.06 * n; }
+  else if (j === 'fish') { st.bossMul += 0.15; st.atk *= 1 + 0.04 * n; st.dropMul = (st.dropMul || 1) * (1 + 0.06 * n); }
   st.atk = Math.round(st.atk); st.def = Math.round(st.def); st.hp = Math.round(st.hp);
 }
 /** 새신부 회복 (5초마다 최대 HP 3%) */
@@ -186,7 +186,7 @@ export function jobTick(dt) {
   const P = G.P, st = G.st; if (!P || !st || !st.regen || P.hp <= 0 || (P.hp >= st.hp && P.mp >= st.mp)) { if (P) P.regT = 0; return; }
   P.regT = (P.regT || 0) + dt; if (P.regT < 5) return; P.regT = 0;
   if (P.hp < st.hp) { const h = Math.max(1, Math.round(st.hp * st.regen * healK())); P.hp = Math.min(st.hp, P.hp + h); emit('text', P.x, P.y - 30, '+' + h, 'heal'); }
-  if (JOB_BAL.brideMp && P.mp < st.mp) P.mp = Math.min(st.mp, P.mp + st.mp * JOB_BAL.brideMp); // 12/21: MP 도 (HP 가 늘 높아서 음식을 덜 먹으니 스킬을 덜 쓰던 문제)
+  if (JOB_BAL.brideMp && P.mp < st.mp && jobOf(G.pd) === 'bride') P.mp = Math.min(st.mp, P.mp + st.mp * JOB_BAL.brideMp); // 12/21: MP 도 (HP 가 늘 높아서 음식을 덜 먹으니 스킬을 덜 쓰던 문제)
 }
 export function jobCanPay(pd) { if (JOB_BETA.free) return true; return (pd.stones || 0) >= JOB_COST.stones && (pd.gold || 0) >= JOB_COST.gold; }
 /** 전직 (첫 번째는 무료) */

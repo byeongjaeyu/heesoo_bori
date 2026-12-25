@@ -96,7 +96,7 @@ regDungeon({
   stat: { hp: 130000000, atk: 4800, def: 300, pct: 0.1 },
   reward: { gold: 5000000, stones: 420, first: 1400 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (불멸 없음) */
-  drop: { myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js
   story: DG7_STORY,
   mons: {
     robovac: { name: tt('chapters/dg7.30'), spr: 'robovac', scale: 3.4, crown: 1, hp: 130000000, atk: 4800, def: 300, spd: 36, xp: 700000, gold: [70000, 84000], r: 27, ai: 'robovac', boss: 1, col: '#9fe8ff', drops: [] }
@@ -113,7 +113,5 @@ regDungeon({
   },
   book: { k: 'dg_robo', name: tt('chapters/dg7.48'), txt: tt('chapters/dg7.49'), mul: 1.1 },
   eqSets: [{ k: 'rb_set', name: tt('chapters/dg7.50'), ids: ['rb_mop', 'rb_robe', 'rb_roll', 'rb_socks', 'rb_basket', 'rb_lens', 'rb_glove'],
-    tiers: [[2, { atk: 0.12 }], [3, { def: 0.2 }], [5, { cd: 0.55, boss: 0.3 }], [7, { atk: 0.22, hp: 0.22, boss: 0.3 }]],
-    tierTxt: [tt('chapters/dg7.51'), tt('chapters/dg7.52'), tt('chapters/dg7.53'), tt('chapters/dg7.54')],
-    txt: tt('chapters/dg7.55') }]
+    tiers: [[2, { atk: 0.12 }], [3, { def: 0.2 }], [4, { aspd: 0.06 }], [5, { cd: 0.55, boss: 0.3 }], [7, { atk: 0.22, hp: 0.22, boss: 0.3 }]] }]
 });

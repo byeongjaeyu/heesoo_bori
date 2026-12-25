@@ -56,9 +56,19 @@ export function visEq(pd) {
   const e = /** @type {Record<HeroSlot, ItemId> & { cos?: string }} */ (visEqRaw(pd)), k = cosOn(pd, 'h'); if (k) e.cos = k;
   return e;
 }
+/** 지금 낀 장비 이름들 (세트 개수 세기용) */
+export const wornSet = (/** @type {SaveData} */ pd) => new Set([...SLOTS.map(sl => defOf(pd.eq[sl])), ...BSLOTS.map(sl => pd.beq && pd.beq[sl] ? defOf(pd.beq[sl]) : '')]);
 /** 착용 세트: 지금 끼고 있는 개수 */
-/** 착용 세트 조각 수 — 불멸 장비(`base`)는 원래 세트 조각 자리로 같이 셈 (12/15) */
-export function eqSetN(pd, S) { const b = k => { const d = defOf(k), it = ITEMS[d]; return it && it.base || d; }; const on = new Set([...SLOTS.map(sl => b(pd.eq[sl])), ...BSLOTS.map(sl => pd.beq && pd.beq[sl] ? b(pd.beq[sl]) : '')]); return S.ids.filter(id => on.has(id)).length; }
+export function eqSetN(pd, S, on = wornSet(pd)) { let n = 0; for (const id of S.ids) if (on.has(id)) n++; return n; }
+/** 세트 효과 이름 (12/25): 표에 적는 키 → 화면 글. 세트 표(tiers)는 [개수, { 키: 값 }] */
+const SET_FX = /** @type {Record<string, (v: number) => string>} */ ({
+  atk: v => tt('core/items.5', { v1: v }), def: v => tt('core/items.6', { v1: v }), hp: v => tt('core/items.7', { v1: v }), crit: v => tt('core/items.8', { v1: v }), cd: v => tt('core/items.9', { v1: v }), boss: v => tt('core/items.10', { v1: v }),
+  skill: v => tt('core/items.11', { v1: v }), aspd: v => tt('core/items.12', { v1: v }), spd: v => tt('core/items.13', { v1: v }), cdr: v => tt('core/items.14', { v1: v }), bori: v => tt('core/items.15', { v1: v }),
+  gold: v => tt('core/items.16', { v1: v }), drop: v => tt('core/items.17', { v1: v }), xp: v => tt('core/items.18', { v1: v }), regen: v => tt('core/items.19', { v1: v })
+});
+/** 세트 단계 한 줄: 「4개: 공격 +10%」 */
+export const tierTxt = ([n, m]) => tt('core/items.20', { n, v1: Object.keys(m).map(k => SET_FX[k](Math.round(m[k] * 1000) / 10)).join(' · ') });
+for (const S of EQ_SETS) S.tierTxt = S.tiers.map(tierTxt); // V2 판(src-v2)이 S.tierTxt 를 그대로 읽음 — 새 세트는 이 파일보다 앞(ORDER)에서 등록할 것
 export const hairPal = k => HAIRS.find(h => h.k === k) || HAIRS[0];
 /** 헤어 색 해금 여부 */
 export function hairOk(pd, h) {
@@ -113,23 +123,25 @@ export function calcStats() {
   const bk = bookStats(pd); st.book = bk.n;
   st.hp += BOOK_PER_HP * bk.n + (bk.done.r0 ? 80 : 0); if (bk.done.r1) st.atk += 12; if (bk.done.r2) st.def += 12; if (bk.done.r3) st.crit += 0.03;
   for (const s of BOOK_SETS) if (s.mul && bk.done[s.k]) { st.atk *= s.mul; st.def *= s.mul; } if (bk.done.r4) st.atk *= 1.05; if (bk.done.r5) { st.atk *= 1.05; st.def *= 1.05; st.hp *= 1.05; } st.hp = Math.round(st.hp);
-  for (const S of EQ_SETS) if (!S.tiers && eqSetN(pd, S) >= S.ids.length) { const m = S.mul; st.atk *= m.atk || 1; st.def *= m.def || 1; st.hp = Math.round(st.hp * (m.hp || 1)); }
   if (G.P && G.P.buffs) { let ba = 0, bc = 0; for (const k in G.P.buffs) { ba += G.P.buffs[k].atk || 0; bc += G.P.buffs[k].crit || 0; } st.atk *= 1 + ba; st.crit += bc; }
   // 재련 추가 옵션
   { const R = refSum(pd); st.atk *= 1 + (R.atkP || 0) / 100; st.def *= 1 + (R.defP || 0) / 100; st.hp = Math.round(st.hp * (1 + (R.hpP || 0) / 100)); st.crit += (R.crit || 0) / 100; st.critMul += (R.critD || 0) / 100;
     st.spd *= 1 + (R.spdP || 0) / 100; st.goldMul *= (1 + (R.goldP || 0) / 100) * boostMul(pd, 'g'); st.bossMul = 1 + (R.bossP || 0) / 100; }
-  // 단계 세트 (보스 던전 장비): 끼고 있는 개수마다 단계별 효과 (공격·방어·HP %, 치명 피해 cd, 보스 피해 boss, 치명 crit)
-  for (const S of EQ_SETS) if (S.tiers) { const n = eqSetN(pd, S); for (const [need, m] of S.tiers) if (n >= need) { st.atk *= 1 + (m.atk || 0); st.def *= 1 + (m.def || 0); st.hp = Math.round(st.hp * (1 + (m.hp || 0))); st.critMul += m.cd || 0; st.bossMul += m.boss || 0; st.crit += m.crit || 0; } }
+  // 착용 세트: 끼고 있는 개수마다 단계별 효과 (chapters/sets.js · dgN.js, 효과 이름은 위 SET_FX)
+  let setBori = 0, setCdr = 0; st.dropMul = 1; st.xpMul = 1;
+  { const on = wornSet(pd); for (const S of EQ_SETS) { const n = eqSetN(pd, S, on); if (n < S.tiers[0][0]) continue; for (const [need, m] of S.tiers) if (n >= need) {
+    st.atk *= 1 + (m.atk || 0); st.def *= 1 + (m.def || 0); st.hp = Math.round(st.hp * (1 + (m.hp || 0))); st.critMul += m.cd || 0; st.bossMul += m.boss || 0; st.crit += m.crit || 0;
+    st.skillMul += m.skill || 0; st.aspd = (st.aspd || 0) + (m.aspd || 0); st.spd += m.spd || 0; st.goldMul *= 1 + (m.gold || 0); st.dropMul += m.drop || 0; st.xpMul += m.xp || 0; st.regen = (st.regen || 0) + (m.regen || 0); setBori += m.bori || 0; setCdr += m.cdr || 0; } } }
   // 탑의 기운: 보스 타워 10층마다 +1%
   { const ta = towerAura(pd); st.towerAura = ta; if (ta) { st.atk *= 1 + ta; st.def *= 1 + ta; st.hp = Math.round(st.hp * (1 + ta)); } }
   // 몬스터 카드: 모은 카드만큼 공격력 % (core/card.js)
   { const ca = cardAtk(pd); st.cardAtk = ca; st.atk *= 1 + ca; }
   // 각성 HP·MP: 1pt당 +0.5% (고정값보다 작으면 고정값), MP 는 스킬 쿨타임도 줄임
-  { const h = awkLv('hp'), m = awkLv('mp'); st.hp = Math.round(st.hp + Math.max(AWK.hp.flat * h, st.hp * AWK.hp.per * h)); st.mp += Math.max(AWK.mp.flat * m, st.mp * AWK.mp.per * m); st.cdMul = 1 - Math.min(AWK_CDR_MAX, AWK_CDR * m); }
+  { const h = awkLv('hp'), m = awkLv('mp'); st.hp = Math.round(st.hp + Math.max(AWK.hp.flat * h, st.hp * AWK.hp.per * h)); st.mp += Math.max(AWK.mp.flat * m, st.mp * AWK.mp.per * m); st.cdMul = (1 - Math.min(AWK_CDR_MAX, AWK_CDR * m)) * (1 - setCdr); }
   st.atk = Math.round(st.atk); st.def = Math.round(st.def); st.mp = Math.round(st.mp);
   st.weapon = ITEMS[pd.eq.weapon].w; st.moveSpd = 66 * st.spd;
   st.boriMul = 1 + AWK.bori.per * awkLv('bori'); for (const sl of BSLOTS) { const it = ITEMS[(pd.beq || {})[sl]]; if (it) st.boriMul += (it.bdmg || 0) * ilvMul(pd.beq[sl]) * brkMul(pd.beq[sl]); }
-  for (const sl of BSLOTS) { const en = (pd.enh || {})[(pd.beq || {})[sl]] || 0; st.enhs[sl] = en; st.boriMul += ENH_FX[sl].boriMul * en; } st.toyEnh = st.enhs.btoy; st.clothEnh = st.enhs.bcloth; if (bk.done.bori) st.boriMul += 0.15;
+  for (const sl of BSLOTS) { const en = (pd.enh || {})[(pd.beq || {})[sl]] || 0; st.enhs[sl] = en; st.boriMul += ENH_FX[sl].boriMul * en; } st.toyEnh = st.enhs.btoy; st.clothEnh = st.enhs.bcloth; if (bk.done.bori) st.boriMul += 0.15; st.boriMul += setBori;
   jobApply(pd, st); gritApply(pd, st); walkApply(st); boriApply(st); // 보리 산책 간식 효과 (산책 중에만)
   if (st.crit > 1) { st.critOver = st.crit - 1; st.critMul += st.critOver * CRIT_OVER; } // 넘친 치명타 → 치명 피해 (12/10)
   st.crit = Math.min(1, st.crit); // 치명타는 100%까지 + 랭킹 서버 상한(snapMax.crit 1) — 렌즈로 넘을 수 있어서 11/29

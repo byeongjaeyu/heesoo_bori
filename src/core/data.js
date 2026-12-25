@@ -179,10 +179,9 @@ export const BOOK_SETS = [
   { k: 'r5', name: tt('core/data.37'), rar: 5, txt: tt('core/data.201') },
   { k: 'bori', name: tt('core/data.202'), rar: -1, bori: true, txt: tt('core/data.203') },
   { k: 'acc', name: tt('core/data.261'), rar: -1, acc: true, mul: 1.04, txt: tt('core/data.262') }, // 11/29 새 부위 — 등급 세트에 넣으면 이미 완성한 세트가 풀려서 따로
-  { k: 'imm', name: tt('core/data.270'), rar: -1, imm: true, mul: 1.06, txt: tt('core/data.271') }, // 12/15 불멸 등급(4번 던전부터) — 던전 세트에 넣으면 이미 완성한 던전 도감이 풀려서 따로
 ];
 /** 세트에 들어가는 장비 id (시작 장비 제외) */
-export const bookIds = set => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; if (it.start || it.job || it.quest) return false; if (set.imm || it.rar === 6) return !!set.imm && it.rar === 6; if (set.dg) return it.dg === set.dg; if (it.dg) return false; if (set.ch) return !!it.bossOnly && (it.ch || 2) === set.ch; if (it.bossOnly) return false; if (set.acc || it.acc) return !!set.acc && !!it.acc; return set.bori ? !!it.bori : !it.bori && it.rar === set.rar; });
+export const bookIds = set => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; if (it.start || it.job || it.quest) return false; if (set.ims || it.ims) return set.ims === it.ims; if (set.sky || it.sky) return set.sky === it.sky; if (set.dg) return it.dg === set.dg; if (it.dg) return false; if (set.ch) return !!it.bossOnly && (it.ch || 2) === set.ch; if (it.bossOnly) return false; if (set.acc || it.acc) return !!set.acc && !!it.acc; return set.bori ? !!it.bori : !it.bori && it.rar === set.rar; });
 export const BOOK_ALL = Object.keys(ITEMS).filter(id => !ITEMS[id].start && !ITEMS[id].job && !ITEMS[id].quest);
 
 // ===== 희수 꾸미기 (능력치 없음, 겉모습만) =====

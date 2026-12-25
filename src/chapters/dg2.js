@@ -92,7 +92,7 @@ regDungeon({
   stat: { hp: 14000000, atk: 1500, def: 100 },
   reward: { gold: 1000000, stones: 120, first: 400 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
-  drop: { myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.01, myth: 0.02, leg: 0.06 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js
   story: DG2_STORY,
   mons: {
     kingbream: { name: tt('chapters/dg2.24'), spr: 'kingbream', scale: 4.4, crown: 1, hp: 14000000, atk: 1500, def: 100, spd: 34, xp: 160000, gold: [20000, 24000], r: 28, ai: 'kingbream', boss: 1, col: '#c8d2dc', drops: [] }
@@ -109,7 +109,5 @@ regDungeon({
   },
   book: { k: 'dg_sea', name: tt('chapters/dg2.42'), txt: tt('chapters/dg2.43'), mul: 1.05 },
   eqSets: [{ k: 'sb_set', name: tt('chapters/dg2.44'), ids: ['sb_rod', 'sb_suit', 'sb_hat', 'sb_shoes', 'sb_bag', 'sb_lens', 'sb_glove'],
-    tiers: [[2, { atk: 0.07 }], [3, { def: 0.1 }], [5, { cd: 0.3, boss: 0.18 }], [7, { atk: 0.12, hp: 0.12, boss: 0.18 }]],
-    tierTxt: [tt('chapters/dg2.45'), tt('chapters/dg2.46'), tt('chapters/dg2.47'), tt('chapters/dg2.48')],
-    txt: tt('chapters/dg2.49') }]
+    tiers: [[2, { atk: 0.07 }], [3, { def: 0.1 }], [4, { drop: 0.1 }], [5, { cd: 0.3, boss: 0.18 }], [7, { atk: 0.12, hp: 0.12, boss: 0.18 }]] }]
 });

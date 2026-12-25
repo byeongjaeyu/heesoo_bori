@@ -25,11 +25,11 @@ describe('2장 (유료 바다낚시터)', () => {
     const pd = fresh({ lv: 50, cleared: 49, zone: 3 }); delete pd.ch2; delete pd.chap;
     expect(g.curZone(pd)).toBe(3);
   });
-  test('낚시 장비는 2장 보스 확정 드롭 전용 (일반 드롭엔 안 나옴), 도감은 별도 세트', () => {
+  test('낚시 장비는 2장 보스 확정 드롭 + 2장부터 몬스터 전설 (12/25), 1장 몬스터는 안 줌 · 도감은 별도 세트', () => {
     fresh({ lv: 50, cleared: 20, boriJoined: true }); g.G.zone = 7;
-    for (let i = 0; i < 200; i++) { const id = withRandom(Math.random() * 1e-5, () => g.rollDrop(25)); if (id) expect(g.ITEMS[id].bossOnly).toBeFalsy(); }
     const sea = g.bookIds(g.BOOK_SETS.find(s => s.k === 'sea')), r3 = g.bookIds(g.BOOK_SETS.find(s => s.k === 'r3'));
     expect(sea.length).toBe(7); expect(r3.some(id => g.ITEMS[id].bossOnly)).toBe(false);
+    for (const id of sea) { expect(g.fieldIds(1, 3)).not.toContain(id); expect(g.fieldIds(2, 3)).toContain(id); }
     const drops = ['truck', 'breamking', 'bassgen', 'grouper'].flatMap(b => g.MONS[b].drops); expect(drops.sort()).toEqual([...sea].sort());
   });
 });
@@ -72,7 +72,7 @@ describe('4장 (결혼 대작전)', () => {
     const drops = ['feeking', 'parrot', 'tuxboss', 'gamelord'].flatMap(b => g.MONS[b].drops); expect(drops.sort()).toEqual([...wed].sort());
     for (const id of ['bouquet', 'wdress', 'veil']) expect(wed.includes(id)).toBe(false);
   });
-  test('웨딩 준비 세트: 7개 모두 착용해야 공격·방어·HP +15% (도감 세트 +6%와 따로)', () => {
+  test('웨딩 준비 세트: 7개 모두 착용하면 공격·방어·HP +15% 더 (도감 세트 +6%와 따로)', () => {
     const S = g.EQ_SETS.find(x => x.k === 'wed4'); expect([...S.ids].sort()).toEqual([...g.bookIds(g.BOOK_SETS.find(s => s.k === 'wed'))].sort());
     const stat = pd => { g.G.pd = pd; g.G.P = null; g.calcStats(); return { ...g.G.st }; };
     const pd = fresh({ lv: 50, boriJoined: true }); for (const id of S.ids) { pd.inv[id] = 1; pd.book = pd.book || {}; pd.book[id] = 1; }

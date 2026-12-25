@@ -6,13 +6,13 @@
 
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
-import { choice } from '../core/util.js';
 import { iconURL } from '../draw/sprite.js';
 import { sfx } from '../sys/audio.js';
 import { HAIRS, ITEMS } from '../core/data.js';
 import { G } from '../core/state.js';
 import { loadGame, saveGame } from '../core/save.js';
-import { addItem, ownsDef } from '../core/items.js';
+import { addItem } from '../core/items.js';
+import { skyGift } from '../core/loot.js';
 import { msGot } from '../core/progress.js';
 import { toast } from '../ui/dialog.js';
 import { setTitlePd, showTitle } from '../ui/lobby.js';
@@ -42,9 +42,8 @@ const msNext = pd => msList(pd).find(m => loopsTotal(pd) < m.n);
 
 /** 초월 장비 하나 지급 (안 가진 것 중에서). 다 있으면 강화석. 돌려주는 값: 받은 장비 id 또는 null */
 function giveTr(pd) {
-  const pool = Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.rar === 5 && !it.bossOnly && !ownsDef(pd, id) && (!it.bori || pd.boriJoined); });
-  if (!pool.length) { pd.stones = (pd.stones || 0) + TR_DUP; return null; }
-  const id = choice(pool), it = ITEMS[id], k = addItem(pd, id);
+  const id = skyGift(pd); if (!id) { pd.stones = (pd.stones || 0) + TR_DUP; return null; } // 오로라 → 별똥별 → 불꽃놀이 (12/25)
+  const it = ITEMS[id], k = addItem(pd, id);
   if (it.bori) { if (!pd.beq[it.slot]) pd.beq[it.slot] = k; else pd.newBori = true; } else pd.newItem = true;
   return id;
 }

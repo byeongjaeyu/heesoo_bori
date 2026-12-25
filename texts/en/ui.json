@@ -141,8 +141,6 @@
  "ui/menu.47": "Next level: {v1}",
  "ui/menu.48": "MAX level!",
  "ui/menu.49": "<b>Now</b> ",
- "ui/menu.50": "Set bonus active · ",
- "ui/menu.51": "Wear all {length} for {txt}",
  "ui/menu.53": "<h3>Hair Color</h3><div class=\"hairs\">",
  "ui/menu.56": "<div class=\"bookhead\"><b>Gear Collection</b><span>{n} / {length}</span></div><div class=\"gbar\"><span>Max HP +{BOOK_PER_HP} per slot</span><span>Now +{v1}</span></div>",
  "ui/menu.57": "<div class=\"bookset{v1}\"><div class=\"bsh\"><b class=\"{v2}\">{name}</b><span>{got}/{length}</span><em>{v3}Set bonus: {txt}</em></div><div class=\"bgrid\">",
@@ -436,5 +434,11 @@
  "ui/townmap.1": "Walk along the road, or tap a place to go there right away",
  "ui/townmap.2": "You are here",
  "ui/townmap.3": "Map",
- "ui/townmap.4": "Close"
+ "ui/townmap.4": "Close",
+ "ui/menu.271": "<div class=\"invdet\"><div class=\"ivtop\"><img src=\"{v1}\" alt=\"\"><div><b class=\"r{rar}\">{name}{v2}{v3}</b><span class=\"tag\">{v4}</span></div></div><div class=\"ds\">{ds}{v5}{v6}{v7}<br><small class=\"ivwh\">Drops from: {v8}</small></div>{v9}{btns}</div>",
+ "ui/menu.272": "<div class=\"lootseg\"><button class=\"btn sm{v1}\" data-m=\"bookseg\" data-v=\"book\">Collection</button><button class=\"btn sm{v2}\" data-m=\"bookseg\" data-v=\"loot\">Where it drops</button></div>",
+ "ui/menu.273": "<div class=\"mergebar xfer\"><div class=\"mtx\"><b>Inherit +{en}{d}</b><small>Moves the enhancement, gear level and reforge lines from your {name} · {v1} gold · {v2} stones</small></div><button class=\"btn sm pk\" data-m=\"xfer\" data-v=\"{id}\"{v3}>Inherit</button></div>",
+ "ui/menu.274": "Move the +{en} from {name} to {name2}? It costs {v1} gold and {v2} stones. The old item goes back to +0, and any reforge lines on the new item are replaced.",
+ "ui/menu.275": "{name} +{en} equipped!",
+ "ui/menu.277": " <em>Damage ▲{d}%</em>"
 }

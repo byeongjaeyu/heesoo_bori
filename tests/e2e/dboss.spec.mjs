@@ -117,7 +117,7 @@ test('보스 던전 2: 바다낚시터 마을 보스 문 → 대왕 돌돔 (Lv50
   await expect(page.locator('[data-db="go"]')).toContainText('2장을 1번 깨야');
   await page.evaluate(() => { G.pd.ch2.cleared = 1; saveGame(); dbossInfo('sea'); });
   await expect(page.locator('[data-db="go"]')).toBeEnabled();
-  await expect(page.locator('#dbossBody')).toContainText('신화 1% · 전설 4%');
+  await expect(page.locator('#dbossBody')).toContainText('신화 2% · 전설 6%');
   const gap = await page.evaluate(() => { const h = document.querySelector('#dboss .mhead').getBoundingClientRect(), b = document.querySelector('#dbossBody').firstElementChild.getBoundingClientRect(), p = document.querySelector('#dboss .panel').getBoundingClientRect(); return [b.top - h.bottom, b.left - p.left, p.right - b.right]; });
   expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
   await page.screenshot({ path: 'test-results/shots/dboss2-info.png' });
@@ -271,8 +271,8 @@ test('보스 던전 6: 신혼여행 거리 보스 문 → 신혼여행 카드값
   await page.click('#doorGo');
   await expect(page.locator('#dbossBody')).toContainText('6장 1번 클리어');
   await expect(page.locator('#dbossBody')).toContainText('불멸 「평생 서약 세트」 · 클리어마다 2%');
-  await expect(page.locator('#dbossBody .dbsec.imm')).toContainText('4번 옷·신발');
-  await expect(page.locator('#dbossBody .dbsec.imm .dbit')).toHaveCount(2);
+  await expect(page.locator('#dbossBody .dbsec.imm')).toContainText('4번 옷·신발·보리 옷');
+  await expect(page.locator('#dbossBody .dbsec.imm .dbit')).toHaveCount(3);
   await expect(page.locator('[data-db="go"]')).toBeDisabled();
   await page.evaluate(() => { G.pd.ch6.cleared = 1; saveGame(); dbossInfo('bill'); });
   await expect(page.locator('[data-db="go"]')).toBeEnabled();
@@ -312,7 +312,7 @@ test('보스 던전 7: 신혼집 동네 보스 문 → 낚싯줄 먹은 로봇�
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
   await page.click('#doorGo');
   await expect(page.locator('#dbossBody')).toContainText('7장 1번 클리어');
-  await expect(page.locator('#dbossBody .dbsec.imm')).toHaveCount(0);
+  await expect(page.locator('#dbossBody .dbsec.imm')).toContainText('백년해로 세트');
   await expect(page.locator('[data-db="go"]')).toBeDisabled();
   await page.evaluate(() => { G.pd.ch7.cleared = 1; saveGame(); dbossInfo('robo'); });
   await expect(page.locator('[data-db="go"]')).toBeEnabled();

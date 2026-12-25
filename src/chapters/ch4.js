@@ -385,8 +385,8 @@ regChapter({
     toy_ring: { slot: 'btoy', bori: 1, name: tt('chapters/ch4.122'), rar: 4, bdmg: 0.9, icon: 'cushion', tier: 7, bossOnly: 1, ch: 4, desc: tt('chapters/ch4.123') },
   },
   book: { k: 'wed', name: tt('chapters/ch4.124'), txt: tt('chapters/ch4.125'), mul: 1.06 },
-  // 착용 세트 (11/25): 7개를 모두 끼고 있어야 효과 — 도감 세트와 별개로 둘 다 붙음
-  eqSets: [{ k: 'wed4', name: tt('chapters/ch4.126'), ids: ['ringbox', 'pearlpin', 'dress2', 'heels', 'envbag', 'b_tux', 'toy_ring'], txt: tt('chapters/ch4.127'), mul: { atk: 1.15, def: 1.15, hp: 1.15 } }],
+  // 착용 세트 (11/25 7개 모두 → 12/25 2·4개 효과 더함): 도감 세트와 별개로 둘 다 붙음
+  eqSets: [{ k: 'wed4', name: tt('chapters/ch4.126'), ids: ['ringbox', 'pearlpin', 'dress2', 'heels', 'envbag', 'b_tux', 'toy_ring'], tiers: [[2, { hp: 0.06 }], [4, { def: 0.08, hp: 0.06 }], [7, { atk: 0.15, def: 0.15, hp: 0.15 }]] }],
   hair: { k: 'pearl', name: tt('chapters/ch4.128'), H: '#c9b8a8', h: '#fff4ea', need: 'ch4', cond: tt('chapters/ch4.129') },
   ach: [
     { id: 'c4s', t: tt('chapters/ch4.130'), d: tt('chapters/ch4.131'), tier: 2, v: pd => pd.ch4 && (pd.ch4.cleared || pd.ch4.zone >= 14) ? 1 : 0, g: 1 },

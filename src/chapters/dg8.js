@@ -109,7 +109,7 @@ regDungeon({
   stat: { hp: 155000000, atk: 5400, def: 340, pct: 0.11 },
   reward: { gold: 6000000, stones: 480, first: 1600 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (불멸 없음) */
-  drop: { myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js
   story: DG8_STORY,
   mons: {
     nagking: { name: tt('chapters/dg8.44'), spr: 'nagking', scale: 3.0, crown: 1, hp: 155000000, atk: 5400, def: 340, spd: 36, xp: 800000, gold: [80000, 96000], r: 27, ai: 'nagking', boss: 1, col: '#ff7b8a', fly: 1, drops: [] }
@@ -126,7 +126,5 @@ regDungeon({
   },
   book: { k: 'dg_holi', name: tt('chapters/dg8.62'), txt: tt('chapters/dg8.63'), mul: 1.11 },
   eqSets: [{ k: 'sl_set', name: tt('chapters/dg8.64'), ids: ['sl_hyoja', 'sl_hanbok', 'sl_daenggi', 'sl_kkotsin', 'sl_pouch', 'sl_lens', 'sl_glove'],
-    tiers: [[2, { atk: 0.13 }], [3, { def: 0.22 }], [5, { cd: 0.6, boss: 0.32 }], [7, { atk: 0.24, hp: 0.24, boss: 0.32 }]],
-    tierTxt: [tt('chapters/dg8.65'), tt('chapters/dg8.66'), tt('chapters/dg8.67'), tt('chapters/dg8.68')],
-    txt: tt('chapters/dg8.69') }]
+    tiers: [[2, { atk: 0.13 }], [3, { def: 0.22 }], [4, { skill: 0.1 }], [5, { cd: 0.6, boss: 0.32 }], [7, { atk: 0.24, hp: 0.24, boss: 0.32 }]] }]
 });

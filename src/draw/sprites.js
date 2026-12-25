@@ -1425,3 +1425,17 @@ ICONS.i_album = ['.KKKKKKKKK.', 'KGGGGGGGGGK', 'KGeeeeeeeGK', 'KGeUUUUUeGK', 'KG
 ICONS.i_headset = ['...KKKKK...', '.KKCCCCCKK.', 'KCCKKKKKCCK', 'KCK.....KCK', 'KCK.....KCK', 'KKKK...KKKK', 'KCCK...KCCK', 'KCCK...KCCK', 'KCCK...KCCK', '.KK.....KK.'];
 // 몬스터 카드 (12/23): 겹친 카드 두 장 + 별
 ICONS.mcard = ['...KKKKKKK.', '..KUUUUUUK.', 'KKKKKKKUUK.', 'KAAAAAKKUK.', 'KAeeeAAKUK.', 'KAeReRAKUK.', 'KAeRRRAKUK.', 'KAeeReAKUK.', 'KAeeeAAKKK.', 'KAAAAAAK...', 'KKKKKKKK...'];
+// ---------- 초월 하늘 세트·불멸 부부 세트 (12/25 템 개편, chapters/sets.js) ----------
+ICONS.starnet = ['.....KKKKK..', '....KLLLLLK.', '...KLLLALLLK', '...KLAAAAALK', '...KLLAAALLK', '...KLLALALLK', '....KLLLLLK.', '...KDKKKKK..', '..KDK.......', '.KDK........', 'KDK.........', 'KK..........'];
+ICONS.sparkler = ['......A.R..A', '..U....KKK..', '....R.KeAeK.', '.....KeAIAeK', '.A...KAIIIAK', '.....KeAIAeK', '......KeAeK.', '.....KJKKK.A', '....KJK...R.', '...KJK......', '..KDK....U..', '..KK........'];
+ICONS.rose = ['......KKKKK.', '.....KRRrRRK', '....KRrRRrRK', '....KRRrrRRK', '....KRrRRrRK', '.....KRRRRK.', '.KKK.K1KKK..', 'K112KK1K....', '.KK1K1K.....', '...K1K......', '..K1K.......', '..KK........'];
+ICONS.cane = ['..........KK', '.........KFK', '........KFfK', '.......KFfK.', '......KFfK..', '.....KFfK...', '.KKKKAfK....', 'KAAAAKK.....', 'KAKKKK......', 'KAK.KAK.....', 'KAAKAAK.....', '.KKKKK......'];
+ICONS.toystar = ['.....KK.....', '....KAAK....', '....KAAK....', 'KKKKAAAAKKKK', 'KAAAAAAAAAAK', '.KAKAAAAKAK.', '..KKAAAAKK..', '..KAAMMAAK..', '.KAAAKKAAAK.', '.KAaK..KaAK.', '.KKK....KKK.'];
+ICONS.toyfire = ['...KKKK...', '..KRRAAK..', '.KReAAUUK.', 'KReAAUUVVK', 'KRAAUUVVRK', 'KAAUUVVRRK', 'KAUUVVRRAK', '.KUVVRRAK.', '..KVRRAK..', '...KKKK...'];
+ICONS.toybribe = ['.KK.....KK.', 'KIYK...KIYK', 'KYYYKKKYYYK', '.KYRRKRRYK.', '..KRRRRRK..', '.KYRRKRRYK.', 'KYYYKKKYYYK', 'KYyK...KYyK', '.KK.....KK.'];
+ICONS.toybell = ['....KK....', '...KRRK...', '..KRRRRK..', '..KKKKKK..', '.KIGGGGgK.', '.KIGGGGgK.', '.KIGGGGgK.', 'KIGGGGGGgK', 'KAAAAAAAAK', '.KKKAAKKK.', '...KKKK...'];
+ICONS.toyyarn = ['...KKKKK....', '..KRTRTRK...', '.KRTRRTRTK..', 'KTRTRTRRTRK.', 'KRTRRTRTRTK.', 'KRRTRTRTRRK.', 'KTRTRRTRTRK.', '.KRTRTRRTK..', '..KTRRTRKKK.', '...KKKKK.KRK', '..........KK'];
+ICONS.bbow = ['.KKK...KKK.', 'KYYYK.KYYYK', 'KYyYYKYYyYK', 'KYyyYyYyyYK', 'KYyYYKYYyYK', 'KYYYK.KYYYK', '.KKK...KKK.'];
+ICONS.i_ribbon = ['.KKK...KKK.', 'KCeCKKKCeCK', 'KCCCCcCCCCK', 'KCcCCcCCcCK', 'KCCCKcKCCCK', '.KKKCKCKKK.', '..KCcKcCK..', '..KCK.KCK..', '...K...K...'];
+ICONS.i_spark = ['A....R....A', '.R...A...R.', '..A.KKK.A..', '...KCCCK...', 'RA.KCICK.AR', '...KCCCK...', '..A.KKK.A..', '.R..KJK..R.', 'A...KJK...A', '....KJK....', '.....K.....'];
+ICONS.i_binyeo = ['..........KK.', '.........KAAK', '........KCRAK', '.......KCCAK.', '......KCcKK..', '.....KCcK....', '....KCcK.....', '...KCcK......', '..KCcK.......', '.KCcK........', '.KcK.........', '..K..........'];

@@ -16,12 +16,14 @@ import { refCardHtml, refLock, xchBuy, xchCardHtml } from '../features/refine.js
 import { forgeOpen } from '../features/forge.js';
 import { G } from '../core/state.js';
 import { ILV_BONUS, ILV_NEED, loadGame, newPD, saveGame, sk } from '../core/save.js';
-import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, gearWorth, hairOk, ilvOf, ownsDef, tryGear, visEqRaw } from '../core/items.js';
+import { whereOf } from '../core/loot.js';
+import { lootAt, lootHtml } from '../features/loot.js';
+import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, gearWorth, hairOk, ilvOf, ownsDef, tierTxt, tryGear, visEqRaw, wornSet } from '../core/items.js';
 import { walkEst } from '../core/walk.js';
 import { bubble } from '../play/player.js';
 import { bookNotify } from '../play/drops.js';
 import { FATE, fateDo, fatePlan, isFate, rarOf } from '../core/enhance.js';
-import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance } from '../core/enhance.js';
+import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance, xferDo, xferPlan } from '../core/enhance.js';
 import { eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js';
 import { MAX_LV, awkLv } from '../core/progress.js';
 import { JOBS, JOB_BADGE, JOB_LV, cardWeapon, jobForm, jobOf } from '../core/job.js';
@@ -131,7 +133,7 @@ function invDetHtml(/** @type {SaveData} */ pd, id, worn) {
   const it = ITEMS[id], eq = id === worn, e = (pd.enh || {})[id] || 0, fate = isFate(pd, id), rar = rarOf(pd, id);
   const ds = it.bori ? tt('ui/menu.247', { v1: Math.round(it.bdmg * 100), v2: e ? tt('ui/menu.72', { v1: 3 * e, v2: +(ENH_FX[it.slot].atk * e).toFixed(1) }) : '', v3: it.slot === 'btoy' ? tt('ui/menu.70') : '' }) : statStr(it) + (fate ? tt('ui/menu.206', { v1: Math.round((FATE.mul - 1) * 100) }) : '');
   const btns = eq ? tt('ui/menu.248') : tt('ui/menu.249', { id, v1: it.start || it.quest || fate ? '' : tt('ui/menu.66', { id, v1: sellPrice(id).toLocaleString() }), v2: canDismantle(id) ? tt('ui/menu.67', { id, v1: stoneYield(id) }) : '' });
-  return `<div class="invdet"><div class="ivtop"><img src="${itemURL(id)}" alt=""><div><b class="r${rar}">${it.name}${ilvTag(id)}${e ? ' +' + e : ''}</b><span class="tag">${RARITY[rar]}</span></div></div><div class="ds">${ds}${ilvLine(id, eq)}${refLine(id)}${it.desc ? `<br><small>${it.desc}</small>` : ''}</div>${eq ? '' : cmpHtml(pd, id, worn)}${btns}</div>`;
+  return tt('ui/menu.271', { v1: itemURL(id), rar, name: it.name, v2: ilvTag(id), v3: e ? ' +' + e : '', v4: RARITY[rar], ds, v5: ilvLine(id, eq), v6: refLine(id), v7: it.desc ? `<br><small>${it.desc}</small>` : '', v8: whereOf(id).join(' · '), v9: eq ? '' : cmpHtml(pd, id, worn) + xferHtml(pd, id), btns });
 }
 /** 가방 정리 (일괄 분해·중복 보관) — 접어 둠 */
 const tidyHtml = inner => tt('ui/menu.155', { v1: EQ_TIDY ? ' open' : '', v2: EQ_TIDY ? '▲' : '▼', v3: EQ_TIDY ? `<div class="eqtb">${inner}</div>` : '' });
@@ -161,6 +163,7 @@ function statStr(it) {
   const a = [];
   if (it.atk) a.push(tt('ui/menu.22', { atk: it.atk })); if (it.def) a.push(tt('ui/menu.23', { def: it.def })); if (it.hp) a.push(`HP +${it.hp}`); if (it.mp) a.push(`MP +${it.mp}`);
   if (it.spd) a.push(tt('ui/menu.24', { v1: Math.round(it.spd * 100) })); if (it.crit) a.push(tt('ui/menu.25', { v1: Math.round(it.crit * 100) }));
+  if (it.cd) a.push(`${tt('ui/menu.236')} +${Math.round(it.cd * 100)}%`); if (it.aspd) a.push(`${tt('ui/menu.237')} +${Math.round(it.aspd * 1000) / 10}%`);
   if (it.w) a.push(G.pd && jobOf(G.pd) === 'career' && !it.bori ? tt('ui/menu.219', { reach: cardWeapon(it.w).reach, rate: it.w.rate }) : tt('ui/menu.26', { reach: it.w.reach, rate: it.w.rate })); // 커리어우먼은 어떤 무기든 명함 투척
   return a.join(' · ') || tt('ui/menu.27');
 }
@@ -266,12 +269,24 @@ function skillCard(id) {
   const ic = F ? F.icon : eOn ? E.icon : s.icon;
   return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}${F ? ' jfc' : ''}"${F ? ` style="--jc:${F.color || JOBS[jobOf(pd)].color}"` : ''}><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic])}"></div><div class="mid"><div class="nm">${F ? F.name : eOn ? E.name : s.name}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span>${F && !F.bori ? jobTag(jobOf(pd)) : ''}<span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}${evo2}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
 }
-/** 착용 세트 카드 (조각을 하나라도 가지면 보임) */
+/** 착용 세트 카드 (조각을 하나라도 가지면 보임). 끼고 있는 세트 먼저 — 하나만 가진 세트가 줄줄이 늘어서지 않게 나머지는 접힌 줄로 */
 function eqSetHtml(pd) {
-  const L = EQ_SETS.filter(S => S.ids.some(id => ownsDef(pd, id))).sort((a, b) => eqSetN(pd, b) - eqSetN(pd, a)); if (!L.length) return '';
-  const act = L.filter(S => S.tiers ? eqSetN(pd, S) >= S.tiers[0][0] : eqSetN(pd, S) >= S.ids.length);
-  return tt('ui/menu.254', { v1: EQ_SETS_ON ? ' on' : '', v2: act.length ? act.map(S => tt('ui/menu.251', { name: S.name, v1: eqSetN(pd, S) })).join(' · ') : tt('ui/menu.252'), v3: EQ_SETS_ON ? '▲' : '▼' }) + L.map(S => { const n = eqSetN(pd, S), all = n >= S.ids.length, on = new Set([...SLOTS.map(sl => defOf(pd.eq[sl])), ...BSLOTS.map(sl => pd.beq && pd.beq[sl] ? defOf(pd.beq[sl]) : '')]);
-    return tt('ui/menu.136', { v1: all ? ' on' : '', name: S.name, n, length: S.ids.length, v2: S.ids.map(id => `<img class="${on.has(id) ? 'w' : ownsDef(pd, id) ? 'h' : 'x'}" src="${itemURL(id)}" title="${ITEMS[id].name}">`).join(''), v3: S.tiers ? S.tiers.map(([need], i) => `<i class="eqtier${n >= need ? ' on' : ''}">${S.tierTxt[i]}</i>`).join('') : all ? tt('ui/menu.50') + S.txt : tt('ui/menu.51', { length: S.ids.length, txt: S.txt }) }); }).join('') + '</div></div>';
+  const on = wornSet(pd), own = S => S.ids.filter(id => ownsDef(pd, id)).length;
+  const all = EQ_SETS.filter(S => own(S)), main = all.filter(S => eqSetN(pd, S, on) || own(S) >= 2), L = (main.length ? main : all).sort((a, b) => eqSetN(pd, b, on) - eqSetN(pd, a, on) || own(b) - own(a)); if (!L.length) return '';
+  const act = L.filter(S => eqSetN(pd, S, on) >= S.tiers[0][0]);
+  return tt('ui/menu.254', { v1: EQ_SETS_ON ? ' on' : '', v2: act.length ? act.map(S => tt('ui/menu.251', { name: S.name, v1: eqSetN(pd, S, on) })).join(' · ') : tt('ui/menu.252'), v3: EQ_SETS_ON ? '▲' : '▼' }) + L.map(S => { const n = eqSetN(pd, S, on);
+    return tt('ui/menu.136', { v1: n >= S.ids.length ? ' on' : '', name: S.name, n, length: S.ids.length, v2: S.ids.map(id => `<img class="${on.has(id) ? 'w' : ownsDef(pd, id) ? 'h' : 'x'}" src="${itemURL(id)}" title="${ITEMS[id].name}">`).join(''), v3: S.tiers.map(t => `<i class="eqtier${n >= t[0] ? ' on' : ''}">${tierTxt(t)}</i>`).join('') }); }).join('') + '</div></div>';
+}
+/** 도감 탭 위: 도감 | 나오는 곳 */
+let BOOK_SEG = 'book';
+const bookSegHtml = () => tt('ui/menu.272', { v1: BOOK_SEG === 'book' ? ' on' : '', v2: BOOK_SEG === 'loot' ? ' on' : '' });
+/** 강화 물려주기 줄: 낀 장비의 강화를 이 장비로 */
+function xferHtml(/** @type {SaveData} */ pd, id) {
+  const P = xferPlan(pd, id); if (!P) return '';
+  // 물려받은 뒤 때리는 힘: 재련 옵션까지 옮겨 놓고 껴 본 값
+  const R = pd.ref = pd.ref || {}, a = tryGear(pd, P.from), keep = R[id]; if (R[P.from] && (R[P.from].lines || []).length) R[id] = R[P.from]; const b = tryGear(pd, id, P.en); if (keep) R[id] = keep; else delete R[id];
+  const d = Math.round((walkEst(b, pd) / walkEst(a, pd) - 1) * 1000) / 10;
+  return tt('ui/menu.273', { d: d > 0 ? tt('ui/menu.277', { d }) : '', en: P.en, name: ITEMS[P.from].name, v1: fmtGold(P.gold), v2: P.stones.toLocaleString(), id, v3: P.ok ? '' : ' disabled' });
 }
 const MREN = {
   card: () => cardTabHtml(),
@@ -279,8 +294,8 @@ const MREN = {
   story() { return replayHtml(G.pd); },
   look() { return cosTabHtml(); },
   book() {
-    const pd = G.pd, bk = bookStats(pd), b = pd.book || {};
-    let h = tt('ui/menu.56', { n: bk.n, length: BOOK_ALL.length, BOOK_PER_HP, v1: BOOK_PER_HP * bk.n });
+    const pd = G.pd, bk = bookStats(pd), b = pd.book || {}; if (BOOK_SEG === 'loot') return bookSegHtml() + lootHtml(pd);
+    let h = bookSegHtml() + tt('ui/menu.56', { n: bk.n, length: BOOK_ALL.length, BOOK_PER_HP, v1: BOOK_PER_HP * bk.n });
     for (const s of BOOK_SETS) {
       const ids = bookIds(s).sort((x, y) => (ITEMS[x].tier || 0) - (ITEMS[y].tier || 0) || ITEMS[x].slot.localeCompare(ITEMS[y].slot)), got = ids.filter(id => b[id]).length, done = bk.done[s.k];
       h += tt('ui/menu.57', { v1: done ? ' done' : '', v2: s.bori ? '' : 'r' + s.rar, name: s.name, got, length: ids.length, v3: done ? '✔ ' : '', txt: s.txt })
@@ -427,6 +442,13 @@ export function menuClick(e) {
   if (m === 'buyWood') { if (buyWood(pd)) { sfx('ding'); toast(tt('ui/menu.166'), 'item'); saveGame(); } renderMenu(); return; }
   if (m === 'equip' && ITEMS[v] && ITEMS[v].slot === 'weapon' && !ITEMS[v].bori && ch5WeaponLocked(pd) && defOf(v) !== WOOD) { toast(tt('ui/menu.167'), 'sub'); return; }
   if (m === 'equip') { const it = ITEMS[v]; if (it.bori) { pd.beq[it.slot] = v; if (G.bori) bubble(G.bori, it.slot === 'btoy' ? tt('ui/menu.91') : tt('ui/menu.92'), 1.4); } else pd.eq[it.slot] = v; calcStats(); sfx('ding'); renderMenu(); saveGame(); return; }
+  if (m === 'bookseg') { BOOK_SEG = v; sfx('select'); renderMenu(true); return; }
+  if (m === 'lootat') { lootAt(v); sfx('select'); renderMenu(); return; }
+  if (m === 'xfer') { const p = xferPlan(pd, v); if (!p || !p.ok) return;
+    if (ITEMS[v].slot === 'weapon' && ch5WeaponLocked(pd)) { toast(tt('ui/menu.167'), 'sub'); return; }
+    confirmBox(tt('ui/menu.274', { name: ITEMS[p.from].name, en: p.en, name2: ITEMS[v].name, v1: p.gold.toLocaleString(), v2: p.stones.toLocaleString() }), () => {
+      const r = xferDo(pd, v); if (!r) return; setHudImages(); enhFx(r.en > 25 ? 'brk' : 'e25', '+' + r.en, ITEMS[v].name); sfx('lvl'); toast(tt('ui/menu.275', { name: ITEMS[v].name, en: r.en }), 'item r' + ITEMS[v].rar); renderMenu(); });
+    return; }
   if (m === 'merge') { const p = mergePlan(pd, v); if (!p) return; const it = ITEMS[v], en = (pd.enh || {})[p.target] || 0;
     confirmBox(tt('ui/menu.187', { name: it.name, length: p.keys.length, en, v1: p.gold.toLocaleString(), v2: p.stones ? tt('ui/menu.184', { v1: p.stones.toLocaleString() }) : '' }), () => {
       const r = mergeDo(pd, v); if (!r) return; saveGame(); sfx('lvl'); toast(tt('ui/menu.188', { name: it.name, v1: r.gold.toLocaleString(), v2: r.stones ? tt('ui/menu.185', { v1: r.stones.toLocaleString() }) : '' }), 'lvl'); renderMenu(); });

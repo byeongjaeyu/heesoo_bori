@@ -32,7 +32,7 @@ export function regChapter(def) {
   Object.assign(MONS, def.mons);
   for (const [k, it] of Object.entries(def.items || {})) { ITEM_DEFS[k] = it; if (!it.start && !it.job && !it.quest) BOOK_ALL.push(k); }
   if (def.book) BOOK_SETS.push(Object.assign({ rar: -1, ch: c }, def.book));
-  if (def.eqSets) EQ_SETS.push(...def.eqSets);
+  if (def.eqSets) EQ_SETS.push(...def.eqSets.map(S => Object.assign({ ch: c }, S)));
   if (def.hair) { const i = HAIRS.findIndex(h => h.k === 'silver'); HAIRS.splice(i < 0 ? HAIRS.length : i, 0, def.hair); } // 조건 헤어 사이(은발 앞)에 장 순서대로
 }
 /** 보스 던전 (12/7): 스테이지와 따로, 광장 → 지역 광장 → 보스 문으로 들어감. 던전 파일(chapters/dgN.js)이 regDungeon 으로 등록 */
@@ -41,6 +41,12 @@ export function regDungeon(def) {
   DUNGEONS[def.id] = def; Object.assign(MONS, def.mons);
   for (const [k, it] of Object.entries(def.items || {})) { ITEM_DEFS[k] = Object.assign({ dg: def.id, bossOnly: 1 }, it); BOOK_ALL.push(k); }
   if (def.book) BOOK_SETS.push(Object.assign({ rar: -1, dg: def.id }, def.book));
+  if (def.eqSets) EQ_SETS.push(...def.eqSets.map(S => S.imm ? S : Object.assign({ dg: def.id }, S)));
+}
+/** 장·던전에 안 묶인 장비 묶음 (12/25 템 개편 — 초월 하늘 세트·불멸 세트, chapters/sets.js). 일반 드롭 풀에 안 들어가게 모두 bossOnly, 어디서 나오는지는 core/loot.js 가 정함 */
+export function regGear(def) {
+  for (const [k, it] of Object.entries(def.items || {})) { ITEM_DEFS[k] = Object.assign({ bossOnly: 1 }, it); BOOK_ALL.push(k); }
+  for (const b of def.books || []) BOOK_SETS.push(Object.assign({ rar: -1 }, b));
   if (def.eqSets) EQ_SETS.push(...def.eqSets);
 }
 export const chKeys = () => CHAPTERS.filter(Boolean).map(ch => ch.c);

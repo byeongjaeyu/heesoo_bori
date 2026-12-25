@@ -103,7 +103,7 @@ regDungeon({
   stat: { hp: 110000000, atk: 4200, def: 260, pct: 0.09 },
   reward: { gold: 4000000, stones: 360, first: 1200 },
   /** 클리어할 때마다 한 번 굴림: 불멸 drop.imm · 신화 조각 drop.myth · 전설 조각 drop.leg */
-  drop: { imm: 0.02, myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js
   story: DG6_STORY,
   mons: {
     cardbill: { name: tt('chapters/dg6.30'), spr: 'cardbill', scale: 3.4, crown: 1, hp: 110000000, atk: 4200, def: 260, spd: 34, xp: 620000, gold: [60000, 72000], r: 27, ai: 'cardbill', boss: 1, col: '#ffd84a', drops: [] }
@@ -118,12 +118,10 @@ regDungeon({
     cb_lens: { slot: 'lens', acc: 1, name: tt('chapters/dg6.44'), rar: 3, atk: 17, crit: 0.07, hp: 115, cd: 0.23, color: '#6fd0ff', icon: 'lens', tier: 4, desc: tt('chapters/dg6.45') },
     cb_glove: { slot: 'glove', acc: 1, name: tt('chapters/dg6.46'), rar: 3, atk: 33, def: 16, aspd: 0.1, color: '#a0683e', icon: 'glove', tier: 4, desc: tt('chapters/dg6.47') },
     // 불멸 「평생 서약」 세트: 6번 던전 = 무기·가방 (가장 센 부위)
-    pv_ring: { slot: 'weapon', name: tt('chapters/dg6.60'), rar: 6, ims: 'pv', atk: 132, crit: 0.15, cd: 0.22, icon: 'ringbox', tier: 8, w: { reach: 118, arc: 0, mul: 1.26, rate: 2.2, kb: 80, style: 'throw' }, desc: tt('chapters/dg6.61') },
-    pv_bag: { slot: 'bag', name: tt('chapters/dg6.62'), rar: 6, ims: 'pv', atk: 23, mp: 150, crit: 0.09, color: '#ffe6a8', icon: 'bag', tier: 8, desc: tt('chapters/dg6.63') }
+    pv_ring: { slot: 'weapon', name: tt('chapters/dg6.60'), rar: 6, ims: 'pv', atk: 150, crit: 0.16, cd: 0.25, icon: 'ringbox', tier: 8, w: { reach: 118, arc: 0, mul: 1.26, rate: 2.2, kb: 80, style: 'throw' }, desc: tt('chapters/dg6.61') },
+    pv_bag: { slot: 'bag', name: tt('chapters/dg6.62'), rar: 6, ims: 'pv', atk: 34, mp: 255, crit: 0.115, color: '#ffe6a8', icon: 'bag', tier: 8, desc: tt('chapters/dg6.63') }
   },
   book: { k: 'dg_bill', name: tt('chapters/dg6.52'), txt: tt('chapters/dg6.53'), mul: 1.09 },
   eqSets: [{ k: 'cb_set', name: tt('chapters/dg6.54'), ids: ['cb_card', 'cb_coat', 'cb_beret', 'cb_loafer', 'cb_bag', 'cb_lens', 'cb_glove'],
-    tiers: [[2, { atk: 0.11 }], [3, { def: 0.18 }], [5, { cd: 0.5, boss: 0.28 }], [7, { atk: 0.2, hp: 0.2, boss: 0.28 }]],
-    tierTxt: [tt('chapters/dg6.55'), tt('chapters/dg6.56'), tt('chapters/dg6.57'), tt('chapters/dg6.58')],
-    txt: tt('chapters/dg6.59') }]
+    tiers: [[2, { atk: 0.11 }], [3, { def: 0.18 }], [4, { gold: 0.25 }], [5, { cd: 0.5, boss: 0.28 }], [7, { atk: 0.2, hp: 0.2, boss: 0.28 }]] }]
 });

@@ -88,7 +88,7 @@ regDungeon({
   stat: { hp: 800000, atk: 480, def: 60 },
   reward: { gold: 500000, stones: 50, first: 200 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (12/10 사용자 「드롭률 너무 높아」: 4%·16% + 첫 클리어 확정 → 1%·4%) */
-  drop: { myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.01, myth: 0.02, leg: 0.06 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js
   story: DG1_STORY,
   mons: {
     evmaster: { name: tt('chapters/dg1.26'), spr: 'mascot', scale: 3.4, crown: 1, hp: 800000, atk: 480, def: 60, spd: 32, xp: 60000, gold: [9000, 11000], r: 26, ai: 'evmaster', boss: 1, col: '#b45cff', drops: [] }
@@ -105,7 +105,5 @@ regDungeon({
   },
   book: { k: 'dg_ev', name: tt('chapters/dg1.41'), txt: tt('chapters/dg1.42'), mul: 1.04 },
   eqSets: [{ k: 'ev_set', name: tt('chapters/dg1.43'), ids: ['ev_baton', 'ev_suit', 'ev_band', 'ev_boots', 'ev_bag', 'ev_lens', 'ev_glove'],
-    tiers: [[2, { atk: 0.06 }], [3, { def: 0.08 }], [5, { cd: 0.25, boss: 0.15 }], [7, { atk: 0.1, hp: 0.1, boss: 0.15 }]],
-    tierTxt: [tt('chapters/dg1.44'), tt('chapters/dg1.45'), tt('chapters/dg1.46'), tt('chapters/dg1.47')],
-    txt: tt('chapters/dg1.48') }]
+    tiers: [[2, { atk: 0.06 }], [3, { def: 0.08 }], [4, { spd: 0.08 }], [5, { cd: 0.25, boss: 0.15 }], [7, { atk: 0.1, hp: 0.1, boss: 0.15 }]] }]
 });

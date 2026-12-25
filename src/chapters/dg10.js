@@ -99,7 +99,7 @@ regDungeon({
   stat: { hp: 220000000, atk: 6700, def: 420, pct: 0.13 },
   reward: { gold: 8000000, stones: 600, first: 2000 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (불멸 없음) */
-  drop: { myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js
   story: DG10_STORY,
   mons: {
     storking: { name: tt('chapters/dg10.31'), spr: 'storage', scale: 3.2, crown: 1, hp: 220000000, atk: 6700, def: 420, spd: 36, xp: 1050000, gold: [97000, 115000], r: 28, ai: 'storking', boss: 1, col: '#8ab8ff', drops: [] }
@@ -116,7 +116,5 @@ regDungeon({
   },
   book: { k: 'dg_stor', name: tt('chapters/dg10.49'), txt: tt('chapters/dg10.50'), mul: 1.13 },
   eqSets: [{ k: 'st_set', name: tt('chapters/dg10.51'), ids: ['st_cable', 'st_case', 'st_headset', 'st_slip', 'st_bag', 'st_lens', 'st_glove'],
-    tiers: [[2, { atk: 0.15 }], [3, { def: 0.26 }], [5, { cd: 0.7, boss: 0.36 }], [7, { atk: 0.28, hp: 0.28, boss: 0.36 }]],
-    tierTxt: [tt('chapters/dg10.52'), tt('chapters/dg10.53'), tt('chapters/dg10.54'), tt('chapters/dg10.55')],
-    txt: tt('chapters/dg10.56') }]
+    tiers: [[2, { atk: 0.15 }], [3, { def: 0.26 }], [4, { cdr: 0.08 }], [5, { cd: 0.7, boss: 0.36 }], [7, { atk: 0.28, hp: 0.28, boss: 0.36 }]] }]
 });
