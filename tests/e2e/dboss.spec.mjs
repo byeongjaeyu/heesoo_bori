@@ -18,7 +18,7 @@ test('보스 던전: 희수 광장 위쪽 성 = 에버랜드 보스 문 → 입�
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
   // 12/25 「광장 → 에버랜드 보스 / 광장 → 2장 맵」: 문은 보스 하나, 오른쪽 길은 바다낚시터 마을
-  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.map(d => d.boss || d.to)])).toEqual(['main', ['ev', 'sea']]);
+  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.map(d => d.boss || d.to || d.hunt)])).toEqual(['main', ['ev', 'sea', 1]]);
   await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss-plaza.png' });
   // 보스 문 → 입장 창
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });

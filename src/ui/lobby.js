@@ -29,7 +29,9 @@ import { dlgTap, fadeTo, toast } from './dialog.js';
 import { showHUD } from './hud.js';
 import { confirmBox, lobbyMenu, menuClick, openMenu, updateSndBtn } from './menu.js';
 import { PV, esc, pvpClick, pvpFaceURL, pvpNews, pvpNewsTxt, pvpNickSave, pvpOpen, pvpResClick, pvpSnap } from '../net/pvp.js';
-import { infLeave, startInfinite } from '../play/inf.js';
+import { infLeave } from '../play/inf.js';
+import { huntWin } from './hunt.js';
+import { huntStarSum } from '../core/hunt.js';
 import { PXI, RK, entryRegister, fmtGold, rankClose, rankOpen, rankSync, rankTab, rewardCards, seasonModalShow, setSmNext } from '../net/rank.js';
 import { cloudOpen } from '../net/cloud.js';
 import { accGateShow, accLoginOpen } from '../net/account.js';
@@ -116,7 +118,7 @@ function playSheetHtml(saved, head, raidImg) {
     + tile('tDg', 'm-dg', `<img src="${raidBossURL(DUNGEONS[open.length ? open[open.length - 1] : ids[0]].boss)}" alt="">`, tt('ui/lobby.102'), open.length ? nw ? tt('ui/lobby.121', { nw }) : left(dl) : tt('ui/lobby.103', { lv: D0.lv }), !dl, nw)
     + tile('tRaid', 'm-raid', `<img src="${raidImg}" alt="">`, tt('ui/lobby.104'), rl < 0 ? tt('ui/lobby.105', { tries: RULES.raid.tries }) : left(rl), !rl)
     + tt('ui/lobby.106')
-    + tile('tInf', 'm-inf', I('pumpkin'), tt('ui/lobby.107'), saved.infBest ? tt('ui/lobby.108', { infBest: saved.infBest }) : tt('ui/lobby.109'))
+    + tile('tInf', 'm-inf', I('net'), tt('ui/lobby.107'), huntStarSum(saved) ? tt('ui/lobby.108', { n: huntStarSum(saved) }) : tt('ui/lobby.109'))
     + tile('tTower', 'm-tower', I('tower'), tt('ui/lobby.110'), towerBest(saved) ? tt('ui/lobby.111', { v1: towerBest(saved) }) : tt('ui/lobby.112'))
     + tile('tPvp', 'm-pvp', I('swords'), tt('ui/lobby.113'), pvpNewsTxt() || tt('ui/lobby.114')) + '</div></div>';
 }
@@ -223,7 +225,7 @@ export function showTitle() {
   if ($('#tXc')) $('#tXc').onclick = () => { audioInit(); aucOpen('xchg'); };
   if ($('#tPay')) $('#tPay').onclick = () => { audioInit(); payOpen(); }; if ($('#tJel')) $('#tJel').onclick = () => { audioInit(); payOpen(payOn() && !jellyN() ? 'charge' : 'shop'); };
   if ($('#tInfo')) $('#tInfo').onclick = () => { audioInit(); sfx('select'); lobbyMenu('info'); };
-  if (saved) { $('#tRaid').onclick = () => { audioInit(); raidOpen(); }; $('#tPvp').onclick = () => { audioInit(); pvpOpen(); }; $('#tInf').onclick = () => { audioInit(); fadeTo(startInfinite, tt('ui/lobby.26')); };
+  if (saved) { $('#tRaid').onclick = () => { audioInit(); raidOpen(); }; $('#tPvp').onclick = () => { audioInit(); pvpOpen(); }; $('#tInf').onclick = () => { audioInit(); sfx('select'); huntWin(); };
     $('#tShare').onclick = () => { audioInit(); shareOpen(); };
     $('.tprof').onclick = () => { audioInit(); sfx('select'); lobbyMenu('look'); };
     $('#tCont').onclick = () => { audioInit(); adventureGo(loadGame() || saved); };

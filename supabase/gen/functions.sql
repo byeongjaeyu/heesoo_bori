@@ -567,9 +567,9 @@ begin
         from public.hb_escrow where owner = u and created_at >= prev.updated_at;
       -- 남은 한도(bud): 기본값까지 쌓이고 시간당 채워짐 → 늘어난 만큼 깎임 (11/30: 예전엔 저장마다 기본값이 새로 생겨서 1분마다 조금씩 올리면 통과)
       bd := coalesce(prev.bud, '{}'::jsonb);
-      bG := least(200000000, coalesce((bd ->> 'g')::numeric, 200000000) + 100000000 * h);
+      bG := least(300000000, coalesce((bd ->> 'g')::numeric, 300000000) + 200000000 * h);
       bS := least(20000, coalesce((bd ->> 's')::numeric, 20000) + 5000 * h);
-      bW := least(30, coalesce((bd ->> 'w')::numeric, 30) + 15 * h);
+      bW := least(60, coalesce((bd ->> 'w')::numeric, 60) + 45 * h);
       bL := least(5, coalesce((bd ->> 'l')::numeric, 5) + 15 * h);
       bA := least(43200, coalesce((bd ->> 'a')::numeric, 43200) + 7200 * h);
       bI := least(30, coalesce((bd ->> 'i')::numeric, 30) + 30 * h);
@@ -596,7 +596,7 @@ begin
       vX := coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'xt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'x'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'xt'), 0) - gX * 3600;
       vG := coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'gt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'g'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'gt'), 0) - gB * 3600;
       vB := coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'b'), 0) - gT;
-      uG := uG - greatest(0, -vG) / 3600 * 100000000; uW := uW - greatest(0, -vX) / 3600 * 15;
+      uG := uG - greatest(0, -vG) / 3600 * 200000000; uW := uW - greatest(0, -vX) / 3600 * 45;
       if vX > 1 or vG > 1 or vB > 0 then why := 'boost';
       elsif uG > bG then why := 'gold';
       elsif uS > bS then why := 'stones';

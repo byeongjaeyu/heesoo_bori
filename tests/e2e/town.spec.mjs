@@ -15,11 +15,11 @@ test('마을 10곳: 시작 자리에서 보스 문·양옆 길·마을 사람까
     const free = (x, y) => x >= 20 && x <= W.W - 20 && y >= 34 && y <= W.H - 14 && !W.solids.some(s => solidNear(s, x, y, 5.5));
     const q = [[280, W.start.y]]; seen.add(key(280, W.start.y)); while (q.length) { const [x, y] = q.pop(); for (const [a, b] of [[S, 0], [-S, 0], [0, S], [0, -S]]) if (!seen.has(key(x + a, y + b)) && free(x + a, y + b)) { seen.add(key(x + a, y + b)); q.push([x + a, y + b]); } }
     const near = (x, y, d) => { for (const k of seen) if (Math.hypot(Math.floor(k / 1000) - x, k % 1000 - y) < d) return true; return false; };
-    return { rg, boss: D[0].boss, to: D.slice(1).map(d => d.to), door: near(D[0].x, D[0].y, 20), road: D.slice(1).every(d => near(d.road < 0 ? 24 : W.W - 24, d.y, 12)), folk: T.folk.every(f => near(f[1] - f[3], f[2], 7) && near(f[1] + f[3], f[2], 7) && FOLK[f[0]] && f[4].length > 0) };
+    return { rg, boss: D[0].boss, to: D.filter(d => d.road).map(d => d.to), hunt: D.filter(d => d.hunt).map(d => d.hunt).join(), sign: near(D.find(d => d.hunt).x, D.find(d => d.hunt).y, 24), door: near(D[0].x, D[0].y, 20), road: D.filter(d => d.road).every(d => near(d.road < 0 ? 24 : W.W - 24, d.y, 12)), folk: T.folk.every(f => near(f[1] - f[3], f[2], 7) && near(f[1] + f[3], f[2], 7) && FOLK[f[0]] && f[4].length > 0) };
   }));
   expect(r.map(o => o.boss)).toEqual(['ev', 'sea', 'ball', 'wed', 'snore', 'bill', 'robo', 'holi', 'bath', 'stor']);
   expect(r.map(o => o.to)).toEqual([['sea'], ['main', 'ball'], ['sea', 'wed'], ['ball', 'snore'], ['wed', 'bill'], ['snore', 'robo'], ['bill', 'holi'], ['robo', 'bath'], ['holi', 'stor'], ['bath']]);
-  for (const o of r) expect([o.rg, o.door, o.road, o.folk]).toEqual([o.rg, true, true, true]);
+  r.forEach((o, i) => expect([o.rg, o.door, o.road, o.folk, o.hunt, o.sign]).toEqual([o.rg, true, true, true, String(i + 1), true])); // 사냥터 표지판도 마을마다 하나, 걸어갈 수 있음
   // 보스 던전마다 마을이 하나씩 (던전을 더 만들면 마을도)
   expect(await page.evaluate(() => Object.keys(DUNGEONS).filter(id => !Object.values(PLAZA_REG()).some(R => R.boss === id)))).toEqual([]);
 });

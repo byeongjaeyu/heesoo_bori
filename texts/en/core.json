@@ -193,7 +193,7 @@
  "core/data.222": "Boss Tower floor 30",
  "core/data.223": "Beta Lavender",
  "core/data.224": "Newbie Pack (beta only)",
- "core/data.225": "The moment you fall, Oppa rushes in and revives you at {v1}% HP{v2}. Nearby monsters get startled and pushed back (once per stage · recharges each boss wave in Halloween Party · not in PvP)",
+ "core/data.225": "The moment you fall, Oppa rushes in and revives you at {v1}% HP{v2}. Nearby monsters get startled and pushed back (once per stage · recharges with each local boss in hunting grounds · not in PvP)",
  "core/data.226": "Trophy Smash",
  "core/data.227": "Trophy",
  "core/data.228": "A huge fishing-rod swing: {v1}% ATK in a wide area · stun · splash",
@@ -647,5 +647,8 @@
  "core/loot.10": "Monsters in every chapter",
  "core/loot.11": "Ch {v1} {name} (always)",
  "core/loot.12": "Ch {v1} {name}",
- "core/loot.13": "Delivery app"
+ "core/loot.13": "Delivery app",
+ "core/loot.14": "Ch.{v1} hunting grounds (freebie)",
+ "core/loot.15": "Guaranteed at {n} stamps",
+ "core/loot.16": "STAGE {v1} hunting ground"
 }

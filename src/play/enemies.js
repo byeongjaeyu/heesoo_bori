@@ -92,9 +92,9 @@ export function killEnemy(e) {
   burst(e.x, e.y - e.h / 2, e.col, e.boss ? 40 : 10, e.boss ? 140 : 80); burst(e.x, e.y - e.h / 2, '#ffffff', 4); poofAt(e);
   if (G.walk) { sfx('pop'); walkKill(e); return; } // 보리 산책: 골드·경험치·드롭은 산책이 끝날 때 한 번에
   { const r = cardKill(G.pd, e.type, e.elite ? CARD.elite : 1); if (r) { if (r.up) calcStats(); emit('card', r, e); } } // 몬스터 카드
-  const LM = loopMul(), em = e.elite ? 1 : 0, RW = infWaveMul().rew;
-  sfx('pop'); gainXp(Math.round(e.m.xp * LM.xp * (em ? 3 : 1) * RW * boostMul(G.pd, 'x') * (G.st.xpMul || 1)));
-  const gold = Math.round(randi(e.m.gold[0], e.m.gold[1]) * G.st.goldMul * LM.gold * (em ? 4 : 1) * RW);
+  const LM = loopMul(), em = e.elite ? 1 : 0, RW = infWaveMul();
+  sfx('pop'); gainXp(Math.round(e.m.xp * LM.xp * (em ? 3 : 1) * RW.xp * boostMul(G.pd, 'x') * (G.st.xpMul || 1)));
+  const gold = Math.round(randi(e.m.gold[0], e.m.gold[1]) * G.st.goldMul * LM.gold * (em ? 4 : 1) * RW.gold);
   if (em) { addText(e.x, e.y - e.h - 8, tt('play/enemies.2'), 'crit'); G.shake = 3; }
   if (gold > 0) { const n = Math.min(e.boss ? 12 : 4, Math.max(1, Math.ceil(gold / 6))); let left = gold; for (let i = 0; i < n; i++) { const a = i === n - 1 ? left : Math.floor(gold / n); left -= a; spawnDrop('gold', null, a, e.x, e.y); } }
   { const ns = killStones(e, LM.L); // 보스는 바로 지급(보스 타워는 처치 즉시 끝나서 땅에 떨어진 건 못 주움)

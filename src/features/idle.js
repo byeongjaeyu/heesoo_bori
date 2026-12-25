@@ -26,6 +26,8 @@ import { TITLE_PD, showTitle } from '../ui/lobby.js';
 import { PXI, rewardCards, seasonModalShow, setSmNext } from '../net/rank.js';
 import { GUIDE_DONE } from './guide.js';
 import { cardAway } from '../core/card.js';
+import { huntAdd } from '../core/hunt.js';
+import { giveItem } from '../play/drops.js';
 import { tt } from '../sys/i18n.js';
 
 const IDLE_MAX = 12 * 3600, IDLE_MIN = 600, IDLE_KPH = 300, IDLE_STONE = 0.03;
@@ -36,8 +38,8 @@ const idleOn = pd => !!pd && (pd.guide || 0) >= GUIDE_DONE;
 /** 쌓인 방치 시간(초). 시계를 뒤로 돌리면 0 */
 const idleSec = pd => !idleOn(pd) || !pd.idleT ? 0 : Math.max(0, Math.min(IDLE_MAX, (Date.now() - pd.idleT) / 1000));
 /** 방치 보상 계산 (G.pd 를 건드리지 않음) */
-function idleCalc(pd, sec, kph = IDLE_KPH, z = curZone(pd), stone = IDLE_STONE) {
-  const Z = ZONES[z], L = zoneL(pd, z);
+function idleCalc(pd, sec, kph = IDLE_KPH, z = curZone(pd), stone = IDLE_STONE, L0 = -1) {
+  const Z = ZONES[z], L = L0 >= 0 ? L0 : zoneL(pd, z);
   let w = 0, xp = 0, gold = 0; for (const [id, nn] of Z.mons) { const m = MONS[id], n = Number(nn); w += n; xp += m.xp * n; gold += (m.gold[0] + m.gold[1]) / 2 * n; }
   const kills = Math.floor(sec / 3600 * kph), goldMul = 1 + 0.15 * ((pd.skills || {}).shop || 0);
   return { kills, xp: Math.round(kills * xp / w * (1 + LM_XP * L)), gold: Math.round(kills * gold / w * goldMul * (1 + LM_GOLD * L)), stones: Math.floor(kills * stone) };
@@ -85,11 +87,12 @@ export function idleBoot() {
 // 화면이 돌아오면 게임 안에서 바로(awayEnd), 그 사이 앱이 꺼졌으면 다음에 로비에서(awayLobby). 받은 뒤엔 방치 보상 시간(idleT)을 지금으로 — 같은 시간을 두 번 안 받게.
 // 베타가 끝나 자동사냥 시간이 유료면(AUTO_BETA.free = false) 남은 자동사냥 시간만큼만, 그만큼 깎음.
 export const AWAY_MIN = 30, AWAY_STONE = 0.05, AWAY_KPH = [300, 6000];
-/** 화면을 끌 때 자동사냥을 이어 받을 수 있는 상태인지: 일반 스테이지에서 자동사냥 중 (PvP·월드 보스·타워·광장·할로윈 제외) */
-export const awayOk = () => (G.state === 'play' || G.state === 'menu') && !!G.auto && !!G.P && !!G.pd && !G.pvp && !G.raid && !G.tower && !G.dboss && !G.walk && !G.plaza && !G.inf;
+/** 화면을 끌 때 자동사냥을 이어 받을 수 있는 상태인지: 일반 스테이지에서 자동사냥 중 (PvP·월드 보스·타워·광장 제외 — 사냥터는 됨, 12/25) */
+export const awayOk = () => (G.state === 'play' || G.state === 'menu') && !!G.auto && !!G.P && !!G.pd && !G.pvp && !G.raid && !G.tower && !G.dboss && !G.walk && !G.plaza;
 export function awayStart() {
   const t = Date.now(), kph = Math.round(clamp(autoKph() || 600, AWAY_KPH[0], AWAY_KPH[1]));
-  G.away = { t, sim: 0, kph, z: G.zone }; G.pd.autoAway = { t, kph, z: G.zone }; saveGame();
+  const h = G.inf ? { h: G.inf.loop } : {}; // 사냥터에서 껐으면 그 세기로
+  G.away = { t, sim: 0, kph, z: G.zone, ...h }; G.pd.autoAway = { t, kph, z: G.zone, ...h }; saveGame();
 }
 /** 남은 자동사냥 시간만큼 줄이고 실제로 쓴 초를 돌려줌 */
 function awayUse(pd, sec) {
@@ -97,14 +100,15 @@ function awayUse(pd, sec) {
   const left = autoLeft(); sec = Math.min(sec, left); let s = sec; const a = Math.min(pd.auto.left, s); pd.auto.left -= a; s -= a; pd.autoBonus = Math.max(0, (pd.autoBonus || 0) - s); return sec;
 }
 /** 화면 꺼진 동안 자동사냥 골드 한 번 최대 (서버 한도와 따로 — 12/24 서버 한도를 올릴 때 이 값은 그대로 둠) */
-const AWAY_GOLD = 40000000;
-function awayGrant(pd, sec, kph, z, inGame) {
-  sec = awayUse(pd, Math.min(IDLE_MAX, sec)); const r = idleCalc(pd, sec, kph, ZONES[z] ? z : curZone(pd), AWAY_STONE);
+const AWAY_GOLD = 40000000, AWAY_AW = 24; // 각성도 한 번에 24단계까지
+function awayGrant(pd, sec, kph, z, inGame, h = -1) {
+  sec = awayUse(pd, Math.min(IDLE_MAX, sec)); const r = idleCalc(pd, sec, kph, ZONES[z] ? z : curZone(pd), AWAY_STONE, h);
   r.xp = Math.round(r.xp * boostAway(pd, 'x', sec)); r.gold = Math.round(r.gold * boostAway(pd, 'g', sec)); // 켜 둔 부스터 (젤리 상점)
-  // 골드는 한 번에 AWAY_GOLD 까지. 강화석·각성은 서버 세이브 검사 한도(RULES.save 기본값)의 80%를 넘지 않게 — 넘으면 세이브가 거절돼서 통째로 되돌아감
+  // 골드는 한 번에 AWAY_GOLD 까지. 각성은 AWAY_AW, 강화석은 서버 세이브 검사 한도(RULES.save 기본값)의 80%를 넘지 않게 — 넘으면 세이브가 거절돼서 통째로 되돌아감
   r.gold = Math.min(r.gold, AWAY_GOLD); r.stones = Math.min(r.stones, Math.floor(RULES.save.stones[0] * 0.8));
-  if (pd.lv >= MAX_LV) { let cap = -(pd.xp || 0); for (let i = 0; i < Math.floor(RULES.save.aw[0] * 0.8); i++) cap += awkNeed((pd.aw || 0) + i); r.xp = Math.max(0, Math.min(r.xp, cap)); } // 각성도 한도 80%까지
+  if (pd.lv >= MAX_LV) { let cap = -(pd.xp || 0); for (let i = 0; i < AWAY_AW; i++) cap += awkNeed((pd.aw || 0) + i); r.xp = Math.max(0, Math.min(r.xp, cap)); } // 각성도 한도 80%까지
   pd.gold += r.gold; pd.stones = (pd.stones || 0) + r.stones; pd.stats.kills = (pd.stats.kills || 0) + r.kills; dailyAdd('kill', r.kills);
+  if (h >= 0 && ZONES[z]) for (const s of huntAdd(pd, z, r.kills)) { r.stamp = s.star; if (s.gift) giveItem(s.gift); } // 단골 도장도 쌓임
   r.cards = cardAway(pd, ZONES[z] ? z : curZone(pd), r.kills); // 몬스터 카드 (화면 꺼진 몫은 절반)
   const up = inGame ? (gainXp(r.xp), null) : idleXp(pd, r.xp); pd.idleT = Date.now(); delete pd.autoAway;
   return { r, up, sec };
@@ -117,7 +121,7 @@ export function awayEnd() {
   const A = G.away; G.away = null; const pd = G.pd; if (!A || !pd) return;
   const sec = (Date.now() - A.t) / 1000 - A.sim; delete pd.autoAway;
   if (sec < AWAY_MIN || !G.auto || (G.state !== 'play' && G.state !== 'menu')) { saveGame(); return; }
-  const { r, sec: used } = awayGrant(pd, sec, A.kph, A.z, true); calcStats(); saveGame();
+  const { r, sec: used } = awayGrant(pd, sec, A.kph, A.z, true, A.h); calcStats(); saveGame();
   if (!r.kills) { if (!AUTO_BETA.free) toast(tt('features/idle.16'), 'sub'); return; }
   sfx('lvl'); toast(tt('features/idle.17', { v1: awayLabel(used), v2: r.kills.toLocaleString(), v3: r.gold.toLocaleString(), v4: r.xp.toLocaleString(), v5: r.stones.toLocaleString() }) + cardsTxt(r), 'lvl');
 }
@@ -126,7 +130,7 @@ export function awayLobby() {
   if (FORCE_EASY || G.state !== 'title') return; const pd = loadGame(); if (!pd || !pd.autoAway) return;
   const A = pd.autoAway, sec = (Date.now() - A.t) / 1000; G.pd = pd;
   if (sec < AWAY_MIN) { delete pd.autoAway; saveGame(); return; }
-  const { r, up, sec: used } = awayGrant(pd, sec, A.kph, A.z, false); saveGame();
+  const { r, up, sec: used } = awayGrant(pd, sec, A.kph, A.z, false, A.h); saveGame();
   if (!r.kills) return; sfx('lvl');
   const extra = [up && up.lv ? tt('features/idle.10', { lv: up.lv }) : '', up && up.aw ? tt('features/idle.11', { aw: up.aw }) : ''].filter(Boolean).join(' · ');
   $('#seasonModalBody').innerHTML = tt('features/idle.18', { v1: PXI('chest'), v2: awayLabel(used), v3: r.kills.toLocaleString(), v4: (extra ? '<br><b>' + extra + '</b>' : '') + (cardsTxt(r) ? '<br><b>' + cardsTxt(r).replace(' · ', '') + '</b>' : '') })

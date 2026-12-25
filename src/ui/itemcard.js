@@ -10,16 +10,21 @@ import { EQ_SETS, ITEMS, RARITY, SLOTNAME, defOf } from '../core/data.js';
 import { eqSetN, keysOf, ownsDef, tierTxt, wornSet } from '../core/items.js';
 import { ENH_FX, FATE, enhCap, enhTop, isFate, rarOf } from '../core/enhance.js';
 import { refLineTxt } from '../core/refine.js';
-import { whereOf } from '../core/loot.js';
+import { huntAt, whereOf } from '../core/loot.js';
+import { huntOpen } from '../core/hunt.js';
+import { zoneCh } from '../core/chapter.js';
 import { ICONS } from '../draw/sprites.js';
 import { iconURL } from '../draw/sprite.js';
 import { itemURL } from '../draw/render.js';
 import { esc } from '../net/pvp.js';
-import { bagShow, cmpHtml, statStr, wornKey } from './menu.js';
+import { bagShow, closeMenu, cmpHtml, statStr, wornKey } from './menu.js';
+import { huntWin } from './hunt.js';
 
 /** 장비 그림에 붙이는 속성. x 없음 = 이 종류(내가 가졌으면 내 것) · { k: 1 } = 내 가방의 바로 이 장비 키 · { e, l, r } = 남의 장비(강화·레벨·재련) */
 export const itA = (id, x) => ` data-it="${id}"${x ? ` data-itx="${encodeURIComponent(JSON.stringify(x))}"` : ''}`;
 const ITD_TMP = '#view';
+/** 「사냥터 보기」 버튼 — 로비에서만, 열린 사냥터 중 가장 뒤 장으로 */
+function huntBtn(pd, id) { const L = pd && (G.state === 'title' || G.state === 'lobbyMenu') ? huntAt(id).filter(z => huntOpen(pd, z)) : []; return L.length ? tt('ui/itemcard.21', { c: zoneCh(L[L.length - 1]) }) : ''; }
 const itSec = (t, h) => `<div class="itsec"><h4>${t}</h4>${h}</div>`;
 
 function itdHtml(/** @type {SaveData|null} */ pd, id, x) {
@@ -53,7 +58,7 @@ function itdHtml(/** @type {SaveData|null} */ pd, id, x) {
     const on = pd ? wornSet(pd) : new Set();
     for (const S of EQ_SETS) if (S.ids.includes(def)) { const k = pd ? eqSetN(pd, S, on) : 0;
       h += itSec(tt('ui/itemcard.15', { v1: esc(S.name), k, length: S.ids.length }), `<div class="itset">${S.ids.map(q => `<span class="${on.has(q) ? 'w' : pd && ownsDef(pd, q) ? 'h' : 'x'}${q === def ? ' me' : ''}"${itA(q)} title="${esc(ITEMS[q].name)}"><img src="${itemURL(q)}" alt=""></span>`).join('')}</div>${S.tiers.map(t => `<i class="eqtier${k >= t[0] ? ' on' : ''}">${tierTxt(t)}</i>`).join('')}`); }
-    h += itSec(tt('ui/itemcard.16'), `<ul class="itwh">${whereOf(def).map(w => `<li>${esc(w)}</li>`).join('')}</ul>`);
+    h += itSec(tt('ui/itemcard.16'), `<ul class="itwh">${whereOf(def).map(w => `<li>${esc(w)}</li>`).join('')}</ul>` + huntBtn(pd, def));
     return { h, key: mine ? key : '' };
   } finally { if (pd) for (const m of [pd.enh, pd.ilv, pd.ref]) if (m) delete m[tmp]; }
 }
@@ -65,7 +70,7 @@ export function itdOpen(id, x, act) {
     el = document.createElement('div'); el.id = 'itd'; el.className = 'ovl'; el.hidden = true;
     el.innerHTML = tt('ui/itemcard.17');
     document.body.appendChild(el);
-    el.addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-itd]'); if (e.target === el || (b && b.getAttribute('data-itd') === 'x')) { sfx('select'); itdClose(); } });
+    el.addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-itd]'); if (e.target === el || (b && b.getAttribute('data-itd') === 'x')) { sfx('select'); itdClose(); return; } if (b && b.getAttribute('data-itd') === 'hunt') { sfx('select'); itdClose(); if (G.state === 'lobbyMenu') closeMenu(); huntWin(Number(b.getAttribute('data-v'))); } });
   }
   // 로비 창(경매장 등)에선 G.pd 가 없을 수 있음 → 저장된 세이브로 잠깐 계산
   const had = G.pd, pd = had || loadGame(); let R; try { if (!had) G.pd = pd; R = itdHtml(pd, id, x); } finally { if (!had) G.pd = had; }

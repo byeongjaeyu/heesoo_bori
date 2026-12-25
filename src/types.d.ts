@@ -72,7 +72,7 @@ interface SaveData {
   /** 방치 보상이 쌓이기 시작한 시각 (플레이 중 저장할 때마다 갱신) */
   idleT?: number;
   /** 화면 꺼질 때 자동사냥 중이었음 — 돌아오면 그동안 몫 (12/1, features/idle.js) */
-  autoAway?: { t: number; kph: number; z: number };
+  autoAway?: { t: number; kph: number; z: number; h?: number };
   /** 뉴비 패키지: 처음 본 시각·받은 시각 */
   pack?: { seen?: number; got?: number };
   /** 성장 패키지(뉴비 세트 2) */
@@ -141,6 +141,8 @@ interface SaveData {
   /** 젤리 상점 소모품 (core/boost.js): x·g 부스터 개수 · xt·gt 켜 둔 초 · b 보조배터리 · auto 자동 꽂기 */
   boost?: { x?: number; g?: number; xt?: number; gt?: number; b?: number; auto?: number };
   /** 할로윈파티 최고 웨이브 */
+  /** 사냥터 (12/25): z 마지막 사냥터 · m 세기 · k 사냥터마다 잡은 수(단골 도장) · b 사냥터마다 몰이 최고 단계 */
+  hunt?: { z?: number, m?: string, k?: Record<string, number>, b?: Record<string, number> };
   infBest?: number;
   /** 출석: 마지막 출석일(todayKey), 누적 일수 */
   att?: { last: string; n: number };
@@ -171,6 +173,8 @@ interface ItemDef {
   rar: number;
   /** 초월 하늘 세트 (12/25: 'star' 별똥별 · 'fire' 불꽃놀이 — 오로라는 예전 장비라 표시 없음) */
   sky?: string;
+  /** 사냥터 단골 사은품이 나오는 장 (chapters/sets.js) */
+  hg?: number;
   /** 불멸 부부 세트 ('fd' 첫 데이트 · 'pv' 평생 서약 · 'bn' 백년해로) */
   ims?: string;
   /** 옷 무늬 (hee2 — star·fire·heart·gold) */

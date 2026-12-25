@@ -34,6 +34,7 @@ import { playCut } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
 import { dbossNudge, dbossEnd } from './dboss.js';
 import { walkEnd, walkRevive } from './walk.js';
+import { infFall } from './inf.js';
 
 export function updateSpawner(dt) {
   const Z = ZONES[G.zone]; if (G.bossDefeated) return;
@@ -118,7 +119,7 @@ export function playerDie() {
   G.state = 'dead'; G.pd.stats.deaths++; INP.atk = false; if (novice()) gritUp(G.pd);
   burst(G.P.x, G.P.y - 10, '#ffffff', 20);
   // 자동 부활 (12/1): 자동사냥 중이면 3초 뒤 저절로 일어나서 이어 감. 10분 안에 5번 쓰러지면 골드가 계속 깎이지 않게 자동사냥을 멈춤
-  if (G.auto && !novice()) { const now = Date.now(); G.autoDeaths = (G.autoDeaths || []).filter(t => now - t < AUTO_REVIVE.win * 1000); G.autoDeaths.push(now);
+  if (G.auto && !novice() && !(G.inf && G.inf.ramp)) { const now = Date.now(); G.autoDeaths = (G.autoDeaths || []).filter(t => now - t < AUTO_REVIVE.win * 1000); G.autoDeaths.push(now);
     if (G.autoDeaths.length >= AUTO_REVIVE.max) { G.autoDeaths = []; autoOff(); setTimeout(() => toast(tt('play/zone.56', { v1: AUTO_REVIVE.win / 60, max: AUTO_REVIVE.max }), 'warn'), 800); } }
   setTimeout(() => showDeath(), 700);
 }
@@ -136,7 +137,7 @@ export function respawn() {
   if (G.bori) { G.bori.x = G.P.x + 14; G.bori.y = G.P.y + 3; G.bori.zoom = null; } if (G.heeF) { G.heeF.x = G.P.x - 16; G.heeF.y = G.P.y + 5; } G.P.scare = 0; G.P.zoomB = null; G.P.cone9 = 0; if (G.boss) G.boss.under = 0;
   G.projs = []; for (const e of G.enemies) if (!e.boss && Math.hypot(e.x - G.P.x, e.y - G.P.y) < 140) e.gone = true;
   if (G.boss && !G.inf) { if (!nov) G.boss.hp = G.boss.maxHp; G.boss.st = 'idle'; G.boss.x = W.W / 2; G.boss.y = 290; G.boss.hopY = 0; }
-  G.state = 'play'; if (lost) toast(tt('play/zone.17', { lost }), 'sub');
+  G.state = 'play'; infFall(); if (lost) toast(tt('play/zone.17', { lost }), 'sub');
   if (nov) { const n = gritN(pd); toast(tt('play/zone.57', { n, a: Math.round(GRIT.atk * n * 100), b: Math.round(GRIT.cut * n * 100) }), 'lvl'); bubble(G.P, choice([tt('play/zone.58'), tt('play/zone.59'), tt('play/zone.60')]), 1.8); saveGame(); }
   else bubble(G.P, tt('play/zone.18'), 1.5);
 }

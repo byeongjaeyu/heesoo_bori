@@ -43,14 +43,16 @@ export const PLAZA_REG = () => /** @type {Record<string, any>} */ ({
   bath: { ch: 9, map: 33, boss: 'bath', name: tt('net/plaza.71'), door: tt('net/plaza.72'), col: '#4aa8d8' },
   stor: { ch: 10, map: 37, boss: 'stor', name: tt('net/plaza.74'), door: tt('net/plaza.75'), col: '#5a6ae8' }
 });
-/** 이 맵의 문: 위쪽 보스 문 + 양옆 길 (road -1 왼쪽 앞 마을 · 1 오른쪽 다음 마을) */
+/** 이 맵의 문: 위쪽 보스 문 + 양옆 길 (road -1 왼쪽 앞 마을 · 1 오른쪽 다음 마을) + 아래쪽 사냥터 표지판 (hunt = 장, ui/hunt.js) */
 function plazaDoors(rg, W) {
   const L = PLAZA_REG(), R = L[rg], i = PLAZA_ORDER.indexOf(rg), s = TOWNS[rg].side, out = /** @type {any[]} */ ([{ boss: R.boss, label: R.door, col: R.col, x: W.gate.x, y: W.gate.y + 36 }]);
   const a = PLAZA_ORDER[i - 1], b = PLAZA_ORDER[i + 1];
   if (a) out.push({ to: a, road: -1, label: '← ' + L[a].name, col: L[a].col, x: 22, y: s.l }); if (b) out.push({ to: b, road: 1, label: L[b].name + ' →', col: L[b].col, x: W.W - 22, y: s.r });
+  const [hx, hy] = rg === 'holi' ? [-52, 30] : rg === 'snore' ? [48, 52] : [52, 30]; out.push({ hunt: R.ch, label: tt('net/plaza.77'), col: '#3aa85a', x: W.start.x + hx, y: W.start.y + hy }); // 나무에 안 가리는 길가
   return out;
 }
 import { dbossInfo } from '../play/dboss.js';
+import { huntWin } from '../ui/hunt.js';
 import { banner, fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { confirmBox } from '../ui/menu.js';
@@ -255,7 +257,7 @@ async function plazaAct(a, u) {
 // ---------- 문 ----------
 function plazaDoor() {
   const Z = G.plaza, D = Z && Z.door; if (!D) return;
-  if (D.boss) dbossInfo(D.boss);
+  if (D.boss) dbossInfo(D.boss); else if (D.hunt) huntWin(D.hunt);
 }
 /** 다른 맵으로 (길 끝까지 걸어갔을 때 from = 지금 맵 · 지도에서 골랐을 때 없음) */
 export function plazaGo(to, from) {
@@ -265,6 +267,14 @@ export function plazaGo(to, from) {
 /** 길 끝 표시: 바닥에 흐르는 화살 세 개 */
 function drawRoad(D) {
   const t = D.t || 0; ctx.save(); for (let i = 0; i < 3; i++) { const k = (t * 0.7 + i / 3) % 1, x = D.x - D.road * (34 - k * 34); ctx.globalAlpha = 0.9 * Math.sin(k * Math.PI); for (const [c, w] of /** @type {[string, number][]} */ ([['#2b1b24', 5], ['#fff2a8', 3]])) { ctx.fillStyle = c; for (let q = -9; q <= 9; q++) ctx.fillRect(Math.round(x + D.road * (4 - Math.abs(q) * 0.7) - w / 2), D.y + q, w, 1); } } ctx.restore();
+}
+/** 사냥터 표지판: 나무 기둥 + 화살표 판 + 매달린 도장 카드 (위아래로 통통 튀는 화살표) */
+function drawSign(D) {
+  const x = Math.round(D.x), y = Math.round(D.y), b = Math.round(Math.abs(Math.sin((D.t || 0) * 3)) * 2), r = (a, c, w, h, k) => { ctx.fillStyle = k; ctx.fillRect(x + a, y + c, w, h); }; shadow(x, y, 11);
+  r(-3, -34, 6, 35, '#2b1b24'); r(-2, -33, 4, 33, '#a8703a'); r(-2, -33, 1, 33, '#c98e52'); r(-6, -2, 12, 3, '#2b1b24'); r(-5, -2, 10, 2, '#6a9a4a');
+  for (const [y0, k, l, f] of /** @type {[number, string, string, number][]} */ ([[-32, '#e8b46a', '#f8d8a0', 1], [-19, '#7fc46a', '#b8e8a0', -1]])) { for (let i = -1; i < 10; i++) { const w = 13 + (i < 0 || i > 8 ? 0 : Math.round(4 - Math.abs(4 - i))); r(f > 0 ? -12 : 12 - 1 - w - 11, y0 + i, w + 12, 1, '#2b1b24'); } for (let i = 0; i < 9; i++) { const w = 12 + Math.round(4 - Math.abs(4 - i)); r(f > 0 ? -11 : 11 - 1 - w - 9, y0 + i, w + 10, 1, i < 2 ? l : k); } }
+  r(-6, -29, 7, 1, '#7a4a20'); r(-6, -26, 10, 1, '#7a4a20'); r(-5, -16, 9, 1, '#2f6a30'); r(-3, -13, 7, 1, '#2f6a30');
+  r(-2, -46 - b, 5, 4, '#2b1b24'); r(-4, -42 - b, 9, 1, '#2b1b24'); r(-1, -45 - b, 3, 4, '#ffd84a'); r(-3, -42 - b, 7, 1, '#ffd84a'); r(-2, -41 - b, 5, 1, '#ffd84a'); r(-1, -40 - b, 3, 1, '#ffd84a'); r(0, -39 - b, 1, 1, '#ffd84a');
 }
 function drawDoor(D) {
   const ctx2 = ctx, t = D.t || 0, x = D.x, y = D.y; shadow(x, y, 16);
@@ -278,7 +288,7 @@ function drawDoor(D) {
 export function plazaDrawLayer(L) {
   if (!G.plaza) { partyDrawLayer(L); return; } // 파티 보스 중엔 함께 싸우는 희수
   for (const o of plazaList()) L.push({ y: o.y, f: () => drawRival(o) });
-  for (const D of (G.plaza && G.plaza.doors) || []) L.push(D.road ? { y: 0, f: () => drawRoad(D) } : { y: D.y - 1, f: () => drawDoor(D) });
+  for (const D of (G.plaza && G.plaza.doors) || []) L.push(D.road ? { y: 0, f: () => drawRoad(D) } : { y: D.y - 1, f: () => D.hunt ? drawSign(D) : drawDoor(D) });
   for (const F of (G.plaza && G.plaza.folk) || []) L.push({ y: F.y, f: () => drawFolk(F.k, F.x, F.y, { v: F.go ? 's' : 'f', flip: F.go && F.d < 0, walk: F.go ? F.t : null, bob: F.t }) });
   for (const M of (G.plaza && G.plaza.npcs) || []) L.push({ y: M.y, f: () => { shadow(M.x, M.y, 10); const b = Math.round(Math.abs(Math.sin(M.t * 2)) * 1); if (M.rod) drawHusRod(M.x, M.y - b, M.t); drawSpr(M.spr(), M.x, M.y - b); } });
 }
@@ -296,7 +306,7 @@ export function plazaOverlay(U) {
     if (o.chat) plazaBubble(o.chat, x, y - U * (o.snap && o.snap.ttl ? 9 : 5.5), U * 4.6);
   }
   if (Z.me && G.P) { const [x, y] = W2S(G.P.x, G.P.y - 30); plazaBubble(Z.me, x, y - U * 3, U * 4.6); }
-  for (const D of Z.doors || []) { const [x, y0] = D.road ? W2S(D.x - D.road * 40, D.y - 31) : W2S(D.x, D.y - 52), y = !D.road && W2S(D.x, D.y - 14)[1] > U * 62 ? Math.max(y0, U * 62) : y0; txt(D.label, x, y, U * 5, D.road ? '#ffe08a' : '#ffffff', '#2b1b24'); }
+  for (const D of Z.doors || []) { const [x, y0] = D.road ? W2S(D.x - D.road * 40, D.y - 31) : W2S(D.x, D.y - (D.hunt ? 50 : 52)), y = !D.road && W2S(D.x, D.y - 14)[1] > U * 62 ? Math.max(y0, U * 62) : y0; txt(D.label, x, y, U * 5, D.road ? '#ffe08a' : '#ffffff', '#2b1b24'); }
   for (const F of Z.folk) if (F.say) { const [x, y] = W2S(F.x, F.y - 26); plazaBubble(F.say, x, y - U * 2, U * 4.4); }
   for (const M of Z.npcs || []) { // 엄마·아빠 이름표 · 머리 위 「!」(받을 보상 있음)
     const [x, y] = W2S(M.x, M.y - 30), rd = M.ready(G.pd); txt(M.name, x, y, U * 4.2, '#ffe08a', '#2b1b24');

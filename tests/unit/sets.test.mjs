@@ -65,7 +65,7 @@ describe('장비가 나오는 곳 (core/loot.js)', () => {
   });
   test('모든 장비에 나오는 곳이 적힘 · 초월은 장 범위와 보스 이름', () => {
     for (const id of Object.keys(g.ITEMS)) expect(g.whereOf(id).length, id).toBeGreaterThan(0);
-    expect(g.whereOf('star_net')).toEqual(['4~6장 몬스터', '6장 콜로세움 대검투사']); expect(g.whereOf('fd_rose')[0]).toContain('3번 던전'); expect(g.whereOf('k7_pan')).toEqual(['7장 몬스터', '7장 냉동실 생선 대마왕 (확정)']);
+    expect(g.whereOf('star_net')).toEqual(['4~6장 몬스터', '6장 콜로세움 대검투사']); expect(g.whereOf('fd_rose')[0]).toContain('3번 던전'); expect(g.whereOf('k7_pan')).toEqual(['7장 몬스터', '7장 냉동실 생선 대마왕 (확정)', 'STAGE 28 사냥터']);
   });
   test('초월 확정 보상(회차 이정표·보스 타워): 오로라부터 → 다 가졌으면 별똥별(4장 클리어) → 불꽃놀이(7장 클리어)', () => {
     const pd = fresh({ lv: 50, cleared: 5, boriJoined: true }); expect(set('aurora').ids).toContain(g.skyGift(pd));

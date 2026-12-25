@@ -11,6 +11,7 @@ import { CHAPTERS } from '../core/chapter.js';
 import { G } from '../core/state.js';
 import { saveGame } from '../core/save.js';
 import { bookStats } from '../core/items.js';
+import { huntStarSum } from '../core/hunt.js';
 import { towerBest } from '../core/progress.js';
 import { walkOf } from '../core/walk.js';
 import { toast } from '../ui/dialog.js';
@@ -45,6 +46,9 @@ const ACH = [
   { id: 'bk44', t: tt('features/achv.39'), d: tt('features/achv.40'), tier: 4, v: pd => bookStats(pd).n, g: 44 },
   { id: 'w20', t: tt('features/achv.41'), d: tt('features/achv.42'), tier: 2, v: pd => pd.infBest || 0, g: 20 },
   { id: 'w50', t: tt('features/achv.43'), d: tt('features/achv.44'), tier: 3, v: pd => pd.infBest || 0, g: 50 },
+  { id: 'hs5', t: tt('features/achv.100'), d: tt('features/achv.101'), tier: 1, v: huntStarSum, g: 5 },
+  { id: 'hs40', t: tt('features/achv.102'), d: tt('features/achv.103'), tier: 3, v: huntStarSum, g: 40 },
+  { id: 'hs120', t: tt('features/achv.104'), d: tt('features/achv.105'), tier: 4, v: huntStarSum, g: 120 },
   { id: 'p10', t: tt('features/achv.45'), d: tt('features/achv.46'), tier: 1, v: pd => pd.stats.pvpW || 0, g: 10 },
   { id: 'p100', t: tt('features/achv.47'), d: tt('features/achv.48'), tier: 3, v: pd => pd.stats.pvpW || 0, g: 100 },
   { id: 'r1m', t: tt('features/achv.49'), d: tt('features/achv.50'), tier: 3, v: pd => pd.stats.raidBest || 0, g: 1000000 },

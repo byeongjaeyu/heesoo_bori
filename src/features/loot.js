@@ -3,6 +3,7 @@ import { EQ_SETS, ITEMS, MONS, RARITY, ZONES } from '../core/data.js';
 import { CHAPTERS, CH_Z0, DUNGEONS, chKeys, zoneL } from '../core/chapter.js';
 import { DROP_RATE } from '../core/loop.js';
 import { BOSS_SKY, IMM_PITY, SKY_P, fieldIds, immIds, immSet, skyOf } from '../core/loot.js';
+import { HUNT, huntGifts } from '../core/hunt.js';
 import { ownsDef, tierTxt } from '../core/items.js';
 import { G } from '../core/state.js';
 import { monFaceURL } from '../ui/common.js';
@@ -30,6 +31,7 @@ function chapterHtml(/** @type {SaveData} */ pd, c) {
     + row(4, EQ_SETS.find(s => s.ch === (c >= 3 ? c : 1)).name, c === 1 && L < 1 ? tt('features/loot.5') : '') + grid(pd, fieldIds(c, 4))
     + row(3, c >= 2 ? tt('features/loot.6') : tt('features/loot.7'), '') + grid(pd, fieldIds(c, 3))
     + tt('features/loot.16', { v1: c >= 3 ? tt('features/loot.8') : tt('features/loot.9') });
+  h += tt('features/loot.19', { n: HUNT.giftAt }) + grid(pd, huntGifts(CH_Z0[c])) + '</div>'; // 사냥터에서만 나오는 사은품
   h += tt('features/loot.10') + CHAPTERS[c].zones.map((z, i) => { const zi = CH_Z0[c] + i, m = MONS[ZONES[zi].boss], last = i === CHAPTERS[c].zones.length - 1, p = (last ? SKY_P.last : SKY_P.boss) * mul;
     return `<div class="lboss"><div class="lbh"><img src="${monFaceURL(m.spr, true)}" alt=""><span><small>STAGE ${zi + 1}</small><b>${esc(m.name)}</b></span></div><div class="lgrid">${(m.drops || []).map(id => cell(pd, id, tt('features/loot.11'))).join('')}${cell(pd, BOSS_SKY[zi], pctS(p) + '%')}</div></div>`; }).join('') + '</div>';
   return h + setBox(S) + setBox(sky);

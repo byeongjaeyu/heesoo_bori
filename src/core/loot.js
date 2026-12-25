@@ -3,6 +3,7 @@
 //   일반·희귀·영웅 = 1장 장비 (3장부터는 도감에 없는 것만, 다 모았으면 강화석으로) · 전설 = 1장 전설 + (2장부터) 바다낚시 세트
 //   신화 = 1·2장은 월급날 세트, 3장부터는 그 장 세트 · 초월 = 하늘 세트 (1~3장 오로라 · 4~6장 별똥별 · 7~10장 불꽃놀이, 앞 세트도 조금 섞임)
 // 스테이지 보스: 정해진 장비는 잡을 때마다 확정(MONS[보스].drops) + 정해진 초월 하나를 낮은 확률(SKY_P)로 (BOSS_SKY)
+// 사냥터(core/hunt.js): 그 장 표에서 신화까지만 + 이 스테이지 부위가 잘 나옴 + 장마다 하나뿐인 사은품 (rollHunt)
 // 보스 던전: 던전 세트(전설·신화) + 불멸 부부 세트 — 확률은 dgN.js drop, 굴리기는 play/dboss.js
 import { choice } from './util.js';
 import { EQ_SETS, ITEMS, MONS, ZONES, defOf } from './data.js';
@@ -10,6 +11,7 @@ import { DUNGEONS, chClr, chKeys, chOpen, isChLast, zoneCh } from './chapter.js'
 import { DROP_RATE, loopLv, loopMul } from './loop.js';
 import { G } from './state.js';
 import { ownsDef } from './items.js';
+import { HUNT, huntFocus, huntGift, huntStars } from './hunt.js';
 import { tt } from '../sys/i18n.js';
 
 /** 초월 하늘 세트: 장 묶음마다 하나 */
@@ -36,9 +38,9 @@ export function fieldIds(c, r) {
   if (r === 4) return c >= 3 ? chSetOf(c).ids : chSetOf(1).ids;
   return eqSet(skyOf(c).k).ids;
 }
-/** 지금 드롭을 정하는 장: 할로윈·보스 타워는 가장 어려운 장, 던전은 그 던전의 장 */
+/** 지금 드롭을 정하는 장: 사냥터는 그 사냥터의 장, 보스 타워는 가장 어려운 장, 던전은 그 던전의 장 */
 export function lootCh() {
-  if (G.inf) return G.inf.c || 1;
+  if (G.inf) return zoneCh(G.zone || 0);
   if (G.dboss) return DUNGEONS[G.dboss.id].ch;
   if (G.tower) { let c = 1; for (const k of chKeys()) if (k > 1 && chOpen(G.pd, k)) c = k; return c; }
   return zoneCh(G.zone || 0);
@@ -50,16 +52,33 @@ export const lootMul = () => loopMul().item * ((G.st && G.st.dropMul) || 1);
 const LOW_STONE = [0.5, 1.5, 4];
 /** 몬스터 하나 굴리기: { id } 장비 · { stone } 강화석 · null. mul = DROP_MUL (정예 5·보스 25) */
 export function rollLoot(mul) {
+  if (G.inf) return rollHunt(mul);
   const c = lootCh(), L = loopLv(), lm = lootMul() * (mul || 1);
   for (let r = DROP_RATE.length - 1; r >= 0; r--) {
     if (Math.random() >= DROP_RATE[r] * lm) continue;
     if (L < r - 3) continue; // 신화는 2회차부터 · 초월은 3회차부터
     let ids = fieldIds(c, r);
     if (r === 5) { const i = SKYSET.indexOf(skyOf(c)); if (i > 0 && Math.random() < SKY_PREV) ids = eqSet(SKYSET[i - 1].k).ids; }
-    if (c === 1) ids = ids.filter(id => ITEMS[id].tier <= (G.zone || 0) + 1 + L);
-    ids = ids.filter(boriOk);
-    if (r <= 2 && c >= 3) { ids = ids.filter(id => !(G.pd.book || {})[id]); if (!ids.length) { const v = LOW_STONE[r], w = Math.floor(v), n = w + (Math.random() < v - w ? 1 : 0); return n ? { stone: n } : null; } }
-    if (ids.length) return { id: choice(ids) };
+    const got = pickLoot(c, r, ids, G.zone || 0, L); if (got) return got.none ? null : got;
+  }
+  return null;
+}
+/** 등급이 정해진 뒤 무엇을 줄지: 1장은 스테이지·회차에 맞는 것만, 3장부터 낮은 등급은 도감에 없는 것만(다 모았으면 강화석) */
+function pickLoot(c, r, ids, z, L) {
+  if (c === 1) ids = ids.filter(id => ITEMS[id].tier <= z + 1 + L);
+  ids = ids.filter(boriOk);
+  if (r <= 2 && c >= 3) { ids = ids.filter(id => !(G.pd.book || {})[id]); if (!ids.length) { const v = LOW_STONE[r], w = Math.floor(v), n = w + (Math.random() < v - w ? 1 : 0); return n ? { stone: n } : { none: 1 }; } } // none = 이 등급으로 정해졌지만 꽝 (더 낮은 등급으로 안 내려감)
+  return ids.length ? { id: choice(ids) } : null;
+}
+/** 사냥터 드롭 배수: 회차·직업·세트 × 단골 도장 */
+export const huntMul = z => lootMul() * (1 + HUNT.drop * huntStars(G.pd, z));
+/** 사냥터에서 몬스터 하나 굴리기 (신화까지). 사은품 → 신화(이 스테이지 부위 위주) → 전설 … */
+function rollHunt(mul) {
+  const z = G.zone, c = zoneCh(z), L = loopLv(), lm = huntMul(z) * (mul || 1);
+  if (L >= 1 && Math.random() < HUNT.gift * lm) { const id = huntGift(G.pd, z); if (boriOk(id)) return { id, gift: 1 }; }
+  for (let r = 4; r >= 0; r--) {
+    if (Math.random() >= DROP_RATE[r] * (r === 4 ? HUNT.myth : 1) * lm || L < r - 3) continue;
+    const F = huntFocus(z, r).filter(boriOk), ids = F.length && Math.random() < HUNT.focus ? F : fieldIds(c, r), got = pickLoot(c, r, ids, z, L + (r === 4 ? 9 : 0)); if (got) return got.none ? null : got;
   }
   return null;
 }
@@ -86,11 +105,14 @@ export const immSet = def => { const k = immIds(def)[0]; return k ? EQ_SETS.find
 export const IMM_PITY = 40;
 
 // ---------- 나오는 곳 (장비 상세 한 줄) ----------
+/** 이 장비가 잘 나오는 사냥터들 (스테이지 번호) */
+export const huntAt = id => { const it = ITEMS[defOf(id)]; return !it || it.rar < 3 || it.rar > 4 || it.dg ? [] : ZONES.map((_, i) => i).filter(i => it.hg ? it.hg === zoneCh(i) : huntFocus(i, it.rar).includes(defOf(id))); };
 const dgNo = id => Object.keys(DUNGEONS).indexOf(id) + 1;
 /** 이 장비가 어디서 나오는지 — 짧은 글 목록 */
 export function whereOf(key) {
-  const id = defOf(key), it = ITEMS[id], out = []; if (!it) return out;
+  const id = defOf(key), it = ITEMS[id], out = [], tail = []; if (!it) return out;
   if (it.start) return [tt('core/loot.1')]; if (it.job) return [tt('core/loot.2')]; if (it.quest) return [tt('core/loot.3')];
+  { const h = huntAt(id); if (it.hg) { out.push(tt('core/loot.14', { v1: it.hg })); out.push(tt('core/loot.15', { n: HUNT.giftAt })); return out; } if (h.length) tail.push(tt('core/loot.16', { v1: h.map(i => i + 1).join('·') })); }
   if (it.dg) { out.push(tt('core/loot.4', { v1: dgNo(it.dg), name: DUNGEONS[it.dg].name })); if (it.rar < 6) out.push(tt('core/loot.5')); return out; }
   const sky = SKYSET.find(s => eqSet(s.k).ids.includes(id)), set = EQ_SETS.find(s => s.ch && s.ids.includes(id));
   if (sky) out.push(tt('core/loot.6', { from: sky.from, to: sky.to }));
@@ -100,5 +122,5 @@ export function whereOf(key) {
   else out.push(it.rar === 3 ? tt('core/loot.10') : tt('core/loot.9'));
   ZONES.forEach((z, i) => { const m = MONS[z.boss]; if ((m.drops || []).includes(id)) out.push(tt('core/loot.11', { v1: zoneCh(i), name: m.name })); else if (BOSS_SKY[i] === id) out.push(tt('core/loot.12', { v1: zoneCh(i), name: m.name })); });
   if (it.price) out.push(tt('core/loot.13'));
-  return out;
+  return out.concat(tail);
 }

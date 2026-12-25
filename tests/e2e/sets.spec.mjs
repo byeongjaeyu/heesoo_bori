@@ -15,7 +15,7 @@ test('도감 「어디서 나와?」: 장·던전마다 드롭 표 · 여백 · 
   }
   await page.click('[data-m="lootat"][data-v="c6"]'); await expect(page.locator('.lcell.got').first()).toContainText('별똥별 잠자리채');
   await page.click('[data-m="lootat"][data-v="dball"]'); await expect(page.locator('#mbody')).toContainText('첫 데이트 장미 한 송이'); await expect(page.locator('#mbody')).toContainText('40번 깨는 동안');
-  await page.click('[data-m="bookseg"][data-v="book"]'); await expect(page.locator('.bookhead')).toContainText('/ 244');
+  await page.click('[data-m="bookseg"][data-v="book"]'); await expect(page.locator('.bookhead')).toContainText('/ 253');
 });
 
 test('강화 물려주기: 가방 장비를 누르면 줄이 보이고, 확인하면 강화·재련이 옮겨지고 바로 낌', async ({ page }) => {

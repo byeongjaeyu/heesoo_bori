@@ -1,6 +1,7 @@
 // ===================== 장비 세트 묶음 (12/25 템 개편 — 사용자 「불멸템 하나밖에 없는 거 개빡침 · 템 구조 전면개편」) =====================
 // 세트가 나오는 곳 하나 = 세트 하나로 정리:
 //   신화 = 장 세트 10개 (그 장 몬스터·스테이지 보스) + 던전 세트 10개 (chapters/dgN.js)
+//   신화 「단골 사은품」 = 사냥터에서만 (장마다 하나, core/hunt.js HUNT_GIFT) — 벌이용(골드·경험치·드롭)
 //   초월 = 하늘 세트 3개: 오로라(1~3장) → 별똥별(4~6장) → 불꽃놀이(7~10장) — 사냥용(골드·드롭·스킬)
 //   불멸 = 부부 세트 3개: 첫 데이트(던전 1~3) → 평생 서약(던전 4~6) → 백년해로(던전 7~10) — 보스용
 // 세기(기본 능력치): 신화 장 세트 < 오로라 < 별똥별 < 불꽃놀이 < 첫 데이트 < 평생 서약 < 백년해로 (tests/unit/sets.test.mjs 가 검사)
@@ -11,6 +12,16 @@ import { tt } from '../sys/i18n.js';
 const NW = { arc: 150, kb: 130, style: 'swing' };
 regGear({
   items: {
+    // ---------- 신화 「단골 사은품」 (사냥터, hg = 나오는 장) ----------
+    hg_cap: { slot: 'hat', hg: 1, name: tt('chapters/sets.100'), rar: 4, def: 20, mp: 138, crit: 0.074, color: '#ff8fc0', icon: 'hat', tier: 8, desc: tt('chapters/sets.101') },
+    hg_cooler: { slot: 'bag', hg: 2, name: tt('chapters/sets.102'), rar: 4, atk: 18, mp: 138, crit: 0.074, color: '#5fb4e8', icon: 'bag', tier: 8, desc: tt('chapters/sets.103') },
+    hg_hammer: { slot: 'weapon', hg: 3, name: tt('chapters/sets.104'), rar: 4, atk: 66, crit: 0.084, icon: 'squeaky', tier: 8, w: { reach: 31, arc: 170, mul: 1.09, rate: 2.2, kb: 170, style: 'swing' }, desc: tt('chapters/sets.105') },
+    hg_glove: { slot: 'glove', acc: 1, hg: 4, name: tt('chapters/sets.106'), rar: 4, atk: 38, def: 17, aspd: 0.115, color: '#fff4fa', icon: 'glove', tier: 8, desc: tt('chapters/sets.107') },
+    toy_caps: { slot: 'btoy', bori: 1, hg: 5, name: tt('chapters/sets.108'), rar: 4, bdmg: 1.14, icon: 'toycaps', tier: 8, desc: tt('chapters/sets.109') },
+    hg_lens: { slot: 'lens', acc: 1, hg: 6, name: tt('chapters/sets.110'), rar: 4, atk: 19, crit: 0.074, hp: 148, cd: 0.295, color: '#6fe0d8', icon: 'lens', tier: 8, desc: tt('chapters/sets.111') },
+    hg_vest: { slot: 'armor', hg: 7, name: tt('chapters/sets.112'), rar: 4, def: 38, hp: 380, color: '#ffc23c', icon: 'jacket', tier: 8, desc: tt('chapters/sets.113') },
+    hg_slip: { slot: 'shoes', hg: 8, name: tt('chapters/sets.114'), rar: 4, def: 12, spd: 0.335, color: '#d84a4a', icon: 'shoes', tier: 8, desc: tt('chapters/sets.115') },
+    b_scarf9: { slot: 'bcloth', bori: 1, hg: 9, name: tt('chapters/sets.116'), rar: 4, bdmg: 1.01, color: '#5f9fe8', pat: 'bow', icon: 'bbow', tier: 8, desc: tt('chapters/sets.117') },
     // ---------- 초월 「별똥별」 (4~6장) ----------
     star_net: { slot: 'weapon', sky: 'star', name: tt('chapters/sets.1'), rar: 5, atk: 106, crit: 0.1, cd: 0.08, icon: 'starnet', tier: 9, w: Object.assign({ reach: 35, mul: 1.18, rate: 2.25 }, NW), desc: tt('chapters/sets.2') },
     star_cap: { slot: 'hat', sky: 'star', name: tt('chapters/sets.3'), rar: 5, def: 30, mp: 204, crit: 0.1, color: '#4a5ab8', icon: 'hat', tier: 9, desc: tt('chapters/sets.4') },
@@ -56,6 +67,7 @@ regGear({
     bn_lens: { slot: 'lens', acc: 1, dg: 'stor', ims: 'bn', name: tt('chapters/sets.75'), rar: 6, atk: 42, crit: 0.13, hp: 330, cd: 0.6, color: '#bcd4ff', icon: 'lens', tier: 14, desc: tt('chapters/sets.76') }
   },
   books: [
+    { k: 'hunt', hg: 1, name: tt('chapters/sets.118'), mul: 1.07, txt: tt('chapters/sets.119') },
     { k: 'star', sky: 'star', name: tt('chapters/sets.77'), mul: 1.06, txt: tt('chapters/sets.78') },
     { k: 'fire', sky: 'fire', name: tt('chapters/sets.79'), mul: 1.08, txt: tt('chapters/sets.80') },
     { k: 'imm_fd', ims: 'fd', name: tt('chapters/sets.81'), mul: 1.08, txt: tt('chapters/sets.80') },
@@ -73,6 +85,7 @@ regGear({
     { k: 'c8', ch: 8, name: tt('chapters/sets.92'), ids: ['k8_turner', 'k8_hat', 'k8_mompe', 'k8_gomusin', 'k8_bojagi', 'k8_lens', 'k8_glove', 'b_saek8', 'toy_pouch8'], tiers: [[2, { gold: 0.08 }], [4, { atk: 0.1 }], [6, { boss: 0.18, hp: 0.12 }]] },
     { k: 'c9', ch: 9, name: tt('chapters/sets.93'), ids: ['o9_brush', 'o9_visor', 'o9_coat', 'o9_boots', 'o9_leash', 'o9_lens', 'o9_glove', 'b_muff9', 'toy_yut9'], tiers: [[2, { bori: 0.2 }], [4, { atk: 0.11 }], [6, { atk: 0.08, bori: 0.4 }]] },
     { k: 'c10', ch: 10, name: tt('chapters/sets.94'), ids: ['p10_stick', 'p10_band', 'p10_sweat', 'p10_shoes', 'p10_album', 'p10_lens', 'p10_glove', 'b_team10', 'toy_cam10'], tiers: [[2, { crit: 0.03 }], [4, { atk: 0.12 }], [6, { atk: 0.08, cd: 0.35, boss: 0.12 }]] },
+    { k: 'hunt_set', hunt: 1, name: tt('chapters/sets.118'), ids: ['hg_hammer', 'hg_cap', 'hg_vest', 'hg_slip', 'hg_cooler', 'hg_lens', 'hg_glove', 'b_scarf9', 'toy_caps'], tiers: [[2, { gold: 0.15 }], [4, { xp: 0.15, drop: 0.1 }], [6, { gold: 0.25, drop: 0.15 }], [9, { atk: 0.12, xp: 0.25, drop: 0.2 }]] },
     { k: 'aurora', sky: 'aurora', name: tt('chapters/sets.95'), ids: ['starstick', 'cap_tiara', 'aurorapad', 'wingshoes', 'aurorabag', 'lens_aurora', 'glove_aurora', 'b_royal', 'toy_carp'], tiers: [[2, { atk: 0.05 }], [4, { gold: 0.15, drop: 0.1 }], [6, { atk: 0.06, skill: 0.06 }], [9, { atk: 0.08, def: 0.08, hp: 0.08 }]] },
     { k: 'star', sky: 'star', name: tt('chapters/sets.96'), ids: ['star_net', 'star_cap', 'star_coat', 'star_shoes', 'star_bag', 'star_lens', 'star_glove', 'star_bori', 'star_toy'], tiers: [[2, { atk: 0.1 }], [4, { gold: 0.3, drop: 0.15 }], [6, { atk: 0.14, skill: 0.12 }], [9, { atk: 0.14, def: 0.14, hp: 0.14 }]] },
     { k: 'fire', sky: 'fire', name: tt('chapters/sets.97'), ids: ['fire_stick', 'fire_pin', 'fire_dress', 'fire_boots', 'fire_bag', 'fire_lens', 'fire_glove', 'fire_bori', 'fire_toy'], tiers: [[2, { atk: 0.14 }], [4, { gold: 0.45, drop: 0.2 }], [6, { atk: 0.2, skill: 0.18 }], [9, { atk: 0.2, def: 0.2, hp: 0.2 }]] },
