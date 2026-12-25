@@ -4,10 +4,17 @@ import { test, expect, withSave, tap, enterZone, openTab, MOCK_SB, URL_MAIN } fr
 const SAVE = { lv: 50, cleared: 3, gold: 1000000, stones: 10, boriJoined: true, skills: { smash: 5, nag: 5, flash: 5, menhera: 4, fist: 5 } };
 const wallet = (page, paid, free) => page.evaluate(async ([a, b]) => { window.__wallet = { paid: a, free: b }; await jellyLoad(); }, [paid, free]);
 
-test('젤리가 없고 테스트 기기도 아니면 안 보임 → 젤리가 생기면 로비·상점·옷장에 보임(충전 탭은 없음) · 여백', async ({ page }) => {
+test('젤리가 없고 테스트 기기도 아니면 상점은 안 보임(옷은 구경만) → 젤리가 생기면 로비·상점·옷장에 보임(충전 탭은 없음) · 여백', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, SAVE); await page.evaluate(MOCK_SB); await page.evaluate(() => jellyLoad());
   await expect(page.locator('#tJel')).toHaveCount(0); await tap(page, '#tShop'); await expect(page.locator('#tPay')).toHaveCount(0);
-  await page.evaluate(() => { sheetShow(''); lobbyMenu('look'); }); await expect(page.locator('[data-m="cos"][data-v="h_ribbon"]')).toHaveCount(0); await page.evaluate(() => closeMenu());
+  await page.evaluate(() => { sheetShow(''); lobbyMenu('look'); });
+  // 옷장의 젤리 옷은 젤리가 없어도 보이고 입어 볼 수 있음 — 충전이 아직 안 열렸다는 안내, 사기는 안 됨 (12/25)
+  for (const k of ['h_ribbon', 'h_fairy', 'h_cartoon']) await expect(page.locator(`[data-m="cos"][data-v="${k}"]`)).toBeVisible();
+  await expect(page.locator('.cosno')).toHaveCount(0); await page.click('[data-m="cos"][data-v="h_fairy"]'); await expect(page.locator('.cosno')).toContainText('입어 보기만'); await expect(page.locator('.cosstage .cospic')).toHaveCount(2);
+  const n = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r('.cosno'), m = r('#menu .panel'); return [a.left - m.left, m.right - a.right, r('.cosseg').top - a.bottom]; }); expect(Math.min(n[0], n[1])).toBeGreaterThanOrEqual(10); expect(n[2]).toBeGreaterThanOrEqual(8);
+  await page.screenshot({ path: 'test-results/shots/jelly-closet-none.png' }); await page.click('[data-m="cosJelly"]'); await expect(page.locator('#toasts')).toContainText('800개 모자라요'); await expect(page.locator('#confirm')).toBeHidden(); expect(await page.evaluate(() => (G.pd.cos || {}).own)).toBeFalsy();
+  // 지갑이 늦게 도착해도 옷장이 저절로 바뀜
+  await wallet(page, 0, 900); await expect(page.locator('.cosno')).toHaveCount(0); await page.evaluate(() => closeMenu());
   await wallet(page, 0, 700); await expect(page.locator('#tJel')).toContainText('700');
   await page.click('#tJel'); await expect(page.locator('#pay')).toBeVisible(); await expect(page.locator('#payTabs')).toBeHidden(); await expect(page.locator('#payJel')).toHaveText('700');
   const g = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), p = r('#pay .panel'), h = r('#pay .mhead'), a = r('.jlg'), f = r('#payBody'); return [document.querySelector('#payBody').firstElementChild.getBoundingClientRect().top - h.bottom, a.left - p.left, p.right - a.right, f.right - f.left]; });

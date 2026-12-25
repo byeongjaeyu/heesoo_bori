@@ -2,7 +2,7 @@
 // ---------- menu ----------
 
 
-import { boostAct, boostMineHtml, jellyBuy, jellyCosId, jellyIcon, jellyOn } from '../features/jelly.js';
+import { boostAct, boostMineHtml, jellyBuy, jellyCosId, jellyIcon, jellyWait } from '../features/jelly.js';
 import { cpnOpen } from '../features/coupon.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
@@ -371,9 +371,10 @@ function cosTabHtml() {
   let h = `<div class="cosstage">${cosPic('h', stage('h'), 3, true)}${met ? cosPic('b', stage('b'), 3, true) : ''}${COSV ? tt('ui/menu.255') : ''}</div>`;
   const no = c && COSV && !c.jelly ? c.price - pd.gold : 0;
   h += `<div class="cosinfo"><div><b>${c ? (COSV && c.jelly ? cosName(c.k) : c.name) : tt('ui/menu.256')}</b><small>${c ? c.desc : tt('ui/menu.257')}</small></div>${COSV && c.jelly ? `<button class="jlp" data-m="cosJelly" data-v="${c.k}">${jellyIcon()}<b>${c.jelly.toLocaleString()}</b></button>` : COSV ? `<button class="btn pk" data-m="cosBuy" data-v="${c.k}" ${no > 0 ? 'disabled' : ''}>${fmtGold(c.price)}G<br><small>${no > 0 ? tt('ui/menu.258') : tt('ui/menu.259')}</small></button>` : ''}</div>`;
+  if (COSV && c && c.jelly && jellyWait(c.jelly)) h += tt('ui/menu.270'); // 젤리가 모자라고 충전도 아직 안 열렸을 때 (12/25 — 새로 온 사람도 옷은 다 구경)
   h += `<div class="cosseg">${[['h', tt('ui/menu.260')], ['b', tt('ui/menu.261')]].map(([k, n]) => `<button class="${who === k ? 'on' : ''}" data-m="cosWho" data-v="${k}">${n}</button>`).join('')}</div>`;
   if (lock) h += tt('ui/menu.262');
-  h += '<div class="cosgrid">' + [null, ...COSTUMES.filter(x => x.who === who && (!x.jelly || jellyOn() || cosOwned(pd, x.k)))].map(x => {
+  h += '<div class="cosgrid">' + [null, ...COSTUMES.filter(x => x.who === who)].map(x => {
     const k = x ? x.k : '', own = !x || cosOwned(pd, k), cur = (on || '') === k;
     return `<button class="coscard${cur ? ' on' : ''}${COSV && COSV === k ? ' see' : ''}" data-m="cos" data-v="${k}" ${lock ? 'disabled' : ''}>${cosPic(who, k || null, who === 'h' ? 2 : 3)}<b>${x ? x.short : tt('ui/menu.256')}</b><small>${cur ? tt('ui/menu.263') : own ? (x ? tt('ui/menu.264') : tt('ui/menu.265')) : x.jelly ? `${jellyIcon()}${x.jelly}` : fmtGold(x.price) + 'G'}</small></button>`;
   }).join('') + '</div>';

@@ -3,7 +3,7 @@
 // 재화 = 「젤리」(보리 발바닥 젤리). 잔액은 세이브가 아니라 서버 지갑(hb_wallet, 충전한 것 paid · 덤 free)에만 있음 → 콘솔로 못 고침.
 // 물건값·주는 것 = RULES.jelly.shop (서버 hb_jelly_buy 와 같은 표). 흐름: 상점 「사기」 → hb_jelly_buy(물건, 요청 번호) → 지갑에서 빼고 선물함(hb_grants) → claimGifts 로 바로 받음.
 //   같은 요청 번호가 두 번 가도 한 번만 빠짐(답을 못 받고 끊겼을 때). 충전은 features/pay.js(토스) — 상점 창 #pay 의 「충전」 탭.
-// 보이는 사람: 충전소가 보이는 기기(payOn) 또는 지갑에 젤리가 있던 적이 있는 희수(쿠폰·선물).
+// 보이는 사람: 충전소가 보이는 기기(payOn) 또는 지갑에 젤리가 있던 적이 있는 희수(쿠폰·선물). 옷장의 젤리 옷만은 누구에게나 보임(12/25 — 구경·입어 보기)
 import { $ } from '../sys/dom.js';
 import { RULES } from '../core/rules.js';
 import { G } from '../core/state.js';
@@ -30,6 +30,8 @@ ICONS.boostg = ['....KKK.....', '...KQQQK....', '....KKK..A..', '...KGGGK..A.', 
 const JL = { paid: 0, free: 0, seen: false, busy: false };
 export const jellyN = () => JL.paid + JL.free;
 export const jellyOn = () => !FORCE_EASY && (payOn() || JL.seen);
+/** 젤리 n개가 모자란데 충전도 아직 못 하는 사람 — 옷장에서 「지금은 입어 보기만」 (12/25) */
+export const jellyWait = n => !payOn() && jellyN() < n;
 const jIc = (k = 'jelly', c = '') => `<img src="${iconURL('i_' + k, ICONS[k])}" alt="" class="${c}">`;
 export const jellyIcon = () => jIc();
 const jPd = () => G.pd || loadGame();
@@ -40,7 +42,7 @@ const jSet = d => { if (!d) return; JL.paid = Number(d.paid) || 0; JL.free = Num
 /** 지갑 잔액 (켤 때 한 번 · 상점을 열 때) */
 export async function jellyLoad() {
   if (FORCE_EASY) return; const was = jellyOn(), n = jellyN();
-  try { await sbInit(); const { data, error } = await SB.rpc('hb_jelly_mine'); if (error || !data || !data.ok) return; jSet(data); if ($('#pay') && !$('#pay').hidden) jellyRender(); else if ((was !== jellyOn() || n !== jellyN()) && G.state === 'title' && !$('#title').hidden && JELLY_UI.title) JELLY_UI.title(); } catch (e) { }
+  try { await sbInit(); const { data, error } = await SB.rpc('hb_jelly_mine'); if (error || !data || !data.ok) return; jSet(data); if ($('#pay') && !$('#pay').hidden) jellyRender(); else if (n !== jellyN() && !$('#menu').hidden) renderMenu(); else if ((was !== jellyOn() || n !== jellyN()) && G.state === 'title' && !$('#title').hidden && JELLY_UI.title) JELLY_UI.title(); } catch (e) { }
 }
 /** 로비·상점 창을 다시 그리는 함수 (ui/lobby.js · features/pay.js 가 넣음) */
 export const JELLY_UI = { title: /** @type {null | (() => void)} */ (null), shop: /** @type {null | (() => void)} */ (null) };
