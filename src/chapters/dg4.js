@@ -100,7 +100,7 @@ regDungeon({
   stat: { hp: 70000000, atk: 3000, def: 180, pct: 0.07 }, // 12/14 공격은 최대 HP 비례 (한 대 = 7%)
   reward: { gold: 2000000, stones: 240, first: 800 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
-  drop: { imm: 0.005, myth: 0.01, leg: 0.04 }, // 12/15 불멸 0.5% (4번 던전부터 — 4번 < 5번 < 6번)
+  drop: { imm: 0.02, myth: 0.01, leg: 0.04 }, // 불멸 2% (12/25 사용자, 예전 0.5%). (4번 던전부터 — 4번 < 5번 < 6번)
   story: DG4_STORY,
   mons: {
     weddingcake: { name: tt('chapters/dg4.26'), spr: 'weddingcake', scale: 3.4, crown: 1, hp: 70000000, atk: 3000, def: 180, spd: 34, xp: 380000, gold: [40000, 48000], r: 27, ai: 'weddingcake', boss: 1, col: '#ffb3d9', drops: [] }

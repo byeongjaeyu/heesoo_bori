@@ -2,7 +2,7 @@
 // 신혼여행 다녀온 한 달 뒤 날아온 카드 명세서(면세점 릴 하나 = 이백만 원)가 대마왕이 됨. 카드는 이름 없는 검은 카드(실존 카드사 로고 없음).
 // 광장 → 파리 광장 → 보스 문(play/dboss.js) → 전투는 공항 면세점(6장 STAGE 21 맵). 원래 「6장을 깬 Lv50 희수 4명」이 같이 잡는 보스 (파티는 나중에).
 // 하루 2번 · Lv50 + 6장 1번 클리어 · 자동사냥 불가 · 보스 공격은 최대 HP 비례(%) 피해(stat.pct 9%)
-// 낮은 확률로 단계 세트 「일시불」(전설 5 · 신화 2) + 불멸(0.5%, 6번 던전 불멸이 가장 셈)
+// 낮은 확률로 단계 세트 「일시불」(전설 5 · 신화 2) + 불멸(2%, 6번 던전 불멸이 가장 셈)
 
 import { choice, clamp, rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
@@ -103,7 +103,7 @@ regDungeon({
   stat: { hp: 110000000, atk: 4200, def: 260, pct: 0.09 },
   reward: { gold: 4000000, stones: 360, first: 1200 },
   /** 클리어할 때마다 한 번 굴림: 불멸 drop.imm · 신화 조각 drop.myth · 전설 조각 drop.leg */
-  drop: { imm: 0.005, myth: 0.01, leg: 0.04 },
+  drop: { imm: 0.02, myth: 0.01, leg: 0.04 },
   story: DG6_STORY,
   mons: {
     cardbill: { name: tt('chapters/dg6.30'), spr: 'cardbill', scale: 3.4, crown: 1, hp: 110000000, atk: 4200, def: 260, spd: 34, xp: 620000, gold: [60000, 72000], r: 27, ai: 'cardbill', boss: 1, col: '#ffd84a', drops: [] }

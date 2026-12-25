@@ -84,7 +84,7 @@ describe('보스 던전 4 · 7단 웨딩 케이크 대마왕 (12/12)', () => {
   const D = () => g.DUNGEONS.wed;
   test('등록: Lv50 + 4장 1번 클리어 · 4인 기준 능력치 · 웨딩 케이크 7종 · 도감·단계 세트', () => {
     const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 4, 2, 12]);
-    expect(d.stat).toEqual({ hp: 70000000, atk: 3000, def: 180, pct: 0.07 }); expect(d.drop).toEqual({ imm: 0.005, myth: 0.01, leg: 0.04 });
+    expect(d.stat).toEqual({ hp: 70000000, atk: 3000, def: 180, pct: 0.07 }); expect(d.drop).toEqual({ imm: 0.02, myth: 0.01, leg: 0.04 });
     expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
     const ids = Object.keys(d.items).filter(k => g.ITEMS[k].rar < 6); expect(ids.length).toBe(7); expect(g.immIds(d).length).toBe(2);
     expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
@@ -102,7 +102,7 @@ describe('보스 던전 5 · 오빠 코골이 대마왕 (12/14)', () => {
   const D = () => g.DUNGEONS.snore;
   test('등록: Lv50 + 5장 1번 클리어 · 퍼센트 피해 · 꿀잠 7종 · 도감·단계 세트', () => {
     const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 5, 2, 19]);
-    expect(d.stat).toEqual({ hp: 90000000, atk: 3600, def: 220, pct: 0.08 }); expect(d.drop).toEqual({ imm: 0.005, myth: 0.01, leg: 0.04 });
+    expect(d.stat).toEqual({ hp: 90000000, atk: 3600, def: 220, pct: 0.08 }); expect(d.drop).toEqual({ imm: 0.02, myth: 0.01, leg: 0.04 });
     expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
     const ids = Object.keys(d.items).filter(k => g.ITEMS[k].rar < 6); expect(ids.length).toBe(7); expect(g.immIds(d).length).toBe(3);
     for (const k of ids) { expect(g.ITEMS[k].bossOnly).toBe(1); expect(g.ITEMS[k].dg).toBe('snore'); }
@@ -122,7 +122,7 @@ describe('보스 던전 6 · 신혼여행 카드값 대마왕 (12/15)', () => {
   const D = () => g.DUNGEONS.bill;
   test('등록: Lv50 + 6장 1번 클리어 · 퍼센트 피해 9% · 일시불 7종 + 불멸 2종 · 도감·단계 세트', () => {
     const d = D(); expect([d.lv, d.chNeed, d.tries, d.map]).toEqual([50, 6, 2, 20]);
-    expect(d.stat).toEqual({ hp: 110000000, atk: 4200, def: 260, pct: 0.09 }); expect(d.drop).toEqual({ imm: 0.005, myth: 0.01, leg: 0.04 });
+    expect(d.stat).toEqual({ hp: 110000000, atk: 4200, def: 260, pct: 0.09 }); expect(d.drop).toEqual({ imm: 0.02, myth: 0.01, leg: 0.04 });
     expect(g.MONS[d.boss].boss).toBe(1); expect(typeof g.AI[g.MONS[d.boss].ai]).toBe('function');
     const ids = Object.keys(d.items).filter(k => g.ITEMS[k].rar < 6); expect(ids.length).toBe(7); expect(g.immIds(d).length).toBe(2);
     expect(ids.filter(k => g.ITEMS[k].rar === 3).length).toBe(5); expect(ids.filter(k => g.ITEMS[k].rar === 4).length).toBe(2);
@@ -237,12 +237,12 @@ describe('불멸 등급 (12/15)', () => {
     expect(keys.some(k => k.includes('_im'))).toBe(false);
     expect(g.ITEMS[pd.eq.weapon].name).toBe(g.ITEMS.pv_ring.name); expect(pd.enh[pd.eq.weapon]).toBe(12); expect(pd.ref.pv_dress).toBeTruthy(); expect(pd.book.pv_ring).toBe(1);
   });
-  test('드롭: 0.5% 안이면 불멸, 그다음 신화 1% · 전설 4%', () => {
+  test('드롭: 2% 안이면 불멸(12/25, 예전 0.5%), 그다음 신화 1% · 전설 4%', () => {
     for (const id of IMM) { const pd = fresh({ lv: 50 }), d = g.DUNGEONS[id];
-      expect(g.ITEMS[g.dbossRoll(pd, id, 0.004)].rar).toBe(6);
-      expect(g.ITEMS[g.dbossRoll(pd, id, 0.006)].rar).toBe(4);
-      expect(g.ITEMS[g.dbossRoll(pd, id, 0.02)].rar).toBe(3);
-      expect(g.dbossRoll(pd, id, 0.06)).toBe(null); }
+      expect(g.ITEMS[g.dbossRoll(pd, id, 0.019)].rar).toBe(6);
+      expect(g.ITEMS[g.dbossRoll(pd, id, 0.021)].rar).toBe(4);
+      expect(g.ITEMS[g.dbossRoll(pd, id, 0.031)].rar).toBe(3);
+      expect(g.dbossRoll(pd, id, 0.071)).toBe(null); }
   });
 });
 

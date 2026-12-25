@@ -15,6 +15,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-25c', date: tt('features/notes.239'), items: [ // 12/25 불멸 0.5% → 2%
+    ['imm', tt('features/notes.240'), tt('features/notes.241')]
+  ] },
   { v: '2026-12-25b', date: tt('features/notes.232'), items: [ // 12/25 광장 → 마을 10곳 이어진 맵
     ['town', tt('features/notes.233'), tt('features/notes.234')],
     ['boss', tt('features/notes.235'), tt('features/notes.236')],

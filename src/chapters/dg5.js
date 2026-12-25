@@ -95,7 +95,7 @@ regDungeon({
   stat: { hp: 90000000, atk: 3600, def: 220, pct: 0.08 },
   reward: { gold: 3000000, stones: 300, first: 1000 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
-  drop: { imm: 0.005, myth: 0.01, leg: 0.04 }, // 12/15 불멸 0.5% (4번 < 5번 < 6번)
+  drop: { imm: 0.02, myth: 0.01, leg: 0.04 }, // 불멸 2% (12/25 사용자, 예전 0.5%). (4번 < 5번 < 6번)
   story: DG5_STORY,
   mons: {
     snorer: { name: tt('chapters/dg5.26'), spr: 'snorer', scale: 3.4, crown: 1, hp: 90000000, atk: 3600, def: 220, spd: 32, xp: 500000, gold: [50000, 60000], r: 27, ai: 'snorer', boss: 1, col: '#b9a8ff', drops: [] }

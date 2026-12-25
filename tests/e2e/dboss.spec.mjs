@@ -259,7 +259,7 @@ test('보스 던전 5: 꿈나라 보스 문 → 오빠 코골이 대마왕 (Lv50
   expect(await page.evaluate(() => G.pd.dboss.clr.snore)).toBe(1);
 });
 
-test('보스 던전 6: 신혼여행 거리 보스 문 → 신혼여행 카드값 대마왕 (Lv50 + 6장 클리어) · 불멸 0.5% · 이야기 · 클리어', async ({ page }) => {
+test('보스 던전 6: 신혼여행 거리 보스 문 → 신혼여행 카드값 대마왕 (Lv50 + 6장 클리어) · 불멸 2% · 이야기 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: { zone: 4, cleared: 1 }, ch3: { zone: 8, cleared: 1 }, ch4: { zone: 12, cleared: 1 }, ch5: { zone: 16, cleared: 1, sword: 1 }, ch6: { zone: 20, cleared: 0 } });
   await plazaIn(page);
@@ -270,7 +270,7 @@ test('보스 던전 6: 신혼여행 거리 보스 문 → 신혼여행 카드값
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
   await page.click('#doorGo');
   await expect(page.locator('#dbossBody')).toContainText('6장 1번 클리어');
-  await expect(page.locator('#dbossBody')).toContainText('불멸 「평생 서약 세트」 · 클리어마다 0.5%');
+  await expect(page.locator('#dbossBody')).toContainText('불멸 「평생 서약 세트」 · 클리어마다 2%');
   await expect(page.locator('#dbossBody .dbsec.imm')).toContainText('4번 옷·신발');
   await expect(page.locator('#dbossBody .dbsec.imm .dbit')).toHaveCount(2);
   await expect(page.locator('[data-db="go"]')).toBeDisabled();
