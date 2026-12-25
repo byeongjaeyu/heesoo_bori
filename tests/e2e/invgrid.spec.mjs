@@ -73,7 +73,7 @@ test('보리 탭도 같은 방식: 장난감 칸 → 장난감만 · 비교 → 
   await withSave(page, URL_MAIN, { lv: 50, gold: 0 });
   await page.evaluate(() => { const pd = loadGame(); pd.boriJoined = true; const toys = Object.keys(ITEMS).filter(k => ITEMS[k].bori && ITEMS[k].slot === 'btoy').sort((a, b) => ITEMS[a].bdmg - ITEMS[b].bdmg); [toys[0], toys[toys.length - 1]].forEach(t => addItem(pd, t)); pd.beq = Object.assign({}, pd.beq, { btoy: toys[0] }); localStorage.setItem(SAVEKEY, JSON.stringify(pd)); showTitle(); });
   await page.evaluate(() => lobbyMenu('bori'));
-  await page.click('.eqpick [data-v="b:btoy"]');
+  await expect(page.locator('.eqpick [data-v="b:btoy"]')).toHaveClass(/on/); // 장난감이 처음부터 골라져 있음 (한 번 더 누르면 장비 상세 창)
   await expect(page.locator('#eqgrid .invc.eq')).toHaveCount(1);
   await expect(page.locator('.eqpick [data-v="b:btoy"] .equp')).toHaveText('▲');
   const other = await page.evaluate(() => Object.keys(G.pd.inv).find(k => ITEMS[k].slot === 'btoy' && G.pd.beq.btoy !== k));

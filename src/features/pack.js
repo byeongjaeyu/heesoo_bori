@@ -12,6 +12,7 @@ import { G } from '../core/state.js';
 import { SAVEKEY, loadGame, saveGame } from '../core/save.js';
 import { addItem } from '../core/items.js';
 import { itemURL } from '../draw/render.js';
+import { itA } from '../ui/itemcard.js';
 import { TITLE_PD, showTitle } from '../ui/lobby.js';
 import { PXI, rewardCards } from '../net/rank.js';
 import { achTag } from './achv.js';
@@ -79,7 +80,7 @@ export function pack2Seen(saved) {
 function pack2TileHtml(pd) { const ms = pack2Left(pd); return ms > 0 ? tt('features/pack.7', { v1: iconURL('px_gift', ICONS.gift), v2: packLeftTxt(ms) }) : ''; }
 function pack2ItemsHtml() {
   const it = ITEMS[PACK2.weapon];
-  return tt('features/pack.8', { v1: itemURL(PACK2.weapon), rar: it.rar, name: it.name, enh: PACK2.enh })
+  return tt('features/pack.8', { v1: itemURL(PACK2.weapon), it: itA(PACK2.weapon, { e: PACK2.enh }), rar: it.rar, name: it.name, enh: PACK2.enh })
     + rewardCards([{ kind: 'stones', amount: PACK2.stones }, { kind: 'gold', amount: PACK2.gold }], true);
 }
 export function pack2Open() {

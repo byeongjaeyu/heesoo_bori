@@ -16,6 +16,7 @@ import { giveItem } from '../play/drops.js';
 import { faceURL } from '../ui/common.js';
 import { iconURL } from '../draw/sprite.js';
 import { itemURL } from '../draw/render.js';
+import { itA } from '../ui/itemcard.js';
 import { ICONS } from '../draw/sprites.js';
 import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
@@ -78,7 +79,7 @@ export function dadOpen() {
 function boxHtml(r) {
   if (!r) return '';
   if (r.kind === 'gold') return tt('features/dadq.27', { v1: r.mul >= 5 ? ' big' : '', v2: iconURL('i_coin', ICONS.coin), v3: r.gold.toLocaleString(), v4: r.mul > 1 ? `<em>×${r.mul}${r.mul >= 5 ? tt('features/dadq.16') : ''}</em>` : '' });
-  const it = ITEMS[r.id]; return tt('features/dadq.28', { rar: r.rar, v1: itemURL(r.id), v2: RARITY[r.rar], name: it.name, v3: r.got === 'dup' || r.got === 'fed' ? tt('features/dadq.17') : '' });
+  const it = ITEMS[r.id]; return tt('features/dadq.28', { rar: r.rar, it: itA(r.id), v1: itemURL(r.id), v2: RARITY[r.rar], name: it.name, v3: r.got === 'dup' || r.got === 'fed' ? tt('features/dadq.17') : '' });
 }
 export function dadRender(justGot) { const el = $('#dadqBody'); if (G.pd && el) el.innerHTML = dadHtml(G.pd, justGot); }
 /** 아빠 심부름 카드 (광장 창 · 메뉴 「심부름」 탭 공용). justGot = 방금 상자 연 결과 보여 주기 */

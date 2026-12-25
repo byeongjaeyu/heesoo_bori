@@ -26,6 +26,7 @@ import { banner, fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { showTitle } from '../ui/lobby.js';
 import { itemURL } from '../draw/render.js';
+import { itA } from '../ui/itemcard.js';
 import { esc } from '../net/pvp.js';
 import { fmtGold, rewardCards } from '../net/rank.js';
 import { raidBossURL } from '../net/raid.js';
@@ -94,7 +95,7 @@ export function dbossInfo(id) {
   const def = DUNGEONS[id], pd = G.pd; if (!def || !pd) return; DB.id = id;
   if (partyQueued()) { $('#dboss').hidden = false; partyRender(); return; } // 파티 모집 중이면 모집 화면
   const left = dbossLeft(pd, id), lvOk = dbossLvOk(pd, id), chOk = dbossChOk(pd, id), clr = dbossClr(pd, id), m = MONS[def.boss], S = def.eqSets[0];
-  const card = k => `<div class="dbit"><img src="${itemURL(k)}" alt=""><small class="r${ITEMS[k].rar}">${esc(ITEMS[k].name)}</small></div>`;
+  const card = k => `<div class="dbit"${itA(k)}><img src="${itemURL(k)}" alt=""><small class="r${ITEMS[k].rar}">${esc(ITEMS[k].name)}</small></div>`;
   $('#dbossBody').innerHTML = `<div class="dbtop"><img src="${raidBossURL(def.boss)}" alt=""><div><b>${esc(m.name)}</b><p>${esc(def.desc)}</p></div></div>`
     + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time / 60, v5: (def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '') + (def.stat.pct ? `<li>${tt('play/dboss.27', { p: Math.round(def.stat.pct * 100) })}</li>` : '') })
     + tt('play/dboss.2', { v1: def.reward.gold.toLocaleString(), stones: def.reward.stones, first: def.reward.first, v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) })
@@ -170,7 +171,7 @@ export function dbossEnd(win, why) {
     pd.gold += gold; pd.stones = (pd.stones || 0) + rw[1].amount;
     const got = dbossRoll(pd, V.id, dbossRand(pd, def)); dbossPity(pd, def, got); let gotHtml = '';
     if (got && ITEMS[got].rar === 6) { G.shake = 14; toast(tt('play/dboss.29', { name: ITEMS[got].name }), 'item r6'); }
-    if (got) { const out = giveItem(got); gotHtml = `<div class="dbgot r${ITEMS[got].rar}"><img src="${itemURL(got)}" alt=""><b>${esc(ITEMS[got].name)}</b><small>${out === 'new' ? tt('play/dboss.13') : out === 'keep' ? tt('play/dboss.14') : tt('play/dboss.15')}</small></div>`; }
+    if (got) { const out = giveItem(got); gotHtml = `<div class="dbgot r${ITEMS[got].rar}"${itA(got)}><img src="${itemURL(got)}" alt=""><b>${esc(ITEMS[got].name)}</b><small>${out === 'new' ? tt('play/dboss.13') : out === 'keep' ? tt('play/dboss.14') : tt('play/dboss.15')}</small></div>`; }
     else gotHtml = tt('play/dboss.30', { v1: pctTxt(def.drop.imm), v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) });
     body = tt('play/dboss.22', { used, v1: first ? tt('play/dboss.17') : '', gotHtml, v2: rewardCards(rw, true) });
     if (mates.length) body += tt('play/dboss.34', { v1: mates.map(esc).join(', ') });

@@ -11,6 +11,7 @@ import { sfx } from '../sys/audio.js';
 import { ITEMS, defOf } from '../core/data.js';
 import { dropItem } from '../core/items.js';
 import { itemURL } from '../draw/render.js';
+import { itA } from '../ui/itemcard.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox } from '../ui/menu.js';
 import { SB, esc, pvErr } from './pvp.js';
@@ -29,11 +30,12 @@ const XC_ERR = { nick: tt('net/xchg.1'), lv: tt('net/xchg.2', { lv: XR.lv }), li
   want_gone: tt('net/xchg.12'), closed: tt('net/xchg.13') };
 const xcErr = r => { if (r && r.reason === 'partner') return tt('net/xchg.14') + (r.why === 'lv' ? tt('net/xchg.15', { lv: XR.lv }) : r.why === 'link' ? tt('net/xchg.16') : ''); return XC_ERR[r && r.reason] || AUC_ERR[r && r.reason] || TRADE_ERR[r && r.reason] || tt('net/xchg.17'); };
 const xcName = it => `${ITEMS[it.def] ? ITEMS[it.def].name : it.def}${it.enh ? ' +' + it.enh : ''}`;
+const xcIt = it => itA(it.def, { e: it.enh || 0, l: it.ilv || 0, r: it.ref || null });
 function xcItemChip(it, grp, v, on) {
   const def = ITEMS[it.def]; if (!def) return '';
-  return `<button class="xcitem${on ? ' on' : ''}" data-auc="${grp}" data-v="${v}"><img src="${itemURL(it.def)}" alt=""><span class="r${it.rar}">${xcName(it)}</span>${it.ref && it.ref.lines && it.ref.lines.length ? tt('net/xchg.18', { length: it.ref.lines.length }) : ''}</button>`;
+  return `<button class="xcitem${on ? ' on' : ''}" data-auc="${grp}" data-v="${v}"><img src="${itemURL(it.def)}"${grp === 'xcGive' ? itA(v, { k: 1 }) : xcIt(it)} alt=""><span class="r${it.rar}">${xcName(it)}</span>${it.ref && it.ref.lines && it.ref.lines.length ? tt('net/xchg.18', { length: it.ref.lines.length }) : ''}</button>`;
 }
-const xcList = (items, gold) => (items || []).map(it => `<div class="xcl"><img src="${itemURL(it.def)}" alt=""><span class="r${it.rar}">${xcName(it)}</span>${aucRefTxt(it.ref)}</div>`).join('') + (gold ? tt('net/xchg.19', { v1: iconURL('i_coin', ICONS.coin), v2: aucG(gold), v3: aucG(gold - Math.floor(gold * XC_FEE)) }) : '') || tt('net/xchg.20');
+const xcList = (items, gold) => (items || []).map(it => `<div class="xcl"${xcIt(it)}><img src="${itemURL(it.def)}" alt=""><span class="r${it.rar}">${xcName(it)}</span>${aucRefTxt(it.ref)}</div>`).join('') + (gold ? tt('net/xchg.19', { v1: iconURL('i_coin', ICONS.coin), v2: aucG(gold), v3: aucG(gold - Math.floor(gold * XC_FEE)) }) : '') || tt('net/xchg.20');
 export function xcHtml() {
   const M = XC.mine || {}, why = M.why, list = M.list || [], pd = aucPd();
   let h = tt('net/xchg.21', { v1: XC_FEE * 100 });

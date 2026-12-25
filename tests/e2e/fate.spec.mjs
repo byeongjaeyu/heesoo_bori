@@ -5,7 +5,7 @@ test('운명 등급 (12/18): 불멸 +30 무기 → 한계 돌파 카드 아래 �
   await withSave(page, URL_MAIN, { lv: 50, gold: 400000000, stones: 30000, inv: { fist: 1, pv_ring: 1, pv_bag: 1 }, enh: { pv_ring: 30 }, eq: { weapon: 'pv_ring' } });
   await enterZone(page, 0);
   await page.evaluate(() => openMenu('equip'));
-  await page.click('[data-m="enhSel"][data-v="h:weapon"]');
+  await expect(page.locator('[data-m="enhSel"][data-v="h:weapon"]')).toHaveClass(/on/);
   const card = page.locator('.fatec');
   await expect(card).toContainText('운명 승급');
   await expect(card).toContainText('평생 서약 클러치');

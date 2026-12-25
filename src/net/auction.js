@@ -14,6 +14,7 @@ import { G } from '../core/state.js';
 import { loadGame } from '../core/save.js';
 import { dropItem } from '../core/items.js';
 import { itemURL } from '../draw/render.js';
+import { itA } from '../ui/itemcard.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox } from '../ui/menu.js';
 import { showTitle } from '../ui/lobby.js';
@@ -78,10 +79,11 @@ const aucChip = (grp, v, t, on) => `<button class="aucchip${on ? ' on' : ''}" da
 const stoneName = qty => tt('net/auction.84', { v1: Number(qty || 0).toLocaleString() });
 const aucName = a => a.def === 'stones' ? stoneName(a.qty) : (ITEMS[a.def] || { name: '' }).name + (a.enh ? ' +' + a.enh : '');
 const aucItemA = (a, rar, enh, ilv, ref, extra) => aucItemHtml(a.def, rar, enh, ilv, ref, extra, a.qty);
-function aucItemHtml(def, rar, enh, ilv, ref, extra, qty) {
+/** key = 내 가방 장비면 그 키 (장비 상세 창이 남의 것과 구분) */
+function aucItemHtml(def, rar, enh, ilv, ref, extra, qty, key) {
   if (def === 'stones') return tt('net/auction.85', { v1: iconURL('i_stone', ICONS.stone), v2: stoneName(qty), v3: extra || '' });
   const it = ITEMS[def]; if (!it) return '';
-  return `<div class="ic"><img src="${itemURL(def)}" alt=""></div><div class="mid"><div class="nm"><span class="r${rar}">${it.name}${enh ? ' +' + enh : ''}</span>${ilv ? ` <small class="ilv">Lv.${ilv}</small>` : ''}</div><div class="ds">${RARITY[rar]} · ${SLOTNAME[it.slot] || ''}${aucRefTxt(ref)}${extra || ''}</div></div>`;
+  return `<div class="ic"${key ? itA(key, { k: 1 }) : itA(def, { e: enh || 0, l: ilv || 0, r: ref || null })}><img src="${itemURL(def)}" alt=""></div><div class="mid"><div class="nm"><span class="r${rar}">${it.name}${enh ? ' +' + enh : ''}</span>${ilv ? ` <small class="ilv">Lv.${ilv}</small>` : ''}</div><div class="ds">${RARITY[rar]} · ${SLOTNAME[it.slot] || ''}${aucRefTxt(ref)}${extra || ''}</div></div>`;
 }
 export function aucRender() {
   aucHead(); const b = $('#aucBody'); let h = AUC.err ? `<p class="aucmsg warn">${esc(AUC.err)}</p>` : '';
@@ -125,7 +127,7 @@ export function aucRender() {
           + tt('net/auction.48')
           + aucRow(tt('net/auction.49'), AUC_HOURS.map(hr => aucChip('hours', hr, hr + tt('net/auction.50'), AUC.hours === hr)).join(''))
           + tt('net/auction.51', { k });
-        h += `<div class="card aucc${AUC.sel === k ? ' open' : ''}">${aucItemHtml(defOf(k), it.rar, en, ilv, ref)}<div class="aucact">${act}</div></div>`;
+        h += `<div class="card aucc${AUC.sel === k ? ' open' : ''}">${aucItemHtml(defOf(k), it.rar, en, ilv, ref, '', 0, k)}<div class="aucact">${act}</div></div>`;
       }
     }
   } else if (AUC.tab === 'xchg') {

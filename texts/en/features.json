@@ -110,7 +110,7 @@
  "features/dadq.25": "<p class=\"mqnote dqodds\">Box odds: Gold {v1}% (×1–×10) · Gear {v2}% ({pct}%)<br>Mythic appears from Chapter 1 Run 2, Transcendent from Run 3. Counts start when you accept the errand.</p>",
  "features/dadq.26": "Dad's fishing box: {v1}G{v2}",
  "features/dadq.27": "<div class=\"dqbox{v1}\"><img src=\"{v2}\" alt=\"\"><span><small>Dad's fishing box</small><b>{v3}G</b>{v4}</span></div>",
- "features/dadq.28": "<div class=\"dqbox r{rar}\"><img src=\"{v1}\" alt=\"\"><span><small>Dad's fishing box · {v2}</small><b class=\"r{rar}\">{name}</b>{v3}</span></div>",
+ "features/dadq.28": "<div class=\"dqbox r{rar}\"{it}><img src=\"{v1}\" alt=\"\"><span><small>Dad's fishing box · {v2}</small><b class=\"r{rar}\">{name}</b>{v3}</span></div>",
  "features/dadq.29": "<div class=\"mqcard{v1}\"><small>Today's fishing errand {v2} / {DAD_PER_DAY}</small><b>{t}</b>\n      <div class=\"mqbar\"><i style=\"width:{v3}%\"></i><span>{v4} / {v5}</span></div>\n      <div class=\"mqrw\"><img src=\"{v6}\" alt=\"\">Dad's fishing box (gold or gear)</div>\n      <button class=\"btn pk\" data-dq=\"get\" data-m=\"quest\" data-v=\"dad\" {v7}>{v8}</button></div>",
  "features/dadq.30": "Rewards from Mom and Dad are ready!",
  "features/dadq.31": "Mom's errand reward is ready!",
@@ -280,7 +280,7 @@
  "features/pack.5": "<div class=\"pkprice\"><s>{price}</s><b>Free during beta!</b></div><button class=\"btn pk\" id=\"packGo\">Claim for Free</button></div>",
  "features/pack.6": "<div class=\"sgot\"><div class=\"sbig\">{v1}</div><h2>Newbie Pack<br><em>Claimed!</em></h2>{v2}<p class=\"smsub\">Change your hair in Menu 「Style」 and your title in 「Titles」</p></div>",
  "features/pack.7": "<button class=\"ticon tpack\" id=\"tPack2\"><img src=\"{v1}\" alt=\"\"><small>Growth</small><b class=\"tpt\">{v2}</b><em class=\"dot\"></em></button>",
- "features/pack.8": "<div class=\"rwcs big pkx\"><div class=\"rwc\"><img src=\"{v1}\" alt=\"\"><b class=\"r{rar}\">{name} +{enh}</b><small>Epic weapon</small></div></div>",
+ "features/pack.8": "<div class=\"rwcs big pkx\"><div class=\"rwc\"{it}><img src=\"{v1}\" alt=\"\"><b class=\"r{rar}\">{name} +{enh}</b><small>Epic weapon</small></div></div>",
  "features/pack.9": "<div class=\"sgot\"><div class=\"sbig\">{v1}</div><h2>Growth Pack <em>BETA</em></h2><p class=\"smsub\">A 48-hour limited pack for when things get tough<br>Time left <b>{v2}</b></p>{v3}",
  "features/pack.10": "The weapon's already equipped!",
  "features/pack.11": "The weapon is in Menu 「Gear」",
@@ -868,5 +868,7 @@
  "features/notes.249": "Inherit enhancement",
  "features/notes.250": "Tap a new item in your bag to move over the enhancement, level and reforge lines of the one you wear",
  "features/notes.251": "Where does it drop?",
- "features/notes.252": "The Collection tab now lists what each chapter and dungeon drops, with the odds"
+ "features/notes.252": "The Collection tab now lists what each chapter and dungeon drops, with the odds",
+ "features/notes.253": "Tap any gear icon for details",
+ "features/notes.254": "In your bag, the collection, dungeons or the auction house, tap a gear icon to see its stats, set effects, where it drops and how it compares to what you wear"
 }

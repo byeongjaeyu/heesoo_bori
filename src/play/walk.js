@@ -29,6 +29,7 @@ import { faceURL } from '../ui/common.js';
 import { showTitle } from '../ui/lobby.js';
 import { confirmBox } from '../ui/menu.js';
 import { itemURL } from '../draw/render.js';
+import { itA } from '../ui/itemcard.js';
 import { esc } from '../net/pvp.js';
 import { rewardCards } from '../net/rank.js';
 import { raidBossURL } from '../net/raid.js';
@@ -63,7 +64,7 @@ function walkShopHtml(pd, d) {
   const chips = ids.map(k => `<button class="aucchip${k === dg ? ' on' : ''}${dbossOpen(pd, k) ? '' : ' lock'}" data-wk="dg" data-v="${k}">${esc(DUNGEONS[k].region)}</button>`).join('');
   const need = D.chNeed ? tt('play/walk.9', { chNeed: D.chNeed }) : tt('play/walk.10', { lv: D.lv });
   const rows = walkGoods(dg).map(id => { const it = ITEMS[id], own = ownsDef(pd, id), p = walkPrice(id);
-    return `<div class="wkrow r${it.rar}"><img src="${itemURL(id)}" alt=""><span><b class="r${it.rar}">${esc(it.name)}</b><small>${it.rar === 4 ? tt('play/walk.11') : tt('play/walk.12')} · ${SLOTNAME[it.slot]}</small></span><button class="btn ${own || !ok || d.st < p ? 'wh' : 'pk'}" data-wk="buy" data-v="${id}"${own || !ok ? ' disabled' : ''}>${own ? tt('play/walk.13') : `${stampIc()}${p.toLocaleString()}`}</button></div>`; }).join('');
+    return `<div class="wkrow r${it.rar}"><img src="${itemURL(id)}"${itA(id)} alt=""><span${itA(id)}><b class="r${it.rar}">${esc(it.name)}</b><small>${it.rar === 4 ? tt('play/walk.11') : tt('play/walk.12')} · ${SLOTNAME[it.slot]}</small></span><button class="btn ${own || !ok || d.st < p ? 'wh' : 'pk'}" data-wk="buy" data-v="${id}"${own || !ok ? ' disabled' : ''}>${own ? tt('play/walk.13') : `${stampIc()}${p.toLocaleString()}`}</button></div>`; }).join('');
   return tt('play/walk.14', { v1: stampIc(), v2: d.st.toLocaleString() })
     + tt('play/walk.15', { v1: icImg('stone'), stoneN: WALK.stoneN, v2: d.st >= WALK.stoneSt ? 'pk' : 'wh', v3: stampIc(), stoneSt: WALK.stoneSt })
     + tt('play/walk.86', { chips, v1: ok ? tt('play/walk.16') : need, rows });

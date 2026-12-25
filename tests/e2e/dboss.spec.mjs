@@ -298,7 +298,7 @@ test('보스 던전 6: 신혼여행 거리 보스 문 → 신혼여행 카드값
   await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('신혼여행 거리 가기');
   await page.screenshot({ path: 'test-results/shots/dboss6-imm.png' });
   const got = await page.evaluate(() => Object.keys(G.pd.inv).filter(k => ITEMS[k].rar === 6).map(k => defOf(k)));
-  expect(got.length).toBe(1); expect(['pv_ring', 'pv_bag']).toContain(got[0]);
+  expect(got.length).toBe(1); expect(['pv_ring', 'pv_bag', 'pv_toy']).toContain(got[0]);
 });
 
 test('보스 던전 7: 신혼집 동네 보스 문 → 낚싯줄 먹은 로봇청소기 대마왕 (Lv50 + 7장 클리어) · 이야기 · 흡입 · 클리어', async ({ page }) => {

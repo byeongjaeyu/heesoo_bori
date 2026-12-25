@@ -16,6 +16,7 @@ import { G } from '../core/state.js';
 import { SAVEKEY, loadGame } from '../core/save.js';
 import { calcStats } from '../core/items.js';
 import { itemURL } from '../draw/render.js';
+import { itA } from '../ui/itemcard.js';
 import { toast } from '../ui/dialog.js';
 import { cosPic, renderMenu } from '../ui/menu.js';
 import { costumeOf, cosName } from '../core/costume.js';
@@ -60,7 +61,7 @@ export function cpnOpen(code = '') {
 // ---------- 보상 카드 ----------
 const ic = (k, big = '') => `<img src="${iconURL('i_' + k, ICONS[k])}" alt=""${big}>`;
 function cpnCard(o, i) {
-  const n = o.n, N = (n || 0).toLocaleString(); let img = '', t = '', s = '', rar = -1;
+  const n = o.n, N = (n || 0).toLocaleString(); let img = '', t = '', s = '', rar = -1, at = '';
   if (o.k === 'gold') { img = ic('gcoin'); t = fmtGold(n) + 'G'; s = tt('features/coupon.7'); }
   else if (o.k === 'stones') { img = ic('stone'); t = tt('features/coupon.8', { N }); s = tt('features/coupon.9'); }
   else if (o.k === 'auto') { img = ic('alarm'); t = tt('features/coupon.10', { N }); s = tt('features/coupon.11'); }
@@ -68,7 +69,7 @@ function cpnCard(o, i) {
   else if (o.k === 'aw') { img = ic('bolt'); t = tt('features/coupon.13', { N }); s = `★${o.to}`; }
   else if (o.k === 'sp') { img = ic('bolt'); t = `+${N}`; s = tt('features/coupon.14'); }
   else if (o.k === 'food') { const f = FOODS[o.id]; img = `<img src="${iconURL('f_' + o.id, ICONS[f.icon])}" alt="">`; t = tt('features/coupon.8', { N }); s = f.name; }
-  else if (o.k === 'item') { const it = ITEMS[o.id]; img = `<img src="${itemURL(o.id)}" alt="">`; rar = it.rar; t = it.name + (o.enh ? ' +' + o.enh : '') + (n > 1 ? ' ×' + n : ''); s = `${RARITY[it.rar]} · ${SLOTNAME[it.slot]}`; }
+  else if (o.k === 'item') { const it = ITEMS[o.id]; at = itA(o.id); img = `<img src="${itemURL(o.id)}" alt="">`; rar = it.rar; t = it.name + (o.enh ? ' +' + o.enh : '') + (n > 1 ? ' ×' + n : ''); s = `${RARITY[it.rar]} · ${SLOTNAME[it.slot]}`; }
   else if (o.k === 'look') { const c = costumeOf(o.id); img = cosPic(c.who, c.k, 1); t = cosName(c.k); s = tt('features/coupon.41'); }
   else if (o.k === 'items') { img = ic('chest'); rar = o.rar; t = tt('features/coupon.16', { v1: RARITY[o.rar] }); s = tt('features/coupon.8', { N }); }
   else if (o.k === 'hair') { const h = HAIRS.find(x => x.k === o.id); img = `<i class="cpnhair" style="background:linear-gradient(135deg,${h.h} 45%,${h.H} 55%)"></i>`; t = h.name; s = tt('features/coupon.17'); }
@@ -81,7 +82,7 @@ function cpnCard(o, i) {
   else if (o.k === 'bxp') { img = ic('boostx'); t = tt('features/coupon.8', { N }); s = tt('features/coupon.43'); }
   else if (o.k === 'bgold') { img = ic('boostg'); t = tt('features/coupon.8', { N }); s = tt('features/coupon.44'); }
   else if (o.k === 'bat') { img = ic('battery'); t = tt('features/coupon.8', { N }); s = tt('features/coupon.45'); }
-  return `<div class="cpnc${rar >= 0 ? ' r' + rar : ''}" style="animation-delay:${Math.min(i, 12) * 0.09}s">${img}<b>${o.k === 'title' ? achTag(o.id) : esc(t)}</b><small>${esc(s)}</small></div>`;
+  return `<div class="cpnc${rar >= 0 ? ' r' + rar : ''}"${at} style="animation-delay:${Math.min(i, 12) * 0.09}s">${img}<b>${o.k === 'title' ? achTag(o.id) : esc(t)}</b><small>${esc(s)}</small></div>`;
 }
 function cpnResult(name, cards) {
   cpnShow(); $('#cpnBody').innerHTML = `<p class="cpnlead ok"><b>${esc(name)}</b>${tt('features/coupon.26')}</p><div class="cpngrid${cards.length === 1 ? ' one' : ''}">${cards.map(cpnCard).join('')}</div><button class="btn pk cpnok" data-cpn="close">${tt('features/coupon.27')}</button>`;

@@ -20,7 +20,8 @@ export const NOTES = [
     ['star', tt('features/notes.245'), tt('features/notes.246')],
     ['set', tt('features/notes.247'), tt('features/notes.248')],
     ['merge', tt('features/notes.249'), tt('features/notes.250')],
-    ['tmap', tt('features/notes.251'), tt('features/notes.252')]
+    ['tmap', tt('features/notes.251'), tt('features/notes.252')],
+    ['ui', tt('features/notes.253'), tt('features/notes.254')]
   ] },
   { v: '2026-12-25c', date: tt('features/notes.239'), items: [ // 12/25 불멸 0.5% → 2%
     ['imm', tt('features/notes.240'), tt('features/notes.241')]

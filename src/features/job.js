@@ -14,6 +14,7 @@ import { saveGame } from '../core/save.js';
 import { calcStats, ownsDef } from '../core/items.js';
 import { JOBS, JOB_FORM, JOB_SK, JOB_BETA, JOB_COST, JOB_GIFT, JOB_LV, jobCanPay, jobOf, jobSet, JOB_BADGE } from '../core/job.js';
 import { itemURL } from '../draw/render.js';
+import { itA } from '../ui/itemcard.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox, renderMenu } from '../ui/menu.js';
 import { tt } from '../sys/i18n.js';
@@ -39,7 +40,7 @@ export function jobHtml(pd) {
   for (const id of Object.keys(JOBS)) {
     const J = JOBS[id], on = cur === id;
     const sig = J.sig.map(i => { const it = ITEMS[i]; if (!it) return ''; const eq = SLOTS.some(sl => defOf(pd.eq[sl]) === i), own = ownsDef(pd, i);
-      return `<span class="jsi${eq ? ' eq' : own ? ' own' : ''}" title="${it.name}"><img src="${itemURL(i)}" alt=""><small>${it.name}</small><em>${eq ? tt('features/job.16') : own ? tt('features/job.17') : (JOB_GIFT[id] || []).includes(i) ? tt('features/job.18') : tt('features/job.19')}</em></span>`; }).join('');
+      return `<span class="jsi${eq ? ' eq' : own ? ' own' : ''}" title="${it.name}"${itA(i)}><img src="${itemURL(i)}" alt=""><small>${it.name}</small><em>${eq ? tt('features/job.16') : own ? tt('features/job.17') : (JOB_GIFT[id] || []).includes(i) ? tt('features/job.18') : tt('features/job.19')}</em></span>`; }).join('');
     const btn = !lvOk ? tt('features/job.20', { JOB_LV }) : on ? tt('features/job.21')
       : `<button class="btn pk sm" data-m="job" data-v="${id}">${cur ? tt('features/job.22') : tt('features/job.23')}</button>`;
     h += `<div class="jobc${on ? ' on' : ''}" style="--jc:${J.color}"><div class="jhd"><img src="${iconURL('jb_' + id, ICONS[J.icon])}" alt=""><div><b>${J.full}</b><small>「${J.flavor}」</small></div>${btn}</div>`
