@@ -34,6 +34,7 @@ import { goalBoot } from './features/goal.js';
 import { towerBoot } from './play/tower.js';
 import { plazaBoot } from './net/plaza.js';
 import { townMapBoot } from './ui/townmap.js';
+import { heroBoot } from './ui/herocard.js';
 import { huntBoot } from './ui/hunt.js';
 import { itdBoot } from './ui/itemcard.js';
 import { renderCut, renderTitle, updateCut } from './story/story.js';
@@ -111,7 +112,7 @@ goalBoot();
 towerBoot();
 dbossBoot(); walkBoot();
 notesBoot();
-plazaBoot(); townMapBoot(); huntBoot(); itdBoot();
+plazaBoot(); townMapBoot(); huntBoot(); itdBoot(); heroBoot();
 stepsBoot();
 
 if (FORCE_EASY) { document.documentElement.classList.add('big'); const t = document.querySelector('.ttl'); if (t) t.innerHTML = tt('main.1'); }

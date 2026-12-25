@@ -905,6 +905,11 @@
  "features/notes.280": "Choose how tough it is. Rush gets harder and pays more every 40 kills. The local boss shows up every 200 kills",
  "features/notes.281": "Regular stamps and 9 gifts",
  "features/notes.282": "More kills mean more stamps and better drops. Three stamps earn a Mythic gift found only in that chapter’s grounds",
+ "features/notes.283": "Dec 25 · Heesu Info",
+ "features/notes.284": "Tap a Heesu in the ranking to see their info",
+ "features/notes.285": "Stats, equipped gear with enhancement and reforge, job skills and records. Tap a gear icon for its details",
+ "features/notes.286": "It works in the plaza too",
+ "features/notes.287": "Tap another Heesu standing there, or a name in the online list",
  "features/loot.18": "<p class=\"lnote wk\">Dungeon of the Week: Immortal odds are doubled</p>",
  "features/loot.19": "<div class=\"lbox\"><h4>Hunting grounds here</h4><div class=\"lrow\"><b class=\"r4\">Mythic</b><span>Regular's freebie</span><em>Guaranteed at {n} stamps</em></div>"
 }

@@ -15,6 +15,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-25i', date: tt('features/notes.283'), items: [ // 12/25 희수 정보 창
+    ['imm', tt('features/notes.284'), tt('features/notes.285')],
+    ['town', tt('features/notes.286'), tt('features/notes.287')]
+  ] },
   { v: '2026-12-25h', date: tt('features/notes.274'), items: [ // 12/25 사냥터 41곳
     ['hunt', tt('features/notes.275'), tt('features/notes.276')],
     ['set', tt('features/notes.277'), tt('features/notes.278')],

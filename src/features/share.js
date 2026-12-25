@@ -64,7 +64,7 @@ async function shareCardMake(info) {
   const cards = [
     [tt('features/share.4'), Number(info.power || 0).toLocaleString(), info.rank ? tt('features/share.5', { rank: info.rank, total: info.total }) : tt('features/share.6')],
     [tt('features/share.7'), info.rank ? Number(info.rating).toLocaleString() + tt('features/share.8') : '-', tt('features/share.9')],
-    [tt('features/share.10'), `${s.book || 0} / ${BOOK_ALL.length}`, tt('features/share.11')],
+    [tt('features/share.10'), `${Number(s.book) || 0} / ${BOOK_ALL.length}`, tt('features/share.11')],
     [tt('features/share.12'), maxEnh ? '+' + maxEnh : '-', tt('features/share.13')]
   ];
   cards.forEach(([t, v, sub], i) => {

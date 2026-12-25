@@ -2,6 +2,7 @@
 
 
 
+import { snapDet } from '../core/detail.js';
 import { $ } from '../sys/dom.js';
 import { ICONS } from '../draw/sprites.js';
 import { drawSpr, iconURL, inkURL, mkCanvas } from '../draw/sprite.js';
@@ -67,6 +68,7 @@ export function pvpSnap() {
     w: { id: defOf(pd.eq.weapon), mul: w.mul, rate: w.rate, reach: w.reach, arc: w.arc, style: w.style }, eq: visEqRaw(pd), sk: skl,
     job: jobOf(pd), bori: !!pd.boriJoined, beq: pd.boriJoined ? { bcloth: defOf(pd.beq.bcloth) || null, btoy: defOf(pd.beq.btoy) || null, cos: cosOn(pd, 'b') || undefined } : null, boriMul: Math.round((st.boriMul || 1) * 100) / 100, cleared: pd.cleared || 0, infBest: pd.infBest || 0, ttl: pd.title && pd.ach && pd.ach[pd.title] ? pd.title : null, achN: Object.keys(pd.ach || {}).length, skm: Math.round((st.skillMul || 1) * 100) / 100, duel: duelSnap(st, pd), sid: pd.sid || null, book: st.book || 0, vis: visEq(pd), hair: (pd.look && pd.look.hair) || 'base' };
   const power = powerOf({ atk: st.atk, hp: st.hp, def: st.def, crit: st.crit, spd: st.spd, bori: pd.boriJoined, boriMul: st.boriMul, sk: skl, skm: st.skillMul }); // 서버 hb_power 와 같은 식 (core/rules.js)
+  /** @type {any} */ (snap).det = snapDet(pd, st); // 희수 정보 창(ui/herocard.js)에 보일 것 — 계산엔 안 씀
   if (keepP) calcStats();
   return { snap, power };
 }

@@ -20,7 +20,7 @@ import { esc } from '../net/pvp.js';
 import { bagShow, closeMenu, cmpHtml, statStr, wornKey } from './menu.js';
 import { huntWin } from './hunt.js';
 
-/** 장비 그림에 붙이는 속성. x 없음 = 이 종류(내가 가졌으면 내 것) · { k: 1 } = 내 가방의 바로 이 장비 키 · { e, l, r } = 남의 장비(강화·레벨·재련) */
+/** 장비 그림에 붙이는 속성. x 없음 = 이 종류(내가 가졌으면 내 것) · { k: 1 } = 내 가방의 바로 이 장비 키 · { e, l, r, f } = 남의 장비(강화·레벨·재련·운명) */
 export const itA = (id, x) => ` data-it="${id}"${x ? ` data-itx="${encodeURIComponent(JSON.stringify(x))}"` : ''}`;
 const ITD_TMP = '#view';
 /** 「사냥터 보기」 버튼 — 로비에서만, 열린 사냥터 중 가장 뒤 장으로 */
@@ -33,9 +33,9 @@ function itdHtml(/** @type {SaveData|null} */ pd, id, x) {
   if (pd && !other) key = x ? id : keysOf(pd, def).sort((a, b) => +(b === worn) - +(a === worn) || enOf(b) - enOf(a))[0] || '';
   const mine = !!key, tmp = def + ITD_TMP; if (!mine) key = tmp;
   // 남의 장비·아직 없는 장비는 잠깐 가짜 키로 넣어 놓고 같은 계산을 씀 (끝나면 지움)
-  if (pd && !mine) { const o = x || {}; (pd.enh = pd.enh || {})[tmp] = o.e || 0; (pd.ilv = pd.ilv || {})[tmp] = o.l || 0; if (o.r && o.r.lines) (pd.ref = pd.ref || {})[tmp] = o.r; }
+  if (pd && !mine) { const o = x || {}; (pd.enh = pd.enh || {})[tmp] = o.e || 0; (pd.ilv = pd.ilv || {})[tmp] = o.l || 0; if (o.r && o.r.lines) (pd.ref = pd.ref || {})[tmp] = o.r; if (o.f) (pd.fate = pd.fate || {})[tmp] = 1; }
   try {
-    const en = mine || !pd ? enOf(key) : (x && x.e) || 0, lv = pd ? (pd.ilv || {})[key] || 0 : (x && x.l) || 0, ref = pd ? (pd.ref || {})[key] : x && x.r, fate = mine && isFate(pd, key), rar = pd && mine ? rarOf(pd, key) : it.rar, n = pd ? keysOf(pd, def).length : 0;
+    const en = mine || !pd ? enOf(key) : (x && x.e) || 0, lv = pd ? (pd.ilv || {})[key] || 0 : (x && x.l) || 0, ref = pd ? (pd.ref || {})[key] : x && x.r, fate = pd ? isFate(pd, key) : !!(x && x.f), rar = pd ? rarOf(pd, key) : it.rar, n = pd ? keysOf(pd, def).length : 0;
     const tag = (t, c = '') => `<i${c ? ` class="${c}"` : ''}>${t}</i>`;
     const state = other ? '' : mine && key === worn ? tag(tt('ui/itemcard.1'), 'on') : n ? tag(n > 1 ? tt('ui/itemcard.2', { n }) : tt('ui/itemcard.3'), 'own') : tag(tt('ui/itemcard.4'), 'no');
     let h = `<div class="ittop"><span class="itic q${rar}"><img src="${def === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(def)}" alt=""></span><div><b class="itnm r${rar}">${esc(it.name)}${en ? ' +' + en : ''}</b><div class="ittags">${tag(RARITY[rar])}${tag(SLOTNAME[it.slot])}${lv ? tag('Lv.' + lv) : ''}${state}</div></div></div>`;
@@ -60,7 +60,7 @@ function itdHtml(/** @type {SaveData|null} */ pd, id, x) {
       h += itSec(tt('ui/itemcard.15', { v1: esc(S.name), k, length: S.ids.length }), `<div class="itset">${S.ids.map(q => `<span class="${on.has(q) ? 'w' : pd && ownsDef(pd, q) ? 'h' : 'x'}${q === def ? ' me' : ''}"${itA(q)} title="${esc(ITEMS[q].name)}"><img src="${itemURL(q)}" alt=""></span>`).join('')}</div>${S.tiers.map(t => `<i class="eqtier${k >= t[0] ? ' on' : ''}">${tierTxt(t)}</i>`).join('')}`); }
     h += itSec(tt('ui/itemcard.16'), `<ul class="itwh">${whereOf(def).map(w => `<li>${esc(w)}</li>`).join('')}</ul>` + huntBtn(pd, def));
     return { h, key: mine ? key : '' };
-  } finally { if (pd) for (const m of [pd.enh, pd.ilv, pd.ref]) if (m) delete m[tmp]; }
+  } finally { if (pd) for (const m of [pd.enh, pd.ilv, pd.ref, pd.fate]) if (m) delete m[tmp]; }
 }
 
 /** 창 열기. act = 이 그림이 들어 있던 버튼의 원래 할 일 { t: 글, f: 할 일 } */

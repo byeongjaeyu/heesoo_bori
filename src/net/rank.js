@@ -28,6 +28,7 @@ import { GUIDE_DONE } from '../features/guide.js';
 import { raidGotOpen } from './raid.js';
 import { achTag } from '../features/achv.js';
 import { RULES } from '../core/rules.js';
+import { heroA } from '../ui/herocard.js';
 import { tt, LANG } from '../sys/i18n.js';
 
 export const RK = { tab: 'power', cache: {}, from: 'title' };
@@ -85,10 +86,10 @@ function rankRender(rows, total) {
   ].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
   if (!rows.length) { $('#rankList').innerHTML = rankJoinBar() + tt('net/rank.16'); return; }
   const me = PV.uid;
-  const pod = rows.slice(0, 3).map((f, i) => `<div class="rpod p${i + 1}${f.user_id === me ? ' mine' : ''}"><i>${i + 1}</i><img src="${fighterURL(f.snap || {}, 5)}"><em>${achTag((f.snap || {}).ttl)}${jobTag((f.snap || {}).job)}${esc(f.nickname)}</em><b>${val(f)}</b><small>${unit} · Lv.${(f.snap && f.snap.lv) || '?'}${f.snap && f.snap.aw ? '★' + f.snap.aw : ''}${t === 'pvp' ? tt('net/rank.17', { wins: f.wins, losses: f.losses }) : ''}</small></div>`);
+  const pod = rows.slice(0, 3).map((f, i) => `<div class="rpod p${i + 1}${f.user_id === me ? ' mine' : ''}"${heroA(f)}><i>${i + 1}</i><img src="${fighterURL(f.snap || {}, 5)}"><em>${achTag((f.snap || {}).ttl)}${jobTag((f.snap || {}).job)}${esc(f.nickname)}</em><b>${val(f)}</b><small>${unit} · Lv.${(f.snap && f.snap.lv) || '?'}${f.snap && f.snap.aw ? '★' + f.snap.aw : ''}${t === 'pvp' ? tt('net/rank.17', { wins: f.wins, losses: f.losses }) : ''}</small></div>`);
   const order = pod.length === 3 ? [pod[1], pod[0], pod[2]] : pod;
-  const list = rows.slice(3).map((f, i) => { const s = f.snap || {}; return `<div class="rrow${f.user_id === me ? ' mine' : ''}"><i>${i + 4}</i><img src="${fighterURL(s, 3)}"><span><em>${achTag(s.ttl)}${jobTag(s.job)}${esc(f.nickname)}</em><small>Lv.${s.lv || '?'}${s.aw ? '★' + s.aw : ''}${s.enh ? tt('net/rank.18') + s.enh : ''}${s.book ? tt('net/rank.19') + s.book : ''}${s.tenh ? tt('net/rank.20') + s.tenh : ''}${t === 'pvp' ? tt('net/rank.17', { wins: f.wins, losses: f.losses }) : ` · PvP ${f.rating}`}</small></span><b>${val(f)}</b></div>`; }).join('');
-  $('#rankList').innerHTML = rankJoinBar() + (t === 'pvp' ? seasonBar() : '') + `<div class="rpodium">${order.join('')}</div>${list}`;
+  const list = rows.slice(3).map((f, i) => { const s = f.snap || {}; return `<div class="rrow${f.user_id === me ? ' mine' : ''}"${heroA(f)}><i>${i + 4}</i><img src="${fighterURL(s, 3)}"><span><em>${achTag(s.ttl)}${jobTag(s.job)}${esc(f.nickname)}</em><small>Lv.${s.lv || '?'}${s.aw ? '★' + s.aw : ''}${s.enh ? tt('net/rank.18') + s.enh : ''}${s.book ? tt('net/rank.19') + (Number(s.book) || 0) : ''}${s.tenh ? tt('net/rank.20') + s.tenh : ''}${t === 'pvp' ? tt('net/rank.17', { wins: f.wins, losses: f.losses }) : ` · PvP ${f.rating}`}</small></span><b>${val(f)}</b></div>`; }).join('');
+  $('#rankList').innerHTML = rankJoinBar() + (t === 'pvp' ? seasonBar() : '') + tt('net/rank.69', { v1: order.join(''), list });
 }
 // 서버에 내 희수가 등록돼 있으면 최신 스펙을 올림 (게임 중 자동 저장 때 1분에 한 번, 타이틀·랭킹 열 때)
 let rankSyncT = 0, rankSyncP = null;

@@ -4,7 +4,7 @@
 
 
 
-import { $, VH, VW, ctx } from '../sys/dom.js';
+import { $, VH, VW, ctx, cv } from '../sys/dom.js';
 import { clamp, rand } from '../core/util.js';
 import { playBgm } from '../sys/audio.js';
 import { chBgm } from '../core/chapter.js';
@@ -59,6 +59,7 @@ import { confirmBox } from '../ui/menu.js';
 import { showTitle } from '../ui/lobby.js';
 import { PV, SB, drawRival, esc, pvErr, pvpLoadMe, pvpSnap, sbInit } from './pvp.js';
 import { achTag } from '../features/achv.js';
+import { heroOpen } from '../ui/herocard.js';
 import { tt } from '../sys/i18n.js';
 import { partyDrawLayer, partyGo, partyOverlay, partyQ, partyQClear, partyRender } from './party.js';
 import { BAD_WORDS } from '../core/rules.js';
@@ -129,7 +130,7 @@ function plazaJoin(no) {
     if (!G.plaza || G.plaza.ch !== ch || !Z.first) return; Z.first = false;
     const n = Object.keys(ch.presenceState()).filter(k => k !== PV.uid).length;
     if (n >= PLAZA_CAP && no < PLAZA_MAX_CH) { Z.ch = null; try { SB.removeChannel(ch); } catch (e) { } plazaJoin(no + 1); return; }
-    Z.ok = true; Z.err = false; try { await ch.track(plazaMeta()); } catch (e) { } plazaPeopleBtn(); if (no > 1) plazaSys(tt('net/plaza.12', { no }));
+    Z.ok = true; Z.err = false; try { await ch.track(plazaMeta()); } catch (e) { } plazaPeopleBtn(); if (no > 1) plazaSys(tt('net/plaza.12', { no })); if (n) plazaSys(tt('net/plaza.78'));
   };
   ch.on('presence', { event: 'sync' }, () => { if (Z.first && G.plaza && G.plaza.ch === ch) { enter(); return; } plazaSync(); })
     .on('presence', { event: 'join' }, ({ key, newPresences }) => { const m = newPresences && newPresences[0]; if (m && key !== PV.uid && G.plaza && G.plaza.ok) plazaSys(tt('net/plaza.13', { n: m.n })); })
@@ -206,6 +207,12 @@ export function plazaUpdate(dt) {
   if (Z.me && (Z.meT -= dt) <= 0) Z.me = null;
   Z.chatT -= dt;
 }
+/** 화면의 이 자리(clientX·Y)에 서 있는 다른 희수 — 몸통을 톡 누르면 정보 창 */
+export function plazaHit(cx, cy) {
+  const b = cv.getBoundingClientRect(), k = cv.width / b.width, x = (cx - b.left) * k, y = (cy - b.top) * k; let hit = null, bd = 1e9;
+  for (const o of plazaList()) { const [x0, y0] = W2S(o.x, o.y - 15), u = W2S(o.x + 1, o.y)[0] - x0, dx = Math.abs(x - x0) / u, dy = Math.abs(y - y0) / u; if (dx <= 13 && dy <= 23 && dx + dy < bd) { bd = dx + dy; hit = o; } }
+  return hit;
+}
 const plazaList = () => G.plaza ? Object.values(G.plaza.others).filter(o => !PZ.block[o.u]) : [];
 
 // ---------- 채팅 ----------
@@ -237,7 +244,7 @@ function plazaSys(t) { const el = $('#plazaLog'); if (!el) return; const row = d
 function plazaPeopleBtn() { const n = G.plaza ? Object.keys(G.plaza.others).length + 1 : 0; $('#plazaPeople').textContent = tt('net/plaza.20', { n }); }
 function plazaListRender() {
   const Z = G.plaza; if (!Z) return; const L = Object.values(Z.others);
-  $('#plazaListBody').innerHTML = (L.length ? L.map(o => `<div class="pzrow"><div><b>${esc(o.nick)}</b><small>Lv.${o.lv || 1}${o.aw ? '★' + o.aw : ''} ${o.snap && o.snap.ttl ? achTag(o.snap.ttl) : ''}${o.snap ? jobTag(o.snap.job) : ''}</small></div>`
+  $('#plazaListBody').innerHTML = (L.length ? L.map(o => tt('net/plaza.79', { v1: esc(o.u), v2: esc(o.nick), v3: o.lv || 1, v4: o.aw ? '★' + o.aw : '', v5: o.snap && o.snap.ttl ? achTag(o.snap.ttl) : '', v6: o.snap ? jobTag(o.snap.job) : '' })
     + tt('net/plaza.32', { v1: esc(o.u), v2: PZ.block[o.u] ? tt('net/plaza.21') : tt('net/plaza.22') })).join('')
     : tt('net/plaza.23'))
     + tt('net/plaza.24');
@@ -322,6 +329,9 @@ export function plazaBoot() {
     mt.onclick = () => n.open(); $('#plazaUI').insertBefore(mt, $('#plazaLog'));
   }
   { const dg = document.createElement('button'); dg.id = 'doorGo'; dg.className = 'btn pk npctalk doorgo'; dg.hidden = true; dg.setAttribute('data-key', 'F'); dg.onclick = () => plazaDoor(); $('#plazaUI').insertBefore(dg, $('#plazaLog')); }
+  // 다른 희수를 톡(짧게, 안 끌고) 누르면 그 희수 정보. 조이스틱은 끌어야 움직이므로 안 겹침
+  { const T = $('#touch'); let d = /** @type {{ x: number, y: number, t: number, id: number } | null} */ (null); T.addEventListener('pointerdown', e => { d = G.plaza && G.state === 'play' ? { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId } : null; });
+    T.addEventListener('pointerup', e => { const q = d; d = null; if (!q || !G.plaza || e.pointerId !== q.id || Date.now() - q.t > 400 || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 10) return; const o = plazaHit(e.clientX, e.clientY); if (o) heroOpen(o.u); }); }
   $('#plazaSend').onclick = () => { plazaSend(); };
   $('#plazaIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); plazaSend(); } });
   $('#plazaExit').onclick = () => { fadeTo(() => plazaLeave(false), tt('net/plaza.31')); };
