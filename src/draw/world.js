@@ -8,6 +8,7 @@ import { mkCanvas, pCirc, pRect } from './sprite.js';
 import { ZONES } from '../core/data.js';
 import { CHAPTERS } from '../core/chapter.js';
 import { WALK_DEF } from '../core/walk.js';
+import { TOWNS } from './town.js';
 
 export const WORLD_W = 560, WORLD_H = 760;
 export const OK = '#2b1b24';
@@ -47,7 +48,7 @@ function dSeaGate(open) {
   return c;
 }
 
-/** 맵 만들기. zi = 스테이지 번호(ZONES) 또는 산책 장소 이름('park' 등, WALK_DEF.places — 산책할 때마다 seed 로 소품 자리가 바뀜) */
+/** 맵 만들기. zi = 스테이지 번호(ZONES) 또는 산책 장소 이름('park' 등, WALK_DEF.places — 산책할 때마다 seed 로 소품 자리가 바뀜) 또는 마을 이름(TOWNS, draw/town.js — 광장에서 이어지는 맵) */
 /** 벽(동그라미 r 또는 네모 hw·hh)에 m 만큼 가까운가 */
 export const solidNear = (s, x, y, m) => s.hw ? Math.abs(x - s.x) < s.hw + m && Math.abs(y - s.y) < s.hh + m : Math.hypot(x - s.x, y - s.y) < s.r + m;
 /** 벽에서 밀어내기 (네모는 가장 가까운 변으로) */
@@ -59,9 +60,9 @@ export function solidPush(o, s, r) {
 /** 벽 밖의 가장 가까운 자리 (발자국·예고처럼 꼭 갈 수 있어야 하는 곳) */
 export function openPt(W, p, m) { for (let k = 0; k < 3; k++) for (const s of W.solids) solidPush(p, s, m); return p; }
 export function buildWorld(zi) {
-  const Z = typeof zi === 'string' ? WALK_DEF.places[zi] : ZONES[zi], th = THEME[Z.theme]; const R = mulberry(911 + (typeof zi === 'string' ? Z.seed || 0 : zi) * 131);
+  const Z = /** @type {any} */ (typeof zi === 'string' ? WALK_DEF.places[zi] || TOWNS[zi] : ZONES[zi]), th = THEME[Z.theme]; const R = mulberry(911 + (typeof zi === 'string' ? Z.seed || 0 : zi) * 131);
   const rr = (a, b) => a + R() * (b - a);
-  const W = { W: WORLD_W, H: WORLD_H, decor: [], solids: [], start: { x: WORLD_W / 2, y: WORLD_H - 76 }, gate: { x: WORLD_W / 2, y: 62 }, theme: th.as || Z.theme, bg: th.bg, tint: th.tint, glowA: th.glow, fountain: null, rails: [], gateClosed: (th.sea ? dSeaGate : dGate)(false), gateOpen: (th.sea ? dSeaGate : dGate)(true), dark: !!th.dark, rain: !!th.rain, snow: th.snow || 0, field: /** @type {any} */ (null), top: 34 };
+  const W = { W: WORLD_W, H: WORLD_H, decor: [], solids: [], start: { x: WORLD_W / 2, y: WORLD_H - 76 }, gate: { x: WORLD_W / 2, y: Z.gy || 62 }, noGate: !!Z.town, theme: th.as || Z.theme, bg: th.bg, tint: th.tint, glowA: th.glow, fountain: null, rails: [], gateClosed: (th.sea ? dSeaGate : dGate)(false), gateOpen: (th.sea ? dSeaGate : dGate)(true), dark: !!th.dark, rain: !!th.rain, snow: th.snow || 0, field: /** @type {any} */ (null), top: 34 };
   const gc = mkCanvas(WORLD_W, WORLD_H), g = gc.getContext('2d');
   const cx = WORLD_W / 2;
   const pathX = y => th.winding ? cx + Math.sin(y / 95) * 70 * clamp((WORLD_H - 60 - y) / 120, 0, 1) * clamp((y - 80) / 120, 0, 1) : cx;
@@ -70,9 +71,10 @@ export function buildWorld(zi) {
   const X = { g, W, R, rr, cx, pathX, Z, add: null, scatter: null };
   if (th.ground) th.ground(X); decoGround(Z.theme, X, WORLD_W, WORLD_H); // 바닥 그림 (draw/deco.js, 12/23)
 
-  // ---- hedge border ----
+  // ---- hedge border ---- (마을은 옆 마을로 가는 길 Z.side 자리를 비움)
+  const gap = (d, y) => { const q = Z.side && Z.side[d < 0 ? 'l' : 'r']; return !!q && Math.abs(y - q) < 32; };
   const [h1, h2, h3] = th.hedge;
-  if (th.sea) {
+  if (th.bare) { /* 마을: 가장자리도 ground 가 그림 (draw/town.js) */ } else if (th.sea) {
     // 바다 가장자리 + 난간
     const sea = th.dark ? ['#0c2244', '#163460', '#2a4c80'] : ['#2f6fae', '#3f8ad0', '#9fd8ff'];
     const band = (x, y, w, h) => { g.fillStyle = sea[0]; g.fillRect(x, y, w, h); for (let i = 0; i < w * h / 60; i++) { g.fillStyle = R() < 0.7 ? sea[1] : sea[2]; g.fillRect(Math.floor(x + R() * w), Math.floor(y + R() * h), 3, 1); } };
@@ -87,7 +89,7 @@ export function buildWorld(zi) {
   } else {
   const hedgeAt = (x, y) => { pCirc(g, x, y, 8, h3); pCirc(g, x, y - 1, 7, h1); pCirc(g, x - 2, y - 3, 3, h2); };
   for (let x = 0; x <= WORLD_W; x += 10) { if (Math.abs(x - cx) > 34) hedgeAt(x, 10); hedgeAt(x, WORLD_H - 3); }
-  for (let y = 0; y <= WORLD_H; y += 10) { hedgeAt(4, y); hedgeAt(WORLD_W - 4, y); }
+  for (let y = 0; y <= WORLD_H; y += 10) { if (!gap(-1, y)) hedgeAt(4, y); if (!gap(1, y)) hedgeAt(WORLD_W - 4, y); }
   }
 
   // ---- decor ----
@@ -97,6 +99,7 @@ export function buildWorld(zi) {
   const scatter = (n, mk, r, space, opt) => { opt = opt || {}; for (let i = 0; i < n; i++) { for (let k = 0; k < 40; k++) { const x = rr(28, WORLD_W - 28), y = rr(opt.ymin || 90, opt.ymax || WORLD_H - 40); if (Math.abs(x - pathX(y)) < (opt.pathGap || 42)) continue; if (W.fountain && Math.hypot(x - W.fountain.x, y - W.fountain.y) < 52) continue; if (opt.avoidBoss && Math.hypot(x - cx, y - 300) < 80) continue; if (opt.noSolid && W.solids.some(q => Math.hypot(x - q.x, y - q.y) < q.r + 8)) continue; if (!free(x, y, space)) continue; add(mk(), x, y, r, space); break; } } };
 
   X.add = add; X.scatter = scatter; X.W = W; X.solid = (x, y, r) => W.solids.push({ x, y, r }); X.block = (x0, y0, x1, y1) => W.solids.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: 0, hw: (x1 - x0) / 2, hh: (y1 - y0) / 2 }); if (th.decor) th.decor(X); decoProps(Z.theme, X, WORLD_W, WORLD_H, free); // 소품 배치 (장 파일 THEME[...].decor)
+  if (Z.town) for (const d of W.decor) if (d.img && Math.abs(d.x - cx) < 4 && d.y > W.gate.y && d.y - d.img.height < W.gate.y) d.sy = W.gate.y - 4; // 보스 문이 있는 큰 건물: 문과 문 안에 선 희수가 건물 앞에 보이게
   W.ground = gc;
   return W;
 }

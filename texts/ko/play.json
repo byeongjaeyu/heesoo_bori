@@ -76,7 +76,7 @@
  "play/dboss.22": "<p>{used}초 만에 쓰러뜨렸어요!{v1}</p>{gotHtml}{v2}",
  "play/dboss.23": "{ch}장 1번 클리어",
  "play/dboss.24": "{ch}장을 1번 깨야 도전할 수 있어요",
- "play/dboss.26": "{region}으로",
+ "play/dboss.26": "{region} 가기",
  "play/dboss.27": "보스 공격은 최대 HP의 %로 들어와요 (기본 한 대 {p}% · 방어력 무시)",
  "play/dboss.29": "불멸 장비! {name}",
  "play/dboss.30": "<p class=\"smsub\">이번엔 세트 장비가 안 나왔어요 (불멸 {v1}% · 신화 {v2}% · 전설 {v3}%)</p>",

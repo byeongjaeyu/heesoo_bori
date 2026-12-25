@@ -185,7 +185,7 @@ export function dbossEnd(win, why) {
 function dbossResAct(a) {
   const id = G.dboss ? G.dboss.id : DB.id, def = DUNGEONS[id];
   $('#dbossRes').hidden = true; G.dboss = null; G.enemies = []; G.boss = null; G.bori = null; showHUD(false);
-  if (a === 'plaza') { showTitle(); plazaOpen(def ? def.rg || id : undefined); } else showTitle();
+  if (a === 'plaza') { showTitle(); plazaOpen(def ? def.rg || id : undefined, undefined, 'boss'); } else showTitle();
 }
 export function dbossBoot() {
   if (FORCE_EASY) return;

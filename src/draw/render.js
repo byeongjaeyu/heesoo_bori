@@ -197,7 +197,7 @@ export function renderGame() {
 export function pRingE(cx, cy, rx, ry, col) { ctx.fillStyle = col; const n = Math.max(16, Math.floor(rx * 4)); for (let i = 0; i < n; i++) { const a = i / n * 6.283; ctx.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1); } }
 
 function drawGate() {
-  if (G.walk) return; // 보리 산책엔 출구 없음
+  if (G.walk || G.world.noGate) return; // 보리 산책·마을(광장)엔 스테이지 출구 없음
   const W = G.world, gx = W.gate.x, gy = W.gate.y;
   if (G.exitOpen) {
     const img = W.gateOpen; const x0 = Math.round(gx - img.width / 2), y0 = Math.round(gy - img.height);

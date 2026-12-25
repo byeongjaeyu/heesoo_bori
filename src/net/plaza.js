@@ -8,7 +8,9 @@ import { $, VH, VW, ctx } from '../sys/dom.js';
 import { clamp, rand } from '../core/util.js';
 import { playBgm } from '../sys/audio.js';
 import { chBgm } from '../core/chapter.js';
-import { buildWorld } from '../draw/world.js';
+import { buildWorld, openPt } from '../draw/world.js';
+import { TOWNS } from '../draw/town.js';
+import { drawFolk } from '../draw/folk.js';
 import { G } from '../core/state.js';
 import { loadGame } from '../core/save.js';
 import { calcStats } from '../core/items.js';
@@ -25,29 +27,29 @@ const PLAZA_NPCS = () => [
   { id: 'mom', dx: 52, dy: -74, spr: momSpr, rod: false, name: tt('net/plaza.36'), ready: momReady, idle: momIdle, readySay: tt('net/plaza.35'), open: momOpen, btn: 'momTalk', label: tt('net/plaza.37') },
   { id: 'dad', dx: -58, dy: -74, spr: papaSpr, rod: true, name: tt('net/plaza.38'), ready: dadReady, idle: dadIdle, readySay: tt('net/plaza.39'), open: dadOpen, btn: 'dadTalk', label: tt('net/plaza.40') }
 ];
-/** 광장 지역 (12/7 보스 던전): 희수 광장(main) → 문 → 지역 광장(던전 id). 지역마다 따로 Realtime 채널(plaza-<지역>-N), 지역 광장 위쪽에 보스 문.
- *  문 at: 'gate' = 맵 위쪽 가운데(스테이지 출구 자리) · 'back' = 시작 위치 아래. to = 갈 지역 / boss = 보스 던전 입장 창 */
-export const PLAZA_REG = () => ({
-  main: { map: 0, name: tt('net/plaza.8'), npcs: true, doors: [{ to: 'ev', at: 'gate', dx: -80, label: tt('net/plaza.41'), col: '#b45cff' }, { to: 'sea', at: 'gate', dx: 0, label: tt('net/plaza.48'), col: '#3a78c0' }, { to: 'ball', at: 'gate', dx: 80, label: tt('net/plaza.51'), col: '#e8414f' }, { to: 'wed', at: 'gate', dx: -80, dy: 66, label: tt('net/plaza.54'), col: '#f28cc0' }, { to: 'snore', at: 'gate', dx: 0, dy: 66, label: tt('net/plaza.57'), col: '#7a5cd0' }, { to: 'bill', at: 'gate', dx: 80, dy: 66, label: tt('net/plaza.60'), col: '#d9a520' }, { to: 'robo', at: 'gate', dx: -80, dy: 132, label: tt('net/plaza.63'), col: '#5aa8c8' }, { to: 'holi', at: 'gate', dx: 0, dy: 132, label: tt('net/plaza.67'), col: '#d0503a' }, { to: 'bath', at: 'gate', dx: 80, dy: 132, label: tt('net/plaza.70'), col: '#7cc8b8' }, { to: 'stor', at: 'gate', dx: 0, dy: 198, label: tt('net/plaza.73'), col: '#8ab8ff' }] }, // 12/23 9번째 문 · 12/15 문 6개 → 3개씩 두 줄(dy), 12/22 셋째 줄 2개
-  ev: { map: 3, name: tt('net/plaza.42'), doors: [{ boss: 'ev', at: 'gate', label: tt('net/plaza.43'), col: '#7a2fc0' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
-  // 12/10 보스 던전 2 (전설의 대왕 돌돔): 2장 낮낚시 맵
-  sea: { map: 5, name: tt('net/plaza.49'), doors: [{ boss: 'sea', at: 'gate', label: tt('net/plaza.50'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
-  // 12/11 보스 던전 3 (9회말의 불펜 대마왕): 3장 매표소 맵
-  ball: { map: 8, name: tt('net/plaza.52'), doors: [{ boss: 'ball', at: 'gate', label: tt('net/plaza.53'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
-  // 12/12 보스 던전 4 (7단 웨딩 케이크 대마왕): 4장 웨딩 스튜디오 맵
-  wed: { map: 14, name: tt('net/plaza.55'), doors: [{ boss: 'wed', at: 'gate', label: tt('net/plaza.56'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
-  // 12/14 보스 던전 5 (오빠 코골이 대마왕): 5장 공터 맵
-  snore: { map: 18, name: tt('net/plaza.58'), doors: [{ boss: 'snore', at: 'gate', label: tt('net/plaza.59'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
-  bill: { map: 22, name: tt('net/plaza.61'), doors: [{ boss: 'bill', at: 'gate', label: tt('net/plaza.62'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
-  // 12/18 보스 던전 7 (낚싯줄 먹은 로봇청소기 대마왕): 7장 부엌 맵
-  robo: { map: 27, name: tt('net/plaza.64'), doors: [{ boss: 'robo', at: 'gate', label: tt('net/plaza.65'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
-  // 12/22 보스 던전 8 (명절 잔소리 대마왕): 8장 마당 윷놀이판 맵
-  holi: { map: 32, name: tt('net/plaza.68'), doors: [{ boss: 'holi', at: 'gate', label: tt('net/plaza.69'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
-  // 12/23 보스 던전 9 (목욕 대마왕): 9장 눈 온 아파트 맵
-  bath: { map: 33, name: tt('net/plaza.71'), doors: [{ boss: 'bath', at: 'gate', label: tt('net/plaza.72'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] },
-  // 12/24 보스 던전 10 (저장 공간 부족 대마왕): 10장 정문 광장 맵
-  stor: { map: 37, name: tt('net/plaza.74'), doors: [{ boss: 'stor', at: 'gate', label: tt('net/plaza.75'), col: '#1e1a24' }, { to: 'main', at: 'back', label: tt('net/plaza.44'), col: '#6fb8ff' }] }
+/** 맵 이어 가는 순서 (12/25 사용자 「광장 → 2스테이지 맵 → 3스테이지 맵 … 이렇게 맵 개념으로」): 희수 광장(에버랜드) ↔ 2장 마을 ↔ … ↔ 10장. 양옆 길로 걸어서 옆 맵으로, 맵마다 위쪽에 그 장의 보스 문.
+ *  예전엔 희수 광장에 문 10개가 몰려 있고 에버랜드 광장(ev)이 따로 있었음 — 에버랜드 보스는 이제 희수 광장에서 바로 */
+export const PLAZA_ORDER = ['main', 'sea', 'ball', 'wed', 'snore', 'bill', 'robo', 'holi', 'bath', 'stor'];
+/** 맵마다: ch 장 · map 그 장 스테이지(노래·V2 배경) · boss 보스 던전 · door 보스 문 이름표. 그림은 draw/town.js TOWNS(같은 이름). 채널은 맵마다 따로(plaza-<이름>-N) */
+export const PLAZA_REG = () => /** @type {Record<string, any>} */ ({
+  main: { ch: 1, map: 0, boss: 'ev', name: tt('net/plaza.8'), door: tt('net/plaza.43'), col: '#7a2fc0', npcs: true },
+  sea: { ch: 2, map: 5, boss: 'sea', name: tt('net/plaza.49'), door: tt('net/plaza.50'), col: '#2f6fd0' },
+  ball: { ch: 3, map: 8, boss: 'ball', name: tt('net/plaza.52'), door: tt('net/plaza.53'), col: '#e8414f' },
+  wed: { ch: 4, map: 14, boss: 'wed', name: tt('net/plaza.55'), door: tt('net/plaza.56'), col: '#f26aa8' },
+  snore: { ch: 5, map: 18, boss: 'snore', name: tt('net/plaza.58'), door: tt('net/plaza.59'), col: '#6a5ae0' },
+  bill: { ch: 6, map: 22, boss: 'bill', name: tt('net/plaza.61'), door: tt('net/plaza.62'), col: '#d89a2a' },
+  robo: { ch: 7, map: 27, boss: 'robo', name: tt('net/plaza.64'), door: tt('net/plaza.65'), col: '#3aa88a' },
+  holi: { ch: 8, map: 32, boss: 'holi', name: tt('net/plaza.68'), door: tt('net/plaza.69'), col: '#d84a3a' },
+  bath: { ch: 9, map: 33, boss: 'bath', name: tt('net/plaza.71'), door: tt('net/plaza.72'), col: '#4aa8d8' },
+  stor: { ch: 10, map: 37, boss: 'stor', name: tt('net/plaza.74'), door: tt('net/plaza.75'), col: '#5a6ae8' }
 });
+/** 이 맵의 문: 위쪽 보스 문 + 양옆 길 (road -1 왼쪽 앞 마을 · 1 오른쪽 다음 마을) */
+function plazaDoors(rg, W) {
+  const L = PLAZA_REG(), R = L[rg], i = PLAZA_ORDER.indexOf(rg), s = TOWNS[rg].side, out = /** @type {any[]} */ ([{ boss: R.boss, label: R.door, col: R.col, x: W.gate.x, y: W.gate.y + 36 }]);
+  const a = PLAZA_ORDER[i - 1], b = PLAZA_ORDER[i + 1];
+  if (a) out.push({ to: a, road: -1, label: '← ' + L[a].name, col: L[a].col, x: 22, y: s.l }); if (b) out.push({ to: b, road: 1, label: L[b].name + ' →', col: L[b].col, x: W.W - 22, y: s.r });
+  return out;
+}
 import { dbossInfo } from '../play/dboss.js';
 import { banner, fadeTo, toast } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
@@ -80,7 +82,7 @@ function plazaMeta() {
 
 // ---------- 들어가기 · 나가기 ----------
 /** boss = 도착하면 바로 띄울 보스 던전 입장 창 (로비 「도전」·장 클리어 화면에서 올 때) */
-export async function plazaOpen(rg, boss) {
+export async function plazaOpen(rg, boss, from = '') {
   if (FORCE_EASY || PZ.busy) return; const saved = loadGame(); if (!saved) { toast(tt('net/plaza.2'), 'warn'); return; }
   PZ.busy = true; toast(tt('net/plaza.3'), 'sub');
   try {
@@ -88,29 +90,32 @@ export async function plazaOpen(rg, boss) {
     if (!PV.me) { toast(tt('net/plaza.4'), 'warn'); return; }
     if (PV.me.hidden) { toast(tt('net/plaza.5'), 'warn'); return; }
     try { const { data } = await SB.rpc('hb_plaza_status'); if (data && data.banned) { toast(data.until ? tt('net/plaza.6', { v1: new Date(data.until).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) }) : tt('net/plaza.7'), 'warn'); return; } } catch (e) { }
-    plazaBlockLoad(); const R = PLAZA_REG()[rg] ? rg : 'main'; fadeTo(() => { startPlaza(saved, R); if (boss && G.plaza) { G.plaza.openB = boss; G.plaza.openT = 2.5; } }, PLAZA_REG()[R].name);
+    plazaBlockLoad(); const R = PLAZA_REG()[rg] ? rg : 'main'; fadeTo(() => { startPlaza(saved, R, boss ? 'boss' : from); if (boss && G.plaza) { G.plaza.openB = boss; G.plaza.openT = 2.5; } }, PLAZA_REG()[R].name);
   } catch (e) { toast(tt('net/plaza.9') + pvErr(e), 'warn'); }
   finally { setTimeout(() => { PZ.busy = false; }, 800); }
 }
-function startPlaza(saved, rg = 'main') {
-  const R = PLAZA_REG()[rg] || PLAZA_REG().main;
+/** from = 어디서 왔는지: 옆 맵 이름(그쪽 길 끝에서 시작) · 'boss' 보스 문 앞 · 없으면 아래 가운데 */
+function startPlaza(saved, rg = 'main', from = '') {
+  const REG = PLAZA_REG(); if (!REG[rg]) rg = 'main'; const R = REG[rg];
   G.pd = loadGame() || saved; G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.dboss = null; G.walk = null; G.auto = false;
-  G.zone = R.map; G.world = buildWorld(R.map); const W = G.world;
+  G.zone = R.map; G.world = buildWorld(IS_V2 ? R.map : rg); const W = G.world, doors = plazaDoors(rg, W); // V2 는 자기 배경 그림을 써서 스테이지 맵 그대로
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.exitOpen = false; G.spawnT = 99; G.ult = null; G.pendingEvent = null; G.boss = null;
   G.P = null; calcStats(); let sx = W.start.x + rand(-60, 60), sy = W.start.y - rand(40, 160);
   if (R.npcs && PLAZA_NPCS().some(n => Math.hypot(sx - (W.start.x + n.dx), sy - (W.start.y + n.dy)) < 56)) sy = W.start.y - rand(130, 160); // 엄마·아빠 바로 옆엔 안 나타남
-  G.P = newPlayer(sx, sy); G.P.fy = -1; G.P.dir = 'up';
+  const via = doors.find(d => from && d.to === from); if (via) { sx = via.x - via.road * 44; sy = via.y + rand(-8, 8); } else if (from === 'boss') { sx = doors[0].x + rand(-14, 14); sy = doors[0].y + 52; } else { const q = openPt(W, { x: sx, y: sy }, 7); sx = q.x; sy = q.y; }
+  G.P = newPlayer(sx, sy); if (via) { G.P.fx = -via.road; G.P.fy = 0; G.P.dir = via.road < 0 ? 'right' : 'left'; } else { G.P.fy = -1; G.P.dir = 'up'; }
   G.bori = G.pd.boriJoined ? newBori(sx + 14, sy + 3) : null; G.buddy = null;
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
   G.plaza = { others: /** @type {Record<string, any>} */ ({}), log: [], sendT: 0, last: null, chatT: 0, lastTxt: '', rep: 0, me: null, ok: false, ch: null, no: 1,
     npcs: R.npcs ? PLAZA_NPCS().map(n => Object.assign(n, { x: W.start.x + n.dx, y: W.start.y + n.dy, t: Math.random() * 3, say: null, sayT: 0, near: false })) : [], mom: null, dad: null,
-    rg, rgName: R.name, openB: '', openT: 0, doors: R.doors.map(d => Object.assign({}, d, d.at === 'gate' ? { x: W.gate.x + (d.dx || 0), y: W.gate.y + 36 + (d.dy || 0) } : { x: W.start.x, y: Math.min(W.H - 24, W.start.y + 34) }, { near: false })), door: null };
+    rg, rgName: R.name, openB: '', openT: 0, going: false, doors: doors.map(d => Object.assign(d, { near: false })), door: null,
+    folk: IS_V2 ? [] : TOWNS[rg].folk.map(f => ({ k: f[0], x: f[1], y: f[2], x0: f[1], w: f[3], says: f[4], d: Math.random() < 0.5 ? -1 : 1, t: Math.random() * 5, wait: rand(0, 3), say: null, sayT: 0, near: false })) };
   G.plaza.mom = G.plaza.npcs[0] || null; G.plaza.dad = G.plaza.npcs[1] || null;
   $('#title').hidden = true; G.state = 'play'; showHUD(true); document.body.classList.add('inPlaza'); $('#plazaUI').hidden = false; $('#plazaLog').innerHTML = ''; $('#plazaIn').value = '';
-  playBgm(rg === 'main' ? 'home' : chBgm(R.map)); banner(R.name, rg === 'main' ? tt('net/plaza.10') : tt('net/plaza.45'), 'lvl');
-  if (rg === 'main') { plazaSys(tt('net/plaza.11')); plazaSys(tt('net/plaza.34')); plazaSys(tt('net/plaza.46')); } // 엄마·아빠 안내
-  else plazaSys(R.name + tt('net/plaza.47'));
+  playBgm(rg === 'main' ? 'home' : chBgm(R.map)); if (rg === 'main') banner(R.name, tt('net/plaza.10'), 'lvl'); else banner(tt('net/plaza.45', { n: R.ch }), R.name, 'lvl');
+  if (rg === 'main') { if (!via) { plazaSys(tt('net/plaza.11')); plazaSys(tt('net/plaza.34')); } plazaSys(tt('net/plaza.46')); } // 엄마·아빠 · 길 안내
+  else plazaSys(tt('net/plaza.47', { name: R.name }));
   plazaJoin(1);
 }
 /** n번 광장에 들어감. 처음 받은 접속자 수가 PLAZA_CAP 이상이면 다음 번호 광장으로 (자동 분리) */
@@ -141,7 +146,7 @@ function plazaJoin(no) {
 export function plazaLeave(silent) {
   const Z = G.plaza; if (!Z) return; G.plaza = null; partyQClear();
   try { if (Z.ch) { Z.ch.untrack().catch(() => { }); SB.removeChannel(Z.ch); } } catch (e) { }
-  document.body.classList.remove('inPlaza'); $('#plazaUI').hidden = true; $('#plazaList').hidden = true; for (const id of ['momTalk', 'dadTalk', 'momq', 'dadq', 'doorGo']) { const el = $('#' + id); if (el) el.hidden = true; }
+  document.body.classList.remove('inPlaza'); $('#plazaUI').hidden = true; $('#plazaList').hidden = true; for (const id of ['momTalk', 'dadTalk', 'momq', 'dadq', 'doorGo', 'tmap']) { const el = $('#' + id); if (el) el.hidden = true; }
   if (!silent) showTitle();
 }
 
@@ -187,8 +192,14 @@ export function plazaUpdate(dt) {
   }
   // 로비에서 던전을 골라 왔으면 입장 창을 바로 (광장에 붙은 뒤 — 파티 버튼이 보이게, 늦으면 2.5초 뒤)
   if (Z.openB && (((Z.openT -= dt) <= 0) || Z.ok)) { const b = Z.openB; Z.openB = ''; dbossInfo(b); }
-  // 문: 가까이 가면 「○○」 버튼
-  let door = null; for (const D of Z.doors || []) { D.t = (D.t || 0) + dt; if (Math.hypot(P.x - D.x, P.y - D.y) < 34) door = D; }
+  // 마을 사람: 짧은 거리를 오가다가, 가까이 가면 멈춰서 한마디
+  for (const F of Z.folk) {
+    F.t += dt; if (F.say && (F.sayT -= dt) <= 0) F.say = null; const near = Math.hypot(P.x - F.x, P.y - F.y) < 38;
+    if (near !== F.near) { F.near = near; if (near && !F.say) { F.say = F.says[Math.floor(Math.random() * F.says.length)]; F.sayT = 5; } }
+    F.go = !near && F.w > 0 && (F.wait -= dt) <= 0; if (F.go) { F.x += F.d * 15 * dt; if (Math.abs(F.x - F.x0) >= F.w) { F.x = F.x0 + F.d * F.w; F.d *= -1; F.wait = rand(1.5, 5); } }
+  }
+  // 보스 문: 가까이 가면 버튼 · 길: 끝까지 걸어가면 저절로 옆 맵으로
+  let door = null; for (const D of Z.doors || []) { D.t = (D.t || 0) + dt; if (D.road) { if (!Z.going && Math.abs(P.y - D.y) < 34 && (D.road < 0 ? P.x < 32 : P.x > G.world.W - 32)) plazaGo(D.to, Z.rg); } else if (Math.hypot(P.x - D.x, P.y - D.y) < 34) door = D; }
   if (door !== Z.door) { Z.door = door; const b = $('#doorGo'); if (b) { b.hidden = !door; if (door) b.textContent = door.label; } }
   if (Z.me && (Z.meT -= dt) <= 0) Z.me = null;
   Z.chatT -= dt;
@@ -244,8 +255,16 @@ async function plazaAct(a, u) {
 // ---------- 문 ----------
 function plazaDoor() {
   const Z = G.plaza, D = Z && Z.door; if (!D) return;
-  if (D.boss) { dbossInfo(D.boss); return; }
-  if (D.to) { const to = D.to, saved = G.pd; fadeTo(() => { plazaLeave(true); startPlaza(saved, to); }, PLAZA_REG()[to].name); }
+  if (D.boss) dbossInfo(D.boss);
+}
+/** 다른 맵으로 (길 끝까지 걸어갔을 때 from = 지금 맵 · 지도에서 골랐을 때 없음) */
+export function plazaGo(to, from) {
+  const Z = G.plaza, R = PLAZA_REG()[to]; if (!Z || !R || Z.going) return; Z.going = true; const saved = G.pd;
+  fadeTo(() => { if (G.plaza !== Z) return; plazaLeave(true); startPlaza(saved, to, from); }, R.name);
+}
+/** 길 끝 표시: 바닥에 흐르는 화살 세 개 */
+function drawRoad(D) {
+  const t = D.t || 0; ctx.save(); for (let i = 0; i < 3; i++) { const k = (t * 0.7 + i / 3) % 1, x = D.x - D.road * (34 - k * 34); ctx.globalAlpha = 0.9 * Math.sin(k * Math.PI); for (const [c, w] of /** @type {[string, number][]} */ ([['#2b1b24', 5], ['#fff2a8', 3]])) { ctx.fillStyle = c; for (let q = -9; q <= 9; q++) ctx.fillRect(Math.round(x + D.road * (4 - Math.abs(q) * 0.7) - w / 2), D.y + q, w, 1); } } ctx.restore();
 }
 function drawDoor(D) {
   const ctx2 = ctx, t = D.t || 0, x = D.x, y = D.y; shadow(x, y, 16);
@@ -259,7 +278,8 @@ function drawDoor(D) {
 export function plazaDrawLayer(L) {
   if (!G.plaza) { partyDrawLayer(L); return; } // 파티 보스 중엔 함께 싸우는 희수
   for (const o of plazaList()) L.push({ y: o.y, f: () => drawRival(o) });
-  for (const D of (G.plaza && G.plaza.doors) || []) L.push({ y: D.y - 1, f: () => drawDoor(D) });
+  for (const D of (G.plaza && G.plaza.doors) || []) L.push(D.road ? { y: 0, f: () => drawRoad(D) } : { y: D.y - 1, f: () => drawDoor(D) });
+  for (const F of (G.plaza && G.plaza.folk) || []) L.push({ y: F.y, f: () => drawFolk(F.k, F.x, F.y, { v: F.go ? 's' : 'f', flip: F.go && F.d < 0, walk: F.go ? F.t : null, bob: F.t }) });
   for (const M of (G.plaza && G.plaza.npcs) || []) L.push({ y: M.y, f: () => { shadow(M.x, M.y, 10); const b = Math.round(Math.abs(Math.sin(M.t * 2)) * 1); if (M.rod) drawHusRod(M.x, M.y - b, M.t); drawSpr(M.spr(), M.x, M.y - b); } });
 }
 function plazaWrap(s, n) { const a = [...s], out = []; for (let i = 0; i < a.length && out.length < 3; i += n) out.push(a.slice(i, i + n).join('')); if (a.length > n * 3) out[2] = out[2].slice(0, n - 1) + '…'; return out; }
@@ -276,7 +296,8 @@ export function plazaOverlay(U) {
     if (o.chat) plazaBubble(o.chat, x, y - U * (o.snap && o.snap.ttl ? 9 : 5.5), U * 4.6);
   }
   if (Z.me && G.P) { const [x, y] = W2S(G.P.x, G.P.y - 30); plazaBubble(Z.me, x, y - U * 3, U * 4.6); }
-  for (const D of Z.doors || []) { const [x, y] = W2S(D.x, D.y - 50); txt(D.label, x, y, U * 4, '#ffffff', '#2b1b24'); }
+  for (const D of Z.doors || []) { const [x, y0] = D.road ? W2S(D.x - D.road * 40, D.y - 31) : W2S(D.x, D.y - 52), y = !D.road && W2S(D.x, D.y - 14)[1] > U * 62 ? Math.max(y0, U * 62) : y0; txt(D.label, x, y, U * 5, D.road ? '#ffe08a' : '#ffffff', '#2b1b24'); }
+  for (const F of Z.folk) if (F.say) { const [x, y] = W2S(F.x, F.y - 26); plazaBubble(F.say, x, y - U * 2, U * 4.4); }
   for (const M of Z.npcs || []) { // 엄마·아빠 이름표 · 머리 위 「!」(받을 보상 있음)
     const [x, y] = W2S(M.x, M.y - 30), rd = M.ready(G.pd); txt(M.name, x, y, U * 4.2, '#ffe08a', '#2b1b24');
     if (rd) txt('!', x, y - U * (6 + Math.abs(Math.sin(M.t * 4)) * 1.5), U * 7, '#ffd84a', '#2b1b24');

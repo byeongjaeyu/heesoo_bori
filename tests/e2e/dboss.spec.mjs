@@ -5,19 +5,20 @@ const plazaIn = async page => {
   await page.evaluate(() => { __rows.push({ user_id: 'u-me', nickname: '나', snap: { lv: 30 }, power: 300, rating: 1000, wins: 0, losses: 0 }); PV.me = null; });
 };
 
-test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입장 창(여백) → 이야기 → 전투 → 클리어 보상, 하루 2번', async ({ page }) => {
+// 마을 지도에서 고른 것처럼 바로 그 마을로 (길로 걸어가는 건 town.spec)
+const goTown = async (page, id) => {
+  await page.evaluate(id => plazaGo(id), id);
+  await page.waitForFunction(id => G.plaza && G.plaza.rg === id && G.plaza.ok, id, { timeout: 8000 });
+};
+
+test('보스 던전: 희수 광장 위쪽 성 = 에버랜드 보스 문 → 입장 창(여백) → 이야기 → 전투 → 클리어 보상, 하루 2번', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 30, cleared: 2, boriJoined: true });
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.length])).toEqual(['main', 10]);
-  // 위쪽 보랏빛 문 → 에버랜드 광장 (따로 채널)
-  await page.evaluate(() => { const D = G.plaza.doors[0]; G.P.x = D.x; G.P.y = D.y + 10; });
-  await expect(page.locator('#doorGo')).toHaveText('에버랜드 광장으로');
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'ev' && G.plaza.ok, null, { timeout: 8000 });
-  expect(await page.evaluate(() => [G.plaza.ch.topic || G.plaza.ch.name || '', G.plaza.npcs.length, G.zone])).toEqual([expect.stringContaining('ev-1'), 0, 3]);
+  // 12/25 「광장 → 에버랜드 보스 / 광장 → 2장 맵」: 문은 보스 하나, 오른쪽 길은 바다낚시터 마을
+  expect(await page.evaluate(() => [G.plaza.rg, G.plaza.doors.map(d => d.boss || d.to)])).toEqual(['main', ['ev', 'sea']]);
   await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss-plaza.png' });
   // 보스 문 → 입장 창
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
@@ -52,16 +53,16 @@ test('보스 던전: 광장 문 → 에버랜드 광장 → 보스 문 → 입�
   await page.waitForTimeout(600); await page.screenshot({ path: 'test-results/shots/dboss-coins.png' });
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 }); expect(await page.evaluate(() => G.drops.length)).toBe(0); expect(await page.evaluate(() => G.pd.gold)).toBe(gd[0]);
   await expect(page.locator('#dbossResS')).toContainText('첫 클리어');
-  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('에버랜드 광장으로');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('희수 광장 가기');
   expect(await page.evaluate(() => G.pd.dboss.clr.ev)).toBe(1);
   expect(await page.evaluate(() => G.pd.stones)).toBeGreaterThanOrEqual(st0 + 250);
   await page.screenshot({ path: 'test-results/shots/dboss-res.png' });
   // 결과 창 여백: 보상 카드 ↔ 버튼, 상자 테두리 ↔ 버튼 (12/8)
   const rg = await page.evaluate(() => { const box = document.querySelector('#dbossRes .dbox').getBoundingClientRect(), c = document.querySelector('#dbossResS .rwcs').getBoundingClientRect(), b = document.querySelector('#dbossRes .tbtns').getBoundingClientRect(); return [b.top - c.bottom, b.left - box.left, box.bottom - b.bottom]; });
   expect(rg[0]).toBeGreaterThanOrEqual(14); expect(rg[1]).toBeGreaterThanOrEqual(14); expect(rg[2]).toBeGreaterThanOrEqual(14);
-  // 에버랜드 광장으로 돌아감
+  // 희수 광장으로 돌아감
   await page.click('[data-dr="plaza"]');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'ev', null, { timeout: 8000 });
+  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'main', null, { timeout: 8000 });
   // 두 번째 도전 후엔 오늘 끝
   await page.evaluate(() => { G.pd.dboss.t.ev = 2; dbossInfo('ev'); });
   await expect(page.locator('[data-db="go"]')).toBeDisabled();
@@ -99,18 +100,13 @@ test('보스 던전: 레벨 30 아래면 도전 못 함 · 로비 도전 탭 바
   await expect(page.locator('#dbossResS')).toContainText('남은 도전 1번');
 });
 
-test('보스 던전 2: 희수 광장 오른쪽 문 → 바다낚시터 광장 → 대왕 돌돔 (Lv50 + 2장 클리어) · 이야기 · 단계 전환 · 클리어', async ({ page }) => {
+test('보스 던전 2: 바다낚시터 마을 보스 문 → 대왕 돌돔 (Lv50 + 2장 클리어) · 이야기 · 단계 전환 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: { zone: 4, cleared: 0 } });
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  const dd = await page.evaluate(() => G.plaza.doors.map(d => [d.to, Math.round(d.x - G.world.gate.x), Math.round(d.y - G.world.gate.y)]));
-  expect(dd).toEqual([['ev', -80, 36], ['sea', 0, 36], ['ball', 80, 36], ['wed', -80, 102], ['snore', 0, 102], ['bill', 80, 102], ['robo', -80, 168], ['holi', 0, 168], ['bath', 80, 168], ['stor', 0, 234]]); // 12/15 문 6개 → 3개씩 두 줄, 12/23 셋째 줄도 3개, 12/24 넷째 줄 가운데
-  await page.evaluate(() => { const D = G.plaza.doors[1]; G.P.x = D.x; G.P.y = D.y + 10; });
-  await expect(page.locator('#doorGo')).toHaveText('바다낚시터 광장으로');
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'sea' && G.plaza.ok, null, { timeout: 8000 });
+  await goTown(page, 'sea');
   expect(await page.evaluate(() => [G.plaza.ch.topic || G.plaza.ch.name || '', G.zone])).toEqual([expect.stringContaining('sea-1'), 5]);
   await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss2-plaza.png' });
   // 2장을 안 깼으면 막힘
@@ -140,23 +136,19 @@ test('보스 던전 2: 희수 광장 오른쪽 문 → 바다낚시터 광장 �
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResT')).toContainText('전설의 대왕 돌돔 클리어');
   expect(await page.evaluate(() => G.pd.dboss.clr.sea)).toBe(1);
-  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('바다낚시터 광장으로');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('바다낚시터 마을 가기');
   await page.screenshot({ path: 'test-results/shots/dboss2-res.png' });
   await page.click('[data-dr="plaza"]');
   await page.waitForFunction(() => G.plaza && G.plaza.rg === 'sea', null, { timeout: 8000 });
 });
 
-test('보스 던전 3: 희수 광장 오른쪽 문 → 야구장 광장 → 불펜 대마왕 (Lv50 + 3장 클리어) · 이야기 · 단계 전환 · 클리어', async ({ page }) => {
+test('보스 던전 3: 야구장 거리 보스 문 → 불펜 대마왕 (Lv50 + 3장 클리어) · 이야기 · 단계 전환 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: { zone: 4, cleared: 1 }, ch3: { zone: 8, cleared: 0 } });
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'ball'); G.P.x = D.x; G.P.y = D.y + 10; });
-  await expect(page.locator('#doorGo')).toHaveText('야구장 광장으로');
-  await page.waitForTimeout(300); await page.screenshot({ path: 'test-results/shots/dboss3-doors.png' });
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'ball' && G.plaza.ok, null, { timeout: 8000 });
+  await goTown(page, 'ball');
   expect(await page.evaluate(() => G.zone)).toBe(8);
   await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss3-plaza.png' });
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
@@ -187,22 +179,17 @@ test('보스 던전 3: 희수 광장 오른쪽 문 → 야구장 광장 → 불�
   await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResT')).toContainText('9회말의 불펜 대마왕 클리어');
-  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('야구장 광장으로');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('야구장 거리 가기');
   expect(await page.evaluate(() => G.pd.dboss.clr.ball)).toBe(1);
 });
 
-test('보스 던전 4: 희수 광장 맨 오른쪽 문 → 웨딩홀 광장 → 7단 웨딩 케이크 대마왕 (Lv50 + 4장 클리어) · 이야기 · 단계 전환 · 클리어', async ({ page }) => {
+test('보스 던전 4: 웨딩 거리 보스 문 → 7단 웨딩 케이크 대마왕 (Lv50 + 4장 클리어) · 이야기 · 단계 전환 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: { zone: 4, cleared: 1 }, ch3: { zone: 8, cleared: 1 }, ch4: { zone: 12, cleared: 0 } });
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'wed'); G.P.x = D.x; G.P.y = D.y + 10; });
-  await expect(page.locator('#doorGo')).toHaveText('웨딩홀 광장으로');
-  await page.evaluate(() => { G.P.y -= 60; }); await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss4-doors.png' });
-  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'wed'); G.P.x = D.x; G.P.y = D.y + 10; });
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'wed' && G.plaza.ok, null, { timeout: 8000 });
+  await goTown(page, 'wed');
   expect(await page.evaluate(() => G.zone)).toBe(14);
   await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss4-plaza.png' });
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
@@ -228,20 +215,17 @@ test('보스 던전 4: 희수 광장 맨 오른쪽 문 → 웨딩홀 광장 → 
   await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResT')).toContainText('7단 웨딩 케이크 대마왕 클리어');
-  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('웨딩홀 광장으로');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('웨딩 거리 가기');
   expect(await page.evaluate(() => G.pd.dboss.clr.wed)).toBe(1);
 });
 
-test('보스 던전 5: 희수 광장 맨 오른쪽 문 → 꿈나라 광장 → 오빠 코골이 대마왕 (Lv50 + 5장 클리어) · 퍼센트 피해 · 이야기 · 클리어', async ({ page }) => {
+test('보스 던전 5: 꿈나라 보스 문 → 오빠 코골이 대마왕 (Lv50 + 5장 클리어) · 퍼센트 피해 · 이야기 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: { zone: 4, cleared: 1 }, ch3: { zone: 8, cleared: 1 }, ch4: { zone: 12, cleared: 1 }, ch5: { zone: 16, cleared: 0, sword: 1 } });
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'snore'); G.P.x = D.x; G.P.y = D.y + 10; });
-  await expect(page.locator('#doorGo')).toHaveText('꿈나라 광장으로');
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'snore' && G.plaza.ok, null, { timeout: 8000 });
+  await goTown(page, 'snore');
   expect(await page.evaluate(() => G.zone)).toBe(18);
   await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss5-plaza.png' });
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
@@ -271,21 +255,17 @@ test('보스 던전 5: 희수 광장 맨 오른쪽 문 → 꿈나라 광장 → 
   await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResT')).toContainText('오빠 코골이 대마왕 클리어');
-  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('꿈나라 광장으로');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('꿈나라 가기');
   expect(await page.evaluate(() => G.pd.dboss.clr.snore)).toBe(1);
 });
 
-test('보스 던전 6: 희수 광장 아래 줄 오른쪽 문 → 파리 광장 → 신혼여행 카드값 대마왕 (Lv50 + 6장 클리어) · 불멸 0.5% · 이야기 · 클리어', async ({ page }) => {
+test('보스 던전 6: 신혼여행 거리 보스 문 → 신혼여행 카드값 대마왕 (Lv50 + 6장 클리어) · 불멸 0.5% · 이야기 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: { zone: 4, cleared: 1 }, ch3: { zone: 8, cleared: 1 }, ch4: { zone: 12, cleared: 1 }, ch5: { zone: 16, cleared: 1, sword: 1 }, ch6: { zone: 20, cleared: 0 } });
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  await page.evaluate(() => { G.P.x = G.world.gate.x; G.P.y = G.world.gate.y + 150; }); await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss6-doors.png' });
-  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'bill'); G.P.x = D.x; G.P.y = D.y + 10; });
-  await expect(page.locator('#doorGo')).toHaveText('파리 광장으로');
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'bill' && G.plaza.ok, null, { timeout: 8000 });
+  await goTown(page, 'bill');
   expect(await page.evaluate(() => G.zone)).toBe(22);
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
   await page.click('#doorGo');
@@ -315,24 +295,20 @@ test('보스 던전 6: 희수 광장 아래 줄 오른쪽 문 → 파리 광장 
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResT')).toContainText('신혼여행 카드값 대마왕 클리어');
   await expect(page.locator('#dbossRes .dbgot.r6')).toBeVisible();
-  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('파리 광장으로');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('신혼여행 거리 가기');
   await page.screenshot({ path: 'test-results/shots/dboss6-imm.png' });
   const got = await page.evaluate(() => Object.keys(G.pd.inv).filter(k => ITEMS[k].rar === 6).map(k => defOf(k)));
   expect(got.length).toBe(1); expect(['pv_ring', 'pv_bag']).toContain(got[0]);
 });
 
-test('보스 던전 7: 희수 광장 셋째 줄 문 → 신혼집 광장 → 낚싯줄 먹은 로봇청소기 대마왕 (Lv50 + 7장 클리어) · 이야기 · 흡입 · 클리어', async ({ page }) => {
+test('보스 던전 7: 신혼집 동네 보스 문 → 낚싯줄 먹은 로봇청소기 대마왕 (Lv50 + 7장 클리어) · 이야기 · 흡입 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: { zone: 4, cleared: 1 }, ch3: { zone: 8, cleared: 1 }, ch4: { zone: 12, cleared: 1 }, ch5: { zone: 16, cleared: 1, sword: 1 }, ch6: { zone: 20, cleared: 1 }, ch7: { zone: 25, cleared: 0 } });
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  await page.evaluate(() => { G.P.x = G.world.gate.x; G.P.y = G.world.gate.y + 200; }); await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss7-doors.png' });
-  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'robo'); G.P.x = D.x; G.P.y = D.y + 10; });
-  await expect(page.locator('#doorGo')).toHaveText('신혼집 광장으로');
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'robo' && G.plaza.ok, null, { timeout: 8000 });
-  expect(await page.evaluate(() => [G.zone, G.world.theme])).toEqual([27, 'kitchen']);
+  await goTown(page, 'robo');
+  expect(await page.evaluate(() => [G.zone, G.world.theme])).toEqual([27, 'trobo']);
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
   await page.click('#doorGo');
   await expect(page.locator('#dbossBody')).toContainText('7장 1번 클리어');
@@ -360,23 +336,19 @@ test('보스 던전 7: 희수 광장 셋째 줄 문 → 신혼집 광장 → 낚
   await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResT')).toContainText('낚싯줄 먹은 로봇청소기 대마왕 클리어');
-  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('신혼집 광장으로');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('신혼집 동네 가기');
   expect(await page.evaluate(() => G.pd.dboss.clr.robo)).toBe(1);
 });
 
-test('보스 던전 8: 희수 광장 셋째 줄 가운데 문 → 설날 마당 광장 → 명절 잔소리 대마왕 (Lv50 + 8장 클리어) · 이야기 · 질문 타임 · 한숨 · 클리어', async ({ page }) => {
+test('보스 던전 8: 설날 큰집 마을 보스 문 → 명절 잔소리 대마왕 (Lv50 + 8장 클리어) · 이야기 · 질문 타임 · 한숨 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const C = z => ({ zone: z, cleared: 1 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: C(4), ch3: C(8), ch4: C(12), ch5: Object.assign(C(16), { sword: 1 }), ch6: C(20), ch7: C(25), ch8: { zone: 29, cleared: 0 } });
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  await page.evaluate(() => { G.P.x = G.world.gate.x; G.P.y = G.world.gate.y + 200; }); await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/dboss8-doors.png' });
-  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'holi'); G.P.x = D.x; G.P.y = D.y + 10; });
-  await expect(page.locator('#doorGo')).toHaveText('설날 마당 광장으로');
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'holi' && G.plaza.ok, null, { timeout: 8000 });
-  expect(await page.evaluate(() => [G.zone, G.world.theme])).toEqual([32, 'yut8']);
+  await goTown(page, 'holi');
+  expect(await page.evaluate(() => [G.zone, G.world.theme])).toEqual([32, 'tholi']);
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
   await page.click('#doorGo');
   await expect(page.locator('#dbossBody')).toContainText('8장 1번 클리어');
@@ -406,22 +378,19 @@ test('보스 던전 8: 희수 광장 셋째 줄 가운데 문 → 설날 마당 
   await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResT')).toContainText('명절 잔소리 대마왕 클리어');
-  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('설날 마당 광장으로');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('설날 큰집 마을 가기');
   expect(await page.evaluate(() => G.pd.dboss.clr.holi)).toBe(1);
 });
 
-test('보스 던전 9: 희수 광장 셋째 줄 오른쪽 문 → 눈 온 아파트 광장 → 목욕 대마왕 (Lv50 + 9장 클리어) · 거품 미끄럼 · 넘치는 물 빈 줄 · 회전 샤워 · 클리어', async ({ page }) => {
+test('보스 던전 9: 눈 온 아파트 보스 문 → 목욕 대마왕 (Lv50 + 9장 클리어) · 거품 미끄럼 · 넘치는 물 빈 줄 · 회전 샤워 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const C = z => ({ zone: z, cleared: 1 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: C(4), ch3: C(8), ch4: C(12), ch5: Object.assign(C(16), { sword: 1 }), ch6: C(20), ch7: C(25), ch8: C(29), ch9: { zone: 33, cleared: 0 } });
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'bath'); G.P.x = D.x; G.P.y = D.y + 10; });
-  await expect(page.locator('#doorGo')).toHaveText('눈 온 아파트 광장으로');
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'bath' && G.plaza.ok, null, { timeout: 8000 });
-  expect(await page.evaluate(() => [G.zone, G.world.theme, !!G.bori])).toEqual([33, 'snow9', true]); // 광장에선 보리도 같이
+  await goTown(page, 'bath');
+  expect(await page.evaluate(() => [G.zone, G.world.theme, !!G.bori])).toEqual([33, 'tbath', true]); // 광장에선 보리도 같이
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
   await page.click('#doorGo');
   await expect(page.locator('#dbossBody')).toContainText('9장 1번 클리어');
@@ -451,7 +420,7 @@ test('보스 던전 9: 희수 광장 셋째 줄 오른쪽 문 → 눈 온 아파
   await page.evaluate(() => { window.update = __upd; G.P.inv = 99; G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResT')).toContainText('목욕 대마왕 클리어');
-  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('눈 온 아파트 광장으로');
+  await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('눈 온 아파트 가기');
   expect(await page.evaluate(() => G.pd.dboss.clr.bath)).toBe(1);
 });
 
@@ -498,17 +467,14 @@ test('보스 던전으로 데려가기: 안 가 본 던전 NEW · 도착하면 �
   await expect(page.locator('#toasts')).toContainText('새 보스 던전');
 });
 
-test('보스 던전 10: 희수 광장 넷째 줄 문 → 다시 온 에버랜드 광장 → 저장 공간 부족 대마왕 (Lv50 + 10장 클리어) · 캡처 밟아 지우기 · 100%면 크게 맞음 · 하나 둘 셋이면 비워짐 · 클리어', async ({ page }) => {
+test('보스 던전 10: 다시 온 에버랜드 보스 문 → 저장 공간 부족 대마왕 (Lv50 + 10장 클리어) · 캡처 밟아 지우기 · 100%면 크게 맞음 · 하나 둘 셋이면 비워짐 · 클리어', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const C = z => ({ zone: z, cleared: 1 });
   await withSave(page, URL_MAIN, { lv: 50, cleared: 3, boriJoined: true, ch2: C(4), ch3: C(8), ch4: C(12), ch5: Object.assign(C(16), { sword: 1 }), ch6: C(20), ch7: C(25), ch8: C(29), ch9: C(33), ch10: { zone: 37, cleared: 0 } });
   await plazaIn(page);
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  await page.evaluate(() => { const D = G.plaza.doors.find(d => d.to === 'stor'); G.P.x = D.x; G.P.y = D.y + 10; });
-  await expect(page.locator('#doorGo')).toHaveText('다시 온 에버랜드 광장으로');
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'stor' && G.plaza.ok, null, { timeout: 8000 });
+  await goTown(page, 'stor');
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
   await page.click('#doorGo');
   await expect(page.locator('#dbossBody')).toContainText('10장 1번 클리어');

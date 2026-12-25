@@ -432,5 +432,9 @@
  "ui/common.33": "New Year's Envelope",
  "ui/common.34": "Oppa's Mom",
  "ui/common.35": "Music",
- "ui/common.36": "Effects"
+ "ui/common.36": "Effects",
+ "ui/townmap.1": "Walk along the road, or tap a place to go there right away",
+ "ui/townmap.2": "You are here",
+ "ui/townmap.3": "Map",
+ "ui/townmap.4": "Close"
 }

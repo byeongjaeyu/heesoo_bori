@@ -43,8 +43,8 @@ test('맵 소품: 시작 자리·출구·보스 자리를 막지 않고, 갇힌 
     return [z.theme, near(W.start.x, W.start.y, 14), near(W.gate.x, W.gate.y + 26, 14) || pocket > 0, W.decor.length >= 8];
   }));
   for (const [k, a, b, c] of r) expect([k, a, b, c || k === 'stand']).toEqual([k, false, false, true]); // 응원석은 의자가 바닥 그림이라 소품이 적음
-  // 희수 광장: 문 10개와 엄마·아빠 자리가 건물에 안 묻힘
-  expect(await page.evaluate(() => { const W = buildWorld(PLAZA_REG().main.map); return PLAZA_REG().main.doors.map(d => [W.gate.x + (d.dx || 0), W.gate.y + 36 + (d.dy || 0)]).concat([[W.start.x + 52, W.start.y - 74], [W.start.x - 58, W.start.y - 74]]).filter(([x, y]) => W.solids.some(s => solidNear(s, x, y, 8))).length; })).toBe(0);
+  // 희수 광장: 엄마·아빠 자리가 건물에 안 묻힘 (보스 문·길은 town.spec 이 마을마다 걸어 봄)
+  expect(await page.evaluate(() => { const W = buildWorld('main'); return [[W.start.x + 52, W.start.y - 74], [W.start.x - 58, W.start.y - 74]].filter(([x, y]) => W.solids.some(s => solidNear(s, x, y, 8))).length; })).toBe(0);
   // 2장 주차장은 주차장 그대로 (5장 공터와 이름이 겹쳐 바뀌었던 것)
   expect(await page.evaluate(() => [ZONES[4].theme, ZONES[18].theme, buildWorld(4).theme, buildWorld(18).theme, THEME.lot.sea])).toEqual(['lot', 'yard', 'lot', 'lot', 1]);
 });

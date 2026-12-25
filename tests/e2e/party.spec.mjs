@@ -6,9 +6,6 @@ const toEvBossDoor = async page => {
   await page.evaluate(() => { __rows.push({ user_id: 'u-me', nickname: '나', snap: { lv: 30 }, power: 300, rating: 1000, wins: 0, losses: 0 }); PV.me = null; });
   await tap(page, '#tPlaza');
   await page.waitForFunction(() => G.plaza && G.plaza.ok && G.state === 'play', null, { timeout: 8000 });
-  await page.evaluate(() => { const D = G.plaza.doors[0]; G.P.x = D.x; G.P.y = D.y + 10; });
-  await page.click('#doorGo');
-  await page.waitForFunction(() => G.plaza && G.plaza.rg === 'ev' && G.plaza.ok, null, { timeout: 8000 });
   await page.evaluate(() => { const D = G.plaza.doors.find(d => d.boss); G.P.x = D.x; G.P.y = D.y + 10; });
   await page.click('#doorGo');
   await expect(page.locator('#dboss')).toBeVisible();

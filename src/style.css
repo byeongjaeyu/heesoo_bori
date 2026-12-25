@@ -40,6 +40,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;padding:0;c
 @keyframes bounce{50%{transform:translateY(-3px)}}
 #homeBtn{position:absolute;top:45px;right:0;height:32px;padding:0 9px 0 6px;font-size:12px;display:flex;align-items:center;gap:4px;white-space:nowrap}#homeBtn img{width:18px;height:18px;image-rendering:pixelated}
 body.inPlaza #homeBtn{display:none}
+#mapBtn{display:none}body.inPlaza #mapBtn{position:absolute;top:45px;right:0;height:32px;padding:0 9px 0 6px;font-size:12px;display:flex;align-items:center;gap:4px;white-space:nowrap}#mapBtn img{width:18px;height:18px;image-rendering:pixelated}
 #quest{position:absolute;top:calc(var(--sat) + 90px);left:50%;transform:translateX(-50%);background:rgba(43,27,36,.72);color:#fff;border-radius:14px;padding:4px 12px;font-size:11px;white-space:nowrap;display:flex;gap:7px;align-items:center}
 #quest b{color:#ffd1e6}
 #bossBar{position:absolute;top:calc(var(--sat) + 116px);left:50%;transform:translateX(-50%);width:min(78vw,380px);text-align:center}
@@ -518,7 +519,7 @@ body:has(#menu:not([hidden])) #moveHint,body:has(#death:not([hidden])) #moveHint
 .tplaza img{width:26px;height:26px;image-rendering:pixelated}.tplaza b{font-size:14px;line-height:1}.tplaza small{font-size:9.5px;opacity:.92}
 body.inPlaza #ctrl,body.inPlaza #guide,body.inPlaza #bossBar,body.inPlaza #keyHint{display:none!important}
 /* 이야기(컷신) 중엔 원래 있던 곳의 버튼·창이 안 보이게 (12/23) */
-body.inCut :is(#hud,#ctrl,#keyHint,#plazaUI,#plazaList,#momTalk,#dadTalk,#doorGo,#moveHint,#duelHud){display:none!important}
+body.inCut :is(#hud,#ctrl,#keyHint,#plazaUI,#plazaList,#tmap,#momTalk,#dadTalk,#doorGo,#moveHint,#duelHud){display:none!important}
 #plazaUI{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none;padding:0 8px calc(8px + env(safe-area-inset-bottom))}
 #plazaLog{pointer-events:auto;max-width:min(92vw,420px);max-height:22vh;overflow-y:auto;background:rgba(43,27,36,.55);border-radius:10px;padding:4px 8px;margin-bottom:6px;font-size:12px;color:#fff;line-height:1.45}
 #plazaLog:empty{display:none}.pzl b{color:#ffd84a;margin-right:2px}.pzl.me b{color:#7ee0c8}.pzl.sys{color:#c8c0d8;font-size:11px}
@@ -1277,3 +1278,17 @@ body:not(.v2) #endScr{zoom:var(--uz)}
 .jch i{white-space:nowrap;margin-top:auto}.jch small{padding-bottom:3px}
 @media(max-width:379px){.jch i{font-size:12.5px;padding-left:2px;padding-right:2px}:lang(en) .mg{font-size:11.5px}}
 .payguest{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;font:inherit;color:var(--ink);background:#e9f4ff;border:2px solid #5a9be0;border-radius:10px;padding:8px 12px;margin-bottom:12px;cursor:pointer}.payguest b{font-size:13px}.payguest b::after{content:' ›'}.payguest span{font-size:11.5px;color:#4a5a6e}
+
+/* 광장 지도 (12/25, ui/townmap.js) */
+#tmap{z-index:82}
+.tmpanel{width:min(96vw,560px);height:auto;max-height:min(88vh,780px)}.tmpanel .mhead{padding:8px 10px}
+#tmapBody{padding:12px 12px 18px;overflow:auto}.tmlead{margin:0 0 12px;font-size:12.5px;text-align:center;color:#7a5b6a}
+.tmgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.tmc{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:0 0 8px;border:3px solid #2b1b24;border-radius:14px;overflow:hidden;background:#fff;color:#2b1b24;font-family:inherit;text-align:center;cursor:pointer;box-shadow:0 3px 0 #2b1b24}.tmc:active{transform:translateY(2px);box-shadow:0 1px 0 #2b1b24}
+.tmpic{position:relative;display:block;aspect-ratio:560/400;background:#e9dfe6 center top/cover no-repeat;border-bottom:3px solid #2b1b24}
+.tmpic em{position:absolute;left:6px;top:6px;min-width:22px;height:22px;line-height:19px;box-sizing:border-box;border:2px solid #2b1b24;border-radius:11px;background:#fff;font-style:normal;font-size:12px;font-weight:bold}
+.tmpic strong{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);padding:3px 9px;border:2px solid #2b1b24;border-radius:11px;background:#ff6fa8;color:#fff;font-size:11px;white-space:nowrap}
+.tmc b{font-size:13.5px;line-height:1.3;padding:2px 6px 0}.tmc i{display:flex;align-items:center;justify-content:center;gap:4px;font-style:normal;font-size:11px;color:#b0329a;font-weight:bold;padding:0 6px}.tmc i img{width:20px;height:20px;object-fit:contain}.tmc i.done,.tmc i.lock{color:#8a7280;font-weight:normal}.tmc i.lock img{filter:grayscale(1) brightness(.6);opacity:.6}
+.tmc.here{border-color:#ff6fa8;box-shadow:0 0 0 3px #ffd1e6;cursor:default;color:#2b1b24}.tmc.here .tmpic{border-color:#ff6fa8}
+@media (min-width:700px){.tmgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.tmpanel{width:min(94vw,680px)}}
+@media (max-height:500px){body.inPlaza #mapBtn{position:static;order:-1;height:38px}}
