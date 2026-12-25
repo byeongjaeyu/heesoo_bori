@@ -6,7 +6,7 @@ const wear = (pd, ids) => { pd.beq = pd.beq || {}; for (const id of ids) { pd.in
 const stat = pd => { g.G.pd = pd; g.G.P = null; return { ...g.calcStats() }; };
 
 describe('장비 세트 (12/25 템 개편)', () => {
-  test('세트 28개: 조각은 다 있는 장비 · 부위가 안 겹침 · 단계는 개수 순서 · 조각 하나는 한 세트에만', () => {
+  test('세트 26개: 조각은 다 있는 장비 · 부위가 안 겹침 · 단계는 개수 순서 · 조각 하나는 한 세트에만', () => {
     const seen = {};
     for (const S of g.EQ_SETS) {
       for (const id of S.ids) { expect(g.ITEMS[id], id).toBeTruthy(); expect(seen[id], id).toBeUndefined(); seen[id] = S.k; }
