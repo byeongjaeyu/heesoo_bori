@@ -7,13 +7,13 @@ import { shadeHex } from '../core/util.js';
 
 const CWK = '#2b1b24';
 /** 앞 얼굴 (y0 = 이마 줄). 콩알 눈 + 입 한 줄 */
-function cwFace(q, L, y0, ph, fr) {
+export function cwFace(q, L, y0, ph, fr) {
   const { r, p } = q;
   if (ph) { r(8, y0 + 6, 3, 1, '#1b1418'); r(17, y0 + 6, 3, 1, '#1b1418'); }
   else for (const x of [8, 17]) { r(x, y0 + 3, 3, 5, '#1b1418'); r(x, y0 + 6, 3, 2, L.EY || '#6a4038'); p(x, y0 + 3, '#ffffff'); p(x, y0 + 4, '#ffffff'); p(x + 2, y0 + 7, '#ffe0ea'); }
   p(7, y0 + 8, '#ff9fb8'); p(20, y0 + 8, '#ff9fb8'); r(13, y0 + 9, 2, ph && fr ? 2 : 1, '#d0406a');
 }
-const cwMir = rows => rows.map(([y, a, b, k]) => [y, 27 - b, 27 - a, k]);
+export const cwMir = rows => rows.map(([y, a, b, k]) => [y, 27 - b, 27 - a, k]);
 
 // ---------- 참돔 희수 ----------
 const CWF = { R: '#ff7580', r: '#dd4a62', d: '#b8324e', L: '#ffb7ad', W: '#fff1e6', w: '#f5d5c6', B: '#6fdcff', Y: '#ffd84a', y: '#e0a020', F: '#ff9a86', f: '#e2607a' };
@@ -129,8 +129,8 @@ export function fairyPaint(L, dir, fr) {
 }
 
 // ---------- 보리 짝 옷 ----------
-const BF = { F: '#d9822b', f: '#9c5418', m: '#fbeedd', E: '#1b1418' };
-const BLEG = { A: [[5, 15], [9, 16], [17, 16], [21, 15]], B: [[6, 16], [8, 15], [18, 15], [20, 16]] };
+export const BF = { F: '#d9822b', f: '#9c5418', m: '#fbeedd', E: '#1b1418' };
+export const BLEG = { A: [[5, 15], [9, 16], [17, 16], [21, 15]], B: [[6, 16], [8, 15], [18, 15], [20, 16]] };
 /** 앉은 보리 얼굴 (안쪽에 검은 선 없음). dy = 아래로 */
 function bfSit(q, dy, T) {
   const { r, p, rf } = q, { m, E } = BF;

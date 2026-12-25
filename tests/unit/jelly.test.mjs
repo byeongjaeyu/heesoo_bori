@@ -19,7 +19,7 @@ describe('젤리 상점 물건표 (RULES.jelly)', () => {
     for (const k in by) { const L = by[k].sort((a, b) => a[0] - b[0]); for (let i = 1; i < L.length; i++) expect(L[i][1], L[i][2]).toBeLessThanOrEqual(L[i - 1][1]); }
   });
   test('젤리 값이 있는 옷은 모두 상점에 있고 골드로는 못 삼 · 설명에 요체 없음', () => {
-    const J = g.COSTUMES.filter(c => c.jelly); expect(J.map(c => c.k)).toEqual(['h_ribbon', 'h_fairy', 'h_cartoon', 'b_ribbon', 'b_fairy', 'b_cartoon']); // 예쁘거나 독특한 옷만 젤리, 웃긴 옷(로봇·참돔)은 골드
+    const J = g.COSTUMES.filter(c => c.jelly); expect(J.map(c => c.k)).toEqual(['h_ribbon', 'h_fairy', 'h_cartoon', 'h_doll', 'h_swan', 'h_rose', 'h_dragon', 'b_ribbon', 'b_fairy', 'b_cartoon', 'b_doll', 'b_swan', 'b_rose', 'b_dragon']); // 예쁘거나 독특한 옷만 젤리, 웃긴 옷(로봇·참돔·네온사인)은 골드
     for (const c of J) { expect(S.some(p => p[2] === 'cos_' + g.cosKey(c.k))).toBe(true); const pd = fresh({ gold: 1e12 }); expect(g.cosBuy(pd, c.k)).toBe(false); expect(c.desc).not.toMatch(/요[.!?]|요$/); }
   });
   test('젤리 옷은 세트: 하나를 받으면 희수·보리 둘 다 · 가진 기록은 h_ 하나만 (서버 검사와 같게)', () => {

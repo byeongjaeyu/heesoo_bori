@@ -358,7 +358,7 @@ const MREN = {
 };
 // ---------- 꾸미기 (12/23): 장비 모습 대신 꾸미기 한 벌 옷 — 희수 옷장 · 보리 옷장 ----------
 let COSW = /** @type {'h'|'b'} */ ('h'), COSV = /** @type {string|null} */ (null); // 보고 있는 옷장 · 입어 보는 옷(아직 없는 것)
-const cosInk = k => k === 'h_cartoon' || k === 'b_cartoon'; // 도트가 아니라 펜으로 잘게 그린 옷
+const cosInk = k => /_(cartoon|doll|neon)$/.test(k || ''); // 도트보다 잘게 그린 옷 (카툰 = 펜 선 · 뜨개 인형 = 털실 · 네온사인 = 빛)
 const COS_STRIP = /** @type {Record<string, string>} */ ({});
 /** 옷 입은 모습 16칸 이어 붙인 그림 (희수: 네 방향으로 걷기 / 보리: 앉아서 헥헥 → 뛰기). 옷 k 가 없으면 낀 장비대로 */
 function cosStrip(who, k) {
@@ -384,10 +384,11 @@ function cosTabHtml() {
   const pd = G.pd, L = pd.look || {}, who = COSW, met = !!pd.boriJoined; if (COSV && (costumeOf(COSV) || {}).who !== who) COSV = null;
   const on = cosOn(pd, who), see = COSV || on, c = costumeOf(see), lock = who === 'b' && !met;
   const stage = w => w === who ? see : COSV && c && c.jelly ? cosMate(COSV) : cosOn(pd, w); // 젤리 옷은 세트라 둘 다 입혀 봄
-  let h = `<div class="cosstage">${cosPic('h', stage('h'), 3, true)}${met ? cosPic('b', stage('b'), 3, true) : ''}${COSV ? tt('ui/menu.255') : ''}</div>`;
+  let h = `<div class="costop"><div class="cosstage">${cosPic('h', stage('h'), 3, true)}${met ? cosPic('b', stage('b'), 3, true) : ''}${COSV ? tt('ui/menu.255') : ''}</div>`;
   const no = c && COSV && !c.jelly ? c.price - pd.gold : 0;
   h += `<div class="cosinfo"><div><b>${c ? (COSV && c.jelly ? cosName(c.k) : c.name) : tt('ui/menu.256')}</b><small>${c ? c.desc : tt('ui/menu.257')}</small></div>${COSV && c.jelly ? `<button class="jlp" data-m="cosJelly" data-v="${c.k}">${jellyIcon()}<b>${c.jelly.toLocaleString()}</b></button>` : COSV ? `<button class="btn pk" data-m="cosBuy" data-v="${c.k}" ${no > 0 ? 'disabled' : ''}>${fmtGold(c.price)}G<br><small>${no > 0 ? tt('ui/menu.258') : tt('ui/menu.259')}</small></button>` : ''}</div>`;
   if (COSV && c && c.jelly && jellyWait(c.jelly)) h += tt('ui/menu.270'); // 젤리가 모자라고 충전도 아직 안 열렸을 때 (12/25 — 새로 온 사람도 옷은 다 구경)
+  h += '</div>'; // 옷이 많아져서(12/25 열한 벌) 아래 줄을 골라도 입어 보는 모습·값이 위에 붙어 있게
   h += `<div class="cosseg">${[['h', tt('ui/menu.260')], ['b', tt('ui/menu.261')]].map(([k, n]) => `<button class="${who === k ? 'on' : ''}" data-m="cosWho" data-v="${k}">${n}</button>`).join('')}</div>`;
   if (lock) h += tt('ui/menu.262');
   h += '<div class="cosgrid">' + [null, ...COSTUMES.filter(x => x.who === who)].map(x => {

@@ -12,6 +12,7 @@ import { newPD } from '../core/save.js';
 import { hairPal, visEq } from '../core/items.js';
 import { cosBoriPaint, cosLook, ribbonPaint, robotPaint } from './costume.js';
 import { fairyBori, fairyPaint, fishBori, fishPaint } from './coswear.js';
+import { dragonBori, dragonPaint, roseBori, rosePaint, swanBori, swanPaint } from './coswear2.js';
 
 export const HR = 2; // 해상도 배수
 const HEE_LOOK = {
@@ -40,7 +41,8 @@ function heeSeam(src, rows, cols, cx) {
 }
 /** 28×42 캔버스에 희수 한 장 그리기. dir: down/up/right/phone, fr: 0 서기·1·2 걷기 */
 export function heePaint(L, dir, fr) {
-  if (L.cos === 'h_robot') return robotPaint(L, dir, fr); if (L.cos === 'h_ribbon') return ribbonPaint(L, dir, fr); if (L.cos === 'h_fish') return fishPaint(L, dir, fr); if (L.cos === 'h_fairy') return fairyPaint(L, dir, fr); // 꾸미기 한 벌 옷 (draw/costume.js)
+  if (L.cos === 'h_robot') return robotPaint(L, dir, fr); if (L.cos === 'h_ribbon') return ribbonPaint(L, dir, fr); if (L.cos === 'h_fish') return fishPaint(L, dir, fr); if (L.cos === 'h_fairy') return fairyPaint(L, dir, fr);
+  if (L.cos === 'h_swan') return swanPaint(L, dir, fr); if (L.cos === 'h_rose') return rosePaint(L, dir, fr); if (L.cos === 'h_dragon') return dragonPaint(L, dir, fr); // 꾸미기 한 벌 옷 (draw/costume.js · coswear.js · coswear2.js)
   const W = 14 * HR, H = 21 * HR, c = mkCanvas(W, H); let g = c.getContext('2d');
   const r = (x, y, w, h, col) => { if (w > 0 && h > 0 && col) { g.fillStyle = col; g.fillRect(x, y, w, h); } };
   const p = (x, y, col) => r(x, y, 1, 1, col);
@@ -367,7 +369,7 @@ export function husPaint(o) {
 /** kind: sit/sitT(앉음 24×24) · runA/runB(달리기 30×20). cl = 옷 장비 */
 /** cos = 꾸미기 한 벌 옷 (있으면 옷 장비 대신) */
 export function boriPaint(kind, cl, cos) {
-  if (cos) return cos === 'b_fish' ? fishBori(kind) : cos === 'b_fairy' ? fairyBori(kind) : cosBoriPaint(kind, cos);
+  if (cos) return cos === 'b_fish' ? fishBori(kind) : cos === 'b_fairy' ? fairyBori(kind) : cos === 'b_swan' ? swanBori(kind) : cos === 'b_rose' ? roseBori(kind) : cos === 'b_dragon' ? dragonBori(kind) : cosBoriPaint(kind, cos);
   const run = kind === 'runA' || kind === 'runB', W = run ? 30 : 24, H = run ? 20 : 24, c = mkCanvas(W, H), g = c.getContext('2d');
   const r = (x, y, w, h, col) => { if (w > 0 && h > 0) { g.fillStyle = col; g.fillRect(x, y, w, h); } }, p = (x, y, col) => r(x, y, 1, 1, col);
   const rf = (x, y, w, h, rad, col) => { for (let i = 0; i < h; i++) { const d = Math.min(i, h - 1 - i), ins = d >= rad ? 0 : Math.round(rad - Math.sqrt(rad * rad - (rad - d) * (rad - d))); r(x + ins, y + i, w - ins * 2, 1, col); } };

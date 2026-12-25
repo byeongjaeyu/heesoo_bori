@@ -15,6 +15,13 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-25g', date: tt('features/notes.263'), items: [ // 12/25 새 옷 다섯 벌
+    ['cos:h_neon', tt('features/notes.264'), tt('features/notes.265')],
+    ['cos:h_doll', tt('features/notes.266'), tt('features/notes.267')],
+    ['cos:h_swan', tt('features/notes.268'), tt('features/notes.269')],
+    ['cos:h_dragon', tt('features/notes.270'), tt('features/notes.271')],
+    ['ui', tt('features/notes.272'), tt('features/notes.273')]
+  ] },
   { v: '2026-12-25f', date: tt('features/notes.260'), items: [ // 12/25 2장 사냥 맵 네 곳 새로 그림
     ['town', tt('features/notes.261'), tt('features/notes.262')]
   ] },

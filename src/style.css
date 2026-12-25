@@ -379,6 +379,7 @@ body:has(#menu:not([hidden])) #moveHint,body:has(#death:not([hidden])) #moveHint
 @media (prefers-reduced-motion:reduce){.cospic.mv{animation:none}}
 .cosinfo{display:flex;align-items:center;gap:12px;min-height:78px;box-sizing:border-box;padding:10px 4px 12px}.cosinfo>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cosinfo b{font-size:15px}.cosinfo small{font-size:12px;line-height:1.45;color:#6d5a64}
 .cosinfo .btn{flex:none;min-width:104px;line-height:1.25}.cosinfo .btn small{color:inherit;font-size:11px}
+@media (min-height:620px){.costop{position:sticky;top:-10px;z-index:3;margin:-10px 0 4px;padding:10px 0 6px;background:var(--cream)}}
 .cosseg{display:flex;border:2px solid #2b1b24;border-radius:12px;overflow:hidden;margin-bottom:10px}.cosseg button{flex:1;padding:9px 0;font:inherit;font-size:13px;background:#fff;color:#2b1b24;border:none;cursor:pointer}.cosseg button.on{background:#2b1b24;color:#ffd84a;font-weight:bold}
 .cosgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .coscard{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;background:#fff;border:2px solid #eadfe4;border-radius:12px;padding:10px 4px 9px;font:inherit;color:#2b1b24;cursor:pointer}

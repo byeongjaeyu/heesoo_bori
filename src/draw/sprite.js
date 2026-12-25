@@ -26,6 +26,8 @@ function whiteC(c) { const o = mkCanvas(c.width, c.height), g = o.getContext('2d
 export function makeSpr(c, r) { r = r || 1; return /** @type {{ n: HTMLCanvasElement, f: any, w: any, wf: any, W: number, H: number, R: number, sm?: number, ink?: (v: number) => HTMLCanvasElement, vs?: any[] }} */ ({ n: c, f: null, w: null, wf: null, W: c.width / r, H: c.height / r, R: r }); }
 /** 손그림 스프라이트 (카툰 옷, 12/24): 도트보다 잘게 그린 것이라 부드럽게 줄여 그리고(sm), 같은 그림을 세 번 그려(mk(0~2)) 번갈아 보여서 선이 꿈틀거림 */
 export function inkSpr(mk, r) { const s = makeSpr(mk(0), r); s.sm = 1; s.ink = mk; s.vs = [s]; return s; }
+/** 도트보다 잘게 그린 그림(뜨개 인형 옷, 12/25): 안 꿈틀거리고 부드럽게만 줄여 그림 */
+export function softSpr(c, r) { const s = makeSpr(c, r); s.sm = 1; return s; }
 const INK_N = 3, INK_MS = 170;
 /** 지금 보일 떨림 (i 를 주면 그 번호). 움직임 줄이기 설정이면 안 떨림 */
 export function inkNow(s, i) {
