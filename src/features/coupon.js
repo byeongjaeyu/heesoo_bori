@@ -18,7 +18,7 @@ import { calcStats } from '../core/items.js';
 import { itemURL } from '../draw/render.js';
 import { toast } from '../ui/dialog.js';
 import { cosPic, renderMenu } from '../ui/menu.js';
-import { costumeOf } from '../core/costume.js';
+import { costumeOf, cosName } from '../core/costume.js';
 import { showTitle } from '../ui/lobby.js';
 import { SB, esc, pvErr, sbInit } from '../net/pvp.js';
 import { cloudSync } from '../net/cloud.js';
@@ -69,7 +69,7 @@ function cpnCard(o, i) {
   else if (o.k === 'sp') { img = ic('bolt'); t = `+${N}`; s = tt('features/coupon.14'); }
   else if (o.k === 'food') { const f = FOODS[o.id]; img = `<img src="${iconURL('f_' + o.id, ICONS[f.icon])}" alt="">`; t = tt('features/coupon.8', { N }); s = f.name; }
   else if (o.k === 'item') { const it = ITEMS[o.id]; img = `<img src="${itemURL(o.id)}" alt="">`; rar = it.rar; t = it.name + (o.enh ? ' +' + o.enh : '') + (n > 1 ? ' ×' + n : ''); s = `${RARITY[it.rar]} · ${SLOTNAME[it.slot]}`; }
-  else if (o.k === 'look') { const c = costumeOf(o.id); img = cosPic(c.who, c.k, 1); t = c.name; s = tt('features/coupon.41'); }
+  else if (o.k === 'look') { const c = costumeOf(o.id); img = cosPic(c.who, c.k, 1); t = cosName(c.k); s = tt('features/coupon.41'); }
   else if (o.k === 'items') { img = ic('chest'); rar = o.rar; t = tt('features/coupon.16', { v1: RARITY[o.rar] }); s = tt('features/coupon.8', { N }); }
   else if (o.k === 'hair') { const h = HAIRS.find(x => x.k === o.id); img = `<i class="cpnhair" style="background:linear-gradient(135deg,${h.h} 45%,${h.H} 55%)"></i>`; t = h.name; s = tt('features/coupon.17'); }
   else if (o.k === 'title') { img = ic('trophy'); t = ''; s = tt('features/coupon.18'); }

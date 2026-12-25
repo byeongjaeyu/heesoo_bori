@@ -12,12 +12,12 @@ import { sfx } from '../sys/audio.js';
 import { ICONS } from '../draw/sprites.js';
 import { iconURL } from '../draw/sprite.js';
 import { toast } from '../ui/dialog.js';
-import { confirmBox, cosPic, renderMenu } from '../ui/menu.js';
-import { cosOn, cosOwned, cosWear, costumeOf } from '../core/costume.js';
+import { confirmBox, renderMenu } from '../ui/menu.js';
+import { cosKey, cosName } from '../core/costume.js';
 import { BOOST, boostLeft, boostN, boostUse } from '../core/boost.js';
 import { calcStats } from '../core/items.js';
 import { AUTO_BETA } from '../play/auto.js';
-import { SB, pvErr, sbInit } from '../net/pvp.js';
+import { SB, pvErr, rpcSafe, sbInit } from '../net/pvp.js';
 import { claimGifts, fmtGold } from '../net/rank.js';
 import { payOn, payOpen } from './pay.js';
 import { tt } from '../sys/i18n.js';
@@ -35,7 +35,7 @@ export const jellyIcon = () => jIc();
 const jPd = () => G.pd || loadGame();
 export const jellyItem = id => RULES.jelly.shop.find(p => p[0] === id);
 /** 옷을 파는 물건 (꾸미기 탭에서 바로 사기) */
-export const jellyCosId = k => { const p = RULES.jelly.shop.find(x => x[2] === 'cos_' + k); return p ? String(p[0]) : ''; };
+export const jellyCosId = k => { const p = RULES.jelly.shop.find(x => x[2] === 'cos_' + cosKey(k)); return p ? String(p[0]) : ''; };
 const jSet = d => { if (!d) return; JL.paid = Number(d.paid) || 0; JL.free = Number(d.free) || 0; if (jellyN() > 0 || d.used) JL.seen = true; const c = $('#tJel b'); if (c) c.textContent = jellyN().toLocaleString(); };
 /** 지갑 잔액 (켤 때 한 번 · 상점을 열 때) */
 export async function jellyLoad() {
@@ -47,7 +47,7 @@ export const JELLY_UI = { title: /** @type {null | (() => void)} */ (null), shop
 
 // ---------- 화면 ----------
 const NAME = { bx1: tt('features/jelly.1'), bx5: tt('features/jelly.2'), bg1: tt('features/jelly.3'), bg5: tt('features/jelly.4'), ba1: tt('features/jelly.5'), ba10: tt('features/jelly.6'), go1: tt('features/jelly.7'), go2: tt('features/jelly.8'), go3: tt('features/jelly.9'), st1: tt('features/jelly.10'), st2: tt('features/jelly.11'), st3: tt('features/jelly.12'), au1: tt('features/jelly.13'), au2: tt('features/jelly.14'), au3: tt('features/jelly.15') };
-export const jellyName = id => { const p = jellyItem(id), c = p && String(p[2]).startsWith('cos_') && costumeOf(String(p[2]).slice(4)); return c ? c.name : NAME[id] || (p ? String(p[5]) : id); };
+export const jellyName = id => { const p = jellyItem(id); return p && String(p[2]).startsWith('cos_') ? cosName(String(p[2]).slice(4)) : NAME[id] || (p ? String(p[5]) : id); };
 const jPrice = (id, n, off) => `<button class="jlp" data-pay="jbuy" data-v="${id}"${off || JL.busy ? ' disabled' : ''}>${jIc()}<b>${n.toLocaleString()}</b></button>`;
 const jlTime = s => s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const boostTime = jlTime;
@@ -67,15 +67,12 @@ export function boostAct(a, v) {
 }
 /** 로비에서는 G.pd 가 없을 수 있어서 */
 function jSave(pd) { const keep = G.pd; G.pd = pd; try { saveGame(); } finally { G.pd = keep; } }
-/** 상점 탭 */
+/** 상점 탭 — 옷은 여기 없음(12/25 사용자 「코디창은 여기에 넣는 게 아니라 그 코디 사는 곳에」): 메뉴 「내 희수 → 꾸미기」 옷장에서만 삼 */
 export function jellyShopHtml() {
-  const pd = jPd(), by = f => RULES.jelly.shop.filter(p => f(String(p[2]))), sec = (t, s) => `<b class="jlh">${t}${s ? `<small>${s}</small>` : ''}</b>`;
+  const pd = jPd(), sec = (t, s) => `<b class="jlh">${t}${s ? `<small>${s}</small>` : ''}</b>`;
   const card = (p, ic, name, desc, bonus) => `<div class="jlc">${bonus ? `<em>${bonus}</em>` : ''}${jIc(ic, 'jli')}<b>${name}</b><small>${desc}</small>${jPrice(p[0], Number(p[1]), false)}</div>`;
-  const cos = by(k => k.startsWith('cos_')).map(p => { const k = String(p[2]).slice(4), c = /** @type {any} */ (costumeOf(k)), own = pd && cosOwned(pd, k), on = pd && cosOn(pd, c.who) === k;
-    return `<div class="jlcos">${cosPic(c.who, k, 3, true)}<b>${c.name}</b><small>${c.desc}</small>${own ? `<button class="btn ${on ? 'wh' : 'pk'} sm" data-pay="jwear" data-v="${k}"${on ? ' disabled' : ''}>${on ? tt('features/jelly.27') : tt('features/jelly.28')}</button>` : jPrice(p[0], Number(p[1]), !pd)}</div>`; }).join('');
   const one = (id, ic, name, desc, bonus) => { const p = jellyItem(id); return p ? card(p, ic, name, desc, bonus) : ''; };
   return boostMineHtml(pd, 'pay')
-    + sec(tt('features/jelly.29'), tt('features/jelly.30')) + `<div class="jlcosg">${cos}</div>`
     + sec(tt('features/jelly.31'), tt('features/jelly.32', { v1: BOOST.sec / 3600 })) + '<div class="jlg">' + one('bx1', 'boostx', tt('features/jelly.20'), tt('features/jelly.33')) + one('bx5', 'boostx', tt('features/jelly.34'), tt('features/jelly.35'), tt('features/jelly.36')) + one('bg1', 'boostg', tt('features/jelly.21'), tt('features/jelly.37')) + one('bg5', 'boostg', tt('features/jelly.38'), tt('features/jelly.39'), tt('features/jelly.36')) + '</div>'
     + sec(tt('features/jelly.5'), tt('features/jelly.40')) + '<div class="jlg">' + one('ba1', 'battery', tt('features/jelly.41'), tt('features/jelly.42')) + one('ba10', 'battery', tt('features/jelly.43'), tt('features/jelly.44'), tt('features/jelly.45')) + '</div>'
     + sec(tt('features/jelly.46')) + '<div class="jlg t">' + ['go1', 'go2', 'go3'].map((id, i) => { const p = /** @type {any} */ (jellyItem(id)); return card(p, 'gcoin', fmtGold(p[3]) + 'G', [tt('features/jelly.47'), tt('features/jelly.48'), tt('features/jelly.49')][i], ['', tt('features/jelly.50'), tt('features/jelly.51')][i]); }).join('') + '</div>'
@@ -97,13 +94,12 @@ export function jellyBuy(id) {
 export async function jellyGo(id) {
   if (JL.busy) return false; JL.busy = true; jellyRender();
   try {
-    await sbInit(); const req = Date.now().toString(36) + Math.random().toString(36).slice(2, 10), call = () => SB.rpc('hb_jelly_buy', { p_item: id, p_req: req });
-    let r = await call().catch(e => ({ data: null, error: e })); if (r.error) r = await call(); // 답을 못 받았으면 같은 번호로 한 번 더 (두 번 안 빠짐)
+    await sbInit(); const req = Date.now().toString(36) + Math.random().toString(36).slice(2, 10), call = () => rpcSafe('hb_jelly_buy', { p_item: id, p_req: req });
+    let r = await call(); if (r.error) r = await call(); // 답을 못 받았으면 같은 번호로 한 번 더 (두 번 안 빠짐)
     if (r.error) throw r.error; const d = r.data; if (d) jSet(d);
     if (!d || !d.ok) { sfx('warn'); toast(jWhy(d && d.why), 'warn'); return false; }
     const pd = jPd(); await claimGifts(pd); sfx('lvl'); return true;
   } catch (e) { toast(tt('features/jelly.70') + pvErr(e), 'warn'); return false; }
   finally { JL.busy = false; jellyRender(); if (!$('#menu').hidden) renderMenu(); }
 }
-export function jellyWear(k) { const pd = jPd(), c = costumeOf(k); if (!pd || !c || !cosWear(pd, /** @type {'h'|'b'} */ (c.who), k)) return; sfx('ding'); jSave(pd); jellyRender(); }
 

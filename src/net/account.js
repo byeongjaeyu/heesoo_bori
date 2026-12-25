@@ -13,7 +13,7 @@ import { SAVEKEY, loadGame } from '../core/save.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox } from '../ui/menu.js';
 import { showTitle } from '../ui/lobby.js';
-import { PV, SB, SB_KEY, SB_URL, pvErr, sbInit, setSBP } from './pvp.js';
+import { PV, SB, SB_KEY, SB_URL, pvErr, rpcSafe, sbInit, setSBP } from './pvp.js';
 import { CLOUD, cloudSync } from './cloud.js';
 import { E2KEY } from '../minigame/ep2core.js';
 import { tt } from '../sys/i18n.js';
@@ -169,7 +169,7 @@ export async function accBoot() {
       // 하던 희수가 없음 + 이 기기에도 세이브 없음(처음 온 사람) → 이 계정으로 그냥 새로 시작
       if (linked && !r.error && !loadGame()) { ACC.need = false; toast(tt('net/account.35', { v1: ACC_NAME[linked] }), 'lvl'); showTitle(); return; }
       // 이 계정엔 희수가 없음: 방금 생긴 빈 계정은 지우고(나중에 연결할 수 있게) 원래 계정으로 돌아감
-      const rel = await SB.rpc('hb_acc_release').catch(() => null), freed = !!(prev && rel && rel.data === true);
+      const rel = await rpcSafe('hb_acc_release'), freed = !!(prev && rel && rel.data === true);
       if (prev) await SB.auth.setSession({ access_token: prev.a, refresh_token: prev.r }); else await SB.auth.signOut();
       setSBP(null); await sbInit();
       toast(freed ? tt('net/account.11') : tt('net/account.31'), 'warn'); await accGate(); if (freed && ACC.need && loadGame()) accBoxShow(true); // 빈 계정을 지웠으니 이번엔 저장됨

@@ -27,7 +27,7 @@ import { MAX_LV, awkLv } from '../core/progress.js';
 import { JOBS, JOB_BADGE, JOB_LV, cardWeapon, jobForm, jobOf } from '../core/job.js';
 import { jobAsk, jobHtml, jobTag } from '../features/job.js';
 import { boriSpr, heeSet, itemURL } from '../draw/render.js';
-import { COSTUMES, cosBuy, cosOn, cosOwned, cosWear, costumeOf } from '../core/costume.js';
+import { COSTUMES, cosBuy, cosOn, cosOwned, cosWear, costumeOf, cosMate, cosName } from '../core/costume.js';
 import { toast } from './dialog.js';
 import { WOOD, WOOD_PRICE, buyWood, ch5WeaponLocked, woodBuyable } from '../chapters/ch5.js';
 import { setHudImages } from './hud.js';
@@ -367,9 +367,10 @@ export function cosPic(who, k, x = 2, move = false) {
 function cosTabHtml() {
   const pd = G.pd, L = pd.look || {}, who = COSW, met = !!pd.boriJoined; if (COSV && (costumeOf(COSV) || {}).who !== who) COSV = null;
   const on = cosOn(pd, who), see = COSV || on, c = costumeOf(see), lock = who === 'b' && !met;
-  let h = `<div class="cosstage">${cosPic('h', who === 'h' ? see : cosOn(pd, 'h'), 3, true)}${met ? cosPic('b', who === 'b' ? see : cosOn(pd, 'b'), 3, true) : ''}${COSV ? tt('ui/menu.255') : ''}</div>`;
+  const stage = w => w === who ? see : COSV && c && c.jelly ? cosMate(COSV) : cosOn(pd, w); // 젤리 옷은 세트라 둘 다 입혀 봄
+  let h = `<div class="cosstage">${cosPic('h', stage('h'), 3, true)}${met ? cosPic('b', stage('b'), 3, true) : ''}${COSV ? tt('ui/menu.255') : ''}</div>`;
   const no = c && COSV && !c.jelly ? c.price - pd.gold : 0;
-  h += `<div class="cosinfo"><div><b>${c ? c.name : tt('ui/menu.256')}</b><small>${c ? c.desc : tt('ui/menu.257')}</small></div>${COSV && c.jelly ? `<button class="jlp" data-m="cosJelly" data-v="${c.k}">${jellyIcon()}<b>${c.jelly.toLocaleString()}</b></button>` : COSV ? `<button class="btn pk" data-m="cosBuy" data-v="${c.k}" ${no > 0 ? 'disabled' : ''}>${fmtGold(c.price)}G<br><small>${no > 0 ? tt('ui/menu.258') : tt('ui/menu.259')}</small></button>` : ''}</div>`;
+  h += `<div class="cosinfo"><div><b>${c ? (COSV && c.jelly ? cosName(c.k) : c.name) : tt('ui/menu.256')}</b><small>${c ? c.desc : tt('ui/menu.257')}</small></div>${COSV && c.jelly ? `<button class="jlp" data-m="cosJelly" data-v="${c.k}">${jellyIcon()}<b>${c.jelly.toLocaleString()}</b></button>` : COSV ? `<button class="btn pk" data-m="cosBuy" data-v="${c.k}" ${no > 0 ? 'disabled' : ''}>${fmtGold(c.price)}G<br><small>${no > 0 ? tt('ui/menu.258') : tt('ui/menu.259')}</small></button>` : ''}</div>`;
   h += `<div class="cosseg">${[['h', tt('ui/menu.260')], ['b', tt('ui/menu.261')]].map(([k, n]) => `<button class="${who === k ? 'on' : ''}" data-m="cosWho" data-v="${k}">${n}</button>`).join('')}</div>`;
   if (lock) h += tt('ui/menu.262');
   h += '<div class="cosgrid">' + [null, ...COSTUMES.filter(x => x.who === who && (!x.jelly || jellyOn() || cosOwned(pd, x.k)))].map(x => {

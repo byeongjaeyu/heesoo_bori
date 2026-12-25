@@ -10,11 +10,14 @@ test('젤리가 없고 테스트 기기도 아니면 안 보임 → 젤리가 �
   await page.evaluate(() => { sheetShow(''); lobbyMenu('look'); }); await expect(page.locator('[data-m="cos"][data-v="h_fish"]')).toHaveCount(0); await page.evaluate(() => closeMenu());
   await wallet(page, 0, 700); await expect(page.locator('#tJel')).toContainText('700');
   await page.click('#tJel'); await expect(page.locator('#pay')).toBeVisible(); await expect(page.locator('#payTabs')).toBeHidden(); await expect(page.locator('#payJel')).toHaveText('700');
-  const g = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), p = r('#pay .panel'), h = r('#pay .mhead'), a = r('.jlcosg'), f = r('#payBody'); return [document.querySelector('#payBody').firstElementChild.getBoundingClientRect().top - h.bottom, a.left - p.left, p.right - a.right, f.right - f.left]; });
+  const g = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), p = r('#pay .panel'), h = r('#pay .mhead'), a = r('.jlg'), f = r('#payBody'); return [document.querySelector('#payBody').firstElementChild.getBoundingClientRect().top - h.bottom, a.left - p.left, p.right - a.right, f.right - f.left]; });
   expect(g[0]).toBeGreaterThanOrEqual(10); expect(g[1]).toBeGreaterThanOrEqual(10); expect(g[2]).toBeGreaterThanOrEqual(10);
   await page.screenshot({ path: 'test-results/shots/jelly-shop.png' });
   // 모자라면 안 삼
-  await page.click('[data-pay="jbuy"][data-v="co2"]'); await expect(page.locator('#toasts')).toContainText('100개 모자라요'); await expect(page.locator('#confirm')).toBeHidden();
+  await page.click('[data-pay="jbuy"][data-v="st3"]'); await expect(page.locator('#toasts')).toContainText('300개 모자라요'); await expect(page.locator('#confirm')).toBeHidden();
+  // 옷은 상점에 없고 옷장에만 (12/25) — 입어 보면 희수·보리 둘 다
+  await expect(page.locator('#payBody .cospic')).toHaveCount(0); await page.evaluate(() => { document.querySelector('#pay').hidden = true; lobbyMenu('look'); }); await page.click('[data-m="cosWho"][data-v="b"]'); await page.click('[data-m="cos"][data-v="b_fairy"]');
+  await expect(page.locator('.cosinfo')).toContainText('달빛 요정 세트 (희수+보리)'); await expect(page.locator('.cosstage .cospic')).toHaveCount(2); await page.screenshot({ path: 'test-results/shots/jelly-closet.png' }); await page.click('[data-m="cosJelly"]'); await expect(page.locator('#toasts')).toContainText('100개 모자라요');
 });
 
 test('옷 사기: 확인 → 덤 젤리부터 빠짐 → 바로 입음 · 답을 못 받아도 한 번만 빠짐 · 가진 옷은 다시 못 삼', async ({ page }) => {
@@ -22,8 +25,8 @@ test('옷 사기: 확인 → 덤 젤리부터 빠짐 → 바로 입음 · 답을
   await page.evaluate(() => lobbyMenu('look')); await page.click('[data-m="cos"][data-v="h_fish"]'); await page.click('[data-m="cosJelly"]');
   await expect(page.locator('#confirmT')).toContainText('젤리 600개'); await expect(page.locator('#confirmT')).toContainText('350개 남아요'); await page.click('#cfYes');
   await page.waitForFunction(() => JSON.parse(localStorage.getItem(SAVEKEY)).cos?.h === 'h_fish');
-  expect(await page.evaluate(() => [__wallet, __jBuys.length, G.pd.cos, cosOn(G.pd, 'h')])).toEqual([{ paid: 350, free: 0 }, 1, { h: 'h_fish', own: { h_fish: 1 } }, 'h_fish']);
-  await page.evaluate(() => { closeMenu(); payOpen(); }); await expect(page.locator('.jlcos').first().locator('button')).toHaveText('입는 중'); await expect(page.locator('[data-pay="jbuy"][data-v="co1"]')).toHaveCount(0);
+  expect(await page.evaluate(() => [__wallet, __jBuys.length, G.pd.cos, cosOn(G.pd, 'h')])).toEqual([{ paid: 350, free: 0 }, 1, { h: 'h_fish', b: 'b_fish', own: { h_fish: 1 } }, 'h_fish']);
+  await page.click('[data-m="cosWho"][data-v="b"]'); await expect(page.locator('[data-m="cos"][data-v="b_fish"]')).toContainText('입는 중'); await page.evaluate(() => { closeMenu(); payOpen(); });
   // 골드·강화석
   await page.click('[data-pay="jbuy"][data-v="go1"]'); await page.click('#cfYes'); await page.waitForFunction(() => JSON.parse(localStorage.getItem(SAVEKEY)).gold === 11000000);
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem(SAVEKEY)).stones || 0); await page.click('[data-pay="jbuy"][data-v="st1"]'); await page.click('#cfYes'); await page.waitForFunction(n => JSON.parse(localStorage.getItem(SAVEKEY)).stones >= n + 1000, st); expect(await page.evaluate(() => jellyN())).toBe(220);

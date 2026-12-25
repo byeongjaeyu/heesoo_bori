@@ -127,9 +127,35 @@ export function ribbonPaint(L, dir, fr) {
 }
 
 // ---------- 보리 옷 ----------
-/** kind: sit/sitT · runA/runB. k: b_hanbok · b_robot */
+/** 핑크 리본 보리 (12/25): 두 귀에 분홍 리본 · 목에 큰 검정 리본 · 분홍 프릴 옷 + 검정 레이스 치마 · 하트 가방 · 눈 밑 분홍 화장 */
+function ribbonBori(q, kind) {
+  const { c, r, p, rf, orn, blob } = q, run = kind === 'runA' || kind === 'runB', A = kind === 'runA', T = kind === 'sitT', { P, q: q1, W, w, B, b, H, h, X } = RP, F = '#d9822b', f = '#9c5418', m = '#fbeedd', E = '#1b1418';
+  const ear = (x, y, flip) => { for (let i = 0; i < 6; i++) { const wd = 1 + Math.floor(i * 0.8), xx = flip ? x + 5 - wd : x; r(xx - 1, y + i, wd + 2, 1, CK); r(xx, y + i, wd, 1, F); if (i > 1) p(flip ? xx + wd - 2 : xx + 1, y + i, f); } };
+  const bow = (cx, cy, n, C, k) => { blob([[cy - 1, cx - n, cx - 2, C], [cy, cx - n, cx - 1, C], [cy + 1, cx - n, cx - 2, C], [cy - 1, cx + 2, cx + n, C], [cy, cx + 1, cx + n, C], [cy + 1, cx + 2, cx + n, C], [cy, cx, cx, k]]); p(cx - n + 1, cy, k); p(cx + n - 1, cy, k); };
+  if (!run) {
+    orn(18, T ? 13 : 14, 5, 5, 2, F); r(19, T ? 14 : 15, 3, 2, m); r(18, 18, 2, 1, H);
+    orn(5, 13, 14, 8, 3, P); r(5, 16, 14, 1, q1); blob([[18, 4, 19, B], [19, 3, 20, W]]); for (let x = 3; x <= 20; x += 2) p(x, 19, w); for (let x = 5; x <= 18; x += 3) p(x, 18, b); r(5, 16, 14, 1, P); r(5, 17, 14, 1, q1); for (const x of [6, 17]) p(x, 16, W);
+    for (const x of [6, 14]) { orn(x, 20, 4, 3, 1, F); r(x, 22, 4, 1, m); r(x, 20, 4, 1, W); } p(8, 22, CK); p(16, 22, CK);
+    ear(2, 0, false); ear(16, 0, true); orn(1, 4, 22, 11, 4, F); r(3, 10, 4, 4, m); r(17, 10, 4, 4, m); rf(7, 10, 10, 5, 2, m); r(5, 7, 2, 1, m); r(17, 7, 2, 1, m);
+    r(5, 9, 3, 3, E); r(16, 9, 3, 3, E); p(5, 9, '#ffffff'); p(16, 9, '#ffffff'); r(5, 12, 3, 1, '#ff8fb0'); r(16, 12, 3, 1, '#ff8fb0'); r(11, 10, 3, 2, CK); p(12, 10, '#5a4a52');
+    if (T) { r(10, 13, 4, 1, CK); r(11, 14, 2, 2, '#ff7b8a'); } else { p(10, 13, CK); p(13, 13, CK); r(11, 13, 2, 1, CK); }
+    r(8, 15, 3, 3, B); r(13, 15, 3, 3, B); r(11, 16, 2, 1, X); r(11, 17, 2, 1, h); p(8, 16, b); p(15, 16, b); if (!T) r(11, 15, 2, 1, CK); // 목 리본
+    bow(4, 4, 3, H, h); bow(19, 4, 3, H, h);
+  } else {
+    orn(1, 4, 5, 5, 2, F); r(2, 5, 3, 2, m); r(4, 9, 2, 1, H);
+    for (const [x, y] of A ? [[5, 15], [9, 16], [17, 16], [21, 15]] : [[6, 16], [8, 15], [18, 15], [20, 16]]) { orn(x, y, 3, 3, 0, F); r(x, y + 2, 3, 1, m); r(x, y, 3, 1, W); }
+    orn(4, 8, 20, 8, 3, F); r(6, 13, 16, 3, m); r(12, 8, 9, 6, P); r(12, 13, 9, 1, q1); r(20, 9, 1, 5, W);
+    blob([[8, 8, 12, B], [9, 7, 12, B], [10, 6, 12, B], [11, 5, 12, B], [12, 5, 12, B], [13, 4, 12, W], [14, 4, 12, W]]); for (let x = 4; x <= 12; x += 2) p(x, 14, w); for (const [x, y] of [[8, 10], [7, 12], [10, 9], [10, 11]]) p(x, y, b); for (const x of [6, 9, 12]) p(x, 12, W);
+    blob([[10, 14, 15, H], [10, 17, 18, H], [11, 14, 18, H], [12, 15, 17, H], [13, 16, 16, h]]); p(14, 10, '#ffffff'); // 하트 가방
+    ear(18, 0, false); ear(23, 0, true); orn(17, 3, 12, 10, 4, F); orn(24, 8, 5, 4, 1, m); rf(17, 3, 12, 10, 4, F); rf(24, 8, 5, 4, 1, m); r(19, 10, 4, 2, m);
+    r(22, 6, 2, 3, E); p(22, 6, '#ffffff'); r(21, 9, 3, 1, '#ff8fb0'); r(27, 8, 2, 2, CK); bow(17, 3, 3, H, h); bow(21, 13, 2, B, X);
+  }
+  return c;
+}
+/** kind: sit/sitT · runA/runB. k: b_hanbok · b_robot · b_ribbon (참돔·달빛 요정은 draw/coswear.js) */
 export function cosBoriPaint(kind, k) {
-  const run = kind === 'runA' || kind === 'runB', { c, r, p, rf, orn } = cosPen(run ? 30 : 24, run ? 20 : 24), A = kind === 'runA', T = kind === 'sitT';
+  const run = kind === 'runA' || kind === 'runB', q = cosPen(run ? 30 : 24, run ? 20 : 24), { c, r, p, rf, orn } = q, A = kind === 'runA', T = kind === 'sitT';
+  if (k === 'b_ribbon') return ribbonBori(q, kind);
   if (k === 'b_robot') {
     const { M, m, d, J, j, P, S, s, E, e, R } = RB, F = '#f09a3e', f = '#c06a1c';
     const ear = (x, flip) => { for (let i = 0; i < 6; i++) { const w = 1 + Math.floor(i * 0.8), xx = flip ? x + 5 - w : x; r(xx - 1, i, w + 2, 1, CK); r(xx, i, w, 1, F); if (i > 1 && i < 5) p(flip ? xx + w - 2 : xx + 1, i, E); } };

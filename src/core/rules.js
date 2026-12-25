@@ -99,7 +99,7 @@ export const RULES = {
     ],
   },
   // ---------- 젤리 상점 (12/24, features/jelly.js · 서버 hb_jelly_buy) ----------
-  // shop 한 줄 = [물건 번호, 젤리, 선물함 kind, 양, 한 번만 사는지, 서버 기록용 이름]. cos_옷이름 = 꾸미기 옷(값은 core/costume.js 의 jelly 와 같게 — 테스트가 비교)
+  // shop 한 줄 = [물건 번호, 젤리, 선물함 kind, 양, 한 번만 사는지, 서버 기록용 이름]. cos_h_옷이름 = 꾸미기 옷 세트(희수+보리, 값은 core/costume.js 의 jelly 와 같게 — 테스트가 비교)
   jelly: {
     shop: [
       ['bx1', 50, 'bxp', 1, 0, '경험치 부스터'],

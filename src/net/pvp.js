@@ -49,6 +49,8 @@ export function sbInit() {
   SBP.catch(() => { SBP = null; });
   return SBP;
 }
+/** 서버 함수 부르기 — 끊겨도 던지지 않고 { data: null, error }. 진짜 SB.rpc(...) 는 then 만 있고 .catch 가 없어서(12/25 젤리 사기 에러) 뒤에 .catch 를 붙이지 말고 이걸 쓸 것 */
+export async function rpcSafe(name, args) { try { return await SB.rpc(name, args); } catch (e) { return { data: null, error: /** @type {any} */ (e) }; } }
 export function pvErr(e) { const m = (e && (e.message || e.msg)) || String(e); if (/anonymous/i.test(m)) return tt('net/pvp.1'); if (/import|fetch|network|Failed/i.test(m)) return tt('net/pvp.2'); if (/duplicate|unique/i.test(m)) return tt('net/pvp.3'); if (/hb:moved/.test(m)) return tt('net/pvp.4'); if (/hb:invalid/.test(m)) return tt('net/pvp.5'); if (/hb:badnick/.test(m)) return tt('net/pvp.58'); if (/hb:nickname/.test(m)) return tt('net/pvp.6'); if (/too fast|rate/i.test(m)) return tt('net/pvp.7'); return m.slice(0, 80); }
 let NICK_BAD_RE = /** @type {RegExp|null} */ (null);
 /** 닉네임에 욕설·운영자 사칭이 들어 있는지 (12/21 디시 공개 전 — 글자 사이 띄어쓰기·숫자·기호도 걸림, 서버 hb_submit_fighter 도 같은 단어로 거절) */

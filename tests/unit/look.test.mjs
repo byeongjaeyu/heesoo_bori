@@ -9,7 +9,8 @@ const stat = () => { g.calcStats(); return JSON.stringify([g.G.st.atk, g.G.st.de
 describe('꾸미기 한 벌 옷', () => {
   test('신년 한복은 누구나 바로, 로봇은 골드로 — 능력치는 그대로', () => {
     const pd = fresh(); pd.boriJoined = true; const s0 = stat();
-    expect(g.COSTUMES.map(c => c.k)).toEqual(['h_hanbok', 'h_robot', 'h_ribbon', 'h_cartoon', 'h_fish', 'h_fairy', 'b_hanbok', 'b_robot', 'b_cartoon']);
+    expect(g.COSTUMES.map(c => c.k)).toEqual(['h_hanbok', 'h_robot', 'h_ribbon', 'h_cartoon', 'h_fish', 'h_fairy', 'b_hanbok', 'b_robot', 'b_ribbon', 'b_cartoon', 'b_fish', 'b_fairy']);
+    for (const c of g.COSTUMES) { const m = g.costumeOf(g.cosMate(c.k)); expect(m && [m.short, !!m.free, m.jelly], c.k).toEqual([c.short, !!c.free, c.jelly]); } // 희수 옷마다 보리 짝
     expect(g.cosOn(pd, 'h')).toBe(null); expect(g.visEq(pd).cos).toBeUndefined();
     expect(g.cosWear(pd, 'h', 'h_hanbok')).toBe(true); expect(g.cosWear(pd, 'b', 'b_hanbok')).toBe(true);
     expect([g.cosOn(pd, 'h'), g.cosOn(pd, 'b'), g.visEq(pd).cos]).toEqual(['h_hanbok', 'b_hanbok', 'h_hanbok']); expect(stat()).toBe(s0);
@@ -31,7 +32,7 @@ describe('꾸미기 한 벌 옷', () => {
     g.cpnApply(pd, [{ k: 'look', id: 'h_robot' }]); expect(g.cosOn(pd, 'h')).toBe('h_robot');
     g.cosWear(pd, 'b', 'b_hanbok'); g.cpnApply(pd, [{ k: 'look', id: 'b_robot' }]); expect([g.cosOn(pd, 'b'), g.cosOwned(pd, 'b_robot')]).toEqual(['b_hanbok', true]);
     const sql = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../supabase/coupon.sql'), 'utf8'), m = sql.match(/kd = 'look' and not \(r ->> 'id'\) = any\(array\[([^\]]+)\]/);
-    expect(m && m[1].split(',').map(x => x.trim().replace(/'/g, ''))).toEqual(g.COSTUMES.map(c => c.k)); // 서버 쿠폰 검사와 같은 목록
+    expect(m && m[1].split(',').map(x => x.trim().replace(/'/g, ''))).toEqual(g.COSTUMES.map(c => c.k).filter(k => g.cosKey(k) === k)); // 서버 쿠폰 검사와 같은 목록
   });
   test('랭킹 스냅샷에 옷·헤어 포함', () => {
     const pd = fresh(); pd.boriJoined = true; pd.look = { hair: 'pink' }; g.cosWear(pd, 'h', 'h_hanbok'); g.cosWear(pd, 'b', 'b_hanbok'); g.calcStats();

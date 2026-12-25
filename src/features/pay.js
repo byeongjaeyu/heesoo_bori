@@ -15,7 +15,7 @@ import { confirmBox } from '../ui/menu.js';
 import { PV, SB, pvErr, sbInit } from '../net/pvp.js';
 import { accGuest } from '../net/account.js';
 import { claimGifts } from '../net/rank.js';
-import { JELLY_UI, boostAct, jellyBuy, jellyIcon, jellyLoad, jellyN, jellyOn, jellyShopHtml, jellyWear } from './jelly.js';
+import { JELLY_UI, boostAct, jellyBuy, jellyIcon, jellyLoad, jellyN, jellyOn, jellyShopHtml } from './jelly.js';
 import { tt } from '../sys/i18n.js';
 
 /** 토스 클라이언트 키 — 문서용 테스트 키. 토스 개발자센터에 가입하면 내 테스트 키(test_ck…)로, 계약 후 live_ck… 로 바꿀 것 (시크릿 키는 여기 말고 Edge Function secret) */
@@ -48,7 +48,7 @@ function payEnsureDom() {
     const b = /** @type {HTMLElement} */ (e.target).closest('[data-pay]'); if (!b) return; const a = b.getAttribute('data-pay'), v = b.getAttribute('data-v') || '';
     if (a === 'close') { d.hidden = true; sfx('select'); if (G.state === 'title' && !$('#title').hidden && JELLY_UI.title) JELLY_UI.title(); }
     else if (a === 'buy') payBuy(v); else if (a === 'link') accGuest(true); else if (a === 'tab') { PAY.tab = v; sfx('select'); payRender(); $('#payBody').scrollTop = 0; }
-    else if (a === 'jbuy') jellyBuy(v); else if (a === 'jwear') jellyWear(v); else if (a === 'boost' || a === 'batauto') { if (boostAct(a, v)) payRender(); }
+    else if (a === 'jbuy') jellyBuy(v); else if (a === 'boost' || a === 'batauto') { if (boostAct(a, v)) payRender(); }
   });
 }
 /** 충전 탭: 젤리 5가지 + 패키지 (실제 돈) */

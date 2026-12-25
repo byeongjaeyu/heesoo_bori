@@ -20,10 +20,11 @@ export const MOCK_SB = `(() => {
     const rows = T.filter(r => st.f.every(([k, v]) => val(r, k) === v) && st.gt.every(([k, v]) => r[k] > v)); if (st.upd) { rows.forEach(r => Object.assign(r, st.upd)); return { error: null }; }
       if (st.single) return { data: rows[0] || null, error: null }; if (st.head) return { count: rows.length, error: null }; return { data: rows, error: null }; };
     const o = { select(c, opt) { if (opt && opt.head) st.head = true; return o; }, limit() { return o; }, order() { return o; }, eq(k, v) { st.f.push([k, v]); return o; }, gt(k, v) { st.gt.push([k, v]); return o; },
-      maybeSingle() { st.single = true; return Promise.resolve(run()); }, insert(row) { T.push(Object.assign({ user_id: 'u-me' }, table === 'hb_fighters' ? { rating: 1000, wins: 0, losses: 0 } : {}, row)); return Promise.resolve({ error: null }); },
+      maybeSingle() { st.single = true; const d = run(); return { then: (a, b) => Promise.resolve(d).then(a, b) }; }, insert(row) { T.push(Object.assign({ user_id: 'u-me' }, table === 'hb_fighters' ? { rating: 1000, wins: 0, losses: 0 } : {}, row)); return Promise.resolve({ error: null }); },
       update(u) { st.upd = u; return o; }, then(res, rej) { return Promise.resolve(run()).then(res, rej); } };
     return o; };
-  const rpc = async (name, args) => {
+  const rpc = (name, args) => { const p = rpcRun(name, args); return { then: (a, b) => p.then(a, b) }; }; // 진짜 supabase-js 처럼 then 만 있음 (.catch·.finally 없음 — 12/25)
+  const rpcRun = async (name, args) => {
     if (__rpc[name]) return { data: await __rpc[name](args), error: null };
     if (name === 'hb_claim_grants') { const d = __grants; __grants = []; return { data: d, error: null }; }
     if (name === 'hb_submit_fighter') { const me = __rows.find(r => r.user_id === 'u-me'); const pw = Math.round(args.p_snap.atk * 4 + args.p_snap.hp * 0.5);
