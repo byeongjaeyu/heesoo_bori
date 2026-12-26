@@ -19,8 +19,8 @@ export function snapDet(/** @type {SaveData} */ pd, st) {
   for (const sl of SLOTS) put(sl, pd.eq[sl]); if (pd.boriJoined) for (const sl of BSLOTS) put(sl, (pd.beq || {})[sl]);
   const sk = {}; for (const id in SKILLS) if ((pd.skills || {})[id]) sk[id] = pd.skills[id];
   const C = chKeys(), clr = (pd.dboss || {}).clr || {};
-  const j = jobOf(pd), t = {}; if (j) for (const [id, o] of Object.entries(trOf(pd, j))) if (o[1]) t[id] = o; // 스킬 강화 { 스킬: [갈래, 단계] }
-  return { g, sk, t, bm: Math.round((st.bossMul || 1) * 1000) / 1000, r: { lp: C.reduce((a, c) => a + chClr(pd, c), 0), ch: C.filter(c => chClr(pd, c) > 0).length, tw: (pd.tower || {}).best || 0, hu: Math.max(0, ...Object.values((pd.hunt || {}).b || {})), st: huntStarSum(pd), bk: st.book || 0, cd: Math.round(cardAtk(pd) * 1000), dg: Object.values(clr).reduce((a, n) => a + n, 0), dk: Object.keys(clr).length, kl: (pd.stats || {}).kills || 0, wk: (pd.walk || {}).clr || 0 } };
+  const j = jobOf(pd), u = {}; if (j) for (const [id, l] of Object.entries(trOf(pd, j))) if (l) u[id] = l; // 스킬 강화 { 스킬: 레벨 } (12/26 하루 쓴 예전 칸 t 는 안 읽음)
+  return { g, sk, u, bm: Math.round((st.bossMul || 1) * 1000) / 1000, r: { lp: C.reduce((a, c) => a + chClr(pd, c), 0), ch: C.filter(c => chClr(pd, c) > 0).length, tw: (pd.tower || {}).best || 0, hu: Math.max(0, ...Object.values((pd.hunt || {}).b || {})), st: huntStarSum(pd), bk: st.book || 0, cd: Math.round(cardAtk(pd) * 1000), dg: Object.values(clr).reduce((a, n) => a + n, 0), dk: Object.keys(clr).length, kl: (pd.stats || {}).kills || 0, wk: (pd.walk || {}).clr || 0 } };
 }
 
 const dNum = (v, max = 1e12) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; };
@@ -35,8 +35,8 @@ export function readDet(/** @type {any} */ snap) {
       r: a && Array.isArray(a[4]) ? a[4].slice(0, 3).filter(l => Array.isArray(l) && REF_KEYS.includes(l[0])).map(l => ({ k: l[0], g: Math.min(3, Math.floor(dNum(l[1]))), v: dNum(l[2], 999), x: 1 })) : [] };
   }
   const sk0 = (D && D.sk) || s.sk || {}, sk = {}; for (const id in SKILLS) { const n = Math.min(SKILLS[id].max, Math.floor(dNum(sk0[id]))); if (n) sk[id] = n; }
-  const t0 = (D && D.t) || {}, t = /** @type {Record<string, number[]>} */ ({}); for (const id of TR_IDS) if (Array.isArray(t0[id])) { const l = Math.floor(dNum(t0[id][1], TRAIT.max)); if (l) t[id] = [Math.floor(dNum(t0[id][0], 2)), l]; }
+  const u0 = (D && D.u) || {}, u = /** @type {Record<string, number>} */ ({}); for (const id of TR_IDS) { const l = Math.floor(dNum(u0[id], TRAIT.max)); if (l) u[id] = l; }
   const R0 = (D && D.r) || {}, r = /** @type {Record<string, number>} */ ({}); for (const k of DET_REC) r[k] = Math.floor(dNum(R0[k])); if (!D) { r.bk = Math.floor(dNum(s.book)); } r.ch = Math.min(chKeys().length, r.ch); r.bk = Math.min(BOOK_ALL.length, r.bk);
   const du = s.duel || {}, ev = Array.isArray(du.ev) ? du.ev : [], off = Array.isArray(du.off) ? du.off : [];
-  return { full: !!D, gear, sk, t, r, bm: D ? dNum(D.bm, 99) : 0, ev: c => ev.includes(c), off: id => off.includes(id), lv: Math.floor(dNum(s.lv, 999)) || 1, aw: Math.floor(dNum(s.aw)), atk: dNum(s.atk), hp: dNum(s.hp), def: dNum(s.def), crit: dNum(s.crit, 1), cd: dNum(s.critMul, 99), spd: dNum(s.spd, 99), bmul: dNum(s.boriMul, 99), skm: dNum(s.skm, 999), achN: Math.floor(dNum(s.achN)), bori: !!s.bori };
+  return { full: !!D, gear, sk, u, r, bm: D ? dNum(D.bm, 99) : 0, ev: c => ev.includes(c), off: id => off.includes(id), lv: Math.floor(dNum(s.lv, 999)) || 1, aw: Math.floor(dNum(s.aw)), atk: dNum(s.atk), hp: dNum(s.hp), def: dNum(s.def), crit: dNum(s.crit, 1), cd: dNum(s.critMul, 99), spd: dNum(s.spd, 99), bmul: dNum(s.boriMul, 99), skm: dNum(s.skm, 999), achN: Math.floor(dNum(s.achN)), bori: !!s.bori };
 }

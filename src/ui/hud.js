@@ -2,7 +2,7 @@
 // ---------- HUD ----------
 
 
-import { skCd, skMp, trLeft } from '../core/trait.js';
+import { skCd, skMp, trLeft, trMods } from '../core/trait.js';
 import { boostLeft } from '../core/boost.js';
 import { boostTime } from '../features/jelly.js';
 import { photoN10 } from '../chapters/ch10.js';
@@ -28,6 +28,7 @@ import { LANG, tt } from '../sys/i18n.js';
 import { JOBS, JOB_SK, jobForm, jobOf } from '../core/job.js';
 import { boriNow, skEvo, skEvoOpen } from '../core/chapter.js';
 import { gritN, novice } from '../core/novice.js';
+import { skUpOpen } from './menu.js';
 
 const HC = {}; let HE = null;
 function hset(k, fn, v) { if (HC[k] === v) return; HC[k] = v; fn(v); }
@@ -60,6 +61,15 @@ function boostHud(pd) {
     el.hidden = !v; el.innerHTML = v ? v.split('/').map(q => { const [ic, n, s] = q.split('|'); return `<span title="${n}"><img src="${iconURL('i_' + ic, ICONS[ic])}" alt="${n}">${s}</span>`; }).join('') : '';
   }, t);
 }
+/** 스킬 버튼 귀퉁이의 강화 레벨 (12/26) — 급이 오르면 색이 바뀜 */
+function lvTag(bid, T) {
+  hset(bid + 'v', v => { const b = $('#' + bid); let el = /** @type {HTMLElement | null} */ (b.querySelector('.trlv')); if (!el) { if (!v) return; el = document.createElement('i'); b.appendChild(el); } el.hidden = !v; el.textContent = v.split(':')[0]; el.className = 'trlv t' + v.split(':')[1]; }, T.l && !IS_V2 ? T.l + ':' + T.tier : '');
+}
+/** 「강화」 표시: 각성해서 스킬을 강화할 수 있으면 오른쪽 위에. 누르면 바로 강화 화면 (자동사냥은 뒤에서 계속) */
+function upChip(pd) {
+  const n = G.plaza || G.pvp || G.walk || boriNow() || IS_V2 || G.state !== 'play' ? 0 : trLeft(pd);
+  hset('up', v => { let el = $('#trChip'); if (!el) { if (!v) return; el = document.createElement('button'); el.id = 'trChip'; el.className = 'hb'; el.onclick = skUpOpen; ($('#homeBtn') || $('#hud')).parentElement.appendChild(el); } el.hidden = !v; el.innerHTML = tt('ui/hud.33', { v1: v }); if (v) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }, n);
+}
 export function updateHUD() {
   const P = G.P, st = G.st, pd = G.pd; if (!P || !st) return;
   if (!HE) HE = { lv: $('#lv'), hpF: $('#hpF'), hpT: $('#hpT'), mpF: $('#mpF'), mpT: $('#mpT'), xpF: $('#xpF'), gold: $('#goldT'), zone: $('#zoneT'), quest: $('#questT'), bossBar: $('#bossBar'), bossName: $('#bossName'), bossF: $('#bossF'), badge: $('#spBadge'), boriHud: $('#boriHud'), hp: $('#bHP'), mp: $('#bMP') };
@@ -82,7 +92,7 @@ export function updateHUD() {
   hset('bori', v => HE.boriHud.hidden = !v, !!pd.boriJoined && !G.pvp && !!G.bori); // 5장(어린 시절)엔 보리 없음
   const gn = gritN(pd), bt = (gn ? [tt('ui/hud.28', { n: gn })] : []).concat(Object.values(P.buffs || {}).filter(b => !b.hide).map(b => tt('ui/hud.18', { name: b.name, v1: Math.ceil(b.t) }))).join(' · ');
   hset('buff', v => { const el = $('#buffHud'); el.hidden = !v; el.textContent = v; }, bt);
-  boostHud(pd);
+  boostHud(pd); upChip(pd);
   const nov = novice(); // 처음 1장: 아직 레벨이 안 되는 스킬 버튼은 숨김
   for (const [id, bid] of SKBTN) {
     const S = SKILLS[id], lv = sk(id), cd = Math.max(0, P.cds[id] || 0), tot = lv ? skCd(pd, id, lv) : 1;
@@ -90,7 +100,7 @@ export function updateHUD() {
     hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' + (pd.lv < S.req || (nov && !pd.guide) ? (nov ? ' soon' : '') : pd.sp > 0 ? ' can' : '') : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : '') + ((jobForm(pd, id) ? skEvoOpen(pd, id) : skEvo(pd, id)) ? ' evo' : '') + (jobForm(pd, id) ? ' jf' : ''));
     hset(bid + 'l', v => $('#' + bid + ' .lock').textContent = v, locked ? (pd.lv < S.req ? 'Lv' + S.req : tt('ui/hud.19')) : '');
     hset(bid + 'd', v => $('#' + bid + ' .cd').style.setProperty('--cd', v), Math.round(cd / tot * 50) / 50);
-    hset(bid + 't', v => $('#' + bid + ' .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : '');
+    hset(bid + 't', v => $('#' + bid + ' .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : ''); lvTag(bid, trMods(pd, id));
   }
   { // 직업 전용 스킬 버튼 (Lv50 전직 후, 광장 제외)
     const j = jobOf(pd), show = !!j && !G.plaza && !boriNow(); hset('jobShow', v => $('#bJob').hidden = !v, show);
@@ -98,7 +108,7 @@ export function updateHUD() {
       hset('jobId', v => { const b = $('#bJob'); b.style.setProperty('--jc', JOBS[v].color); $('#bJob img').src = iconURL('jb_' + v, ICONS[JOBS[v].icon]); $('#bJob small').textContent = JOB_SK[v].short; }, j);
       hset('jobc', v => $('#bJob').className = v, 'sk' + (nomp ? ' nomp' : ''));
       hset('jobd', v => $('#bJob .cd').style.setProperty('--cd', v), Math.round(cd / skCd(pd, 'job') * 50) / 50);
-      hset('jobt', v => $('#bJob .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : ''); }
+      hset('jobt', v => $('#bJob .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : ''); lvTag('bJob', trMods(pd, 'job')); }
   }
   { const pd2 = G.pd, on = buddyActive(pd2); hset('buddyShow', v => $('#bBuddy').hidden = !v, !G.pvp && !G.walk && !FORCE_EASY); hset('buddyCls', v => $('#bBuddy').className = v, 'food buddyb' + (on ? ' on' : '') + (!on && buddyUsedToday(pd2) ? ' empty' : '')); hset('buddyT', v => $('#bBuddy span').textContent = v, on ? buddyLeftTxt(pd2.buddy.left) : buddyUsedToday(pd2) ? tt('ui/hud.20') : tt('ui/hud.21')); }
   { const left = autoLeft(); hset('autoShow', v => $('#bAuto').hidden = !v, !G.pvp); hset('autoCls', v => $('#bAuto').className = v, 'food auto' + (G.auto ? ' on' : '') + (left <= 0 && !AUTO_BETA.free ? ' empty' : '')); hset('autoT', v => $('#bAuto span').textContent = v, AUTO_BETA.free ? tt('ui/hud.22') : mmss(left)); }

@@ -1,58 +1,117 @@
-// ===================== 스킬 강화 화면 (12/26, 규칙은 core/trait.js) =====================
+// ===================== 스킬 강화 화면 (12/26, 규칙은 core/trait.js · 위쪽 연습장은 play/trdemo.js) =====================
 // 메뉴 「성장」 → 「스킬」 탭 안 「스킬 강화」 칸.
-// 12/26 다시 만듦(사용자 「전체 회신 3개 칸을 따로 강화하는 거랑 한 칸 풀강이랑 달라?」 → 「설명할 게 아니라 UI/UX 사용성 자체를 바꿔야 할 듯 개어렵다」):
-// 예전엔 스킬마다 큰 칸 셋(갈래)이 나란히 있어서 따로 키우는 것처럼 보였음 → 쓰는 방식은 맨 위 스위치 하나로 다섯 스킬을 한 번에, 스킬 줄에는 [−] 단계 [+] 만.
-// 한 스킬만 다르게 쓰기는 이름 아래 「벤티 사이즈 ▾」를 눌러야 나옴 — 갈래 칸을 다시 늘어놓지 말 것.
+// 사용자 「개어렵다」 → 「별로야 · 업그레이드하는 맛이 많이 나야지 그래야 레벨업을 계속하지」: 고르는 것은 스킬 하나, 하는 일은 「강화」 버튼 하나.
+//  · 누르면 바로 레벨이 오르고(꾹 누르면 연달아, 갈수록 빨라짐) 위 연습장에서 희수가 방금 강화한 스킬을 씀.
+//  · 막대가 다 차면 「변신!」 — 화면 전체 연출, 꾹 누르고 있어도 잠깐 멈춰서 보여 줌.
+//  · 누르는 동안 버튼·연습장이 다시 만들어지면 안 되므로 화면은 trPaint 가 칸마다 고쳐 씀(renderMenu 를 부르지 말 것).
+import { $ } from '../sys/dom.js';
+import { SND, sfx } from '../sys/audio.js';
 import { iconURL } from '../draw/sprite.js';
-import { toast } from '../ui/dialog.js';
 import { ICONS } from '../draw/sprites.js';
 import { SKILLS } from '../core/data.js';
 import { G } from '../core/state.js';
-import { sfx } from '../sys/audio.js';
 import { saveGame } from '../core/save.js';
-import { JOB_SK, JOBS, jobForm, jobOf } from '../core/job.js';
-import { TRAIT, TR_BASE, TR_IDS, TR_SPTXT, trAt, trCalc, trFill, trLeft, trList, trNext, trPick, trReset, trStyle, trStyleSet, trUp, trUsed } from '../core/trait.js';
+import { JOB_SK, JOBS, JOB_FORM, jobOf } from '../core/job.js';
+import { TRAIT, TR_COL, TR_IDS, trCalc, trClosest, trIsBuff, trLeft, trLv, trNeed, trReset, trStage, trSteps, trTier, trUp, trUsed } from '../core/trait.js';
+import { yardPick, yardShow } from '../play/trdemo.js';
+import { confirmBox, renderMenu } from '../ui/menu.js';
 import { tt } from '../sys/i18n.js';
 
-/** 펼친 스킬 (이 스킬만 다르게 쓰기) */
-let TR_OPEN = '';
+/** 지금 고른 스킬 · 꾹 누르는 중 · 자동으로 올리는 중 */
+const TRU = { id: '', hold: false, tm: 0, gap: 0, run: 0, ptr: false, saveT: 0 };
 /** 메뉴를 보고 있는 곳이 어디든(광장이어도) 직업 스킬 이름·아이콘 */
-function trSkill(pd, id) { const j = jobOf(pd); if (id === 'job') return { name: JOB_SK[j].sk, icon: JOBS[j].icon }; const F = jobForm(pd, id); return F && !F.bori ? F : SKILLS[id]; }
+function trSkill(pd, id) { const j = jobOf(pd); return id === 'job' ? { name: JOB_SK[j].sk, short: JOB_SK[j].short, icon: JOBS[j].icon } : JOB_FORM[j][id] || SKILLS[id]; }
+const trIcon = S => iconURL('sk_' + S.icon, ICONS[S.icon]);
+/** 레벨 l 까지 오른 몫 (%) */
+const trPct = (pd, l) => trIsBuff(jobOf(pd), TRU.id) ? Math.round(TRAIT.amp * l * 1000) / 10 : Math.round(TRAIT.dmg * l * 100);
+const trGain = (pd, l) => trIsBuff(jobOf(pd), TRU.id) ? tt('features/trait.20', { v1: trPct(pd, l) }) : tt('features/trait.21', { v1: trPct(pd, l) });
 export const trSegHtml = (seg, pd) => { const n = trLeft(pd); return tt('features/trait.1', { v1: seg === 'up' ? '' : ' on', v2: seg === 'up' ? ' on' : '', v3: n ? `<em>${n}</em>` : '' }); };
 
-/** 스킬 한 줄 */
-function trRow(pd, id) {
-  const S = trSkill(pd, id), L = trList(jobOf(pd), id), [b, l] = trAt(pd, id), X = L[b], open = TR_OPEN === id, max = l >= TRAIT.max, q = TRAIT.sp.findIndex(n => l < n), txt = TR_BASE[X.base].txt;
-  const bar = Array.from({ length: TRAIT.max }, (_, i) => `<i class="${i < l ? 'on' : ''}${TRAIT.sp.includes(i + 1) ? ' sp' : ''}"></i>`).join('');
-  const now = l ? `<p>${txt(l)}</p>` : tt('features/trait.2', { v1: txt(1) }), next = q >= 0 && l === TRAIT.sp[q] - 1 && !open ? tt('features/trait.3', { v1: TRAIT.sp[q], v2: TR_SPTXT[X.sp[q]]() }) : '';
-  const more = open ? tt('features/trait.18', { name: S.name, v1: L.map(x => `<button class="trb${x === X ? ' on' : ''}" style="--tc:${x.col}" data-m="trpick" data-v="${id}:${x.i}"><i></i><span><b>${x.name}</b><small>${TR_BASE[x.base].txt(l || 1)}</small></span></button>`).join(''), v2: X.sp.map((k, i) => tt('features/trait.4', { v1: l >= TRAIT.sp[i] ? 'on' : '', v2: TRAIT.sp[i], v3: X.names[i], v4: TR_SPTXT[k]() })).join('') }) : '';
-  return `<div class="trw${max ? ' max' : ''}${open ? ' open' : ''}" data-tr="${id}" style="--tc:${X.col}"><div class="trh"><button class="trnm" data-m="tropen" data-v="${id}" aria-expanded="${open}"><img src="${iconURL('sk_' + S.icon, ICONS[S.icon])}" alt=""><span><b>${S.name}</b><small>${X.name} <i>${open ? '▴' : '▾'}</i></small></span></button>`
-    + tt('features/trait.5', { id, v1: l ? '' : ' disabled', v2: max ? 'MAX' : l, v3: max || !trLeft(pd) ? ' disabled' : '', now, bar, next, more });
+// ---------- 칸마다 HTML ----------
+const trPart = {
+  /** 연습장 위 글: 남은 횟수 · 스킬 이름 · 레벨 */
+  top(pd) { const S = trSkill(pd, TRU.id), l = trLv(pd, TRU.id), T = trCalc(jobOf(pd), TRU.id, l); return tt('features/trait.22', { v1: trLeft(pd), name: S.name, l, v2: T.name ? ` ${T.name}` : '' }); },
+  tabs(pd) { return TR_IDS.map(id => { const S = trSkill(pd, id), l = trLv(pd, id), n = trNeed(l), can = n && trLeft(pd) >= n - l; return `<button class="trtab t${trTier(trStage(l))}${id === TRU.id ? ' on' : ''}" data-m="trsel" data-v="${id}" aria-pressed="${id === TRU.id}"><span><img src="${trIcon(S)}" alt="">${can ? '<em>!</em>' : ''}</span><b>Lv.${l}</b><small>${S.short}</small></button>`; }).join(''); },
+  /** 다음 변신 */
+  next(pd) {
+    const l = trLv(pd, TRU.id), n = trNeed(l), X = trSteps(jobOf(pd), TRU.id)[trStage(l)]; if (!n) return tt('features/trait.23');
+    return tt('features/trait.24', { v1: n - l, name: X.name, txt: X.txt });
+  },
+  list(pd) { const l = trLv(pd, TRU.id), s = trStage(l); return trSteps(jobOf(pd), TRU.id).map(X => `<li class="${X.i < s ? 'on' : X.i === s ? 'nx' : ''}" style="--tc:${TR_COL[trTier(X.i + 1)]}"><em>Lv.${X.need}</em><b>${X.name}</b><span>${X.txt}</span></li>`).join(''); }
+};
+const trPrev = l => { const s = trStage(l); return s ? TRAIT.step[s - 1] : 0; };
+const trFill = l => { const n = trNeed(l), p = trPrev(l); return n ? Math.max(3, Math.round((l - p) / (n - p) * 100)) : 100; };
+/** 강화 버튼 두 개의 글과 켜짐 */
+function trBtns(pd) {
+  const l = trLv(pd, TRU.id), left = trLeft(pd), n = trNeed(l), max = l >= TRAIT.max, k = Math.min(left, (n || TRAIT.max) - l);
+  return { up: max ? tt('features/trait.25') : left ? tt('features/trait.26', { v1: trGain(pd, l), v2: trPct(pd, l + 1) }) : tt('features/trait.27', { v1: (pd.aw || 0) + 1 }), off: max || !left, jump: k > 1 ? (left >= n - l ? tt('features/trait.28', { k }) : tt('features/trait.29', { k })) : '' };
 }
 export function traitHtml(/** @type {SaveData} */ pd) {
-  const j = jobOf(pd); if (!j) return tt('features/trait.6', { step: TRAIT.step });
-  const left = trLeft(pd), nx = trNext(pd), st = trStyle(pd), used = trUsed(pd);
-  const names = [tt('features/trait.7'), tt('features/trait.8'), tt('features/trait.9')], desc = [tt('features/trait.10'), tt('features/trait.11'), tt('features/trait.12')];
-  return tt('features/trait.19', { left, v1: left ? tt('features/trait.13') : '', v2: nx ? tt('features/trait.14', { nx }) : tt('features/trait.15') })
-    + `<div class="trsw" role="group">${names.map((n, i) => `<button class="${st === i ? 'on' : ''}" data-m="trset" data-v="${i}" aria-pressed="${st === i}">${n}</button>`).join('')}</div><p class="trsd">${st < 0 ? tt('features/trait.16') : desc[st]}</p></div>`
-    + TR_IDS.map(id => trRow(pd, id)).join('') + tt('features/trait.17', { v1: used ? '' : ' disabled' });
+  const j = jobOf(pd); if (!j) return tt('features/trait.30');
+  if (!TRU.id) { const C = trClosest(pd); TRU.id = C ? C.id : 'smash'; } const l = trLv(pd, TRU.id), B = trBtns(pd), tier = trTier(trStage(l));
+  return `<div class="tru t${tier}" style="--tc:${TR_COL[tier]}"><div class="trstage${IS_V2 ? ' nocv' : ''}">${IS_V2 ? '' : `<canvas class="trcv" data-id="${TRU.id}"></canvas>`}<div class="trcap">${trPart.top(pd)}</div><div class="trfly"></div></div>`
+    + `<div class="trtabs">${trPart.tabs(pd)}</div><div class="trbar"><i style="width:${trFill(l)}%"></i></div><div class="trnext">${trPart.next(pd)}</div>`
+    + `<div class="trgo"><button class="btn pk trup" data-m="trup"${B.off ? ' disabled' : ''}>${B.up}</button><button class="btn trjump" data-m="trjump"${B.jump ? '' : ' hidden'}>${B.jump}</button></div>`
+    + tt('features/trait.31', { v1: trPart.list(pd), v2: trUsed(pd) ? '' : ' disabled' });
 }
-/** 메뉴 누름 (menu.js 가 부름). 했으면 true */
+/** 지금 화면의 글·막대·버튼만 고쳐 씀 (연습장 캔버스와 누르고 있는 버튼은 그대로) */
+function trPaint() {
+  const el = /** @type {HTMLElement | null} */ (document.querySelector('#menu .tru')), pd = G.pd; if (!el || !pd || !jobOf(pd)) return;
+  const l = trLv(pd, TRU.id), B = trBtns(pd), tier = trTier(trStage(l)), q = (/** @type {string} */ s) => /** @type {any} */ (el.querySelector(s)), put = (s, h) => { const e = q(s); if (e.innerHTML !== h) e.innerHTML = h; };
+  el.className = 'tru t' + tier; el.style.setProperty('--tc', TR_COL[tier]); if (q('.trcv')) q('.trcv').dataset.id = TRU.id;
+  put('.trcap', trPart.top(pd)); put('.trtabs', trPart.tabs(pd)); put('.trnext', trPart.next(pd)); put('.trls', trPart.list(pd)); q('.trbar i').style.width = trFill(l) + '%';
+  put('.trup', B.up); q('.trup').disabled = B.off; put('.trjump', B.jump); q('.trjump').hidden = !B.jump; q('[data-m="trreset"]').disabled = !trUsed(pd);
+  const n = trLeft(pd), em = document.querySelector('#menu .lootseg [data-v="up"] em'), tab = document.querySelector('#menu .msub .tab.on em'), t = (pd.sp || 0) + n; if (em) { em.textContent = String(n); /** @type {HTMLElement} */ (em).hidden = !n; } if (tab) { tab.textContent = String(t); /** @type {HTMLElement} */ (tab).hidden = !t; }
+}
+
+// ---------- 올리기 ----------
+const TR_SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+const trSave = () => { clearTimeout(TRU.saveT); TRU.saveT = /** @type {any} */ (setTimeout(saveGame, 500)); };
+/** n 레벨 올리고 연출. 변신했으면 2, 올랐으면 1, 못 올렸으면 0 */
+function trPress(n = 1) {
+  const pd = G.pd, id = TRU.id, a = trLv(pd, id), need = trNeed(a), k = trUp(pd, id, need ? Math.min(n, need - a) : n); if (!k) return 0;
+  const b = a + k, morph = need && b >= need; yardShow(); trSave(); trPaint(); trFly(`+${trPct(pd, k)}%`);
+  if (morph) { trMorph(pd, id, trStage(b)); return 2; }
+  SND.up = TR_SCALE[Math.min(10, Math.floor((b - trPrev(b)) / Math.max(1, trNeed(b) - trPrev(b)) * 11))] || 0; sfx('up'); return 1;
+}
+/** 버튼에서 솟는 +1% · 막대·아이콘 톡 */
+function trFly(txt) {
+  const el = document.querySelector('#menu .trfly'), bar = document.querySelector('#menu .trbar'); if (!el || !bar) return; if (el.children.length > 7) el.firstElementChild.remove();
+  if (txt) { const s = document.createElement('b'); s.textContent = txt; s.style.left = 30 + Math.random() * 40 + '%'; el.appendChild(s); setTimeout(() => s.remove(), 700); }
+  bar.classList.remove('hit'); void (/** @type {HTMLElement} */ (bar)).offsetWidth; bar.classList.add('hit');
+}
+/** 변신 연출: 화면 전체 */
+function trMorph(pd, id, s) {
+  const S = trSkill(pd, id), X = trSteps(jobOf(pd), id)[s - 1], t = trTier(s), up = trTier(s) > trTier(s - 1), el = document.createElement('div'); el.className = `trmorph t${t}`; el.style.setProperty('--tc', TR_COL[t]);
+  el.innerHTML = tt('features/trait.32', { v1: Array.from({ length: 10 + t * 2 }, (_, i) => `<i class="sp" style="--a:${i * 360 / (10 + t * 2)}deg;--d:${0.55 + (i % 3) * 0.15}s"></i>`).join(''), v2: trIcon(S), name: S.name, name2: X.name, txt: X.txt });
+  document.querySelectorAll('.trmorph').forEach(e => e.remove()); document.body.appendChild(el); setTimeout(() => el.remove(), 1500); sfx(up ? 'myth' : 'lvl');
+}
+/** 꾹 누르기: 처음 0.35초 뒤부터 연달아, 갈수록 빨라짐. 변신하면 1.1초 쉬었다가 계속 */
+function trHold() {
+  if (!TRU.hold) return; const r = trPress(); if (!r) { trStop(); return; }
+  TRU.gap = r === 2 ? 0.11 : Math.max(0.028, TRU.gap * 0.93); TRU.tm = /** @type {any} */ (setTimeout(trHold, r === 2 ? 1100 : TRU.gap * 1000));
+}
+function trStop() { TRU.hold = false; clearTimeout(TRU.tm); }
+/** 한 번에 n 번 (약 0.7초 동안 차르륵) */
+function trRun(n) {
+  clearTimeout(TRU.run); const step = Math.max(1, Math.ceil(n / 18)), id = TRU.id; let left = n;
+  const go = () => { if (TRU.id !== id || !document.querySelector('#menu:not([hidden]) .tru')) { if (left > 0) { trUp(G.pd, id, left); trSave(); } return; } const k = Math.min(step, left); left -= k; const r = trPress(k); if (r === 1 && left > 0) TRU.run = /** @type {any} */ (setTimeout(go, 40)); }; go();
+}
+/** 메뉴 누름 (menu.js 가 부름). 메뉴를 통째로 다시 그려야 하면 true */
 export function trClick(m, v) {
-  const pd = G.pd, [id, a] = String(v || '').split(':'), n = Number(a), j = jobOf(pd), lv = () => TR_IDS.map(k => trAt(pd, k)[1]);
-  if (m === 'tropen') { TR_OPEN = TR_OPEN === id ? '' : id; sfx('select'); return true; }
-  const L0 = lv();
-  if (m === 'trpick') { if (!trPick(pd, id, n)) return false; sfx('select'); }
-  else if (m === 'trup') { if (!trUp(pd, id, n)) return false; sfx(n < 0 ? 'select' : 'ding'); }
-  else if (m === 'trset') { trStyleSet(pd, Number(v)); sfx('select'); }
-  else if (m === 'trfill') { trFill(pd); sfx('lvl'); }
-  else if (m === 'trreset') { trReset(pd); sfx('select'); }
-  else return false;
-  // 이번에 새로 열린 특별한 효과 알림 (한 번에 여러 개면 첫 것만)
-  const L1 = lv(), hit = TR_IDS.map((k, i) => ({ k, q: TRAIT.sp.findIndex(x => L0[i] < x && L1[i] >= x) })).find(o => o.q >= 0); if (hit && m === 'trup') { const X = trList(j, hit.k)[trAt(pd, hit.k)[0]]; sfx('lvl'); toast(`${X.names[hit.q]} · ${TR_SPTXT[X.sp[hit.q]]()}`, 'item r5'); }
-  saveGame(); return true;
+  if (m === 'trsel') { trStop(); if (TRU.id !== v) { TRU.id = v; yardPick(v); trPaint(); sfx('select'); } return false; }
+  if (m === 'trup') { if (TRU.ptr) TRU.ptr = false; else trPress(); return false; } // 손가락·마우스는 pointerdown 에서 이미 올림 — 여기는 키보드용
+  if (m === 'trjump') { const pd = G.pd, l = trLv(pd, TRU.id); trRun(Math.min(trLeft(pd), (trNeed(l) || TRAIT.max) - l)); return false; }
+  if (m === 'trreset') confirmBox(tt('features/trait.33'), () => { trReset(G.pd); TRU.id = ''; sfx('select'); saveGame(); renderMenu(); });
+  return false;
 }
-/** 희수 정보 창 한 줄: 「벤티 사이즈 +7」 */
-export function trTag(j, id, o) { const X = o && o[1] && trList(j, id)[o[0]]; return X ? { t: `${X.name} +${o[1]}`, col: X.col, d: [TR_BASE[X.base].txt(o[1]), ...X.sp.filter((k, q) => o[1] >= TRAIT.sp[q]).map(k => TR_SPTXT[k]())].join(' · ') } : null; }
+export function traitBoot() {
+  const m = $('#menu'); if (!m) return;
+  m.addEventListener('pointerdown', e => { const b = /** @type {any} */ (e.target).closest('[data-m="trup"]'); if (!b || b.disabled || e.button) return; TRU.ptr = true; TRU.hold = true; TRU.gap = 0.11; clearTimeout(TRU.tm); if (trPress()) TRU.tm = /** @type {any} */ (setTimeout(trHold, 350)); });
+  for (const k of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(k, () => { if (TRU.hold) trStop(); if (k !== 'pointerup') TRU.ptr = false; });
+  m.addEventListener('contextmenu', e => { if (/** @type {any} */ (e.target).closest('.trgo')) e.preventDefault(); }); // 길게 눌러도 메뉴가 안 뜨게
+}
+/** 희수 정보 창 한 줄: 「Lv.37 샷 추가」 (남이 보낸 레벨 l) */
+export function trTag(j, id, l) { const T = l ? trCalc(j, id, l) : null; return T && T.l ? { t: `Lv.${l}${T.name ? ' ' + T.name : ''}`, col: T.col || TR_COL[0], d: trSteps(j, id).slice(0, T.s).map(X => X.txt).join(' · ') } : null; }
 /** 스킬 카드에 보일 값 (광장에서도 — 싸울 때 값은 trMods) */
-export function trShow(pd, id) { const [b, l] = trAt(pd, id); return trCalc(jobOf(pd), id, b, l); }
+export const trShow = (pd, id) => trCalc(jobOf(pd), id, trLv(pd, id));

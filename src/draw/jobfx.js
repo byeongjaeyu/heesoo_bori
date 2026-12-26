@@ -39,7 +39,7 @@ export function drawJobGround(f) {
   if (f.k === 'jcoffee') { // 쏟은 커피: 갈색 웅덩이 + 얼음 + 김
     const fade = Math.max(0, Math.min(1, (f.dur - f.t) / 0.5)), g = Math.min(1, f.t / 0.12 + 0.35), r = f.r * g, ry = r * 0.6; ctx.globalAlpha = fade * 0.88;
     const bl = (k, c) => { ctx.fillStyle = c; const top = -Math.ceil(ry * k), h = 3; for (let y = top; y <= -top; y += h) { const q = 1 - (y / (ry * k)) ** 2; if (q <= 0) continue; const w = Math.sqrt(q) * r * k * (1 + 0.07 * Math.sin(y * 0.7 + f.x) + 0.05 * Math.sin(y * 1.9)); ctx.fillRect(Math.round(f.x - w), Math.round(f.y + y), Math.round(w * 2), h); } }; // 울퉁불퉁한 웅덩이
-    const K = f.tb === 1 ? ['#241004', '#4a2410', '#5e3018', '#1c0c04', '#84502a'] : ['#5c3418', '#90552d', '#a86b3a', '#4a2814', '#c08a54']; // 샷 추가 = 진한 커피
+    const K = f.dark ? ['#241004', '#4a2410', '#5e3018', '#1c0c04', '#84502a'] : ['#5c3418', '#90552d', '#a86b3a', '#4a2814', '#c08a54']; // 샷 추가 = 진한 커피
     bl(1, K[0]); for (let i = 0; i < 9; i++) { const a = i * 0.72 + 0.4, d = r * (1.02 + jh(i) * 0.22), z = 2 + Math.round(jh(i, 2) * 4); fr(f.x + Math.cos(a) * d - z / 2, f.y + Math.sin(a) * d * 0.6 - z / 3, z, Math.max(2, z * 0.7), K[3]); }
     bl(0.93, K[1]); bl(0.7, K[2]); for (const [x, y, w] of [[-0.5, -0.32, 0.34], [-0.62, -0.18, 0.16], [0.2, 0.42, 0.3]]) fr(f.x + x * r, f.y + y * r * 0.6, w * r, 2, K[4]); // 빛 비친 자리
     for (let i = 0; i < 6; i++) { const a = i * 1.15 + 0.6, d = r * (0.42 + jh(i, 4) * 0.36), x = f.x + Math.cos(a) * d, y = f.y + Math.sin(a) * d * 0.55 + Math.sin(f.t * 4 + i) * 0.6; fr(x - 4, y - 4, 8, 7, '#4f8ea8'); fr(x - 3, y - 3, 6, 5, '#bfeaf8'); fr(x - 3, y - 3, 3, 2, '#ffffff'); }
@@ -48,8 +48,8 @@ export function drawJobGround(f) {
   }
 }
 
-/** 커피 컵 크기: 벤티 사이즈 = 크게 · 테이크아웃 = 작은 종이컵 */
-const jCupZ = f => f.tb === 0 ? 1.1 + (f.z - 1) * 1.2 : f.tb === 2 ? 0.75 : 1;
+/** 커피 컵 크기: 강화할수록 커짐 (벤티 사이즈부터 눈에 띄게) */
+const jCupZ = f => 1 + (f.z - 1) * 1.3;
 /** 탄. 그렸으면 true */
 export function drawJobProj(p) {
   const x = Math.round(p.x), y = Math.round(p.y);
@@ -103,9 +103,12 @@ export function drawJobFx(f) {
       for (const e of E) { const [x, y] = at(e); drawSpr(ispr('heart'), Math.round(x), Math.round(y + 5), { scale: 0.8 + 0.25 * Math.max(0, Math.sin(f.t * 8 + e.id)) }); } ctx.globalAlpha = 1; return true; }
     case 'jsob': { // 여운: 하트 모양으로 퍼지는 파문
       const q = 1 - Math.pow(1 - p, 2); ctx.globalAlpha = 1 - p; for (const [k, col] of /** @type {any[]} */ ([[1, '#ff8ec4'], [0.78, '#ffffff'], [0.58, '#c98bff']])) { const z = f.r * q * k / 17; for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283, [hx, hy] = jHeart(a); fr(f.x + hx * z - 1, f.y - hy * z * 0.85 - 1, 2, 2, col); } } ctx.globalAlpha = 1; return true; }
+    case 'trstar': { // 스킬 강화: 맞은 자리에 번쩍하는 별 (급이 높을수록 큼, 맨 위 급은 무지개)
+      const L = (5 + f.z * 2.6) * Math.sin(Math.min(1, p * 1.5) * 1.57) * (1 - p * 0.35), c = f.z >= 5 ? `hsl(${Math.round(G.time * 500) % 360},100%,68%)` : f.col; ctx.globalAlpha = 1 - p * p;
+      for (let i = 0; i < L; i++) { const w = Math.max(1, Math.round((1 - i / L) * (1 + f.z * 0.55))); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = f.x + dx * i, y = f.y + dy * i; if (dx) fr(x, y - w / 2, 1, w, i < L * 0.45 ? '#ffffff' : c); else fr(x - w / 2, y, w, 1, i < L * 0.45 ? '#ffffff' : c); } } ctx.globalAlpha = 1; return true; }
     case 'jcup': { // 날아가는 아메리카노
       const x = f.x + (f.tx - f.x) * p, y = f.y + (f.ty - 8 - f.y) * p - Math.sin(p * 3.14) * 30; shadow(x, f.y + 14 + (f.ty - f.y - 14) * p, 9);
-      for (let i = 1; i < 6; i++) { const q = Math.max(0, p - i * 0.06), xx = f.x + (f.tx - f.x) * q, yy = f.y + (f.ty - 8 - f.y) * q - Math.sin(q * 3.14) * 30; ctx.globalAlpha = 0.8 - i * 0.13; fr(xx - 1, yy - 2 + (i % 2) * 3, 3, 3, i % 2 ? (f.tb === 1 ? '#3a1c0a' : '#8a5230') : '#e4f8ff'); } ctx.globalAlpha = 1;
+      for (let i = 1; i < 6; i++) { const q = Math.max(0, p - i * 0.06), xx = f.x + (f.tx - f.x) * q, yy = f.y + (f.ty - 8 - f.y) * q - Math.sin(q * 3.14) * 30; ctx.globalAlpha = 0.8 - i * 0.13; fr(xx - 1, yy - 2 + (i % 2) * 3, 3, 3, i % 2 ? (f.dark ? '#3a1c0a' : '#8a5230') : '#e4f8ff'); } ctx.globalAlpha = 1;
       ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(p * 9 * (f.tx < f.x ? -1 : 1)); drawSpr(ispr('jf_cup'), 0, 9, { scale: (f.ev ? 2 : 1.6) * jCupZ(f) }); ctx.restore(); return true; }
     case 'jcoffee': { // 모락모락 김
       const fade = Math.max(0, Math.min(1, (f.dur - f.t) / 0.5)); for (let i = 0; i < 6; i++) { const q = (f.t * 0.7 + jh(i)) % 1, x = f.x + (jh(i, 2) * 2 - 1) * f.r * 0.6 + Math.sin(f.t * 5 + i) * 2, y = f.y - 4 - q * 24 + (jh(i, 3) * 2 - 1) * f.r * 0.25; ctx.globalAlpha = fade * (1 - q) * 0.6; fr(x, y, 2, 4, '#ffffff'); fr(x + 1, y - 3, 2, 3, '#ffffff'); } ctx.globalAlpha = 1; return true; }

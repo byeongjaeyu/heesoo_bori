@@ -54,6 +54,14 @@ export function buildArena(bw, bh) {
   return { W: GW, H: GH, ground: gc, decor: [{ img: fc, x: Math.round((mx0 + mx1) / 2), y: my1 + 6 }], solids: [], start: { x: x0 + 40, y: (y0 + y1) / 2 }, gate: { x: -999, y: -999 }, theme: 'arena', bg: '#22142f', tint: [40, 10, 60, 0.02], glowA: 0.3, fountain: null, rails: [], gateClosed: none, gateOpen: none, dark: false, rain: false, field: null, top: y0,
     box: { x0, y0, x1, y1 }, cx, cy: (y0 + y1) / 2, crowd, hype: 0 };
 }
+/** 스킬 연습장 (12/26, 메뉴 「스킬 강화」 안 작은 화면 — play/trdemo.js): 효과가 잘 보이게 어두운 매트 바닥 */
+export function buildYard() {
+  const GW = 420, GH = 320, gc = mkCanvas(GW, GH), g = /** @type {CanvasRenderingContext2D} */ (gc.getContext('2d')), cx = GW / 2, cy = GH / 2; pRect(g, 0, 0, GW, GH, '#3b2c4c');
+  for (let y = 0; y < GH; y += 16) for (let x = 0; x < GW; x += 16) if ((x + y) / 16 % 2) pRect(g, x, y, 16, 16, '#423255'); g.fillStyle = '#4b3a60'; for (let y = 0; y < GH; y += 16) g.fillRect(0, y, GW, 1); for (let x = 0; x < GW; x += 16) g.fillRect(x, 0, 1, GH);
+  for (const [r, c] of /** @type {[number, string][]} */ ([[62, '#5a4572'], [60, '#45345a'], [30, '#5a4572'], [28, '#4a3861']])) pEll(g, cx - 4, cy + 2, Math.round(r * 1.5), Math.round(r * 0.72), c);
+  const none = mkCanvas(1, 1);
+  return { W: GW, H: GH, ground: gc, decor: [], solids: [], start: { x: cx, y: cy }, gate: { x: -999, y: -999 }, theme: 'arena', bg: '#3b2c4c', tint: [40, 10, 60, 0], glowA: 0, fountain: null, rails: [], gateClosed: none, gateOpen: none, noGate: 1, dark: false, rain: false, field: null, top: 20, box: { x0: 30, y0: 40, x1: GW - 30, y1: GH - 30 }, cx, cy, crowd: [], hype: 0 };
+}
 /** 움직이는 관중: 야광봉 흔들기 · 카메라 플래시 (W.hype 0~1 = 함성) */
 THEME.arena = { bg: '#22142f', tint: [40, 10, 60, 0.02], glow: 0.3, hedge: ['#22142f', '#22142f', '#22142f'], drawOver(W, T) {
   const h = clamp(W.hype || 0, 0, 1);

@@ -88,6 +88,7 @@ export function separateEnemies() {
 /** 쓰러진 자리의 뿅 연기 (그림 draw/monmove.js) */
 export const poofAt = e => { G.fx.push({ k: 'poof', x: e.x, y: e.y - (e.hopY || 0) - e.h * 0.45, r: clamp(e.h * 0.42, 7, 34), col: e.col, big: !!e.boss, seed: (e.id || 0) % 6, t: e.boss ? -0.12 : -0.1, dur: e.boss ? 0.85 : 0.38 }); };
 export function killEnemy(e) {
+  if (G.demo) { e.dead = true; e.deadT = 0.25; e.hp = 0; burst(e.x, e.y - e.h / 2, e.col, 10, 80); poofAt(e); return; } // 스킬 강화 연습장: 보상·기록 없음
   e.dead = true; e.deadT = 0.25; e.hp = 0; G.pd.stats.kills++; dailyAdd('kill'); guideEv('kill'); if (e.boss) { dailyAdd('boss'); G.pd.stats.boss = (G.pd.stats.boss || 0) + 1; }
   burst(e.x, e.y - e.h / 2, e.col, e.boss ? 40 : 10, e.boss ? 140 : 80); burst(e.x, e.y - e.h / 2, '#ffffff', 4); poofAt(e);
   if (G.walk) { sfx('pop'); walkKill(e); return; } // 보리 산책: 골드·경험치·드롭은 산책이 끝날 때 한 번에

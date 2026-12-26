@@ -26,7 +26,7 @@ export function newPD() {
 /** 서버 세이브로 되돌리는 중엔 저장 막음 (cloudRevert) */
 let SAVE_LOCK = false;
 export function setSaveLock(v) { SAVE_LOCK = v; }
-export function saveGame() { if (!G.pd || SAVE_LOCK) return; if (G.state !== 'title' && G.state !== 'lobbyMenu') G.pd.idleT = Date.now(); G.pd.svT = Date.now(); try { localStorage.setItem(SAVEKEY, JSON.stringify(G.pd)); } catch (e) { } emit('saved'); }
+export function saveGame() { if (!G.pd || SAVE_LOCK || G.demo) return; if (G.state !== 'title' && G.state !== 'lobbyMenu') G.pd.idleT = Date.now(); G.pd.svT = Date.now(); try { localStorage.setItem(SAVEKEY, JSON.stringify(G.pd)); } catch (e) { } emit('saved'); }
 /** 12/17 불멸 세트 개편(사용자 「불멸을 세트로」): 예전 불멸(4·5·6번 던전 무기·옷) → 「평생 서약」 같은 부위 조각, 강화·레벨·재련 그대로 */
 export const IM_OLD = { wc_knife_im: 'pv_ring', sn_pillow_im: 'pv_ring', cb_card_im: 'pv_ring', wc_dress_im: 'pv_dress', sn_pajama_im: 'pv_dress', cb_coat_im: 'pv_dress' };
 export function imMigrate(/** @type {SaveData} */ pd) {

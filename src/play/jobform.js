@@ -73,9 +73,9 @@ const JFC = {
     smash(lv, ev, A, T) { // 아메리카노 투척 (12/23 — 예전 결재 도장: 「도장도 승인 궁극기도 승인, 중복 같고 재미없어」)
       const P = G.P, t = nearestEnemy(P.x, P.y - 6, 130), a = aimNearest(130), S = SKP.smash(lv, ev) * A, r = (ev ? 46 : 37) * T.r;
       const x = t ? t.x : P.x + Math.cos(a) * 60, y = t ? t.y : P.y + Math.sin(a) * 60; P.castT = 0.15; P.atkAnim = 0.3;
-      G.fx.push({ k: 'jcup', x: P.x, y: P.y - 14, tx: x, ty: y, ev, tb: T.b, z: T.r, t: 0, dur: 0.26, onEnd() {
+      G.fx.push({ k: 'jcup', x: P.x, y: P.y - 14, tx: x, ty: y, ev, dark: T.s >= 2, z: T.r, t: 0, dur: 0.26, onEnd() {
         for (const e of jfFoes(x, y, r)) dealDamage(e, S * JF.career.cup, { kb: 60, ang: Math.atan2(e.y - y, e.x - x), stun: ev ? 0.8 : 0.6, critAdd: 0.1 });
-        if (!T.re) G.fx = G.fx.filter(f => f.k !== 'jcoffee'); G.fx.push({ k: 'jcoffee', x, y, r, t: 0, dur: 3, tick: 0.3, dmg: S * JF.career.spill, ev, tb: T.b, z: T.r });
+        if (!T.re) G.fx = G.fx.filter(f => f.k !== 'jcoffee'); G.fx.push({ k: 'jcoffee', x, y, r, t: 0, dur: 3, tick: 0.3, dmg: S * JF.career.spill, ev, dark: T.s >= 2, z: T.r });
         burst(x, y - 6, '#8a5230', 14, 110); burst(x, y - 8, '#d8f4ff', 7, 90); G.shake = Math.max(G.shake || 0, 5); G.hitstop = 0.05; sfx('splash'); sfx('smash'); word(x, y - 26, tt('play/jobform.24'), '#ffcf8a', 1.8); } });
       sfx('swing');
     },

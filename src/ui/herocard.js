@@ -43,8 +43,8 @@ function hcSkill(D, job, id) {
   return { name: q.name, icon: q.icon, l, max: s.max, ev: !!X, txt: q.desc(l) };
 }
 function hcSkills(D, job) {
-  const J = job && JOBS[job], S = job && JOB_SK[job], L = Object.keys(D.sk).map(id => ({ id, who: SKILLS[id].who, ...hcSkill(D, job, id), up: job ? trTag(job, id, D.t[id]) : null }));
-  const X = S ? [{ id: 'jsk', who: 'h', name: S.sk, icon: J.icon, l: 0, max: 0, ev: false, txt: S.skTxt, tag: tt('ui/herocard.2'), up: trTag(job, 'job', D.t.job) }, { id: 'jsys', who: 'h', name: S.sys, icon: J.icon, l: 0, max: 0, ev: false, txt: S.sysTxt, tag: tt('ui/herocard.3'), up: null }] : [];
+  const J = job && JOBS[job], S = job && JOB_SK[job], L = Object.keys(D.sk).map(id => ({ id, who: SKILLS[id].who, ...hcSkill(D, job, id), up: job ? trTag(job, id, D.u[id]) : null }));
+  const X = S ? [{ id: 'jsk', who: 'h', name: S.sk, icon: J.icon, l: 0, max: 0, ev: false, txt: S.skTxt, tag: tt('ui/herocard.2'), up: trTag(job, 'job', D.u.job) }, { id: 'jsys', who: 'h', name: S.sys, icon: J.icon, l: 0, max: 0, ev: false, txt: S.sysTxt, tag: tt('ui/herocard.3'), up: null }] : [];
   const all = [...L.filter(o => o.who === 'h'), ...X, ...(D.bori ? L.filter(o => o.who === 'b') : [])], sel = all.find(o => o.id === HCARD.sk);
   const head = J ? `<div class="hcjob" style="--jc:${J.color}"><img src="${iconURL('sk_' + J.icon, ICONS[J.icon])}" alt=""><div><b>${J.full}</b><small>${J.flavor}</small></div></div>` : tt('ui/herocard.4');
   if (!all.length) return head + tt('ui/herocard.5');

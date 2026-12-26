@@ -263,14 +263,14 @@ function skillCard(id) {
   const dots = Array.from({ length: s.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('');
   const E2open = skEvo2Open(pd, id), E = E2open ? SKILL_EVO2[id] : SKILL_EVO[id], eOpen = skEvoOpen(pd, id), eOn = eOpen && !(pd.evoOff || {})[id], F = jobForm(pd, id), dsc = F ? l => F.desc(l, eOpen) : eOn ? E.desc : s.desc; // 진화형이면 설명도 진화형 · 전직했으면 직업 스킬(12/22)
   const cur = lv ? dsc(lv) : (id === 'bite' ? s.desc(0) : tt('ui/menu.43'));
-  const X = F && !F.bori && s.mp ? trShow(pd, id) : null, xc = X ? X.c : 1, meta = s.mp ? tt('ui/menu.44', { mp: Math.ceil(s.mp * xc), v1: Math.round(s.cd(Math.max(1, lv)) * xc * 10) / 10 }) : '';
+  const X = F && !F.bori && s.mp ? trShow(pd, id) : null, xc = X ? X.c : 1, meta = s.mp ? tt('ui/menu.44', { mp: Math.round(s.mp * xc), v1: Math.round(s.cd(Math.max(1, lv)) * xc * 10) / 10 }) : '';
   const nx = locked ? tt('ui/menu.45') : (!reqOk ? tt('ui/menu.46', { req: s.req }) : (lv < s.max ? tt('ui/menu.47', { v1: dsc(lv + 1) }) : tt('ui/menu.48')));
   const evo = !E ? '' : F ? `<div class="evo${eOpen ? ' on' : ''}"><img src="${iconURL('sk_' + F.icon, ICONS[F.icon])}" alt=""><div><b>${eOpen ? tt('ui/menu.223') : tt('ui/menu.224', { ch: E.ch })}</b><small>${F.ex}</small></div></div>` : eOpen
     ? tt('ui/menu.171', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), name: E.name, v2: eOn ? tt('ui/menu.172', { name: s.name }) : E.desc(Math.max(1, lv)), v3: eOn ? ' on' : '', id, v4: eOn ? tt('ui/menu.168') : tt('ui/menu.169') })
     : tt('ui/menu.170', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), ch: E.ch, name: E.name, v2: E.desc(Math.max(1, lv)) });
   const evo2 = !F && SKILL_EVO2[id] && eOpen && !E2open ? tt('ui/menu.189', { ch: SKILL_EVO2[id].ch, name: SKILL_EVO2[id].name }) : '';
   const ic = F ? F.icon : eOn ? E.icon : s.icon;
-  return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}${F ? ' jfc' : ''}"${F ? ` style="--jc:${F.color || JOBS[jobOf(pd)].color}"` : ''}><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic])}"></div><div class="mid"><div class="nm">${F ? F.name : eOn ? E.name : s.name}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span>${X && X.l ? `<span class="trtag" style="--tc:${X.col}">${X.name} +${X.l}</span>` : F && !F.bori ? jobTag(jobOf(pd)) : ''}<span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}${evo2}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
+  return `<div class="card ${(!reqOk || locked) ? 'dim' : ''}${E ? ' hasevo' : ''}${F ? ' jfc' : ''}"${F ? ` style="--jc:${F.color || JOBS[jobOf(pd)].color}"` : ''}><div class="ic"><img src="${iconURL('sk_' + ic, ICONS[ic])}"></div><div class="mid"><div class="nm">${F ? F.name : eOn ? E.name : s.name}<span class="tag ${s.type}">${SKILL_TYPE[s.type]}</span>${X && X.l ? `<span class="trtag" style="--tc:${X.col}">Lv.${X.l}${X.name ? ' ' + X.name : ''}</span>` : F && !F.bori ? jobTag(jobOf(pd)) : ''}<span class="lvdots">${dots}</span></div><div class="ds">${lv ? tt('ui/menu.49') : ''}${cur}${meta}</div><div class="nx">${nx}</div>${evo}${evo2}</div><button class="btn plus" data-m="learn" data-v="${id}" ${can ? '' : 'disabled'}>+</button></div>`;
 }
 /** 착용 세트 카드 (조각을 하나라도 가지면 보임). 끼고 있는 세트 먼저 — 하나만 가진 세트가 줄줄이 늘어서지 않게 나머지는 접힌 줄로 */
 function eqSetHtml(pd) {
@@ -292,7 +292,9 @@ function xferHtml(/** @type {SaveData} */ pd, id) {
   return tt('ui/menu.273', { d: d > 0 ? tt('ui/menu.277', { d }) : '', en: P.en, name: ITEMS[P.from].name, v1: fmtGold(P.gold), v2: P.stones.toLocaleString(), id, v3: P.ok ? '' : ' disabled' });
 }
 /** 스킬 탭 위: 배우기 | 스킬 강화 (12/26, features/trait.js) */
-let SK_SEG = ''; // 처음 열 때: 배울 것·각성 포인트가 없고 강화 점수가 남았으면 바로 「스킬 강화」
+let SK_SEG = ''; // 처음 열 때: 배울 것·각성 포인트가 없고 강화가 남았으면 바로 「스킬 강화」
+/** 필드의 「강화」 표시를 누르면 바로 그 화면으로 */
+export function skUpOpen() { SK_SEG = 'up'; openMenu('skill'); }
 const MREN = {
   card: () => cardTabHtml(),
   quest() { return questTabHtml(G.pd); },
@@ -456,7 +458,7 @@ export function menuClick(e) {
   if (m === 'equip' && ITEMS[v] && ITEMS[v].slot === 'weapon' && !ITEMS[v].bori && ch5WeaponLocked(pd) && defOf(v) !== WOOD) { toast(tt('ui/menu.167'), 'sub'); return; }
   if (m === 'equip') { const it = ITEMS[v]; if (it.bori) { pd.beq[it.slot] = v; if (G.bori) bubble(G.bori, it.slot === 'btoy' ? tt('ui/menu.91') : tt('ui/menu.92'), 1.4); } else pd.eq[it.slot] = v; calcStats(); sfx('ding'); renderMenu(); saveGame(); return; }
   if (m === 'skseg') { SK_SEG = v; sfx('select'); renderMenu(true); return; }
-  if (/^tr(open|pick|up|set|fill|reset)$/.test(m)) { if (trClick(m, v)) renderMenu(); return; }
+  if (/^tr(sel|up|jump|reset)$/.test(m)) { trClick(m, v); return; }
   if (m === 'bookseg') { BOOK_SEG = v; sfx('select'); renderMenu(true); return; }
   if (m === 'lootat') { lootAt(v); sfx('select'); renderMenu(); return; }
   if (m === 'xfer') { const p = xferPlan(pd, v); if (!p || !p.ok) return;

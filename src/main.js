@@ -43,6 +43,8 @@ import { tt } from './sys/i18n.js';
 import { dbossBoot, dbossIdle } from './play/dboss.js';
 import { walkBoot } from './play/walk.js';
 import { notesBoot } from './features/notes.js';
+import { yardFrame } from './play/trdemo.js';
+import { traitBoot } from './features/trait.js';
 import { stepsBoot } from './features/steps.js';
 
 /** 필드 한 프레임 (PvP 는 두 희수의 효과를 합쳐서) */
@@ -57,6 +59,7 @@ function frame(now) {
     INP.act.delete('ok');
     if (IN_CUT !== (G.state === 'cut')) { IN_CUT = !IN_CUT; document.body.classList.toggle('inCut', IN_CUT); } // 이야기 중엔 광장 채팅창·말 걸기 버튼 같은 필드 화면을 전부 숨김 (style.css, 12/23)
     if (G.state !== 'play' && !(G.state === 'menu' && G.auto && G.P && !G.pvp)) calmFx(dt); // update 가 도는 두 경우(플레이·메뉴 뒤 자동사냥)는 그 안에서
+    if (G.state === 'menu' || G.state === 'lobbyMenu') yardFrame(dt); // 스킬 강화 화면 속 연습장 (play/trdemo.js) — 원래 화면보다 먼저 그려야 함
     switch (G.state) {
       case 'title': G.time += dt; renderTitle(); INP.act.clear(); break;
       case 'lobbyMenu': G.time += dt; renderTitle(); if (INP.act.has('esc') || INP.act.has('menu')) closeMenu(); INP.act.clear(); break;
@@ -111,7 +114,7 @@ packBoot(); payBoot(); cpnBoot();
 goalBoot();
 towerBoot();
 dbossBoot(); walkBoot();
-notesBoot();
+notesBoot(); traitBoot();
 plazaBoot(); townMapBoot(); huntBoot(); itdBoot(); heroBoot();
 stepsBoot();
 

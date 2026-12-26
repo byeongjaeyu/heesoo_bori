@@ -144,6 +144,8 @@ interface SaveData {
   /** 사냥터 (12/25): z 마지막 사냥터 · m 세기 · k 사냥터마다 잡은 수(단골 도장) · b 사냥터마다 몰이 최고 단계 */
   /** 스킬 강화: 직업 → 스킬 → [갈래 0~2, 단계 0~10] (core/trait.js) */
   tr?: Record<string, Record<string, number[]>>;
+  /** 스킬 강화 { 직업: { 스킬: 레벨 } } (12/26, core/trait.js — 위 tr 은 하루 쓰고 안 씀) */
+  skl?: Record<string, Record<string, number>>;
   hunt?: { z?: number, m?: string, k?: Record<string, number>, b?: Record<string, number> };
   infBest?: number;
   /** 출석: 마지막 출석일(todayKey), 누적 일수 */

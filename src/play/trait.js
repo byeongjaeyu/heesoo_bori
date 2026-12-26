@@ -35,7 +35,8 @@ const trRaw = (e, dmg) => dmg / (e.boss || (G.walk && e.elite) ? G.st.bossMul ||
 /** 때린 뒤: 약점·계속 아픔·HP 회복·마무리·폭발 */
 export function trHit(e, dmg, T) {
   const P = G.P, s = T.sp;
-  if (s.drain && P && P.hp > 0) { if (!(T.drT > G.time)) { T.drT = G.time + 1; T.drN = 0; } if (T.drN++ < TR_SP.drainMax && P.hp < G.st.hp) { const h = Math.max(1, Math.round(G.st.hp * TR_SP.drain)); P.hp = Math.min(G.st.hp, P.hp + h); addText(P.x, P.y - 30, '+' + h, 'heal'); } }
+  if (T.tier >= 2 && G.time - (e.trAt || -1) > 0.1) { e.trAt = G.time; G.fx.push({ k: 'trstar', x: e.x, y: e.y - e.h * 0.55, z: T.tier, col: T.col, t: 0, dur: 0.26 }); } // 급이 높으면 맞은 자리에 별 번쩍 (그림 draw/jobfx.js)
+  if (s.drain && P && P.hp > 0) { const D = P.dr || (P.dr = {}), q = D[T.name] && D[T.name][0] > G.time ? D[T.name] : (D[T.name] = [G.time + 1, 0]); if (q[1]++ < TR_SP.drainMax && P.hp < G.st.hp) { const h = Math.max(1, Math.round(G.st.hp * TR_SP.drain)); P.hp = Math.min(G.st.hp, P.hp + h); addText(P.x, P.y - 30, '+' + h, 'heal'); } }
   if (e.dead) {
     if (s.boom) { const x = e.x, y = e.y; G.fx.push({ k: 'ring', x, y: y - 6, r: TR_SP.boomR, col: T.col, t: 0, dur: 0.4 }); burst(x, y - 8, T.col, 8, 100); for (const n of G.enemies) if (n !== e && !n.dead && n.spawnT <= 0 && Math.hypot(n.x - x, n.y - y) < TR_SP.boomR + n.r) dealDamage(n, trRaw(n, dmg * TR_SP.boom), { trueDmg: true, noCrit: true, jobFx: 1, trn: 1 }); }
     return;
@@ -47,7 +48,8 @@ export function trHit(e, dmg, T) {
 /** 스킬을 쓴 직후: 한 번 더·쿨타임·버프. again = 다시 시전하는 함수(세기 배수, 강화) */
 export function trAfter(T, id, again) {
   if (!T.l) return; const P = G.P, s = T.sp, say = (t, dy) => word(P.x, P.y - 46 - (dy || 0), t, T.col, 1.1); let st = false;
-  if (T.l >= 5) { G.fx.push({ k: 'ring', x: P.x, y: P.y - 2, r: T.l >= 10 ? 26 : 18, col: T.col, t: 0, dur: 0.35 }); if (T.l >= 10) burst(P.x, P.y - 6, T.col, 7, 80); }
+  // 급이 오를수록 시전할 때 발밑 빛이 화려해짐 (초록 → 파랑 → 보라 → 금 → 무지개)
+  if (T.tier) { G.fx.push({ k: 'ring', x: P.x, y: P.y - 2, r: 14 + T.tier * 4, col: T.col, t: 0, dur: 0.35 }); if (T.tier >= 2) burst(P.x, P.y - 6, T.col, 4 + T.tier * 2, 60 + T.tier * 14); if (T.tier >= 4) G.fx.push({ k: 'ring', x: P.x, y: P.y - 2, r: 40, col: '#ffffff', t: 0, dur: 0.45 }); if (T.tier >= 5) for (const [i, c] of ['#ffd84a', '#5cd6ff', '#7cf07c'].entries()) G.fx.push({ k: 'ring', x: P.x, y: P.y - 2, r: 24 + i * 10, col: c, t: 0, dur: 0.4 + i * 0.12 }); }
   if (T.heal && P.hp > 0) trHeal(T.heal);
   if (T.cut) P.buffs.trguard = { name: T.name, t: 6, cut: T.cut, quiet: 1, hide: 1 };
   if (s.heal) { trHeal(TR_SP.healHp); P.mp = Math.min(G.st.mp, P.mp + G.st.mp * TR_SP.healMp); }
@@ -55,7 +57,7 @@ export function trAfter(T, id, again) {
   if (s.haste) P.buffs.trhaste = { name: s.haste, t: TR_SP.hasteT, spd: TR_SP.haste, rate: TR_SP.haste, quiet: 1, hide: 1 };
   if (s.calm) P.buffs.trcalm = { name: s.calm, t: TR_SP.calmT, cut: TR_SP.calm, quiet: 1, hide: 1 };
   if (s.cdall) for (const k in P.cds) if (k !== id && P.cds[k] > 0) P.cds[k] = Math.max(0, P.cds[k] - TR_SP.cdall);
-  if (s.refund && Math.random() < TR_SP.refund) { P.cds[id] = 0; say(s.refund); sfx('ding'); }
+  if (s.refund && Math.random() < TR_SP.refund) { P.cds[id] = 0; say(s.refund); if (!G.demo) sfx('ding'); }
   if (s.echo && again) { const T2 = Object.assign({}, T, { sp: Object.assign({}, s), re: 1 }); delete T2.sp.echo; G.fx.push({ k: 'jwait', x: 0, y: 0, t: 0, dur: TR_SP.echoT, onEnd() { if (G.P !== P || P.hp <= 0) return; const c = P.castT; say(s.echo); trCast(T2, () => again(TR_SP.echo, T2)); P.castT = c; } }); }
   if (st) calcStats();
 }

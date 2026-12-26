@@ -15,7 +15,7 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
-  { v: '2026-12-26a', date: tt('features/notes.288'), items: [ // 12/26 스킬 강화
+  { v: '2026-12-26b', date: tt('features/notes.288'), items: [ // 12/26 스킬 강화 (아침 판을 갈아엎은 것)
     ['cup', tt('features/notes.289'), tt('features/notes.290')],
     ['reg', tt('features/notes.291'), tt('features/notes.292')],
     ['set', tt('features/notes.293'), tt('features/notes.294')]

@@ -2,7 +2,7 @@
 // 배경음악 악보·악기는 sys/music.js (12/24). 여기는 틀기·바꾸기·크기.
 import { MUS_LV, SONGS, mNote, musBus, songBuild } from './music.js';
 // ---------- audio ----------
-export const SND = { ac: null, on: true, master: null, bgmG: null, sfxG: null, song: null, songName: '', lastHit: 0, bus: null, trk: null, ei: 0, t0: 0, pos: {}, vol: [7, 7], vb: null };
+export const SND = { hush: false, up: 0, ac: null, on: true, master: null, bgmG: null, sfxG: null, song: null, songName: '', lastHit: 0, bus: null, trk: null, ei: 0, t0: 0, pos: {}, vol: [7, 7], vb: null };
 export function audioInit() {
   if (SND.ac) { if (SND.ac.state === 'suspended') SND.ac.resume().catch(() => { }); return; }
   try {
@@ -72,6 +72,8 @@ const SFX = {
   drum: () => { for (let i = 0; i < 6; i++) tone(120 + i * 14, 0.07, 'square', 0.05 + i * 0.012, 80, i * 0.075); },
   myth: () => { noise(0.3, 0.4, 0, 3000); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.18, 'square', 0.09, null, i * 0.06)); tone(2093, 0.6, 'triangle', 0.16, null, 0.38); tone(1047, 0.6, 'triangle', 0.12, null, 0.38); },
   fizz: () => { noise(0.3, 0.14, 0, 900); tone(210, 0.16, 'triangle', 0.09, 120); },
+  // 스킬 강화 (12/26): 누를 때마다 다음 변신에 가까울수록 음이 올라감 (SND.up = 반음)
+  up: () => { const f = 440 * Math.pow(2, SND.up / 12); tone(f, 0.08, 'square', 0.07); tone(f * 2, 0.08, 'triangle', 0.08, null, 0.03); },
   // 직업별 스킬 (12/22)
   keys: () => { for (let i = 0; i < 6; i++) { noise(0.03, 0.22, i * 0.035, 3200 + Math.random() * 1500); tone(900 + Math.random() * 400, 0.02, 'square', 0.04, null, i * 0.035); } },
   bat: () => { noise(0.07, 0.5, 0, 1900); tone(1250, 0.14, 'triangle', 0.22, 620); },
@@ -85,7 +87,8 @@ const SFX = {
   train: () => { [370, 466, 554].forEach(f => tone(f, 0.55, 'sawtooth', 0.07, f * 0.94)); noise(0.8, 0.4, 0, 420); for (let i = 0; i < 6; i++) noise(0.05, 0.3, 0.12 + i * 0.1, 180); },
   stamp: () => { noise(0.18, 0.55, 0, 260); tone(95, 0.22, 'square', 0.2, 42); }
 };
-export function sfx(n) { if (!SND.ac || !SND.on) return; if (n === 'hit' || n === 'punch') { const now = performance.now(); if (now - SND.lastHit < 45) return; SND.lastHit = now; } try { SFX[n] && SFX[n](); } catch (e) { } }
+export function sfx(n) { if (!SND.ac || !SND.on || SND.hush) return; // hush = 스킬 강화 연습장 안
+  if (n === 'hit' || n === 'punch') { const now = performance.now(); if (now - SND.lastHit < 45) return; SND.lastHit = now; } try { SFX[n] && SFX[n](); } catch (e) { } }
 
 /** 노래 바꾸기: 하던 노래는 0.35초 동안 작아지고, 사냥 노래로 돌아오면 멈췄던 마디 묶음부터 이어서 (늘 첫 마디만 듣지 않게) */
 export function playBgm(name) {

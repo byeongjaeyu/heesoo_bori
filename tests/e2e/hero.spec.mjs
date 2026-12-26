@@ -1,7 +1,7 @@
 // 희수 정보 창 (12/25 사용자 「랭킹에서 캐릭터 클릭하면 현황·착용 장비·스킬·직업 · 광장에서 다른 사람 클릭해도」)
 import { test, expect, withSave, MOCK_SB, URL_MAIN } from './fixtures.mjs';
 
-const SAVE = { lv: 50, aw: 40, cleared: 6, zone: 2, boriJoined: true, gold: 1000, job: 'career', tr: { career: { smash: [0, 2] } }, skills: { fist: 5, smash: 3, menhera: 2, bark: 4 }, ch2: { zone: 4, cleared: 2, intro: 1, seen: {} }, tower: { best: 23 }, enh: { goldpan: 25, cap_tiara: 12 }, ilv: { goldpan: 3 }, ref: { goldpan: { lines: [{ k: 'atkP', g: 3, v: 15.2, x: 1 }, { k: 'crit', g: 0, v: 1.4, x: 1 }], n: 2 } },
+const SAVE = { lv: 50, aw: 40, cleared: 6, zone: 2, boriJoined: true, gold: 1000, job: 'career', skl: { career: { smash: 12 } }, skills: { fist: 5, smash: 3, menhera: 2, bark: 4 }, ch2: { zone: 4, cleared: 2, intro: 1, seen: {} }, tower: { best: 23 }, enh: { goldpan: 25, cap_tiara: 12 }, ilv: { goldpan: 3 }, ref: { goldpan: { lines: [{ k: 'atkP', g: 3, v: 15.2, x: 1 }, { k: 'crit', g: 0, v: 1.4, x: 1 }], n: 2 } },
   eq: { weapon: 'goldpan', hat: 'cap_tiara', armor: 'fleece', shoes: 'sneakers', bag: 'silverbag' }, inv: { goldpan: 1, fist: 1, cap_tiara: 1, fleece: 1, sneakers: 1, silverbag: 1 } };
 /** 내 세이브로 만든 스냅샷을 다른 사람 것으로 넣음 */
 const friend = page => page.evaluate(() => { const keep = G.pd; G.pd = loadGame(); G.P = null; const { snap, power } = pvpSnap(); G.pd = keep; __rows.push({ user_id: 'u-f', nickname: '보리언니', snap: JSON.parse(JSON.stringify(snap)), power, rating: 1080, wins: 7, losses: 2 }, { user_id: 'u-me', nickname: '나', snap: { lv: 10, atk: 50 }, power: 900, rating: 1000, wins: 0, losses: 0 }); PV.me = null; return snap.det; });
@@ -16,7 +16,7 @@ test('랭킹: 희수를 누르면 현황·장비(강화·재련)·직업 스킬�
   expect(g[0]).toBeGreaterThanOrEqual(8); expect(g[1]).toBeGreaterThanOrEqual(10); expect(g[2]).toBeGreaterThanOrEqual(10); expect(g[3]).toBeLessThanOrEqual(1); await page.screenshot({ path: 'test-results/shots/hero.png' });
   await W.locator('.hcq').first().click(); await expect(page.locator('#itd')).toBeVisible(); await expect(page.locator('#itd .itnm')).toContainText('+25'); await expect(page.locator('#itdBody')).toContainText('공격력 +15.2%'); await expect(page.locator('#itdBody')).toContainText('Lv.3');
   await page.keyboard.press('Escape'); await expect(page.locator('#itd')).toBeHidden(); await expect(W).toBeVisible(); // 위 창부터 닫힘
-  await W.locator('[data-v="smash"]').click(); await expect(W.locator('.hcsd')).toContainText('아메리카노 투척'); await expect(W.locator('.hcsd')).toContainText('범위·몬스터 피해 +10%'); await expect(W.locator('[data-v="smash"] .trtag')).toHaveText('벤티 사이즈 +2'); await expect(W.locator('#hcRank')).toBeVisible(); await expect(W.locator('[data-v="jsk"]')).toContainText('야근 모드'); await expect(W.locator('[data-v="bark"]')).toContainText('Lv.4');
+  await W.locator('[data-v="smash"]').click(); await expect(W.locator('.hcsd')).toContainText('아메리카노 투척'); await expect(W.locator('.hcsd')).toContainText('범위 +30% · 몬스터 피해 +10%'); await expect(W.locator('[data-v="smash"] .trtag')).toHaveText('Lv.12 샷 추가'); await expect(W.locator('#hcRank')).toBeVisible(); await expect(W.locator('[data-v="jsk"]')).toContainText('야근 모드'); await expect(W.locator('[data-v="bark"]')).toContainText('Lv.4');
   await page.keyboard.press('Escape'); await expect(W).toBeHidden(); expect(await page.evaluate(() => [G.state, Object.keys(loadGame().enh).some(k => k.includes('#view'))])).toEqual(['rank', false]); expect(errs).toEqual([]);
 });
 

@@ -531,5 +531,6 @@
  "ui/townmap.2": "You are here",
  "ui/townmap.3": "Map",
  "ui/townmap.4": "Close",
- "ui/townmap.5": "<u class=\"tmwk\">This week ×2</u>"
+ "ui/townmap.5": "<u class=\"tmwk\">This week ×2</u>",
+ "ui/hud.33": "<i>▲</i>Upgrade <b>{v1}</b>"
 }

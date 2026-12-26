@@ -28,3 +28,6 @@ export function resize() {
   VW = cv.width / S; VH = cv.height / S;
   ctx.imageSmoothingEnabled = false;
 }
+/** 잠깐 다른 배율로 그리기 (메뉴 속 스킬 연습장 play/trdemo.js) — viewZoom(k) 로 바꾸고 다 그린 뒤 viewZoom(0) 으로 꼭 되돌릴 것 */
+let VIEW0 = /** @type {number[] | null} */ (null);
+export function viewZoom(k) { if (VIEW0) { [S, VW, VH] = VIEW0; VIEW0 = null; } if (k) { VIEW0 = [S, VW, VH]; S = Math.max(2, Math.floor(S * k)); VW = cv.width / S; VH = cv.height / S; } }

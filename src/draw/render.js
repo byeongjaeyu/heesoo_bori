@@ -364,6 +364,8 @@ function drawFx(f) {
 }
 
 // ---------- screen space ----------
+/** 강화한 스킬의 피해 숫자 색 (급 1~4) */
+const TR_NUM = ['', '#b8ffcf', '#9fd2ff', '#dcb0ff', '#ffd84a'];
 function renderScreen() {
   const W = G.world, cw = cv.width, ch = cv.height;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -386,8 +388,8 @@ function renderScreen() {
     ctx.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1;
     const sz = { dmg: 5.5, crit: 8, hurt: 6, heal: 5.5, mana: 5.5, gold: 4.5, food: 4.5, mental: 7 }[t.kind] || 5;
     const col = { dmg: '#ffffff', crit: '#ffd84a', hurt: '#ff5a6e', heal: '#7cf07c', mana: '#7cc8ff', gold: '#ffe066', food: '#ffd1e6', mental: '#ff7ab8' }[t.kind] || '#fff';
-    const pop = p < 0.12 ? 1 + (0.12 - p) * 4 : 1;
-    txt(t.txt + (t.kind === 'crit' ? '!' : ''), x, y, U * sz * pop, col, '#2b1b24');
+    const pop = p < 0.12 ? 1 + (0.12 - p) * 4 : 1, z = t.z || 0; // z = 스킬 강화 급(core/trait.js): 초록 → 파랑 → 보라 → 금 → 무지개, 조금씩 커짐
+    txt(t.txt + (t.kind === 'crit' ? '!' : ''), x, y, U * sz * pop * (1 + z * 0.05), z >= 5 ? `hsl(${Math.round(t.t * 700 + t.x * 9) % 360},100%,72%)` : z ? TR_NUM[z] : col, '#2b1b24');
   }
   ctx.globalAlpha = 1;
   // fx words / phone words / level text
