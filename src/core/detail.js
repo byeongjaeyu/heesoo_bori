@@ -9,9 +9,10 @@ import { jobOf } from './job.js';
 import { TRAIT, TR_IDS, trOf } from './trait.js';
 import { cardAtk } from './card.js';
 import { huntStarSum } from './hunt.js';
+import { hardN } from './hard.js';
 
-/** 기록 칸: 총 회차 · 깬 장 · 보스 타워 층 · 몰이 단계(새 사냥터만 — infBest 는 예전 할로윈 웨이브라 뜻이 다름) · 단골 도장 · 도감 칸 · 카드 공격력(0.1%) · 보스 던전 깬 수 · 깬 던전 종류 · 잡은 수 · 산책 완주 */
-const DET_REC = ['lp', 'ch', 'tw', 'hu', 'st', 'bk', 'cd', 'dg', 'dk', 'kl', 'wk'];
+/** 기록 칸: 총 회차 · 깬 장 · 보스 타워 층 · 몰이 단계(새 사냥터만 — infBest 는 예전 할로윈 웨이브라 뜻이 다름) · 단골 도장 · 도감 칸 · 카드 공격력(0.1%) · 보스 던전 깬 수 · 깬 던전 종류 · 잡은 수 · 산책 완주 · 하드 훈장 */
+const DET_REC = ['lp', 'ch', 'tw', 'hu', 'st', 'bk', 'cd', 'dg', 'dk', 'kl', 'wk', 'hd'];
 
 /** 내 세이브 → { g: { 부위: [장비, 강화, 레벨, 운명, [[옵션, 등급, 값]…]] }, sk: { 스킬: 레벨 }, r: { 기록 }, bm: 보스 피해 } */
 export function snapDet(/** @type {SaveData} */ pd, st) {
@@ -20,7 +21,7 @@ export function snapDet(/** @type {SaveData} */ pd, st) {
   const sk = {}; for (const id in SKILLS) if ((pd.skills || {})[id]) sk[id] = pd.skills[id];
   const C = chKeys(), clr = (pd.dboss || {}).clr || {};
   const j = jobOf(pd), u = {}; if (j) for (const [id, l] of Object.entries(trOf(pd, j))) if (l) u[id] = l; // 스킬 강화 { 스킬: 레벨 } (12/26 하루 쓴 예전 칸 t 는 안 읽음)
-  return { g, sk, u, bm: Math.round((st.bossMul || 1) * 1000) / 1000, r: { lp: C.reduce((a, c) => a + chClr(pd, c), 0), ch: C.filter(c => chClr(pd, c) > 0).length, tw: (pd.tower || {}).best || 0, hu: Math.max(0, ...Object.values((pd.hunt || {}).b || {})), st: huntStarSum(pd), bk: st.book || 0, cd: Math.round(cardAtk(pd) * 1000), dg: Object.values(clr).reduce((a, n) => a + n, 0), dk: Object.keys(clr).length, kl: (pd.stats || {}).kills || 0, wk: (pd.walk || {}).clr || 0 } };
+  return { g, sk, u, bm: Math.round((st.bossMul || 1) * 1000) / 1000, r: { lp: C.reduce((a, c) => a + chClr(pd, c), 0), ch: C.filter(c => chClr(pd, c) > 0).length, tw: (pd.tower || {}).best || 0, hu: Math.max(0, ...Object.values((pd.hunt || {}).b || {})), st: huntStarSum(pd), bk: st.book || 0, cd: Math.round(cardAtk(pd) * 1000), dg: Object.values(clr).reduce((a, n) => a + n, 0), dk: Object.keys(clr).length, kl: (pd.stats || {}).kills || 0, wk: (pd.walk || {}).clr || 0, hd: hardN(pd) } };
 }
 
 const dNum = (v, max = 1e12) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; };

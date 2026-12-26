@@ -164,8 +164,17 @@ export function renderGame() {
     else if (f.k === 'ultzone') { // 보스 던전 필살기 「심판」: 맵 전체 빨강 + 안전지대(초록) (play/dbult.js)
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, f.W, f.H); for (const h of f.holes) ctx.ellipse(h.x, h.y, f.r, f.r * 0.6, 0, 0, Math.PI * 2, true);
       ctx.fillStyle = `rgba(255,30,60,${0.16 + 0.22 * p + 0.06 * Math.sin(f.t * 18)})`; ctx.fill('evenodd'); ctx.restore();
-      for (const h of f.holes) { pEll(ctx, h.x, h.y, f.r, Math.round(f.r * 0.6), `rgba(124,240,124,${0.22 + 0.12 * Math.sin(f.t * 10)})`); pRingE(h.x, h.y, f.r, f.r * 0.6, 'rgba(60,200,90,0.95)'); } }
+      for (const h of f.holes) { pEll(ctx, h.x, h.y, f.r, Math.round(f.r * 0.6), `rgba(124,240,124,${0.22 + 0.12 * Math.sin(f.t * 10)})`); pRingE(h.x, h.y, f.r, f.r * 0.6, 'rgba(60,200,90,0.95)'); }
+      if (G.P) { // 안전지대가 화면 밖일 때가 많아서 가는 쪽 화살표 (12/26)
+        const h = f.holes.slice().sort((a, b) => Math.hypot(a.x - G.P.x, a.y - G.P.y) - Math.hypot(b.x - G.P.x, b.y - G.P.y))[0], d = Math.hypot(h.x - G.P.x, h.y - G.P.y); if (d > f.r) { const a = Math.atan2(h.y - G.P.y, h.x - G.P.x), q = 26 + Math.sin(f.t * 12) * 3; ctx.save(); ctx.translate(G.P.x, G.P.y - 8); ctx.rotate(a); for (const [c, m] of /** @type {[string, number][]} */ ([['#1c4a22', 2], ['#7cf07c', 0]])) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(q + 11 + m, 0); ctx.lineTo(q - m, -7 - m); ctx.lineTo(q + 3, 0); ctx.lineTo(q - m, 7 + m); ctx.closePath(); ctx.fill(); } ctx.restore(); } } }
     else if (f.k === 'ultrect') { ctx.fillStyle = `rgba(255,30,60,${0.14 + 0.26 * p + 0.06 * Math.sin(f.t * 20)})`; ctx.fillRect(f.x, f.y, f.w, f.h); ctx.fillStyle = 'rgba(255,40,70,0.9)'; ctx.fillRect(f.x, f.y, f.w, 2); ctx.fillRect(f.x, f.y + f.h - 2, f.w, 2); ctx.fillRect(f.x, f.y, 2, f.h); ctx.fillRect(f.x + f.w - 2, f.y, 2, f.h); }
+    else if (f.k === 'ultcells') { const g = f.g; ctx.fillStyle = `rgba(255,30,60,${0.16 + 0.26 * p + 0.06 * Math.sin(f.t * 20)})`; for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) if ((i + j) % 2 === f.par) { const x = g.x0 + i * g.cw, y = g.y0 + j * g.ch; if (x + g.cw < cx || x > cx + VW || y + g.ch < cy || y > cy + VH) continue; ctx.fillRect(x + 1, y + 1, g.cw - 2, g.ch - 2); } // 하드 「바둑판」
+      ctx.fillStyle = 'rgba(255,40,70,0.75)'; for (let i = 1; i < g.nx; i++) ctx.fillRect(Math.round(g.x0 + i * g.cw), g.y0, 1, g.ny * g.ch); for (let j = 1; j < g.ny; j++) ctx.fillRect(g.x0, Math.round(g.y0 + j * g.ch), g.nx * g.cw, 1); }
+    else if (f.k === 'ultdonut') { const a = 0.16 + 0.26 * p + 0.06 * Math.sin(f.t * 20); // 하드 「도넛」: out = 바깥쪽이 위험(초록 안쪽으로 붙기)
+      if (f.out) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, f.W, f.H); ctx.ellipse(f.x, f.y, f.r, f.r * 0.6, 0, 0, Math.PI * 2, true); ctx.fillStyle = `rgba(255,30,60,${a})`; ctx.fill('evenodd'); ctx.restore(); pEll(ctx, f.x, f.y, f.r, Math.round(f.r * 0.6), 'rgba(124,240,124,0.24)'); pRingE(f.x, f.y, f.r, f.r * 0.6, 'rgba(60,200,90,0.95)'); }
+      else { pEll(ctx, f.x, f.y, f.r, Math.round(f.r * 0.6), `rgba(255,30,60,${a})`); pRingE(f.x, f.y, f.r, f.r * 0.6, 'rgba(255,40,70,0.95)'); pRingE(f.x, f.y, f.r - 3, (f.r - 3) * 0.6, 'rgba(255,40,70,0.5)'); } }
+    else if (f.k === 'hflame') { const q = Math.min(1, f.t / 0.35, (f.dur - f.t) / 0.4); ctx.globalAlpha = Math.max(0, q); pEll(ctx, f.x, f.y, f.r, Math.round(f.r * 0.55), 'rgba(255,90,40,0.38)'); // 하드 돌진 불길
+      for (let i = 0; i < 3; i++) { const k = (f.t * 2.2 + i / 3 + f.seed) % 1, x = Math.round(f.x + Math.sin(f.seed + i * 2.4) * f.r * 0.6), y = Math.round(f.y - k * 11), w = k < 0.5 ? 4 : 2; fr(x - w / 2, y - 3, w, 4, i % 2 ? '#ffb43c' : '#ff6a3c'); fr(x - w / 4, y - 1, w / 2, 2, '#fff0a0'); } ctx.globalAlpha = 1; }
     else if (f.k === 'ultbeam') { for (const a of f.ang) { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(a);
       const i0 = f.in || 0, L0 = f.len - i0;
       if (f.live) { ctx.fillStyle = 'rgba(255,60,90,0.55)'; ctx.fillRect(i0, -f.w / 2, L0, f.w); ctx.fillStyle = 'rgba(255,240,245,0.9)'; ctx.fillRect(i0, -3, L0, 6); }
@@ -247,6 +256,9 @@ function drawEnemy(e) {
   const s = e.m.boss ? bossSpr(e.m.spr) : monSpr(e.m.spr), art = s.art; const hy = Math.round(e.hopY || 0);
   if (!e.fly || true) shadow(e.x, e.y, Math.max(8, e.w * 0.7));
   if (e.elite && !e.dead) { ctx.globalAlpha = 0.45 + 0.25 * Math.sin(G.time * 6); pEll(ctx, Math.round(e.x), Math.round(e.y), Math.round(e.w * 0.5), 3, '#ffd84a'); ctx.globalAlpha = 1; }
+  if (e.hard && !e.dead) { // 하드 보스: 발밑 붉은 기운 + 올라오는 불티
+    const w = Math.round(e.w * 0.62), pu = 0.5 + 0.5 * Math.sin(G.time * 5); ctx.globalAlpha = 0.3 + 0.2 * pu; pEll(ctx, Math.round(e.x), Math.round(e.y), w + Math.round(pu * 3), Math.round(w * 0.34), '#ff2a4a'); ctx.globalAlpha = 0.9; pRingE(e.x, e.y, w + 4 + pu * 3, (w + 4 + pu * 3) * 0.34, '#ff5a3a');
+    for (let i = 0; i < 7; i++) { const k = (G.time * 0.8 + i / 7) % 1, a = i * 2.3 + Math.floor(G.time * 0.8 + i / 7); ctx.globalAlpha = 1 - k; fr(e.x + Math.cos(a) * w * 0.9, e.y + Math.sin(a) * w * 0.25 - k * e.h * 0.8, 2, 2, i % 2 ? '#ffb43c' : '#ff4d5a'); } ctx.globalAlpha = 1; }
   if (e.spawnT > 0 && !e.boss) { const p = 1 - e.spawnT / 0.45; withPose(e.x, e.y - hy, e.h, monSpawnPose(p), () => drawSpr(s, e.x, e.y - hy, { alpha: Math.min(1, p * 2), white: p < 0.7, scale: e.sc })); return; }
   if (e.spawnT > 0 && e.boss) { const p = 1 - e.spawnT / 1.3; drawSpr(s, e.x, e.y - hy - (1 - p) * 40, { alpha: p, scale: e.sc, white: Math.floor(G.time * 12) % 2 === 0 }); return; }
   const dp = e.dead ? 1 - e.deadT / 0.25 : 0;
@@ -533,7 +545,7 @@ export function achNameTag(snap, x, y, U) { const a = snap && snap.ttl && ACH_BY
 let DARKC = null;
 function drawDarkness(W, cw, ch) {
   if (!DARKC || DARKC.width !== cw || DARKC.height !== ch) { DARKC = document.createElement('canvas'); DARKC.width = cw; DARKC.height = ch; }
-  const d = DARKC.getContext('2d'); d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, cw, ch); d.fillStyle = 'rgba(3,6,22,0.78)'; d.fillRect(0, 0, cw, ch);
+  const d = DARKC.getContext('2d'); d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, cw, ch); d.fillStyle = `rgba(3,6,22,${G.dboss && G.dboss.hard ? 0.42 : 0.78})`; /* 하드 보스는 예고가 보이게 밝게 */ d.fillRect(0, 0, cw, ch);
   d.globalCompositeOperation = 'destination-out';
   const hole = (wx, wy, r) => { const [x, y] = W2S(wx, wy); if (x < -r || x > cw + r || y < -r || y > ch + r) return; const g = d.createRadialGradient(x, y, r * 0.45, x, y, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = g; d.fillRect(x - r, y - r, r * 2, r * 2); };
   hole(G.P.x, G.P.y - 8, 62 * S);

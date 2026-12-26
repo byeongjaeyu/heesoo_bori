@@ -7,13 +7,15 @@ import { sfx } from '../sys/audio.js';
 import { FOODS, FOOD_ORDER, PREMIUM } from '../core/data.js';
 import { G } from '../core/state.js';
 import { calcStats } from '../core/items.js';
+import { HARD } from '../core/hard.js';
 import { addText, bubble } from './player.js';
 import { toast } from '../ui/dialog.js';
 import { tt } from '../sys/i18n.js';
 
+const hardOn = () => !!(G.dboss && G.dboss.hard);
 export function eatFood(id) {
   const pd = G.pd, P = G.P, f = FOODS[id]; if (G.walk || !pd.foods[id] || P.eatCd > 0) return false;
-  pd.foods[id]--; P.eatCd = 0.5; P.idleT = 0; if (f.eatLine) bubble(P, choice(f.eatLine), 1.4);
+  pd.foods[id]--; P.eatCd = hardOn() ? HARD.eat : 0.5; P.idleT = 0; if (f.eatLine) bubble(P, choice(f.eatLine), 1.4);
   const m = G.st.foodMul, hp = Math.round(G.st.hp * f.hp * m), mp = Math.round(G.st.mp * f.mp * m);
   if (f.buff) { P.buffs[f.buff.id] = Object.assign({}, f.buff); calcStats(); toast(tt('play/food.1', { name: f.name, t: f.buff.t }) + [f.buff.atk ? tt('play/food.2', { v1: Math.round(f.buff.atk * 100) }) : '', f.buff.crit ? tt('play/food.3', { v1: Math.round(f.buff.crit * 100) }) : ''].filter(Boolean).join(' · '), 'lvl'); }
   P.hp = Math.min(G.st.hp, P.hp + hp); P.mp = Math.min(G.st.mp, P.mp + mp);
@@ -24,6 +26,7 @@ export function eatFood(id) {
 }
 export function quickFood(kind) {
   if (G.walk) { toast(tt('play/food.11'), 'warn'); sfx('warn'); return; }
+  if (hardOn() && G.P.eatCd > 0) { bubble(G.P, tt('play/food.12', { v1: Math.ceil(G.P.eatCd) }), 0.8); return; } // 하드 보스: 음식은 4초에 한 번
   const P = G.P, st = G.st, missing = kind === 'hp' ? st.hp - P.hp : st.mp - P.mp;
   const pick = pickQuickFood(kind, missing, kind === 'hp' && P.hp < st.hp * POT_EMERG);
   if (!pick) { toast(kind === 'hp' ? tt('play/food.9') : tt('play/food.10'), 'warn'); sfx('warn'); return; }

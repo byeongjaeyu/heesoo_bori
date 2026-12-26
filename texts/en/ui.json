@@ -532,5 +532,22 @@
  "ui/menu.281": "Limit Break it to +{BRK_MAX} first",
  "ui/menu.282": "You have no other Immortal gear to use as material",
  "ui/lobby.138": "I already have a Heesu · Open in Safari",
- "ui/lobby.139": "I already have a Heesu · Open in Chrome"
+ "ui/lobby.139": "I already have a Heesu · Open in Chrome",
+ "ui/hard.1": "<em>Dungeon boss</em>",
+ "ui/hard.2": "Beat it once on Normal",
+ "ui/hard.3": "Clear Chapter {c} to unlock",
+ "ui/hard.4": " · best {v1}",
+ "ui/hard.5": "Attack and max HP <em>+{pc}%</em>",
+ "ui/hard.6": "Every first clear: attack and max HP +0.5%",
+ "ui/hard.7": "<div class=\"panel hbpanel\"><div class=\"mhead rkhead\"><b>Hard Bosses</b><button class=\"xbtn\" data-hb=\"x\" aria-label=\"{v1}\">✕</button></div><div id=\"hardBody\"></div></div>",
+ "ui/hard.8": "Beat it once on Normal to unlock Hard",
+ "ui/hard.9": "Clear Chapter {c} once to unlock",
+ "ui/hard.10": "HP {v1}{v2}",
+ "ui/hard.11": "<div class=\"hbtop\"><i class=\"hbmd\"></i><div><b>Hard Medals {N}<small> / {length}</small></b><p>{v1}</p></div></div>",
+ "ui/herocard.49": "Hard Medals",
+ "ui/herocard.50": "{hd}",
+ "ui/hud.34": "Hard · ",
+ "ui/lobby.140": "Medals {n} / {all} · attack +{v1}%",
+ "ui/lobby.141": "Every boss, truly angry",
+ "ui/lobby.142": "<button class=\"thard\" id=\"tHard\"><img src=\"{v1}\" alt=\"\"><span><b>Hard Bosses</b><small>{v2}</small></span>{v3}</button>"
 }

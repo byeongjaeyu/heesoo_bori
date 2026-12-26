@@ -58,6 +58,9 @@ import { XCH_MAX } from '../core/refine.js';
 import { lobbyTap } from './lobbyact.js';
 import { RULES } from '../core/rules.js';
 import { dbossEnd, dbossEndCard, dbossLeft, dbossLobby, dbossLvOk, dbossNew, dbossOpen, weekCardHtml, weekDg } from '../play/dboss.js';
+import { hardAura } from '../core/hard.js';
+import { hardLobby } from '../play/hard.js';
+import { hardWinOpen } from './hard.js';
 import { NOTES, notesOpen } from '../features/notes.js';
 
 export let TITLE_PD = /** @type {any} */ (null);
@@ -121,8 +124,10 @@ function playSheetHtml(saved, head, raidImg) {
     + tt('ui/lobby.106')
     + tile('tInf', 'm-inf', I('net'), tt('ui/lobby.107'), huntStarSum(saved) ? tt('ui/lobby.108', { n: huntStarSum(saved) }) : tt('ui/lobby.109'))
     + tile('tTower', 'm-tower', I('tower'), tt('ui/lobby.110'), towerBest(saved) ? tt('ui/lobby.111', { v1: towerBest(saved) }) : tt('ui/lobby.112'))
-    + tile('tPvp', 'm-pvp', I('swords'), tt('ui/lobby.113'), pvpNewsTxt() || tt('ui/lobby.114')) + '</div></div>';
+    + tile('tPvp', 'm-pvp', I('swords'), tt('ui/lobby.113'), pvpNewsTxt() || tt('ui/lobby.114')) + '</div>' + hardTile(saved) + '</div>';
 }
+/** 하드 보스 칸 (12/26): 1장을 깬 뒤부터, 「언제든」 묶음 아래 가로로 길게 */
+function hardTile(saved) { const H = hardLobby(saved); return H.open ? tt('ui/lobby.142', { v1: raidBossURL('gamelord'), v2: H.n ? tt('ui/lobby.140', { n: H.n, all: H.all, v1: Math.round(hardAura(saved) * 1000) / 10 }) : tt('ui/lobby.141'), v3: H.n ? '<u>›</u>' : '<em class="tnew">NEW</em><u>›</u>' }) : ''; }
 /** 보스 던전 고르기: 8개를 두 칸씩. 남은 횟수 또는 여는 조건만 */
 function dgSheetHtml(saved) {
   const nw = dbossNew(saved), wk = weekDg(saved);
@@ -221,6 +226,7 @@ export function showTitle() {
   if ($('#tNotes')) $('#tNotes').onclick = () => { audioInit(); sfx('select'); notesOpen(); };
   if ($('#tWeek')) $('#tWeek').onclick = () => { audioInit(); sfx('select'); dbossLobby(weekDg(saved)); };
   if ($('#tWalk')) $('#tWalk').onclick = () => { audioInit(); sfx('select'); walkLobby(); };
+  if ($('#tHard')) $('#tHard').onclick = () => { audioInit(); sfx('select'); hardWinOpen(); };
   if ($('#tDg')) { $('#tDg').onclick = () => { audioInit(); sheetToggle('dg'); }; $('#tDgBack').onclick = () => sheetToggle('play'); }
   for (const b of document.querySelectorAll('.tdg')) /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); dbossLobby(b.getAttribute('data-dg')); };
   if ($('#tXch')) $('#tXch').onclick = () => { audioInit(); sfx('select'); lobbyMenu('shop'); };

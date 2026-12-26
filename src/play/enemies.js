@@ -18,6 +18,8 @@ import { CARD, cardKill } from '../core/card.js';
 import { calcStats } from '../core/items.js';
 import { emit } from '../core/events.js';
 import { gainXp } from '../core/progress.js';
+import { HARD } from '../core/hard.js';
+import { hardAi, hardShot } from './hardboss.js';
 import { onBossDefeated } from './zone.js';
 import { infKill, infWaveMul } from './inf.js';
 import { WALK_DEF } from '../core/walk.js';
@@ -31,6 +33,7 @@ export function spawnEnemy(type, x, y) {
   const LM = loopMul(); let sc2 = sc, hpM = LM.hp, atkM = LM.atk * (!m.boss && novice() ? FIRST_MON : 1); const elite = LM.L > 0 && !m.boss && !G.pvp && Math.random() < LM.elite; if (elite) { hpM *= 2.5; atkM *= 1.3; sc2 = sc * 1.25; }
   const WM = infWaveMul(); const hp0 = Math.round(m.hp * hpM * WM.hp);
   const e = { type, m, x, y, hp: hp0, maxHp: hp0, atk: m.atk * atkM * WM.atk, def: m.def + LM.def, spd: m.spd * LM.spd, elite, r: m.r, h: s.H * sc2, w: s.W * sc2, sc: sc2, boss: !!m.boss, col: m.col, t: rand(0, 10), atkCd: rand(0.5, 1.2), kbx: 0, kby: 0, stun: 0, slow: 0, fear: 0, confuse: 0, mental: 0, flash: 0, wx: 0, wy: 0, wT: 0, st: 'idle', stT: 0, spawnT: 0.45, id: ++G.eid, fly: !!m.fly, face: 1, hopY: 0 };
+  if (G.dboss && G.dboss.hard && !m.boss) e.pct = G.dboss.def.stat.pct * 0.4; // 하드 보스가 부르는 부하도 최대 HP % 피해
   G.enemies.push(e); return e;
 }
 export const AI = {
@@ -63,7 +66,7 @@ Object.assign(AI, WALK_DEF.ai); // 보리 산책 동네 대장 (chapters/walk9.j
 export function shootAt(e, kind, ang, spd) {
   const sy = e.y - e.h * 0.5 - (e.hopY || 0);
   const a = ang != null ? ang : Math.atan2(G.P.y - 8 - sy, G.P.x - e.x);
-  const sp = spd || 92;
+  const sp = (spd || 92) * (e.hard ? 1.1 : 1); if (e.hard) hardShot(e, kind, a, spd || 92);
   G.projs.push({ k: kind, x: e.x, y: sy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3, dmg: e.atk * 0.8, life: 3.2, enemy: true, rot: rand(0, 6), col: choice(['#ff7ab8', '#ffd84a', '#6fb8ff', '#7ccf5a', '#b45cff']), pct: e.pct || 0, patk: e.atk });
 }
 export function updateEnemy(e, dt) {
@@ -77,6 +80,7 @@ export function updateEnemy(e, dt) {
   if (e.stun > 0) e.stun -= dt;
   else if (e.confuse > 0) { e.confuse -= dt; wander(e, sp * 0.8, dt, 0.4); }
   else if (e.fear > 0) { e.fear -= dt; moveAway(e, sp * 1.2, dt); }
+  else if (e.hard) hardAi(e, dt, sp, dP); // 하드 보스 (play/hardboss.js)
   else AI[e.m.ai](e, dt, sp, dP);
   if (e.stun <= 0 && e.confuse <= 0 && e.fear <= 0 && (e.hopY || 0) < 9 && dP < e.r + 6 && e.atkCd <= 0) { hurtPlayer(e.atk, e); e.atkCd = 1.0; }
   if (!e.fly) collide(e, e.r * 0.7); else { e.x = clamp(e.x, 20, G.world.W - 20); e.y = clamp(e.y, G.world.top || 34, G.world.H - 14); }
@@ -92,7 +96,7 @@ export function killEnemy(e) {
   e.dead = true; e.deadT = 0.25; e.hp = 0; G.pd.stats.kills++; dailyAdd('kill'); guideEv('kill'); if (e.boss) { dailyAdd('boss'); G.pd.stats.boss = (G.pd.stats.boss || 0) + 1; }
   burst(e.x, e.y - e.h / 2, e.col, e.boss ? 40 : 10, e.boss ? 140 : 80); burst(e.x, e.y - e.h / 2, '#ffffff', 4); poofAt(e);
   if (G.walk) { sfx('pop'); walkKill(e); return; } // 보리 산책: 골드·경험치·드롭은 산책이 끝날 때 한 번에
-  { const r = cardKill(G.pd, e.type, e.elite ? CARD.elite : 1); if (r) { if (r.up) calcStats(); emit('card', r, e); } } // 몬스터 카드
+  { const r = cardKill(G.pd, e.type, e.hard ? HARD.card : e.elite ? CARD.elite : 1); if (r) { if (r.up) calcStats(); emit('card', r, e); } } // 몬스터 카드
   const LM = loopMul(), em = e.elite ? 1 : 0, RW = infWaveMul();
   sfx('pop'); gainXp(Math.round(e.m.xp * LM.xp * (em ? 3 : 1) * RW.xp * boostMul(G.pd, 'x') * (G.st.xpMul || 1)));
   const gold = Math.round(randi(e.m.gold[0], e.m.gold[1]) * G.st.goldMul * LM.gold * (em ? 4 : 1) * RW.gold);

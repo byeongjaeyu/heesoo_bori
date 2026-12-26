@@ -17,12 +17,12 @@ export const ORDER = [
   'draw/monart', 'draw/boss1', 'draw/boss2', 'draw/boss3', 'draw/mob1', 'draw/mob2', 'draw/mob3', 'draw/mob4', 'draw/hee2', 'draw/costume', 'draw/coswear', 'draw/coswear2', 'draw/doll', 'draw/neon', 'draw/cartoon', 'draw/folk', 'draw/scenery', 'core/data', 'core/costume', 'core/chapter', 'play/chapter-flow',
   'chapters/ch1', 'chapters/ch2', 'chapters/ch3', 'chapters/ch4', 'chapters/ch5', 'chapters/ch6', 'chapters/ch7', 'chapters/ch8', 'chapters/ch9', 'chapters/ch10', 'chapters/dg1', 'chapters/dg2', 'chapters/dg3', 'chapters/dg4', 'chapters/dg5', 'chapters/dg6', 'chapters/dg7', 'chapters/dg8', 'chapters/dg9', 'chapters/dg10', 'chapters/sets', 'core/walk', 'chapters/walk9',
   'draw/deco', 'draw/world', 'draw/park', 'draw/town', 'draw/coast', 'draw/arena', 'core/refine', 'features/refine',
-  'core/state', 'core/boost', 'core/save', 'core/card', 'core/items', 'play/player', 'play/trait', 'play/skills', 'play/jobskill', 'play/jobform', 'play/borimode', 'play/bori', 'core/loop', 'core/hunt', 'core/loot', 'core/novice', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'core/coupon', 'play/zone', 'play/fx', 'play/trdemo',
+  'core/state', 'core/boost', 'core/save', 'core/card', 'core/items', 'play/player', 'play/trait', 'play/skills', 'play/jobskill', 'play/jobform', 'play/borimode', 'play/bori', 'core/loop', 'core/hunt', 'core/loot', 'core/hard', 'core/novice', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'core/coupon', 'play/zone', 'play/fx', 'play/trdemo',
   'core/job', 'core/trait', 'core/bori', 'core/duel', 'core/detail', 'features/job', 'features/trait', 'draw/render', 'draw/monmove', 'draw/jobfx', 'draw/ch9fx', 'draw/ch10fx', 'draw/cutprop',
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'features/jelly', 'ui/lobby', 'ui/lobbyact', 'features/forge', 'features/smith',
   'play/duel', 'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/steps', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/pay', 'features/coupon', 'features/card', 'features/loot', 'ui/itemcard', 'ui/gotshow', 'features/goal', 'features/notes', 'features/momq', 'features/dadq',
-  'play/tower', 'play/dbult', 'play/dboss', 'play/walk', 'net/plaza', 'ui/townmap', 'ui/hunt', 'ui/herocard', 'net/party', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
+  'play/tower', 'play/dbult', 'play/hardboss', 'play/dboss', 'play/hard', 'play/walk', 'net/plaza', 'ui/townmap', 'ui/hunt', 'ui/hard', 'ui/herocard', 'net/party', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
 
 export const BASE_URL = 'https://heesoo.online/';
 export const EDITIONS = {

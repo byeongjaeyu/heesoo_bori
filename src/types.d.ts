@@ -146,6 +146,8 @@ interface SaveData {
   tr?: Record<string, Record<string, number[]>>;
   /** 스킬 강화 { 직업: { 스킬: 레벨 } } (12/26, core/trait.js — 위 tr 은 하루 쓰고 안 씀) */
   skl?: Record<string, Record<string, number>>;
+  /** 하드 보스 { c: 보스마다 깬 횟수, t: 가장 빠른 초 } (core/hard.js) */
+  hard?: { c?: Record<string, number>, t?: Record<string, number> };
   hunt?: { z?: number, m?: string, k?: Record<string, number>, b?: Record<string, number> };
   infBest?: number;
   /** 출석: 마지막 출석일(todayKey), 누적 일수 */

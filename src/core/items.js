@@ -16,6 +16,7 @@ import { G } from './state.js';
 import { ILV_BONUS, ILV_NEED, sk } from './save.js';
 import { ENH_FX, brkMul, fateMul } from './enhance.js';
 import { awkLv, msGot, towerAura, towerBest } from './progress.js';
+import { hardAura } from './hard.js';
 import { jobApply, jobFeedOk, jobSigDef } from './job.js';
 import { walkApply, walkEst, walkOf } from './walk.js';
 import { gritApply } from './novice.js';
@@ -134,6 +135,8 @@ export function calcStats() {
     st.skillMul += m.skill || 0; st.aspd = (st.aspd || 0) + (m.aspd || 0); st.spd += m.spd || 0; st.goldMul *= 1 + (m.gold || 0); st.dropMul += m.drop || 0; st.xpMul += m.xp || 0; st.regen = (st.regen || 0) + (m.regen || 0); setBori += m.bori || 0; setCdr += m.cdr || 0; } } }
   // 탑의 기운: 보스 타워 10층마다 +1%
   { const ta = towerAura(pd); st.towerAura = ta; if (ta) { st.atk *= 1 + ta; st.def *= 1 + ta; st.hp = Math.round(st.hp * (1 + ta)); } }
+  // 하드 훈장: 하드 보스를 처음 깰 때마다 공격력·최대 HP +0.5% (core/hard.js)
+  { const ha = hardAura(pd); if (ha) { st.atk *= 1 + ha; st.hp = Math.round(st.hp * (1 + ha)); } }
   // 몬스터 카드: 모은 카드만큼 공격력 % (core/card.js)
   { const ca = cardAtk(pd); st.cardAtk = ca; st.atk *= 1 + ca; }
   // 각성 HP·MP: 1pt당 +0.5% (고정값보다 작으면 고정값), MP 는 스킬 쿨타임도 줄임

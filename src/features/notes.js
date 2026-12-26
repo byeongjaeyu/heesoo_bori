@@ -15,6 +15,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-26d', date: tt('features/notes.288'), items: [ // 12/26 하드 보스
+    ['hard', tt('features/notes.299'), tt('features/notes.300')],
+    ['medal', tt('features/notes.301'), tt('features/notes.302')],
+    ['boss', tt('features/notes.303'), tt('features/notes.304')]
+  ] },
   { v: '2026-12-26c', date: tt('features/notes.288'), items: [ // 12/26 강화 공방·한계 돌파 액션
     ['merge', tt('features/notes.295'), tt('features/notes.296')],
     ['gold', tt('features/notes.297'), tt('features/notes.298')]
@@ -243,7 +248,7 @@ export const NOTES = [
   ] }
 ];
 /** 줄 앞 픽셀 아이콘 (ICONS 키) */
-const NOTE_IC = { cup: 'jf_cup', rose: 'rose', star: 'toystar', card: 'mcard', gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords', song: 'sound', gold: 'coin', bone: 'tbone', jelly: 'jelly', batt: 'battery', town: 'house', tmap: 'townmap', hunt: 'squeaky', reg: 'stamp' };
+const NOTE_IC = { hard: 'fire', medal: 'trophy', cup: 'jf_cup', rose: 'rose', star: 'toystar', card: 'mcard', gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords', song: 'sound', gold: 'coin', bone: 'tbone', jelly: 'jelly', batt: 'battery', town: 'house', tmap: 'townmap', hunt: 'squeaky', reg: 'stamp' };
 const SEEN_KEY = 'hb_notes_seen';
 const seenV = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch (e) { return ''; } };
 const setSeen = () => { try { localStorage.setItem(SEEN_KEY, NOTES[0].v); } catch (e) { } };
