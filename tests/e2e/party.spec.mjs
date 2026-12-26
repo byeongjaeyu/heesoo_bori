@@ -106,3 +106,12 @@ test('파티 보스: 파티원으로 들어감 → 방장 보스 위치·체력 
   expect(await page.evaluate(() => G.dboss.party.host)).toBe('u-me');
   await page.waitForFunction(() => __sent.some(m => m.event === 'p' && m.payload.bhp > 0), null, { timeout: 3000 });
 });
+
+test('파티 보스 하드 (12/26): 보통 모집과 안 섞임 · 출발하면 모두 하드 보스 · 함께 깨면 훈장', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, { lv: 50, aw: 10, cleared: 2, boriJoined: true, dboss: { clr: { ev: 1 }, seen: { ev: 1 } } }); await toEvBossDoor(page);
+  await page.click('[data-db="m1"]'); await expect(page.locator('#dbossT')).toContainText('하드'); await page.click('[data-db="party"]'); await expect(page.locator('#dbossBody')).toContainText('하드 · '); expect(await page.evaluate(() => __chan.pres['u-me'][0].pq)).toBe('ev+h');
+  await page.evaluate(() => { __chan.pres['u-n'] = [{ u: 'u-n', n: '보통이', lv: 40, x: 300, y: 600, pq: 'ev', pqT: Date.now() + 1000 }]; __chan.emit('presence', 'sync'); }); await expect(page.locator('[data-db="pstart"]')).toBeDisabled(); await expect(page.locator('.ptlist')).not.toContainText('보통이');
+  await page.evaluate(() => { __chan.pres['u-h'] = [{ u: 'u-h', n: '하드이', lv: 50, x: 300, y: 600, pq: 'ev+h', pqT: Date.now() + 5000 }]; __chan.emit('presence', 'sync'); }); await expect(page.locator('.ptlist')).toContainText('하드이'); await page.click('[data-db="pstart"]');
+  expect((await sentOf(page, 'pgo'))[0].id).toBe('ev+h'); await page.waitForFunction(() => G.dboss && G.dboss.party && G.state === 'play' && G.boss, null, { timeout: 6000 }); expect(await page.evaluate(() => [G.boss.maxHp, G.boss.hard, G.pd.dboss.t.ev, G.dboss.party.m.length])).toEqual([3e8, 1, 1, 2]);
+  await page.evaluate(() => { G.boss.spawnT = 0; G.P.inv = 999; G.boss.hp = 5000; __chan.emit('broadcast', 'p', { u: 'u-h', x: 280, y: 400, h: 1, v: 6000 }); }); await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 8000 }); await expect(page.locator('#dbossResS')).toContainText('하드 훈장 1 / 51'); await expect(page.locator('#dbossResS')).toContainText('하드이'); await expect(page.locator('#dbossRes .btn').first()).toHaveText('하드 보스 목록');
+});
