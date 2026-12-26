@@ -1423,3 +1423,19 @@ body:is(.immWait,.immOn) :is(#toasts,#banner){visibility:hidden}
 .rpod .jtag{display:block;width:max-content;margin:0 auto 2px}.rrow em{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;white-space:normal;overflow-wrap:anywhere}.rrow .ttag,.rrow .jtag{margin:0}
 #hcBody .itst b{white-space:nowrap}
 .rpod em{text-align:center}
+/* 스킬 강화 (12/26, features/trait.js) */
+.lootseg em{font-style:normal;display:inline-block;min-width:18px;margin-left:6px;padding:1px 5px;border-radius:9px;background:#e8414f;color:#fff;font-size:11px;line-height:1.4}
+.trtop{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:11px 12px;margin-bottom:12px}.trtop p{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:#6b5563}
+.trt1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px}.trt1 b{font-size:22px;color:#e8414f;margin-left:3px}.trt1 small{font-size:12px;color:#7d6875}
+.trq{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #e0d2da;font-size:12px}.trq>span{color:#7d6875}.trq .btn{margin-left:auto}
+.trc{background:#fff;border:3px solid var(--ink);border-left:7px solid var(--tc);border-radius:12px;padding:10px 11px 12px;margin-bottom:11px}.trc.max{background:#fffbe8}
+.trh{display:flex;align-items:center;gap:9px;margin-bottom:9px}.trh img{flex:none;width:30px;height:30px;object-fit:contain;image-rendering:pixelated}.trh b{flex:1;min-width:0;font-size:15px}.trh em{font-style:normal;font-weight:bold;font-size:18px;color:var(--tc)}.trh em small{font-size:12px;color:#9a8590}
+.trp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.trb{font:inherit;color:#4a3540;display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:6px 4px;border:2px solid #dccfd6;border-radius:10px;background:#faf6f8;cursor:pointer;text-align:center}.trb small{font-size:11px;font-weight:bold;color:var(--tc)}.trb b{font-size:12.5px;line-height:1.25}
+.trb.on{background:var(--tc);border-color:var(--ink);color:#fff}.trb.on small{color:#fff;opacity:.9}
+.trg{display:flex;gap:3px;margin-top:10px}.trg i{flex:1;height:10px;border-radius:3px;background:#eadfe5}.trg i.on{background:var(--tc)}.trg i.sp{height:14px;margin-top:-4px;box-shadow:inset 0 0 0 2px rgba(43,27,36,.45)}
+.trn{margin:9px 0 0;font-size:12.5px;line-height:1.55;color:#4a3540}.trn span{display:block;color:#8a7280}.trn b{margin-right:3px}
+.trs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}.trs li{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.45;color:#8d7a85}.trs em{flex:none;font-style:normal;font-weight:bold;font-size:11px;padding:1px 6px;border-radius:8px;background:#eadfe5;color:#7d6875}.trs li.on{color:#3a2733}.trs li.on em{background:var(--tc);color:#fff}
+.trgo{display:flex;gap:7px;margin-top:11px}.trgo .btn{flex:1}.trgo .btn.wh{flex:0 0 74px}
+.trfoot{margin:2px 4px 4px;font-size:12px;line-height:1.5;color:#7d6875}
+.trtag{display:inline-block;font-size:11px;font-weight:bold;line-height:1.3;color:var(--tc)}.nm .trtag{margin-left:5px;padding:1px 6px;border-radius:8px;background:var(--tc);color:#fff}.hcsk small.trtag{color:var(--tc)}

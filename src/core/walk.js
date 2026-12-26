@@ -7,6 +7,7 @@ import { clamp, todayKey } from './util.js';
 import { ITEMS, MONS } from './data.js';
 import { DUNGEONS } from './chapter.js';
 import { G } from './state.js';
+import { trUsed } from './trait.js';
 import { tt } from '../sys/i18n.js';
 
 /** 산책 숫자 한 곳: 하루 횟수·구간 수·구간별 몰아낼 마리 수·몬스터 체력(내 초당 피해 × 초)·한 대 피해(최대 HP 비율) */
@@ -67,10 +68,11 @@ export function walkApply(st) {
 }
 /** 간식 없는 지금 내 초당 피해 어림 (한 마리에게: 기본 공격 + 배운 공격 스킬 + 보리) — 몬스터 체력 기준.
  *  계수는 자동 전투로 잰 값(12/22): 스킬을 다 배우면 공격력 × 5 × 스킬 위력 ÷ 쿨타임, 직업이 있으면(전용 스킬·직업 기술·진화) 그 2.6배. 실제 세이브 4개·Lv4~50 에서 ±20% 안 */
+const WK_TR = 0.01; // 스킬 강화 1점마다 스킬 피해가 이만큼 는다고 봄 (12/26 시뮬레이션)
 export function walkEst(st, pd) {
   const k = (id, n) => { const lv = (pd.skills || {})[id] || 0; return lv ? n * (0.3 + 0.7 * lv / 5) : 0; }, w = st.weapon || { mul: 1, rate: 2 }, cr = 1 + Math.min(1, st.crit) * (st.critMul - 1);
   const basic = w.mul * w.rate * (1 + 0.15 * ((pd.skills || {}).fist || 0)) * (st.rateMul || 1) * (1 + (st.aspd || 0));
-  const skill = (st.skillMul || 1) / (st.cdMul || 1) * (k('smash', 1) + k('nag', 1.2) + k('flash', 0.5) + k('menhera', 2.6)) * (pd.job ? 2.6 : 1);
+  const skill = (st.skillMul || 1) / (st.cdMul || 1) * (k('smash', 1) + k('nag', 1.2) + k('flash', 0.5) + k('menhera', 2.6)) * (pd.job ? 2.6 * (1 + WK_TR * trUsed(pd)) : 1);
   return Math.max(4, st.atk * ((basic + skill) * cr + (0.6 + k('bite', 0.8) + k('bark', 0.2) + k('zoomies', 0.3)) * (st.boriMul || 1)));
 }
 /** 처음 하는 사람은 조금 쉽게, 직업까지 있는 사람은 조금 맵게: n = 한꺼번에 나오는 수·몰아낼 수 배수, p = 한 대 피해 배수 */

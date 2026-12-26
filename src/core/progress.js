@@ -10,6 +10,7 @@ import { DUNGEONS, chClr } from './chapter.js';
 import { G } from './state.js';
 import { saveGame } from './save.js';
 import { calcStats } from './items.js';
+import { trPts } from './trait.js';
 import { tt } from '../sys/i18n.js';
 
 export const MAX_LV = 50;
@@ -25,6 +26,7 @@ function awkGain(x) {
   if (!n) return;
   calcStats(); if (G.P) G.fx.push({ k: 'lvl', x: G.P.x, y: G.P.y, t: 0, dur: 1.3 }); sfx('lvl'); // 로비 메뉴(심부름 탭)에선 G.P 없음
   emit('toast', tt('core/progress.1', { aw: pd.aw }), 'lvl'); emit('toast', tt('core/progress.2') + n + tt('core/progress.3'), 'sub');
+  if (trPts(pd) > trPts({ ...pd, aw: pd.aw - n })) emit('toast', tt('core/progress.13'), 'item r5'); // 각성 20단계마다 (core/trait.js)
   if (G.P) emit('bubble', G.P, choice([tt('core/progress.4'), tt('core/progress.5'), tt('core/progress.6')]), 1.2); saveGame();
 }
 export const awkLv = k => ((G.pd && G.pd.awp) || {})[k] || 0;

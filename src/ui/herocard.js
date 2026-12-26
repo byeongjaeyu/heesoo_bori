@@ -17,6 +17,7 @@ import { jobTag } from '../features/job.js';
 import { achTag } from '../features/achv.js';
 import { PV, SB, esc, sbInit } from '../net/pvp.js';
 import { fighterURL } from '../net/rank.js';
+import { trTag } from '../features/trait.js';
 import { tt } from '../sys/i18n.js';
 
 const HCARD = { u: '', row: /** @type {any} */ (null), sk: '', rows: /** @type {Record<string, any>} */ ({}) };
@@ -42,13 +43,13 @@ function hcSkill(D, job, id) {
   return { name: q.name, icon: q.icon, l, max: s.max, ev: !!X, txt: q.desc(l) };
 }
 function hcSkills(D, job) {
-  const J = job && JOBS[job], S = job && JOB_SK[job], L = Object.keys(D.sk).map(id => ({ id, who: SKILLS[id].who, ...hcSkill(D, job, id) }));
-  const X = S ? [{ id: 'jsk', who: 'h', name: S.sk, icon: J.icon, l: 0, max: 0, ev: false, txt: S.skTxt, tag: tt('ui/herocard.2') }, { id: 'jsys', who: 'h', name: S.sys, icon: J.icon, l: 0, max: 0, ev: false, txt: S.sysTxt, tag: tt('ui/herocard.3') }] : [];
+  const J = job && JOBS[job], S = job && JOB_SK[job], L = Object.keys(D.sk).map(id => ({ id, who: SKILLS[id].who, ...hcSkill(D, job, id), up: job ? trTag(job, id, D.t[id]) : null }));
+  const X = S ? [{ id: 'jsk', who: 'h', name: S.sk, icon: J.icon, l: 0, max: 0, ev: false, txt: S.skTxt, tag: tt('ui/herocard.2'), up: trTag(job, 'job', D.t.job) }, { id: 'jsys', who: 'h', name: S.sys, icon: J.icon, l: 0, max: 0, ev: false, txt: S.sysTxt, tag: tt('ui/herocard.3'), up: null }] : [];
   const all = [...L.filter(o => o.who === 'h'), ...X, ...(D.bori ? L.filter(o => o.who === 'b') : [])], sel = all.find(o => o.id === HCARD.sk);
   const head = J ? `<div class="hcjob" style="--jc:${J.color}"><img src="${iconURL('sk_' + J.icon, ICONS[J.icon])}" alt=""><div><b>${J.full}</b><small>${J.flavor}</small></div></div>` : tt('ui/herocard.4');
   if (!all.length) return head + tt('ui/herocard.5');
-  const cell = o => `<button class="${o.id === HCARD.sk ? 'on ' : ''}${o.who === 'b' ? 'bo' : ''}" data-hc="sk" data-v="${o.id}"><img src="${iconURL('sk_' + o.icon, ICONS[o.icon])}" alt=""><span><b>${o.name}</b><small>${o.max ? `Lv.${o.l}${o.l >= o.max ? ' MAX' : ''}${o.ev ? tt('ui/herocard.6') : ''}` : /** @type {any} */ (o).tag}</small></span></button>`;
-  const L2 = all.map(cell); if (sel) L2.splice(Math.min(L2.length, (all.indexOf(sel) | 1) + 1), 0, `<p class="hcsd"><b>${sel.name}</b> ${sel.txt}</p>`); // 설명은 누른 칸 바로 아래 줄에
+  const cell = o => `<button class="${o.id === HCARD.sk ? 'on ' : ''}${o.who === 'b' ? 'bo' : ''}" data-hc="sk" data-v="${o.id}"><img src="${iconURL('sk_' + o.icon, ICONS[o.icon])}" alt=""><span><b>${o.name}</b><small>${o.max ? `Lv.${o.l}${o.l >= o.max ? ' MAX' : ''}${o.ev ? tt('ui/herocard.6') : ''}` : /** @type {any} */ (o).tag}</small>${o.up ? `<small class="trtag" style="--tc:${o.up.col}">${o.up.t}</small>` : ''}</span></button>`;
+  const L2 = all.map(cell); if (sel) L2.splice(Math.min(L2.length, (all.indexOf(sel) | 1) + 1), 0, `<p class="hcsd"><b>${sel.name}</b> ${sel.txt}${sel.up ? `<br><b style="color:${sel.up.col}">${sel.up.t}</b> ${sel.up.d}` : ''}</p>`); // 설명은 누른 칸 바로 아래 줄에
   return head + `<div class="hcsk">${L2.join('')}</div>` + (sel ? '' : tt('ui/herocard.7'));
 }
 function hcRec(D, f) {

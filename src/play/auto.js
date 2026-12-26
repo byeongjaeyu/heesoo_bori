@@ -13,6 +13,7 @@ import { trySkill } from './skills.js';
 import { eatFood, pickQuickFood, POT_EMERG, potBest, potHp } from './food.js';
 import { boriFeeds } from './bori.js';
 import { toast } from '../ui/dialog.js';
+import { skMp } from '../core/trait.js';
 import { tt } from '../sys/i18n.js';
 import { jobAutoWant, tryJob } from './jobskill.js';
 import { skEvo } from '../core/chapter.js';
@@ -56,10 +57,10 @@ function towardMid(P, v) {
   const m = Math.hypot(x, y) || 1; return [x / m, y / m];
 }
 /** 근접 스킬(스매싱·집에 갈래)을 지금 쓸 수 있는지 — 던지는 무기 자동사냥이 붙을지 정할 때 */
-function autoMeleeReady(P) { for (const id of ['smash', 'flash']) { const lv = sk(id), S = SKILLS[id], F = jobForm(G.pd, id); if (F && F.reach >= 70) continue; // 커리어우먼 도장·퇴근처럼 멀리서 쓰는 직업 스킬은 안 붙어도 됨
-    if (lv && (P.cds[id] || 0) <= 0 && P.mp >= S.mp + 10 && P.castT <= 0) return true; } return false; }
+function autoMeleeReady(P) { for (const id of ['smash', 'flash']) { const lv = sk(id), F = jobForm(G.pd, id); if (F && F.reach >= 70) continue; // 커리어우먼 도장·퇴근처럼 멀리서 쓰는 직업 스킬은 안 붙어도 됨
+    if (lv && (P.cds[id] || 0) <= 0 && P.mp >= skMp(G.pd, id) + 10 && P.castT <= 0) return true; } return false; }
 function autoSkills(P, tgt, d) {
-  const ok = id => { const lv = sk(id), S = SKILLS[id]; return lv && (P.cds[id] || 0) <= 0 && P.mp >= S.mp && P.castT <= 0; };
+  const ok = id => { const lv = sk(id); return lv && (P.cds[id] || 0) <= 0 && P.mp >= skMp(G.pd, id) && P.castT <= 0; };
   const near = r => G.enemies.filter(e => !e.dead && e.spawnT <= 0 && Math.hypot(e.x - P.x, e.y - P.y) < r).length;
   const bossNear = G.boss && !G.boss.dead && Math.hypot(G.boss.x - P.x, G.boss.y - P.y) < 150;
   if (ok('menhera') && (bossNear || near(160) >= 8)) return trySkill('menhera');

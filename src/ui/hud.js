@@ -2,6 +2,7 @@
 // ---------- HUD ----------
 
 
+import { skCd, skMp, trLeft } from '../core/trait.js';
 import { boostLeft } from '../core/boost.js';
 import { boostTime } from '../features/jelly.js';
 import { photoN10 } from '../chapters/ch10.js';
@@ -77,15 +78,15 @@ export function updateHUD() {
   hset('bossOn', v => HE.bossBar.hidden = !v, !!b);
   hset('bossDone', v => HE.bossBar.classList.toggle('done', v), !!(b && b.raidDone));
   if (b) { hset('bossName', v => HE.bossName.textContent = v, b.m.name); hset('bossF', v => HE.bossF.style.width = v + '%', Math.round(Math.max(0, b.hp) / b.maxHp * 1000) / 10); }
-  hset('badge', v => { HE.badge.hidden = !v; HE.badge.textContent = v; }, pd.sp > 0 ? String(pd.sp) : (pd.newItem || pd.newBori ? 'N' : ''));
+  hset('badge', v => { HE.badge.hidden = !v; HE.badge.textContent = v; }, pd.sp > 0 ? String(pd.sp) : (pd.newItem || pd.newBori ? 'N' : trLeft(pd) > 0 ? '!' : ''));
   hset('bori', v => HE.boriHud.hidden = !v, !!pd.boriJoined && !G.pvp && !!G.bori); // 5장(어린 시절)엔 보리 없음
-  const gn = gritN(pd), bt = (gn ? [tt('ui/hud.28', { n: gn })] : []).concat(Object.values(P.buffs || {}).map(b => tt('ui/hud.18', { name: b.name, v1: Math.ceil(b.t) }))).join(' · ');
+  const gn = gritN(pd), bt = (gn ? [tt('ui/hud.28', { n: gn })] : []).concat(Object.values(P.buffs || {}).filter(b => !b.hide).map(b => tt('ui/hud.18', { name: b.name, v1: Math.ceil(b.t) }))).join(' · ');
   hset('buff', v => { const el = $('#buffHud'); el.hidden = !v; el.textContent = v; }, bt);
   boostHud(pd);
   const nov = novice(); // 처음 1장: 아직 레벨이 안 되는 스킬 버튼은 숨김
   for (const [id, bid] of SKBTN) {
-    const S = SKILLS[id], lv = sk(id), cd = Math.max(0, P.cds[id] || 0), tot = lv ? S.cd(lv) * ((G.st && G.st.cdMul) || 1) : 1;
-    const locked = !lv, nomp = !!lv && P.mp < S.mp, ready = id === 'menhera' && lv && cd <= 0 && !nomp;
+    const S = SKILLS[id], lv = sk(id), cd = Math.max(0, P.cds[id] || 0), tot = lv ? skCd(pd, id, lv) : 1;
+    const locked = !lv, nomp = !!lv && P.mp < skMp(pd, id), ready = id === 'menhera' && lv && cd <= 0 && !nomp;
     hset(bid + 'c', v => $('#' + bid).className = v, 'sk' + (locked ? ' locked' + (pd.lv < S.req || (nov && !pd.guide) ? (nov ? ' soon' : '') : pd.sp > 0 ? ' can' : '') : '') + (nomp ? ' nomp' : '') + (ready ? ' ready' : '') + ((jobForm(pd, id) ? skEvoOpen(pd, id) : skEvo(pd, id)) ? ' evo' : '') + (jobForm(pd, id) ? ' jf' : ''));
     hset(bid + 'l', v => $('#' + bid + ' .lock').textContent = v, locked ? (pd.lv < S.req ? 'Lv' + S.req : tt('ui/hud.19')) : '');
     hset(bid + 'd', v => $('#' + bid + ' .cd').style.setProperty('--cd', v), Math.round(cd / tot * 50) / 50);
@@ -93,10 +94,10 @@ export function updateHUD() {
   }
   { // 직업 전용 스킬 버튼 (Lv50 전직 후, 광장 제외)
     const j = jobOf(pd), show = !!j && !G.plaza && !boriNow(); hset('jobShow', v => $('#bJob').hidden = !v, show);
-    if (show) { const S = JOB_SK[j], cd = Math.max(0, P.cds.job || 0), nomp = P.mp < S.mp;
+    if (show) { const cd = Math.max(0, P.cds.job || 0), nomp = P.mp < skMp(pd, 'job');
       hset('jobId', v => { const b = $('#bJob'); b.style.setProperty('--jc', JOBS[v].color); $('#bJob img').src = iconURL('jb_' + v, ICONS[JOBS[v].icon]); $('#bJob small').textContent = JOB_SK[v].short; }, j);
       hset('jobc', v => $('#bJob').className = v, 'sk' + (nomp ? ' nomp' : ''));
-      hset('jobd', v => $('#bJob .cd').style.setProperty('--cd', v), Math.round(cd / S.cd * 50) / 50);
+      hset('jobd', v => $('#bJob .cd').style.setProperty('--cd', v), Math.round(cd / skCd(pd, 'job') * 50) / 50);
       hset('jobt', v => $('#bJob .cdT').textContent = v, cd > 0 ? String(Math.ceil(cd)) : ''); }
   }
   { const pd2 = G.pd, on = buddyActive(pd2); hset('buddyShow', v => $('#bBuddy').hidden = !v, !G.pvp && !G.walk && !FORCE_EASY); hset('buddyCls', v => $('#bBuddy').className = v, 'food buddyb' + (on ? ' on' : '') + (!on && buddyUsedToday(pd2) ? ' empty' : '')); hset('buddyT', v => $('#bBuddy span').textContent = v, on ? buddyLeftTxt(pd2.buddy.left) : buddyUsedToday(pd2) ? tt('ui/hud.20') : tt('ui/hud.21')); }

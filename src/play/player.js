@@ -17,6 +17,8 @@ import { playerDie } from './zone.js';
 import { JOB_BAL, jobTick } from '../core/job.js';
 import { toast } from '../ui/dialog.js';
 import { raidHit } from '../net/raid.js';
+import { TR_SP } from '../core/trait.js';
+import { trCut, trHit, trMul, trNow, trSet } from './trait.js';
 import { tt } from '../sys/i18n.js';
 import { jobAbsorb, jobCdRate, jobOnHit, jobRate, jobSpd, mindMul } from './jobskill.js';
 import { boriNow, skEvo, skEvo2 } from '../core/chapter.js';
@@ -119,8 +121,9 @@ export function dealDamage(e, raw, o) {
   const crit = !o.noCrit && Math.random() < G.st.crit + (o.critAdd || 0);
   let dmg = o.trueDmg ? raw : Math.max(raw * 0.2, raw - e.def * 0.5);
   if (e.boss || (G.walk && e.elite)) dmg *= G.st.bossMul || 1;
+  const T = o.trn ? null : trNow(); dmg *= trMul(e, T); // 스킬 강화 (12/26, play/trait.js)
   if (G.st.stunDmg && !o.link) dmg *= mindMul(e); // 멘헤라: 기절한 적·전염이 걸린 외톨이 보스에게 더 아프게
-  dmg *= rand(0.9, 1.1); if (crit) dmg *= G.st.critMul; dmg = Math.max(1, Math.round(dmg));
+  dmg *= rand(0.9, 1.1); if (crit) dmg *= G.st.critMul * (T && T.sp.critd ? 1 + TR_SP.critd : 1); dmg = Math.max(1, Math.round(dmg));
   e.hp -= dmg; if (e.hpMin && e.hp < e.hpMin) e.hp = e.hpMin; e.flash = 0.12; if (e.raid) raidHit(e, dmg); partyHit(e, dmg);
   if (o.kb && !e.boss) { e.kbx += Math.cos(o.ang) * o.kb; e.kby += Math.sin(o.ang) * o.kb; }
   if (o.stun) e.stun = Math.max(e.stun, stunFor(e, o.stun));
@@ -131,7 +134,8 @@ export function dealDamage(e, raw, o) {
   burst(e.x, e.y - e.h / 2, e.col, crit ? 7 : 3);
   if (crit) sfx('crit'); else sfx('hit');
   if (e.hp <= 0) killEnemy(e);
-  jobOnHit(e, dmg, o); // 직업 전용 시스템 (버그 스택·결재 도장·응원 콤보·손맛)
+  if (T) trHit(e, dmg, T);
+  const kT = trSet(null); jobOnHit(e, dmg, o, T); trSet(kT); // 직업 전용 시스템 (버그 스택·결재 도장·응원 콤보·손맛)
   return dmg;
 }
 
@@ -143,6 +147,7 @@ export function hurtPlayer(raw, src) {
   if (src && src.hpFrac) dmg = Math.max(1, Math.round(G.st.hp * src.hpFrac)); // 12/21 보스 던전 필살기(play/dbult.js): 최대 HP × 비율 그대로 (50%·99%)
   if (src && (src.pct || src.hpFrac) && G.st.bossCut) dmg = Math.max(1, Math.round(dmg * G.st.bossCut)); // 새신부: 보스 퍼센트·필살기 피해 -25% (HP·방어로 못 막는 피해라서)
   if (G.st.taken) dmg = Math.max(1, Math.round(dmg * G.st.taken)); // 산책 간식 (떡꼬치·고구마)
+  { const c = trCut(); if (c < 1) dmg = Math.max(1, Math.round(dmg * c)); } // 스킬 강화 「든든하게」
   dmg = boriAbsorb(jobAbsorb(dmg)); if (dmg <= 0) { P.inv = 0.4; return; } // 새신부 서약 보호막
   P.hp -= dmg; P.inv = 0.5; P.flash = 0.15;
   addText(P.x, P.y - 24, dmg, 'hurt'); G.shake = Math.max(G.shake, 3); sfx('hurt');

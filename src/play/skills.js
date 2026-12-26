@@ -11,6 +11,8 @@ import { calcStats } from '../core/items.js';
 import { bubble, burst, collide, dealDamage, dirOf, nearestEnemy, word } from './player.js';
 import { toast } from '../ui/dialog.js';
 import { guideEv } from '../features/guide.js';
+import { skCd, skMp, trMods } from '../core/trait.js';
+import { trAfter, trCast } from './trait.js';
 import { tt } from '../sys/i18n.js';
 import { skEvo, skEvoOpen } from '../core/chapter.js';
 import { JF_COL, jobForm } from '../core/job.js';
@@ -29,15 +31,17 @@ export function trySkill(id) {
   if (!lv && learnNow(id)) return;
   if (!lv) { toast(tt('play/skills.1', { name: (jobForm(G.pd, id) || S).name }), 'warn'); sfx('warn'); return; }
   if ((P.cds[id] || 0) > 0) return;
-  if (P.mp < S.mp) { toast(tt('play/skills.2'), 'warn'); sfx('warn'); return; }
-  P.mp -= S.mp; P.cds[id] = S.cd(lv) * ((G.st && G.st.cdMul) || 1); P.idleT = 0;
+  const mp = skMp(G.pd, id), T = trMods(G.pd, id); // 스킬 강화 (12/26, core/trait.js)
+  if (P.mp < mp) { toast(tt('play/skills.2'), 'warn'); sfx('warn'); return; }
+  P.mp -= mp; P.cds[id] = skCd(G.pd, id, lv); P.idleT = 0;
   const keepAtk = G.st.atk, form = jobForm(G.pd, id), ev = skEvoOpen(G.pd, id); G.st.atk = Math.round(keepAtk * (G.st.skillMul || 1));
   try {
     if (form && form.bori) { if (id === 'menhera') { CAST.menhera(lv); boriUltStart(ev); } else boriCast(id, lv, ev); } // 9장 마지막: 보리 기술 (play/borimode.js)
-    else if (form && id === 'menhera') { CAST.menhera(lv); jobUltStart(ev); } // 직업 필살기 (12/22, play/jobform.js)
-    else if (form) jobFormCast(id, lv, ev);
+    else if (form && id === 'menhera') { CAST.menhera(lv); jobUltStart(ev, T); } // 직업 필살기 (12/22, play/jobform.js)
+    else if (form) trCast(T, () => jobFormCast(id, lv, ev, T));
     else (skEvo(G.pd, id) && EVO_CAST[id] ? EVO_CAST[id] : CAST[id])(lv);
   } finally { G.st.atk = keepAtk; }
+  if (form && !form.bori) trAfter(T, id, id === 'menhera' ? null : (k, T2) => { const a = G.st.atk; G.st.atk = Math.round(a * (G.st.skillMul || 1) * k); try { jobFormCast(id, lv, ev, T2); } finally { G.st.atk = a; } });
   guideEv('skill:' + id);
 }
 /** 가까운 적 쪽으로 몸을 돌리고 그 각도 */
