@@ -63,7 +63,7 @@ export function huntWin(c = 0) {
 }
 export function huntBoot() {
   if (FORCE_EASY) return; const w = document.createElement('div'); w.id = 'hunt'; w.className = 'ovl'; w.hidden = true;
-  w.innerHTML = `<div class="panel hpanel"><div class="mhead rkhead"><b>${tt('ui/hunt.9')}</b><button class="btn wh" data-hunt="x">${tt('ui/townmap.4')}</button></div><div id="huntBody"></div></div>`; document.body.appendChild(w);
+  w.innerHTML = `<div class="panel hpanel"><div class="mhead rkhead"><b>${tt('ui/hunt.9')}</b><button class="xbtn" data-hunt="x" aria-label="${tt('ui/townmap.4')}">✕</button></div><div id="huntBody"></div></div>`; document.body.appendChild(w);
   w.addEventListener('click', e => {
     const q = /** @type {HTMLElement} */ (e.target).closest('[data-hunt]'), k = q && q.getAttribute('data-hunt'), v = q && q.getAttribute('data-v'); if (e.target === w || k === 'x') { w.hidden = true; sfx('select'); return; } if (!k) return; audioInit();
     if (k === 'ch') { HW.c = Number(v); sfx('select'); huntRender(); } else if (k === 'm') { HW.m = String(v); sfx('select'); const y = $('#huntBody').scrollTop; huntRender(); $('#huntBody').scrollTop = y; }

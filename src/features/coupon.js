@@ -39,7 +39,7 @@ const cpnPd = () => G.pd || loadGame();
 function cpnDom() {
   if ($('#cpn')) return;
   const d = document.createElement('div'); d.id = 'cpn'; d.className = 'ovl'; d.hidden = true;
-  d.innerHTML = `<div class="panel cpnpanel"><div class="mhead rkhead"><b>${tt('features/coupon.1')}</b><button class="btn wh" data-cpn="close">${tt('features/coupon.2')}</button></div><div id="cpnBody"></div></div>`;
+  d.innerHTML = `<div class="panel cpnpanel"><div class="mhead rkhead"><b>${tt('features/coupon.1')}</b><button class="xbtn" data-cpn="close" aria-label="${tt('features/coupon.2')}">✕</button></div><div id="cpnBody"></div></div>`;
   document.body.appendChild(d);
   d.addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-cpn]'); if (!b) return; if (b.getAttribute('data-cpn') === 'close') cpnClose(); else cpnUse($('#cpnIn').value); });
   d.addEventListener('keydown', e => { if (/** @type {KeyboardEvent} */ (e).key === 'Enter' && $('#cpnIn')) cpnUse($('#cpnIn').value); });

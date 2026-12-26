@@ -242,7 +242,12 @@ function seasonGotOpen(rank, items) {
   seasonModalShow(); sfx('lvl');
 }
 let SM_PAUSED = false;
-export function seasonModalShow() { if (G.state === 'play') { G.state = 'menu'; SM_PAUSED = true; INP.atk = false; } $('#seasonModal').hidden = false; }
+/** 열어 본 표(시즌·회차·레이드 보상)는 제목을 위 띠로 옮기고 X 만, 받은 보상(.sgot)은 아래 「확인」도 늘 보이게 */
+export function seasonModalShow() {
+  const b = $('#seasonModalBody'), h = b.querySelector('h2'), got = !!b.querySelector('.sgot');
+  $('#seasonModalT').innerHTML = got || !h ? tt('net/rank.70') : h.innerHTML; if (!got && h) h.remove(); $('#seasonModalF').hidden = !got;
+  if (G.state === 'play') { G.state = 'menu'; SM_PAUSED = true; INP.atk = false; } $('#seasonModal').hidden = false; b.scrollTop = 0;
+}
 let SM_NEXT = /** @type {null|(() => void)} */ (null);
 export function setSmNext(f) { SM_NEXT = f; }
 function seasonModalClose() { $('#seasonModal').hidden = true; if (SM_NEXT) { const f = SM_NEXT; SM_NEXT = null; setTimeout(f, 80); } if (SM_PAUSED && G.state === 'menu' && $('#menu').hidden) G.state = 'play'; SM_PAUSED = false; }

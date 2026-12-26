@@ -14,6 +14,13 @@ export function toast(msg, cls) {
   while (box.children.length > 4) box.firstChild.remove();
   setTimeout(() => el.classList.add('out'), 2300); setTimeout(() => el.remove(), 2800);
 }
+/** PC Esc = 맨 위에 떠 있는 창의 X (확인 창은 「취소」). 재련·강화 공방은 Esc 를 따로 씀 */
+export function closeKey(e) {
+  if (e.key !== 'Escape') return; const c = $('#confirm'); if (c && !c.hidden) { e.preventDefault(); e.stopImmediatePropagation(); $('#cfNo').click(); return; }
+  const at = x => { const w = x.closest('.ovl,#forge,#smith,#cpk'); return w ? [+getComputedStyle(w).zIndex || 0, w.id] : [0, '']; };
+  const L = [...document.querySelectorAll('.xbtn')].filter(x => /** @type {HTMLElement} */ (x).offsetParent).map(x => [x, ...at(x)]).sort((a, b) => b[1] - a[1]); if (!L.length || L[0][2] === 'forge' || L[0][2] === 'smith') return;
+  e.preventDefault(); e.stopImmediatePropagation(); L[0][0].click();
+}
 let bannerTO = null;
 export function banner(sub, main, cls) { const b = $('#banner'); b.hidden = true; void b.offsetWidth; b.className = cls || ''; b.querySelector('small').textContent = sub; b.querySelector('b').textContent = main; b.hidden = false; clearTimeout(bannerTO); bannerTO = setTimeout(() => b.hidden = true, 2700); }
 export function fadeTo(cb, label) { const f = $('#fade'); f.textContent = label || ''; f.classList.add('on'); setTimeout(() => { try { cb(); } catch (e) { console.error(e); } setTimeout(() => f.classList.remove('on'), 200); }, 500); }

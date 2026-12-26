@@ -125,14 +125,14 @@ export function accGateShow() {
 /** 창 그리기: save = 지금 희수 저장(연결), 아니면 로그인해서 불러오기 */
 function accBoxShow(save) {
   const P = ACC.prov || [], here = loadGame();
-  $('#accGate h2').textContent = save ? tt('net/account.23') : tt('net/account.24');
+  $('#agT').textContent = save ? tt('net/account.23') : tt('net/account.24');
   $('#agMsg').innerHTML = save ? tt('net/account.21', { lv: here ? here.lv : 1 }) : tt('net/account.22');
   $('#agBtns').innerHTML = P.map(p => `<button class="btn wh acc-${p}" data-acc="${save ? 'link' : 'login'}:${p}">${save ? tt('net/account.25', { v1: ACC_NAME[p] }) : tt('net/account.8', { v1: ACC_NAME[p] })}</button>`).join('')
-    + `<button class="aglater" id="agSkip" data-acc="skip">${save ? tt('net/account.37') : tt('net/account.26')}</button>`;
+    + (save ? `<button class="aglater" id="agSkip" data-acc="skip">${tt('net/account.37')}</button>` : ''); $('#agX').onclick = () => accSkip(save);
   $('#agBtns').querySelectorAll('[data-acc]').forEach(b => { /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); const [op, p] = String(/** @type {HTMLElement} */ (b).dataset.acc).split(':'); op === 'skip' ? accSkip(save) : op === 'link' ? accLink(p) : accLogin(p); }; });
   $('#agErr').textContent = ''; $('#accGate').hidden = false;
 }
-/** 「나중에 할게요」·「닫기」 */
+/** 「나중에 할게요」·X */
 function accSkip(save) {
   $('#accGate').hidden = true;
   if (save) { try { localStorage.setItem(ACC_ASK, String(Date.now())); } catch (e) { } toast(tt('net/account.38'), 'sub'); }

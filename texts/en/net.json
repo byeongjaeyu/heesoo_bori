@@ -23,7 +23,6 @@
  "net/account.23": "Save your progress?",
  "net/account.24": "Log In",
  "net/account.25": "Save with {v1}",
- "net/account.26": "Close",
  "net/account.27": "Loaded progress from another device",
  "net/account.28": "Loaded the Heesu on your logged-in account! Welcome back",
  "net/account.29": "{v1} account linked! You can now log in and continue on other devices",
@@ -152,7 +151,7 @@
  "net/board.13": "m ago",
  "net/board.14": "h ago",
  "net/board.15": "d ago",
- "net/board.16": "<div class=\"panel rdpanel bdpanel\"><div class=\"mhead rkhead\"><b>Beta Board</b><button class=\"btn wh\" data-bd=\"close\">Close</button></div>",
+ "net/board.16": "<div class=\"panel rdpanel bdpanel\"><div class=\"mhead rkhead\"><b>Beta Board</b><button class=\"xbtn\" data-bd=\"close\" aria-label=\"Close\">✕</button></div>",
  "net/board.17": "All",
  "net/board.18": "Mine",
  "net/board.19": "<p class=\"bdnote\">Loading…</p>",
@@ -544,5 +543,6 @@
  "net/xchg.63": "<div class=\"xcsec\"><div class=\"xcst\">You want · <b>{v1}</b> <small>Lv.{lv}</small></div><div class=\"xcitems\">{v2}</div>",
  "net/xchg.64": "<div class=\"xcsec\"><div class=\"xcst\">You give</div><div class=\"xcitems\">{v1}</div>",
  "net/xchg.65": "Trade with {who}?\nYou get: {v1}\nYou give: {v2}",
- "net/xchg.66": "Destiny gear can't be traded"
+ "net/xchg.66": "Destiny gear can't be traded",
+ "net/rank.70": "Rewards received"
 }

@@ -144,7 +144,7 @@ test('PvP 시즌: 랭킹 PvP 탭에 남은 시간·지난 시즌 TOP·내 기록
   await expect(page.locator('#seasonModal .srw').first()).toContainText('150개');
   await expect(page.locator('#seasonModal .srw').first()).toContainText('300만G');
   await expect(page.locator('#seasonModal .srw').first()).toContainText('3시간');
-  await page.click('#seasonModal .btn');
+  await page.click('#seasonModal .xbtn'); // 보상표는 오른쪽 위 X (12/26)
   await expect(page.locator('#seasonModal')).toBeHidden();
 });
 
@@ -447,7 +447,7 @@ test('재련·교환소: 장비 탭에서 재련, 배달앱에서 강화석 교�
   await page.evaluate(() => openMenu('equip'));
   await page.click('[data-m="enhMode"][data-v="h:ref"]');
   await page.click('[data-m="refine"]');
-  await page.waitForFunction(() => FORGE.st === 'done', null, { timeout: 15000 }); await page.evaluate(() => { FORGE.guard = 0; }); await page.click('#forge [data-fg="end"]'); // 재련 공방 (12/22)
+  await page.waitForFunction(() => FORGE.st === 'done', null, { timeout: 15000 }); await page.evaluate(() => { FORGE.guard = 0; }); await page.click('#forge [data-fg="x"]'); // 재련 공방 (12/22)
   await expect(page.locator('.refc .refl:not(.none)')).toHaveCount(3);
   await page.evaluate(() => { G.pd.ach = Object.fromEntries(ACH.map(a => [a.id, 1])); saveGame(); }); // 업적 보상이 끼어들지 않게
   await page.click('#tabs [data-g="shop"]'); await page.click('#tabs [data-v="shop"]');
@@ -747,12 +747,12 @@ test('첫 화면: 처음 온 희수는 창 없이 바로 시작 · 「하던 희
   expect(g[0]).toBeGreaterThanOrEqual(8); expect(g[1]).toBeGreaterThanOrEqual(8); expect(g[2]).toBeGreaterThanOrEqual(36);
   await page.screenshot({ path: 'test-results/shots/login-first.png' });
   await page.click('#tLogin');
-  await expect(page.locator('#accGate')).toBeVisible(); await expect(page.locator('#accGate h2')).toHaveText('로그인');
+  await expect(page.locator('#accGate')).toBeVisible(); await expect(page.locator('#agT')).toHaveText('로그인');
   await expect(page.locator('#agBtns .btn')).toHaveText(['구글로 로그인', '카카오로 로그인']);
-  const pad = await page.evaluate(() => { const b = document.querySelector('#accGate .dbox').getBoundingClientRect(), s = document.querySelector('#agBtns .btn').getBoundingClientRect(), l = document.querySelector('#agSkip').getBoundingClientRect(); return [s.left - b.left, b.right - s.right, b.bottom - l.bottom]; });
+  const pad = await page.evaluate(() => { const b = document.querySelector('#accGate .dbox').getBoundingClientRect(), s = document.querySelector('#agBtns .btn').getBoundingClientRect(), l = document.querySelector('#agMsg').getBoundingClientRect(); return [s.left - b.left, b.right - s.right, b.bottom - l.bottom]; });
   expect(pad[0]).toBeGreaterThanOrEqual(10); expect(pad[1]).toBeGreaterThanOrEqual(10); expect(pad[2]).toBeGreaterThanOrEqual(6);
   await page.screenshot({ path: 'test-results/shots/login-box.png' });
-  await page.locator('#agSkip', { hasText: '닫기' }).click(); await expect(page.locator('#accGate')).toBeHidden();
+  await page.click('#agX'); await expect(page.locator('#accGate')).toBeHidden();
   // 로그인했는데 하던 희수가 없으면 그 계정으로 새로 시작 (창 없음)
   await page.evaluate(async () => { __user = { id: 'u-me', identities: [{ provider: 'google' }] }; localStorage.setItem(ACC_KEY, JSON.stringify({ op: 'login', p: 'google' })); await accBoot(); });
   await expect(page.locator('.toast', { hasText: '새로 시작해요! 기록은 구글 계정에' })).toBeVisible();

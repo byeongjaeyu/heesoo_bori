@@ -16,7 +16,7 @@ test('광장 희수 엄마: 가까이 가면 말 걸기 → 인사 보상 → �
   await page.click('#momTalk');
   await expect(page.locator('#momq')).toBeVisible();
   // 여백: 헤더 아래·좌우
-  const gap = await page.evaluate(() => { const b = document.querySelector('.momqbox').getBoundingClientRect(), h = document.querySelector('.momqbox h2').getBoundingClientRect(), s = document.querySelector('.mqsay').getBoundingClientRect(); return [s.top - h.bottom, s.left - b.left, b.right - s.right]; });
+  const gap = await page.evaluate(() => { const b = document.querySelector('.momqbox').getBoundingClientRect(), h = document.querySelector('.momqbox .mhead').getBoundingClientRect(), s = document.querySelector('.mqsay').getBoundingClientRect(); return [s.top - h.bottom, s.left - b.left, b.right - s.right]; });
   expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
   await page.screenshot({ path: 'test-results/shots/momq.png' });
   // 0번: 인사 → 바로 받기 (강정 5개 + 경험치)

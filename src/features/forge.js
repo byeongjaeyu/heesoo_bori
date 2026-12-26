@@ -95,14 +95,15 @@ function footHtml() {
   // 결과: 「한 번씩 | 자동」을 고르고 그 방식으로 이어서 (12/22 사용자 「이제 무조건 자동제련이고 한 번씩은 못해?」 — 자동으로 열면 한 번만 굴릴 길이 없었음)
   const n = refAim(pd).n.toLocaleString(), A = F.auto, sub = x => A ? per(x) : one(x), stuck = A && openHit();
   const seg = tt('features/forge.44', { v1: A ? '' : 'on', v2: A ? 'on' : '', n });
-  const go = b('again', best ? '' : 'pk', best ? tt('features/forge.23') : A ? tt('features/forge.45') : tt('features/forge.46'), sub(c)), end = tt('features/forge.47');
-  if (best && !can) return `${seg}<div>${b('end', 'pk', tt('features/forge.20'), tt('features/forge.18'))}${stuck ? '' : go}</div>`;
-  return `${seg}<div>${can ? b('lockgo', 'pk', A ? tt('features/forge.48') : tt('features/forge.49'), sub(c1)) : ''}${stuck ? '' : go}</div>${end}`;
+  const go = b('again', best ? '' : 'pk', best ? tt('features/forge.23') : A ? tt('features/forge.45') : tt('features/forge.46'), sub(c));
+  if (best && !can) return `${seg}<div>${b('end', 'pk', tt('features/forge.18'))}${stuck ? '' : go}</div>`;
+  return `${seg}<div>${can ? b('lockgo', 'pk', A ? tt('features/forge.48') : tt('features/forge.49'), sub(c1)) : ''}${stuck ? '' : go}</div>`;
 }
 
 // ---------- 누르기 ----------
 function forgeClick(k, v) {
-  const F = FORGE; if (!F.on || F.T < F.guard) return; // 막 멈춘 자리에 버튼이 생겨 잘못 눌리는 것 막기
+  const F = FORGE; if (!F.on) return; if (k === 'x') { if (F.run && F.st !== 'done') refCommit(); sfx('select'); forgeEnd(); return; } // X 는 언제나 (굴린 만큼 저장하고 닫음)
+  if (F.T < F.guard) return; // 막 멈춘 자리에 버튼이 생겨 잘못 눌리는 것 막기
   if (k === 'stop') { F.say = tt('features/forge.25'); forgeReveal(); forgeSkip(); return; } // 직접 멈춘 줄은 이미 본 것이라 바로
   if (k === 'fast') { const R = F.run; while (R && !R.over) { if (!forgeRoll()) break; if (F.st === 'pause') return; } forgeReveal(); return; }
   if (k === 'end') { sfx('select'); if (F.st === 'pause') refCommit(); forgeEnd(); return; }

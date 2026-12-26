@@ -96,7 +96,7 @@ export function cardClick(c, v) {
 // ---------- 팩 뜯기 ----------
 function cpkDom() {
   let el = $('#cpk'); if (el) return el; el = document.createElement('div'); el.id = 'cpk'; el.hidden = true; document.body.appendChild(el);
-  el.addEventListener('click', e => { const t = /** @type {any} */ (e.target).closest('[data-ck]'); if (!t) { cpkFlip(true); return; } if (Date.now() < CV.guard) return; const k = t.dataset.ck; if (k === 'more') cardPackOpen(); else if (k === 'buy') { if (cardBuy(G.pd)) cardPackOpen(); else { sfx('hurt'); toast(tt('features/card.40'), 'warn'); } } else cpkClose(); });
+  el.addEventListener('click', e => { const t = /** @type {any} */ (e.target).closest('[data-ck]'); if (!t) { cpkFlip(true); return; } const k = t.dataset.ck; if (k === 'x') { sfx('select'); cpkClose(); return; } if (Date.now() < CV.guard) return; if (k === 'more') cardPackOpen(); else if (k === 'buy') { if (cardBuy(G.pd)) cardPackOpen(); else { sfx('hurt'); toast(tt('features/card.40'), 'warn'); } } else cpkClose(); });
   return el;
 }
 function cpkClose() { $('#cpk').hidden = true; CV.got = []; if (!$('#menu').hidden && MTAB === 'card') renderMenu(); }
@@ -104,7 +104,7 @@ function cpkClose() { $('#cpk').hidden = true; CV.got = []; if (!$('#menu').hidd
 export function cardPackOpen() {
   const got = cardOpen(G.pd); if (!got) { toast(tt('features/card.41'), 'sub'); return; }
   calcStats(); saveGame(); CV.got = got; CV.flip = 0; const el = cpkDom(); el.hidden = false; sfx('open');
-  el.innerHTML = `<div class="cpkin"><div class="cpkc">${got.map(r => `<div class="cpk1 k${r.k}"><div class="cpkf"><i class="cpkb"></i>${cardHtml(r.id, { star: r.star })}</div><small>${r.first ? '<em>NEW</em>' : r.up ? `★${r.from} → ★${r.star}` : tt('features/card.42', { n: r.n, v1: CARD.need[r.star] })}</small></div>`).join('')}</div><p class="cpks"></p><div class="cpkr"></div></div>`;
+  el.innerHTML = `<button class="xbtn cpkx" data-ck="x" aria-label="${tt('html.87')}">✕</button><div class="cpkin"><div class="cpkc">${got.map(r => `<div class="cpk1 k${r.k}"><div class="cpkf"><i class="cpkb"></i>${cardHtml(r.id, { star: r.star })}</div><small>${r.first ? '<em>NEW</em>' : r.up ? `★${r.from} → ★${r.star}` : tt('features/card.42', { n: r.n, v1: CARD.need[r.star] })}</small></div>`).join('')}</div><p class="cpks"></p><div class="cpkr"></div></div>`;
   for (let i = 0; i < got.length; i++) setTimeout(() => { if (CV.got === got) cpkFlip(false, i); }, 450 + i * 420);
 }
 function cpkFlip(all, i = 0) {
@@ -113,5 +113,5 @@ function cpkFlip(all, i = 0) {
   if (CV.flip < got.length) return; CV.guard = Date.now() + 350;
   const pd = G.pd, sum = got.reduce((a, r) => a + r.gain, 0), n = cardPacks(pd), pr = cardPrice(pd), ok = cardPool(pd).length;
   $('#cpk .cpks').innerHTML = sum > 0 ? tt('features/card.43', { v1: Math.round(sum * 100) / 100 }) : tt('features/card.44');
-  $('#cpk .cpkr').innerHTML = (ok && n ? tt('features/card.45', { n }) : ok && pr && pd.gold >= pr ? tt('features/card.46', { v1: fmtGold(pr) }) : '') + tt('features/card.47');
+  $('#cpk .cpkr').innerHTML = (ok && n ? tt('features/card.45', { n }) : ok && pr && pd.gold >= pr ? tt('features/card.46', { v1: fmtGold(pr) }) : tt('features/card.47'));
 }

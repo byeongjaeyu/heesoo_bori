@@ -62,12 +62,12 @@ function smithShow() {
   let el = $('#smith');
   if (!el) {
     el = document.createElement('div'); el.id = 'smith';
-    el.innerHTML = '<div class="fgbox"><div class="fghd"><b class="smt"></b><span class="fggold"></span></div><canvas class="fgcv"></canvas><div class="smlv"></div><div class="smbar"><div class="smseg"></div><u class="smnd"></u></div><div class="smleg"></div><div class="fgsay"></div><div class="smst"></div><div class="smopt"></div><div class="smft"></div><p class="smhint"></p></div>';
+    el.innerHTML = '<div class="fgbox"><div class="fghd"><b class="smt"></b><span class="fggold"></span><button class="xbtn" data-sm="end" aria-label="' + tt('html.87') + '">✕</button></div><canvas class="fgcv"></canvas><div class="smlv"></div><div class="smbar"><div class="smseg"></div><u class="smnd"></u></div><div class="smleg"></div><div class="fgsay"></div><div class="smst"></div><div class="smopt"></div><div class="smft"></div><p class="smhint"></p></div>';
     document.body.appendChild(el);
     el.addEventListener('pointerdown', e => { const t = /** @type {any} */ (e.target).closest('[data-sm="go"]'), F = SMITH; if (!t || t.disabled || e.button || F.st !== 'done') return; F.ptr = true; if (F.T < F.guard) return; F.hold = true; F.held = 0; F.streak = 0; smithAgain(); });
     for (const k of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(k, () => { SMITH.hold = false; if (k !== 'pointerup') SMITH.ptr = false; });
     el.addEventListener('contextmenu', e => e.preventDefault()); // 꾹 눌러도 메뉴가 안 뜨게
-    el.addEventListener('click', e => { const F = SMITH, t = /** @type {any} */ (e.target).closest('[data-sm]'); if (F.ptr) { F.ptr = false; if (t && t.dataset.sm === 'go') return; } if (t && F.st === 'done') smithClick(t.dataset.sm); else smithSkip(); });
+    el.addEventListener('click', e => { const F = SMITH, t = /** @type {any} */ (e.target).closest('[data-sm]'); if (F.ptr) { F.ptr = false; if (t && t.dataset.sm === 'go') return; } if (t && (F.st === 'done' || t.dataset.sm === 'end')) smithClick(t.dataset.sm); else smithSkip(); });
     document.addEventListener('keydown', e => { if (!SMITH.on || !['Escape', 'Enter', ' '].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); if (e.repeat) return; if (SMITH.st === 'roll') smithSkip(); else smithClick(e.key === 'Escape' ? 'end' : 'go'); }, true);
   }
   el.hidden = false; const F = SMITH, c = /** @type {HTMLCanvasElement} */ (el.querySelector('.fgcv'));
@@ -77,8 +77,8 @@ function smithShow() {
 function smithLoop(now) { const F = SMITH; if (!F.on) return; const dt = F.last ? Math.min(0.05, (now - F.last) / 1000) : 0.016; F.last = now; smithTick(dt); if (F.on) requestAnimationFrame(smithLoop); }
 function smithEnd() { const F = SMITH; F.on = false; F.st = ''; F.hold = false; $('#smith').hidden = true; if (!$('#menu').hidden) renderMenu(); }
 function smithClick(k) {
-  const F = SMITH; if (!F.on || F.T < F.guard) return; // 막 끝난 자리에서 잘못 눌리는 것 막기
-  if (k === 'end') { sfx('select'); smithEnd(); return; }
+  const F = SMITH; if (!F.on) return; if (k === 'end') { sfx('select'); smithEnd(); return; } // X 는 두드리는 중에도 (결과는 이미 저장됨)
+  if (F.T < F.guard) return; // 막 끝난 자리에서 잘못 눌리는 것 막기
   if (k === 'stone') { enhStoneSet(!enhStoneOn()); sfx('select'); smithPaint(); return; }
   if (k === 'go') { F.streak = 0; smithAgain(); }
 }
@@ -101,7 +101,7 @@ function smithPaint() {
   const stn = pd.stones || 0, can = stn >= N.sc;
   put('.smopt', N.max || N.brk ? '' : tt('features/smith.32', { v1: N.on ? ' on' : '', v2: can && !roll ? '' : ' disabled', v3: N.sc.toLocaleString(), v4: can ? tt('features/smith.21') : tt('features/smith.22') }));
   const lack = N.max ? '' : lackTxt(N.gold, N.stones), cost = [tt('features/smith.23', { v1: pc(N.p) }), N.stones ? tt('features/smith.24', { v1: N.stones.toLocaleString() }) : '', `${N.gold.toLocaleString()}G`].filter(Boolean).join(' · ');
-  put('.smft', tt('features/smith.25', { v1: roll ? ' disabled' : '' }) + (N.max ? tt('features/smith.26') : `<button class="btn pk smgo${N.brk ? ' b' : ''}" data-sm="go"${lack ? ` data-no="${lack}"` : ''}>${roll ? tt('features/smith.27') : N.brk ? tt('features/smith.28') : tt('features/smith.29')}<small>${cost}</small></button>`));
+  put('.smft', (N.max ? tt('features/smith.26') : `<button class="btn pk smgo${N.brk ? ' b' : ''}" data-sm="go"${lack ? ` data-no="${lack}"` : ''}>${roll ? tt('features/smith.27') : N.brk ? tt('features/smith.28') : tt('features/smith.29')}<small>${cost}</small></button>`));
   put('.smhint', roll ? tt('features/smith.30') : N.max ? '' : tt('features/smith.31'));
 }
 

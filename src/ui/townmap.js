@@ -34,6 +34,6 @@ export function townMapOpen() {
 export function townMapBoot() {
   if (FORCE_EASY || IS_V2 || !$('#homeBtn')) return;
   const b = document.createElement('button'); b.id = 'mapBtn'; b.className = 'hb'; b.innerHTML = `<img src="${iconURL('i_townmap', ICONS.townmap)}" alt=""><span>${tt('ui/townmap.3')}</span>`; b.onclick = () => { sfx('select'); townMapOpen(); }; $('#homeBtn').after(b);
-  const w = document.createElement('div'); w.id = 'tmap'; w.className = 'ovl'; w.hidden = true; w.innerHTML = `<div class="panel tmpanel"><div class="mhead rkhead"><b>${tt('ui/townmap.3')}</b><button class="btn wh" data-tm="x">${tt('ui/townmap.4')}</button></div><div id="tmapBody"></div></div>`; document.body.appendChild(w);
+  const w = document.createElement('div'); w.id = 'tmap'; w.className = 'ovl'; w.hidden = true; w.innerHTML = `<div class="panel tmpanel"><div class="mhead rkhead"><b>${tt('ui/townmap.3')}</b><button class="xbtn" data-tm="x" aria-label="${tt('ui/townmap.4')}">✕</button></div><div id="tmapBody"></div></div>`; document.body.appendChild(w);
   w.addEventListener('click', e => { const q = /** @type {HTMLElement} */ (e.target).closest('[data-tm]'), k = q && q.getAttribute('data-tm'); if (e.target === w || k === 'x') { w.hidden = true; return; } if (k && G.plaza) { w.hidden = true; sfx('select'); plazaGo(k); } });
 }

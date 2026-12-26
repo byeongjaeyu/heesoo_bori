@@ -26,7 +26,7 @@ import { towerBest } from '../core/progress.js';
 import { AUTO_REVIVE, batteryRevive, respawn, startZone } from '../play/zone.js';
 import { JOBS, JOB_LV, jobOf } from '../core/job.js';
 import { jobTag, jobTileHtml } from '../features/job.js';
-import { dlgTap, fadeTo, toast } from './dialog.js';
+import { closeKey, dlgTap, fadeTo, toast } from './dialog.js';
 import { showHUD } from './hud.js';
 import { confirmBox, lobbyMenu, menuClick, openMenu, updateSndBtn } from './menu.js';
 import { PV, esc, pvpClick, pvpFaceURL, pvpNews, pvpNewsTxt, pvpNickSave, pvpOpen, pvpResClick, pvpSnap } from '../net/pvp.js';
@@ -204,6 +204,7 @@ export function showTitle() {
     + '</div>';
   sheetShow(TSHEET && $(`#tsheet .tsp[data-nav="${TSHEET}"]`) ? TSHEET : '');
   $('#tsheet .tsh-bg').onclick = () => sheetShow('');
+  if (!IS_V2) for (const h of document.querySelectorAll('#tsheet .tsh')) { h.insertAdjacentHTML('beforeend', `<button class="xbtn" type="button" aria-label="${tt('html.87')}">✕</button>`); /** @type {HTMLElement} */ (h.lastChild).onclick = () => { sfx('select'); sheetShow(''); }; } // V2 는 자기 X 를 붙임
   for (const b of document.querySelectorAll('#tnav .tnv')) { const k = /** @type {HTMLElement} */ (b).dataset.nav;
     /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); if (k === 'home') { sfx('select'); sheetShow(''); } else if (k === 'grow') { sfx('select'); sheetShow(''); lobbyMenu(); } else sheetToggle(k); }; }
   $('#tGear').onclick = () => { audioInit(); sheetToggle('set'); };
@@ -275,6 +276,7 @@ export function startEnding() { showHUD(false); playCut(ENDING, () => { showEnd(
 
 export function setupUI() {
   $('#rankTabs').addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) { sfx('select'); rankTab(b.dataset.rt); } }); $('#rankClose').onclick = () => { sfx('select'); rankClose(); };
+  window.addEventListener('keydown', closeKey, true);
   $('#pvp').addEventListener('click', pvpClick); $('#pvpRes').addEventListener('click', pvpResClick);
   $('#pvpNickOk').onclick = () => pvpNickSave(); $('#pvpNickNo').onclick = () => { $('#pvpNick').hidden = true; if (RK.joining) { RK.joining = false; return; } if (!PV.me) { $('#pvp').hidden = true; showTitle(); } };
   $('#pvpNickIn').addEventListener('keydown', e => { if (e.key === 'Enter') pvpNickSave(); });

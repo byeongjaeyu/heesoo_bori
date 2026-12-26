@@ -3,7 +3,7 @@ import { test, expect, URL_MAIN, withSave, enterZone } from './fixtures.mjs';
 const forgeDoneWait = page => page.waitForFunction(() => FORGE.st === 'done', null, { timeout: 25000 });
 /** 신화가 나와도 안 멈추게 — 켜기 전에 벌써 신화가 나와 멈춰 있으면 「그냥 지나가기」까지 눌러 줌 */
 const forgePass = page => page.evaluate(() => { FORGE.pass = true; if (FORGE.st === 'pause') { FORGE.guard = 0; forgeClick('pass'); } });
-const forgeClose = async page => { await page.evaluate(() => { FORGE.guard = 0; }); await page.click('#forge [data-fg="end"]'); await expect(page.locator('#forge')).toBeHidden(); };
+const forgeClose = async page => { await page.evaluate(() => { FORGE.guard = 0; }); await page.click('#forge [data-fg="x"]'); await expect(page.locator('#forge')).toBeHidden(); };
 
 test('자동 재련 공방 (12/22): 한 번씩 두드리며 목표까지 · 이미 목표면 안 열림 · 잠근 줄 유지 · 골드 모자라면 멈춤', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -72,7 +72,7 @@ test('재련 공방 (12/22): 한 번 재련은 결과 먼저 저장 → 줄이 �
   expect(await page.evaluate(() => [G.pd.gold, G.pd.ref.starstick.lines[0].lk, G.pd.ref.starstick.lines[0].v, FORGE.st])).toEqual([g1 - 3000000, 1, 27, 'roll']);
   await lines([A('bossP', 27, 3, 1), A('atkP', 3.2, 0), A('crit', 1.4, 0)]); await run(200); expect(await page.evaluate(() => FORGE.st)).toBe('done');
   await page.evaluate(() => document.querySelectorAll('.enhfx').forEach(e => e.remove())); await page.waitForTimeout(450); // 멈추는 튕김이 끝난 뒤 재기
-  const m = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), b = r('.fgbox'), h = r('.fghd'), c = r('.fgcv'), f = [...document.querySelectorAll('#forge .fgl')].map(x => x.getBoundingClientRect()), d = r('#forge [data-fg="again"]'), e = r('#forge [data-fg="end"]'); return { head: c.top - h.bottom, side: c.left - b.left, gap: f[1].top - f[0].bottom, foot: d.top - f[2].bottom, bot: b.bottom - e.bottom, h: b.height, over: document.querySelector('.fgbox').scrollHeight - document.querySelector('.fgbox').clientHeight }; });
+  const m = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), b = r('.fgbox'), h = r('.fghd'), c = r('.fgcv'), f = [...document.querySelectorAll('#forge .fgl')].map(x => x.getBoundingClientRect()), d = r('#forge [data-fg="again"]'), e = r('#forge .fgft'); return { head: c.top - h.bottom, side: c.left - b.left, gap: f[1].top - f[0].bottom, foot: d.top - f[2].bottom, bot: b.bottom - e.bottom, h: b.height, over: document.querySelector('.fgbox').scrollHeight - document.querySelector('.fgbox').clientHeight }; });
   expect(m.head).toBeGreaterThanOrEqual(8); expect(m.side).toBeGreaterThanOrEqual(10); expect(m.gap).toBeGreaterThanOrEqual(5); expect(m.foot).toBeGreaterThanOrEqual(10); expect(m.bot).toBeGreaterThanOrEqual(12); expect(m.over).toBeLessThanOrEqual(1);
   await page.screenshot({ path: 'test-results/forge.png' });
   // 결과 화면에서 「한 번씩 | 자동」을 골라 이어서 (12/22 「한 번씩은 못해?」)
@@ -81,7 +81,7 @@ test('재련 공방 (12/22): 한 번 재련은 결과 먼저 저장 → 줄이 �
   await page.click('#forge [data-fg="mode"][data-v="one"]'); const n9 = await page.evaluate(() => G.pd.ref.starstick.n);
   await page.click('#forge [data-fg="again"]'); expect(await page.evaluate(() => [G.pd.ref.starstick.n, FORGE.st, FORGE.auto])).toEqual([n9 + 1, 'roll', false]);
   await lines([A('bossP', 27, 3, 1), A('atkP', 3.2, 0), A('crit', 1.4, 0)]); await run(230); await page.evaluate(() => document.querySelectorAll('.enhfx').forEach(e => e.remove()));
-  await page.click('#forge [data-fg="end"]'); await expect(page.locator('#forge')).toBeHidden(); await expect(page.locator('.refl').first()).toContainText('보스 피해 +27%');
+  await page.click('#forge [data-fg="x"]'); await expect(page.locator('#forge')).toBeHidden(); await expect(page.locator('.refl').first()).toContainText('보스 피해 +27%');
   // 자동: 처음엔 천천히, 갈수록 빨리 · 「멈추기」는 지금 줄 그대로
   await page.evaluate(() => { G.pd.refAim = { k: 'atkP', g: 3, n: 200 }; window.__r = Math.random; Math.random = () => window.__r() * 0.9; forgeOpen('starstick', true); }); // 0.9 아래 = 전설·신화 안 나옴
   await run(60); const a = await page.evaluate(() => FORGE.run.n); await run(180); const b = await page.evaluate(() => FORGE.run.n); expect(a).toBeGreaterThan(2); expect(a).toBeLessThan(10); expect(b - a).toBeGreaterThan(20);

@@ -13,7 +13,7 @@ test('몬스터 카드: 로비 메뉴 → 팩 뜯기 → 앨범·상세 (여백)
   await page.waitForTimeout(700); await page.screenshot({ path: 'test-results/shots/card-pack.png' });
   const over = await page.evaluate(() => [...document.querySelectorAll('#cpk .cpk1, #cpk .btn')].every(e => { const r = e.getBoundingClientRect(); return r.left >= 6 && r.right <= innerWidth - 6 && r.bottom <= innerHeight; })); expect(over).toBe(true);
   let s = await sv(page); expect([s.card.pk, Object.values(s.card.n).reduce((a, b) => a + b, 0)]).toEqual([3, 3]); // 결과는 뜯는 순간 저장
-  await page.waitForTimeout(400); await page.click('#cpk [data-ck="more"]'); await page.click('#cpk', { position: { x: 8, y: 8 } }); await expect(page.locator('#cpk .cpk1.open')).toHaveCount(3); await page.waitForTimeout(450); await page.click('#cpk [data-ck="close"]'); await expect(page.locator('#cpk')).toBeHidden();
+  await page.waitForTimeout(400); await page.click('#cpk [data-ck="more"]'); await page.click('#cpk', { position: { x: 8, y: 8 } }); await expect(page.locator('#cpk .cpk1.open')).toHaveCount(3); await page.waitForTimeout(450); await page.click('#cpk [data-ck="x"]'); await expect(page.locator('#cpk')).toBeHidden();
   await expect(page.locator('.mcpack b')).toContainText('2개'); expect(await page.evaluate(() => G.st.atk)).toBeGreaterThanOrEqual(a0);
   await page.click('[data-c="buy"]'); await expect(page.locator('.mcpack b')).toContainText('3개'); expect((await sv(page)).gold).toBe(4900000);
   await page.click('.mcch[data-v="1"]'); const n = await page.evaluate(() => cardOfSet(1).length); await expect(page.locator('.mcb')).toHaveCount(n); await page.click('.mcb >> nth=0'); await expect(page.locator('.mcdet')).toContainText('STAGE 1');

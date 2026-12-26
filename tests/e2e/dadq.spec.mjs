@@ -13,7 +13,7 @@ test('광장 희수 아빠: 낚시 심부름 → 상자(골드·장비), 하루 
   await page.waitForTimeout(400); await page.screenshot({ path: 'test-results/shots/plaza-dad.png' });
   await page.click('#dadTalk');
   await expect(page.locator('#dadq')).toBeVisible();
-  const gap = await page.evaluate(() => { const b = document.querySelector('#dadq .momqbox').getBoundingClientRect(), h = document.querySelector('#dadq h2').getBoundingClientRect(), s = document.querySelector('#dadq .mqsay').getBoundingClientRect(); return [s.top - h.bottom, s.left - b.left, b.right - s.right]; });
+  const gap = await page.evaluate(() => { const b = document.querySelector('#dadq .momqbox').getBoundingClientRect(), h = document.querySelector('#dadq .mhead').getBoundingClientRect(), s = document.querySelector('#dadq .mqsay').getBoundingClientRect(); return [s.top - h.bottom, s.left - b.left, b.right - s.right]; });
   expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
   await expect(page.locator('#dadq [data-dq="get"]')).toBeDisabled();
   await expect(page.locator('#dadq .dqodds')).toContainText('초월 1');
