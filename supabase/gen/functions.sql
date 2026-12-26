@@ -447,7 +447,7 @@ begin
   select * into h from hb_raid_hits where user_id = me and open_at is not null and open_at > now() - interval '3 minutes' order by open_at desc limit 1 for update;
   if not found then return jsonb_build_object('ok', false, 'reason', 'no_open'); end if;
   select power into pw from hb_fighters where user_id = me;
-  cap := coalesce(pw, 0)::bigint * 8000 + 1000000;
+  cap := coalesce(pw, 0)::bigint * 24000 + 1000000;
   d := least(greatest(coalesce(p_damage, 0), 0), cap);
   if p_damage > cap then insert into hb_flags(user_id, kind, detail) values (me, 'raid_cap', jsonb_build_object('sent', p_damage, 'cap', cap, 'power', pw)); end if;
   update hb_raid_hits set damage = damage + d, open_at = null, last_at = now() where week = h.week and user_id = me returning damage into tot;
@@ -567,7 +567,7 @@ begin
         from public.hb_escrow where owner = u and created_at >= prev.updated_at;
       -- 남은 한도(bud): 기본값까지 쌓이고 시간당 채워짐 → 늘어난 만큼 깎임 (11/30: 예전엔 저장마다 기본값이 새로 생겨서 1분마다 조금씩 올리면 통과)
       bd := coalesce(prev.bud, '{}'::jsonb);
-      bG := least(300000000, coalesce((bd ->> 'g')::numeric, 300000000) + 200000000 * h);
+      bG := least(500000000, coalesce((bd ->> 'g')::numeric, 500000000) + 400000000 * h);
       bS := least(20000, coalesce((bd ->> 's')::numeric, 20000) + 5000 * h);
       bW := least(60, coalesce((bd ->> 'w')::numeric, 60) + 45 * h);
       bL := least(5, coalesce((bd ->> 'l')::numeric, 5) + 15 * h);
@@ -596,7 +596,7 @@ begin
       vX := coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'xt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'x'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'xt'), 0) - gX * 3600;
       vG := coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'gt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'g'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'gt'), 0) - gB * 3600;
       vB := coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'b'), 0) - gT;
-      uG := uG - greatest(0, -vG) / 3600 * 200000000; uW := uW - greatest(0, -vX) / 3600 * 45;
+      uG := uG - greatest(0, -vG) / 3600 * 400000000; uW := uW - greatest(0, -vX) / 3600 * 45;
       if vX > 1 or vG > 1 or vB > 0 then why := 'boost';
       elsif uG > bG then why := 'gold';
       elsif uS > bS then why := 'stones';
