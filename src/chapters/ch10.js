@@ -325,7 +325,7 @@ const HELP10 = [
 ];
 /** n = 0~8 (장 - 1). 보스가 튀어나와서 한 번 도와주고 사라짐 */
 export function help10(e, n) {
-  const H = HELP10[n], hp = k => { if (!e.dead) dealDamage(e, e.maxHp * k * (e.hard ? 0.3 : 1), { trueDmg: 1, noCrit: 1 }); }, stop = s => { clearWarn10(); if (e.st !== 'idle') { e.st = 'roam'; e.stT = Math.max(e.stT, 0.9); } e.hopY = 0; e.stun = Math.max(e.stun, s); };
+  const H = HELP10[n], hp = k => { if (!e.dead) dealDamage(e, e.maxHp * k, { trueDmg: 1, noCrit: 1 }); }, stop = s => { clearWarn10(); if (e.st !== 'idle') { e.st = 'roam'; e.stT = Math.max(e.stT, 0.9); } e.hopY = 0; e.stun = Math.max(e.stun, s); };
   const f = /** @type {any} */ ({ k: 'help10', n, x: n === 0 ? Math.max(30, e.x - 150) : clamp(e.x + (G.P.x > e.x ? -46 : 46), 40, G.world.W - 40), y: e.y + 6, bx: e.x, by: e.y, hop: 0, flip: n !== 0 && G.P.x > e.x, t: 0, dur: n === 4 ? 3.2 : 2.3, hit: 0 });
   f.onTick = (q, dt) => { if (n === 0) { q.x += 170 * dt; for (const m of G.enemies) if (!m.dead && !m.boss && Math.abs(m.x - q.x) < 34 && Math.abs(m.y - q.y) < 90) dealDamage(m, m.maxHp * 0.7, { trueDmg: 1, noCrit: 1, kb: 120, ang: 0 }); } q.hop = Math.abs(Math.sin(q.t * 7)) * (n === 4 ? 2 : 8); q.bx = e.x; q.by = e.y;
     if (!q.hit && q.t > 0.5) { q.hit = 1; if (e.dead) return; word(q.x, q.y - 56, H[0], H[1], 1.7); G.shake = 6;
@@ -486,7 +486,7 @@ const skName10 = id => { const F = jobForm(G.pd, id); return (F && F.name) || SK
 /** 체력이 절반 되면 보정 희수로. 절반 아래로는 변하기 전까지 안 깎임(한 방에 2단계를 건너뛰지 않게), 내 필살기가 끝난 뒤에 */
 function half10(e) {
   if (e.form10) return false; e.hpMin = e.maxHp * 0.5; if (e.hp > e.hpMin || G.ult || G.state !== 'play') return false;
-  const C = G.pd.ch10, first = C && !(C.seen && C.seen.fake) && !G.dboss; e.hpMin = 0; fake10Start(e, first); if (!first) return true;
+  const C = G.pd.ch10, first = C && !(C.seen && C.seen.fake); e.hpMin = 0; fake10Start(e, first); if (!first) return true;
   C.seen = C.seen || {}; C.seen.fake = 1; saveGame();
   playCut(CH10_FAKE, () => { G.state = 'play'; showHUD(true); playBgm('boss'); G.P.inv = Math.max(G.P.inv, 1.8); e.talk10 = 0; e.st = 'roam'; e.stT = 1.6; G.fx.push({ k: 'snap10', t: 0, dur: 0.6 }); G.shake = 6; banner(tt('chapters/ch10.233'), tt('chapters/ch10.196'), 'boss'); sfx('boss'); });
   return true;

@@ -58,9 +58,7 @@ import { XCH_MAX } from '../core/refine.js';
 import { lobbyTap } from './lobbyact.js';
 import { RULES } from '../core/rules.js';
 import { dbossEnd, dbossEndCard, dbossLeft, dbossLobby, dbossLvOk, dbossNew, dbossOpen, weekCardHtml, weekDg } from '../play/dboss.js';
-import { hardAura } from '../core/hard.js';
-import { hardLobby } from '../play/hard.js';
-import { hardWinOpen } from './hard.js';
+import { hardClr, hardOpen } from '../core/hard.js';
 import { NOTES, notesOpen } from '../features/notes.js';
 
 export let TITLE_PD = /** @type {any} */ (null);
@@ -124,16 +122,14 @@ function playSheetHtml(saved, head, raidImg) {
     + tt('ui/lobby.106')
     + tile('tInf', 'm-inf', I('net'), tt('ui/lobby.107'), huntStarSum(saved) ? tt('ui/lobby.108', { n: huntStarSum(saved) }) : tt('ui/lobby.109'))
     + tile('tTower', 'm-tower', I('tower'), tt('ui/lobby.110'), towerBest(saved) ? tt('ui/lobby.111', { v1: towerBest(saved) }) : tt('ui/lobby.112'))
-    + tile('tPvp', 'm-pvp', I('swords'), tt('ui/lobby.113'), pvpNewsTxt() || tt('ui/lobby.114')) + '</div>' + hardTile(saved) + '</div>';
+    + tile('tPvp', 'm-pvp', I('swords'), tt('ui/lobby.113'), pvpNewsTxt() || tt('ui/lobby.114')) + '</div>' + '</div>';
 }
-/** 하드 보스 칸 (12/26): 1장을 깬 뒤부터, 「언제든」 묶음 아래 가로로 길게 */
-function hardTile(saved) { const H = hardLobby(saved); return H.open ? tt('ui/lobby.142', { v1: raidBossURL('gamelord'), v2: H.n ? tt('ui/lobby.140', { n: H.n, all: H.all, v1: Math.round(hardAura(saved) * 1000) / 10 }) : tt('ui/lobby.141'), v3: H.n ? '<u>›</u>' : '<em class="tnew">NEW</em><u>›</u>' }) : ''; }
 /** 보스 던전 고르기: 8개를 두 칸씩. 남은 횟수 또는 여는 조건만 */
 function dgSheetHtml(saved) {
   const nw = dbossNew(saved), wk = weekDg(saved);
   return tt('ui/lobby.115', { tries: DUNGEONS.ev.tries })
     + Object.keys(DUNGEONS).map((id, n) => { /* 이번 주 던전은 맨 위 두 칸 (CSS order) */ const D = DUNGEONS[id], ok = dbossOpen(saved, id), l = dbossLeft(saved, id);
-      return `<button class="tdg${ok ? l ? '' : ' done' : ' lock'}${wk === id ? ' wk' : ''}" id="tDboss${n ? n + 1 : ''}" data-dg="${id}"><img class="tdbimg" src="${raidBossURL(D.boss)}" alt=""><span><b>${D.name}</b><i>${ok ? l ? tt('ui/lobby.116', { l }) : tt('ui/lobby.117') : dbossLvOk(saved, id) ? tt('ui/lobby.118', { chNeed: D.chNeed }) : tt('ui/lobby.103', { lv: D.lv })}</i></span>${wk === id ? tt('ui/lobby.137') : nw.includes(id) ? '<em class="tnew">NEW</em>' : ''}</button>`; }).join('') + '</div></div>';
+      return `<button class="tdg${ok ? l ? '' : ' done' : ' lock'}${wk === id ? ' wk' : ''}" id="tDboss${n ? n + 1 : ''}" data-dg="${id}"><u class="tdbp"><img class="tdbimg" src="${raidBossURL(D.boss)}" alt="">${hardClr(saved, D.boss) ? '<s class="hdm1"></s>' : hardOpen(saved, D.boss) ? tt('ui/lobby.140') : ''}</u><span><b>${D.name}</b><i>${ok ? l ? tt('ui/lobby.116', { l }) : tt('ui/lobby.117') : dbossLvOk(saved, id) ? tt('ui/lobby.118', { chNeed: D.chNeed }) : tt('ui/lobby.103', { lv: D.lv })}</i></span>${wk === id ? tt('ui/lobby.137') : nw.includes(id) ? '<em class="tnew">NEW</em>' : ''}</button>`; }).join('') + '</div></div>';
 }
 /** 필드 「로비로」 버튼 (12/23 사용자 「사냥맵에서 바로 로비로 — 지금은 나가는 방법이 너무 어려워」): 사냥 중엔 저장하고 바로, 보스전·도전 중엔 한 번 물어보고(그 도전의 결과 처리까지) 나감 */
 export function homeGo() {
@@ -226,7 +222,6 @@ export function showTitle() {
   if ($('#tNotes')) $('#tNotes').onclick = () => { audioInit(); sfx('select'); notesOpen(); };
   if ($('#tWeek')) $('#tWeek').onclick = () => { audioInit(); sfx('select'); dbossLobby(weekDg(saved)); };
   if ($('#tWalk')) $('#tWalk').onclick = () => { audioInit(); sfx('select'); walkLobby(); };
-  if ($('#tHard')) $('#tHard').onclick = () => { audioInit(); sfx('select'); hardWinOpen(); };
   if ($('#tDg')) { $('#tDg').onclick = () => { audioInit(); sheetToggle('dg'); }; $('#tDgBack').onclick = () => sheetToggle('play'); }
   for (const b of document.querySelectorAll('.tdg')) /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); dbossLobby(b.getAttribute('data-dg')); };
   if ($('#tXch')) $('#tXch').onclick = () => { audioInit(); sfx('select'); lobbyMenu('shop'); };

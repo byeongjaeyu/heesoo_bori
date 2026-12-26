@@ -4,7 +4,6 @@ const SAVE = { lv: 50, aw: 40, cleared: 3, zone: 1, gold: 500000000, stones: 900
 const PD = 'G.pd = loadGame(); calcStats(); ', LONG = "Array.from({ length: 30 }, (_, i) => '<div class=\"trow\"><b>희수' + i + '</b></div>').join('')";
 const WINS = {
   menu: "lobbyMenu('equip')", rank: "$('#title').hidden = true; $('#rank').hidden = false", pvp: "$('#title').hidden = true; PV.me = { nickname: '나' }; $('#pvp').hidden = false", raid: 'raidOpen()', auc: "PV.me = { nickname: '나' }; aucOpen()", tower: 'towerOpen()', dboss: PD + "dbossInfo('ev')", walk: "$('#tWalk').click()",
-  hard: PD + 'hardWinOpen()',
   pay: "localStorage.setItem('hb_paytest', '1'); " + PD + "payOpen('shop')", cpn: 'cpnOpen()', board: 'boardOpen()', itd: "itdOpen('starstick')", hunt: "$('#tInf').click()", tmap: PD + "PV.me = { nickname: '나', snap: {} }; startPlaza('main'); $('#title').hidden = true; townMapOpen()",
   hcard: PD + "HCARD.rows.u9 = { user_id: 'u9', nickname: '희수9', power: 100, snap: pvpSnap(G.pd), wins: 0, losses: 0 }; heroOpen('u9')",
   buddy: 'buddyOpen()', plazaList: "$('#title').hidden = true; $('#plazaListBody').innerHTML = " + LONG + "; $('#plazaList').hidden = false", pack: "const d = loadGame(); d.pack = { seen: Date.now() }; localStorage.setItem(SAVEKEY, JSON.stringify(d)); packOpen()", daily: 'dailyOpen()', cloud: 'cloudOpen()', share: 'shareOpen()', momq: "$('#title').hidden = true; " + PD + 'momOpen()', dadq: "$('#title').hidden = true; " + PD + 'dadOpen()',

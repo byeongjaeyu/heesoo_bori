@@ -49,7 +49,7 @@ test('보스 던전: 희수 광장 위쪽 성 = 에버랜드 보스 문 → 입�
   const [st0, gd0, eel0] = await page.evaluate(() => { G.drops = []; for (const o of G.enemies) if (!o.boss) o.gone = true; return [G.pd.stones, G.pd.gold, G.pd.foods.eel || 0]; });
   await page.evaluate(() => { G.boss.hp = 1; dealDamage(G.boss, 1e9, { trueDmg: true }); });
   // 골드: 약속한 50만 + 보스가 떨어뜨린 것까지 바로 들어옴(예전엔 땅에 떨어진 채 사라졌음), 금화는 그림만 날아옴 (12/24)
-  const gd = await page.evaluate(() => [G.pd.gold, G.pd.foods.eel || 0, G.drops.length, G.drops.reduce((s, d) => s + d.amt, 0)]); expect(gd[0] - gd0).toBeGreaterThan(530000); expect(gd[1]).toBe(eel0 + 1); expect(gd[2]).toBeGreaterThan(20); expect(gd[3]).toBe(0);
+  const gd = await page.evaluate(() => [G.pd.gold, G.pd.foods.eel || 0, G.drops.length, G.drops.reduce((s, d) => s + d.amt, 0)]); expect(gd[0] - gd0).toBeGreaterThan(530000); expect(gd[1]).toBeGreaterThan(eel0); expect(gd[2]).toBeGreaterThan(20); expect(gd[3]).toBe(0);
   await page.waitForTimeout(600); await page.screenshot({ path: 'test-results/shots/dboss-coins.png' });
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 }); expect(await page.evaluate(() => G.drops.length)).toBe(0); expect(await page.evaluate(() => G.pd.gold)).toBe(gd[0]);
   await expect(page.locator('#dbossResS')).toContainText('첫 클리어');

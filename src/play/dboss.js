@@ -37,8 +37,6 @@ import { ULT_LV, dbultUpdate } from './dbult.js';
 import { hardDef, hardOpen, hardClr } from '../core/hard.js';
 import { hardTick } from './hardboss.js';
 import { hardInfoHtml, hardWin } from './hard.js';
-import { hardWinOpen } from '../ui/hard.js';
-import { solidNear } from '../draw/world.js';
 import { partyCancelQ, partyEnd, partyJoinQ, partyMates, partyQueued, partyRender, partyStartGo, partyUpdate } from '../net/party.js';
 import { playCut } from '../story/story.js';
 import { tt } from '../sys/i18n.js';
@@ -144,15 +142,15 @@ export function dbossInfo(id, hard = false) {
   $('#dbossT').textContent = tt('play/dboss.8') + def.name;
   $('#dboss').hidden = false;
 }
-/** 하드 입장 창 (던전·스테이지 보스 같은 창). k = 보스 종류 */
+/** 하드 입장 창. k = 보스 종류 */
 export function hardShow(k) {
-  const pd = G.pd, D = hardDef(k); if (!pd || !D) return; const dg = !!DUNGEONS[D.id], left = dg ? dbossLeft(pd, D.id) : 1; DB.id = D.id; DB.hard = true; DB.k = k;
-  $('#dbossBody').innerHTML = hardInfoHtml(pd, D, { seg: dg ? modeSeg(pd, D.id) : '', left, tries: dg ? D.tries : 0, party: !!(dg && G.plaza && G.plaza.ok && left) });
+  const pd = G.pd, D = hardDef(k); if (!pd || !D) return; const left = dbossLeft(pd, D.id); DB.id = D.id; DB.hard = true; DB.k = k;
+  $('#dbossBody').innerHTML = hardInfoHtml(pd, D, { seg: modeSeg(pd, D.id), left, party: !!(G.plaza && G.plaza.ok && left) });
   $('#dbossT').textContent = tt('play/dboss.50') + D.name; $('#dboss').hidden = false; $('#dboss .panel').scrollTop = 0;
 }
 function hardGo() {
-  const pd = G.pd, D = hardDef(DB.k), dg = D && !!DUNGEONS[D.id]; if (DB.busy || !D || !pd || !hardOpen(pd, DB.k) || (dg && !dbossLeft(pd, D.id))) return;
-  DB.busy = true; setTimeout(() => { DB.busy = false; }, 1000); if (dg) dbossUse(pd, D.id); saveGame(); $('#dboss').hidden = true; plazaLeave(true); hardWinOpen(0); sfx('boss'); fadeTo(() => startBoss(hardDef(DB.k)), tt('play/dboss.50') + D.name);
+  const pd = G.pd, D = hardDef(DB.k); if (DB.busy || !D || !pd || !hardOpen(pd, DB.k) || !dbossLeft(pd, D.id)) return;
+  DB.busy = true; setTimeout(() => { DB.busy = false; }, 1000); dbossUse(pd, D.id); saveGame(); $('#dboss').hidden = true; plazaLeave(true); sfx('boss'); fadeTo(() => startBoss(hardDef(DB.k)), tt('play/dboss.50') + D.name);
 }
 function dbossGo() {
   if (DB.hard) { hardGo(); return; }
@@ -167,8 +165,6 @@ function dbossGo() {
 
 // ---------- 전투 ----------
 export const startDboss = (id, hard = false) => startBoss(hard ? hardDef(dgKey(id)) : DUNGEONS[id]);
-/** 희수가 설 자리: 보스 아래 dy 만큼, 소품에 안 끼는 곳 */
-function footAt(W, x, y) { for (let k = 0; k < 40; k++) for (const s of [0, 1, -1]) { const yy = y + s * k * 4; if (yy < W.H - 40 && yy > 120 && !W.solids.some(o => solidNear(o, x, yy, 9))) return yy; } return y; }
 /** 던전 정의(DUNGEONS) 또는 하드 정의(core/hard.js hardDef)로 싸움 시작 */
 export function startBoss(def) {
   const id = def.id; G.pd = loadGame() || G.pd; DB.id = id; DB.hard = !!def.hard; if (def.k) DB.k = def.k;
@@ -176,10 +172,9 @@ export function startBoss(def) {
   G.zone = def.map; G.world = buildWorld(def.map); const W = G.world;
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.exitOpen = false; G.spawnT = 99; G.ult = null; G.pendingEvent = null;
-  G.P = null; calcStats(); const by = def.mid ? Math.max(290, (W.top || 34) + 90) : W.start.y - 160, px = def.mid ? W.W / 2 : W.start.x, py = def.mid ? footAt(W, px, Math.min(W.start.y, by + 165)) : W.start.y; // 하드 스테이지 보스는 맵 가운데(그 스테이지 보스가 나오던 자리)
-  G.P = newPlayer(px, py); G.P.fy = -1; G.P.dir = 'up';
-  G.bori = G.pd.boriJoined ? newBori(px + 14, py + 3) : null; buddySpawn();
-  const e = spawnEnemy(def.boss, px, by), nm = MONS[def.boss].name;
+  G.P = null; calcStats(); G.P = newPlayer(W.start.x, W.start.y); G.P.fy = -1; G.P.dir = 'up';
+  G.bori = G.pd.boriJoined ? newBori(W.start.x + 14, W.start.y + 3) : null; buddySpawn();
+  const e = spawnEnemy(def.boss, W.start.x, W.start.y - 160), nm = MONS[def.boss].name;
   e.maxHp = def.stat.hp; e.hp = e.maxHp; e.atk = def.stat.atk || e.atk; e.def = def.stat.def || e.def; e.pct = def.stat.pct || 0; e.hard = def.hard || 0; e.spawnT = 1.5; e.elite = false; e.m = Object.assign({}, MONS[def.boss], { drops: [] }); G.boss = e;
   G.cam.x = clamp(G.P.x - VW / 2, 0, Math.max(0, W.W - VW)); G.cam.y = clamp(G.P.y - 60 - VH / 2, 0, Math.max(0, W.H - VH));
   $('#title').hidden = true; G.state = 'play'; showHUD(true); playBgm(mus('dg')); banner(def.hard ? tt('play/dboss.51') : tt('play/dboss.9'), nm, 'boss'); sfx('boss'); G.shake = def.hard ? 10 : 6;
@@ -213,7 +208,7 @@ export function dbossIdle(dt) {
 export function dbossEnd(win, why) {
   const V = G.dboss; if (!V || V.over) return; V.over = true; INP.atk = false;
   const mates = partyMates(); if (V.party) partyEnd(win);
-  const pd = G.pd, def = V.def || DUNGEONS[V.id], used = Math.round(def.time - V.t), d = dbOf(pd), dg = !!DUNGEONS[V.id];
+  const pd = G.pd, def = V.def || DUNGEONS[V.id], used = Math.round(def.time - V.t), d = dbOf(pd);
   G.state = 'dbossEnd'; let body = '', imm = '';
   if (win && V.hard) {
     G.boss = null; for (const o of G.enemies) if (!o.dead) { o.dead = true; o.deadT = 0.25; } G.projs = [];
@@ -237,20 +232,19 @@ export function dbossEnd(win, why) {
   } else {
     saveGame(); const hp = G.boss && !G.boss.dead ? Math.max(0, G.boss.hp / G.boss.maxHp) : 0;
     $('#dbossResT').textContent = why || tt('play/dboss.19');
-    body = dg ? tt('play/dboss.20', { v1: Math.ceil(hp * 100), v2: dbossLeft(pd, V.id) }) : tt('play/dboss.56', { v1: Math.ceil(hp * 100) });
+    body = tt('play/dboss.20', { v1: Math.ceil(hp * 100), v2: dbossLeft(pd, V.id) });
   }
   $('#dbossResS').innerHTML = body;
-  { const B = $('#dbossRes').querySelectorAll('.tbtns .btn'), again = V.hard && !(V.party) && (!dg || dbossLeft(pd, V.id) > 0), set = (b, k, t) => { b.setAttribute('data-dr', k); b.textContent = t; }; // 하드는 「다시 도전」이 먼저 (12/26)
-    if (V.hard) { set(B[0], again ? 'again' : 'hard', again ? tt('play/dboss.57') : tt('play/dboss.58')); set(B[1], again ? 'hard' : 'title', again ? tt('play/dboss.58') : tt('html.95')); } else { set(B[0], 'plaza', ''); set(B[1], 'title', tt('html.95')); } }
-  if (!V.hard) $('#dbossRes [data-dr="plaza"]').textContent = tt('play/dboss.26', { region: def.region }); // 12/10 돌돔인데 「에버랜드 광장으로」라고 나오던 것
+  { const B = $('#dbossRes').querySelectorAll('.tbtns .btn'), again = V.hard && !V.party && dbossLeft(pd, V.id) > 0, set = (b, k, t) => { b.setAttribute('data-dr', k); b.textContent = t; }, back = tt('play/dboss.26', { region: def.region }); // 하드는 남은 도전이 있으면 「다시 도전」이 먼저 (12/26)
+    if (again) { set(B[0], 'again', tt('play/dboss.57')); set(B[1], 'plaza', back); } else { set(B[0], 'plaza', back); set(B[1], 'title', tt('html.95')); } } // 12/10 돌돔인데 「에버랜드 광장으로」라고 나오던 것
   const open = () => { $('#dbossRes').hidden = false; };
   setTimeout(() => { if (imm) immShow(imm, open); else open(); }, win ? 1500 : 300);
 }
 function dbossResAct(a) {
   const id = G.dboss ? G.dboss.id : DB.id, def = DUNGEONS[id], k = DB.k, hard = G.dboss ? G.dboss.hard : DB.hard;
-  if (a === 'again' && hard) { if (def) { if (!dbossLeft(G.pd, id)) return; dbossUse(G.pd, id); saveGame(); } $('#dbossRes').hidden = true; G.boss = null; fadeTo(() => startBoss(hardDef(k)), tt('play/dboss.50') + MONS[k].name); return; }
+  if (a === 'again' && hard) { if (!dbossLeft(G.pd, id)) return; dbossUse(G.pd, id); saveGame(); $('#dbossRes').hidden = true; G.boss = null; fadeTo(() => startBoss(hardDef(k)), tt('play/dboss.50') + MONS[k].name); return; }
   $('#dbossRes').hidden = true; G.dboss = null; G.enemies = []; G.boss = null; G.bori = null; showHUD(false);
-  if (a === 'hard') { showTitle(); hardWinOpen(k); } else if (a === 'plaza') { showTitle(); plazaOpen(def ? def.rg || id : undefined, undefined, 'boss'); } else showTitle();
+  if (a === 'plaza') { showTitle(); plazaOpen(def ? def.rg || id : undefined, undefined, 'boss'); } else showTitle();
 }
 export function dbossBoot() {
   if (FORCE_EASY) return;

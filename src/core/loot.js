@@ -83,9 +83,9 @@ function rollHunt(mul) {
   return null;
 }
 /** 스테이지 보스의 초월 굴리기 (3회차 난이도부터) — 장비 이름 또는 null */
-export function rollSky(z, mul = 1) {
+export function rollSky(z) {
   const id = BOSS_SKY[z]; if (!id || loopLv() < 2 || !boriOk(id)) return null;
-  return Math.random() < (isChLast(z) ? SKY_P.last : SKY_P.boss) * lootMul() * mul ? id : null;
+  return Math.random() < (isChLast(z) ? SKY_P.last : SKY_P.boss) * lootMul() ? id : null;
 }
 /** 초월 장비 하나 골라 주기 (회차 이정표·보스 타워): 오로라부터, 다 가졌으면 열린 다음 묶음. 전부 있으면 null */
 export function skyGift(/** @type {SaveData} */ pd) {

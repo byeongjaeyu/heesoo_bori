@@ -1,4 +1,4 @@
-// ===================== 하드 보스 패턴 (12/26) — 51마리 모두에게 똑같이 걸리는 「더 세게」 =====================
+// ===================== 하드 보스 패턴 (12/26) — 하드 보스 모두에게 똑같이 걸리는 「더 세게」 =====================
 // 보스마다 가진 원래 패턴(장·던전 파일의 ai)은 그대로 쓰고, 그 위에:
 //   1) 처음부터 화난 상태 (자기 체력을 낮게 봄 — HARD.see) + 움직임·준비 25% 빠르게 (예고 그림도 같이 짧아짐)
 //   2) 쏘는 패턴 → 겹탄: 0.4초 뒤 사이사이로 한 번 더
@@ -16,12 +16,10 @@ import { AI, shootAt } from './enemies.js';
 const HB_TELE = ['circle', 'line', 'del10', 'hot9'];
 /** 타원 안 (그림과 같은 모양) */
 const hbIn = (x, y, r) => { const dx = (G.P.x - x) / r, dy = (G.P.y - y) / (r * 0.6); return dx * dx + dy * dy <= 1; };
-/** 체력을 낮게 보면 안 되는 보스: 보정 대마왕은 절반에서 보정 희수로 바뀜(진짜 체력으로) */
-const TRUE_HP = ['mirrorking'];
 
 /** 보스 한 프레임 (enemies.js updateEnemy 가 AI 대신 부름) */
 export function hardAi(e, dt, sp, dP) {
-  const old = new Set(G.fx), hp = e.hp, see = TRUE_HP.includes(e.type) ? hp : hp * HARD.see, st0 = e.st, H = e.hx || (e.hx = { echo: [], q: [], qT: 0, burn: 0, burnT: 0 });
+  const old = new Set(G.fx), hp = e.hp, see = hp * HARD.see, st0 = e.st, H = e.hx || (e.hx = { echo: [], q: [], qT: 0, burn: 0, burnT: 0 });
   H.on = 1; e.hp = see; AI[e.m.ai](e, dt * HARD.spd, sp, dP); if (e.hp === see) e.hp = hp; else e.hp = hp + e.hp - see; H.on = 0;
   for (const f of G.fx) {
     if (old.has(f)) continue; if (!HB_TELE.includes(f.k)) continue; f.dur /= HARD.spd;

@@ -545,7 +545,7 @@ export function achNameTag(snap, x, y, U) { const a = snap && snap.ttl && ACH_BY
 let DARKC = null;
 function drawDarkness(W, cw, ch) {
   if (!DARKC || DARKC.width !== cw || DARKC.height !== ch) { DARKC = document.createElement('canvas'); DARKC.width = cw; DARKC.height = ch; }
-  const d = DARKC.getContext('2d'); d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, cw, ch); d.fillStyle = `rgba(3,6,22,${G.dboss && G.dboss.hard ? 0.42 : 0.78})`; /* 하드 보스는 예고가 보이게 밝게 */ d.fillRect(0, 0, cw, ch);
+  const d = DARKC.getContext('2d'); d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, cw, ch); d.fillStyle = 'rgba(3,6,22,0.78)'; d.fillRect(0, 0, cw, ch);
   d.globalCompositeOperation = 'destination-out';
   const hole = (wx, wy, r) => { const [x, y] = W2S(wx, wy); if (x < -r || x > cw + r || y < -r || y > ch + r) return; const g = d.createRadialGradient(x, y, r * 0.45, x, y, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = g; d.fillRect(x - r, y - r, r * 2, r * 2); };
   hole(G.P.x, G.P.y - 8, 62 * S);

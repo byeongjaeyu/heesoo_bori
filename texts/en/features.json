@@ -970,15 +970,11 @@
  "features/achv.106": "Hard Taster",
  "features/achv.107": "Defeat your first Hard boss",
  "features/achv.108": "Fired-Up",
- "features/achv.109": "15 Hard Medals",
- "features/achv.110": "Boss-Hunting",
- "features/achv.111": "30 Hard Medals",
+ "features/achv.109": "5 Hard Medals",
  "features/achv.112": "Hard Graduate",
- "features/achv.113": "51 Hard Medals",
- "features/notes.299": "Hard bosses are here",
- "features/notes.300": "All 51 bosses are truly angry now. Way over 5x HP, every shot comes twice, and they have ultimates you've never seen. Pick one from Challenge in the lobby.",
+ "features/achv.113": "10 Hard Medals",
+ "features/notes.299": "Boss dungeons now have Hard",
+ "features/notes.300": "Beat a dungeon once and you can pick Hard in its entry window. Way over 5x HP, every shot comes twice, and ultimates you've never seen. 3x Immortal, Mythic and Legendary odds, and 3x gold!",
  "features/notes.301": "First clear = Hard Medal",
- "features/notes.302": "Each medal permanently adds 0.5% attack and max HP. Collect all 51 for +25.5%!",
- "features/notes.303": "Boss dungeons have Hard too",
- "features/notes.304": "Choose Hard in the entry window. 3x Immortal, Mythic and Legendary odds, 3x gold, and parties work too."
+ "features/notes.302": "Each medal permanently adds 2% attack and max HP. Collect all 10 for +20%!"
 }

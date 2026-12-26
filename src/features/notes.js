@@ -15,10 +15,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
-  { v: '2026-12-26d', date: tt('features/notes.288'), items: [ // 12/26 하드 보스
+  { v: '2026-12-26e', date: tt('features/notes.288'), items: [ // 12/26 하드 보스 던전
     ['hard', tt('features/notes.299'), tt('features/notes.300')],
-    ['medal', tt('features/notes.301'), tt('features/notes.302')],
-    ['boss', tt('features/notes.303'), tt('features/notes.304')]
+    ['medal', tt('features/notes.301'), tt('features/notes.302')]
   ] },
   { v: '2026-12-26c', date: tt('features/notes.288'), items: [ // 12/26 강화 공방·한계 돌파 액션
     ['merge', tt('features/notes.295'), tt('features/notes.296')],
