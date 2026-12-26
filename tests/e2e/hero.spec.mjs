@@ -16,7 +16,7 @@ test('랭킹: 희수를 누르면 현황·장비(강화·재련)·직업 스킬�
   expect(g[0]).toBeGreaterThanOrEqual(8); expect(g[1]).toBeGreaterThanOrEqual(10); expect(g[2]).toBeGreaterThanOrEqual(10); expect(g[3]).toBeLessThanOrEqual(1); await page.screenshot({ path: 'test-results/shots/hero.png' });
   await W.locator('.hcq').first().click(); await expect(page.locator('#itd')).toBeVisible(); await expect(page.locator('#itd .itnm')).toContainText('+25'); await expect(page.locator('#itdBody')).toContainText('공격력 +15.2%'); await expect(page.locator('#itdBody')).toContainText('Lv.3');
   await page.keyboard.press('Escape'); await expect(page.locator('#itd')).toBeHidden(); await expect(W).toBeVisible(); // 위 창부터 닫힘
-  await W.locator('[data-v="smash"]').click(); await expect(W.locator('.hcsd')).toContainText('아메리카노 투척'); await expect(W.locator('.hcsd')).toContainText('범위 +10%'); await expect(W.locator('[data-v="smash"] .trtag')).toHaveText('벤티 사이즈 +2'); await expect(W.locator('#hcRank')).toBeVisible(); await expect(W.locator('[data-v="jsk"]')).toContainText('야근 모드'); await expect(W.locator('[data-v="bark"]')).toContainText('Lv.4');
+  await W.locator('[data-v="smash"]').click(); await expect(W.locator('.hcsd')).toContainText('아메리카노 투척'); await expect(W.locator('.hcsd')).toContainText('범위·몬스터 피해 +10%'); await expect(W.locator('[data-v="smash"] .trtag')).toHaveText('벤티 사이즈 +2'); await expect(W.locator('#hcRank')).toBeVisible(); await expect(W.locator('[data-v="jsk"]')).toContainText('야근 모드'); await expect(W.locator('[data-v="bark"]')).toContainText('Lv.4');
   await page.keyboard.press('Escape'); await expect(W).toBeHidden(); expect(await page.evaluate(() => [G.state, Object.keys(loadGame().enh).some(k => k.includes('#view'))])).toEqual(['rank', false]); expect(errs).toEqual([]);
 });
 

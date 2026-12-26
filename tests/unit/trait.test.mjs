@@ -10,15 +10,20 @@ describe('스킬 강화', () => {
     expect(g.trPts(hero(500))).toBe(0); expect(g.TR_IDS.length * g.TRAIT.max).toBe(g.TRAIT.top / g.TRAIT.step);
     expect([g.trNext(hero(247, 'dev')), g.trNext(hero(240, 'dev')), g.trNext(hero(1200, 'dev'))]).toEqual([260, 260, 0]);
   });
-  test('갈래 고르기·단계 올리기·바꿔도 단계 그대로·점수와 10단계까지만·초기화·직업마다 따로', () => {
-    const pd = hero(247, 'career'); expect(g.trUp(pd, 'smash', 1)).toBe(0); // 갈래를 먼저 골라야
-    expect(g.trPick(pd, 'smash', 0)).toBe(true); expect(g.trPick(pd, 'smash', 3)).toBe(false); expect(g.trUp(pd, 'smash', 99)).toBe(10); expect([g.trUsed(pd), g.trLeft(pd)]).toEqual([10, 2]);
-    g.trPick(pd, 'smash', 1); expect(g.trOf(pd).smash).toEqual([1, 10]); g.trPick(pd, 'nag', 2); expect(g.trUp(pd, 'nag', 5)).toBe(2); expect(g.trLeft(pd)).toBe(0);
-    pd.job = 'dev'; expect(g.trLeft(pd)).toBe(12); g.trPreset(pd, 0); expect(g.trLeft(pd)).toBe(0); pd.job = 'career'; expect(g.trOf(pd).nag).toEqual([2, 2]);
+  test('[+]만 눌러도 됨(갈래 안 골라도) · 내리기 무료 · 바꿔도 단계 그대로 · 점수와 10단계까지만 · 전부 0 · 직업마다 따로', () => {
+    const pd = hero(247, 'career'); expect(g.trUp(pd, 'smash', 1)).toBe(1); expect(g.trOf(pd).smash).toEqual([0, 1]); expect(g.trUp(pd, 'smash', 99)).toBe(9); expect([g.trUsed(pd), g.trLeft(pd)]).toEqual([10, 2]);
+    expect(g.trPick(pd, 'smash', 1)).toBe(true); expect(g.trPick(pd, 'smash', 3)).toBe(false); expect(g.trOf(pd).smash).toEqual([1, 10]); expect(g.trUp(pd, 'nag', 5)).toBe(2); expect([g.trLeft(pd), g.trUp(pd, 'flash', 1)]).toEqual([0, 0]);
+    expect(g.trUp(pd, 'smash', -1)).toBe(-1); expect(g.trUp(pd, 'smash', -99)).toBe(-9); expect(g.trUp(pd, 'smash', -1)).toBe(0); expect(g.trLeft(pd)).toBe(10);
+    pd.job = 'dev'; expect(g.trLeft(pd)).toBe(12); g.trFill(pd); expect(g.trLeft(pd)).toBe(0); pd.job = 'career'; expect(g.trOf(pd).nag[1]).toBe(2);
     g.trReset(pd); expect([g.trUsed(pd), g.trLeft(pd)]).toEqual([0, 12]); pd.job = 'dev'; expect(g.trUsed(pd)).toBe(12);
   });
-  test('한 번에 찍기: 사냥은 든든하게 대신 자주 쓰기로 · 50점이면 전부 MAX', () => {
-    for (const j of Object.keys(g.JOBS)) { const pd = hero(1000, j); for (const b of [0, 1, 2]) { g.trPreset(pd, b); expect(g.TR_IDS.map(id => g.trOf(pd)[id][1])).toEqual([10, 10, 10, 10, 10]); if (!b) for (const id of g.TR_IDS) expect(g.trList(j, id)[g.trOf(pd)[id][0]].base).not.toBe(id === 'menhera' ? 'guard' : ''); } }
+  test('맨 위 스위치: 다섯 스킬을 한 방식으로(단계 그대로) · 사냥용 필살기는 든든하게 대신 자주 쓰기 · 하나만 바꾸면 「다르게」 · 그 뒤 [+]도 고른 방식으로', () => {
+    for (const j of Object.keys(g.JOBS)) { const pd = hero(1000, j); expect(g.trStyle(pd)).toBe(0); for (const s of [2, 1, 0]) { g.trStyleSet(pd, s); expect(g.trStyle(pd)).toBe(s); } expect(g.trUsed(pd)).toBe(0); expect(g.trList(j, 'menhera')[g.trAt(pd, 'menhera')[0]].base).not.toBe('guard');
+      g.trStyleSet(pd, 1); g.trUp(pd, 'smash', 3); expect(g.trAt(pd, 'smash')).toEqual([1, 3]); g.trPick(pd, 'nag', 0); expect(g.trStyle(pd)).toBe(-1); g.trStyleSet(pd, 2); expect(g.trAt(pd, 'smash')).toEqual([2, 3]); }
+  });
+  test('알아서 찍기: 5단계 효과부터 위에서 하나씩, 50점이면 전부 MAX', () => {
+    const lv = pd => g.TR_IDS.map(id => g.trAt(pd, id)[1]), run = (aw, set) => { const pd = hero(aw, 'career'); if (set) set(pd); g.trFill(pd); return lv(pd); };
+    expect(run(247)).toEqual([5, 5, 2, 0, 0]); expect(run(577)).toEqual([8, 5, 5, 5, 5]); expect(run(1000)).toEqual([10, 10, 10, 10, 10]); expect(run(247, pd => g.trUp(pd, 'job', 7))).toEqual([5, 0, 0, 0, 7]);
   });
   test('표: 모든 직업 × 스킬 5개 × 갈래 3개 — 이름 세 개씩, 아는 효과만, 같은 이름·같은 효과 두 번 없음, 필살기엔 치명·마무리·한 번 더 없음', () => {
     const names = new Set(); let n = 0;
@@ -39,7 +44,7 @@ describe('스킬 강화', () => {
     const old = hero(100, 'career'); g.trFix(old); expect(old.tr).toBeUndefined(); const bad = hero(100, 'career', { tr: 'x' }); g.trFix(bad); expect(bad.tr).toBeUndefined();
   });
   test('PvP·광장에선 안 붙음, 쿨타임·MP 는 강화대로', () => {
-    const pd = hero(1000, 'career'); g.trPreset(pd, 2); g.G.pd = pd; g.G.P = null; g.calcStats(); const base = g.SKILLS.smash.mp;
+    const pd = hero(1000, 'career'); g.trStyleSet(pd, 2); g.trFill(pd); g.G.pd = pd; g.G.P = null; g.calcStats(); const base = g.SKILLS.smash.mp;
     expect(g.skMp(pd, 'smash')).toBe(Math.ceil(base * 0.7)); expect(g.skCd(pd, 'smash', 5)).toBeCloseTo(3.5 * (g.G.st.cdMul || 1) * 0.7); expect(g.skCd(pd, 'job')).toBeCloseTo(g.JOB_SK.career.cd * 0.7);
     for (const k of ['pvp', 'plaza']) { g.G[k] = {}; expect(g.skMp(pd, 'smash')).toBe(base); g.G[k] = null; }
   });

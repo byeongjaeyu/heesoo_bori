@@ -1,6 +1,6 @@
 // ===================== 스킬 강화 (12/26 사용자 「50레벨 이후로 스킬 다 똑같지?」 → 「각성 한 1000까지 스킬 강화할 수 있게, 커피 투척 예시처럼」) =====================
 // 각성 20단계마다 1점(★1,000 = 50점) → 직업 스킬 5개(버튼 4개 + 전용 스킬)에 단계마다 1점씩, 스킬 하나에 10단계까지.
-// 스킬마다 갈래 셋 중 하나: [0] 사냥(넓게·많이·오래) · [1] 보스(세게) · [2] 빨리빨리(자주·오래). 갈래 바꾸기·다시 찍기는 언제든 무료, 직업마다 따로 저장.
+// 스킬마다 갈래 셋 중 하나만 적용: [0] 사냥용(넓게·많이·오래) · [1] 보스용(세게) · [2] 자주 쓰기. 단계는 갈래가 아니라 스킬에 붙음 — 바꿔도 그대로, 내리기도 무료, 직업마다 따로 저장.
 // 5단계·10단계에서 갈래마다 특별한 효과가 하나씩 열림. 여기는 표·계산만, 싸울 때 동작은 play/trait.js, 화면은 features/trait.js.
 // PvP(능력 차이를 눌러 놓은 곳)·광장·보리를 직접 움직이는 스테이지에선 안 붙음. 서버 변경 없음 — 점수는 각성에서 셈.
 
@@ -18,8 +18,8 @@ const trP = v => Math.round(v * 1000) / 10;
 /** 갈래 바탕: 단계마다 붙는 것. r 범위 · n 개수 · d 피해 · m 보스 말고 몬스터에게 주는 피해 · c 쿨타임·MP · t 지속 시간 · cut 받는 피해 · heal HP · amp 쓰는 동안 공격 · multi 한 번에 낚는 수
  *  @type {Record<string, { col: string, name: string, per: Record<string, number>, txt: (l: number) => string }>} */
 export const TR_BASE = {
-  wide: { col: '#2f9e5a', name: tt('core/trait.1'), per: { r: 0.05, m: 0.05 }, txt: l => tt('core/trait.2', { v1: trP(0.05 * l), v2: trP(0.05 * l) }) },
-  many: { col: '#1c93ad', name: tt('core/trait.3'), per: { n: 0.04, m: 0.04 }, txt: l => tt('core/trait.4', { v1: trP(0.04 * l), v2: trP(0.04 * l) }) },
+  wide: { col: '#2f9e5a', name: tt('core/trait.1'), per: { r: 0.05, m: 0.05 }, txt: l => tt('core/trait.2', { v1: trP(0.05 * l) }) },
+  many: { col: '#1c93ad', name: tt('core/trait.3'), per: { n: 0.04, m: 0.04 }, txt: l => tt('core/trait.4', { v1: trP(0.04 * l) }) },
   multi: { col: '#1c93ad', name: tt('core/trait.3'), per: { multi: 1, m: 0.05 }, txt: l => tt('core/trait.5', { v1: trMulti(l), v2: trP(0.05 * l) }) },
   hard: { col: '#d8304a', name: tt('core/trait.6'), per: { d: 0.06 }, txt: l => tt('core/trait.7', { v1: trP(0.06 * l) }) },
   amp: { col: '#d8304a', name: tt('core/trait.6'), per: { amp: 0.015 }, txt: l => tt('core/trait.8', { v1: trP(0.015 * l) }) },
@@ -104,13 +104,21 @@ export const trLeft = pd => Math.max(0, trPts(pd) - trUsed(pd));
 /** 다음 점수를 받는 각성 단계 (다 받았으면 0) */
 export const trNext = pd => trPts(pd) >= TRAIT.top / TRAIT.step ? 0 : (Math.floor((pd.aw || 0) / TRAIT.step) + 1) * TRAIT.step;
 const trPut = (pd, id, b, l) => { const j = jobOf(pd); if (!j) return; const A = pd.tr || (pd.tr = {}); (A[j] || (A[j] = {}))[id] = [b, l]; };
-/** 갈래 고르기 (단계는 그대로) */
-export function trPick(pd, id, b) { if (!trList(jobOf(pd), id)[b]) return false; const o = trOf(pd)[id]; trPut(pd, id, b, o ? o[1] : 0); return true; }
-/** 단계 올리기 (n 번, 남은 점수·10단계까지) → 올린 수 */
-export function trUp(pd, id, n) { const o = trOf(pd)[id]; if (!o) return 0; const k = Math.min(n, trLeft(pd), TRAIT.max - o[1]); if (k > 0) trPut(pd, id, o[0], o[1] + k); return Math.max(0, k); }
+/** 쓰는 방식(맨 위 스위치) 0 사냥용 · 1 보스용 · 2 자주 쓰기 → 그 스킬의 갈래. 사냥용이라도 「든든하게」인 필살기는 자주 쓰기로 */
+export const trStyleB = (j, id, s) => s === 0 && (trList(j, id)[0] || {}).base === 'guard' ? 2 : s;
+/** 다섯 스킬이 모두 한 방식이면 그 번호, 스킬마다 다르면 -1 (아직 안 고른 스킬은 셈에서 뺌) */
+export function trStyle(pd) { const j = jobOf(pd), o = trOf(pd); for (const s of [0, 1, 2]) if (TR_IDS.every(id => !o[id] || o[id][0] === trStyleB(j, id, s))) return s; return -1; }
+/** 이 스킬의 [갈래, 단계] — 아직 안 골랐으면 지금 방식대로 0단계 */
+export function trAt(pd, id) { return trOf(pd)[id] || [trStyleB(jobOf(pd), id, Math.max(0, trStyle(pd))), 0]; }
+/** 다섯 스킬을 한 방식으로 (단계는 그대로) */
+export function trStyleSet(pd, s) { const j = jobOf(pd); if (!j) return; for (const id of TR_IDS) trPut(pd, id, trStyleB(j, id, s), trAt(pd, id)[1]); }
+/** 이 스킬만 갈래 바꾸기 (단계는 그대로) */
+export function trPick(pd, id, b) { if (!trList(jobOf(pd), id)[b]) return false; trPut(pd, id, b, trAt(pd, id)[1]); return true; }
+/** 단계 올리기·내리기 (n 번, 남은 점수·0~10단계까지) → 바뀐 단계 수. 갈래를 안 골랐어도 됨 */
+export function trUp(pd, id, n) { if (!trList(jobOf(pd), id).length) return 0; const [b, l] = trAt(pd, id), k = (n < 0 ? Math.max(n, -l) : Math.min(n, trLeft(pd), TRAIT.max - l)) || 0; if (k) trPut(pd, id, b, l + k); return k; }
 export function trReset(pd) { const j = jobOf(pd); if (j && pd.tr) delete pd.tr[j]; }
-/** 한 번에 찍기: 다섯 스킬 모두 갈래 b 로(0 사냥 — 「든든하게」인 필살기는 자주 쓰기로), 점수는 골고루 */
-export function trPreset(pd, b) { const j = jobOf(pd); if (!j) return; trReset(pd); for (const id of TR_IDS) trPut(pd, id, b === 0 && trList(j, id)[0].base === 'guard' ? 2 : b, 0); for (let i = 0; trLeft(pd) > 0 && i < 99; i++) trUp(pd, TR_IDS[i % TR_IDS.length], 1); }
+/** 남은 점수 알아서 찍기: 특별한 효과가 열리는 5단계부터 위에서 하나씩 채우고, 그다음 10단계 (시뮬레이션 12점: 골고루 +10% · 이렇게 +27%) */
+export function trFill(pd) { for (const goal of TRAIT.sp) for (const id of TR_IDS) { const l = trAt(pd, id)[1]; if (l < goal) trUp(pd, id, goal - l); } }
 /** 세이브 정리 (loadGame): 모르는 것·점수보다 많이 찍힌 것은 뒤에서부터 내림 */
 export function trFix(/** @type {SaveData} */ pd) {
   const T = pd.tr; if (!T || typeof T !== 'object') { if (T) delete pd.tr; return; } const max = Math.min(TRAIT.top / TRAIT.step, Math.floor((pd.aw || 0) / TRAIT.step));

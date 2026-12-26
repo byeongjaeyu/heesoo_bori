@@ -292,7 +292,7 @@ function xferHtml(/** @type {SaveData} */ pd, id) {
   return tt('ui/menu.273', { d: d > 0 ? tt('ui/menu.277', { d }) : '', en: P.en, name: ITEMS[P.from].name, v1: fmtGold(P.gold), v2: P.stones.toLocaleString(), id, v3: P.ok ? '' : ' disabled' });
 }
 /** 스킬 탭 위: 배우기 | 스킬 강화 (12/26, features/trait.js) */
-let SK_SEG = 'learn';
+let SK_SEG = ''; // 처음 열 때: 배울 것·각성 포인트가 없고 강화 점수가 남았으면 바로 「스킬 강화」
 const MREN = {
   card: () => cardTabHtml(),
   quest() { return questTabHtml(G.pd); },
@@ -313,6 +313,7 @@ const MREN = {
   job() { return jobHtml(G.pd); },
   skill() {
     const pd = G.pd; const used = Object.values(pd.skills).reduce((a, b) => a + b, 0);
+    if (!SK_SEG) SK_SEG = trLeft(pd) > 0 && !(pd.sp > 0) && !(pd.ap > 0) ? 'up' : 'learn';
     if (SK_SEG === 'up') return trSegHtml('up', pd) + traitHtml(pd);
     return trSegHtml('learn', pd) + awkPanel() + jobFormBar(pd) + tt('ui/menu.137', { sp: pd.sp, v1: used ? '' : 'disabled', v2: Object.keys(SKILLS).filter(k => SKILLS[k].who === 'h').map(skillCard).join(''), v3: pd.boriJoined ? tt('ui/menu.58') : tt('ui/menu.59'), v4: Object.keys(SKILLS).filter(k => SKILLS[k].who === 'b').map(skillCard).join('') });
   },
@@ -455,7 +456,7 @@ export function menuClick(e) {
   if (m === 'equip' && ITEMS[v] && ITEMS[v].slot === 'weapon' && !ITEMS[v].bori && ch5WeaponLocked(pd) && defOf(v) !== WOOD) { toast(tt('ui/menu.167'), 'sub'); return; }
   if (m === 'equip') { const it = ITEMS[v]; if (it.bori) { pd.beq[it.slot] = v; if (G.bori) bubble(G.bori, it.slot === 'btoy' ? tt('ui/menu.91') : tt('ui/menu.92'), 1.4); } else pd.eq[it.slot] = v; calcStats(); sfx('ding'); renderMenu(); saveGame(); return; }
   if (m === 'skseg') { SK_SEG = v; sfx('select'); renderMenu(true); return; }
-  if (/^tr(pick|up|set|reset)$/.test(m)) { if (trClick(m, v)) renderMenu(); return; }
+  if (/^tr(open|pick|up|set|fill|reset)$/.test(m)) { if (trClick(m, v)) renderMenu(); return; }
   if (m === 'bookseg') { BOOK_SEG = v; sfx('select'); renderMenu(true); return; }
   if (m === 'lootat') { lootAt(v); sfx('select'); renderMenu(); return; }
   if (m === 'xfer') { const p = xferPlan(pd, v); if (!p || !p.ok) return;
