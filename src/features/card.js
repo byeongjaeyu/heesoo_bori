@@ -14,7 +14,7 @@ import { addText } from '../play/player.js';
 import { monFaceURL } from '../ui/common.js';
 import { esc } from '../net/pvp.js';
 import { toast } from '../ui/dialog.js';
-import { MTAB, renderMenu } from '../ui/menu.js';
+import { MTAB, lackAttr, renderMenu } from '../ui/menu.js';
 import { fmtGold } from '../net/rank.js';
 import { GUIDE_DONE } from './guide.js';
 import { tt } from '../sys/i18n.js';
@@ -56,7 +56,7 @@ const cardChNow = pd => pd.chap && cardSets().includes(pd.chap) ? pd.chap : 1;
 function cardPackHtml(pd) {
   const n = cardPacks(pd), c = pd.card || {}, pr = cardPrice(pd), left = CARD.pack.price.length - (c.buy || 0), none = !cardPool(pd).length;
   return tt('features/card.52', { n, v1: none ? tt('features/card.27') : tt('features/card.28'), v2: n && !none ? '' : ' disabled' })
-    + tt('features/card.53', { left, v1: pr ? tt('features/card.29', { v1: pd.gold >= pr && !none ? '' : ' disabled', v2: fmtGold(pr) }) : tt('features/card.30') });
+    + tt('features/card.53', { left, v1: pr ? tt('features/card.29', { v1: none ? ' disabled' : lackAttr(pr), v2: fmtGold(pr) }) : tt('features/card.30') });
 }
 function cardNextHtml(pd) {
   const L = cardNext(pd, 3); if (!L.length) return '';

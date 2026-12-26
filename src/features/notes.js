@@ -15,6 +15,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-26c', date: tt('features/notes.288'), items: [ // 12/26 강화 공방·한계 돌파 액션
+    ['merge', tt('features/notes.295'), tt('features/notes.296')],
+    ['gold', tt('features/notes.297'), tt('features/notes.298')]
+  ] },
   { v: '2026-12-26b', date: tt('features/notes.288'), items: [ // 12/26 스킬 강화 (아침 판을 갈아엎은 것)
     ['cup', tt('features/notes.289'), tt('features/notes.290')],
     ['reg', tt('features/notes.291'), tt('features/notes.292')],

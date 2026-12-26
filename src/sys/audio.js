@@ -72,6 +72,9 @@ const SFX = {
   drum: () => { for (let i = 0; i < 6; i++) tone(120 + i * 14, 0.07, 'square', 0.05 + i * 0.012, 80, i * 0.075); },
   myth: () => { noise(0.3, 0.4, 0, 3000); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.18, 'square', 0.09, null, i * 0.06)); tone(2093, 0.6, 'triangle', 0.16, null, 0.38); tone(1047, 0.6, 'triangle', 0.12, null, 0.38); },
   fizz: () => { noise(0.3, 0.14, 0, 900); tone(210, 0.16, 'triangle', 0.09, 120); },
+  // 한계 돌파 (12/26): 유리 천장에 쿵 · 와장창
+  clonk: () => { noise(0.06, 0.3, 0, 2600); tone(980, 0.22, 'triangle', 0.16, 720); tone(140, 0.2, 'square', 0.12, 80); },
+  shatter: () => { noise(0.5, 0.5, 0, 3600); for (let i = 0; i < 7; i++) tone(1800 + Math.random() * 1900, 0.16, 'triangle', 0.06, null, 0.03 + i * 0.05); },
   // 스킬 강화 (12/26): 누를 때마다 다음 변신에 가까울수록 음이 올라감 (SND.up = 반음)
   up: () => { const f = 440 * Math.pow(2, SND.up / 12); tone(f, 0.08, 'square', 0.07); tone(f * 2, 0.08, 'triangle', 0.08, null, 0.03); },
   // 직업별 스킬 (12/22)

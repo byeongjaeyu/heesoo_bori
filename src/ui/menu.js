@@ -14,6 +14,7 @@ import { AWK, awkNeed, BOOK_ALL, BOOK_PER_HP, BOOK_SETS, bookIds, BSLOTS, defOf,
 import { REF_AUTO_N, REF_GRADE, refAim, refLineTxt, refOf, xchPlan } from '../core/refine.js';
 import { refCardHtml, refLock, xchBuy, xchCardHtml } from '../features/refine.js';
 import { forgeOpen } from '../features/forge.js';
+import { smithOpen } from '../features/smith.js';
 import { G } from '../core/state.js';
 import { ILV_BONUS, ILV_NEED, loadGame, newPD, saveGame, sk } from '../core/save.js';
 import { whereOf } from '../core/loot.js';
@@ -119,13 +120,14 @@ function invGridHtml(/** @type {SaveData} */ pd, slots, bori) {
 }
 /** 비교에 보일 능력치: [이름, 값 꺼내기, 단위 %] */
 const CMP = [[tt('ui/menu.231'), st => st.atk], [tt('ui/menu.232'), st => st.def], [tt('ui/menu.233'), st => st.hp], [tt('ui/menu.234'), st => st.mp], [tt('ui/menu.235'), st => st.crit * 100, 1], [tt('ui/menu.236'), st => st.critMul * 100, 1], [tt('ui/menu.237'), st => (st.rateMul || 1) * (1 + (st.aspd || 0)) * st.weapon.rate / 2 * 100, 1], [tt('ui/menu.238'), st => st.spd * 100, 1], [tt('ui/menu.239'), st => (st.bossMul || 1) * 100, 1], [tt('ui/menu.240'), st => (st.boriMul || 1) * 100, 1], [tt('ui/menu.241'), st => (st.goldMul || 1) * 100, 1]];
+const cmpMark = (d, txt) => `<i class="${d > 0 ? 'up' : 'dn'}">${txt} ${d > 0 ? '▲' : '▼'}`;
+/** 능력치 a → b 에서 바뀐 것만 ▲▼ (n = 많아야 몇 개) */
+export function cmpChips(a, b, n) { const L = []; for (const [nm, f, p] of /** @type {any[]} */ (CMP)) { const d = Math.round(f(b)) - Math.round(f(a)); if (d) L.push(cmpMark(d, nm) + `${Math.abs(d).toLocaleString()}${p ? '%' : ''}</i>`); } return L.slice(0, n || 99).join(''); }
 /** 「끼면」 줄: 초당 피해가 몇 % 달라지는지 + 바뀌는 능력치 ▲▼. 강화가 낮아서 약한 거라면 「같은 강화로 키우면」도 */
 export function cmpHtml(/** @type {SaveData} */ pd, id, worn, en) {
   const a = tryGear(pd, worn), b = tryGear(pd, id, en), pct = (x, y) => Math.round((y / x - 1) * 1000) / 10;
-  const mark = (d, txt) => `<i class="${d > 0 ? 'up' : 'dn'}">${txt} ${d > 0 ? '▲' : '▼'}`;
-  const chips = []; for (const [nm, f, p] of /** @type {any[]} */ (CMP)) { const d = Math.round(f(b)) - Math.round(f(a)); if (d) chips.push(mark(d, nm) + `${Math.abs(d).toLocaleString()}${p ? '%' : ''}</i>`); }
   const dps = pct(walkEst(a, pd), walkEst(b, pd)), w = gearWorth(b, pd) / gearWorth(a, pd), better = w > 1.005, same = Math.abs(w - 1) <= 0.005;
-  let h = `<div class="invcmp ${better ? 'up' : same ? '' : 'dn'}"><b>${better ? tt('ui/menu.242') : same ? tt('ui/menu.243') : tt('ui/menu.244')}</b>${dps ? mark(dps, tt('ui/menu.245')) + `${Math.abs(dps)}%</i>` : ''}${chips.join('')}</div>`;
+  let h = `<div class="invcmp ${better ? 'up' : same ? '' : 'dn'}"><b>${better ? tt('ui/menu.242') : same ? tt('ui/menu.243') : tt('ui/menu.244')}</b>${dps ? cmpMark(dps, tt('ui/menu.245')) + `${Math.abs(dps)}%</i>` : ''}${cmpChips(a, b)}</div>`;
   const e = (pd.enh || {})[id] || 0, top = worn ? (pd.enh || {})[worn] || 0 : 0, to = Math.min(top, enhCap(id));
   if (!better && to > e) { const c = tryGear(pd, id, to), r = gearWorth(c, pd) / gearWorth(a, pd); if (r > 1.005) h += tt('ui/menu.246', { to, v1: Math.max(0, pct(walkEst(a, pd), walkEst(c, pd))) }); }
   return h;
@@ -182,11 +184,19 @@ export let ENH_SEL = { h: 'weapon', b: 'btoy' };
 /** 장비 카드 아래 탭: 강화(+25면 한계 돌파) / 재련 */
 const ENH_MODE = { h: 'enh', b: 'enh' };
 let ENH_STONE = false, EQ_TIDY = false, EQ_SETS_ON = false;
+/** 돈·강화석이 모자란 버튼: 막아 두지 않고 누르면 얼마나 모자란지 알려 줌 (12/26 사용자 「물려주기 강화석이나 돈 없으면 알럿도 안 나오고 먹통」). 충분하면 빈 글 */
+const noAttr = t => t ? ` aria-disabled="true" data-no="${t}"` : '';
+export const lackAttr = (gold, stones) => noAttr(lackTxt(gold, stones));
+export function lackTxt(gold, stones) {
+  const pd = G.pd, g = Math.max(0, Math.ceil((gold || 0) - pd.gold)), s = Math.max(0, Math.ceil((stones || 0) - (pd.stones || 0)));
+  return g && s ? tt('ui/menu.278', { v1: g.toLocaleString(), v2: s.toLocaleString() }) : g ? tt('ui/menu.279', { v1: g.toLocaleString() }) : s ? tt('ui/menu.280', { v1: s.toLocaleString() }) : '';
+}
+export const enhStoneOn = () => ENH_STONE, enhStoneSet = v => { ENH_STONE = !!v; };
 /** 강화석 쓰기 스위치 + 강화하기 버튼 하나 */
-function enhGoHtml(sl, goldOk, stoneOk, sc, stn) {
+function enhGoHtml(sl, cost, stoneOk, sc, stn) {
   const on = ENH_STONE && stoneOk;
   return tt('ui/menu.163', { v1: on ? ' on' : '', v2: stoneOk ? '' : ' disabled', sc, v3: stoneOk ? tt('ui/menu.156', { v1: stn.toLocaleString() }) : tt('ui/menu.157', { v1: stn.toLocaleString() }) })
-    + `<button class="btn pk egbtn" data-m="${on ? 'enhanceS' : 'enhance'}" data-v="${sl}"${goldOk ? '' : ' disabled'}>${on ? tt('ui/menu.158') : tt('ui/menu.159')}</button></div>`;
+    + `<button class="btn pk egbtn" data-m="${on ? 'enhanceS' : 'enhance'}" data-v="${sl}"${lackAttr(cost)}>${on ? tt('ui/menu.158') : tt('ui/menu.159')}</button></div>`;
 }
 /** 부위 고르기 (누르면 아래 카드가 그 부위 장비) */
 function eqPickHtml(slots) {
@@ -221,7 +231,7 @@ function enhCard(slots) {
   const en = (pd.enh || {})[id] || 0, cap = enhCap(id), cost = enhCost(en), max = en >= cap, sc = enhStoneCost(en), stn = pd.stones || 0, o = max ? null : enhOdds(en, false), pct = x => Math.round(x * 100) + '%';
   const img = id === 'fist' ? iconURL('sk_fist', ICONS.fist) : itemURL(id);
   if (en >= ENH_MAX && brkOk(id)) return brkCardHtml(pd, sl, id, it, en, img, chips);
-  return tt('ui/menu.149', { chips, v1: en >= 20 ? ' glow20' : '', it: itA(id, { k: 1 }), img, v2: SLOTNAME[sl], rar: it.rar, name: it.name, v3: en ? ' +' + en : '', v4: ENH_FX[sl].txt(en), v5: max ? '' : tt('ui/menu.134', { en, v1: en + 1, v2: pct(o.p), v3: o.dn ? tt('ui/menu.32', { v1: pct(o.dn) }) : '', v4: o.ds ? tt('ui/menu.33', { v1: pct(o.ds), v2: enhReset(en) }) : '' }), v6: max ? (cap < ENH_MAX || !brkOk(id) ? tt('ui/menu.177', { v1: RARITY[it.rar], cap, v2: en > cap ? tt('ui/menu.173') : '', v3: cap < ENH_MAX ? tt('ui/menu.174') : tt('ui/menu.175') }) : tt('ui/menu.34', { ENH_MAX })) : tt('ui/menu.35', { v1: cost.toLocaleString(), v2: pd.gold.toLocaleString() }) + tt('ui/menu.176', { v1: enhTop(id) }), v7: max ? '<button class="btn pk" disabled>MAX</button>' : enhGoHtml(sl, pd.gold >= cost, stn >= sc, sc, stn) });
+  return tt('ui/menu.149', { chips, v1: en >= 20 ? ' glow20' : '', it: itA(id, { k: 1 }), img, v2: SLOTNAME[sl], rar: it.rar, name: it.name, v3: en ? ' +' + en : '', v4: ENH_FX[sl].txt(en), v5: max ? '' : tt('ui/menu.134', { en, v1: en + 1, v2: pct(o.p), v3: o.dn ? tt('ui/menu.32', { v1: pct(o.dn) }) : '', v4: o.ds ? tt('ui/menu.33', { v1: pct(o.ds), v2: enhReset(en) }) : '' }), v6: max ? (cap < ENH_MAX || !brkOk(id) ? tt('ui/menu.177', { v1: RARITY[it.rar], cap, v2: en > cap ? tt('ui/menu.173') : '', v3: cap < ENH_MAX ? tt('ui/menu.174') : tt('ui/menu.175') }) : tt('ui/menu.34', { ENH_MAX })) : tt('ui/menu.35', { v1: cost.toLocaleString(), v2: pd.gold.toLocaleString() }) + tt('ui/menu.176', { v1: enhTop(id) }), v7: max ? '<button class="btn pk" disabled>MAX</button>' : enhGoHtml(sl, cost, stn >= sc, sc, stn) });
 }
 /** +20 이상 강화·한계 돌파 성공 연출 (메뉴 위 화면 전체) */
 export function enhFx(kind, big, sub) {
@@ -231,12 +241,12 @@ export function enhFx(kind, big, sub) {
 }
 /** +25 장비: 한계 돌파 카드 (+26~+30) */
 function brkCardHtml(pd, sl, id, it, en, img, chips) {
-  const done = en >= BRK_MAX, c = done ? null : brkCost(en), stn = pd.stones || 0, can = c && pd.gold >= c.gold && stn >= c.stones;
+  const done = en >= BRK_MAX, c = done ? null : brkCost(en), stn = pd.stones || 0;
   const bonus = Math.round(BRK_STEP * (en - ENH_MAX) * 100);
   return tt('ui/menu.37', { chips, v1: en > 25 ? 'glowB' : 'glow25', it: itA(id, { k: 1 }), img, v2: SLOTNAME[sl], rar: rarOf(pd, id), name: it.name, en })
     + tt('ui/menu.135', { v1: ENH_FX[sl].txt(en), v2: bonus ? tt('ui/menu.38', { bonus }) : '', v3: done ? '' : tt('ui/menu.39', { en, v1: en + 1, v2: Math.round(c.p * 100), v3: Math.round(BRK_STEP * 100) }) })
     + `<div class="nx">${done ? tt('ui/menu.40', { BRK_MAX }) : tt('ui/menu.41', { v1: c.stones.toLocaleString(), v2: c.gold.toLocaleString(), v3: stn.toLocaleString() })}</div></div>`
-    + (done ? '<button class="btn pk" disabled>MAX</button>' : tt('ui/menu.42', { sl, v1: can ? '' : 'disabled', v2: c.stones.toLocaleString() })) + '</div></div>'
+    + (done ? '<button class="btn pk" disabled>MAX</button>' : tt('ui/menu.42', { sl, v1: lackAttr(c.gold, c.stones), v2: c.stones.toLocaleString() })) + '</div></div>'
     + (it.rar === 6 ? fateCardHtml(pd, sl, id) : '');
 }
 /** 불멸 장비: 「운명」 승급 카드 (12/18) — +30 돌파 + 다른 불멸 1개 + 강화석·골드 */
@@ -250,7 +260,7 @@ function fateCardHtml(pd, sl, id) {
     + tt('ui/menu.212', { v1: (pd.stones || 0) >= FATE.stones ? 'on' : '', v2: ok((pd.stones || 0) >= FATE.stones), v3: FATE.stones.toLocaleString() })
     + tt('ui/menu.213', { v1: pd.gold >= FATE.gold ? 'on' : '', v2: ok(pd.gold >= FATE.gold), v3: FATE.gold.toLocaleString() })
     + tt('ui/menu.214')
-    + tt('ui/menu.215', { sl, v1: P.ok ? '' : ' disabled' });
+    + tt('ui/menu.215', { sl, v1: P.ok ? '' : P.why === 'enh' ? noAttr(tt('ui/menu.281', { BRK_MAX })) : P.why === 'mat' ? noAttr(tt('ui/menu.282')) : lackAttr(FATE.gold, FATE.stones) });
 }
 /** 스킬 탭 맨 위 한 줄: 직업 스킬 안내 (12/22) */
 function jobFormBar(pd) {
@@ -289,7 +299,7 @@ function xferHtml(/** @type {SaveData} */ pd, id) {
   // 물려받은 뒤 때리는 힘: 재련 옵션까지 옮겨 놓고 껴 본 값
   const R = pd.ref = pd.ref || {}, a = tryGear(pd, P.from), keep = R[id]; if (R[P.from] && (R[P.from].lines || []).length) R[id] = R[P.from]; const b = tryGear(pd, id, P.en); if (keep) R[id] = keep; else delete R[id];
   const d = Math.round((walkEst(b, pd) / walkEst(a, pd) - 1) * 1000) / 10;
-  return tt('ui/menu.273', { d: d > 0 ? tt('ui/menu.277', { d }) : '', en: P.en, name: ITEMS[P.from].name, v1: fmtGold(P.gold), v2: P.stones.toLocaleString(), id, v3: P.ok ? '' : ' disabled' });
+  return tt('ui/menu.273', { d: d > 0 ? tt('ui/menu.277', { d }) : '', en: P.en, name: ITEMS[P.from].name, v1: fmtGold(P.gold), v2: P.stones.toLocaleString(), id, v3: lackAttr(P.gold, P.stones) });
 }
 /** 스킬 탭 위: 배우기 | 스킬 강화 (12/26, features/trait.js) */
 let SK_SEG = ''; // 처음 열 때: 배울 것·각성 포인트가 없고 강화가 남았으면 바로 「스킬 강화」
@@ -348,15 +358,15 @@ const MREN = {
   shop() {
     const pd = G.pd;
     let h = tt('ui/menu.75', { v1: pd.gold.toLocaleString() }) + xchCardHtml(pd);
-    if (woodBuyable(pd)) h += tt('ui/menu.165', { v1: itemURL(WOOD), it: itA(WOOD), name: ITEMS[WOOD].name, v2: pd.gold >= WOOD_PRICE ? '' : ' disabled', v3: WOOD_PRICE.toLocaleString() });
+    if (woodBuyable(pd)) h += tt('ui/menu.165', { v1: itemURL(WOOD), it: itA(WOOD), name: ITEMS[WOOD].name, v2: lackAttr(WOOD_PRICE), v3: WOOD_PRICE.toLocaleString() });
     h += tt('ui/menu.76');
-    h += FOOD_ORDER.filter(id => !FOODS[id].noShop).map(id => { const f = FOODS[id]; return tt('ui/menu.143', { v1: iconURL('f_' + id, ICONS[f.icon]), v2: f.rar ? 'r' + f.rar : '', name: f.name, v3: f.rar === 3 ? tt('ui/menu.73') : '', v4: pd.foods[id] || 0, desc: f.desc, id, v5: pd.gold >= f.price ? '' : 'disabled', price: f.price, v6: pd.gold >= f.price * 10 ? '' : 'disabled', v7: (f.price * 10).toLocaleString() }); }).join('');
+    h += FOOD_ORDER.filter(id => !FOODS[id].noShop).map(id => { const f = FOODS[id]; return tt('ui/menu.143', { v1: iconURL('f_' + id, ICONS[f.icon]), v2: f.rar ? 'r' + f.rar : '', name: f.name, v3: f.rar === 3 ? tt('ui/menu.73') : '', v4: pd.foods[id] || 0, desc: f.desc, id, v5: lackAttr(f.price), price: f.price, v6: lackAttr(f.price * 10), v7: (f.price * 10).toLocaleString() }); }).join('');
     const bitems = Object.keys(ITEMS).filter(id => ITEMS[id].bori && ITEMS[id].price && (ITEMS[id].tier || 0) <= G.zone + 1 && !ownsDef(pd, id)).sort((a, b) => ITEMS[a].price - ITEMS[b].price);
     h += tt('ui/menu.144', { v1: pd.boriJoined ? tt('ui/menu.77') : tt('ui/menu.78') });
-    h += bitems.length ? bitems.map(id => { const it = ITEMS[id]; return tt('ui/menu.79', { v1: pd.boriJoined ? '' : 'dim', it: itA(id), v2: itemURL(id), rar: it.rar, name: it.name, v3: SLOTNAME[it.slot], v4: Math.round(it.bdmg * 100), desc: it.desc, id, v5: pd.boriJoined && pd.gold >= it.price ? '' : 'disabled', v6: it.price.toLocaleString() }); }).join('') : tt('ui/menu.80');
+    h += bitems.length ? bitems.map(id => { const it = ITEMS[id]; return tt('ui/menu.79', { v1: pd.boriJoined ? '' : 'dim', it: itA(id), v2: itemURL(id), rar: it.rar, name: it.name, v3: SLOTNAME[it.slot], v4: Math.round(it.bdmg * 100), desc: it.desc, id, v5: pd.boriJoined ? lackAttr(it.price) : 'disabled', v6: it.price.toLocaleString() }); }).join('') : tt('ui/menu.80');
     const items = Object.keys(ITEMS).filter(id => !ITEMS[id].bori && ITEMS[id].price && (ITEMS[id].tier || 0) <= G.zone + 1 && !ownsDef(pd, id)).sort((a, b) => ITEMS[a].price - ITEMS[b].price);
     h += tt('ui/menu.81');
-    h += items.length ? items.map(id => { const it = ITEMS[id]; return `<div class="card"><div class="ic"${itA(id)}><img src="${itemURL(id)}"></div><div class="mid"><div class="nm"><span class="r${it.rar}">${it.name}</span><span class="tag">${SLOTNAME[it.slot]}</span></div><div class="ds">${statStr(it)}</div></div><button class="btn" data-m="buyItem" data-v="${id}" ${pd.gold >= it.price ? '' : 'disabled'}>${it.price.toLocaleString()}G</button></div>`; }).join('') : tt('ui/menu.82');
+    h += items.length ? items.map(id => { const it = ITEMS[id]; return `<div class="card"><div class="ic"${itA(id)}><img src="${itemURL(id)}"></div><div class="mid"><div class="nm"><span class="r${it.rar}">${it.name}</span><span class="tag">${SLOTNAME[it.slot]}</span></div><div class="ds">${statStr(it)}</div></div><button class="btn" data-m="buyItem" data-v="${id}"${lackAttr(it.price)}>${it.price.toLocaleString()}G</button></div>`; }).join('') : tt('ui/menu.82');
     return h;
   },
   info() {
@@ -394,7 +404,7 @@ function cosTabHtml() {
   const stage = w => w === who ? see : COSV && c && c.jelly ? cosMate(COSV) : cosOn(pd, w); // 젤리 옷은 세트라 둘 다 입혀 봄
   let h = `<div class="costop"><div class="cosstage">${cosPic('h', stage('h'), 3, true)}${met ? cosPic('b', stage('b'), 3, true) : ''}${COSV ? tt('ui/menu.255') : ''}</div>`;
   const no = c && COSV && !c.jelly ? c.price - pd.gold : 0;
-  h += `<div class="cosinfo"><div><b>${c ? (COSV && c.jelly ? cosName(c.k) : c.name) : tt('ui/menu.256')}</b><small>${c ? c.desc : tt('ui/menu.257')}</small></div>${COSV && c.jelly ? `<button class="jlp" data-m="cosJelly" data-v="${c.k}">${jellyIcon()}<b>${c.jelly.toLocaleString()}</b></button>` : COSV ? `<button class="btn pk" data-m="cosBuy" data-v="${c.k}" ${no > 0 ? 'disabled' : ''}>${fmtGold(c.price)}G<br><small>${no > 0 ? tt('ui/menu.258') : tt('ui/menu.259')}</small></button>` : ''}</div>`;
+  h += `<div class="cosinfo"><div><b>${c ? (COSV && c.jelly ? cosName(c.k) : c.name) : tt('ui/menu.256')}</b><small>${c ? c.desc : tt('ui/menu.257')}</small></div>${COSV && c.jelly ? `<button class="jlp" data-m="cosJelly" data-v="${c.k}">${jellyIcon()}<b>${c.jelly.toLocaleString()}</b></button>` : COSV ? `<button class="btn pk" data-m="cosBuy" data-v="${c.k}"${lackAttr(c.price)}>${fmtGold(c.price)}G<br><small>${no > 0 ? tt('ui/menu.258') : tt('ui/menu.259')}</small></button>` : ''}</div>`;
   if (COSV && c && c.jelly && jellyWait(c.jelly)) h += tt('ui/menu.270'); // 젤리가 모자라고 충전도 아직 안 열렸을 때 (12/25 — 새로 온 사람도 옷은 다 구경)
   h += '</div>'; // 옷이 많아져서(12/25 열한 벌) 아래 줄을 골라도 입어 보는 모습·값이 위에 붙어 있게
   h += `<div class="cosseg">${[['h', tt('ui/menu.260')], ['b', tt('ui/menu.261')]].map(([k, n]) => `<button class="${who === k ? 'on' : ''}" data-m="cosWho" data-v="${k}">${n}</button>`).join('')}</div>`;
@@ -422,6 +432,7 @@ export function bagShow(k) {
 export function menuClick(e) {
   const t = e.target.closest('[data-m]'); if (!t || t.disabled) return;
   const m = t.dataset.m, v = t.dataset.v, pd = G.pd;
+  if (t.dataset.no) { sfx('hurt'); toast(t.dataset.no, 'warn'); return; } // 모자란 것 알려 주기 (lackAttr)
   if (m === 'close') { closeMenu(); return; }
   if (m === 'quest') { if (v === 'mom') momClaim(); else dadClaim(); renderMenu(); return; }
   if (m === 'tab') { nkSeen(pd); MTAB = v; renderMenu(true); sfx('select'); return; }
@@ -491,21 +502,7 @@ export function menuClick(e) {
     confirmBox(tt('ui/menu.216', { name: ITEMS[k].name, name2: ITEMS[P.mat].name, v1: FATE.stones.toLocaleString(), v2: FATE.gold.toLocaleString() }), () => {
       if (!fateDo(pd, k)) return; sfx('lvl'); G.shake = 8; enhFx('brk', tt('ui/menu.217'), ITEMS[k].name); toast(tt('ui/menu.218', { name: ITEMS[k].name }), 'lvl r7'); renderMenu();
     }); return; }
-  if (m === 'brk') {
-    const toy = BSLOTS.includes(v), r = tryBreak(v || 'weapon'); if (!r) return; const nm = ITEMS[r.id].name, P = toy && G.bori ? G.bori : G.P;
-    if (r.res === 'up') { sfx('lvl'); G.shake = 6; enhFx('brk', tt('ui/menu.97', { to: r.to }), nm); toast(tt('ui/menu.98', { nm, to: r.to }), 'lvl'); if (P) { G.fx.push({ k: 'lvl', x: P.x, y: P.y, t: 0, dur: 1.2 }); bubble(P, toy ? tt('ui/menu.99') : choice([tt('ui/menu.100'), tt('ui/menu.101')]), 1.5); } }
-    else { sfx('warn'); toast(tt('ui/menu.102', { to: r.to }), 'sub'); if (P) bubble(P, toy ? tt('ui/menu.103') : choice([tt('ui/menu.104'), tt('ui/menu.105')]), 1.2); }
-    renderMenu(); return;
-  }
-  if (m === 'enhance' || m === 'enhanceS') {
-    const toy = BSLOTS.includes(v), r = tryEnhance(m === 'enhanceS', v || 'weapon'); if (!r) return; const nm = ITEMS[r.id].name, P = toy && G.bori ? G.bori : G.P;
-    if (r.res === 'up') { sfx('lvl'); if (r.to >= 20) enhFx(r.to >= 25 ? 'e25' : 'e20', tt('ui/menu.106', { to: r.to }), nm); toast(tt('ui/menu.107', { nm, to: r.to }), 'lvl'); if (P) { G.fx.push({ k: 'lvl', x: P.x, y: P.y, t: 0, dur: 1.0 }); bubble(P, toy ? choice([tt('ui/menu.92'), tt('ui/menu.91'), tt('ui/menu.108')]) : choice([tt('ui/menu.109'), tt('ui/menu.110'), tt('ui/menu.111')]), 1.3); } }
-    else if (r.res === 'keep') { sfx('warn'); toast(tt('ui/menu.112', { to: r.to }), 'sub'); if (P) bubble(P, toy ? tt('ui/menu.103') : choice([tt('ui/menu.113'), tt('ui/menu.114')]), 1.2); }
-    else if (r.res === 'down') { sfx('hurt'); toast(tt('ui/menu.115', { from: r.from, to: r.to }), 'warn'); if (P) bubble(P, toy ? tt('ui/menu.116') : tt('ui/menu.117'), 1.2); }
-    else if (r.res === 'saved') { sfx('hurt'); toast(tt('ui/menu.118', { from: r.from, to: r.to }), 'item r2'); if (P) bubble(P, toy ? tt('ui/menu.119') : tt('ui/menu.120'), 1.3); }
-    else { sfx('slam'); G.shake = 8; toast(tt('ui/menu.121', { nm, from: r.from, to: r.to }), 'warn'); if (P) bubble(P, toy ? tt('ui/menu.122') : tt('ui/menu.123'), 1.6); }
-    renderMenu(); return;
-  }
+  if (m === 'brk' || m === 'enhance' || m === 'enhanceS') { smithOpen(v || 'weapon'); return; } // 강화 공방 화면 (12/26)
   if (m === 'dis') { const it = ITEMS[v]; if (!canDismantle(v)) return; confirmBox(tt('ui/menu.124', { name: it.name, v1: stoneYield(v) }), () => { const r = dismantle([v]); sfx('coin'); toast(tt('ui/menu.125', { s: r.s }), 'sub'); renderMenu(); saveGame(); }); return; }
   if (m === 'bulk') { const mx = +v, ids = Object.keys(pd.inv).filter(id => canDismantle(id) && ITEMS[id].rar <= mx), s = ids.reduce((a, id) => a + stoneYield(id), 0);
     if (!ids.length) { toast(tt('ui/menu.147', { v1: [tt('ui/menu.126'), tt('ui/menu.127'), tt('ui/menu.128')][mx] }), 'sub'); return; }

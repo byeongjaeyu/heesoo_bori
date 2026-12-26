@@ -147,3 +147,16 @@ test('경매장 강화석: 묶음 둘러보기·즉시 구매(선물함으로 �
   await expect(page.locator('#toasts')).toContainText('강화석 ×250');
   expect(await page.evaluate(() => [loadGame().stones, __aucCalls.find(x => x[0] === 'hb_auc_list_stones')[1]])).toEqual([550, { p_qty: 250, p_start: 2500000, p_buyout: null, p_hours: 24 }]);
 });
+
+test('경매장 입력칸이 좁은 휴대폰에서도 카드 안에 들어옴 (12/26 사용자 스크린샷)', async ({ page }) => {
+  for (const w of [320, 360, 412]) {
+    await page.setViewportSize({ width: w, height: 740 });
+    await withSave(page, URL_MAIN, { lv: 40, gold: 586880038, stones: 5000, inv: { fist: 1, cap_grey: 1, fleece: 1, sneakers: 1, silverbag: 1, cap_tiara: 1 }, enh: { cap_tiara: 7 }, eq: { weapon: 'fist', hat: 'cap_grey', armor: 'fleece', shoes: 'sneakers', bag: 'silverbag' } });
+    await page.evaluate(MOCK_SB); await page.evaluate(() => { PV.me = { nickname: '나' }; window.__auc = []; });
+    await tap(page, '#tAuc'); await page.click('[data-auc-tab="sell"]');
+    const right = () => page.evaluate(() => [...document.querySelectorAll('#aucBody .aucform input')].map(i => Math.round(i.closest('.card').getBoundingClientRect().right - i.getBoundingClientRect().right)));
+    await page.locator('#aucBody [data-auc="sel"]').first().click(); const a = await right(); expect(a.length).toBe(2);
+    await page.locator('#aucBody .auccat button').nth(1).click(); await page.locator('#aucBody .aucact button').first().click(); const b = await right(); expect(b.length).toBe(3);
+    for (const v of [...a, ...b]) expect(v, `${w}px`).toBeGreaterThanOrEqual(8);
+  }
+});

@@ -19,7 +19,7 @@ export const ORDER = [
   'draw/deco', 'draw/world', 'draw/park', 'draw/town', 'draw/coast', 'draw/arena', 'core/refine', 'features/refine',
   'core/state', 'core/boost', 'core/save', 'core/card', 'core/items', 'play/player', 'play/trait', 'play/skills', 'play/jobskill', 'play/jobform', 'play/borimode', 'play/bori', 'core/loop', 'core/hunt', 'core/loot', 'core/novice', 'play/enemies', 'play/drops', 'core/enhance', 'play/food', 'core/progress', 'core/coupon', 'play/zone', 'play/fx', 'play/trdemo',
   'core/job', 'core/trait', 'core/bori', 'core/duel', 'core/detail', 'features/job', 'features/trait', 'draw/render', 'draw/monmove', 'draw/jobfx', 'draw/ch9fx', 'draw/ch10fx', 'draw/cutprop',
-  'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'features/jelly', 'ui/lobby', 'ui/lobbyact', 'features/forge',
+  'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'features/jelly', 'ui/lobby', 'ui/lobbyact', 'features/forge', 'features/smith',
   'play/duel', 'net/pvp', 'play/inf', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/steps', 'features/share', 'net/raid', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/pay', 'features/coupon', 'features/card', 'features/loot', 'ui/itemcard', 'ui/gotshow', 'features/goal', 'features/notes', 'features/momq', 'features/dadq',
   'play/tower', 'play/dbult', 'play/dboss', 'play/walk', 'net/plaza', 'ui/townmap', 'ui/hunt', 'ui/herocard', 'net/party', 'net/board', 'story/story', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];

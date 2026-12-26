@@ -66,7 +66,7 @@ export function tryEnhance(useStone, slot) {
   else if (r < o.p + o.dn + o.ds) { if (o.protect) { pd.enh[wid] = Math.max(0, en - 1); res = 'saved'; } else { pd.enh[wid] = Math.min(en, enhReset(en)); res = 'boom'; } }
   else res = 'keep';
   emit('daily', 'enh'); if (res === 'up') emit('guide', 'enh');
-  calcStats(); saveGame(); return { res, from: en, to: pd.enh[wid], id: wid };
+  calcStats(); saveGame(); return { res, from: en, to: pd.enh[wid], id: wid, r, o }; // r = 실제로 굴린 수(강화 공방 바늘이 멈추는 자리), o = 그때 확률
 }
 // ---------- 한계 돌파 (+26~+30): +25 장비만. 강화석이 많이 들고 성공률 낮음, 실패해도 하락·파괴 없음. 단계마다 장비 기본 능력치 +3% ----------
 export const BRK_MAX = 30, BRK_STONE = RULES.enh.brkStone, BRK_P = [0.09, 0.07, 0.05, 0.04, 0.03], BRK_STEP = 0.03;
@@ -76,9 +76,9 @@ export function tryBreak(slot) {
   const pd = G.pd, wid = enhTarget(slot); if (!wid) return null; pd.enh = pd.enh || {}; const en = pd.enh[wid] || 0;
   if (en < ENH_MAX || en >= BRK_MAX || !brkOk(wid)) return null; const c = brkCost(en);
   if (pd.gold < c.gold || (pd.stones || 0) < c.stones) return null;
-  pd.gold -= c.gold; pd.stones -= c.stones; const up = Math.random() < c.p; if (up) pd.enh[wid] = en + 1;
+  pd.gold -= c.gold; pd.stones -= c.stones; const r = Math.random(), up = r < c.p; if (up) pd.enh[wid] = en + 1;
   pd.stats.brkTry = (pd.stats.brkTry || 0) + 1; emit('daily', 'enh');
-  calcStats(); saveGame(); return { res: up ? 'up' : 'keep', from: en, to: pd.enh[wid], id: wid };
+  calcStats(); saveGame(); return { res: up ? 'up' : 'keep', from: en, to: pd.enh[wid] || 0, id: wid, r, o: { p: c.p, dn: 0, ds: 0 } };
 }
 export const sellPrice = id => { const it = ITEMS[id]; return it.price ? Math.floor(it.price * 0.3) : [40, 150, 400, 800, 1600, 3200, 6400][it.rar]; };
 // ---------- 운명 등급 (12/18 사용자 「불멸 위 등급 — 운명으로 고」) ----------

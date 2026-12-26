@@ -186,24 +186,33 @@ function forgeHit(p) { const F = FORGE; F.sw = 0; sfx('anvil'); F.shake = calmFg
 function spark(d, c, v) { const s = v || 1; FORGE.sparks.push({ x: FX.ax + d * 3, y: FX.ay - 1, vx: d * rand(18, 60) * s, vy: -rand(26, 74) * s, t: 0, d: rand(0.25, 0.6), c }); if (FORGE.sparks.length > 140) FORGE.sparks.shift(); }
 function forgeBurst(g) { const F = FORGE; F.glow = 1.6; F.glowG = g; F.shake = calmFg() ? 0 : g + 1; if (g >= 2) F.hop = 0; const cs = [FG_GLOW[g], '#ffffff', FG_GLOW[g]]; for (let i = 0; i < 10 + g * 14; i++) spark(rand(-1.2, 1.2), g === 3 ? choice(['#ff7ad0', '#b47cff', '#ffe28a', '#7ee0c8']) : choice(cs), 1 + g * 0.2); }
 function puff9() { for (let i = 0; i < 4; i++) FORGE.smoke.push({ x: FX.ax + rand(-7, 7), y: FX.ay - 4, t: 0 }); }
+/** 공방 빛 (더하기로 겹침) */
+export function fgLight(g, x, y, r, col, a) { const q = g.createRadialGradient(x, y, 1, x, y, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+/** 공방 방: 벽·바닥·벽에 걸린 도구·화덕 (강화 공방 features/smith.js 도 씀). hot = 불 세기 0~1, bare = 벽 도구 없이 */
+export function fgRoom(g, T, hot, bare) {
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  // 벽돌 벽·바닥
+  R(-8, -14, 132, 98, '#3a2834'); for (let y = -14; y < 54; y += 7) for (let x = (y / 7 % 2 ? -7 : 0); x < 126; x += 14) R(x, y, 13, 6, (x * 7 + y * 3) % 5 ? '#48323f' : '#523a48');
+  R(-8, 56, 132, 24, '#5a4034'); for (let y = 60; y < 78; y += 6) R(-8, y, 132, 1, '#4a332a'); R(-8, 55, 132, 2, '#2a1c22');
+  // 벽에 걸린 도구: 집게·작은 망치·보리 뼈다구
+  if (!bare) { g.save(); g.translate(-2, 4); R(50, 12, 46, 2, '#2a1c22'); R(56, 14, 1, 10, '#9aa0aa'); R(58, 14, 1, 10, '#9aa0aa'); R(56, 22, 3, 1, '#9aa0aa'); R(68, 14, 2, 10, '#8a5a34'); R(65, 23, 8, 4, '#8d939e'); R(84, 14, 1, 5, '#8a5a34'); R(80, 20, 9, 2, '#f7f3ea'); R(79, 18, 2, 2, '#f7f3ea'); R(79, 22, 2, 2, '#f7f3ea'); R(88, 18, 2, 2, '#f7f3ea'); R(88, 22, 2, 2, '#f7f3ea'); g.restore(); }
+  // 화덕
+  R(3, 14, 36, 44, '#2a1c22'); R(5, 16, 32, 40, '#7a6a72'); for (let y = 16; y < 56; y += 6) R(5, y, 32, 1, '#5d5058'); R(9, 26, 24, 30, '#1c0f14'); R(11, 24, 20, 2, '#1c0f14');
+  for (let i = 0; i < 11; i++) { const h = (7 + hot * 13) * (0.62 + 0.38 * Math.sin(T * (7 + i % 3 * 2.3) + i * 1.9)), x = 10 + i * 2; R(x, 55 - h, 2, h, '#e8414f'); R(x, 55 - h * 0.72, 2, h * 0.72, '#ff8a2a'); R(x, 55 - h * 0.4, 2, h * 0.4, '#ffe28a'); } R(9, 53, 24, 3, '#6a3020');
+  fgLight(g, 21, 46, 40 + hot * 14, '#ff8a2a', 0.22 + hot * 0.2 + Math.sin(T * 11) * 0.02);
+}
+export function fgAnvil(g) {
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  R(52, 53, 22, 5, '#8a92a2'); R(48, 54, 5, 3, '#8a92a2'); R(52, 53, 22, 1, '#c8d0de'); R(57, 58, 12, 4, '#5e6574'); R(53, 62, 20, 5, '#4c5260'); R(53, 62, 20, 1, '#7a8294');
+}
 export function forgeDraw() {
   const F = FORGE, el = $('#forge'), c = el && /** @type {HTMLCanvasElement} */ (el.querySelector('.fgcv')); if (!c) return; const g = c.getContext('2d'), k = F.k, T = F.T, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   g.setTransform(k, 0, 0, k, -FG_X * k, -FG_Y * k); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   if (F.shake > 0) g.translate(rand(-F.shake, F.shake) * 0.6, rand(-F.shake, F.shake) * 0.6);
-  // 벽돌 벽·바닥
-  R(-4, 4, 124, 80, '#3a2834'); for (let y = 7; y < 54; y += 7) for (let x = (y / 7 % 2 ? -7 : 0); x < 120; x += 14) R(x, y, 13, 6, (x * 7 + y * 3) % 5 ? '#48323f' : '#523a48');
-  R(-4, 56, 124, 24, '#5a4034'); for (let y = 60; y < 78; y += 6) R(-4, y, 124, 1, '#4a332a'); R(-4, 55, 124, 2, '#2a1c22');
-  // 벽에 걸린 도구: 집게·작은 망치·보리 뼈다구
-  g.save(); g.translate(-2, 4); R(50, 12, 46, 2, '#2a1c22'); R(56, 14, 1, 10, '#9aa0aa'); R(58, 14, 1, 10, '#9aa0aa'); R(56, 22, 3, 1, '#9aa0aa'); R(68, 14, 2, 10, '#8a5a34'); R(65, 23, 8, 4, '#8d939e'); R(84, 14, 1, 5, '#8a5a34'); R(80, 20, 9, 2, '#f7f3ea'); R(79, 18, 2, 2, '#f7f3ea'); R(79, 22, 2, 2, '#f7f3ea'); R(88, 18, 2, 2, '#f7f3ea'); R(88, 22, 2, 2, '#f7f3ea'); g.restore();
-  // 화덕
-  R(3, 14, 36, 44, '#2a1c22'); R(5, 16, 32, 40, '#7a6a72'); for (let y = 16; y < 56; y += 6) R(5, y, 32, 1, '#5d5058'); R(9, 26, 24, 30, '#1c0f14'); R(11, 24, 20, 2, '#1c0f14');
-  const hot = F.hot; for (let i = 0; i < 11; i++) { const h = (7 + hot * 13) * (0.62 + 0.38 * Math.sin(T * (7 + i % 3 * 2.3) + i * 1.9)), x = 10 + i * 2; R(x, 55 - h, 2, h, '#e8414f'); R(x, 55 - h * 0.72, 2, h * 0.72, '#ff8a2a'); R(x, 55 - h * 0.4, 2, h * 0.4, '#ffe28a'); } R(9, 53, 24, 3, '#6a3020');
-  const light = (x, y, r, col, a) => { const q = g.createRadialGradient(x, y, 1, x, y, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; };
-  light(21, 46, 40 + hot * 14, '#ff8a2a', 0.22 + hot * 0.2 + Math.sin(T * 11) * 0.02);
+  const hot = F.hot, light = (x, y, r, col, a) => fgLight(g, x, y, r, col, a); fgRoom(g, T, hot);
   // 보리 (좋은 게 나오면 펄쩍)
   const jump = F.hop < 0.5 ? Math.sin(F.hop / 0.5 * Math.PI) * 11 : F.hop < 0.95 ? Math.sin((F.hop - 0.5) / 0.45 * Math.PI) * 7 : 0, bs = boriSpr(jump || Math.floor(T * 4) % 2 ? 'sitT' : 'sit'); g.globalAlpha = 0.3; R(40, 69, 11, 2, '#000'); g.globalAlpha = 1; sprBlit(g, bs, 45.5 - bs.W / 2, 70 - bs.H - jump);
-  // 모루
-  R(52, 53, 22, 5, '#8a92a2'); R(48, 54, 5, 3, '#8a92a2'); R(52, 53, 22, 1, '#c8d0de'); R(57, 58, 12, 4, '#5e6574'); R(53, 62, 20, 5, '#4c5260'); R(53, 62, 20, 1, '#7a8294');
+  fgAnvil(g);
   // 장비: 달아오름 + 등급 빛
   if (F.glow > 0) light(FX.ax, FX.ay - 5, 22 + F.glow * 12, FG_GLOW[F.glowG] || FG_GLOW[0], Math.min(0.95, F.glow * 0.7)); light(FX.ax, FX.ay - 4, 14, '#ff9a4a', hot * 0.5);
   const it = itemSpr(F.id), sc = Math.min(1.3, 17 / Math.max(it.W, it.H)), squ = F.sw < 0.08 ? 1 : 0, iw = it.W * sc, ih = it.H * sc, spinning = F.st === 'roll' || F.st === 'reveal', up = spinning ? 0 : 2 + Math.sin(T * 3) * 1.2; g.drawImage(it.n, FX.ax - iw / 2, FX.ay + 1 - ih + squ - up, iw, ih - squ); if (hot > 0.3 && spinning) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (hot - 0.3) * 0.7; g.drawImage(it.n, FX.ax - iw / 2, FX.ay + 1 - ih + squ, iw, ih - squ); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }

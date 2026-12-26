@@ -1,4 +1,5 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+input,textarea,select{max-width:100%} /* 입력칸 기본 폭(글자 20칸)이 좁은 휴대폰에서 카드를 밀고 나가던 것 (12/26 경매장) */
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#1a0a2a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 body{font-family:"HB","Galmuri11","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#2b1b24;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
 /* 한글 줄바꿈(11/25 「문구 줄바꿈 장난하나」): 띄어쓰기 단위로만 넘기고, 한 단어가 칸보다 길 때만 단어 안에서 끊음 */
@@ -143,6 +144,8 @@ body.inPlaza #homeBtn{display:none}
 .btn{color:var(--ink);background:#ffd84a;border:3px solid var(--ink);border-radius:9px;padding:6px 10px;font-weight:bold;font-size:13px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.15);white-space:nowrap}
 .btn:disabled{background:#ddd;color:#999}
 .btn.pk{background:var(--pink);color:#fff}.btn.bl{background:#9ad6ff}.btn.gr{background:#a8e08a}.btn.wh{background:#fff}
+/* 못 누르는 버튼은 회색: 예전엔 .btn.pk 가 뒤에서 덮어 분홍 그대로라 「눌러도 먹통」으로 보였음(12/26). [data-no] = 누르면 모자란 것을 알려 주는 버튼 */
+body:not(.v2) .btn:disabled,body:not(.v2) .btn[data-no]{background:#e2dade;color:#7d7079}
 .btn.red{background:#ff5a6e;color:#fff}
 .info details.danger{margin-top:22px;border:2px dashed #e8414f;border-radius:12px;background:#fff3f4;padding:8px 12px}
 .info details.danger summary{cursor:pointer;color:#c8223a;font-weight:bold;font-size:13px}
@@ -592,10 +595,10 @@ body.inCut :is(#hud,#ctrl,#keyHint,#plazaUI,#plazaList,#tmap,#momTalk,#dadTalk,#
 .aucact .btn.buy{background:#ffd84a;border-color:#a8701a}
 .auctag{font-style:normal;font-size:11px;padding:3px 8px;border-radius:8px;background:#eee4ea;color:#7a5a6a}.auctag.top{background:#dff3d6;color:#2f7a2a}
 .aucbid{display:flex;gap:4px;align-items:center}.aucbid input{width:110px}
-.aucform{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:6px}.aucform label{display:flex;flex-direction:column;font-size:12px;gap:2px}.aucform input,.aucbid input{padding:6px 8px;border:2px solid #ecc9da;border-radius:8px;font:inherit;font-size:14px}
+.aucform{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;margin-top:6px}.aucform label{display:flex;flex-direction:column;font-size:12px;gap:2px}.aucform input{width:100%}.aucform input,.aucbid input{min-width:0;padding:6px 8px;border:2px solid #ecc9da;border-radius:8px;font:inherit;font-size:14px}
 .card.aucc.open{background:#fff8fb}.card.aucc.done{opacity:.8}
 #auc{z-index:82;background:rgba(20,8,30,.6)}
-.card.aucc{align-items:flex-start;row-gap:6px}.card.aucc .aucact{flex-basis:100%;margin-left:0}.card.aucc .mid .nm{white-space:normal}
+.card.aucc{align-items:flex-start;row-gap:6px}.card.aucc .aucact{flex-basis:100%;min-width:0;margin-left:0}.card.aucc .mid .nm{white-space:normal}
 .aucf .btn.sm{padding:3px 9px;font-size:12px}
 /* 경매장 필터: 탭(큰 버튼)과 구분되는 작은 칩 + 묶음마다 이름표·여백 */
 .auccat{display:flex;background:#f3d3e2;border:2px solid #2b1b24;border-radius:12px;padding:3px;gap:3px;margin:2px 0 10px}.auccat button{flex:1;font:inherit;font-size:13px;font-weight:bold;padding:7px 0;border:0;border-radius:9px;background:transparent;color:#8a2f5c;cursor:pointer}.auccat button.on{background:#fff;color:#2b1b24;box-shadow:0 2px 0 #c93d78}
@@ -1450,3 +1453,24 @@ body:is(.immWait,.immOn) :is(#toasts,#banner){visibility:hidden}
 @media (max-height:740px){.trstage{height:138px}}.trstage.nocv{height:58px}@media (max-height:500px){.trstage{height:112px}}
 @media (max-height:500px){#trChip{top:62px;height:27px}}
 .trtag{display:inline-block;font-size:11px;font-weight:bold;line-height:1.3;color:var(--tc)}.nm .trtag{margin-left:5px;padding:1px 6px;border-radius:8px;background:var(--tc);color:#fff}.hcsk small.trtag{color:var(--tc)}
+/* ===== 강화 공방 · 한계 돌파 (12/26, features/smith.js) — 틀은 재련 공방(.fgbox)과 같이 씀 ===== */
+#smith{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 10px) 10px calc(var(--sab) + 10px);background:rgba(14,6,16,.82);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#smith[hidden]{display:none}
+#smith .fgcv{aspect-ratio:104/72}#smith.brk .fgbox{background:linear-gradient(#4a3a78,#2a1c48);box-shadow:0 0 0 3px #8a7ac8,0 10px 30px rgba(0,0,0,.5)}
+.smlv{display:flex;align-items:center;justify-content:center;gap:10px;height:44px;margin-top:8px;font-weight:bold;white-space:nowrap}.smlv span{font-size:24px;color:#d9c2cd}.smlv i{font-style:normal;font-size:18px;color:#ffb347}.smlv b{font-size:30px;color:#ffe28a}.smlv em{font-style:normal;font-size:15px;color:#fff}
+.smlv b.up{font-size:38px;color:#fff;text-shadow:0 0 14px #ffd84a,0 3px 0 #2b1b24;animation:smStamp .42s cubic-bezier(.2,1.6,.4,1)}.smlv b.keep{color:#d9c2cd;animation:fgShake .09s linear 4}.smlv b.down,.smlv b.saved{color:#9ac8ff;animation:smDrop .4s ease-in}.smlv b.boom{color:#ff6a5a;animation:smDrop .4s ease-in,fgShake .09s linear 6}
+@keyframes smStamp{0%{transform:scale(2.6);opacity:0}60%{opacity:1}100%{transform:scale(1)}}@keyframes smDrop{0%{transform:translateY(-22px);opacity:0}70%{transform:translateY(4px);opacity:1}100%{transform:none}}
+.smbar{position:relative;margin:8px 2px 0;height:18px}.smseg{display:flex;height:100%;border:3px solid #2b1b24;border-radius:9px;overflow:hidden;background:#2b1b24}.smseg i{display:block;height:100%;flex:none}
+.s-up{background:linear-gradient(#8bea7a,#3fb04a)}.s-down{background:linear-gradient(#7fc0ff,#3a80d0)}.s-boom{background:linear-gradient(#ff8a7a,#e0303a)}.s-keep{background:linear-gradient(#8d7f88,#6a5a64)}#smith.brk .s-up{background:linear-gradient(#ffe28a,#ff9a2a)}.smseg i.on{animation:smOn .5s linear 3}@keyframes smOn{50%{filter:brightness(1.6)}}
+.smnd{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:3px;background:#fff;border:2px solid #2b1b24;box-sizing:content-box;text-decoration:none;box-shadow:0 0 8px #fff}
+.smleg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 9px;margin-top:9px;font-size:11.5px;min-height:16px;white-space:nowrap}.smleg span:before{content:"";display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:3px;background:currentColor}.l-up{color:#8bea7a}.l-down{color:#8fc8ff}.l-boom{color:#ff8a7a}.l-keep{color:#cbbcc6}#smith.brk .l-up{color:#ffc45a}
+#smith .fgsay{margin:9px 2px 4px}.smst{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;min-height:25px;font-size:13px}.smst b{padding:2px 9px;border-radius:8px;background:#fff}.smst i{font-style:normal;font-size:12px;font-weight:bold;padding:3px 8px;border-radius:8px;background:#eaf8e6;color:#1f7a3a;white-space:nowrap}.smst i.dn{background:#ffe9ec;color:#c0304a}
+.smopt{margin-top:9px}.smopt:empty{display:none}.smopt .estg:disabled{opacity:1}#smith[data-st="roll"] .smopt .estg{opacity:.55}
+.smft{display:flex;gap:9px;margin-top:10px}.smft .btn{min-width:0;min-height:56px;font-size:14px;padding:7px 8px;-webkit-touch-callout:none;touch-action:manipulation}.smft .btn.wh{flex:none;width:84px}.smft .smgo{flex:1;font-size:18px}.smft .smgo small{display:block;margin-top:3px;font-size:11px;font-weight:normal}.smft .smgo.b{background:linear-gradient(160deg,#ffd84a,#ff6a74);color:#2b1b24}#smith[data-st="roll"] .smft .btn{opacity:.6}
+.smhint{margin:8px 0 0;min-height:15px;text-align:center;font-size:12px;color:#e3cbd6}
+body:has(#smith:not([hidden])) #toasts{top:auto;bottom:calc(var(--sab, 0px) + 12px)}body:has(.enhfx) .smlv{visibility:hidden}
+body:has(#smith[data-st="roll"]:not([hidden])) #toasts{visibility:hidden} /* 업적 알림이 결과를 먼저 말해 버리지 않게 */
+#smith .fggold{white-space:nowrap}
+@media (max-height:720px){#smith .fgcv{aspect-ratio:auto;height:27vh;object-fit:cover;object-position:50% 90%}#smith.brk .fgcv{object-position:50% 12%}.smlv{height:38px;margin-top:4px}.smleg{margin-top:7px}.smopt{margin-top:6px}.smft{margin-top:8px}.smhint{margin-top:5px}}
+/* 눕힌 휴대폰: 그림은 왼쪽, 나머지는 오른쪽 */
+@media (max-height:500px){#smith .fgbox{width:min(720px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:14px;padding-bottom:10px}#smith .fgbox>*{grid-column:2}#smith .fgcv{grid-column:1;grid-row:1/span 9;align-self:center;height:auto;aspect-ratio:104/72;object-fit:fill}#smith .fghd{margin-bottom:0}#smith .smlv{height:34px;margin-top:0}#smith .smbar{margin-top:5px}#smith .fgsay{margin:5px 2px 2px;min-height:16px}#smith .smft .btn{min-height:48px;padding:4px 8px}#smith .smhint{margin-top:4px}}
+@media (prefers-reduced-motion:reduce){.smlv b,.smseg i.on{animation:none!important}}

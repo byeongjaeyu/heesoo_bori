@@ -1,5 +1,8 @@
 import { test, expect, URL_MAIN, URL_ONETOUCH, MOCK_SB, withSave, enterZone, openTab, tap } from './fixtures.mjs';
 
+/** 강화 공방에서 나가기 (두드리는 중이면 바로 결과 보고) */
+const smithClose = async page => { await page.evaluate(() => { smithSkip(); SMITH.guard = 0; }); await page.click('#smith [data-sm="end"]'); await expect(page.locator('#smith')).toBeHidden(); };
+
 test('타이틀이 뜨고 폰트가 로드됨', async ({ page }) => {
   await page.goto(URL_MAIN);
   await expect(page.locator('#title')).toBeVisible();
@@ -23,7 +26,7 @@ test('메뉴 탭이 모두 열리고 강화 버튼이 동작', async ({ page }) 
   await page.click('button[data-m=enhSel][data-v="h:armor"]');
   const before = await page.evaluate(() => G.pd.gold);
   await page.click('button[data-m=enhance][data-v=armor]');
-  expect(await page.evaluate(() => G.pd.gold)).toBeLessThan(before);
+  expect(await page.evaluate(() => G.pd.gold)).toBeLessThan(before); await expect(page.locator('#smith')).toBeVisible(); // 강화 공방 (12/26)
 });
 
 test('장비 화면: 부위 고르기 → 강화석 스위치 켜면 강화석 쓰는 강화, 재련 탭·가방 정리는 접힘', async ({ page }) => {
@@ -38,7 +41,7 @@ test('장비 화면: 부위 고르기 → 강화석 스위치 켜면 강화석 �
   await expect(page.locator('.egbtn')).toHaveAttribute('data-m', 'enhanceS');
   await page.click('.egbtn');
   expect(await page.evaluate(() => G.pd.stones)).toBe(120); // +21 → 강화석 80개
-  await page.waitForTimeout(600); // 강화 연출이 끝나고 메뉴를 다시 그린 뒤
+  await smithClose(page); // 강화 공방에서 나와 메뉴를 다시 그린 뒤
   await page.evaluate(() => { G.pd.stones = 3; renderMenu(); }); // 모자라면 스위치가 꺼지고 막힘
   await expect(page.locator('[data-m="enhStone"]')).toBeDisabled(); await expect(page.locator('.egbtn')).toHaveAttribute('data-m', 'enhance');
   await page.click('[data-m="tidy"]'); await expect(page.locator('.eqtidy [data-m="bulk"]')).toHaveCount(3);
@@ -319,7 +322,7 @@ test('로비에서 장비·스킬 메뉴 열기 (음식 탭 없음), 닫으면 �
   await expect(page.locator('#tabs [data-v="food"]')).toHaveCount(0);
   await page.click('#tabs [data-v="equip"]');
   await page.locator('#mbody [data-m="enhance"]').first().click();
-  expect(await page.evaluate(() => loadGame().gold)).toBeLessThan(100000);
+  expect(await page.evaluate(() => loadGame().gold)).toBeLessThan(100000); await smithClose(page);
   await page.click('#menu [data-m="close"]');
   await expect(page.locator('#title')).toBeVisible();
   expect(await page.evaluate(() => G.state)).toBe('title');
@@ -645,9 +648,10 @@ test('한계 돌파: +25 무기는 돌파 카드 → 성공하면 +26, 강화석
   await expect(page.locator('.card.enh.brk')).toContainText('한계 돌파');
   await page.evaluate(() => { Math.random = () => 0; });
   await page.click('button[data-m=brk][data-v=weapon]');
-  expect(await page.evaluate(() => [G.pd.enh.starstick, G.pd.stones])).toEqual([26, 500]);
+  expect(await page.evaluate(() => [G.pd.enh.starstick, G.pd.stones])).toEqual([26, 500]); await smithClose(page);
   await expect(page.locator('.card.enh.brk')).toContainText('+26');
   await expect(page.locator('button[data-m=brk][data-v=weapon]')).toBeDisabled(); // 강화석 1,500개 필요한데 500개
+  await page.locator('button[data-m=brk][data-v=weapon]').click({ force: true }); await expect(page.locator('#toasts')).toContainText('강화석이 1,000개 모자라요'); // 먹통 대신 알려 줌 (12/26)
 });
 
 test('장비·보리 탭 맨 위에 보유 골드·강화석', async ({ page }) => {
