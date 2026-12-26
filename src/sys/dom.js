@@ -19,14 +19,24 @@ export function numFmtBoot() {
 }
 export const cv = $('#cv'), ctx = cv.getContext('2d');
 export let DPR = 1, S = 4, VW = 200, VH = 200, CW = 0, CH = 0;
+/** 화면 크기가 바뀔 때마다 부름. 유튜브·인스타 같은 앱 안 브라우저는 창이 올라오거나 주소줄이 들락날락하면서 높이가 1초에 수십 번 바뀜
+ *  → 예전엔 그때마다 도화지를 새로 깔고 화면을 다시 짜서 심하게 깜빡였음(12/26). 넓이가 바뀌거나 더 길어질 때만 바로 맞추고, 짧아진 건 가만히 있을 때까지 기다림(그동안은 아래만 조금 가려짐). */
+let RSZ_T = 0, RSZ_LOG = /** @type {number[]} */ ([]);
 export function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 3);
-  CW = window.innerWidth; CH = window.innerHeight;
+  clearTimeout(RSZ_T); const w = window.innerWidth, h = window.innerHeight, now = Date.now();
+  if (w !== CW || h > CH) { fitCanvas(); return; }
+  if (h === CH) return;
+  RSZ_LOG = RSZ_LOG.filter(t => now - t < 2000); RSZ_LOG.push(now); RSZ_T = setTimeout(fitCanvas, RSZ_LOG.length > 3 ? 1000 : 180);
+}
+function fitCanvas() {
+  const d = Math.min(window.devicePixelRatio || 1, 3); if (d === DPR && window.innerWidth === CW && window.innerHeight === CH) return;
+  DPR = d; CW = window.innerWidth; CH = window.innerHeight;
   cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
   cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
   S = Math.max(2, Math.round(Math.min(cv.width, cv.height) / 170));
   VW = cv.width / S; VH = cv.height / S;
   ctx.imageSmoothingEnabled = false;
+  document.documentElement.style.setProperty('--vh', CH + 'px'); dispatchEvent(new Event('hb-fit')); // 로비(#title)도 같은 높이로 (style.css), 자리 다시 잡기는 ui/lobby.js titleLayout
 }
 /** 잠깐 다른 배율로 그리기 (메뉴 속 스킬 연습장 play/trdemo.js) — viewZoom(k) 로 바꾸고 다 그린 뒤 viewZoom(0) 으로 꼭 되돌릴 것 */
 let VIEW0 = /** @type {number[] | null} */ (null);

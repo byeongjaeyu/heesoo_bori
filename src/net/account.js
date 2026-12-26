@@ -11,6 +11,7 @@ import { audioInit } from '../sys/audio.js';
 import { G } from '../core/state.js';
 import { SAVEKEY, loadGame } from '../core/save.js';
 import { toast } from '../ui/dialog.js';
+import { inApp, isIOS } from '../core/util.js';
 import { confirmBox } from '../ui/menu.js';
 import { showTitle } from '../ui/lobby.js';
 import { PV, SB, SB_KEY, SB_URL, pvErr, rpcSafe, sbInit, setSBP } from './pvp.js';
@@ -29,7 +30,19 @@ const accRedirect = () => location.href.split(/[?#]/)[0];
 /** 서버에서 켜진 로그인 방법 (공개 설정) */
 async function accFetchProv() {
   const r = await fetch(SB_URL + '/auth/v1/settings', { headers: { apikey: SB_KEY } }); if (!r.ok) return [];
-  const j = await r.json(), ex = (j && j.external) || {}; return Object.keys(ACC_NAME).filter(k => ex[k]);
+  const j = await r.json(), ex = (j && j.external) || {}; return Object.keys(ACC_NAME).filter(k => ex[k] && !(k === 'google' && inApp(navigator.userAgent))); // 구글은 앱 안 브라우저 로그인을 막음
+}
+/** 앱 안 브라우저(유튜브·인스타·카톡…)는 세이브를 따로 두니까 「하던 희수」가 안 보임 → 진짜 브라우저로 열기. 못 여는 앱이면 주소를 복사해 줌 (12/26) */
+export function accOutside() {
+  let code = ''; try { code = localStorage.getItem('hb_cpn_code') || ''; } catch (e) { }
+  const url = accRedirect() + (code ? '?c=' + encodeURIComponent(code) : ''), ua = navigator.userAgent;
+  if (/KAKAOTALK/i.test(ua)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  else if (isIOS(ua)) location.href = 'x-safari-' + url;
+  else { const f = document.createElement('iframe'); f.hidden = true; f.src = `intent://${url.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end`; document.body.appendChild(f); setTimeout(() => f.remove(), 3000); } // 못 여는 앱이면 에러 화면이 이 안에만 뜨게
+  setTimeout(async () => {
+    if (document.hidden) return; // 열렸음
+    try { await navigator.clipboard.writeText(url); toast(tt('net/account.39'), 'lvl'); } catch (e) { toast(tt('net/account.40'), 'lvl'); }
+  }, 1500);
 }
 /** 지금 계정에 연결된 로그인 (없으면 null) */
 async function accState() {

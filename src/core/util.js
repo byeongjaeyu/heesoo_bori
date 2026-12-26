@@ -19,3 +19,6 @@ export function shadeHex(hex, amt) {
 export function fmtTime(s) { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60; return (h ? h + tt('core/util.1') : '') + m + tt('core/util.2') + ss + tt('core/util.3'); }
 /** 오늘 날짜 키 (기기 시간, 예: 2026-11-27) */
 export const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+/** 유튜브·인스타·카톡 같은 앱 안에서 열린 브라우저인지 (세이브가 따로고 구글 로그인이 막힘) */
+export const inApp = (/** @type {string} */ ua) => /; wv\)|\bYouTube\b|Instagram|FBA[NV]|KAKAOTALK|NAVER\(inapp|\bLine\/|DaumApps/i.test(ua);
+export const isIOS = (/** @type {string} */ ua) => /iPhone|iPad|iPod/.test(ua);

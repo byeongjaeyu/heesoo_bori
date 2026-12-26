@@ -530,5 +530,7 @@
  "ui/menu.279": "You need {v1}G more",
  "ui/menu.280": "You need {v1} more Enhance Stones",
  "ui/menu.281": "Limit Break it to +{BRK_MAX} first",
- "ui/menu.282": "You have no other Immortal gear to use as material"
+ "ui/menu.282": "You have no other Immortal gear to use as material",
+ "ui/lobby.138": "I already have a Heesu · Open in Safari",
+ "ui/lobby.139": "I already have a Heesu · Open in Chrome"
 }

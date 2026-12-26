@@ -1493,3 +1493,7 @@ body:not(.v2) .tsh{position:sticky;top:0;z-index:4;align-items:center;background
 #forge .fghd{position:sticky;top:-12px;z-index:5;margin:-12px -12px 8px;padding:12px 14px 4px;background:#5a3a44}@media (min-height:501px){#smith .fghd{position:sticky;top:-12px;z-index:5;margin:-12px -12px 8px;padding:12px 14px 4px;background:#5a3a44}#smith.brk .fghd{background:#4a3a78}}
 .cpkx{position:absolute;top:calc(var(--sat) + 14px);right:calc(var(--sar) + 14px);width:40px;height:40px;z-index:2}
 .cpnok{position:sticky;bottom:0;z-index:2}
+/* 앱 안 브라우저(유튜브 등)에서 높이가 들썩여도 로비가 안 흔들리게: 높이를 canvas 와 같은 값(--vh, sys/dom.js)으로 (12/26) */
+:root{color-scheme:only light}
+@media (max-width:899px) and (pointer:coarse){body:not(.v2) :is(#title,#tnav){bottom:calc(100% - var(--vh,100%))}}
+@media (max-width:699px) and (pointer:coarse){body:not(.v2) :is(#hud,#ctrl){bottom:calc(100% - var(--vh,100%))}}

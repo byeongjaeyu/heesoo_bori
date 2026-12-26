@@ -10,7 +10,7 @@ import { boostN } from '../core/boost.js';
 import { cpnOpen } from '../features/coupon.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
-import { fmtTime } from '../core/util.js';
+import { fmtTime, inApp, isIOS } from '../core/util.js';
 import { iconURL } from '../draw/sprite.js';
 import { SND, audioInit, playBgm, setSound, sfx } from '../sys/audio.js';
 import { mus } from '../sys/music.js';
@@ -35,7 +35,7 @@ import { huntWin } from './hunt.js';
 import { huntStarSum } from '../core/hunt.js';
 import { PXI, RK, entryRegister, fmtGold, rankClose, rankOpen, rankSync, rankTab, rewardCards, seasonModalShow, setSmNext } from '../net/rank.js';
 import { cloudOpen } from '../net/cloud.js';
-import { accGateShow, accLoginOpen } from '../net/account.js';
+import { accGateShow, accLoginOpen, accOutside } from '../net/account.js';
 import { aucOpen } from '../net/auction.js';
 import { dailyAutoOpen, dailyClaimable, dailyOpen, dailyTakeAll } from '../features/daily.js';
 import { shareOpen } from '../features/share.js';
@@ -81,7 +81,7 @@ function titleLayout() {
 // 타일 글이 바뀌어 높이가 달라질 때(방치 보상 시간·회차 보상 등)도 다시 맞춤
 let TL_RAF = 0;
 if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { cancelAnimationFrame(TL_RAF); TL_RAF = requestAnimationFrame(() => { try { titleLayout(); } catch (e) { } }); }); for (const id of ['#tbar', '#tbtns', '#tsideR']) { const el = $(id); if (el) ro.observe(el); } }
-addEventListener('resize', () => { try { titleLayout(); } catch (e) { } });
+for (const k of ['resize', 'hb-fit']) addEventListener(k, () => { try { titleLayout(); } catch (e) { } });
 
 /** 로비 시트: 아래 탭(도전·상점·거래·소셜)·⚙ 설정·보상함. 로비 위 창을 닫고 돌아오면 열려 있던 시트를 다시 엶 */
 let TSHEET = '';
@@ -169,7 +169,7 @@ export function showTitle() {
   const rn = rewCount(saved);
   $('#tsideR').innerHTML = saved ? packTileHtml(saved) + jobTileHtml(saved) + `<button class="ticon trew" id="tRew">${I('chest')}<small>${tt('ui/lobby.44')}</small>${rn ? `<em class="dot n">${rn}</em>` : ''}</button>` : '';
   // 아래: 장 고르기 + 모험 계속하기 (한 카드)
-  $('#tbtns').innerHTML = saved ? weekCardHtml(saved) + `<div class="tadv">${chapterPickHtml(saved)}<button class="btn pk tstart" id="tCont"><span>${tt('ui/lobby.46')}</span><small>${zoneCh(curZone(saved)) === 2 ? tt('ui/lobby.24') : ''}${zoneTitle(saved, curZone(saved))} · Lv.${saved.lv}</small></button></div>` : tt('ui/lobby.25') + `<button class="tlogin" id="tLogin">${tt('net/account.36')}</button>`;
+  $('#tbtns').innerHTML = saved ? weekCardHtml(saved) + `<div class="tadv">${chapterPickHtml(saved)}<button class="btn pk tstart" id="tCont"><span>${tt('ui/lobby.46')}</span><small>${zoneCh(curZone(saved)) === 2 ? tt('ui/lobby.24') : ''}${zoneTitle(saved, curZone(saved))} · Lv.${saved.lv}</small></button></div>` : tt('ui/lobby.25') + `<button class="tlogin" id="tLogin">${inApp(navigator.userAgent) ? (isIOS(navigator.userAgent) ? tt('ui/lobby.138') : tt('ui/lobby.139')) : tt('net/account.36')}</button>`;
   // 맨 아래 탭
   const bagDot = saved && ((saved.lv >= JOB_LV && !JOBS[saved.job]) || saved.sp > 0 || trLeft(saved) > 0 || saved.newItem || saved.newBori || saved.achNew || (saved.ap || 0) > 0 || (cardPacks(saved) > 0 && cardPool(saved).length > 0));
   const nh = npcHint(saved);
@@ -242,7 +242,7 @@ export function showTitle() {
   if ($('#tBoard')) $('#tBoard').onclick = () => { audioInit(); sfx('select'); boardOpen(); };
   boardBadge(); pvpNews();
   if ($('#tNew')) $('#tNew').onclick = () => { audioInit(); newGame(); };
-  if ($('#tLogin')) $('#tLogin').onclick = () => { audioInit(); sfx('select'); accLoginOpen(); };
+  if ($('#tLogin')) $('#tLogin').onclick = () => { audioInit(); sfx('select'); if (inApp(navigator.userAgent)) accOutside(); else accLoginOpen(); };
   $('#tSnd').onclick = () => { audioInit(); setSound(!SND.on); showTitle(); };
   titleLayout(); requestAnimationFrame(() => titleLayout()); setTimeout(() => { try { titleLayout(); } catch (e) { } }, 400); if (document.fonts) document.fonts.ready.then(() => { try { titleLayout(); } catch (e) { } });
   playBgm(mus('title'));
