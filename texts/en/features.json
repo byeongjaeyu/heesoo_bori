@@ -1005,5 +1005,11 @@
  "features/notes.323": "Heesu's and Bori's outfits are now sold separately. If you bought a set before, you still have both",
  "features/notes.324": "Dec 28",
  "features/notes.325": "Invite friends to your guild",
- "features/notes.326": "Use “Invite friends” in the guild’s Members tab, or your friend’s room. Invited friends join right away, no request needed"
+ "features/notes.326": "Use “Invite friends” in the guild’s Members tab, or your friend’s room. Invited friends join right away, no request needed",
+ "features/notes.327": "See right away if new gear is stronger",
+ "features/notes.328": "Tap an item in your bag to see how much Power you gain with your current enhancement inherited. Upgrades are marked with ▲%",
+ "features/notes.329": "Power now counts your skills",
+ "features/notes.330": "It includes skill power, skill upgrades, crit damage and boss damage, so everyone's Power number goes up",
+ "features/notes.331": "Boss Tower progress no longer rolls back",
+ "features/notes.332": "Climb as fast as you like and it stays saved. From floor 200, bosses get tougher every floor. World Boss damage is now recorded in full"
 }

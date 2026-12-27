@@ -158,9 +158,9 @@ export function mergeDo(/** @type {SaveData} */ pd, id) {
 // 값은 다시 강화하는 것보다 훨씬 싸게(+25 골드 500만·강화석 1,000개 / +30 골드 3,000만·강화석 3,000개). 운명 장비는 귀속이라 못 넘김.
 // 서버 세이브 검사(hb_save_push)는 다른 장비에서 내려간 단계만큼 강화 비용을 빼 줌.
 const XFER = { gold: 200000, stones: 40, brkGold: 5000000, brkStones: 400, min: 5 };
-/** 물려주기 계획 { from, to, en, gold, stones, ok } — 못 하면 null. to = 받을 장비 키(가방), 주는 쪽은 같은 부위에 낀 장비 */
-export function xferPlan(/** @type {SaveData} */ pd, to) {
-  const it = ITEMS[to]; if (!it || it.start || it.quest || !pd.inv[to]) return null;
+/** 물려주기 계획 { from, to, en, gold, stones, ok } — 못 하면 null. to = 받을 장비 키(가방), 주는 쪽은 같은 부위에 낀 장비. any = 아직 없는 장비도(비교만) */
+export function xferPlan(/** @type {SaveData} */ pd, to, any) {
+  const it = ITEMS[to]; if (!it || it.start || it.quest || (!any && !pd.inv[to])) return null;
   const from = it.bori ? (pd.beq || {})[it.slot] : pd.eq[it.slot]; if (!from || from === to || isFate(pd, from)) return null;
   const E = pd.enh || {}, en = Math.min(E[from] || 0, enhTop(to)); if (en < XFER.min || en <= (E[to] || 0)) return null;
   const b = Math.min(en, ENH_MAX), x = en - b, gold = b * XFER.gold + x * XFER.brkGold, stones = b * XFER.stones + x * XFER.brkStones;
@@ -168,10 +168,19 @@ export function xferPlan(/** @type {SaveData} */ pd, to) {
 }
 /** 물려주고 받은 장비를 바로 낌 */
 export function xferDo(/** @type {SaveData} */ pd, to) {
-  const P = xferPlan(pd, to); if (!P || !P.ok) return null; const it = ITEMS[to], { from } = P;
-  pd.gold -= P.gold; pd.stones = (pd.stones || 0) - P.stones; pd.enh = pd.enh || {}; pd.enh[to] = P.en; delete pd.enh[from];
+  const P = xferPlan(pd, to); if (!P || !P.ok) return null;
+  pd.gold -= P.gold; pd.stones = (pd.stones || 0) - P.stones; xferMove(pd, P);
+  if (pd.nk) delete pd.nk[to]; calcStats(); saveGame(); return P;
+}
+/** 강화·장비 레벨·재련을 옮기고 받은 장비를 낌 (값·저장은 xferDo) */
+function xferMove(/** @type {SaveData} */ pd, P) {
+  const { from, to } = P, it = ITEMS[to]; pd.enh = pd.enh || {}; pd.enh[to] = P.en; delete pd.enh[from];
   pd.ilv = pd.ilv || {}; pd.iexp = pd.iexp || {}; if ((pd.ilv[from] || 0) > (pd.ilv[to] || 0)) for (const m of [pd.ilv, pd.iexp]) { const a = m[from] || 0, b = m[to] || 0; m[to] = a; m[from] = b; } // 장비 레벨은 높은 쪽이 받는 장비로
   const R = pd.ref = pd.ref || {}, A = R[from]; if (A && A.lines && A.lines.length) { const n = refLineN(it), more = ((R[to] || {}).lines || []).slice(A.lines.length); R[to] = Object.assign({}, A, { lines: A.lines.concat(more).slice(0, n) }); delete R[from]; }
   if (it.bori) pd.beq[it.slot] = to; else /** @type {any} */ (pd.eq)[it.slot] = to;
-  if (pd.nk) delete pd.nk[to]; calcStats(); saveGame(); return P;
+}
+/** 물려받아 꼈을 때의 능력치 (12/28 게시판 13번 「강화가 이전됐을 때 전투력이 오르냐 내리냐로 비교」) — 세이브는 안 건드림. 물려받을 게 없으면 null */
+export function tryXfer(/** @type {SaveData} */ pd, to, any) {
+  const P = xferPlan(pd, to, any); if (!P) return null; const c = o => Object.assign({}, o), q = Object.assign({}, pd, { enh: c(pd.enh), ilv: c(pd.ilv), iexp: c(pd.iexp), ref: c(pd.ref), eq: c(pd.eq), beq: c(pd.beq) }), pd0 = G.pd, P0 = G.P, s0 = G.st;
+  xferMove(q, P); G.pd = q; G.P = null; try { return { P, st: calcStats() }; } finally { G.pd = pd0; G.P = P0; G.st = s0; }
 }

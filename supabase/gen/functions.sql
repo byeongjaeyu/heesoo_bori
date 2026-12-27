@@ -1021,15 +1021,21 @@ CREATE OR REPLACE FUNCTION public.hb_power(s jsonb)
  IMMUTABLE
  SET search_path TO ''
 AS $function$
-declare sk jsonb := coalesce(s->'sk', '{}'::jsonb);
+declare sk jsonb := coalesce(s->'sk', '{}'::jsonb); u jsonb := s->'det'->'u'; tr numeric := 0; m numeric; d numeric; rt numeric; bm numeric; cr numeric := (s->>'crit')::numeric;
 begin
+  -- 때리는 힘: 공격 × 스킬(위력·강화·쿨타임) × 치명 피해 × 공격 속도 × 보스 피해 (게임 core/rules.js powerHit 와 같은 식)
+  if jsonb_typeof(u) = 'object' then select coalesce(sum(public.hb_save_num(u, e.key)), 0) into tr from jsonb_each(u) e; end if;
+  m := greatest(1, coalesce(nullif(public.hb_save_num(s, 'skm'), 0), 1)) * (1 + 0.0042 * least(1000, greatest(0, tr))) / greatest(0.4, coalesce(nullif(public.hb_save_num(s->'duel', 'cd'), 0), 1));
+  rt := greatest(1, least(5, coalesce(nullif(public.hb_save_num(s->'duel', 'rm'), 0), 1)) * (1 + least(5, public.hb_save_num(s->'duel', 'as'))));
+  bm := greatest(1, least(20, coalesce(nullif(public.hb_save_num(s->'det', 'bm'), 0), 1)));
+  d := (s->>'atk')::numeric * (1 + 0.5 * (m - 1)) * (1 + cr * (greatest(1.6, public.hb_save_num(s, 'critMul')) - 1)) / (1 + cr * (1.6 - 1)) * (1 + 0.4 * (rt - 1)) * (1 + 0.5 * (bm - 1));
+  if d > 5000 then d := sqrt(5000 * d); end if;
   return round(
-      (s->>'atk')::numeric * 4 + (s->>'hp')::numeric * 0.5 + (s->>'def')::numeric * 6 + (s->>'crit')::numeric * 300
+      d * 4 + (s->>'hp')::numeric * 0.5 + (s->>'def')::numeric * 6 + cr * 300
     + greatest(0, (s->>'spd')::numeric - 1) * 150
     + case when coalesce((s->>'bori')::boolean, false) then 50 + (coalesce((s->>'boriMul')::numeric, 1) - 1) * 300 else 0 end
     + (coalesce((sk->>'smash')::numeric, 0) + coalesce((sk->>'nag')::numeric, 0) + coalesce((sk->>'flash')::numeric, 0) + coalesce((sk->>'fist')::numeric, 0)) * 12
-    + coalesce((sk->>'menhera')::numeric, 0) * 40
-    + (coalesce((s->>'skm')::numeric, 1) - 1) * 600)::integer;
+    + coalesce((sk->>'menhera')::numeric, 0) * 40)::integer;
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.hb_pvp_finish(p_match uuid, p_won boolean, p_log jsonb)
@@ -1184,7 +1190,7 @@ begin
   select * into h from hb_raid_hits where user_id = me and open_at is not null and open_at > now() - interval '3 minutes' order by open_at desc limit 1 for update;
   if not found then return jsonb_build_object('ok', false, 'reason', 'no_open'); end if;
   select power into pw from hb_fighters where user_id = me;
-  cap := coalesce(pw, 0)::bigint * 200000 + 1000000;
+  cap := coalesce(pw, 0)::bigint * 60000 + 1000000;
   d := least(greatest(coalesce(p_damage, 0), 0), cap);
   if p_damage > cap then insert into hb_flags(user_id, kind, detail) values (me, 'raid_cap', jsonb_build_object('sent', p_damage, 'cap', cap, 'power', pw)); end if;
   update hb_raid_hits set damage = damage + d, open_at = null, last_at = now() where week = h.week and user_id = me returning damage into tot;

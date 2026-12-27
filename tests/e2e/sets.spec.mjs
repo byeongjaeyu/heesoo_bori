@@ -24,10 +24,14 @@ test('강화 물려주기: 가방 장비를 누르면 줄이 보이고, 확인�
   await page.evaluate(() => { lobbyMenu('equip'); });
   await page.click('[data-m="invsel"][data-v="star_net"]');
   await expect(page.locator('.invdet')).toContainText('나오는 곳: 4~6장 몬스터 · 6장 콜로세움 대검투사');
-  await expect(page.locator('.xfer')).toContainText('강화 물려받기 +28'); await expect(page.locator('.xfer em')).toContainText('때리는 힘 ▲');
+  await expect(page.locator('.xfer')).toContainText('강화 물려받기 +28');
+  // 12/28 게시판 13번: 비교는 강화를 물려받은 뒤 기준 — 그냥 끼면 약해도 물려받으면 세지는 걸 바로 알 수 있게
+  await expect(page.locator('.invcmp.up b')).toHaveText('강화 +28 물려받으면'); await expect(page.locator('.invcmp.up')).toContainText('전투력 ▲'); await expect(page.locator('.invraw')).toContainText('그냥 끼면 전투력 ▼'); await expect(page.locator('.invc[data-v="star_net"] .ivu')).toHaveText(/^▲/);
+  const will = await page.evaluate(() => Number(document.querySelector('.invcmp p small').textContent.split('→')[1].replace(/\D/g, '')));
   const [l, r] = await pad(page, '.xfer', '.invdet'); expect(l).toBeGreaterThanOrEqual(10); expect(r).toBeGreaterThanOrEqual(10);
   await page.click('[data-m="xfer"]'); await page.click('#cfYes');
   const s = await page.evaluate(() => { const p = loadGame(); return [p.eq.weapon, p.enh.star_net, p.enh.starstick || 0, p.ref.star_net.lines[0].v, p.gold, p.stones]; });
+  expect(await page.evaluate(() => pvpSnap().power)).toBe(will); // 미리 보여 준 전투력 그대로
   expect(s.slice(0, 5)).toEqual(['star_net', 28, 0, 15, 70000000]); expect(s[5]).toBeGreaterThanOrEqual(17800);
 });
 

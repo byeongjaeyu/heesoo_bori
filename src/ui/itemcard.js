@@ -8,7 +8,7 @@ import { G } from '../core/state.js';
 import { loadGame, ILV_BONUS } from '../core/save.js';
 import { EQ_SETS, ITEMS, RARITY, SLOTNAME, defOf } from '../core/data.js';
 import { eqSetN, keysOf, ownsDef, tierTxt, wornSet } from '../core/items.js';
-import { ENH_FX, FATE, enhCap, enhTop, isFate, rarOf } from '../core/enhance.js';
+import { ENH_FX, FATE, enhTop, isFate, rarOf } from '../core/enhance.js';
 import { refLineTxt } from '../core/refine.js';
 import { huntAt, whereOf } from '../core/loot.js';
 import { huntOpen } from '../core/hunt.js';
@@ -51,8 +51,8 @@ function itdHtml(/** @type {SaveData|null} */ pd, id, x) {
     h += itSec(tt('ui/itemcard.12'), `<div class="itst">${L}</div>${more}`);
     // 지금 낀 것과 비교
     if (pd && worn && key !== worn && !it.quest && !it.job && (!it.bori || pd.boriJoined)) {
-      const top = enOf(worn), to = Math.min(top, enhCap(key)), plan = !mine && !other && to > 0;
-      h += itSec(tt('ui/itemcard.13', { v1: esc(ITEMS[worn].name), v2: top ? ' +' + top : '' }), (plan ? tt('ui/itemcard.14', { to }) : '') + cmpHtml(pd, key, worn, plan ? to : undefined));
+      const top = enOf(worn);
+      h += itSec(tt('ui/itemcard.13', { v1: esc(ITEMS[worn].name), v2: top ? ' +' + top : '' }), cmpHtml(pd, key, worn, !mine));
     }
     // 세트
     const on = pd ? wornSet(pd) : new Set();

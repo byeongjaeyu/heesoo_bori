@@ -17,8 +17,10 @@ export const RULES = {
   badRe: pgBadRe(BAD_WORDS),
   /** 닉네임 거절 정규식 (서버 hb_submit_fighter — 새로 정하거나 바꿀 때만 검사) = BAD_WORDS + NICK_RESERVED */
   nickRe: pgBadRe([...BAD_WORDS, ...NICK_RESERVED]),
-  /** 전투력 = 공격×atk + HP×hp + 방어×def + 치명×crit + (이동-1)×spd + 보리(bori + (보리 배수-1)×boriMul) + 스킬 4종 Lv×sk + 멘헤라 Lv×menhera + (스킬 위력-1)×skm (서버 hb_power) */
-  power: { atk: 4, hp: 0.5, def: 6, crit: 300, spd: 150, bori: 50, boriMul: 300, sk: 12, menhera: 40, skm: 600 },
+  /** 전투력 (게임 powerOf · 서버 hb_power 같은 식) = 때리는 힘×atk + HP×hp + 방어×def + 치명×crit + (이동-1)×spd + 보리(bori + (보리 배수-1)×boriMul) + 스킬 4종 Lv×sk + 멘헤라 Lv×menhera.
+   *  때리는 힘(12/28 게시판 13번 이신모찌 「공격력을 올리면 엄청 올라가고 스킬 위력은 안 오르는데 효율은 스킬이 더 좋다」) = 공격 × 스킬(위력·강화 tr/번·쿨타임, 몫 skill) × 치명 피해(처음 값 cm0) × 공격 속도(몫 rate) × 보스 피해(몫 boss).
+   *  d0 를 넘으면 √(d0×때리는 힘) — 실제 피해는 수십 배 차이라 숫자가 너무 벌어지지 않게. lim = 값마다 [가장 큰 것] (서버가 남이 보낸 값을 자름) */
+  power: { atk: 4, hp: 0.5, def: 6, crit: 300, spd: 150, bori: 50, boriMul: 300, sk: 12, menhera: 40, skill: 0.5, tr: 0.0042, cm0: 1.6, rate: 0.4, boss: 0.5, d0: 5000, lim: { tr: 1000, cd: 0.4, rm: 5, as: 5, bm: 20 } },
   /** 랭킹 등록 스냅샷 값 상한 (서버 hb_submit_fighter) — lv·enh 는 게임 MAX_LV·BRK_MAX 와 같아야 함(테스트) */
   snapMax: { lv: 50, aw: 5000, enh: 30, tenh: 30, cleared: 100000, hp: 2000000, atk: 200000, def: 200000, crit: 1, critMul: 10, spd: 5, boriMul: 200, skm: 200, infBest: 1000000, sk: 10 },
   /** 주간 PvP 시즌 보상 (서버 hb_season_rollover). to = 이 순위까지, 마지막 줄(to 0) = 나머지 전부. s 강화석 · g 골드 · a 자동사냥 초 */
@@ -39,7 +41,7 @@ export const RULES = {
   /** 월드 보스 (서버 hb_raid_start·hb_raid_report·hb_raid_settle) */
   raid: {
     tries: 3, // 하루 도전 횟수
-    capPower: 200000, capBase: 1000000, // 12/28 24,000→200,000: 스킬 위력을 622 찍은 이신모찌(전투력 5.3만)가 한 판 41~81억인데 12.8억에서 잘림(자동 전투로 재도 41~48억) / 12/26 8,000→24,000: 스킬 강화를 올린 이신모찌(전투력 3.3만)가 한 판 약 5억인데 2.6억에서 잘림 (24,000 = 7.9억) / 한 번 피해 상한 = 전투력 × capPower + capBase (넘으면 hb_flags 'raid_cap') — 12/15 게시판 11번: 250·5만이면 각성 스킬 위력 쌓은 희수(전투력 1.6만·실제 6,600만)가 400만으로 잘림 → 8,000·100만
+    capPower: 60000, capBase: 1000000, // 12/28 24,000→200,000: 스킬 위력을 622 찍은 이신모찌(전투력 5.3만)가 한 판 41~81억인데 12.8억에서 잘림(자동 전투로 재도 41~48억) → 같은 날 전투력 식이 바뀌어(이신모찌 32만) 60,000 = 195억 / 12/26 8,000→24,000: 스킬 강화를 올린 이신모찌(전투력 3.3만)가 한 판 약 5억인데 2.6억에서 잘림 (24,000 = 7.9억) / 한 번 피해 상한 = 전투력 × capPower + capBase (넘으면 hb_flags 'raid_cap') — 12/15 게시판 11번: 250·5만이면 각성 스킬 위력 쌓은 희수(전투력 1.6만·실제 6,600만)가 400만으로 잘림 → 8,000·100만
     top1: { s: 100, g: 1500000 }, top3: { s: 60, g: 800000 }, // 처치했을 때 피해량 1위 / 2~3위 추가 보상
     kill: { s: 40, g: 500000 }, // 처치했을 때 참가자 전원
     fail: { s: 15 }, // 못 잡았을 때 참가자
@@ -155,12 +157,20 @@ export const RULES = {
   },
 };
 
-/** 전투력 (서버 hb_power 와 같은 식). s = { atk, hp, def, crit, spd, bori, boriMul, sk: {smash,nag,flash,fist,menhera}, skm } */
+/** 전투력에 들어가는 때리는 힘 (서버 hb_power 와 같은 식) */
+export function powerHit(s) {
+  const P = RULES.power, L = P.lim, n = (v, d) => typeof v === 'number' && v ? v : d, D = s.duel || {}, T = s.det || {};
+  const tr = Math.min(L.tr, Object.values(T.u || {}).reduce((a, v) => a + n(v, 0), 0)), sk = Math.max(1, n(s.skm, 1)) * (1 + P.tr * tr) / Math.max(L.cd, n(D.cd, 1));
+  const rt = Math.max(1, Math.min(L.rm, n(D.rm, 1)) * (1 + Math.min(L.as, n(D.as, 0)))), bm = Math.max(1, Math.min(L.bm, n(T.bm, 1)));
+  const d = s.atk * (1 + P.skill * (sk - 1)) * (1 + s.crit * (Math.max(P.cm0, n(s.critMul, 0)) - 1)) / (1 + s.crit * (P.cm0 - 1)) * (1 + P.rate * (rt - 1)) * (1 + P.boss * (bm - 1));
+  return d > P.d0 ? Math.sqrt(P.d0 * d) : d;
+}
+/** 전투력 (서버 hb_power 와 같은 식). s = 랭킹 스냅샷 모양 { atk, hp, def, crit, critMul, spd, bori, boriMul, sk: {smash,nag,flash,fist,menhera}, skm, duel: {rm, as, cd}, det: {bm, u: 스킬 강화} } */
 export function powerOf(s) {
   const P = RULES.power, k = s.sk || {};
-  return Math.round(s.atk * P.atk + s.hp * P.hp + s.def * P.def + s.crit * P.crit + Math.max(0, s.spd - 1) * P.spd
+  return Math.round(powerHit(s) * P.atk + s.hp * P.hp + s.def * P.def + s.crit * P.crit + Math.max(0, s.spd - 1) * P.spd
     + (s.bori ? P.bori + ((s.boriMul || 1) - 1) * P.boriMul : 0)
-    + ((k.smash || 0) + (k.nag || 0) + (k.flash || 0) + (k.fist || 0)) * P.sk + (k.menhera || 0) * P.menhera + ((s.skm || 1) - 1) * P.skm);
+    + ((k.smash || 0) + (k.nag || 0) + (k.flash || 0) + (k.fist || 0)) * P.sk + (k.menhera || 0) * P.menhera);
 }
 
 /** 보상 한 줄 글 (예: 「강화석 150 · 300만G · 자동사냥 3시간」) — 시즌 결과 기록(hb_season_results.reward)에 그대로 들어감 */

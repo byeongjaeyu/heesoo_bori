@@ -20,7 +20,7 @@ test('장비 탭: 부위 칸 하나로 카드·가방이 같이 바뀜 · 칸마
   // 더 센 무기가 있으면 위 칸에도 가방 칸에도 ▲, 칸에 이름이 보임
   const k = await page.evaluate(() => keysOf(G.pd, 'starstick').find(x => G.pd.enh[x] === 12));
   await expect(page.locator('.eqpick [data-v="h:weapon"] .equp')).toHaveText('▲');
-  await expect(g.locator(`.invc[data-v="${k}"] .ivu`)).toHaveText('▲');
+  await expect(g.locator(`.invc[data-v="${k}"] .ivu`)).toHaveText(/^▲\d+(\.\d)?%$/);
   await expect(g.locator(`.invc[data-v="${k}"] small`)).toHaveText('단단한 맥북프로');
   // 누르면 그 줄 바로 아래 비교 카드 (지금 상태는 안 바뀜)
   const before = await page.evaluate(() => [G.pd.eq.weapon, G.st.atk, JSON.stringify(G.pd.enh)]);
@@ -28,8 +28,8 @@ test('장비 탭: 부위 칸 하나로 카드·가방이 같이 바뀜 · 칸마
   await expect(page.locator('#eqgrid .invc.sel .ivn')).toHaveText('+12');
   const det = page.locator('#eqgrid .invdet');
   await expect(det).toContainText('+12');
-  await expect(det.locator('.invcmp.up')).toContainText('지금보다 세요');
-  await expect(det.locator('.invcmp i.up').first()).toContainText('때리는 힘 ▲');
+  await expect(det.locator('.invcmp.up')).toContainText('전투력 ▲'); await expect(det.locator('.invcmp.up b')).toHaveText('이걸로 바꾸면');
+  await expect(det.locator('.invcmp i.up').first()).toContainText('공격력 ▲');
   expect(await page.evaluate(() => [G.pd.eq.weapon, G.st.atk, JSON.stringify(G.pd.enh)])).toEqual(before);
   const geo = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), d = r('#eqgrid .invdet'), c = r('#eqgrid .invcells'), s = r('#eqgrid .invc.sel'), m = r('#eqgrid .invcmp'), b = r('#eqgrid .invbt');
     return { full: Math.abs(d.width - c.width) < 2, below: d.top >= s.bottom - 1, side: m.left - d.left, bottom: d.bottom - b.bottom, over: document.querySelector('#mbody').scrollWidth - document.querySelector('#mbody').clientWidth }; });
@@ -38,10 +38,10 @@ test('장비 탭: 부위 칸 하나로 카드·가방이 같이 바뀜 · 칸마
   await det.locator('[data-m="equip"]').click();
   expect(await page.evaluate(() => G.pd.eq.weapon)).toBe(k);
   await expect(page.locator('.eqpick [data-v="h:weapon"] .equp')).toHaveCount(0);
-  // 약한 무기를 누르면 「지금 낀 게 더 세요」 → 판매
-  const other = await page.evaluate(() => Object.keys(G.pd.inv).find(x => ITEMS[x].slot === 'weapon' && G.pd.eq.weapon !== x && !ITEMS[x].start));
+  // 약한 무기를 누르면 강화를 물려받아도 전투력이 내려감 → 판매
+  const other = 'churros';
   await page.click(`#eqgrid .invc[data-v="${other}"]`);
-  await expect(det.locator('.invcmp.dn')).toContainText('지금 낀 게 더 세요');
+  await expect(det.locator('.invcmp.dn b')).toHaveText('강화 +10 물려받으면'); await expect(det.locator('.invcmp.dn')).toContainText('전투력 ▼'); await expect(det.locator('.invraw')).toContainText('그냥 끼면 전투력 ▼');
   await det.locator('[data-m="sell"]').click();
   await page.click('#cfYes');
   expect(await page.evaluate(o => !!G.pd.inv[o], other)).toBe(false);

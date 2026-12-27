@@ -27,7 +27,7 @@ test('장비 상세 창: 강화 카드·가방·도감·어디서 나와·세트
   await expect(page.locator('#itd')).toBeHidden(); await expect(page.locator('.invc.sel')).toHaveAttribute('data-v', 'star_net');
   // 어디서 나와? — 아직 없는 장비는 내 강화만큼 키웠을 때로 비교
   await page.evaluate(() => { setMTab('book'); renderMenu(true); }); await page.click('[data-m="bookseg"][data-v="loot"]'); await page.click('[data-m="lootat"][data-v="dstor"]');
-  await page.click('.lcell >> nth=0'); await expect(page.locator('#itd .ittags')).toContainText('불멸'); await expect(page.locator('#itd')).toContainText('이 장비도 +25까지 강화했을 때예요'); await expect(page.locator('#itd')).toContainText('10번 던전');
+  await page.click('.lcell >> nth=0'); await expect(page.locator('#itd .ittags')).toContainText('불멸'); await expect(page.locator('#itd')).toContainText('강화 +28 물려받으면'); await expect(page.locator('#itd')).toContainText('10번 던전');
   // 창을 열고 닫아도 세이브에 흔적이 없음
   expect(await page.evaluate(() => JSON.stringify([G.pd.enh, G.pd.ilv, G.pd.ref, G.pd.inv]).includes('#view'))).toBe(false);
 });

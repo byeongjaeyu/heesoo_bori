@@ -19,12 +19,11 @@ import { G } from '../core/state.js';
 import { ILV_BONUS, ILV_NEED, loadGame, newPD, saveGame, sk } from '../core/save.js';
 import { whereOf } from '../core/loot.js';
 import { lootAt, lootHtml } from '../features/loot.js';
-import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, gearWorth, hairOk, ilvOf, ownsDef, tierTxt, tryGear, visEqRaw, wornSet } from '../core/items.js';
-import { walkEst } from '../core/walk.js';
+import { BAG_MAX, addItem, bookStats, calcStats, dropItem, eqSetN, hairOk, ilvOf, ownsDef, powSt, tierTxt, tryGear, visEqRaw, wornSet } from '../core/items.js';
 import { bubble } from '../play/player.js';
 import { bookNotify } from '../play/drops.js';
 import { FATE, fateDo, fatePlan, isFate, rarOf } from '../core/enhance.js';
-import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance, xferDo, xferPlan } from '../core/enhance.js';
+import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance, tryXfer, xferDo, xferPlan } from '../core/enhance.js';
 import { eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js';
 import { MAX_LV, awkLv } from '../core/progress.js';
 import { JOBS, JOB_BADGE, JOB_LV, cardWeapon, jobForm, jobOf, skCdBase } from '../core/job.js';
@@ -93,17 +92,19 @@ function nkSeen(pd) { if (pd.nk) for (const k of NK_SEEN) delete pd.nk[k]; NK_SE
 const selSlot = (slots, bori) => { const sl = ENH_SEL[bori ? 'b' : 'h']; return slots.includes(sl) || (!bori && sl === 'job' && jobOf(G.pd)) ? sl : slots[0]; };
 export const wornKey = (pd, sl) => (BSLOTS.includes(sl) ? (pd.beq || {})[sl] : pd.eq[sl]) || null;
 const slotKeys = (pd, sl) => Object.keys(pd.inv).filter(id => ITEMS[id] && ITEMS[id].slot === sl);
-/** 그 부위에서 지금 낀 것보다 센 장비 키들 (0.5% 넘게 셀 때만) */
-function slotBetter(pd, sl) {
-  const w = wornKey(pd, sl), ks = slotKeys(pd, sl).filter(k => k !== w); if (!ks.length) return [];
-  const base = w ? gearWorth(tryGear(pd, w), pd) : 0; return ks.filter(k => gearWorth(tryGear(pd, k), pd) > base * 1.005);
+/** 그 부위 장비마다 「바꾸면 전투력이 몇 % 달라지나」 { 키: % } — 지금 낀 장비의 강화를 물려받는 것과 그냥 끼는 것 중 나은 쪽 (12/28: 예전엔 그냥 끼는 것만 봐서 +0 새 장비가 늘 약하게 나왔음) */
+function slotGain(pd, sl) {
+  const w = wornKey(pd, sl), out = /** @type {Record<string, number>} */ ({}), ks = slotKeys(pd, sl).filter(k => k !== w); if (!ks.length) return out;
+  const base = Math.max(1, w ? powSt(tryGear(pd, w), pd) : 0); for (const k of ks) { const X = tryXfer(pd, k); out[k] = Math.round((Math.max(X ? powSt(X.st, pd) : 0, powSt(tryGear(pd, k), pd)) / base - 1) * 1000) / 10; }
+  return out;
 }
-/** 가방 격자: 고른 부위 장비만, 낀 것 먼저 → 지금보다 센 것(▲) → 같은 강화였다면 센 순서. 칸마다 이름 */
+/** 바꾸면 세지는 장비 키들 (0.3% 넘게) */
+const isUp = p => p > 0.3, slotBetter = (pd, sl) => { const g = slotGain(pd, sl); return Object.keys(g).filter(k => isUp(g[k])); };
+/** 가방 격자: 고른 부위 장비만, 낀 것 먼저 → 바꿨을 때 전투력이 많이 오르는 순서. 칸마다 이름, 오르는 것은 ▲% */
 function invGridHtml(/** @type {SaveData} */ pd, slots, bori) {
   const S = INV[bori ? 'bori' : 'equip'], sl = selSlot(slots, bori); if (sl === 'job') return '';
-  const worn = wornKey(pd, sl), top = worn ? (pd.enh || {})[worn] || 0 : 0, en = id => (pd.enh || {})[id] || 0, up = new Set(slotBetter(pd, sl));
-  const pot = {}; for (const id of slotKeys(pd, sl)) pot[id] = gearWorth(tryGear(pd, id, Math.max(en(id), Math.min(top, enhCap(id)))), pd);
-  const list = Object.keys(pot).sort((a, b) => (+(b === worn) - +(a === worn)) || (+up.has(b) - +up.has(a)) || (pot[b] - pot[a]) || (a < b ? -1 : 1));
+  const worn = wornKey(pd, sl), en = id => (pd.enh || {})[id] || 0, gain = slotGain(pd, sl);
+  const list = slotKeys(pd, sl).sort((a, b) => (+(b === worn) - +(a === worn)) || (gain[b] - gain[a]) || (a < b ? -1 : 1));
   if (S.sel && !list.includes(S.sel)) S.sel = null;
   NK_SEEN.push(...list.filter(id => pd.nk && pd.nk[id]));
   const cols = 4, selAt = S.sel ? list.indexOf(S.sel) : -1, total = Math.ceil(list.length / cols) * cols, rowEnd = selAt < 0 ? -1 : (Math.floor(selAt / cols) + 1) * cols - 1;
@@ -112,7 +113,7 @@ function invGridHtml(/** @type {SaveData} */ pd, slots, bori) {
     const id = list[i];
     if (!id) h += '<i class="invc empty"></i>';
     else { const it = ITEMS[id], e = en(id), lv = ilvOf(id), w = id === worn, rar = rarOf(pd, id);
-      h += `<button class="invc r${rar}${w ? ' eq' : ''}${id === S.sel ? ' sel' : ''}" data-m="invsel" data-v="${id}" title="${it.name}"><img src="${itemURL(id)}" alt=""><small class="r${rar}">${it.name}</small>${w ? tt('ui/menu.229') : up.has(id) ? '<i class="ivu">▲</i>' : pd.nk && pd.nk[id] ? tt('ui/menu.230') : ''}${e ? `<b class="ivn">+${e}</b>` : ''}${lv ? `<em class="ivl">Lv${lv}</em>` : ''}</button>`; }
+      h += `<button class="invc r${rar}${w ? ' eq' : ''}${id === S.sel ? ' sel' : ''}" data-m="invsel" data-v="${id}" title="${it.name}"><img src="${itemURL(id)}" alt=""><small class="r${rar}">${it.name}</small>${w ? tt('ui/menu.229') : isUp(gain[id]) ? `<i class="ivu">▲${gain[id] < 10 ? gain[id] : Math.round(gain[id])}%</i>` : pd.nk && pd.nk[id] ? tt('ui/menu.230') : ''}${e ? `<b class="ivn">+${e}</b>` : ''}${lv ? `<em class="ivl">Lv${lv}</em>` : ''}</button>`; }
     if (i === rowEnd) h += invDetHtml(pd, S.sel, worn); // 누른 칸이 있는 줄 바로 아래에 상세
   }
   if (bori && !list.length) h += `<div class="invnone">${tt('ui/menu.71')}</div>`;
@@ -123,13 +124,13 @@ const CMP = [[tt('ui/menu.231'), st => st.atk], [tt('ui/menu.232'), st => st.def
 const cmpMark = (d, txt) => `<i class="${d > 0 ? 'up' : 'dn'}">${txt} ${d > 0 ? '▲' : '▼'}`;
 /** 능력치 a → b 에서 바뀐 것만 ▲▼ (n = 많아야 몇 개) */
 export function cmpChips(a, b, n) { const L = []; for (const [nm, f, p] of /** @type {any[]} */ (CMP)) { const d = Math.round(f(b)) - Math.round(f(a)); if (d) L.push(cmpMark(d, nm) + `${Math.abs(d).toLocaleString()}${p ? '%' : ''}</i>`); } return L.slice(0, n || 99).join(''); }
-/** 「끼면」 줄: 초당 피해가 몇 % 달라지는지 + 바뀌는 능력치 ▲▼. 강화가 낮아서 약한 거라면 「같은 강화로 키우면」도 */
-export function cmpHtml(/** @type {SaveData} */ pd, id, worn, en) {
-  const a = tryGear(pd, worn), b = tryGear(pd, id, en), pct = (x, y) => Math.round((y / x - 1) * 1000) / 10;
-  const dps = pct(walkEst(a, pd), walkEst(b, pd)), w = gearWorth(b, pd) / gearWorth(a, pd), better = w > 1.005, same = Math.abs(w - 1) <= 0.005;
-  let h = `<div class="invcmp ${better ? 'up' : same ? '' : 'dn'}"><b>${better ? tt('ui/menu.242') : same ? tt('ui/menu.243') : tt('ui/menu.244')}</b>${dps ? cmpMark(dps, tt('ui/menu.245')) + `${Math.abs(dps)}%</i>` : ''}${cmpChips(a, b)}</div>`;
-  const e = (pd.enh || {})[id] || 0, top = worn ? (pd.enh || {})[worn] || 0 : 0, to = Math.min(top, enhCap(id));
-  if (!better && to > e) { const c = tryGear(pd, id, to), r = gearWorth(c, pd) / gearWorth(a, pd); if (r > 1.005) h += tt('ui/menu.246', { to, v1: Math.max(0, pct(walkEst(a, pd), walkEst(c, pd))) }); }
+/** 바꾸면 전투력이 얼마나 달라지는지 + 바뀌는 능력치 ▲▼. 지금 낀 장비의 강화를 물려받을 수 있으면 그때 기준으로(12/28), 그냥 끼면 어떤지는 작은 글로. any = 아직 없는 장비(경매장 등) */
+export function cmpHtml(/** @type {SaveData} */ pd, id, worn, any) {
+  const a = tryGear(pd, worn), X = tryXfer(pd, id, any), raw = tryGear(pd, id), b = X ? X.st : raw, pa = powSt(a, pd), pb = powSt(b, pd), d = pb - pa, cls = v => Math.abs(v) < pa * 0.001 ? '' : v > 0 ? 'up' : 'dn', dif = v => cls(v) ? `${v > 0 ? '▲' : '▼'}${Math.abs(v).toLocaleString()}` : tt('ui/menu.243');
+  let h = `<div class="invcmp ${cls(d)}"><b>${X ? tt('ui/menu.283', { en: X.P.en }) : tt('ui/menu.284')}</b><p>${tt('ui/menu.285')} <strong>${dif(d)}</strong><small>${pa.toLocaleString()} → ${pb.toLocaleString()}</small></p>${cmpChips(a, b)}</div>`;
+  if (X) h += tt('ui/menu.286', { v1: dif(powSt(raw, pd) - pa) });
+  const e = (pd.enh || {})[id] || 0, to = Math.min(worn ? (pd.enh || {})[worn] || 0 : 0, enhCap(id));
+  if (!X && d <= 0 && to > e) { const p = powSt(tryGear(pd, id, to), pd); if (p > pa * 1.001) h += tt('ui/menu.246', { to, v1: (p - pa).toLocaleString() }); }
   return h;
 }
 /** 보리 장비 강화로 희수 공격력이 실제로 얼마나 올랐는지 (세트·재련·카드 배수까지 곱한 값, 보리 탭 위 줄) */
@@ -296,10 +297,7 @@ const bookSegHtml = () => tt('ui/menu.272', { v1: BOOK_SEG === 'book' ? ' on' : 
 /** 강화 물려주기 줄: 낀 장비의 강화를 이 장비로 */
 function xferHtml(/** @type {SaveData} */ pd, id) {
   const P = xferPlan(pd, id); if (!P) return '';
-  // 물려받은 뒤 때리는 힘: 재련 옵션까지 옮겨 놓고 껴 본 값
-  const R = pd.ref = pd.ref || {}, a = tryGear(pd, P.from), keep = R[id]; if (R[P.from] && (R[P.from].lines || []).length) R[id] = R[P.from]; const b = tryGear(pd, id, P.en); if (keep) R[id] = keep; else delete R[id];
-  const d = Math.round((walkEst(b, pd) / walkEst(a, pd) - 1) * 1000) / 10;
-  return tt('ui/menu.273', { d: d > 0 ? tt('ui/menu.277', { d }) : '', en: P.en, name: ITEMS[P.from].name, v1: fmtGold(P.gold), v2: P.stones.toLocaleString(), id, v3: lackAttr(P.gold, P.stones) });
+  return tt('ui/menu.273', { en: P.en, name: ITEMS[P.from].name, v1: fmtGold(P.gold), v2: P.stones.toLocaleString(), id, v3: lackAttr(P.gold, P.stones) });
 }
 /** 스킬 탭 위: 배우기 | 스킬 강화 (12/26, features/trait.js) */
 let SK_SEG = ''; // 처음 열 때: 배울 것·각성 포인트가 없고 강화가 남았으면 바로 「스킬 강화」

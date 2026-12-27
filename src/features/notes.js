@@ -15,6 +15,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-28b', date: tt('features/notes.324'), items: [ // 12/28 게시판 13번: 물려받기 기준 비교 · 전투력 식 · 보스 타워 저장
+    ['set', tt('features/notes.327'), tt('features/notes.328')],
+    ['crit', tt('features/notes.329'), tt('features/notes.330')],
+    ['imm', tt('features/notes.331'), tt('features/notes.332')]
+  ] },
   { v: '2026-12-28', date: tt('features/notes.324'), items: [ // 12/28 길드에 친구 초대
     ['guild', tt('features/notes.325'), tt('features/notes.326')]
   ] },

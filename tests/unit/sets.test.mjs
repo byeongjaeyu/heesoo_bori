@@ -87,6 +87,11 @@ describe('강화 물려주기', () => {
     g.xferDo(pd, 'star_net'); expect([pd.enh.star_net, pd.enh.starstick, pd.ilv.star_net, pd.ilv.starstick, pd.iexp.star_net, pd.eq.weapon, pd.gold, pd.stones]).toEqual([28, undefined, 7, 0, 3, 'star_net', 30000000, 7800]);
     expect(pd.ref.star_net.lines.length).toBe(3); expect(pd.ref.starstick).toBeUndefined(); expect(pd.inv.starstick).toBe(1); expect(g.xferPlan(pd, 'starstick')).toMatchObject({ en: 28 });
   });
+  test('미리 보기(tryXfer) = 진짜로 물려받은 뒤 능력치 · 세이브는 안 건드림', () => {
+    const pd = mk(); g.calcStats(); const b = JSON.stringify(pd), X = g.tryXfer(pd, 'star_net'), p = g.powSt(X.st, pd); expect(JSON.stringify(pd)).toBe(b); expect(g.G.pd).toBe(pd);
+    g.xferDo(pd, 'star_net'); expect(p).toBe(g.pvpSnap().power); expect(X.P.en).toBe(28);
+    const p2 = mk(); delete p2.inv.star_net; expect(g.tryXfer(p2, 'star_net')).toBe(null); expect(Math.abs(g.powSt(g.tryXfer(p2, 'star_net', true).st, p2) - p)).toBeLessThan(10); // 아직 없는 장비(경매장)도 비교만 — 도감 한 칸(HP +5) 차이
+  });
   test('등급 한도까지만 · 재련 줄 수도 등급만큼 · 더 낮거나 같으면·운명·돈이 모자라면 안 됨', () => {
     const pd = mk(); pd.inv.pan = 1; expect(g.xferPlan(pd, 'pan').en).toBe(25); g.xferDo(pd, 'pan'); expect(pd.ref.pan.lines.length).toBe(2);
     const p2 = mk(); p2.enh.star_net = 28; expect(g.xferPlan(p2, 'star_net')).toBe(null);

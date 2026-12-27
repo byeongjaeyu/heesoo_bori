@@ -12,6 +12,8 @@ import { cosOn } from './costume.js';
 import { AWK, AWK_CDR, AWK_CDR_MAX, BOOK_ALL, CRIT_OVER, BOOK_PER_HP, BOOK_SETS, BSLOTS, EQ_SETS, HAIRS, ITEMS, SLOTS, bookIds, defOf } from './data.js';
 import { chClr, kidNow } from './chapter.js';
 import { refSum } from './refine.js';
+import { powerOf } from './rules.js';
+import { trOf } from './trait.js';
 import { G } from './state.js';
 import { ILV_BONUS, ILV_NEED, sk } from './save.js';
 import { ENH_FX, brkMul, fateMul } from './enhance.js';
@@ -163,5 +165,10 @@ export function tryGear(/** @type {SaveData} */ pd, id, en) {
   G.P = null; m[it.slot] = id; if (en != null) E[id] = en;
   try { return calcStats(); } finally { if (had) m[it.slot] = keep; else delete m[it.slot]; if (hadE) E[id] = e0; else delete E[id]; G.P = P; G.st = st0; }
 }
-/** 세기 어림 하나로: 초당 피해(치명 피해·공격 속도까지)와 버티는 힘을 섞음 — 「지금보다 셈」 판단용. 전투력은 치명 피해·공격 속도를 안 세서 렌즈·장갑이 틀리게 나옴 */
+/** 능력치 → 전투력 (랭킹에 올리는 것과 같은 식 — 장비 비교는 이 숫자 하나로, 12/28) */
+export const powSt = (st, pd) => { // 소수는 스냅샷(net/pvp.js pvpSnap)과 같은 자리로 — 로비·랭킹 숫자와 똑같이 나오게
+  const r2 = v => Math.round((v || 1) * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
+  return powerOf({ atk: st.atk, hp: st.hp, def: st.def, crit: r3(st.crit), critMul: st.critMul, spd: r2(st.spd), bori: pd.boriJoined, boriMul: r2(st.boriMul), sk: pd.skills, skm: r2(st.skillMul), duel: { rm: r3(st.rateMul || 1), as: r3(st.aspd || 0), cd: r3(st.cdMul || 1) }, det: { bm: r3(st.bossMul || 1), u: trOf(pd) } });
+};
+/** 세기 어림 하나로: 초당 피해(치명 피해·공격 속도까지)와 버티는 힘을 섞음 — 처음 1장의 저절로 착용(noviceWear)만 씀. 메뉴 비교는 powSt */
 export const gearWorth = (st, pd) => Math.pow(walkEst(st, pd) * (st.bossMul || 1) ** 0.4, 0.7) * Math.pow(st.hp * (1 + st.def / 250), 0.3);

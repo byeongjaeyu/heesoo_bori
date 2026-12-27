@@ -67,8 +67,8 @@ export function pvpSnap() {
   const snap = { v: 1, lv: pd.lv, aw: pd.aw || 0, hp: st.hp, atk: st.atk, def: st.def, crit: Math.round(st.crit * 1000) / 1000, critMul: st.critMul, spd: Math.round(st.spd * 100) / 100, enh: st.enh || 0, tenh: st.toyEnh || 0,
     w: { id: defOf(pd.eq.weapon), mul: w.mul, rate: w.rate, reach: w.reach, arc: w.arc, style: w.style }, eq: visEqRaw(pd), sk: skl,
     job: jobOf(pd), bori: !!pd.boriJoined, beq: pd.boriJoined ? { bcloth: defOf(pd.beq.bcloth) || null, btoy: defOf(pd.beq.btoy) || null, cos: cosOn(pd, 'b') || undefined } : null, boriMul: Math.round((st.boriMul || 1) * 100) / 100, cleared: pd.cleared || 0, infBest: pd.infBest || 0, ttl: pd.title && pd.ach && pd.ach[pd.title] ? pd.title : null, achN: Object.keys(pd.ach || {}).length, skm: Math.round((st.skillMul || 1) * 100) / 100, duel: duelSnap(st, pd), sid: pd.sid || null, book: st.book || 0, vis: visEq(pd), hair: (pd.look && pd.look.hair) || 'base' };
-  const power = powerOf({ atk: st.atk, hp: st.hp, def: st.def, crit: st.crit, spd: st.spd, bori: pd.boriJoined, boriMul: st.boriMul, sk: skl, skm: st.skillMul }); // 서버 hb_power 와 같은 식 (core/rules.js)
-  /** @type {any} */ (snap).det = snapDet(pd, st); // 희수 정보 창(ui/herocard.js)에 보일 것 — 계산엔 안 씀
+  /** @type {any} */ (snap).det = snapDet(pd, st); // 희수 정보 창(ui/herocard.js)에 보일 것 — 전투력에는 bm(보스 피해)·u(스킬 강화)만 씀
+  const power = powerOf(snap); // 서버 hb_power 와 같은 식 (core/rules.js)
   if (keepP) calcStats();
   return { snap, power };
 }

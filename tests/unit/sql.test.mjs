@@ -45,11 +45,15 @@ describe('서버 SQL 자동 생성', () => {
 });
 
 describe('공용 숫자 (core/rules.js)', () => {
-  it('전투력 식 = 예전 식 (서버 hb_power 와 같아야 함)', () => {
-    const s = { atk: 812, hp: 5300, def: 96, crit: 0.235, spd: 1.42, bori: true, boriMul: 1.6, sk: { smash: 5, nag: 4, flash: 3, fist: 5, menhera: 4 }, skm: 1.3 };
-    const old = Math.round(s.atk * 4 + s.hp * 0.5 + s.def * 6 + s.crit * 300 + Math.max(0, s.spd - 1) * 150 + (50 + (s.boriMul - 1) * 300) + (5 + 4 + 3 + 5) * 12 + 4 * 40 + (s.skm - 1) * 600);
+  it('전투력 식: 때리는 힘이 처음 값이면 예전 식 그대로 · 스킬 위력·치명 피해·보스 피해·스킬 강화·공격 속도도 다 오름 (12/28)', () => {
+    const s = { atk: 812, hp: 5300, def: 96, crit: 0.235, spd: 1.42, bori: true, boriMul: 1.6, sk: { smash: 5, nag: 4, flash: 3, fist: 5, menhera: 4 }, skm: 1, critMul: 1.6 };
+    const old = Math.round(s.atk * 4 + s.hp * 0.5 + s.def * 6 + s.crit * 300 + Math.max(0, s.spd - 1) * 150 + (50 + (s.boriMul - 1) * 300) + (5 + 4 + 3 + 5) * 12 + 4 * 40);
     expect(powerOf(s)).toBe(old);
     expect(powerOf({ ...s, bori: false, sk: {}, skm: 1, spd: 0.9 })).toBe(Math.round(812 * 4 + 5300 * 0.5 + 96 * 6 + 0.235 * 300));
+    for (const up of [{ skm: 2 }, { critMul: 3 }, { det: { bm: 1.5 } }, { det: { u: { nag: 100, job: 50 } } }, { duel: { rm: 1.2, as: 0.1 } }, { duel: { cd: 0.8 } }]) expect(powerOf({ ...s, ...up }), JSON.stringify(up)).toBeGreaterThan(old);
+    // 이신모찌(공격 8,758·스킬 위력 13.65배)가 원조희수(공격 11,600·3.06배)보다 높게 — 실제 피해는 7배쯤, 예전 식으론 거꾸로였음
+    const a = { atk: 8758, hp: 6949, def: 885, crit: 1, critMul: 4.457, spd: 1.4, bori: true, boriMul: 4.81, sk: {}, skm: 13.65, duel: { rm: 1, as: 0.134, cd: 1 }, det: { bm: 2.436, u: { job: 4, nag: 200, flash: 118, smash: 200, menhera: 200 } } }, b = { atk: 11600, hp: 4306, def: 521, crit: 1, critMul: 2.794, spd: 1.4, bori: true, boriMul: 5.59, sk: {}, skm: 3.06, duel: { rm: 1.2, as: 0.124, cd: 0.85 }, det: { bm: 1.655, u: { job: 147, nag: 151, smash: 5 } } };
+    expect(powerOf(a) / powerOf(b)).toBeGreaterThan(2.5); expect(powerOf(a) / powerOf(b)).toBeLessThan(3.5);
   });
 
   it('시즌 보상 글·이름표', () => {
