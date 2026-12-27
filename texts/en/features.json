@@ -976,5 +976,12 @@
  "features/notes.299": "Boss dungeons now have Hard",
  "features/notes.300": "Beat a dungeon once and you can pick Hard in its entry window. Way over 5x HP, every shot comes twice, and ultimates you've never seen. 3x Immortal, Mythic and Legendary odds, and 3x gold!",
  "features/notes.301": "First clear = Hard Medal",
- "features/notes.302": "Each medal permanently adds 2% attack and max HP. Collect all 10 for +20%!"
+ "features/notes.302": "Each medal permanently adds 2% attack and max HP. Collect all 10 for +20%!",
+ "features/notes.303": "December 27",
+ "features/notes.304": "Job skills hit harder",
+ "features/notes.305": "Cooldowns are longer, and each cast hits harder to match. Only Career Woman's Reply All keeps its old damage on bosses. You can reset skill upgrades for free anytime",
+ "features/notes.306": "Ultimates finally feel ultimate",
+ "features/notes.307": "They can crit bosses now, so they hit 2-4x harder than before. Cooldown is 5 seconds longer",
+ "features/notes.308": "Less screen shake",
+ "features/notes.309": "Only the biggest hits nudge the screen now, and damage numbers are a little larger"
 }

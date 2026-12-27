@@ -38,7 +38,7 @@ describe('스킬 강화', () => {
   });
   test('PvP·광장에선 안 붙음, 쿨타임·MP 는 강화대로', () => {
     const pd = hero(1000, 'career'); for (const id of g.TR_IDS) g.trUp(pd, id, 20); g.G.pd = pd; g.G.P = null; g.calcStats(); const base = g.SKILLS.smash.mp;
-    expect(g.skMp(pd, 'smash')).toBe(Math.round(base * 0.9)); expect(g.skCd(pd, 'smash', 5)).toBeCloseTo(3.5 * (g.G.st.cdMul || 1) * 0.9); expect(g.skCd(pd, 'job')).toBeCloseTo(g.JOB_SK.career.cd * 0.9);
+    expect(g.skMp(pd, 'smash')).toBe(Math.round(base * 0.9)); expect(g.skCd(pd, 'smash', 5)).toBeCloseTo(g.JOB_CD.smash * (g.G.st.cdMul || 1) * 0.9); expect(g.skCd(pd, 'job')).toBeCloseTo(g.JOB_SK.career.cd * 0.9);
     for (const k of ['pvp', 'plaza']) { g.G[k] = {}; expect(g.skMp(pd, 'smash')).toBe(base); g.G[k] = null; }
   });
   test('희수 정보에 실림: 지금 직업 것만, 이상한 값은 버림', () => {

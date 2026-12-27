@@ -976,5 +976,12 @@
  "features/trait.30": "<div class=\"trtop\"><p><b>전직하면 열려요.</b> 각성할 때마다 직업 스킬을 한 번씩 강화하고, 정한 레벨이 되면 스킬이 변신해요.</p></div>",
  "features/trait.31": "<ol class=\"trls\">{v1}</ol><div class=\"trfoot\"><p>각성 1마다 강화 1번. PvP에서는 빠져요.</p><button class=\"btn wh sm\" data-m=\"trreset\"{v2}>처음부터 다시</button></div></div>",
  "features/trait.32": "<i class=\"rays\"></i><i class=\"ring\"></i><i class=\"ring r2\"></i>{v1}<img src=\"{v2}\" alt=\"\"><small>{name} 변신!</small><b>{name2}</b><p>{txt}</p>",
- "features/trait.33": "이 직업의 스킬 레벨을 모두 0으로 돌리고 강화 횟수를 돌려받을까요? 무료예요."
+ "features/trait.33": "이 직업의 스킬 레벨을 모두 0으로 돌리고 강화 횟수를 돌려받을까요? 무료예요.",
+ "features/notes.303": "12월 27일",
+ "features/notes.304": "직업 스킬 한 방이 묵직해졌어요",
+ "features/notes.305": "쿨타임이 길어진 만큼 한 번에 들어가는 피해가 커졌어요. 커리어우먼 「전체 회신」만 보스에게는 전과 같아요. 스킬 강화는 언제든 무료로 처음부터 다시 할 수 있어요",
+ "features/notes.306": "필살기가 이제 진짜 필살기",
+ "features/notes.307": "보스에게는 치명타도 터져서 전보다 2~4배 세졌어요. 쿨타임은 5초 늘었어요",
+ "features/notes.308": "화면이 덜 흔들려요",
+ "features/notes.309": "평타와 스킬로는 안 흔들리고 큰 한 방에만 살짝. 데미지 글씨는 조금 커졌어요"
 }

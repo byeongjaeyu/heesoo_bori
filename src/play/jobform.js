@@ -31,7 +31,7 @@ function jfHeal(v) { const P = G.P, h = Math.max(1, Math.round(v * healK())); if
 /** 새신부 서약 보호막 바로 채우기 */
 function jfVow() { const P = G.P; P.shield = P.shieldMax = Math.round(G.st.hp * 0.15 * healK()); P.vowT = 0; jfRing(P.x, P.y - 8, 24, '#ffd1e6'); }
 /** 진화한 「집에 갈래」 자리 장판 (공용 우천취소와 같은 피해: 0.3초마다, 4초) */
-function jfZone(skin, x, y, lv, A, o) { G.fx.push(Object.assign({ k: 'jzone', skin, x, y, r: 64, t: 0, dur: 4, tick: 0.2, dmg: A * SKP.zone(lv) }, o || {})); }
+function jfZone(skin, x, y, lv, A, o) { G.fx.push(Object.assign({ k: 'jzone', skin, x, y, r: 64, t: 0, dur: 4, tick: 0.2, dmg: A * SKP.zone(lv) * JF[jobOf(G.pd)].zone }, o || {})); }
 
 /** 전체 회신 메일 한 통 (PvP 에선 안 튕김 — 못 피하는 공격이라 한 번만): (x, y) 에서 가까운 적 하나로 날아가 맞히고, left 번 남았으면 다른 적에게 또 (혼자뿐이면 한 바퀴 돌아 같은 적에게) */
 function jfMail(x, y, from, left, dmg, ev, i) {
@@ -63,7 +63,7 @@ const JFC = {
     flash(lv, ev, A, T) {
       const P = G.P, r = (56 + 4 * lv) * T.r, st = SKP.stun(lv) * JF.dev.stun; P.castT = 0.4; P.dir = 'down';
       G.shake = 5; G.fx.push({ k: 'jblue', x: P.x, y: P.y, r, t: 0, dur: 0.55 });
-      let n = 0; for (const e of jfFoes(P.x, P.y, r)) { dealDamage(e, A * SKP.flash(lv), { stun: st }); if (!e.dead && n++ < 8) G.fx.push({ k: 'jbsod', ent: e, x: e.x, y: e.y, t: 0, dur: Math.min(2.6, e.boss ? st * 0.35 + 0.4 : st) }); }
+      let n = 0; for (const e of jfFoes(P.x, P.y, r)) { dealDamage(e, A * SKP.flash(lv) * JF.dev.blue, { stun: st }); if (!e.dead && n++ < 8) G.fx.push({ k: 'jbsod', ent: e, x: e.x, y: e.y, t: 0, dur: Math.min(2.6, e.boss ? st * 0.35 + 0.4 : st) }); }
       if (ev) jfZone('bsod', P.x, P.y, lv, A, { r: 64 * T.r });
       sfx('thunder'); sfx('gohome'); word(P.x, P.y - 38, tt('play/jobform.3'), '#8ab4ff', 1.7);
     }
@@ -86,7 +86,7 @@ const JFC = {
     },
     flash(lv, ev, A, T) {
       const P = G.P, W = G.world, r = (60 + 4 * lv) * T.r, t = nearestEnemy(P.x, P.y, 150), ox = P.x, oy = P.y;
-      for (const e of jfFoes(P.x, P.y, r)) dealDamage(e, A * SKP.flash(lv), { stun: SKP.stun(lv), kb: 60, ang: Math.atan2(e.y - P.y, e.x - P.x) });
+      for (const e of jfFoes(P.x, P.y, r)) dealDamage(e, A * SKP.flash(lv) * JF.career.out, { stun: SKP.stun(lv), kb: 60, ang: Math.atan2(e.y - P.y, e.x - P.x) });
       jfRing(ox, oy - 8, r, '#7ef0b0', 0.5); G.fx.push({ k: 'jpaper', x: ox, y: oy, r, t: 0, dur: 0.8 });
       // 뒤로 쏙: 적 반대쪽으로, 벽이면 비켜서
       const back = t ? Math.atan2(P.y - t.y, P.x - t.x) : Math.atan2(-P.fy, -P.fx); let ba = back;
@@ -198,12 +198,12 @@ const JFC = {
 export function jobFormCast(id, lv, ev, T) { JFC[jobOf(G.pd)][id](lv, ev, G.st.atk * T.d, T); } // T = 스킬 강화 (core/trait.js)
 
 // ---------- 직업 필살기 ----------
-/** 맵 전체 한 방: mul × 필살기 배수 (방어 무시) */
+/** 맵 전체 한 방: mul × 필살기 배수 (방어 무시). 보스에겐 치명타도 터짐 (12/27 — 치명 피해가 커질수록 필살기만 그대로라 보스에게 전체 회신 한 번보다 약했음. 잡몹까지 터지면 사냥이 1.5배 빨라져서 보스만) */
 function jfUltHit(U, mul, o) {
   o = o || {}; const base = G.st.atk * (G.st.skillMul || 1) * SKP.ult(U.lv, U.evo) * mul * U.T.d, mt = U.evo ? 6 : 4; U.applied = true;
   for (const e of G.enemies) { if (e.dead) continue; e.spawnT = 0;
     if (o.exec && !e.boss && !e.elite && !e.rival && e.hp < e.maxHp * o.exec) { word(e.x, e.y - e.h - 8, tt('play/jobform.17'), '#ffd45c', 1); dealDamage(e, e.hp * 1.3 + 1, { trueDmg: true, noCrit: true, col: 'mental' }); continue; }
-    dealDamage(e, base * (e.boss ? o.boss || 1 : 1), { trueDmg: true, confuse: mt, stun: o.stun || 0, col: 'mental', noCrit: true, jobFx: o.small ? 1 : 0 }); if (!e.dead) e.mental = mt; }
+    dealDamage(e, base * (e.boss ? JF[U.job].boss || 1 : 1), { trueDmg: true, confuse: mt, stun: o.stun || 0, col: 'mental', noCrit: !e.boss, jobFx: o.small ? 1 : 0 }); if (!e.dead) e.mental = mt; }
   if (!o.small) { G.shake = 9; G.flash = 0.2; }
   U.blasts.push({ t: U.t, small: !!o.small });
 }
@@ -222,7 +222,7 @@ const JULT = {
   bride(U) { const C = JF.bride;
     return [[0.95, () => { jfUltHit(U, C.ult); jfParts(['#ff82b8', '#ffd1e6', '#ffd966', '#ffffff'], 40, 1); jfHeal(G.st.hp * C.ultHeal[U.evo ? 1 : 0]); jfVow(); sfx('bell'); const A = G.st.atk * (G.st.skillMul || 1);
       G.fx = G.fx.filter(f => f.k !== 'jpetals'); G.fx.push({ k: 'jpetals', x: G.P.x, y: G.P.y, r: 52, t: 0, dur: 6 * U.T.t, tick: 0.5, dmg: A * SKP.ult(U.lv, U.evo) * C.storm * U.T.d }); }], ...(U.evo ? [[2.45, () => { jfUltHit(U, C.ult2); jfParts(['#ff3a6a', '#7a2fc0', '#ffb3d9'], 30, 1); sfx('ult'); }]] : [])]; },
-  fish(U) { const C = JF.fish, wave = m => () => { jfUltHit(U, m, { boss: C.boss }); jfParts(['#3dc4ff', '#d6f0ff', '#ffffff'], 34); sfx('splash'); sfx('slam'); };
+  fish(U) { const C = JF.fish, wave = m => () => { jfUltHit(U, m); jfParts(['#3dc4ff', '#d6f0ff', '#ffffff'], 34); sfx('splash'); sfx('slam'); };
     return [[0.95, () => { wave(C.ult)(); G.P.taste = 100; }], ...(U.evo ? [[2.45, wave(C.ult2)]] : [])]; },
   mind(U) { const C = JF.mind, fall = (m, s) => () => { jfUltHit(U, m, { stun: s }); jfParts(['#c98bff', '#ff6fae', '#ffffff', '#5a2a8a'], 34, 1); sfx('crack'); sfx('slam'); };
     return [[0.1, () => sfx('beat')], [0.42, () => sfx('beat')], [0.7, () => sfx('beat')], [0.95, fall(C.ult, C.ultStun)], ...(U.evo ? [[2.1, fall(C.ult2, C.ultStun * 0.6)]] : [])]; }

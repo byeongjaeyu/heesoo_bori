@@ -2,7 +2,7 @@
 
 import { emit } from './events.js';
 import { RULES } from './rules.js';
-import { ITEMS, SLOTS, defOf } from './data.js';
+import { ITEMS, SKILLS, SLOTS, defOf } from './data.js';
 import { G } from './state.js';
 import { healK } from './duel.js';
 import { boriNow } from './chapter.js';
@@ -44,7 +44,7 @@ export const JOB_SK = {
   mind: { mp: 25, cd: 20, short: tt('core/job.183'), sk: tt('core/job.184'), skTxt: tt('core/job.185'), sys: tt('core/job.186'), sysTxt: tt('core/job.187') }
 };
 // ---------- 직업별 스킬 (12/22 사용자 「직업별로 멘헤라 나눠줘 · 애초에 직업별 스킬이 좀 확실했으면」) ----------
-// 전직하면 버튼 스킬 4개(스매싱·잔소리·집에 갈래·멘헤라)가 전부 그 직업 기술로 바뀜. MP·쿨타임·스킬 포인트는 공용 스킬(core/data.js SKILLS) 그대로.
+// 전직하면 버튼 스킬 4개(스매싱·잔소리·집에 갈래·멘헤라)가 전부 그 직업 기술로 바뀜. MP·스킬 포인트는 공용 스킬(core/data.js SKILLS) 그대로, 쿨타임은 JOB_CD.
 // 진화(그 장 1번 클리어)는 「더 세진 직업 스킬」(ex)로 이어짐 — 직업 스킬일 땐 pd.evoOff 와 상관없이 열리면 늘 켜짐. 광장에선 공용 기본형.
 // 동작 play/jobform.js · 그림 draw/jobfx.js · 필살기 이름은 V2(src-v2/v2-ult.js)와 같은 이름을 씀.
 /** 공용 스킬과 같은 배수 표 (l = 스킬 레벨, ev = 진화) */
@@ -54,15 +54,18 @@ export const SKP = {
   flash: l => 1.5 + 0.3 * (l - 1), stun: l => 1.2 + 0.2 * l, zone: l => 0.8 * (1 + 0.1 * l),
   ult: (l, ev) => (10 + 5 * l) * (ev ? 1.3 : 1)
 };
-/** 직업 스킬 숫자 (위 배수에 곱함). 균형은 여기서만 고칠 것 — 설명 글도 이 숫자로 만들어짐 */
+/** 직업 스킬 쿨타임 (초, 12/27 사용자 「모든 스킬 쿨타임이 너무 짧은 거 같다 · 전체 회신 강화하면 궁극기보다 좋다」): 공용 스킬(3.5·6·10·25)보다 길고 그만큼 한 방이 셈(JF).
+ *  직업이 없을 때(Lv50 전)와 9장 보리 스테이지는 공용 값 그대로 */
+export const JOB_CD = { smash: 5, nag: 10, flash: 14, menhera: [45, 40, 35, 30] };
+/** 직업 스킬 숫자 (위 배수에 곱함). 12/27 쿨타임을 늘리면서 한 방을 25~55% 올림 — 보스에게 쉬지 않고 때리는 힘·사냥 속도는 전과 ±10% 안(실제 세이브 4개 × 직업 6개). 균형은 여기서만 고칠 것 — 설명 글도 이 숫자로 만들어짐 */
 export const JF = {
-  dev: { kb: 0.55, cap: 0.035, capN: [7, 10], log: 0.55, stun: 1.5, ult: 0.55, tick: 0.09, tickN: [5, 10] },
-  career: { cup: 1, spill: 0.07, mail: 0.55, mailBoss: 0.38, hops: [3, 4], back: 0.4, ult: 1, ult2: 0.4, exec: 0.3 }, // 12/23: 도장·명함 난사 → 커피·전체 회신
-  cheer: { bat: 0.85, ball: 0.35, ballEv: 0.25, mega: 0.5, megaBoss: 0.85, wave: 0.42, ult: [[0.25, 0.25, 0.25, 0.45], [0.35, 0.35, 0.35, 0.55]] },
-  bride: { ring: 1.35, ringSide: 0.5, heal: 0.04, inv: 0.5, invN: l => 4 + Math.ceil(l / 2), invT: [4, 5], bell: 1, zoneHeal: 0.01, ult: 1, ult2: 0.5, ultHeal: [0.35, 0.5], storm: 0.05 },
-  fish: { slap: 0.62, bait: 0.6, baitBoss: 0.9, net: 1, ult: 1.15, ult2: 0.5, boss: 1.15 },
+  dev: { kb: 0.74, cap: 0.047, capN: [7, 10], log: 0.85, blue: 1.4, zone: 1.4, stun: 1.5, ult: 0.6, tick: 0.1, tickN: [5, 10] },
+  career: { cup: 1.25, spill: 0.088, mail: 0.85, mailBoss: 0.38, hops: [3, 4], out: 1.3, zone: 1.3, back: 0.4, ult: 1.2, ult2: 0.48, exec: 0.3 }, // 12/23: 도장·명함 난사 → 커피·전체 회신
+  cheer: { bat: 1.1, ball: 0.46, ballEv: 0.33, mega: 0.78, megaBoss: 0.98, wave: 0.53, zone: 1.25, ult: [[0.25, 0.25, 0.25, 0.45], [0.35, 0.35, 0.35, 0.55]] },
+  bride: { ring: 1.7, ringSide: 0.63, heal: 0.055, inv: 0.7, invN: l => 4 + Math.ceil(l / 2), invT: [4, 5], bell: 1.3, zone: 1.3, zoneHeal: 0.013, ult: 1, ult2: 0.5, ultHeal: [0.4, 0.6], storm: 0.05 },
+  fish: { slap: 0.84, bait: 1.08, baitBoss: 0.99, net: 1.35, zone: 1.35, ult: 1.15, ult2: 0.5, boss: 1.15 },
   // 멘헤라: beat 심쿵 두 번 · stun 심쿵 기절 · gaze 쳐다보기(모두 합쳐, 보스) · gazeN 몇 마리 · hold 붙잡는 시간 · hush 정적 처음·hushEnd 깨질 때 · hushT 머무는 시간 · link 전염 · solo 혼자일 때 · after 여운
-  mind: { beat: [0.6, 0.45], stun: [1.1, 1.4], gaze: 0.5, gazeBoss: 0.85, gazeN: l => 2 + Math.ceil(l / 2), hold: [1.8, 2.3], hush: 0.5, hushEnd: 0.9, hushT: [2.6, 3.4], ult: 0.9, ult2: 0.4, ultStun: 3.2, link: 0.3, linkStun: 0.6, solo: 0.2, after: 1.3, afterBoss: 3.2, afterSide: 0.8 }
+  mind: { beat: [0.81, 0.61], stun: [1.1, 1.4], gaze: 0.78, gazeBoss: 0.98, gazeN: l => 2 + Math.ceil(l / 2), hold: [1.8, 2.3], hush: 0.68, hushEnd: 1.2, hushT: [2.6, 3.4], ult: 1, ult2: 0.44, ultStun: 3.2, link: 0.3, linkStun: 0.6, solo: 0.2, after: 1.3, afterBoss: 3.2, afterSide: 0.8 }
 };
 /** 직업 필살기 색 [밝은 색, 둘째 색] */
 export const JF_COL = { dev: ['#36f5a7', '#5ad4ff'], career: ['#ffc23a', '#a99bff'], cheer: ['#ff4e42', '#ffd84a'], bride: ['#ff82b8', '#ffd966'], fish: ['#3dc4ff', '#ffe169'], mind: ['#c98bff', '#ff6fae'] };
@@ -76,7 +79,7 @@ export const JOB_FORM = {
     nag: { name: tt('core/job.59'), tip: tt('core/job.60'), short: tt('core/job.61'), icon: 'jf_err', reach: 140, ex: tt('core/job.62'),
       desc: (l, ev) => tt('core/job.63', { v1: SKP.nagN(l), v2: jfPct(SKP.nag(l, ev) * JF.dev.log) }) },
     flash: { name: tt('core/job.64'), tip: tt('core/job.65'), short: tt('core/job.64'), icon: 'jf_blue', reach: 56, ex: tt('core/job.66'),
-      desc: l => tt('core/job.67', { v1: jfPct(SKP.flash(l)), v2: (SKP.stun(l) * JF.dev.stun).toFixed(1) }) },
+      desc: l => tt('core/job.67', { v1: jfPct(SKP.flash(l) * JF.dev.blue), v2: (SKP.stun(l) * JF.dev.stun).toFixed(1) }) },
     menhera: { name: tt('core/job.68'), tip: tt('core/job.69'), short: tt('core/job.70'), icon: 'jf_deploy', reach: 0, ex: tt('core/job.71'), ult: tt('core/job.72'), ultEv: tt('core/job.73'), sub: '>> DEPLOY ALL <<',
       desc: (l, ev) => tt('core/job.74', { v1: jfPct(SKP.ult(l, ev) * JF.dev.ult), v2: JF.dev.tickN[ev ? 1 : 0], v3: jfPct(SKP.ult(l, ev) * JF.dev.tick) }) }
   },
@@ -86,7 +89,7 @@ export const JOB_FORM = {
     nag: { name: tt('core/job.166'), tip: tt('core/job.167'), short: tt('core/job.168'), icon: 'jf_mail', reach: 140, ex: tt('core/job.169'),
       desc: (l, ev) => tt('core/job.170', { v1: SKP.nagN(l), v2: JF.career.hops[ev ? 1 : 0], v3: jfPct(SKP.nag(l, ev) * JF.career.mail), v4: jfPct(SKP.nag(l, ev) * JF.career.mailBoss) }) },
     flash: { name: tt('core/job.85'), tip: tt('core/job.86'), short: tt('core/job.87'), icon: 'jf_exit', reach: 74, ex: tt('core/job.88'),
-      desc: l => tt('core/job.89', { v1: jfPct(SKP.flash(l)), v2: SKP.stun(l).toFixed(1) }) },
+      desc: l => tt('core/job.89', { v1: jfPct(SKP.flash(l) * JF.career.out), v2: SKP.stun(l).toFixed(1) }) },
     menhera: { name: tt('core/job.171'), tip: tt('core/job.172'), short: tt('core/job.173'), icon: 'jf_train', reach: 0, ex: tt('core/job.174'), ult: tt('core/job.175'), ultEv: tt('core/job.176'), sub: '★ 18:00 EXPRESS ★',
       desc: (l, ev) => tt('core/job.177', { v1: jfPct(SKP.ult(l, ev) * JF.career.ult), v2: jfPct(JF.career.exec) }) }
   },
@@ -133,6 +136,8 @@ export const JOB_FORM = {
 };
 /** 지금 이 스킬이 직업 스킬이면 그 정의, 아니면 null (직업 없음·광장 = 공용. PvP 는 12/22부터 직업 스킬) */
 export const jobForm = (pd, id) => { if (boriNow()) return BORI_FORM[id] || null; const j = G.plaza ? null : jobOf(pd); return (j && JOB_FORM[j][id]) || null; };
+/** 스킬 쿨타임 바탕 값 (배수 없이): 직업 스킬이면 JOB_CD, 아니면 공용 */
+export function skCdBase(pd, id, lv) { const F = jobForm(pd, id), v = F && !F.bori ? JOB_CD[id] : 0; return !v ? SKILLS[id].cd(lv) : Array.isArray(v) ? v[Math.max(0, lv - 1)] : v; }
 /** 직업 장비 보정 (11/25): 내 직업의 대표 장비는 기본 능력치가 그 부위 초월 장비 수준으로 올라감
  * (대표 장비가 신화·전설이라 끼면 오히려 약해지던 문제). 능력치마다 max(원래 값, 그 부위 초월 장비 값). 무기 모양(사거리·속도)은 그대로 */
 const JOB_STATS = ['atk', 'def', 'hp', 'mp', 'crit', 'spd'];

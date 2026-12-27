@@ -115,6 +115,11 @@ describe('전직', () => {
     expect(st.weapon).toEqual(w0); expect(st.atk).toBeGreaterThan(a0 * 1.15); expect(st.stunMul).toBeGreaterThan(1); expect(st.stunBoss).toBeGreaterThan(0.35 * 2); expect(st.stunDmg).toBeGreaterThan(0.2);
     for (const c of g.COSTUMES) expect(c.name + c.short + c.desc).not.toMatch(/멘헤라|지뢰/);
   });
+  test('쿨타임 (12/27): 직업 스킬은 공용보다 길고, 직업이 없으면 공용 그대로 · 필살기 글에 치명타', () => {
+    const pd = lv50(); g.G.pd = pd; for (const id of ['smash', 'nag', 'flash', 'menhera']) for (const l of [1, 4]) expect(g.skCdBase(pd, id, l)).toBe(g.SKILLS[id].cd(l));
+    for (const j of Object.keys(g.JOBS)) { pd.job = j; for (const id of ['smash', 'nag', 'flash', 'menhera']) for (const l of [1, 4]) expect(g.skCdBase(pd, id, l), j + id).toBeGreaterThan(g.SKILLS[id].cd(l)); expect(g.JOB_FORM[j].menhera.desc(4, true)).toContain('치명타'); }
+    expect(g.JOB_CD.menhera).toEqual([45, 40, 35, 30]);
+  });
   test('메뉴 전직 탭: 직업 모두 보임', () => {
     const h = g.jobHtml(lv50()); for (const id of Object.keys(g.JOBS)) expect(h).toContain(g.JOBS[id].full);
     expect(g.jobHtml(fresh({ lv: 30 }))).toContain('Lv50가 되면');

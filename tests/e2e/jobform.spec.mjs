@@ -57,11 +57,11 @@ test('직업 기술 성격: 유도탄 · 처형+쿨 초기화 · 4연타+보리 
   // 응원단장: 만루홈런 = 4번 + 공격 버프 + 보리 쿨 0
   const ch = await page.evaluate(() => { __prep(1, 'cheer'); const e = G.enemies[0]; let n = 0, last = e.hp; trySkill('menhera'); for (let i = 0; i < 150; i++) { __step(1 / 60); if (last - e.hp > last * 1e-9 && e.hp < last - G.st.atk * 1.2) n++; last = e.hp; } return [n, !!G.P.buffs.slam, G.ult ? G.ult.blasts.length : 4]; });
   expect(ch[0]).toBeGreaterThanOrEqual(4); expect(ch.slice(1)).toEqual([true, 4]);
-  // 새신부: 부케 폭풍 회복 50%(진화)·보호막, 웨딩 벨 보호막, 반지 펀치 회복
+  // 새신부: 부케 폭풍 회복 60%(진화)·보호막, 웨딩 벨 보호막, 반지 펀치 회복
   const br = await page.evaluate(() => {
     __prep(2, 'bride'); G.P.hp = Math.round(G.st.hp * 0.2); G.P.shield = 0; G.P.vowT = 0; trySkill('menhera'); __step(1.05); const h = G.P.hp / G.st.hp, s = G.P.shield > 0;
     __prep(2); G.P.shield = 0; G.P.vowT = 5; trySkill('flash'); const bell = G.P.shield > 0;
-    __prep(2); G.P.hp = Math.round(G.st.hp * 0.5); trySkill('smash'); return [h >= 0.69 && h < 0.8, s, bell, G.P.hp > G.st.hp * 0.53];
+    __prep(2); G.P.hp = Math.round(G.st.hp * 0.5); trySkill('smash'); return [h >= 0.79 && h < 0.9, s, bell, G.P.hp > G.st.hp * 0.53];
   });
   expect(br).toEqual([true, true, true, true]);
   // 낚시왕: 투망이 끌어모으고, 해일 폭풍은 먼 적까지 모은 뒤 손맛 100
@@ -107,4 +107,17 @@ test('직업 기술 화면: 스킬 탭 카드·직업 줄, 전직 탭 「바뀌�
   await expect(page.locator('.jobc.on .jfs')).toContainText('청첩장 돌리기');
   expect(await page.evaluate(() => [...document.querySelectorAll('.jfi')].every(e => e.scrollWidth <= e.clientWidth + 1))).toBe(true);
   await page.locator('.jobc.on').scrollIntoViewIfNeeded(); await page.screenshot({ path: 'test-results/jobform-job.png' });
+});
+
+test('쿨타임·필살기 (12/27): 직업 스킬은 공용보다 천천히 돌고, 필살기는 보스에게만 치명타 — 전체 회신 한 번보다 셈', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message)); await withSave(page, URL_MAIN, SAVE); await enterZone(page, 1); await hold(page);
+  const r = await page.evaluate(() => {
+    const out = {}; const mk = o => { const e = spawnEnemy(ZONES[G.zone].mons[0][0], G.P.x + 40, G.P.y); e.spawnT = 0; e.hp = e.maxHp = 1e11; e.atk = 0; e.def = 0; e.spd = 0; return Object.assign(e, o || {}); };
+    for (const job of Object.keys(JOBS)) {
+      const hit = (id, o, c, t) => { __prep(0, job); G.st.crit = c; G.st.critMul = 3; if (G.bori) G.bori.hidden = true; G.P.atkCd = 99; const e = mk(o); trySkill(id); G.st.crit = c; __step(t); return 1e11 - e.hp; };
+      out[job] = { boss: hit('menhera', { boss: true }, 1, 1.05) / hit('menhera', { boss: true }, 0, 1.05), mob: hit('menhera', {}, 1, 1.05) / hit('menhera', {}, 0, 1.05), top: hit('menhera', { boss: true }, 1, 3.2) / hit('nag', { boss: true }, 1, 3.2) };
+    }
+    __prep(0, 'career'); trySkill('nag'); out.cd = [G.P.cds.nag, SKILLS.nag.cd() * G.st.cdMul]; return out; });
+  for (const j of JOBS) { expect(r[j].boss, j).toBeGreaterThan(2.2); expect(r[j].mob, j).toBeLessThan(1.3); expect(r[j].top, j).toBeGreaterThan(1.2); }
+  expect(r.cd[0]).toBeGreaterThan(r.cd[1] * 1.5); expect(errs).toEqual([]);
 });

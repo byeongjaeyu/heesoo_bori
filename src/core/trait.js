@@ -10,7 +10,7 @@
 import { SKILLS } from './data.js';
 import { G } from './state.js';
 import { boriNow } from './chapter.js';
-import { JOB_SK, jobOf } from './job.js';
+import { JOB_SK, jobOf, skCdBase } from './job.js';
 import { tt } from '../sys/i18n.js';
 
 export const TRAIT = { top: 1000, max: 200, dmg: 0.01, amp: 0.001, grow: 0.02, step: [3, 10, 20, 35, 55, 80, 110, 150, 200] };
@@ -148,4 +148,4 @@ export function trCalc(j, id, l) {
 export function trMods(pd, id) { if (G.pvp || G.plaza || !pd || !pd.skl) return TR0; const j = jobOf(pd), l = j && trOf(pd, j)[id]; return !l || boriNow() ? TR0 : trCalc(j, id, l); }
 /** 스킬 MP·쿨타임 (강화 반영) — 버튼·자동사냥·시전이 모두 이걸 씀 */
 export const skMp = (pd, id) => Math.round((id === 'job' ? JOB_SK[jobOf(pd)].mp : SKILLS[id].mp) * trMods(pd, id).c);
-export const skCd = (pd, id, lv) => id === 'job' ? JOB_SK[jobOf(pd)].cd * trMods(pd, id).c : SKILLS[id].cd(lv) * ((G.st && G.st.cdMul) || 1) * trMods(pd, id).c;
+export const skCd = (pd, id, lv) => id === 'job' ? JOB_SK[jobOf(pd)].cd * trMods(pd, id).c : skCdBase(pd, id, lv) * ((G.st && G.st.cdMul) || 1) * trMods(pd, id).c;

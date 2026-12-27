@@ -27,7 +27,7 @@ import { FATE, fateDo, fatePlan, isFate, rarOf } from '../core/enhance.js';
 import { BRK_MAX, BRK_STEP, ENH_FX, ENH_MAX, brkCost, brkOk, enhCap, enhTop, canDismantle, dismantle, enhCost, enhOdds, enhReset, enhStoneCost, mergeDo, mergePlan, sellPrice, stoneYield, tryBreak, tryEnhance, xferDo, xferPlan } from '../core/enhance.js';
 import { eatFood, foodSellPrice, POT_HPS, potBest, potHp } from '../play/food.js';
 import { MAX_LV, awkLv } from '../core/progress.js';
-import { JOBS, JOB_BADGE, JOB_LV, cardWeapon, jobForm, jobOf } from '../core/job.js';
+import { JOBS, JOB_BADGE, JOB_LV, cardWeapon, jobForm, jobOf, skCdBase } from '../core/job.js';
 import { jobAsk, jobHtml, jobTag } from '../features/job.js';
 import { boriSpr, heeSet, itemURL } from '../draw/render.js';
 import { COSTUMES, cosBuy, cosOn, cosOwned, cosWear, costumeOf, cosMate, cosName } from '../core/costume.js';
@@ -273,7 +273,7 @@ function skillCard(id) {
   const dots = Array.from({ length: s.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('');
   const E2open = skEvo2Open(pd, id), E = E2open ? SKILL_EVO2[id] : SKILL_EVO[id], eOpen = skEvoOpen(pd, id), eOn = eOpen && !(pd.evoOff || {})[id], F = jobForm(pd, id), dsc = F ? l => F.desc(l, eOpen) : eOn ? E.desc : s.desc; // 진화형이면 설명도 진화형 · 전직했으면 직업 스킬(12/22)
   const cur = lv ? dsc(lv) : (id === 'bite' ? s.desc(0) : tt('ui/menu.43'));
-  const X = F && !F.bori && s.mp ? trShow(pd, id) : null, xc = X ? X.c : 1, meta = s.mp ? tt('ui/menu.44', { mp: Math.round(s.mp * xc), v1: Math.round(s.cd(Math.max(1, lv)) * xc * 10) / 10 }) : '';
+  const X = F && !F.bori && s.mp ? trShow(pd, id) : null, xc = X ? X.c : 1, meta = s.mp ? tt('ui/menu.44', { mp: Math.round(s.mp * xc), v1: Math.round(skCdBase(pd, id, Math.max(1, lv)) * ((G.st && G.st.cdMul) || 1) * xc * 10) / 10 }) : '';
   const nx = locked ? tt('ui/menu.45') : (!reqOk ? tt('ui/menu.46', { req: s.req }) : (lv < s.max ? tt('ui/menu.47', { v1: dsc(lv + 1) }) : tt('ui/menu.48')));
   const evo = !E ? '' : F ? `<div class="evo${eOpen ? ' on' : ''}"><img src="${iconURL('sk_' + F.icon, ICONS[F.icon])}" alt=""><div><b>${eOpen ? tt('ui/menu.223') : tt('ui/menu.224', { ch: E.ch })}</b><small>${F.ex}</small></div></div>` : eOpen
     ? tt('ui/menu.171', { v1: iconURL('sk_' + E.icon, ICONS[E.icon]), name: E.name, v2: eOn ? tt('ui/menu.172', { name: s.name }) : E.desc(Math.max(1, lv)), v3: eOn ? ' on' : '', id, v4: eOn ? tt('ui/menu.168') : tt('ui/menu.169') })
