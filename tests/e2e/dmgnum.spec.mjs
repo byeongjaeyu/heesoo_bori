@@ -10,7 +10,7 @@ test('쏟아지는 피해: 한 적에 네 줄까지, 줄끼리 안 겹치고 합
     const put = (x, y) => { B.x = x; B.y = y; B.dn = null; G.texts = []; }; const out = { sum: 0, max: 0, gap: 99, seen: 0 }; put(G.cam.x + VW / 2, G.cam.y + VH * 0.6); let shown = 0; const seen = new Set();
     for (let i = 0; i < 90; i++) { G.time += 1 / 60; for (const t of G.texts) t.t += 1 / 60; G.texts = G.texts.filter(t => t.t < t.dur); if (i % 2 === 0) { addDmg(B, 1000 + i, i % 4 ? 'crit' : 'dmg', 0); out.sum += 1000 + i; } const L = G.texts.filter(t => t.row != null); for (const t of L) seen.add(t); out.max = Math.max(out.max, L.length); const ys = L.map(t => t.y).sort((a, b) => a - b); for (let k = 1; k < ys.length; k++) out.gap = Math.min(out.gap, ys[k] - ys[k - 1]); renderGame(); }
     for (const t of seen) shown += t.v; out.shown = shown; out.seen = seen.size; out.txt = [...seen][0].txt; out.above = G.texts.every(t => t.y < B.y - B.h);
-    put(G.cam.x + VW * 0.6, G.cam.y + 60); addDmg(B, 5000, 'crit', 0); out.side = [Math.abs(G.texts[0].x - B.x) > B.w / 2, G.texts[0].y > G.cam.y + 80]; return out; });
+    put(G.cam.x + VW * 0.6, G.cam.y + 60); addDmg(B, 5000, 'crit', 0); out.side = [Math.abs(G.texts[0].x - B.x) > B.w / 2, G.texts[0].y - DN.gap * (dnRows() - 1) >= G.cam.y + VH * 0.2]; return out; });
   expect(r.shown).toBe(r.sum); expect(r.max).toBeLessThanOrEqual(4); expect(r.gap).toBeGreaterThanOrEqual(8); expect(r.seen).toBeLessThan(30); expect(r.txt).toMatch(/^\d,\d{3}/); expect(r.above).toBe(true); expect(r.side).toEqual([true, true]); expect(errs).toEqual([]);
 });
 

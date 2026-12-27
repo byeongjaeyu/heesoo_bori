@@ -3,7 +3,7 @@
 
 
 import { partyHit } from '../net/party.js';
-import { VW, fmtNumText } from '../sys/dom.js';
+import { VH, VW, fmtNumText } from '../sys/dom.js';
 import { angDiff, choice, clamp, rand } from '../core/util.js';
 import { on } from '../core/events.js';
 import { sfx } from '../sys/audio.js';
@@ -45,9 +45,9 @@ export function nearestEnemy(x, y, maxD) { let best = null, bd = maxD; for (cons
 // ---------- text / fx helpers ----------
 export function addText(x, y, txt, kind, z) { G.texts.push({ x: x + rand(-3, 3), y, txt: fmtNumText(txt), kind: kind || 'dmg', z: z || 0, t: 0, dur: kind === 'crit' ? 0.9 : 0.75 }); if (G.texts.length > 60) G.texts.shift(); }
 /** 때린 숫자 (12/27 사용자 「rpg는 데미지 보는 맛, 너무 키우진 말고 잘 보이게」): 예전엔 같은 자리에 겹쳐서 못 읽었음 → 맞은 적 머리 위에 한 줄씩 쌓음.
- *  join 초 안에 이어 맞은 건 한 숫자로 더함(메일 44번처럼 쏟아질 때 읽히게) · rows 줄을 돌려 쓰고 · gap 줄 간격 · keep 초 동안 안 맞으면 맨 아래 줄부터 · top 화면 위쪽 비울 칸(HUD, 보스 체력바가 있을 때 / 없을 때) */
-const DN = { join: 0.09, rows: 4, gap: 8.8, keep: 0.6, top: [62, 40] };
-const dnHalf = (txt, size) => String(txt).length * size * 0.3 + 2;
+ *  join 초 안에 이어 맞은 건 한 숫자로 더함(메일 44번처럼 쏟아질 때 읽히게) · rows 줄을 돌려 쓰고(PC 처럼 화면에 보이는 높이가 짧으면 한 줄 적게) · gap 줄 간격 · keep 초 동안 안 맞으면 맨 아래 줄부터 · top 화면 위쪽 비울 몫(HUD, 보스 체력바가 있을 때 / 없을 때 — 화면 높이의 비율) */
+const DN = { join: 0.09, rows: 4, gap: 8.8, keep: 0.6, top: [0.24, 0.14] };
+const dnRows = () => VH < 150 ? DN.rows - 1 : DN.rows, dnHalf = (txt, size) => String(txt).length * size * 0.3 + 2;
 /** 옆 적의 숫자·기술 이름과 안 겹치는 높이로 (위로 최대 3줄) */
 function dnFree(e, x, y, txt) {
   const w = dnHalf(txt, 7.4), box = []; for (const t of G.texts) if (t.row != null && t.e !== e && t.dur - t.t > 0.3) box.push([t.x, t.y, dnHalf(t.txt, 7.4)]);
@@ -60,10 +60,10 @@ export function addDmg(e, v, kind, z) {
   if (last && now - L.born < DN.join && last.t < last.dur) { last.v += v; last.txt = fmtNumText(last.v); if (kind !== 'dmg' && last.kind !== 'mental') last.kind = kind; last.z = Math.max(last.z, z || 0); L.at = now; return; }
   const D = hot ? L : (e.dn = { at: now, born: now, ex: 1e9, ey: 0, x: 0, y: 0, i: -1, t: null });
   if (Math.hypot(D.ex - e.x, D.ey - e.y) > 16) { // 새 줄 자리 (적이 멀리 움직였으면 따라감)
-    const y0 = e.y - h - 2, lim = G.cam.y + DN.top[G.boss && !G.boss.dead ? 0 : 1] + DN.gap * (DN.rows - 1), side = lim - y0 > 5; // 머리 위에 자리가 없으면(보스가 화면 위쪽) 옆으로 — 보스를 가리지 않게
-    D.ex = e.x; D.ey = e.y; D.x = side ? e.x + (e.x - G.cam.x > VW / 2 ? -1 : 1) * ((e.w || 14) / 2 + 20) : e.x; D.y = Math.max(y0, lim); if (!side) D.y = dnFree(e, D.x, D.y, v);
+    const y0 = e.y - h - 2, lim = G.cam.y + VH * DN.top[G.boss && !G.boss.dead ? 0 : 1] + DN.gap * (dnRows() - 1), side = lim - y0 > 5; // 머리 위에 자리가 없으면(보스가 화면 위쪽) 옆으로 — 보스를 가리지 않게
+    D.ex = e.x; D.ey = e.y; D.x = side ? e.x + (e.x - G.cam.x > VW / 2 ? -1 : 1) * ((e.w || 14) / 2 + 20 + Math.min(18, (lim - y0) * 0.3)) : e.x; D.y = Math.max(y0, lim); if (!side) D.y = dnFree(e, D.x, D.y, v);
   }
-  D.i = (D.i + 1) % DN.rows; D.at = D.born = now; G.texts = G.texts.filter(t => t.e !== e || t.row !== D.i);
+  D.i = (D.i + 1) % dnRows(); D.at = D.born = now; G.texts = G.texts.filter(t => t.e !== e || t.row !== D.i);
   G.texts.push(D.t = { e, row: D.i, v, x: D.x, y: D.y - D.i * DN.gap, txt: fmtNumText(v), kind, z: z || 0, t: 0, dur: kind === 'dmg' ? 0.85 : 1 }); if (G.texts.length > 60) G.texts.shift();
 }
 export function bubble(ent, txt, dur) { if (ent && ent === G.P && boriNow()) txt = barkTxt(); G.bubbles = G.bubbles.filter(b => b.ent !== ent); G.bubbles.push({ ent, txt, t: 0, dur: dur || 1.6 }); }
