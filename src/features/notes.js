@@ -15,6 +15,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-28', date: tt('features/notes.324'), items: [ // 12/28 길드에 친구 초대
+    ['guild', tt('features/notes.325'), tt('features/notes.326')]
+  ] },
   { v: '2026-12-27c', date: tt('features/notes.303'), items: [ // 12/27 친구 · 젤리 옷 따로 팔기
     ['hp', tt('features/notes.316'), tt('features/notes.317')],
     ['mind', tt('features/notes.318'), tt('features/notes.319')],

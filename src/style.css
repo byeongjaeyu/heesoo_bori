@@ -1577,6 +1577,7 @@ body:not(.v2):has(#bossBar:not([hidden])) #trChip{display:none} /* 보스 체력
 .gmsg.me{align-self:flex-end}.gmsg.me p{order:2;background:#ffd8ea;border-color:#f0a8c8;border-radius:12px 4px 12px 12px}.gmsg.me small{order:1}
 .gsys{margin:2px auto;text-align:center;font-size:12px;line-height:1.5;color:#8a6a7a;background:rgba(236,201,218,.35);border-radius:999px;padding:3px 12px}.gsys b{color:#5a3a4a}.gday{margin:6px auto 2px;font-size:11px;color:#a08a96}
 @media (prefers-reduced-motion:reduce){.gsteps .ok span{animation:none}}
+.ginvb{width:100%;padding:12px;flex:none;margin-bottom:4px}.ginv{background:#fff0f7;flex-wrap:wrap}.ginv small b{color:#c0306a}.ginv .gmb{margin-left:auto}.gmem.gno .gmw{opacity:.6}.gnon{flex:none;max-width:42%;text-align:right;font-size:11px;line-height:1.4;color:#8a6a7a;overflow-wrap:anywhere}.frgi{width:100%;padding:9px}.frgi:disabled{background:#eee6ea;color:#8a7480}
 .gfirst{margin:2px 0;line-height:1.7}.gfirst b{font-size:15px;color:var(--ink)}
 
 /* ---------- 친구 (12/27, net/friend.js) ---------- */

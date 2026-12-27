@@ -9,7 +9,9 @@ begin
   if u is null then return jsonb_build_object('ok', false, 'reason', 'auth'); end if;
   if not public.hb_auc_ok(u) then return jsonb_build_object('ok', true, 'nick', false); end if;
   select * into m from public.hb_guild_members x where x.user_id = u;
-  if not found then return jsonb_build_object('ok', true, 'nick', true, 'asks', (select coalesce(jsonb_agg(a.guild_id), '[]'::jsonb) from public.hb_guild_asks a where a.user_id = u)); end if;
+  if not found then return jsonb_build_object('ok', true, 'nick', true, 'asks', (select coalesce(jsonb_agg(a.guild_id), '[]'::jsonb) from public.hb_guild_asks a where a.user_id = u),
+    'invs', (select coalesce(jsonb_agg(jsonb_build_object('id', g2.id, 'name', g2.name, 'emb', g2.emb, 'col', g2.col, 'xp', g2.xp, 'intro', g2.intro, 'n', (select count(*) from public.hb_guild_members x where x.guild_id = g2.id), 'by', f.nickname) order by i.at desc), '[]'::jsonb)
+      from public.hb_guild_invs i join public.hb_guilds g2 on g2.id = i.guild_id join public.hb_fighters f on f.user_id = i.by_id where i.user_id = u and public.hb_guild_called(i.guild_id, u))); end if;
   perform public.hb_guild_roll(m.guild_id);
   update public.hb_guild_members x set wk_base = least(x.wk_base, public.hb_guild_kills(u)) where x.user_id = u; -- 처음부터 다시 시작한 세이브
   select * into m from public.hb_guild_members x where x.user_id = u;

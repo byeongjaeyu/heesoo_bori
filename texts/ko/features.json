@@ -1002,5 +1002,8 @@
  "features/trait.30": "<div class=\"trtop\"><p><b>전직하면 열려요.</b> 각성할 때마다 직업 스킬을 한 번씩 강화하고, 정한 레벨이 되면 스킬이 변신해요.</p></div>",
  "features/trait.31": "<ol class=\"trls\">{v1}</ol><div class=\"trfoot\"><p>각성 1마다 강화 1번. PvP에서는 빠져요.</p><button class=\"btn wh sm\" data-m=\"trreset\"{v2}>처음부터 다시</button></div></div>",
  "features/trait.32": "<i class=\"rays\"></i><i class=\"ring\"></i><i class=\"ring r2\"></i>{v1}<img src=\"{v2}\" alt=\"\"><small>{name} 변신!</small><b>{name2}</b><p>{txt}</p>",
- "features/trait.33": "이 직업의 스킬 레벨을 모두 0으로 돌리고 강화 횟수를 돌려받을까요? 무료예요."
+ "features/trait.33": "이 직업의 스킬 레벨을 모두 0으로 돌리고 강화 횟수를 돌려받을까요? 무료예요.",
+ "features/notes.324": "12월 28일",
+ "features/notes.325": "친구를 길드에 초대할 수 있어요",
+ "features/notes.326": "길드 「길드원」 탭의 「친구 초대」나 친구의 방에서 부르면 돼요. 초대받은 친구는 신청 없이 바로 들어와요"
 }

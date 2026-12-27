@@ -81,6 +81,7 @@ begin
   perform hb_guild_out(me, 'out');
   delete from hb_guild_asks where user_id = me; delete from hb_guild_day where user_id = me; delete from hb_guild_claims where user_id = me;
   update hb_guild_members set user_id = me where user_id = v_from; update hb_guild_asks set user_id = me where user_id = v_from;
+  delete from hb_guild_invs where user_id = me or by_id = me; update hb_guild_invs set user_id = me where user_id = v_from; update hb_guild_invs set by_id = me where by_id = v_from;
   update hb_guild_day set user_id = me where user_id = v_from; update hb_guild_claims set user_id = me where user_id = v_from; update hb_guild_msgs set user_id = me where user_id = v_from;
   perform hb_guild_tag(me);
 

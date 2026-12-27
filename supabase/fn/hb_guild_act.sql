@@ -8,9 +8,11 @@ declare u uuid := auth.uid(); m public.hb_guild_members;
 begin
   if u is null then return jsonb_build_object('ok', false, 'reason', 'auth'); end if;
   if p_act = 'cancel' then delete from public.hb_guild_asks a where a.user_id = u and a.guild_id = p_id; return jsonb_build_object('ok', true); end if;
+  if p_act = 'inno' then update public.hb_guild_invs i set no_at = now() where i.user_id = u and i.guild_id = p_id and i.no_at is null; return jsonb_build_object('ok', true); end if; -- 받은 초대 거절
   select * into m from public.hb_guild_members x where x.user_id = u;
   if not found then return jsonb_build_object('ok', false, 'reason', 'none'); end if;
   if p_act = 'leave' then perform public.hb_guild_out(u, 'out'); return jsonb_build_object('ok', true); end if;
+  if p_act = 'uninv' then delete from public.hb_guild_invs i where i.guild_id = m.guild_id and i.user_id = p_user and i.no_at is null and (i.by_id = u or m.role = 'lead'); return jsonb_build_object('ok', found); end if; -- 보낸 초대 거두기
   if m.role <> 'lead' or p_user is null or p_user = u then return jsonb_build_object('ok', false, 'reason', 'lead'); end if;
   if p_act in ('yes', 'no') then
     delete from public.hb_guild_asks a where a.guild_id = m.guild_id and a.user_id = p_user;

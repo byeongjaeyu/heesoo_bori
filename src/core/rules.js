@@ -51,6 +51,7 @@ export const RULES = {
     att: { xp: 100, s: 50 }, give: { unit: 100000, xp: 2, max: 50000000 },
     box: [{ n: 10000, k: 'stones', v: 100 }, { n: 40000, k: 'bgold', v: 1 }, { n: 100000, k: 'stones', v: 400 }, { n: 200000, k: 'bxp', v: 1 }, { n: 350000, k: 'stones', v: 1200 }],
     mine: 500, cap: 200000, idle: 21, talk: 200,
+    invs: 20, invDay: 7, // 친구 초대 (12/28): 한 길드가 보내 둘 수 있는 수 · 초대가 살아 있는 날수(거절하면 그만큼 뒤에 다시)
   },
   /** 친구 (12/27, 게임 core/friend.js · 서버 hb_friend_*): max 친구 수 · asks 보내 둘 수 있는 신청 · cool 거절당한 신청을 다시 보낼 수 있는 날수
    *  heart 하트를 받은 사람 강화석(하루 한 번씩) · lend 희수를 데려가면 오르는 하트 · xp 우정 레벨에 필요한 하트(둘이 보낸 것 합계) · gift 그 레벨이 되면 둘 다 받는 강화석 · talk 쪽지 보관 줄 수 · len 쪽지 글자 수 */

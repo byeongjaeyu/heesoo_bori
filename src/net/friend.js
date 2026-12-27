@@ -19,6 +19,7 @@ import { PV, SB, esc, pvErr, pvpNickBox, rpcSafe, sbInit } from './pvp.js';
 import { RK, claimGifts, fighterSpr, fighterURL } from './rank.js';
 import { tradeWithPd } from './trade.js';
 import { ago } from './board.js';
+import { guildInvite, guildSync } from './guild.js';
 import { PLAZA_REG, plazaGo, plazaOpen, plazaPing } from './plaza.js';
 import { jobTag } from '../features/job.js';
 import { LANG, tt } from '../sys/i18n.js';
@@ -78,7 +79,7 @@ export function friendHere(rg) {
   if (FORCE_EASY || !SB || !fList().length) return; const t = Date.now(); if (rg === FR.here && t - FR.hereT < 60000) return; if (!rg && !FR.here) return; FR.here = rg; FR.hereT = t; rpcSafe('hb_friend_here', { p_place: rg || null });
 }
 /** 같은 광장의 친구가 신청·쪽지·하트를 보냈다고 알려 옴 → 바로 다시 받음 (15초에 한 번까지) */
-export function friendPinged() { const t = Date.now(); if (t - FR.pingT < 15000) return; FR.pingT = t; friendSync(true).catch(() => { }); }
+export function friendPinged() { const t = Date.now(); if (t - FR.pingT < 15000) return; FR.pingT = t; friendSync(true).catch(() => { }); guildSync(true).catch(() => { }); }
 
 // ---------- 창 ----------
 function friendEl() {
@@ -132,8 +133,11 @@ function roomTop(f) {
   const l = friendLv(f.pts), st = friendStep(f.pts), here = placeName(f.place), go = here && (G.state === 'title' || (G.plaza && G.plaza.rg !== f.place));
   return `<div class="glv"><div class="gxpb"><i style="width:${st ? Math.min(100, st[0] / st[1] * 100).toFixed(1) : 100}%"></i></div><p>${st ? tt('net/friend.58', { v1: st[1] - st[0], v2: FRIEND.gift[l], v3: Math.round(buddyMulOf(l + 1) * 100) }) : tt('net/friend.59', { v1: Math.round(buddyMulOf(l) * 100) })}</p></div>`
     + `<div class="frbt"><button class="btn${f.sent ? '' : ' pk'}" data-fr="heart" data-v="${esc(f.user_id)}"${f.sent ? ' disabled' : ''}>${f.sent ? tt('net/friend.60') : f.got ? tt('net/friend.61') : tt('net/friend.62')}</button>${go ? tt('net/friend.63') : tt('net/friend.64', { v1: heroA(f) })}<button class="gdots" data-fr="more" aria-label="…">⋯</button></div>`
+    + (canInvite(f) ? `<button class="btn frgi${f.ginv ? '' : ' wh'}" data-fr="ginv"${f.ginv ? ' disabled' : ''}>${f.ginv ? tt('net/friend.87') : tt('net/friend.88')}</button>` : '')
     + (FR.more ? tt('net/friend.65') : '');
 }
+/** 나는 길드가 있고 친구는 없을 때 */
+const canInvite = f => { const pd = G.pd || loadGame(); return !!(pd && pd.gd && !(f.guild && f.guild.i)); };
 const roomTag = f => { const l = friendLv(f.pts); return tt('net/friend.66', { l, v1: FNAME[l] }); };
 const roomState = f => placeName(f.place) ? tt('net/friend.67', { v1: placeName(f.place) }) : isOn(f.on) ? tt('net/friend.51') : f.on ? ago(f.on) : '';
 function roomHtml(B, f) {
@@ -214,6 +218,7 @@ function friendClick(e) {
   if (k === 'nick') { friendClose(); RK.joining = 'entry'; pvpNickBox(true); return; }
   if (k === 'room') { sfx('select'); if (!$('#friend') || $('#friend').hidden) { heroClose(); friendOpen(v); } else roomOpen(v); return; }
   if (k === 'heart') { heartGo(v); return; } if (k === 'all') { heartGo(''); return; } if (k === 'say') { friendSay(); return; } if (k === 'askN') { friendAskNick(); return; }
+  if (k === 'ginv' && f) { fRun(async () => { if (await guildInvite(f.user_id)) f.ginv = true; else await friendFull(); }); return; }
   if (k === 'more') { FR.more = !FR.more; sfx('select'); friendRender(); return; }
   if (k === 'ask') { fRun(async () => { await ask({ p_user: v }); }); return; }
   if (k === 'cancel') { fRun(async () => { await fCall('hb_friend_act', { p_act: 'cancel', p_user: v }); await friendFull(); }); return; }

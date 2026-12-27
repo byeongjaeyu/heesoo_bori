@@ -12,7 +12,7 @@ begin
   select * into g from public.hb_guilds x where x.id = p_id;
   if not found then return jsonb_build_object('ok', false, 'reason', 'none'); end if;
   if (select count(*) from public.hb_guild_members m where m.guild_id = p_id) >= {{guild.max}} then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
-  if g.open then
+  if g.open or public.hb_guild_called(p_id, u) then -- 초대받은 사람은 신청 없이 바로
     perform public.hb_guild_roll(p_id);
     if not public.hb_guild_add(p_id, u, 'mem') then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
     return jsonb_build_object('ok', true, 'in', true);

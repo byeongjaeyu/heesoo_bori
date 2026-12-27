@@ -25,14 +25,17 @@ create index if not exists hb_guild_members_g on public.hb_guild_members (guild_
 create table if not exists public.hb_guild_day (user_id uuid primary key references auth.users(id) on delete cascade, att date, give_day date, give bigint not null default 0);
 create table if not exists public.hb_guild_asks (guild_id bigint not null references public.hb_guilds(id) on delete cascade, user_id uuid not null references auth.users(id) on delete cascade, at timestamptz not null default now(), primary key (guild_id, user_id));
 create index if not exists hb_guild_asks_u on public.hb_guild_asks (user_id);
+-- 친구 초대 (12/28): 길드원 by_id 가 친구 user_id 를 부름. no_at = 거절한 때 (며칠 뒤에 다시 부를 수 있음). 살아 있는 초대인지는 hb_guild_called
+create table if not exists public.hb_guild_invs (guild_id bigint not null references public.hb_guilds(id) on delete cascade, user_id uuid not null references auth.users(id) on delete cascade, by_id uuid not null references auth.users(id) on delete cascade, at timestamptz not null default now(), no_at timestamptz, primary key (guild_id, user_id));
+create index if not exists hb_guild_invs_u on public.hb_guild_invs (user_id); create index if not exists hb_guild_invs_b on public.hb_guild_invs (by_id);
 -- kind: chat 글 · made·join·out·kick·lead 사람 · lv 레벨(body) · give 기부(body 골드)
 create table if not exists public.hb_guild_msgs (id bigint generated always as identity primary key, guild_id bigint not null references public.hb_guilds(id) on delete cascade, user_id uuid, kind text not null, nick text, body text, at timestamptz not null default now());
 create index if not exists hb_guild_msgs_g on public.hb_guild_msgs (guild_id, id desc);
 create table if not exists public.hb_guild_claims (user_id uuid not null references auth.users(id) on delete cascade, wk date not null, step smallint not null, guild_id bigint, at timestamptz not null default now(), primary key (user_id, wk, step));
 
 alter table public.hb_guilds enable row level security; alter table public.hb_guild_members enable row level security; alter table public.hb_guild_day enable row level security;
-alter table public.hb_guild_asks enable row level security; alter table public.hb_guild_msgs enable row level security; alter table public.hb_guild_claims enable row level security;
-revoke all on public.hb_guilds, public.hb_guild_members, public.hb_guild_day, public.hb_guild_asks, public.hb_guild_msgs, public.hb_guild_claims from public, anon, authenticated;
+alter table public.hb_guild_asks enable row level security; alter table public.hb_guild_msgs enable row level security; alter table public.hb_guild_claims enable row level security; alter table public.hb_guild_invs enable row level security;
+revoke all on public.hb_guilds, public.hb_guild_members, public.hb_guild_day, public.hb_guild_asks, public.hb_guild_msgs, public.hb_guild_claims, public.hb_guild_invs from public, anon, authenticated;
 
 -- 랭킹·정보 창·광장 이름표용 (서버 hb_guild_tag 만 씀): {i 번호, n 이름, e 문장, c 색}
 alter table public.hb_fighters add column if not exists guild jsonb;
@@ -40,8 +43,8 @@ alter table public.hb_fighters add column if not exists guild jsonb;
 -- ↑ 표를 만든 다음 supabase/gen/functions.sql 의 hb_guild_* 함수들을 넣고, 아래 권한·월요일 정산.
 do $$ declare f text; begin
   foreach f in array array['hb_guild_clean(text, integer)', 'hb_guild_wk()', 'hb_guild_lv(bigint)', 'hb_guild_kills(uuid)', 'hb_guild_mine(uuid)', 'hb_guild_tag(uuid)', 'hb_guild_sys(bigint, text, uuid, text)', 'hb_guild_gain(bigint, uuid, bigint)', 'hb_guild_roll(bigint)',
-    'hb_guild_pay(uuid, bigint, date, bigint)', 'hb_guild_roll_all()', 'hb_guild_add(bigint, uuid, text)', 'hb_guild_out(uuid, text)'] loop execute 'revoke all on function public.' || f || ' from public, anon, authenticated'; end loop;
-  foreach f in array array['hb_guild_info(boolean)', 'hb_guild_list()', 'hb_guild_make(text, integer, integer, text, boolean)', 'hb_guild_join(bigint)', 'hb_guild_act(text, uuid, bigint)', 'hb_guild_edit(integer, integer, text, text, boolean)', 'hb_guild_att()', 'hb_guild_give(bigint)', 'hb_guild_box()', 'hb_guild_say(text)', 'hb_guild_talk(bigint)'] loop
+    'hb_guild_pay(uuid, bigint, date, bigint)', 'hb_guild_roll_all()', 'hb_guild_add(bigint, uuid, text)', 'hb_guild_out(uuid, text)', 'hb_guild_called(bigint, uuid)'] loop execute 'revoke all on function public.' || f || ' from public, anon, authenticated'; end loop;
+  foreach f in array array['hb_guild_info(boolean)', 'hb_guild_list()', 'hb_guild_make(text, integer, integer, text, boolean)', 'hb_guild_join(bigint)', 'hb_guild_act(text, uuid, bigint)', 'hb_guild_edit(integer, integer, text, text, boolean)', 'hb_guild_att()', 'hb_guild_give(bigint)', 'hb_guild_box()', 'hb_guild_say(text)', 'hb_guild_talk(bigint)', 'hb_guild_pals()', 'hb_guild_inv(uuid)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon'; execute 'grant execute on function public.' || f || ' to authenticated'; end loop;
 end $$;
 -- 월요일 0시(한국): 못 받은 상자를 선물함으로 보내고 새 주 시작

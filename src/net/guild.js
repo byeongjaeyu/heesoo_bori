@@ -22,14 +22,17 @@ import { RK, claimGifts, fighterSpr, fighterURL, fmtGold } from './rank.js';
 import { tradeWithPd } from './trade.js';
 import { cloudSync } from './cloud.js';
 import { ago } from './board.js';
+import { friendOpen } from './friend.js';
+import { plazaPing } from './plaza.js';
 import { jobTag } from '../features/job.js';
 import { LANG, tt } from '../sys/i18n.js';
 
 /** 레벨마다 아지트에 생기는 것 (그림은 draw/guildart.js guildBase 와 같은 순서) */
 const GBUILD = [tt('net/guild.1'), tt('net/guild.2'), tt('net/guild.3'), tt('net/guild.4'), tt('net/guild.5'), tt('net/guild.6'), tt('net/guild.7'), tt('net/guild.8'), tt('net/guild.9'), tt('net/guild.10')];
 const GERR = /** @type {Record<string, string>} */ ({ auth: tt('net/guild.11'), nick: tt('net/guild.12'), in: tt('net/guild.13'), name: tt('net/guild.14'), bad: tt('net/guild.15'), dup: tt('net/guild.16'), gold: tt('net/guild.17'), none: tt('net/guild.18'),
-  full: tt('net/guild.19'), asks: tt('net/guild.20'), lead: tt('net/guild.21'), gone: tt('net/guild.22'), done: tt('net/guild.23'), amount: tt('net/guild.24'), max: tt('net/guild.25'), mine: tt('net/guild.26'), ban: tt('net/guild.27'), len: tt('net/guild.28'), fast: tt('net/guild.29') });
-const GD = { I: /** @type {any} */ (null), list: /** @type {any[] | null} */ (null), tab: 'home', view: '', busy: false, err: '', give: 0, more: '', F: { name: '', e: 0, c: 0, intro: '', notice: '', open: true }, msgs: /** @type {any[]} */ ([]), last: 0, poll: 0, T: 0, t0: 0, on: false, pos: /** @type {any[]} */ ([]), sc: { lv: 1, e: 0, c: 0 }, hop: /** @type {Record<string, number>} */ ({}), at: 0, dirty: false };
+  full: tt('net/guild.19'), asks: tt('net/guild.20'), lead: tt('net/guild.21'), gone: tt('net/guild.22'), done: tt('net/guild.23'), amount: tt('net/guild.24'), max: tt('net/guild.25'), mine: tt('net/guild.26'), ban: tt('net/guild.27'), len: tt('net/guild.28'), fast: tt('net/guild.29'),
+  pal: tt('net/guild.109'), other: tt('net/guild.110'), invs: tt('net/guild.111'), cool: tt('net/guild.112') });
+const GD = { I: /** @type {any} */ (null), list: /** @type {any[] | null} */ (null), pals: /** @type {any[] | null} */ (null), said: /** @type {Record<string, number>} */ ({}), tab: 'home', view: '', busy: false, err: '', give: 0, more: '', F: { name: '', e: 0, c: 0, intro: '', notice: '', open: true }, msgs: /** @type {any[]} */ ([]), last: 0, poll: 0, T: 0, t0: 0, on: false, pos: /** @type {any[]} */ ([]), sc: { lv: 1, e: 0, c: 0 }, hop: /** @type {Record<string, number>} */ ({}), at: 0, dirty: false };
 const GIVES = [100000, 1000000, 10000000, 50000000];
 /** 이만큼까지는 보리와 이름도 보임 */
 const GWIDE = 9;
@@ -51,22 +54,23 @@ function guildSet(I) {
 export async function guildSync(force) {
   if (FORCE_EASY || (!force && Date.now() - GD.at < 300000)) return; GD.at = Date.now();
   const { data, error } = await SB.rpc('hb_guild_info', { p_full: false }); if (error || !data || data.ok === false) return;
-  if (!$('#guild') || $('#guild').hidden) GD.I = data; guildSet(data); guildBadge();
+  if (!$('#guild') || $('#guild').hidden) { GD.I = data; for (const v of data.invs || []) if (!GD.said[v.id]) { GD.said[v.id] = 1; toast(tt('net/guild.113', { by: v.by, name: v.name }), 'lvl'); } } guildSet(data); guildBadge();
 }
-/** 할 일이 있으면 소셜 탭·길드 줄에 점: 출석 안 함 · 받을 상자 · 새 이야기 · 가입 신청 */
-const gNews = I => !!(I && I.g && (!I.att || guildBoxes(I) || I.new || I.nasks));
+/** 할 일이 있으면 소셜 탭·길드 줄에 점: 출석 안 함 · 받을 상자 · 새 이야기 · 가입 신청 / 길드가 없으면 받은 초대 */
+const gNews = I => !!(I && (I.g ? !I.att || guildBoxes(I) || I.new || I.nasks : (I.invs || []).length));
 export function guildBadge() {
   const I = GD.I, on = gNews(I); for (const el of [$('#tnav [data-nav="soc"]'), $('#tGuild')]) if (el) el.classList.toggle('gddot', on);
+  const r = $('#tGuild'), q = r && guildRow(gPd()), s = r && r.querySelector('small'), t = r && r.querySelector('.tget'); if (s) s.textContent = q.sm; if (t) { t.className = q.tag ? 'tget' : 'tget off'; t.textContent = q.tag || '›'; }
 }
 /** 로비 소셜 시트의 길드 줄 글 */
 export function guildRow(pd) {
-  const g = pd && pd.gd, I = GD.I; if (!g) return { sm: tt('net/guild.31'), tag: '' };
+  const g = pd && pd.gd, I = GD.I, V = (!g && I && I.invs) || []; if (!g) return V.length ? { sm: tt('net/guild.114', { by: V[0].by, name: V[0].name }), tag: tt('net/guild.115') + V.length } : { sm: tt('net/guild.31'), tag: '' };
   return { sm: `${g.n} · Lv.${g.l}`, tag: I && I.g ? guildBoxes(I) ? tt('net/guild.32') : !I.att ? tt('net/guild.33') : I.new ? tt('net/guild.34') + I.new : '' : '' };
 }
 async function guildLoad() {
   try {
     await sbInit(); const { data, error } = await SB.rpc('hb_guild_info', { p_full: true }); if (error) throw error; GD.I = data; GD.err = data && data.ok === false ? gErr(data) : ''; GD.at = Date.now(); guildSet(data);
-    if (data && data.nick && !data.g) { const r = await SB.rpc('hb_guild_list', {}); if (r.error) throw r.error; GD.list = Array.isArray(r.data) ? r.data : []; if (GD.view === 'edit') GD.view = ''; }
+    if (data && data.nick && !data.g) { const r = await SB.rpc('hb_guild_list', {}); if (r.error) throw r.error; GD.list = Array.isArray(r.data) ? r.data : []; if (GD.view === 'edit' || GD.view === 'inv') GD.view = ''; for (const v of data.invs || []) GD.said[v.id] = 1; }
     if (data && data.g) { if (GD.view === 'make') GD.view = ''; for (const m of data.mem || []) heroA(m); for (const m of data.asks || []) heroA(m); }
   } catch (e) { GD.err = tt('net/guild.35') + pvErr(e); }
   guildRender(); guildBadge();
@@ -92,12 +96,13 @@ export function guildClose() {
 }
 function guildRender() {
   const el = $('#guild'); if (!el || el.hidden) return; const I = GD.I, B = $('#gdBody'), T = $('#gdTabs'), g = I && I.g, y = B.scrollTop;
-  $('#gdTitle').textContent = GD.view === 'make' ? tt('net/guild.38') : GD.view === 'edit' ? tt('net/guild.39') : g ? g.name : tt('net/guild.40');
+  $('#gdTitle').textContent = GD.view === 'make' ? tt('net/guild.38') : GD.view === 'edit' ? tt('net/guild.39') : GD.view === 'inv' ? tt('net/guild.116') : g ? g.name : tt('net/guild.40');
   T.hidden = !g || !!GD.view; if (g) T.innerHTML = [['home', tt('net/guild.41')], ['talk', tt('net/guild.42')], ['mem', tt('net/guild.43')]].map(([k, n]) => `<button class="btn sm${GD.tab === k ? ' on' : ''}${(k === 'talk' && I.new && GD.tab !== 'talk') || (k === 'mem' && I.nasks) ? ' gnew' : ''}" data-gd="tab" data-v="${k}">${n}</button>`).join('');
   B.className = g && !GD.view ? 'gb-' + GD.tab : ''; GD.on = false;
   if (GD.err) { B.innerHTML = `<p class="bdnote">${esc(GD.err)}</p>`; return; }
   if (!I) { B.innerHTML = tt('net/guild.44'); return; }
   if (!I.nick) { B.innerHTML = tt('net/guild.45'); return; }
+  if (GD.view === 'inv') { B.innerHTML = palsHtml(); B.className = 'gb-mem'; B.scrollTop = y; return; }
   if (GD.view) { B.innerHTML = formHtml(); return; }
   if (!g) { B.innerHTML = listHtml(); B.className = 'gb-list'; B.scrollTop = y; if (document.querySelector('.gcv')) sceneStart(); return; }
   if (GD.tab === 'home') { B.innerHTML = homeHtml(I); B.scrollTop = y; sceneStart(); } else if (GD.tab === 'mem') { B.innerHTML = memHtml(I); B.scrollTop = y; } else if (!$('#gdTalk')) { B.innerHTML = tt('net/guild.46'); talkRender(); }
@@ -105,8 +110,10 @@ function guildRender() {
 
 // ---------- 길드가 없을 때 ----------
 function listHtml() {
-  const I = GD.I, L = GD.list, pd = gPd();
+  const I = GD.I, V = I.invs || [], L = GD.list && GD.list.filter(g => !V.some(v => v.id === g.id)), pd = gPd();
   const mk = tt('net/guild.47', { v1: fmtGold(GUILD.cost) }), one = `<div class="gscene"><canvas class="gcv" width="${GSW * 3}" height="${GSH * 3}"></canvas></div>`;
+  if (V.length) return tt('net/guild.117') + V.map(v => tt('net/guild.118', { v1: guildEmbURL(v.emb, v.col), v2: esc(v.name), v3: guildLv(v.xp), v4: esc(v.by), n: v.n, max: GUILD.max, id: v.id })).join('') + '</div>'
+    + (L && L.length ? tt('net/guild.119', { v1: L.map(g => gRowHtml(g, (I.asks || []).includes(g.id), pd)).join('') }) : '') + mk;
   return !L ? tt('net/guild.44') : !L.length ? one + tt('net/guild.104', { v1: esc((PV.me && PV.me.nickname) || tt('net/guild.48')) }) + mk : `<div class="glist">${L.map(g => gRowHtml(g, (I.asks || []).includes(g.id), pd)).join('')}</div>` + mk;
 }
 function gRowHtml(g, ask, pd) {
@@ -175,9 +182,23 @@ function zz(g, x, y, n) { g.fillStyle = '#dfe8ff'; x = Math.round(x); y = Math.r
 function memHtml(I) {
   const lead = I.role === 'lead', row = (m, act) => `<div class="gmem${m.user_id === PV.uid ? ' mine' : ''}"><div class="gmw"${heroA(m)}><img src="${fighterURL(m.snap || {}, 3)}" alt=""><span><em>${m.role === 'lead' ? tt('net/guild.78') : ''}${jobTag((m.snap || {}).job)}${esc(m.nickname || '?')}</em><small>Lv.${(m.snap && m.snap.lv) || '?'}${m.snap && m.snap.aw ? ' ★' + m.snap.aw : ''}${m.on ? ' · ' + (Date.now() - new Date(m.on).getTime() < 6e5 ? tt('net/guild.79') : ago(m.on)) : ''}</small></span></div>${act}</div>`;
   return (lead && (I.asks || []).length ? tt('net/guild.80', { length: I.asks.length }) + I.asks.map(m => row(m, tt('net/guild.81', { v1: esc(m.user_id) }))).join('') : '')
+    + ((I.mem || []).length < GUILD.max ? tt('net/guild.120') : '')
     + tt('net/guild.82', { length: (I.mem || []).length, max: GUILD.max }) + (I.mem || []).map(m => row(m, tt('net/guild.83', { v1: Number(m.wk || 0).toLocaleString(), v2: Number(m.xp || 0).toLocaleString() })
       + (lead && m.user_id !== PV.uid ? `<button class="gdots" data-gd="more" data-v="${esc(m.user_id)}" aria-label="…">⋯</button>` : '')) + (lead && GD.more === m.user_id ? tt('net/guild.84', { v1: esc(m.user_id) }) : '')).join('')
     + tt('net/guild.108', { v1: lead ? tt('net/guild.85') : '' });
+}
+
+// ---------- 친구 초대 (12/28 사용자 「길드초대같은건 어케해 친구한텐 할 수 있어야할꺼아냐」) ----------
+// 길드원이면 누구나 친구를 부를 수 있고, 불린 사람은 신청 없이 바로 들어옴. 부르는 곳: 길드원 탭 · 친구의 방(net/friend.js).
+function palsHtml() {
+  const L = GD.pals; if (!L) return tt('net/guild.44');
+  if (!L.length) return tt('net/guild.121');
+  return L.map(p => { const s = p.snap || {}, on = p.on && Date.now() - new Date(p.on).getTime() < 6e5; return `<div class="gmem${p.gn ? ' gno' : ''}"><div class="gmw"${heroA(p)}><img src="${fighterURL(s, 3)}" alt=""><span><em>${jobTag(s.job)}${esc(p.nickname || '?')}</em><small>Lv.${s.lv || '?'}${s.aw ? ' ★' + s.aw : ''}${p.on ? ' · ' + (on ? tt('net/guild.79') : ago(p.on)) : ''}</small></span></div>${p.gn ? tt('net/guild.122', { v1: esc(p.gn) }) : p.inv ? tt('net/guild.123', { v1: esc(p.user_id) }) : tt('net/guild.124', { v1: esc(p.user_id) })}</div>`; }).join('');
+}
+async function palsLoad() { try { const d = await gCall('hb_guild_pals'); GD.pals = d ? d.list || [] : []; for (const p of GD.pals) heroA(p); } catch (e) { GD.pals = []; toast(pvErr(e), 'warn'); } guildRender(); }
+/** 친구를 우리 길드로 부름. 불렀으면 true */
+export async function guildInvite(u) {
+  try { const d = await gCall('hb_guild_inv', { p_user: u }); if (!d) return false; sfx(d.in ? 'lvl' : 'ding'); toast(d.in ? tt('net/guild.125', { nickname: d.nickname }) : tt('net/guild.126', { nickname: d.nickname }), 'lvl'); plazaPing(u); return true; } catch (e) { toast(pvErr(e), 'warn'); return false; }
 }
 
 // ---------- 대화 ----------
@@ -232,6 +253,11 @@ function guildClick(e) {
   }
   if (k === 'save') { gRun(async () => { if (await gCall('hb_guild_edit', { p_emb: F.e, p_col: F.c, p_intro: F.intro, p_notice: F.notice, p_open: F.open })) { sfx('ding'); GD.view = ''; await guildLoad(); } }); return; }
   if (k === 'join') { gRun(async () => { const d = await gCall('hb_guild_join', { p_id: +v }); if (d) { sfx(d.in ? 'lvl' : 'ding'); if (d.in) { GD.tab = 'home'; toast(tt('net/guild.96'), 'lvl'); } else toast(tt('net/guild.97'), 'sub'); } await guildLoad(); }); return; }
+  if (k === 'invOpen') { GD.view = 'inv'; GD.pals = null; r(); palsLoad(); return; }
+  if (k === 'pals') { guildClose(); friendOpen(); return; }
+  if (k === 'inv') { gRun(async () => { const m = await guildInvite(v); if (m) { const p = (GD.pals || []).find(x => x.user_id === v); if (p) p.inv = true; } await guildLoad(); await palsLoad(); }); return; }
+  if (k === 'uninv') { gRun(async () => { const d = await gCall('hb_guild_act', { p_act: 'uninv', p_user: v }); if (d) sfx('select'); await palsLoad(); }); return; }
+  if (k === 'inno') { gRun(async () => { await gCall('hb_guild_act', { p_act: 'inno', p_id: +v }); await guildLoad(); }); return; }
   if (k === 'cancel') { gRun(async () => { await gCall('hb_guild_act', { p_act: 'cancel', p_id: +v }); await guildLoad(); }); return; }
   if (k === 'att') { if (I.att) { toast(GERR.done, 'sub'); return; } gRun(async () => { const d = await gCall('hb_guild_att'); if (!d) { await guildLoad(); return; } I.att = true; const m = mem(PV.uid); m.att = true; m.xp = (m.xp || 0) + GUILD.att.xp; GD.hop[PV.uid] = GD.T; sfx('jump'); gained(d); await claimGifts(gPd()); }); return; }
   if (k === 'give') { const n = Math.min(GD.give, GUILD.give.max - (I.give || 0)); gRun(async () => { const d = await gPay('hb_guild_give', { p_gold: n }, n); if (!d) return; I.give = (I.give || 0) + n; const m = mem(PV.uid); m.xp = (m.xp || 0) + Math.floor(n / GUILD.give.unit) * GUILD.give.xp; sfx('coin'); GD.hop[PV.uid] = GD.T; gained(d); toast(tt('net/guild.98', { v1: fmtGold(n), v2: (Math.floor(n / GUILD.give.unit) * GUILD.give.xp).toLocaleString() }), 'lvl'); if (I.give >= GUILD.give.max) GD.give = 0; }); return; }

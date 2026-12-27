@@ -12,6 +12,7 @@ begin
     values (p_user, p_guild, p_role, public.hb_guild_kills(p_user), coalesce((select max(x.id) from public.hb_guild_msgs x where x.guild_id = p_guild), 0)) on conflict (user_id) do nothing;
   if not found then return false; end if;
   delete from public.hb_guild_asks a where a.user_id = p_user;
+  delete from public.hb_guild_invs i where i.user_id = p_user;
   perform public.hb_guild_sys(p_guild, case when p_role = 'lead' then 'made' else 'join' end, p_user, null);
   perform public.hb_guild_tag(p_user);
   return true;

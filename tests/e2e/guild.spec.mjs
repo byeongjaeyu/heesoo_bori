@@ -75,3 +75,27 @@ test('좁은 휴대폰에서도 넘치지 않음 · 광장 발밑 이름', async
   await page.evaluate(() => { __chan.pres['u-b'] = [{ u: 'u-b', n: '이신모찌', lv: 50, gd: { n: '월척<i>', e: 2, c: 5 }, x: G.P.x + 50, y: G.P.y }]; __chan.emit('presence', 'sync'); }); await page.waitForTimeout(500);
   expect(await page.evaluate(() => [G.plaza.others['u-b'].gd.n, plazaMeta().gd.n])).toEqual(['월척i', '열글자길드이름입니']); await page.screenshot({ path: 'test-results/shots/guild_plaza.png' });
 });
+
+test('친구 초대: 길드원 탭에서 부르기·취소·이미 길드 있는 친구 · 신청해 둔 친구는 바로', async ({ page }) => {
+  const g = { id: 3, name: '월척조사단', emb: 2, col: 5, intro: '', notice: '', open: false, xp: 2000 }, pal = (i, n, o) => friend(i, n, o);
+  await start(page, {}, { g, role: 'mem', mem: [friend(1, '이신모찌', { role: 'lead' }), friend(0, '원조희수', { user_id: 'u-me' })], pals: [pal(4, '테브'), pal(5, '안녀엉', { want: 1 }), pal(6, '거절한희수', { cool: 1 }), pal(7, '열글자닉네임이에요요', { gn: '열글자길드이름입니' })] });
+  await page.setViewportSize({ width: 360, height: 640 }); await page.evaluate(() => guildOpen('mem')); await page.click('[data-gd="invOpen"]'); await expect(page.locator('#gdTitle')).toHaveText('친구 초대'); await expect(page.locator('#gdTabs')).toBeHidden(); await expect(page.locator('#gdBody .gmem')).toHaveCount(4);
+  const gap = await page.evaluate(() => { const h = document.querySelector('#guild .mhead').getBoundingClientRect(), p = document.querySelector('.gpanel').getBoundingClientRect(), a = document.querySelector('#gdBody .gmem').getBoundingClientRect(); return [a.top - h.bottom, a.left - p.left, p.right - a.right]; }); for (const n of gap) expect(n).toBeGreaterThanOrEqual(10);
+  expect(await page.evaluate(() => { const B = document.querySelector('#gdBody').getBoundingClientRect(); return [...document.querySelectorAll('#gdBody *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > B.right + 1 || r.left < B.left - 1); }).length; })).toBe(0);
+  const row = n => page.locator('#gdBody .gmem', { hasText: n }); await expect(row('열글자닉네임').locator('button')).toHaveCount(0); await expect(row('열글자닉네임')).toContainText('열글자길드이름입니');
+  await row('테브').locator('button').click(); await expect(page.locator('#toasts')).toContainText('테브님에게 초대를 보냈어요'); await expect(row('테브').locator('button')).toHaveText('초대 취소'); await page.screenshot({ path: 'test-results/shots/guild_invite.png' }); await row('테브').locator('button').click(); await expect(row('테브').locator('button')).toHaveText('초대');
+  await row('거절한희수').locator('button').click(); await expect(page.locator('#toasts')).toContainText('며칠 뒤에 다시');
+  await row('안녀엉').locator('button').click(); await expect(page.locator('#toasts')).toContainText('안녀엉님이 길드에 들어왔어요'); await expect(row('안녀엉')).toHaveCount(0);
+  await page.click('#guild .xbtn'); await expect(page.locator('#gdBody .gmem')).toHaveCount(3); await expect(page.locator('#guild')).toBeVisible(); // ✕ = 길드원 탭으로
+  // 친구가 한 명도 없으면 친구 찾기로
+  await page.evaluate(() => { __gd.pals = []; }); await page.click('[data-gd="invOpen"]'); await page.click('[data-gd="pals"]'); await expect(page.locator('#guild')).toBeHidden(); await expect(page.locator('#friend')).toBeVisible();
+});
+
+test('초대받은 쪽: 알림·점 → 들어가기 (승인제여도 바로) · 거절', async ({ page }) => {
+  const v = (id, name) => ({ id, name, emb: 2, col: 5, xp: 600, n: 3, intro: '', by: '이신모찌' }), L = [{ id: 1, name: '보리네 집', emb: 0, col: 0, intro: '', open: false, xp: 0, n: 2, lead: '이신모찌', pw: 1 }, { id: 2, name: '딴 길드', emb: 1, col: 1, intro: '', open: true, xp: 0, n: 1, lead: '테브', pw: 1 }];
+  await start(page, {}, { list: L, invs: [v(1, '보리네 집'), v(8, '월척조사단')] });
+  await page.evaluate(() => guildSync(true)); await expect(page.locator('#toasts')).toContainText('이신모찌님이 길드 「보리네 집」에 초대했어요'); await expect(page.locator('#tnav [data-nav="soc"]')).toHaveClass(/gddot/);
+  await page.evaluate(() => sheetShow('soc')); await expect(page.locator('#tGuild')).toContainText('초대 2'); await tap(page, '#tGuild'); await expect(page.locator('.ginv')).toHaveCount(2); await expect(page.locator('.grow2:not(.ginv)')).toHaveCount(1); await page.screenshot({ path: 'test-results/shots/guild_invited.png' }); // 부른 길드는 아래 목록에 또 안 나옴
+  await page.locator('.ginv', { hasText: '월척조사단' }).locator('[data-gd="inno"]').click(); await expect(page.locator('.ginv')).toHaveCount(1);
+  await page.locator('.ginv [data-gd="join"]').click(); await expect(page.locator('#gdTitle')).toHaveText('보리네 집'); expect(await page.evaluate(() => [loadGame().gd.n, __gdCalls.filter(c => c[0] === 'hb_guild_join').map(c => c[1].p_id)])).toEqual(['보리네 집', [1]]);
+});

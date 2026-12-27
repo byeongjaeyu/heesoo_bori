@@ -58,3 +58,12 @@ test('동료: 친구가 맨 위, 우정만큼 세게 · 좁은 화면에서 안 
   await page.evaluate(() => { const o = SB.rpc; SB.rpc = (n, a) => n === 'hb_borrow_friend' ? Promise.resolve({ data: { ok: true, nickname: '열글자', snap: __me.snap, fl: 3 }, error: null }) : o(n, a); }); await page.locator('.bdrow').first().locator('button').click(); await expect.poll(() => page.evaluate(() => G.pd.buddy && G.pd.buddy.fl)).toBe(3);
   await page.evaluate(() => { __rows.length = 0; FR.I = null; friendOpen(); }); await page.click('[data-fr="nick"]'); await expect(page.locator('#pvpNick')).toBeVisible(); await expect(page.locator('#friend')).toBeHidden();
 });
+
+test('친구 방에서 우리 길드에 초대: 내가 길드가 있고 친구가 없을 때만', async ({ page }) => {
+  await start(page, { list: [F(1, '이신모찌', { pts: 6 }), F(2, '안녀엉', { guild: { i: 9, n: '딴 길드', e: 1, c: 1 } })] }, { gd: { i: 3, n: '월척조사단', e: 2, c: 5, l: 2 } });
+  await page.evaluate(() => { window.__gd = { g: { id: 3, name: '월척조사단', emb: 2, col: 5, intro: '', notice: '', open: false, xp: 600 }, role: 'mem', mem: [], pals: [{ user_id: 'u1', nickname: '이신모찌' }] }; });
+  await tap(page, '#tFriend'); await page.locator('.frow', { hasText: '이신모찌' }).locator('.gmw').click({ force: true }); await expect(page.locator('.frgi')).toHaveText('우리 길드에 초대'); await page.click('.frgi'); await expect(page.locator('.frgi')).toBeDisabled(); await expect(page.locator('#toasts')).toContainText('초대를 보냈어요');
+  expect(await page.evaluate(() => __gdCalls.filter(c => c[0] === 'hb_guild_inv').map(c => c[1].p_user))).toEqual(['u1']); await page.screenshot({ path: 'test-results/shots/friend_guild.png' });
+  await page.click('.frbk'); await page.locator('.frow', { hasText: '안녀엉' }).locator('.gmw').click({ force: true }); await expect(page.locator('.frbt')).toBeVisible(); await expect(page.locator('.frgi')).toHaveCount(0); // 이미 길드가 있음
+  await page.evaluate(() => { friendClose(); const p = loadGame(); delete p.gd; localStorage.setItem(SAVEKEY, JSON.stringify(p)); friendOpen('u1'); }); await expect(page.locator('.frbt')).toBeVisible(); await expect(page.locator('.frgi')).toHaveCount(0); // 나도 길드가 없음
+});

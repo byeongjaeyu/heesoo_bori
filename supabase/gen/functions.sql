@@ -479,9 +479,11 @@ declare u uuid := auth.uid(); m public.hb_guild_members;
 begin
   if u is null then return jsonb_build_object('ok', false, 'reason', 'auth'); end if;
   if p_act = 'cancel' then delete from public.hb_guild_asks a where a.user_id = u and a.guild_id = p_id; return jsonb_build_object('ok', true); end if;
+  if p_act = 'inno' then update public.hb_guild_invs i set no_at = now() where i.user_id = u and i.guild_id = p_id and i.no_at is null; return jsonb_build_object('ok', true); end if; -- 받은 초대 거절
   select * into m from public.hb_guild_members x where x.user_id = u;
   if not found then return jsonb_build_object('ok', false, 'reason', 'none'); end if;
   if p_act = 'leave' then perform public.hb_guild_out(u, 'out'); return jsonb_build_object('ok', true); end if;
+  if p_act = 'uninv' then delete from public.hb_guild_invs i where i.guild_id = m.guild_id and i.user_id = p_user and i.no_at is null and (i.by_id = u or m.role = 'lead'); return jsonb_build_object('ok', found); end if; -- 보낸 초대 거두기
   if m.role <> 'lead' or p_user is null or p_user = u then return jsonb_build_object('ok', false, 'reason', 'lead'); end if;
   if p_act in ('yes', 'no') then
     delete from public.hb_guild_asks a where a.guild_id = m.guild_id and a.user_id = p_user;
@@ -515,6 +517,7 @@ begin
     values (p_user, p_guild, p_role, public.hb_guild_kills(p_user), coalesce((select max(x.id) from public.hb_guild_msgs x where x.guild_id = p_guild), 0)) on conflict (user_id) do nothing;
   if not found then return false; end if;
   delete from public.hb_guild_asks a where a.user_id = p_user;
+  delete from public.hb_guild_invs i where i.user_id = p_user;
   perform public.hb_guild_sys(p_guild, case when p_role = 'lead' then 'made' else 'join' end, p_user, null);
   perform public.hb_guild_tag(p_user);
   return true;
@@ -551,6 +554,16 @@ begin
   select g.wk, g.wk_gone + coalesce((select sum(public.hb_guild_mine(x.user_id)) from public.hb_guild_members x where x.guild_id = gid), 0) into w, tot from public.hb_guilds g where g.id = gid;
   return jsonb_build_object('ok', true, 'n', public.hb_guild_pay(u, gid, w, tot));
 end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_guild_called(p_guild bigint, p_user uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  -- 살아 있는 초대가 있는지: 거절 안 했고, 며칠 안이고, 부른 사람이 아직 그 길드에 있음
+  select exists (select 1 from public.hb_guild_invs i join public.hb_guild_members m on m.user_id = i.by_id and m.guild_id = i.guild_id
+    where i.guild_id = p_guild and i.user_id = p_user and i.no_at is null and i.at > now() - make_interval(days => 7)) $function$;
 
 CREATE OR REPLACE FUNCTION public.hb_guild_clean(t text, n integer)
  RETURNS text
@@ -630,7 +643,9 @@ begin
   if u is null then return jsonb_build_object('ok', false, 'reason', 'auth'); end if;
   if not public.hb_auc_ok(u) then return jsonb_build_object('ok', true, 'nick', false); end if;
   select * into m from public.hb_guild_members x where x.user_id = u;
-  if not found then return jsonb_build_object('ok', true, 'nick', true, 'asks', (select coalesce(jsonb_agg(a.guild_id), '[]'::jsonb) from public.hb_guild_asks a where a.user_id = u)); end if;
+  if not found then return jsonb_build_object('ok', true, 'nick', true, 'asks', (select coalesce(jsonb_agg(a.guild_id), '[]'::jsonb) from public.hb_guild_asks a where a.user_id = u),
+    'invs', (select coalesce(jsonb_agg(jsonb_build_object('id', g2.id, 'name', g2.name, 'emb', g2.emb, 'col', g2.col, 'xp', g2.xp, 'intro', g2.intro, 'n', (select count(*) from public.hb_guild_members x where x.guild_id = g2.id), 'by', f.nickname) order by i.at desc), '[]'::jsonb)
+      from public.hb_guild_invs i join public.hb_guilds g2 on g2.id = i.guild_id join public.hb_fighters f on f.user_id = i.by_id where i.user_id = u and public.hb_guild_called(i.guild_id, u))); end if;
   perform public.hb_guild_roll(m.guild_id);
   update public.hb_guild_members x set wk_base = least(x.wk_base, public.hb_guild_kills(u)) where x.user_id = u; -- 처음부터 다시 시작한 세이브
   select * into m from public.hb_guild_members x where x.user_id = u;
@@ -652,6 +667,33 @@ begin
       from public.hb_guild_asks a join public.hb_fighters f on f.user_id = a.user_id where a.guild_id = g.id and not coalesce(f.hidden, false)) else '[]'::jsonb end);
 end $function$;
 
+CREATE OR REPLACE FUNCTION public.hb_guild_inv(p_user uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); gid bigint; nm text;
+begin
+  if u is null then return jsonb_build_object('ok', false, 'reason', 'auth'); end if;
+  select m.guild_id into gid from public.hb_guild_members m where m.user_id = u;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'none'); end if;
+  select f.nickname into nm from public.hb_fighters f where f.user_id = p_user and not coalesce(f.hidden, false);
+  if nm is null or not public.hb_friend_is(u, p_user) then return jsonb_build_object('ok', false, 'reason', 'pal'); end if;
+  if exists (select 1 from public.hb_guild_members m where m.user_id = p_user) then return jsonb_build_object('ok', false, 'reason', 'other'); end if;
+  if (select count(*) from public.hb_guild_members m where m.guild_id = gid) >= 20 then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
+  -- 그 친구가 이미 우리 길드에 신청해 뒀으면 바로 들어옴
+  if exists (select 1 from public.hb_guild_asks a where a.guild_id = gid and a.user_id = p_user) then
+    if not public.hb_guild_add(gid, p_user, 'mem') then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
+    return jsonb_build_object('ok', true, 'in', true, 'nickname', nm);
+  end if;
+  if (select count(*) from public.hb_guild_invs i where i.guild_id = gid and i.user_id <> p_user and public.hb_guild_called(gid, i.user_id)) >= 20 then return jsonb_build_object('ok', false, 'reason', 'invs'); end if;
+  insert into public.hb_guild_invs as i (guild_id, user_id, by_id) values (gid, p_user, u)
+    on conflict (guild_id, user_id) do update set by_id = excluded.by_id, at = now(), no_at = null where i.no_at is null or i.no_at < now() - make_interval(days => 7);
+  if not found then return jsonb_build_object('ok', false, 'reason', 'cool'); end if;
+  return jsonb_build_object('ok', true, 'in', false, 'nickname', nm);
+end $function$;
+
 CREATE OR REPLACE FUNCTION public.hb_guild_join(p_id bigint)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -666,7 +708,7 @@ begin
   select * into g from public.hb_guilds x where x.id = p_id;
   if not found then return jsonb_build_object('ok', false, 'reason', 'none'); end if;
   if (select count(*) from public.hb_guild_members m where m.guild_id = p_id) >= 20 then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
-  if g.open then
+  if g.open or public.hb_guild_called(p_id, u) then -- 초대받은 사람은 신청 없이 바로
     perform public.hb_guild_roll(p_id);
     if not public.hb_guild_add(p_id, u, 'mem') then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
     return jsonb_build_object('ok', true, 'in', true);
@@ -763,6 +805,19 @@ begin
   end if;
   perform public.hb_guild_tag(p_user);
 end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_guild_pals()
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  -- 길드에 부를 친구들: 우리 길드원은 빼고. gn = 이미 있는 길드 이름, inv = 불러 둔 친구
+  select jsonb_build_object('ok', true, 'list', coalesce(jsonb_agg(jsonb_build_object('user_id', p.user_id, 'nickname', p.nickname, 'snap', p.snap, 'power', p.power, 'rating', p.rating, 'wins', p.wins, 'losses', p.losses, 'guild', p.guild, 'on', s.updated_at,
+      'gn', g.name, 'inv', public.hb_guild_called(me.guild_id, p.user_id)) order by (g.id is not null), s.updated_at desc nulls last), '[]'::jsonb))
+    from public.hb_guild_members me join public.hb_friends f on f.user_id = me.user_id and not f.off join public.hb_fighters p on p.user_id = f.friend_id and not coalesce(p.hidden, false)
+      left join public.hb_guild_members m on m.user_id = p.user_id left join public.hb_guilds g on g.id = m.guild_id left join public.hb_saves s on s.user_id = p.user_id
+    where me.user_id = auth.uid() and m.guild_id is distinct from me.guild_id $function$;
 
 CREATE OR REPLACE FUNCTION public.hb_guild_pay(p_user uuid, p_guild bigint, p_wk date, p_tot bigint)
  RETURNS integer
