@@ -643,7 +643,7 @@ test('광장 자동 분리: 1번 광장이 10명 이상이면 2번 광장으로(
 test('한계 돌파: +25 무기는 돌파 카드 → 성공하면 +26, 강화석 1,000 소모', async ({ page }) => {
   await withSave(page, URL_MAIN, { lv: 50, gold: 1e7, stones: 1500, zone: 1 });
   await enterZone(page, 1);
-  await page.evaluate(() => { G.pd.inv.starstick = 1; G.pd.eq.weapon = 'starstick'; G.pd.enh = { starstick: 25 }; calcStats(); }); // 돌파는 신화·초월만
+  await page.evaluate(() => { G.pd.inv.starstick = 1; G.pd.eq.weapon = 'starstick'; G.pd.enh = { starstick: 25 }; G.pd.ach = Object.fromEntries(ACH.map(a => [a.id, 1])); calcStats(); }); // 돌파는 신화·초월만 · 업적은 다 받은 걸로 (도중에 보상 강화석이 들어와 개수가 달라지지 않게)
   await openTab(page, 'equip');
   await expect(page.locator('.card.enh.brk')).toContainText('한계 돌파');
   await page.evaluate(() => { Math.random = () => 0; });
