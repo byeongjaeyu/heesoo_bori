@@ -89,7 +89,7 @@ describe('전직', () => {
       const st = mk(eq, job); expect(st.atk).toBeGreaterThan(base.atk * 1.1); expect(st.def).toBeGreaterThanOrEqual(base.def); expect(st.hp).toBeGreaterThanOrEqual(base.hp);
       const oj = job === 'cheer' ? 'fish' : 'cheer'; expect(mk(eq, oj).atk).toBeLessThan(mk(top, oj).atk); // 다른 직업이면 보정 없음
     }
-    const pd = lv50(); pd.job = 'cheer'; expect(g.jobSigDef(pd, 'bat').atk).toBe(86); expect(g.jobSigDef(pd, 'starstick')).toBe(null); expect(g.ITEMS.bat.atk).toBe(48);
+    const pd = lv50(); pd.job = 'cheer'; expect(g.jobSigDef(pd, 'bat').atk).toBe(g.ITEMS.starstick.atk); expect(g.jobSigDef(pd, 'starstick')).toBe(null); expect(g.ITEMS.bat.atk).toBe(48);
   });
   test('웨딩 세트는 거래·도감·분해 제외', () => {
     for (const id of ['bouquet', 'wdress', 'veil']) { expect(g.tradableKey(id)).toBe(false); expect(g.BOOK_ALL.includes(id)).toBe(false); }

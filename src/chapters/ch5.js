@@ -446,7 +446,7 @@ regChapter({
   },
   items: {
     woodplank: { slot: 'weapon', name: tt('chapters/ch5.116'), rar: 0, atk: 6, icon: 'plank', quest: 1, memory: 1, bossOnly: 1, ch: 5, w: { reach: 24, arc: 140, mul: 1, rate: 2.0, kb: 120, style: 'swing' }, desc: tt('chapters/ch5.117') },
-    woodsword: { slot: 'weapon', name: tt('chapters/ch5.118'), rar: 5, atk: 86, crit: 0.08, icon: 'woodsword', tier: 6, quest: 1, bossOnly: 1, ch: 5, w: { reach: 28, arc: 160, mul: 1, rate: 2.2, kb: 170, style: 'swing' }, desc: tt('chapters/ch5.119') },
+    woodsword: { slot: 'weapon', name: tt('chapters/ch5.118'), rar: 5, atk: 133, crit: 0.121, icon: 'woodsword', tier: 6, quest: 1, bossOnly: 1, ch: 5, w: { reach: 38, arc: 160, mul: 1.26, rate: 2.2, kb: 170, style: 'swing' }, desc: tt('chapters/ch5.119') },
     // 5장 보스 확정 장비 (12/17 사용자 「5·6장에서도 장비 드롭은 있어야지」): 「추억의 동네」 신화 7종 — 4장보다 조금 셈
     k5_yoyo: { slot: 'weapon', name: tt('chapters/ch5.148'), rar: 4, atk: 57, crit: 0.075, icon: 'lightstick', tier: 8, bossOnly: 1, ch: 5, w: { reach: 30, arc: 160, mul: 1.05, rate: 2.3, kb: 110, style: 'swing' }, desc: tt('chapters/ch5.149') },
     k5_cap: { slot: 'hat', name: tt('chapters/ch5.150'), rar: 4, def: 18, mp: 120, crit: 0.065, color: '#ffd84a', icon: 'hat', tier: 8, bossOnly: 1, ch: 5, desc: tt('chapters/ch5.151') },

@@ -22,6 +22,10 @@ test('장비 탭: 부위 칸 하나로 카드·가방이 같이 바뀜 · 칸마
   await expect(page.locator('.eqpick [data-v="h:weapon"] .equp')).toHaveText('▲');
   await expect(g.locator(`.invc[data-v="${k}"] .ivu`)).toHaveText(/^▲\d+(\.\d)?%$/);
   await expect(g.locator(`.invc[data-v="${k}"] small`)).toHaveText('단단한 맥북프로');
+  // ▲ 와 +강화가 좁은 칸(폭 360)에서도 안 겹침 (12/28 사용자 화면: 「▲0.9%」 위에 「+23」)
+  await page.setViewportSize({ width: 360, height: 740 });
+  const ov = await g.locator(`.invc[data-v="${k}"]`).evaluate(c => { const a = c.querySelector('.ivu').getBoundingClientRect(), b = c.querySelector('.ivn').getBoundingClientRect(), i = c.querySelector('img').getBoundingClientRect(), r = c.getBoundingClientRect(); return [b.top - a.bottom, i.left - r.left, r.right - b.right]; });
+  expect(ov[0]).toBeGreaterThanOrEqual(0); expect(ov[1]).toBeGreaterThanOrEqual(2); expect(ov[2]).toBeGreaterThanOrEqual(2); await page.setViewportSize({ width: 390, height: 844 });
   // 누르면 그 줄 바로 아래 비교 카드 (지금 상태는 안 바뀜)
   const before = await page.evaluate(() => [G.pd.eq.weapon, G.st.atk, JSON.stringify(G.pd.enh)]);
   await page.click(`#eqgrid .invc[data-v="${k}"]`);

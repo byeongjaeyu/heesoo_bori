@@ -1,5 +1,5 @@
 // ===================== 보스 타워 (도전 모드) =====================
-// 층마다 보스 1마리 · 제한 시간 90초. 층이 오를수록 강해짐(난이도 단계 = towerL). 다음 층(최고 기록 +1)만 도전, 횟수 제한 없음
+// 층마다 스테이지 보스 1마리(1~10장 41마리가 차례로) · 제한 시간 90초. 층이 오를수록 강해짐(난이도 단계 = towerL). 다음 층(최고 기록 +1)만 도전, 횟수 제한 없음
 // 첫 돌파 보상(RULES.tower): 강화석(층 비례) · 5층마다 자동사냥 30분 · 10층마다 초월 장비 확정 + 강화석 2배 · 30층 한정 헤어. 칭호는 ACH tw10·tw30·tw50
 
 
@@ -11,6 +11,7 @@ import { mus } from '../sys/music.js';
 import { INP } from '../sys/input.js';
 import { MONS, ZONES } from '../core/data.js';
 import { RULES } from '../core/rules.js';
+import { zoneCh } from '../core/chapter.js';
 import { buildWorld } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { loadGame, saveGame } from '../core/save.js';
@@ -32,8 +33,8 @@ import { applyRewards, rwLabel } from '../features/goal.js';
 import { tt } from '../sys/i18n.js';
 
 const TOWER_TIME = 90;
-const TOWER_BOSSES = ['boss1', 'boss2', 'boss3', 'boss4', 'truck', 'breamking', 'bassgen', 'grouper', 'cutking', 'chickboss', 'cheerleader', 'raincloud'];
-const towerBoss = f => TOWER_BOSSES[(f - 1) % TOWER_BOSSES.length];
+/** 층마다 나오는 보스 = 1장부터 마지막 장까지 스테이지 보스 전부를 순서대로 (12/28 — 예전엔 3장 야구장까지 12마리만 돌았음. 새 장을 만들면 저절로 들어감) */
+const towerBoss = f => ZONES[(f - 1) % ZONES.length].boss;
 /** 층 난이도 단계 (회차 난이도와 같은 척도: 1장 n회차 = n-1). 10층까지는 완만하게 */
 const towerL = f => f <= 10 ? Math.round(f * 0.7 * 10) / 10 : Math.round((7 + (f - 10) * 1.2) * 10) / 10;
 /** 체력은 10층 이후 더 가파르게 (공격은 towerL 로 완만하게 → 한 방에 죽는 대신 딜 검사) */
@@ -46,7 +47,7 @@ const towerHpMul = f => f % 10 === 0 ? 1.6 : 1.3;
 /** 200층부터는 층마다 체력이 5%씩 더 곱해짐 (12/28: 스킬 위력을 많이 올린 희수가 한 방에 끝없이 올라가서 — 200층까지는 예전 그대로) */
 const TOWER_HARD = { from: 200, hp: 1.05 };
 const towerHp = f => Math.round(TOWER_REF.hp * towerK(f) * (1 + 0.6 * towerHpL(f)) * towerHpMul(f) * TOWER_HARD.hp ** Math.max(0, f - TOWER_HARD.from));
-const towerZone = f => Math.max(0, ZONES.findIndex(z => z.boss === towerBoss(f)));
+const towerZone = f => (f - 1) % ZONES.length;
 /** f층 첫 돌파 보상 */
 function towerReward(f) {
   const R = RULES.tower, big = f % R.big[0] === 0, r = /** @type {[string, any][]} */ ([['stones', (R.st[0] + f * R.st[1]) * (big ? R.big[1] : 1)]]);
@@ -71,7 +72,7 @@ function towerRender() {
   const next = marks.map(n => tt('play/tower.20', { n, v1: rwLabel(towerReward(n)), v2: n === 10 ? tt('play/tower.2') + achTag('tw10') : n === 30 ? tt('play/tower.2') + achTag('tw30') : n === 50 ? tt('play/tower.2') + achTag('tw50') : '' })).join('');
   const aura = Math.round(towerAura(pd) * 100), nextAura = (Math.floor(best / 10) + 1) * 10;
   $('#towerBody').innerHTML = tt('play/tower.3', { f, best })
-    + tt('play/tower.21', { v1: raidBossURL(b), v2: f % 10 === 0 ? tt('play/tower.4') : '', v3: esc(m.name), v4: Math.round(towerL(f)) + 1, TOWER_TIME })
+    + tt('play/tower.21', { v1: raidBossURL(b), v2: f % 10 === 0 ? tt('play/tower.4') : '', v3: esc(m.name), v4: Math.round(towerL(f)) + 1, TOWER_TIME, ch: zoneCh(towerZone(f)) })
     + tt('play/tower.23', { aura, nextAura, v1: aura + 1 })
     + tt('play/tower.5', { f, v1: rewardCards(towerReward(f).filter(([k]) => k !== 'tr' && k !== 'hair').map(([kind, amount]) => ({ kind, amount }))) })
     + (towerReward(f).some(([k]) => k === 'tr' || k === 'hair') ? `<p class="twx">+ ${rwLabel(towerReward(f).filter(([k]) => k === 'tr' || k === 'hair'))}</p>` : '')

@@ -76,13 +76,13 @@ export const ITEM_DEFS = {
   toy_goldbone:{ slot: 'btoy', bori: 1, name: tt('core/data.106'), rar: 4, bdmg: 0.75, icon: 'tbone', tier: 5, desc: tt('core/data.297') },
 
   // ---- 6단계 · 초월 (3회차부터 드롭 전용) ----
-  starstick:  { slot: 'weapon', name: tt('core/data.107'), rar: 5, atk: 86, crit: 0.08, icon: 'laptop', tier: 6, w: { reach: 26, arc: 160, mul: 1, rate: 2.2, kb: 170, style: 'swing' }, desc: tt('core/data.108') },
-  cap_tiara:  { slot: 'hat', name: tt('core/data.109'), rar: 5, def: 19, mp: 130, crit: 0.08, color: '#ffd1e6', icon: 'hat', tier: 6, desc: tt('core/data.298') },
-  aurorapad:  { slot: 'armor', name: tt('core/data.110'), rar: 5, def: 33, hp: 320, crit: 0.03, color: '#9fe8ff', icon: 'jacket', tier: 6, desc: tt('core/data.299') },
-  wingshoes:  { slot: 'shoes', name: tt('core/data.111'), rar: 5, def: 9, spd: 0.3, color: '#5a6a4a', icon: 'fishshoe', tier: 6, desc: tt('core/data.112') },
-  aurorabag:  { slot: 'bag', name: tt('core/data.113'), rar: 5, atk: 17, mp: 115, crit: 0.07, color: '#7ef08a', icon: 'bag', tier: 6, desc: tt('core/data.300') },
-  b_royal:    { slot: 'bcloth', bori: 1, name: tt('core/data.114'), rar: 5, bdmg: 0.85, color: '#7a3ac0', pat: 'pad', icon: 'bpad', tier: 6, desc: tt('core/data.301') },
-  toy_carp:   { slot: 'btoy', bori: 1, name: tt('core/data.115'), rar: 5, bdmg: 0.95, icon: 'tdoll', tier: 6, desc: tt('core/data.302') },
+  starstick:  { slot: 'weapon', name: tt('core/data.107'), rar: 5, atk: 133, crit: 0.121, icon: 'laptop', tier: 6, w: { reach: 38, arc: 160, mul: 1.26, rate: 2.2, kb: 170, style: 'swing' }, desc: tt('core/data.108') },
+  cap_tiara:  { slot: 'hat', name: tt('core/data.109'), rar: 5, def: 29, mp: 196, crit: 0.098, color: '#ffd1e6', icon: 'hat', tier: 6, desc: tt('core/data.298') },
+  aurorapad:  { slot: 'armor', name: tt('core/data.110'), rar: 5, def: 70, hp: 750, crit: 0.03, color: '#9fe8ff', icon: 'jacket', tier: 6, desc: tt('core/data.299') },
+  wingshoes:  { slot: 'shoes', name: tt('core/data.111'), rar: 5, def: 18, spd: 0.425, color: '#5a6a4a', icon: 'fishshoe', tier: 6, desc: tt('core/data.112') },
+  aurorabag:  { slot: 'bag', name: tt('core/data.113'), rar: 5, atk: 26, mp: 196, crit: 0.098, color: '#7ef08a', icon: 'bag', tier: 6, desc: tt('core/data.300') },
+  b_royal:    { slot: 'bcloth', bori: 1, name: tt('core/data.114'), rar: 5, bdmg: 1.46, color: '#7a3ac0', pat: 'pad', icon: 'bpad', tier: 6, desc: tt('core/data.301') },
+  toy_carp:   { slot: 'btoy', bori: 1, name: tt('core/data.115'), rar: 5, bdmg: 1.63, icon: 'tdoll', tier: 6, desc: tt('core/data.302') },
 
   // ---- 렌즈·장갑 (11/29 새 부위, acc: 등급 도감 세트 대신 「렌즈·장갑」 세트) — 렌즈 = 치명·치명 피해(cd)·HP, 장갑 = 공격·방어·공격 속도(aspd). color = 눈동자·손 색 ----
   lens_clear:   { slot: 'lens', acc: 1, name: tt('core/data.241'), rar: 0, crit: 0.005, color: '#cfe8ff', icon: 'lens', start: 1, desc: tt('core/data.242') },
@@ -91,14 +91,14 @@ export const ITEM_DEFS = {
   lens_blue:    { slot: 'lens', acc: 1, name: tt('core/data.245'), rar: 2, atk: 7, crit: 0.028, hp: 50, cd: 0.12, color: '#3a78c0', icon: 'lens', tier: 3, price: 1150, desc: tt('core/data.305') },
   lens_violet:  { slot: 'lens', acc: 1, name: tt('core/data.246'), rar: 3, atk: 11, crit: 0.044, hp: 80, cd: 0.16, color: '#9a5ad8', icon: 'lens', tier: 4, price: 3100, desc: tt('core/data.306') },
   lens_heart:   { slot: 'lens', acc: 1, name: tt('core/data.247'), rar: 4, atk: 15, crit: 0.06, hp: 110, cd: 0.22, color: '#ff6aa8', icon: 'lens', tier: 5, desc: tt('core/data.248') },
-  lens_aurora:  { slot: 'lens', acc: 1, name: tt('core/data.249'), rar: 5, atk: 20, crit: 0.08, hp: 150, cd: 0.3, color: '#5ee0c0', icon: 'lens', tier: 6, desc: tt('core/data.250') },
+  lens_aurora:  { slot: 'lens', acc: 1, name: tt('core/data.249'), rar: 5, atk: 27, crit: 0.098, hp: 214, cd: 0.415, color: '#5ee0c0', icon: 'lens', tier: 6, desc: tt('core/data.250') },
   glove_bare:   { slot: 'glove', acc: 1, name: tt('core/data.251'), rar: 0, atk: 0, color: '#ffdcc2', icon: 'glove', start: 1, desc: tt('core/data.252') },
   glove_cotton: { slot: 'glove', acc: 1, name: tt('core/data.253'), rar: 0, atk: 4, def: 2, aspd: 0.02, color: '#f0ece0', icon: 'glove', tier: 1, price: 140, desc: tt('core/data.307') },
   glove_knit:   { slot: 'glove', acc: 1, name: tt('core/data.254'), rar: 1, atk: 8, def: 4, aspd: 0.03, color: '#e8606e', icon: 'glove', tier: 2, price: 520, desc: tt('core/data.308') },
   glove_leather:{ slot: 'glove', acc: 1, name: tt('core/data.255'), rar: 2, atk: 14, def: 6, aspd: 0.05, color: '#8a5a3a', icon: 'glove', tier: 3, price: 1150, desc: tt('core/data.309') },
   glove_bat:    { slot: 'glove', acc: 1, name: tt('core/data.256'), rar: 3, atk: 22, def: 10, aspd: 0.07, color: '#3a78c0', icon: 'glove', tier: 4, price: 3100, desc: tt('core/data.310') },
   glove_lace:   { slot: 'glove', acc: 1, name: tt('core/data.257'), rar: 4, atk: 30, def: 14, aspd: 0.09, color: '#ffd1e6', icon: 'glove', tier: 5, desc: tt('core/data.258') },
-  glove_aurora: { slot: 'glove', acc: 1, name: tt('core/data.259'), rar: 5, atk: 40, def: 18, aspd: 0.12, color: '#9fe8ff', icon: 'glove', tier: 6, desc: tt('core/data.260') },
+  glove_aurora: { slot: 'glove', acc: 1, name: tt('core/data.259'), rar: 5, atk: 55, def: 25, aspd: 0.153, color: '#9fe8ff', icon: 'glove', tier: 6, desc: tt('core/data.260') },
 
   // 새신부 희수 전용 웨딩 세트 (전직할 때 받음 · job: 거래·도감·드롭·분해 제외)
   bouquet:  { slot: 'weapon', name: tt('core/data.116'), rar: 4, atk: 46, crit: 0.06, icon: 'bouquet', tier: 6, bossOnly: 1, job: 'bride', w: { reach: 24, arc: 150, mul: 1, rate: 2.3, kb: 100, style: 'swing' }, desc: tt('core/data.117') },

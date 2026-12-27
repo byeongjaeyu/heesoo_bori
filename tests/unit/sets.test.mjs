@@ -22,6 +22,16 @@ describe('장비 세트 (12/25 템 개편)', () => {
     for (const sl of SL) { const v = k => g.ITEMS[set(k).ids.find(id => g.ITEMS[id].slot === sl)][key[sl]], L = ['c10', 'star', 'fire', 'fd_set', 'pv_set', 'bn_set'].map(v);
       for (let i = 1; i < L.length; i++) expect(L[i], sl + ' ' + L.join(' ')).toBeGreaterThan(L[i - 1]); }
   });
+  test('같은 부위면 초월은 어느 신화보다도, 불멸은 어느 초월보다도 셈 (12/28 「초월보다 신화가 센 느낌」 — 오로라 렌즈 < 10장 역광 렌즈였음)', () => {
+    const K = ['atk', 'def', 'hp', 'mp', 'crit', 'cd', 'spd', 'aspd', 'bdmg'], by = (sl, r) => Object.keys(g.ITEMS).filter(id => g.ITEMS[id].slot === sl && g.ITEMS[id].rar === r).map(id => g.ITEMS[id]);
+    for (const sl of SL) for (const r of [4, 5]) { const lo = by(sl, r), hi = by(sl, r + 1); expect(lo.length && hi.length, sl).toBeTruthy();
+      for (const k of K) { const top = Math.max(...lo.map(i => i[k] || 0)); if (top) for (const i of hi) expect(i[k] || 0, `${sl} ${k} ${i.name}`)[k === 'def' || k === 'spd' || k === 'crit' ? 'toBeGreaterThanOrEqual' : 'toBeGreaterThan'](top); }
+      if (sl === 'weapon') for (const i of hi) for (const k of ['mul', 'reach']) if (i.w.style !== 'throw') expect(i.w[k], `${i.name} ${k}`).toBeGreaterThanOrEqual(Math.max(...lo.filter(x => x.w.style !== 'throw').map(x => x.w[k]))); }
+  });
+  test('세트를 다 껴도 초월 세트가 장 세트(신화)보다 셈: 오로라 > 10장 · 오로라 < 별똥별 < 불꽃놀이 < 불멸', () => {
+    const p = k => { const pd = fresh({ lv: 50, boriJoined: true }); wear(pd, set(k).ids); pd.enh = Object.fromEntries(set(k).ids.map(id => [id, 25])); return g.powSt(stat(pd), pd); };
+    const au = p('aurora'); for (const S of g.EQ_SETS.filter(s => s.ch && !s.dg)) expect(au, S.k).toBeGreaterThan(p(S.k)); const L = ['aurora', 'star', 'fire', 'fd_set', 'pv_set', 'bn_set'].map(p); for (let i = 1; i < L.length; i++) expect(L[i], L.join(' ')).toBeGreaterThan(L[i - 1]);
+  });
   test('세트 효과가 능력치에 붙음: 드롭·골드·경험치·공격 속도·스킬·쿨타임·회복·보리 공격', () => {
     const base = stat(fresh({ lv: 50, boriJoined: true })), on = k => { const pd = fresh({ lv: 50, boriJoined: true }); wear(pd, set(k).ids); return stat(pd); };
     expect(on('star').dropMul).toBeCloseTo(1.15); expect(on('star').goldMul).toBeCloseTo(base.goldMul * 1.3); expect(on('star').skillMul).toBeCloseTo(base.skillMul + 0.12);

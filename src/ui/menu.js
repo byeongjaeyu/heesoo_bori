@@ -113,7 +113,7 @@ function invGridHtml(/** @type {SaveData} */ pd, slots, bori) {
     const id = list[i];
     if (!id) h += '<i class="invc empty"></i>';
     else { const it = ITEMS[id], e = en(id), lv = ilvOf(id), w = id === worn, rar = rarOf(pd, id);
-      h += `<button class="invc r${rar}${w ? ' eq' : ''}${id === S.sel ? ' sel' : ''}" data-m="invsel" data-v="${id}" title="${it.name}"><img src="${itemURL(id)}" alt=""><small class="r${rar}">${it.name}</small>${w ? tt('ui/menu.229') : isUp(gain[id]) ? `<i class="ivu">▲${gain[id] < 10 ? gain[id] : Math.round(gain[id])}%</i>` : pd.nk && pd.nk[id] ? tt('ui/menu.230') : ''}${e ? `<b class="ivn">+${e}</b>` : ''}${lv ? `<em class="ivl">Lv${lv}</em>` : ''}</button>`; }
+      h += `<button class="invc r${rar}${w ? ' eq' : ''}${id === S.sel ? ' sel' : ''}${!w && e && isUp(gain[id]) ? ' upn' : ''}" data-m="invsel" data-v="${id}" title="${it.name}"><img src="${itemURL(id)}" alt=""><small class="r${rar}">${it.name}</small>${w ? tt('ui/menu.229') : isUp(gain[id]) ? `<i class="ivu">▲${gain[id] < 10 ? gain[id] : Math.round(gain[id])}%</i>` : pd.nk && pd.nk[id] ? tt('ui/menu.230') : ''}${e ? `<b class="ivn">+${e}</b>` : ''}${lv ? `<em class="ivl">Lv${lv}</em>` : ''}</button>`; }
     if (i === rowEnd) h += invDetHtml(pd, S.sel, worn); // 누른 칸이 있는 줄 바로 아래에 상세
   }
   if (bori && !list.length) h += `<div class="invnone">${tt('ui/menu.71')}</div>`;

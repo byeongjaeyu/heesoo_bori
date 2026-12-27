@@ -1011,5 +1011,9 @@
  "features/notes.329": "Power now counts your skills",
  "features/notes.330": "It includes skill power, skill upgrades, crit damage and boss damage, so everyone's Power number goes up",
  "features/notes.331": "Boss Tower progress no longer rolls back",
- "features/notes.332": "Climb as fast as you like and it stays saved. From floor 200, bosses get tougher every floor. World Boss damage is now recorded in full"
+ "features/notes.332": "Climb as fast as you like and it stays saved. From floor 200, bosses get tougher every floor. World Boss damage is now recorded in full",
+ "features/notes.333": "Transcendent and Immortal gear got stronger",
+ "features/notes.334": "Aurora gear had fallen behind late-chapter Mythics, so it got a big boost. In the same slot, Transcendent now beats every Mythic, and Immortal beats every Transcendent. It applies to gear you already own",
+ "features/notes.335": "Boss Tower now covers all 10 chapters",
+ "features/notes.336": "It used to loop back after the ballpark bosses. Now 41 bosses from Chapters 1 to 10 appear in order"
 }

@@ -483,10 +483,10 @@ regChapter({
 const COPY10 = { dev: 'keycap', career: 'card', cheer: 'baseball', bride: 'heart', fish: 'water', mind: 'star10' };
 /** 내 기술 이름 그대로 */
 const skName10 = id => { const F = jobForm(G.pd, id); return (F && F.name) || SKILLS[id].name; };
-/** 체력이 절반 되면 보정 희수로. 절반 아래로는 변하기 전까지 안 깎임(한 방에 2단계를 건너뛰지 않게), 내 필살기가 끝난 뒤에 */
+/** 체력이 절반 되면 보정 희수로. 절반 아래로는 변하기 전까지 안 깎임(한 방에 2단계를 건너뛰지 않게), 내 필살기가 끝난 뒤에. 보스 타워(90초)에선 이야기 없이 바로 */
 function half10(e) {
   if (e.form10) return false; e.hpMin = e.maxHp * 0.5; if (e.hp > e.hpMin || G.ult || G.state !== 'play') return false;
-  const C = G.pd.ch10, first = C && !(C.seen && C.seen.fake); e.hpMin = 0; fake10Start(e, first); if (!first) return true;
+  const C = G.pd.ch10, first = C && !G.tower && !(C.seen && C.seen.fake); e.hpMin = 0; fake10Start(e, first); if (!first) return true;
   C.seen = C.seen || {}; C.seen.fake = 1; saveGame();
   playCut(CH10_FAKE, () => { G.state = 'play'; showHUD(true); playBgm('boss'); G.P.inv = Math.max(G.P.inv, 1.8); e.talk10 = 0; e.st = 'roam'; e.stT = 1.6; G.fx.push({ k: 'snap10', t: 0, dur: 0.6 }); G.shake = 6; banner(tt('chapters/ch10.233'), tt('chapters/ch10.196'), 'boss'); sfx('boss'); });
   return true;

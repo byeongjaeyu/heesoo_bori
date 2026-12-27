@@ -7,7 +7,7 @@ test('업데이트 소식: 안 본 업데이트가 있으면 로비에서 한 �
   await page.reload();
   await expect(page.locator('#notes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#notesBody')).toContainText('새 장비로 바꾸면 세질지 바로 보여요'); await expect(page.locator('#notesBody')).toContainText('전투력에 스킬도 들어가요');
-  await expect(page.locator('#notesBody')).toContainText('친구를 길드에 초대할 수 있어요');
+  await expect(page.locator('#notesBody')).toContainText('초월과 불멸 장비가 더 세졌어요'); await expect(page.locator('#notesBody')).toContainText('보스 타워에 10장까지 다 나와요');
   const gap = await page.evaluate(() => { const b = document.querySelector('.notesbox').getBoundingClientRect(), h = document.querySelector('.notesbox .mhead').getBoundingClientRect(), c = document.querySelector('.ntv').getBoundingClientRect(); return [c.top - h.bottom, c.left - b.left, b.right - c.right]; });
   expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
   await page.screenshot({ path: 'test-results/shots/notes.png' });
