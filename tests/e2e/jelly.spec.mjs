@@ -64,3 +64,16 @@ test('보조배터리: 쓰러진 자리에서 바로 — 골드·보스 체력 �
   // 젤리도 배터리도 없으면 버튼 없음
   await page.evaluate(() => { G.auto = false; G.pd.boost = {}; window.__wallet = { paid: 0, free: 0 }; return jellyLoad(); }); await die(); await expect(page.locator('#death')).toBeVisible(); await expect(page.locator('#batBtn')).toBeHidden();
 });
+
+test('뉴비 패키지 젤리: 받으면 지갑에 1,000개(한 번만) · 못 받았으면 남겨 뒀다가 다시 · 여백', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 }); await withSave(page, URL_MAIN, { lv: 5, stones: 0 }); await page.evaluate(MOCK_SB); await page.evaluate(() => { window.__pjLost = 1; });
+  await page.click('#tPack'); await expect(page.locator('#packBody')).toContainText('1,000개'); await expect(page.locator('#packBody .rwc')).toHaveCount(5);
+  const g = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), b = r('#pack .dbox'), c = [...document.querySelectorAll('#packBody .rwc')].map(e => e.getBoundingClientRect()); return [Math.min(...c.map(x => x.left)) - b.left, b.right - Math.max(...c.map(x => x.right)), r('#packGo').bottom <= innerHeight]; });
+  expect(g[0]).toBeGreaterThanOrEqual(10); expect(g[1]).toBeGreaterThanOrEqual(10); expect(g[2]).toBe(true); await page.waitForTimeout(900); await page.screenshot({ path: 'test-results/shots/pack-jelly.png' });
+  // 서버에 못 붙음 → 나머지는 바로 받고, 젤리는 다음에
+  await page.click('#packGo'); await expect(page.locator('#toasts')).toContainText('젤리는 인터넷이 연결되면'); expect(await page.evaluate(() => { const p = JSON.parse(localStorage.getItem(SAVEKEY)); return [p.stones, p.pack.jw, jellyN()]; })).toEqual([300, 1, 0]);
+  await page.waitForTimeout(900); await page.screenshot({ path: 'test-results/shots/pack-jelly-got.png' }); await page.click('#packOk');
+  // 다음에 켤 때 (packBoot 가 부르는 것과 같은 함수)
+  expect(await page.evaluate(async () => { window.__pjLost = 0; return [await packJelly(), await packJelly(), jellyN(), JSON.parse(localStorage.getItem(SAVEKEY)).pack.jw, __wallet.free]; })).toEqual([true, false, 1000, undefined, 1000]);
+  await expect(page.locator('#tJel')).toContainText('1,000'); await page.screenshot({ path: 'test-results/shots/pack-jelly-lobby.png' });
+});

@@ -35,7 +35,8 @@ create or replace function public.hb_jelly_mine() returns jsonb language sql sta
     'used', exists (select 1 from hb_wallet_log l where l.user_id = auth.uid())) end from hb_wallet w where w.user_id = auth.uid();
 $$;
 revoke all on function public.hb_jelly_mine() from public, anon; grant execute on function public.hb_jelly_mine() to authenticated;
--- hb_jelly_buy 는 supabase/gen/functions.sql 로 만든 뒤:
+-- hb_jelly_buy · hb_pack_jelly(뉴비 패키지 젤리, 12/27) 는 supabase/gen/functions.sql 로 만든 뒤:
+--   revoke all on function public.hb_pack_jelly() from public, anon; grant execute on function public.hb_pack_jelly() to authenticated;
 --   revoke all on function public.hb_jelly_buy(text, text) from public, anon; grant execute on function public.hb_jelly_buy(text, text) to authenticated;
 
 -- 같이 바뀐 함수: hb_pay_settle(supabase/pay.sql — 젤리는 지갑으로) · hb_coupon_use/kinds/sum/make(supabase/coupon.sql) · hb_use_transfer_code(아래 — 기기 옮길 때 지갑·주문도) · hb_save_push(틀 — 부스터 개수·젤리 옷 검사)
@@ -77,6 +78,11 @@ begin
   end if;
 
   update hb_grants set user_id = me where user_id = v_from and (claimed_at is null or kind like 'cos\_%'); -- 산 옷 기록은 받은 뒤에도 따라감(다시 사지 않게)
+  -- 뉴비 패키지 젤리(12/27)는 한 사람에 한 번: 두 계정 다 받았으면 새 기기 쪽 것을 뺌 (새로 시작 → 받기 → 옮기기를 되풀이해서 젤리를 늘리지 못하게)
+  if exists (select 1 from hb_wallet_log l where l.user_id = v_from and l.kind = 'gift' and l.ref = '뉴비 패키지') then
+    update hb_wallet w set free = greatest(0, w.free - l.free) from hb_wallet_log l where w.user_id = me and l.user_id = me and l.kind = 'gift' and l.ref = '뉴비 패키지';
+    delete from hb_wallet_log l where l.user_id = me and l.kind = 'gift' and l.ref = '뉴비 패키지';
+  end if;
   -- 젤리 지갑: 두 지갑을 더함 (잔액이 사라지지 않게)
   insert into hb_wallet (user_id, paid, free) select me, w.paid, w.free from hb_wallet w where w.user_id = v_from
     on conflict (user_id) do update set paid = hb_wallet.paid + excluded.paid, free = hb_wallet.free + excluded.free, updated_at = now();

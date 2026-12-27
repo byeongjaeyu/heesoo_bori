@@ -10,6 +10,7 @@ select x.name from (values
   ('hb_auc_npc_tick', 'e71bbcd1576a4a6a65b9034c7d9fda20'),
   ('hb_borrow_friend', '00d86241bf01e7f064e68c4b2c455ada'),
   ('hb_jelly_buy', '1097cb878168838bead057adf21e90be'),
+  ('hb_pack_jelly', '6de4e7d1295ce21f9486f6f76bd3d312'),
   ('hb_pay_order', 'b277b5d7ee91f4e22b8159365315636c'),
   ('hb_power', '0396c5729699d9d0ece60f117fbcdfe2'),
   ('hb_pvp_finish', 'daf57fde08320155223bde285fbf7869'),

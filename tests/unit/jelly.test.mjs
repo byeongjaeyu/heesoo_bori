@@ -37,6 +37,11 @@ describe('젤리 상점 물건표 (RULES.jelly)', () => {
   });
 });
 
+test('뉴비 패키지 젤리: 한 계정에 한 번 · 실결제가 열리면 안 줌 · 기기 옮길 때 두 번 안 더함', () => {
+  expect(g.RULES.jelly.pack).toBe(1000); const f = read('supabase/fn/hb_pack_jelly.sql'), t = read('supabase/jelly.sql'); expect(f).toMatch(/\{\{pay\.mode\}\} = 'live'/); expect(f).toContain("l.ref = '뉴비 패키지'");
+  expect(t.indexOf("l.user_id = v_from and l.kind = 'gift' and l.ref = '뉴비 패키지'")).toBeGreaterThan(0); expect(t.indexOf("l.user_id = v_from and l.kind = 'gift'")).toBeLessThan(t.indexOf('젤리 지갑: 두 지갑을 더함'));
+});
+
 describe('부스터 · 보조배터리', () => {
   test('1시간씩 이어 붙고, 사냥하는 동안만 줄어듦 (광장·대결·산책에선 그대로)', () => {
     const pd = fresh(); expect(g.boostUse(pd, 'x')).toBe(false); g.boostGive(pd, 'bxp', 2); g.boostGive(pd, 'bgold', 1); g.boostGive(pd, 'bat', 3); expect(g.boostGive(pd, 'nope', 3)).toBe(false);

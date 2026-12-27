@@ -1,5 +1,5 @@
 // ===================== 뉴비 패키지 (베타 기간 무료) =====================
-// 처음 본 순간부터 24시간 동안만 받을 수 있음. 시간이 지나도 의미가 남는 것: 자동사냥 시간·강화석·한정 헤어·한정 칭호
+// 처음 본 순간부터 24시간 동안만 받을 수 있음. 시간이 지나도 의미가 남는 것: 자동사냥 시간·강화석·한정 헤어·한정 칭호 + 젤리(12/27, 무료인 동안만)
 
 
 
@@ -18,6 +18,11 @@ import { PXI, rewardCards } from '../net/rank.js';
 import { achTag } from './achv.js';
 import { tt } from '../sys/i18n.js';
 import { payBuy, payLive, payPriceHtml } from './pay.js';
+import { RULES } from '../core/rules.js';
+import { jellyLoad } from './jelly.js';
+import { rpcSafe, sbInit } from '../net/pvp.js';
+import { cloudSync } from '../net/cloud.js';
+import { toast } from '../ui/dialog.js';
 
 const PACK_MS = 24 * 3600 * 1000, PACK = { auto: 3 * 3600, stones: 300, hair: 'lavender', title: 'beta', price: '₩1,000' };
 ICONS.gift = ['..KK...KK..', '.KQQK.KQQK.', '.KQQQKQQQK.', 'KKKKKKKKKKK', 'KQQQQRQQQQK', 'KKKKKRKKKKK', '.KQQQRQQQK.', '.KQQQRQQQK.', '.KQQQRQQQK.', '.KKKKKKKKK.'];
@@ -34,7 +39,7 @@ export function packSeen(saved) {
 export function packTileHtml(pd) { const ms = packLeft(pd); if (ms <= 0) return pack2TileHtml(pd); return ms > 0 ? tt('features/pack.1', { v1: `<img src="${iconURL('px_gift', ICONS.gift)}" alt="">`, v2: packLeftTxt(ms) }) : ''; }
 function packItemsHtml() {
   const hr = HAIRS.find(h => h.k === PACK.hair);
-  return rewardCards([{ kind: 'auto', amount: PACK.auto }, { kind: 'stones', amount: PACK.stones }], true)
+  return rewardCards([{ kind: 'auto', amount: PACK.auto }, { kind: 'stones', amount: PACK.stones }, { kind: 'jelly', amount: payLive() ? 0 : RULES.jelly.pack }], true)
     + tt('features/pack.2', { h: hr.h, H: hr.H, name: hr.name })
     + tt('features/pack.3', { v1: achTag(PACK.title) });
 }
@@ -52,8 +57,21 @@ function packGive(pd) {
 }
 function packClaim() {
   const pd = loadGame(); if (!pd || packLeft(pd) <= 0) { $('#pack').hidden = true; showTitle(); return; }
-  packGive(pd); G.pd = pd; saveGame(); sfx('lvl');
+  packGive(pd); pd.pack.jw = 1; G.pd = pd; saveGame(); sfx('lvl');
   $('#packBody').innerHTML = tt('features/pack.6', { v1: PXI('gift'), v2: packItemsHtml() }); $('#packF').hidden = false;
+  packJelly().then(ok => { if (!ok) toast(tt('features/pack.13'), 'warn'); });
+}
+let pjBusy = false;
+/** 뉴비 패키지 젤리 (12/27, 베타 기간 무료): 젤리는 서버 지갑에만 있어서 세이브를 올린 뒤 따로 받음(hb_pack_jelly, 한 계정에 한 번). 못 받았으면 pd.pack.jw 가 남아서 다음에 켤 때 다시 */
+export async function packJelly() {
+  const need = () => { const pd = G.pd || loadGame(); return pd && pd.pack && pd.pack.jw ? pd : null; };
+  if (FORCE_EASY || pjBusy || !need()) return false; pjBusy = true;
+  try {
+    await sbInit(); await cloudSync(true); const { data } = await rpcSafe('hb_pack_jelly', {});
+    if (!data || (!data.ok && data.why !== 'closed')) return false;
+    const pd = need(); if (pd) { pd.pack = Object.assign({}, pd.pack); delete pd.pack.jw; localStorage.setItem(SAVEKEY, JSON.stringify(pd)); }
+    await jellyLoad(); return !!data.ok;
+  } catch (e) { return false; } finally { pjBusy = false; }
 }
 /** 결제로 산 패키지 넣기 (선물 kind 'pack1'·'pack2', net/rank.js claimGifts) — 1 = 뉴비 · 2 = 성장. 무료로 이미 받았어도 산 만큼 줌 */
 export function packGrant(pd, n) {
@@ -63,6 +81,7 @@ export function packGrant(pd, n) {
 export function packBoot() {
   if (FORCE_EASY) return;
   $('#packX').onclick = $('#packOk').onclick = () => { $('#pack').hidden = true; showTitle(); };
+  setTimeout(packJelly, 2500); // 지난번에 못 받은 젤리
   setInterval(() => { try { const b = $('#tPack'); if (b && G.state === 'title' && TITLE_PD) { const ms = packLeft(TITLE_PD); if (ms <= 0) b.remove(); else b.querySelector('.tpt').textContent = packLeftTxt(ms); } } catch (e) { } }, 30000);
 }
 

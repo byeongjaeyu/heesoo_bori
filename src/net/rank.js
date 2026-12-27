@@ -218,7 +218,7 @@ export const fmtGold = n => n < 10000 ? n.toLocaleString() : LANG === 'ko' ? (n 
 const fmtAuto = s => s >= 3600 ? tt('net/rank.23', { v1: Math.round(s / 360) / 10 }) : tt('net/rank.24', { v1: Math.round(s / 60) });
 /** 보상 아이콘 카드 HTML. items: [{kind:'stones'|'gold'|'auto', amount}] */
 export function rewardCards(items, big) {
-  const def = { stones: ['stone', tt('net/rank.35'), n => n + tt('net/rank.36')], gold: ['gcoin', tt('net/rank.37'), n => fmtGold(n) + 'G'], auto: ['alarm', tt('net/rank.38'), fmtAuto], xp: ['bolt', tt('net/rank.39'), n => fmtGold(n)] };
+  const def = { stones: ['stone', tt('net/rank.35'), n => n + tt('net/rank.36')], gold: ['gcoin', tt('net/rank.37'), n => fmtGold(n) + 'G'], auto: ['alarm', tt('net/rank.38'), fmtAuto], xp: ['bolt', tt('net/rank.39'), n => fmtGold(n)], jelly: ['jelly', tt('net/rank.71'), n => n + tt('net/rank.36')] };
   return `<div class="rwcs${big ? ' big' : ''}">` + items.filter(it => def[it.kind] && it.amount > 0).map((it, i) => { const [ic, nm, f] = def[it.kind];
     return `<div class="rwc" style="animation-delay:${i * 0.12}s"><img src="${iconURL('i_' + ic, ICONS[ic])}"><b>${f(Number(it.amount))}</b><small>${nm}</small></div>`; }).join('') + '</div>';
 }

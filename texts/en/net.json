@@ -467,6 +467,7 @@
  "net/rank.67": "Power Bank",
  "net/rank.68": "{lead} {v1} ×{n}",
  "net/rank.69": "<p class=\"rkhint\">Tap a Heesu to see their gear, skills and records</p><div class=\"rpodium\">{v1}</div>{list}",
+ "net/rank.71": "Jelly",
  "net/trade.1": "That's more than you have",
  "net/trade.2": "You can't deposit gear you're wearing",
  "net/trade.3": "This gear isn't registered on the server yet. Please try again shortly",

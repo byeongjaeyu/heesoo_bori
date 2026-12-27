@@ -74,7 +74,7 @@ interface SaveData {
   /** 화면 꺼질 때 자동사냥 중이었음 — 돌아오면 그동안 몫 (12/1, features/idle.js) */
   autoAway?: { t: number; kph: number; z: number; h?: number };
   /** 뉴비 패키지: 처음 본 시각·받은 시각 */
-  pack?: { seen?: number; got?: number };
+  pack?: { seen?: number; got?: number; jw?: number };
   /** 성장 패키지(뉴비 세트 2) */
   pack2?: { seen?: number; got?: number };
   /** 회차 보상: 받은 이정표(회차 → 받은 시각), 마지막으로 알린 총 회차 */
