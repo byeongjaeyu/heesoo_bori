@@ -106,7 +106,7 @@
  "ui/hud.18": "{name} {v1}s",
  "ui/hud.19": "Learn",
  "ui/hud.20": "Tmrw",
- "ui/hud.21": "Friend",
+ "ui/hud.21": "Call",
  "ui/hud.22": "∞",
  "ui/hud.24": "{v1}s left",
  "ui/hud.25": "0k",
@@ -537,5 +537,6 @@
  "ui/townmap.2": "You are here",
  "ui/townmap.3": "Map",
  "ui/townmap.4": "Close",
- "ui/townmap.5": "<u class=\"tmwk\">This week ×2</u>"
+ "ui/townmap.5": "<u class=\"tmwk\">This week ×2</u>",
+ "ui/lobby.142": "Friends"
 }

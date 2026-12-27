@@ -215,7 +215,7 @@ CREATE OR REPLACE FUNCTION public.hb_borrow_friend(p_friend uuid)
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare me uuid := auth.uid(); today text := to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD'); f record; mynick text; lent int;
+declare me uuid := auth.uid(); today text := to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD'); f record; mynick text; lent int; fl int := 0;
 begin
   if me is null then raise exception 'not signed in'; end if;
   select nickname into mynick from hb_fighters where user_id = me;
@@ -229,7 +229,244 @@ begin
   if lent <= 10 then
     insert into hb_grants(user_id, kind, amount, note) values (p_friend, 'stones', 3, mynick || '님이 내 희수를 데려갔어요');
   end if;
-  return jsonb_build_object('ok', true, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power);
+  -- 진짜 친구면 우정이 오르고(하트 3개) 우정 레벨만큼 더 세게 싸움 (게임 core/friend.js buddyMulOf)
+  if public.hb_friend_is(me, p_friend) then
+    perform public.hb_friend_gain(me, p_friend, 3);
+    fl := public.hb_friend_lv(public.hb_friend_pts(me, p_friend));
+  end if;
+  return jsonb_build_object('ok', true, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power, 'fl', fl);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_act(p_act text, p_user uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid();
+begin
+  if u is null then return jsonb_build_object('ok', false, 'reason', 'auth'); end if;
+  if p_act = 'cancel' then delete from public.hb_friend_asks k where k.user_id = u and k.to_id = p_user and k.no_at is null; return jsonb_build_object('ok', true); end if;
+  if p_act in ('yes', 'no') then
+    if not exists (select 1 from public.hb_friend_asks k where k.user_id = p_user and k.to_id = u and k.no_at is null) then return jsonb_build_object('ok', false, 'reason', 'gone'); end if;
+    if p_act = 'no' then update public.hb_friend_asks k set no_at = now() where k.user_id = p_user and k.to_id = u; return jsonb_build_object('ok', true); end if;
+    if public.hb_friend_n(u) >= 30 then return jsonb_build_object('ok', false, 'reason', 'max'); end if;
+    if public.hb_friend_n(p_user) >= 30 then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
+    perform public.hb_friend_add(u, p_user);
+    return jsonb_build_object('ok', true);
+  end if;
+  if p_act = 'cut' then
+    update public.hb_friends f set off = true where (f.user_id = u and f.friend_id = p_user) or (f.user_id = p_user and f.friend_id = u);
+    delete from public.hb_friend_msgs m where (m.from_id = u and m.to_id = p_user) or (m.from_id = p_user and m.to_id = u);
+    return jsonb_build_object('ok', true);
+  end if;
+  return jsonb_build_object('ok', false, 'reason', 'none');
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_add(p_me uuid, p_other uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+begin
+  -- 끊었다 다시 맺으면 우정은 그대로 (줄을 지우지 않음 — 지우면 하루 한 번 하트를 되풀이할 수 있음)
+  insert into public.hb_friends (user_id, friend_id) values (p_me, p_other), (p_other, p_me) on conflict (user_id, friend_id) do update set off = false, at = now();
+  delete from public.hb_friend_asks k where (k.user_id = p_me and k.to_id = p_other) or (k.user_id = p_other and k.to_id = p_me);
+  perform public.hb_friend_msg(p_me, p_other, 'add', null);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_ask(p_user uuid DEFAULT NULL::uuid, p_nick text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); t uuid; nm text;
+begin
+  if u is null then return jsonb_build_object('ok', false, 'reason', 'auth'); end if;
+  if not public.hb_auc_ok(u) then return jsonb_build_object('ok', false, 'reason', 'nick'); end if;
+  select f.user_id, f.nickname into t, nm from public.hb_fighters f where not coalesce(f.hidden, false) and case when p_user is not null then f.user_id = p_user else lower(f.nickname) = lower(trim(coalesce(p_nick, ''))) end limit 1;
+  if t is null then return jsonb_build_object('ok', false, 'reason', 'none'); end if;
+  if t = u then return jsonb_build_object('ok', false, 'reason', 'self'); end if;
+  if public.hb_friend_is(u, t) then return jsonb_build_object('ok', false, 'reason', 'in'); end if;
+  if public.hb_friend_n(u) >= 30 then return jsonb_build_object('ok', false, 'reason', 'max'); end if;
+  if public.hb_friend_n(t) >= 30 then return jsonb_build_object('ok', false, 'reason', 'full'); end if;
+  -- 그쪽이 먼저 신청해 뒀으면 바로 친구
+  if exists (select 1 from public.hb_friend_asks k where k.user_id = t and k.to_id = u) then
+    perform public.hb_friend_add(u, t);
+    return jsonb_build_object('ok', true, 'friend', true, 'user_id', t, 'nickname', nm);
+  end if;
+  if (select count(*) from public.hb_friend_asks k where k.user_id = u and k.no_at is null) >= 20 then return jsonb_build_object('ok', false, 'reason', 'asks'); end if;
+  insert into public.hb_friend_asks (user_id, to_id) values (u, t)
+    on conflict (user_id, to_id) do update set at = now(), no_at = null where hb_friend_asks.no_at is null or hb_friend_asks.no_at < now() - make_interval(days => 7);
+  if not found then return jsonb_build_object('ok', false, 'reason', 'cool'); end if;
+  return jsonb_build_object('ok', true, 'friend', false, 'user_id', t, 'nickname', nm);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_gain(p_me uuid, p_other uuid, p_n integer)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare x0 bigint; l1 int; g int[] := array[50, 100, 200, 400, 800];
+begin
+  perform 1 from public.hb_friends f where (f.user_id = p_me and f.friend_id = p_other) or (f.user_id = p_other and f.friend_id = p_me) order by f.user_id for update;
+  x0 := public.hb_friend_pts(p_me, p_other);
+  update public.hb_friends f set pts = f.pts + p_n where f.user_id = p_me and f.friend_id = p_other and not f.off;
+  if not found then return 0; end if;
+  l1 := public.hb_friend_lv(x0 + p_n);
+  if l1 <= public.hb_friend_lv(x0) then return 0; end if;
+  -- 우정 레벨이 오르면 둘 다 선물
+  insert into public.hb_grants (user_id, kind, amount, note) values (p_me, 'stones', g[l1], '우정 선물'), (p_other, 'stones', g[l1], '우정 선물');
+  perform public.hb_friend_msg(p_me, p_other, 'lv', l1::text);
+  return l1;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_heart(p_user uuid DEFAULT NULL::uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); nk text; ids uuid[]; t uuid; l int; ups jsonb := '[]'::jsonb; td date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if u is null then return jsonb_build_object('ok', false, 'reason', 'auth'); end if;
+  select f.nickname into nk from public.hb_fighters f where f.user_id = u and not coalesce(f.hidden, false);
+  if nk is null then return jsonb_build_object('ok', false, 'reason', 'nick'); end if;
+  -- 친구마다 하루 한 번 (p_user 가 없으면 모두에게)
+  with q as (update public.hb_friends f set heart_day = td where f.user_id = u and not f.off and (p_user is null or f.friend_id = p_user) and f.heart_day is distinct from td returning f.friend_id)
+    select array_agg(q.friend_id) into ids from q;
+  if ids is null then return jsonb_build_object('ok', false, 'reason', 'done'); end if;
+  foreach t in array ids loop
+    insert into public.hb_grants (user_id, kind, amount, note) values (t, 'stones', 10, '하트 · ' || nk);
+    l := public.hb_friend_gain(u, t, 1);
+    if l > 0 then ups := ups || jsonb_build_object('user_id', t, 'l', l); end if;
+  end loop;
+  return jsonb_build_object('ok', true, 'n', cardinality(ids), 'ups', ups);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_here(p_place text DEFAULT NULL::text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+begin
+  if auth.uid() is null then return; end if;
+  -- 광장(마을)에 있는 동안 1분마다, 나갈 때는 null
+  insert into public.hb_friend_here (user_id, place, at) values (auth.uid(), case when p_place ~ '^[a-z]{2,8}$' then p_place end, now()) on conflict (user_id) do update set place = excluded.place, at = excluded.at;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_info(p_full boolean DEFAULT true)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); td date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if u is null then return jsonb_build_object('ok', false, 'reason', 'auth'); end if;
+  if not public.hb_auc_ok(u) then return jsonb_build_object('ok', true, 'nick', false); end if;
+  return jsonb_build_object('ok', true, 'nick', true,
+    'list', (select coalesce(jsonb_agg(jsonb_build_object('user_id', f.friend_id, 'nickname', p.nickname, 'pts', f.pts + coalesce(b.pts, 0), 'sent', coalesce(f.heart_day = td, false), 'got', coalesce(b.heart_day = td, false),
+        'new', (select count(*) from public.hb_friend_msgs m where m.from_id = f.friend_id and m.to_id = u and m.id > f.seen and m.kind in ('chat', 'add')),
+        'on', greatest(s.updated_at, h.at), 'place', case when h.at > now() - interval '150 seconds' then h.place end)
+        || case when p_full then jsonb_build_object('snap', p.snap, 'power', p.power, 'rating', p.rating, 'wins', p.wins, 'losses', p.losses, 'guild', p.guild) else '{}'::jsonb end order by greatest(s.updated_at, h.at) desc nulls last), '[]'::jsonb)
+      from public.hb_friends f join public.hb_fighters p on p.user_id = f.friend_id and not coalesce(p.hidden, false) left join public.hb_friends b on b.user_id = f.friend_id and b.friend_id = f.user_id
+        left join public.hb_saves s on s.user_id = f.friend_id left join public.hb_friend_here h on h.user_id = f.friend_id where f.user_id = u and not f.off),
+    'asks', (select coalesce(jsonb_agg(jsonb_build_object('user_id', p.user_id, 'nickname', p.nickname, 'at', k.at)
+        || case when p_full then jsonb_build_object('snap', p.snap, 'power', p.power, 'rating', p.rating, 'wins', p.wins, 'losses', p.losses, 'guild', p.guild) else '{}'::jsonb end order by k.at), '[]'::jsonb)
+      from public.hb_friend_asks k join public.hb_fighters p on p.user_id = k.user_id and not coalesce(p.hidden, false) where k.to_id = u and k.no_at is null),
+    -- 내가 보낸 신청
+    'out', case when p_full then (select coalesce(jsonb_agg(jsonb_build_object('user_id', p.user_id, 'nickname', p.nickname, 'snap', p.snap, 'power', p.power, 'rating', p.rating, 'wins', p.wins, 'losses', p.losses, 'guild', p.guild) order by k.at desc), '[]'::jsonb)
+      from public.hb_friend_asks k join public.hb_fighters p on p.user_id = k.to_id where k.user_id = u and k.no_at is null) end,
+    -- 추천: 요즘 하는 희수 (같은 길드원 먼저)
+    'rec', case when p_full then (select coalesce(jsonb_agg(jsonb_build_object('user_id', q.user_id, 'nickname', q.nickname, 'snap', q.snap, 'power', q.power, 'rating', q.rating, 'wins', q.wins, 'losses', q.losses, 'guild', q.guild, 'on', q.son) order by q.gm desc, q.son desc), '[]'::jsonb)
+      from (select p.*, s.updated_at as son, exists (select 1 from public.hb_guild_members a join public.hb_guild_members c on c.guild_id = a.guild_id where a.user_id = u and c.user_id = p.user_id) as gm
+        from public.hb_fighters p join public.hb_saves s on s.user_id = p.user_id
+        where p.user_id <> u and p.played and not coalesce(p.hidden, false) and s.updated_at > now() - interval '30 days' and not public.hb_friend_is(u, p.user_id)
+          and not exists (select 1 from public.hb_friend_asks k where (k.user_id = u and k.to_id = p.user_id) or (k.user_id = p.user_id and k.to_id = u))
+        order by gm desc, s.updated_at desc limit 10) q) end);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_is(a uuid, b uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select exists (select 1 from public.hb_friends f where f.user_id = a and f.friend_id = b and not f.off) $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_lv(x bigint)
+ RETURNS integer
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select count(*)::int from unnest(array[5, 20, 50, 100, 200]) q(n) where x >= q.n $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_msg(p_from uuid, p_to uuid, p_kind text, p_body text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+begin
+  insert into public.hb_friend_msgs (from_id, to_id, kind, body) values (p_from, p_to, p_kind, p_body);
+  delete from public.hb_friend_msgs x where least(x.from_id, x.to_id) = least(p_from, p_to) and greatest(x.from_id, x.to_id) = greatest(p_from, p_to)
+    and x.id <= (select q.id from public.hb_friend_msgs q where least(q.from_id, q.to_id) = least(p_from, p_to) and greatest(q.from_id, q.to_id) = greatest(p_from, p_to) order by q.id desc offset 100 limit 1);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_n(u uuid)
+ RETURNS integer
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select count(*)::int from public.hb_friends f where f.user_id = u and not f.off $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_pts(a uuid, b uuid)
+ RETURNS bigint
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select coalesce(sum(f.pts), 0)::bigint from public.hb_friends f where (f.user_id = a and f.friend_id = b) or (f.user_id = b and f.friend_id = a) $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_say(p_user uuid, p_body text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); t text := left(trim(regexp_replace(coalesce(p_body, ''), '[[:cntrl:]]', ' ', 'g')), 100);
+begin
+  if u is null or not public.hb_friend_is(u, p_user) then return jsonb_build_object('ok', false, 'reason', 'off'); end if;
+  if not public.hb_plaza_ok() then return jsonb_build_object('ok', false, 'reason', 'ban'); end if;
+  if t = '' then return jsonb_build_object('ok', false, 'reason', 'len'); end if;
+  if exists (select 1 from public.hb_friend_msgs x where x.from_id = u and x.kind = 'chat' and x.at > now() - interval '1 second')
+    or (select count(*) from public.hb_friend_msgs x where x.from_id = u and x.kind = 'chat' and x.at > now() - interval '1 minute') >= 20 then return jsonb_build_object('ok', false, 'reason', 'fast'); end if;
+  perform public.hb_friend_msg(u, p_user, 'chat', public.hb_guild_clean(t, 100));
+  return jsonb_build_object('ok', true);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_friend_talk(p_user uuid, p_after bigint DEFAULT 0)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); r jsonb; mx bigint; td date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if u is null or not public.hb_friend_is(u, p_user) then return jsonb_build_object('ok', false, 'reason', 'off'); end if;
+  select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'u', q.from_id, 'k', q.kind, 'b', q.body, 'at', q.at) order by q.id), '[]'::jsonb), max(q.id) into r, mx
+    from (select * from public.hb_friend_msgs x where ((x.from_id = u and x.to_id = p_user) or (x.from_id = p_user and x.to_id = u)) and x.id > coalesce(p_after, 0) order by x.id desc limit 100) q;
+  if mx is not null then update public.hb_friends f set seen = greatest(f.seen, mx) where f.user_id = u and f.friend_id = p_user; end if;
+  return jsonb_build_object('ok', true, 'list', r, 'pts', public.hb_friend_pts(u, p_user), 'got', exists (select 1 from public.hb_friends f where f.user_id = p_user and f.friend_id = u and f.heart_day = td),
+    'on', greatest((select s.updated_at from public.hb_saves s where s.user_id = p_user), (select h.at from public.hb_friend_here h where h.user_id = p_user)),
+    'place', (select h.place from public.hb_friend_here h where h.user_id = p_user and h.at > now() - interval '150 seconds'));
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.hb_guild_act(p_act text, p_user uuid DEFAULT NULL::uuid, p_id bigint DEFAULT NULL::bigint)

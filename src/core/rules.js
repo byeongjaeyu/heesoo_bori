@@ -52,7 +52,10 @@ export const RULES = {
     box: [{ n: 10000, k: 'stones', v: 100 }, { n: 40000, k: 'bgold', v: 1 }, { n: 100000, k: 'stones', v: 400 }, { n: 200000, k: 'bxp', v: 1 }, { n: 350000, k: 'stones', v: 1200 }],
     mine: 500, cap: 200000, idle: 21, talk: 200,
   },
-  /** 친구 희수 데려가기: 빌려준 사람 강화석 (하루 perDay 번까지) (서버 hb_borrow_friend) */
+  /** 친구 (12/27, 게임 core/friend.js · 서버 hb_friend_*): max 친구 수 · asks 보내 둘 수 있는 신청 · cool 거절당한 신청을 다시 보낼 수 있는 날수
+   *  heart 하트를 받은 사람 강화석(하루 한 번씩) · lend 희수를 데려가면 오르는 하트 · xp 우정 레벨에 필요한 하트(둘이 보낸 것 합계) · gift 그 레벨이 되면 둘 다 받는 강화석 · talk 쪽지 보관 줄 수 · len 쪽지 글자 수 */
+  friend: { max: 30, asks: 20, cool: 7, heart: 10, lend: 3, xp: [5, 20, 50, 100, 200], gift: [50, 100, 200, 400, 800], talk: 100, len: 100 },
+  /** 동료 데려가기: 빌려준 사람 강화석 (하루 perDay 번까지) (서버 hb_borrow_friend) */
   buddy: { stones: 3, perDay: 10 },
   /** 경매장 (서버 hb_auc_min·hb_auc_list·hb_auc_close) */
   auc: { fee: 0.05, step: 0.05, minStart: 1000, maxPrice: 2000000000, maxOpen: 10, hours: [12, 24, 48],

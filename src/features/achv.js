@@ -70,6 +70,8 @@ const ACH = [
   { id: 'hd10', t: tt('features/achv.112'), d: tt('features/achv.113'), tier: 4, v: hardN, g: 10 },
   { id: 'wk10', t: tt('features/achv.85'), d: tt('features/achv.86'), tier: 2, v: pd => walkOf(pd).clr, g: 10 },
   { id: 'wk50', t: tt('features/achv.87'), d: tt('features/achv.88'), tier: 3, v: pd => walkOf(pd).clr, g: 50 },
+  { id: 'fr1', t: tt('features/achv.114'), d: tt('features/achv.115'), tier: 1, v: pd => (pd.fr && pd.fr.n) || 0, g: 1 },
+  { id: 'fr5', t: tt('features/achv.116'), d: tt('features/achv.117'), tier: 4, v: pd => (pd.fr && pd.fr.l) || 0, g: 5 },
   // 한정 칭호 (가진 사람만 목록에 보임, 업적 보상 없음)
   { id: 'beta', t: tt('features/achv.73'), d: tt('features/achv.74'), tier: 4, sp: 1, v: pd => pd.pack && pd.pack.got ? 1 : 0, g: 1 },
   // 쿠폰 한정 칭호 (12/23, 쿠폰 보상 { k: 'title', id })

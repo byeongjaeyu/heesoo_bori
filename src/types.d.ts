@@ -12,12 +12,14 @@ type AwakenStat = 'atk' | 'def' | 'hp' | 'mp' | 'crit' | 'skill' | 'bori';
 interface SaveData {
   /** 꾸미기 한 벌 옷: 희수(h)·보리(b)가 입은 옷 + 가진 옷 (core/costume.js) */
   cos?: { h?: string; b?: string; own?: Record<string, number> };
+  /** 친구 기록 사본 (업적용, net/friend.js friendSet): n 가장 많았던 친구 수 · l 가장 높았던 우정 레벨 */
+  fr?: { n: number; l: number };
   /** 내 길드 사본 (서버가 진짜, net/guild.js guildSet): i 번호 · n 이름 · e 문장 · c 색 · l 레벨 */
   gd?: { i: number; n: string; e: number; c: number; l: number };
   /** 헤어 색. 부위 칸은 예전 장비 겉모습(12/23부터 안 씀) */
   look?: Partial<Record<HeroSlot, ItemId>> & { hair?: string };
   /** 오늘 데려온 친구 희수 (day=todayKey, left=남은 초) */
-  buddy?: { day: string; uid: string; nick: string; snap: any; left: number };
+  buddy?: { day: string; uid: string; nick: string; snap: any; left: number; /** 데려올 때의 우정 레벨 (친구면 1~5) */ fl?: number };
   /** 넣은 쿠폰 { 코드: 받은 시각 } · 쿠폰으로 받은 헤어 */
   cpn?: Record<string, number>; hairs?: Record<string, number>;
   /** 몬스터 카드 (core/card.js): n 카드 수 · p 마지막 카드 뒤로 잡은 수 · pk 안 뜯은 팩 · ch 팩을 받은 장 · day/buy 오늘 산 팩 */

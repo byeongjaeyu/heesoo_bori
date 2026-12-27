@@ -18,6 +18,7 @@ import { achTag } from '../features/achv.js';
 import { PV, SB, esc, sbInit } from '../net/pvp.js';
 import { fighterURL } from '../net/rank.js';
 import { trTag } from '../features/trait.js';
+import { friendBtn, friendPeek } from '../net/friend.js';
 import { guildTagHtml } from '../draw/guildart.js';
 import { tt } from '../sys/i18n.js';
 
@@ -64,7 +65,7 @@ function hcRec(D, f) {
 function hcRender(f, st = '') {
   HCARD.row = f; const s = f.snap || {}, D = readDet(s), job = Object.prototype.hasOwnProperty.call(JOBS, s.job) ? s.job : null, mine = f.user_id === PV.uid, me = !mine && PV.me && PV.me.power, pw = Number(f.power) || 0;
   let h = `<div class="hcst" style="--jc:${job ? JOBS[job].color : '#d98ab4'}"><div class="hcpic"><img src="${fighterURL(s, 6)}" alt=""></div><div class="hcwho"><div class="hctags">${achTag(s.ttl)}${jobTag(job)}</div><b class="hcnm">${esc(f.nickname)}</b><span class="hclv">Lv.${D.lv}${D.aw ? ` <i>★${D.aw.toLocaleString()}</i>` : ''}</span>${guildTagHtml(f.guild, esc)}`
-    + (pw ? tt('ui/herocard.48', { v1: pw.toLocaleString(), v2: me ? tt('ui/herocard.31', { v1: pw > me ? 'up' : 'dn', v2: (Math.round(pw / me * 100) / 100).toLocaleString() }) : '' }) : '') + '</div></div>';
+    + (pw ? tt('ui/herocard.48', { v1: pw.toLocaleString(), v2: me ? tt('ui/herocard.31', { v1: pw > me ? 'up' : 'dn', v2: (Math.round(pw / me * 100) / 100).toLocaleString() }) : '' }) : '') + '</div></div>' + (mine ? '' : `<div id="hcFr" data-u="${esc(f.user_id)}">${friendBtn(f.user_id)}</div>`);
   if (st) h += `<p class="hcnote mid">${st === 'load' ? tt('ui/herocard.32') : tt('ui/herocard.33')}</p>`;
   else {
     const S = /** @type {[string, string][]} */ ([[tt('ui/herocard.34'), D.atk.toLocaleString()], [tt('ui/herocard.35'), D.hp.toLocaleString()], [tt('ui/herocard.36'), D.def.toLocaleString()], [tt('ui/herocard.37'), hcPct(D.crit)], [tt('ui/herocard.38'), hcPct(D.cd)], ...(D.bm > 1 ? [[tt('ui/herocard.39'), '+' + hcPct(D.bm - 1)]] : []), ...(D.skm > 1 ? [[tt('ui/herocard.40'), '+' + hcPct(D.skm - 1)]] : []), [tt('ui/herocard.41'), hcPct(D.spd)]]);
@@ -81,6 +82,7 @@ async function hcRankLoad(f) {
 export async function heroOpen(u) {
   const W = $('#hcard'), o = G.plaza && G.plaza.others[u], c = HCARD.rows[u]; if (!W || !u) return; HCARD.u = u; HCARD.sk = '';
   const seen = c || (o ? { user_id: u, nickname: o.nick, power: 0, snap: { ...o.snap, lv: o.lv, aw: o.aw, bori: false } } : null); if (!seen) return; sfx('select'); W.hidden = false; hcRender(seen, c ? '' : 'load'); $('#hcBody').scrollTop = 0;
+  friendPeek();
   try {
     await sbInit(); let f = c;
     if (!c || o) { const { data, error } = await SB.from('hb_fighters').select('user_id,nickname,snap,power,rating,wins,losses,guild').eq('user_id', u).maybeSingle(); if (error || !data) throw new Error('none'); if (HCARD.u !== u || W.hidden) return; f = HCARD.rows[u] = data; hcRender(f); }

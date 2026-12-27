@@ -84,6 +84,12 @@ begin
   update hb_guild_day set user_id = me where user_id = v_from; update hb_guild_claims set user_id = me where user_id = v_from; update hb_guild_msgs set user_id = me where user_id = v_from;
   perform hb_guild_tag(me);
 
+  -- 친구(12/27): 하던 희수의 친구·하트·쪽지를 그대로 (새 기기에서 잠깐 맺은 친구는 지움)
+  delete from hb_friends where user_id = me or friend_id = me; delete from hb_friend_asks where user_id = me or to_id = me; delete from hb_friend_msgs where from_id = me or to_id = me;
+  update hb_friends set user_id = me where user_id = v_from; update hb_friends set friend_id = me where friend_id = v_from;
+  update hb_friend_asks set user_id = me where user_id = v_from; update hb_friend_asks set to_id = me where to_id = v_from;
+  update hb_friend_msgs set from_id = me where from_id = v_from; update hb_friend_msgs set to_id = me where to_id = v_from;
+
   update hb_grants set user_id = me where user_id = v_from and (claimed_at is null or kind like 'cos\_%'); -- 산 옷 기록은 받은 뒤에도 따라감(다시 사지 않게)
   -- 뉴비 패키지 젤리(12/27)는 한 사람에 한 번: 두 계정 다 받았으면 새 기기 쪽 것을 뺌 (새로 시작 → 받기 → 옮기기를 되풀이해서 젤리를 늘리지 못하게)
   if exists (select 1 from hb_wallet_log l where l.user_id = v_from and l.kind = 'gift' and l.ref = '뉴비 패키지') then

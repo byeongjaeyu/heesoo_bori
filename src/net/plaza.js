@@ -64,6 +64,7 @@ import { tt } from '../sys/i18n.js';
 import { partyDrawLayer, partyGo, partyOverlay, partyQ, partyQClear, partyRender } from './party.js';
 import { BAD_WORDS } from '../core/rules.js';
 import { GCOL, guildRead } from '../core/guild.js';
+import { friendHere, friendLvOf, friendMark, friendPinged } from './friend.js';
 import { guildEmb } from '../draw/guildart.js';
 
 // 12/21 메시지 줄이기(무료 플랜 실시간 한도 초당 100개 — 보낸 것 + 받는 사람 수만큼 셈): 한 광장 30명 → 10명, 위치 0.33초 → 0.6초(받는 쪽은 부드럽게 따라감), 내 모습 다시 알림 20초 → 40초
@@ -140,6 +141,7 @@ function plazaJoin(no) {
     .on('broadcast', { event: 'mv' }, ({ payload }) => plazaMove(payload))
     .on('broadcast', { event: 'chat' }, ({ payload }) => plazaRecv(payload))
     .on('broadcast', { event: 'pgo' }, ({ payload }) => { if (G.plaza && G.plaza.ch === ch) partyGo(payload); }) // 파티 보스 출발 (net/party.js)
+    .on('broadcast', { event: 'fr' }, ({ payload }) => { if (payload && payload.to === PV.uid) friendPinged(); }) // 친구 신청·하트·쪽지를 보냈다는 귀띔 (net/friend.js)
     .subscribe(async (status) => {
       if (!G.plaza || G.plaza.ch !== ch) return;
       if (status === 'SUBSCRIBED') {
@@ -152,7 +154,7 @@ export function plazaLeave(silent) {
   const Z = G.plaza; if (!Z) return; G.plaza = null; partyQClear();
   try { if (Z.ch) { Z.ch.untrack().catch(() => { }); SB.removeChannel(Z.ch); } } catch (e) { }
   document.body.classList.remove('inPlaza'); $('#plazaUI').hidden = true; $('#plazaList').hidden = true; for (const id of ['momTalk', 'dadTalk', 'momq', 'dadq', 'doorGo', 'tmap']) { const el = $('#' + id); if (el) el.hidden = true; }
-  if (!silent) showTitle();
+  if (!silent) { friendHere(''); showTitle(); }
 }
 
 // ---------- 동기화 ----------
@@ -167,6 +169,8 @@ function plazaSync() {
   for (const key in Z.others) if (!seen[key]) delete Z.others[key];
   plazaPeopleBtn(); if (!$('#plazaList').hidden) plazaListRender(); partyRender();
 }
+/** 같은 광장에 있는 희수에게 귀띔: 친구 신청·하트·쪽지가 갔으니 확인해 보라고 (내용은 안 보냄) */
+export function plazaPing(u) { const Z = G.plaza; if (Z && Z.ok && Z.ch && Z.others[u]) Z.ch.send({ type: 'broadcast', event: 'fr', payload: { u: PV.uid, to: u } }).catch(() => { }); }
 /** 내 모습을 다시 알림 (파티 모집 시작·취소) */
 export function plazaRetrack() { const Z = G.plaza; if (Z && Z.ok && Z.ch) Z.ch.track(plazaMeta()).catch(() => { }); }
 function plazaMove(p) {
@@ -181,6 +185,7 @@ export function plazaUpdate(dt) {
     Z.sendT = PLAZA_SEND; Z.last = cur; const a = Math.atan2(P.fy || 0, P.fx || 0);
     Z.ch.send({ type: 'broadcast', event: 'mv', payload: { u: PV.uid, x: cur.x, y: cur.y, a } }).catch(() => { });
   }
+  if (Z.ok) friendHere(Z.rg);
   if (Z.ok && (Z.trackT = (Z.trackT || 0) - dt) <= 0) { Z.trackT = PLAZA_TRACK; Z.ch.track(plazaMeta()).catch(() => { }); } // 새로 들어온 사람이 처음 위치를 보게
   for (const k in Z.others) {
     const o = Z.others[k], dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy);
@@ -246,9 +251,10 @@ function plazaSys(t) { const el = $('#plazaLog'); if (!el) return; const row = d
 function plazaPeopleBtn() { const n = G.plaza ? Object.keys(G.plaza.others).length + 1 : 0; $('#plazaPeople').textContent = tt('net/plaza.20', { n }); }
 function plazaListRender() {
   const Z = G.plaza; if (!Z) return; const L = Object.values(Z.others);
-  $('#plazaListBody').innerHTML = (L.length ? L.map(o => tt('net/plaza.79', { v1: esc(o.u), v2: esc(o.nick), v3: o.lv || 1, v4: o.aw ? '★' + o.aw : '', v5: o.snap && o.snap.ttl ? achTag(o.snap.ttl) : '', v6: o.snap ? jobTag(o.snap.job) : '' })
+  $('#plazaListBody').innerHTML = (L.length ? L.map(o => tt('net/plaza.79', { v1: esc(o.u), v2: friendMark(o.u, esc(o.nick)), v3: o.lv || 1, v4: o.aw ? '★' + o.aw : '', v5: o.snap && o.snap.ttl ? achTag(o.snap.ttl) : '', v6: o.snap ? jobTag(o.snap.job) : '' })
     + tt('net/plaza.32', { v1: esc(o.u), v2: PZ.block[o.u] ? tt('net/plaza.21') : tt('net/plaza.22') })).join('')
     : tt('net/plaza.23'))
+    + tt('net/plaza.80')
     + tt('net/plaza.24');
 }
 async function plazaAct(a, u) {
@@ -316,7 +322,7 @@ function guildName(g, wx, wy, U) {
 export function plazaOverlay(U) {
   const Z = G.plaza; if (!Z) { partyOverlay(U); return; }
   for (const o of plazaList()) {
-    const [x, y] = W2S(o.x, o.y - 30); txt(o.nick, x, y, U * 4.2, '#ffffff', '#2b1b24'); achNameTag(o.snap, x, y - U * 0.8, U); guildName(o.gd, o.x, o.y, U);
+    const [x, y] = W2S(o.x, o.y - 30); txt(o.nick, x, y, U * 4.2, friendLvOf(o.u) >= 0 ? '#ffb0d6' : '#ffffff', '#2b1b24'); achNameTag(o.snap, x, y - U * 0.8, U); guildName(o.gd, o.x, o.y, U);
     if (o.chat) plazaBubble(o.chat, x, y - U * (o.snap && o.snap.ttl ? 9 : 5.5), U * 4.6);
   }
   if (G.P) guildName(guildRead(G.pd.gd), G.P.x, G.P.y, U);

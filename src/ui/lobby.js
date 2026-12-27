@@ -48,6 +48,7 @@ import { towerEnd, towerOpen } from '../play/tower.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
 import { boardBadge, boardOpen } from '../net/board.js';
 import { guildBadge, guildOpen, guildRow } from '../net/guild.js';
+import { friendBadge, friendOpen, friendRow } from '../net/friend.js';
 import { guildEmbURL } from '../draw/guildart.js';
 import { npcHint, questReady } from '../features/dadq.js';
 import { endCut, playCut } from '../story/story.js';
@@ -192,7 +193,7 @@ export function showTitle() {
       + row('tXc', I('swords'), tt('ui/lobby.57'), tt('ui/lobby.58')) + '</div>' : '')
     + `<div class="tsp" data-nav="soc" hidden>${head(tt('ui/lobby.51'))}`
     + row('tRank', I('trophy'), tt('ui/lobby.59'), tt('ui/lobby.60'))
-    + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), nh.sub || tt('ui/lobby.62'), nh.tag ? `<i class="tget">${nh.tag}</i>` : undefined) + (() => { const q = guildRow(saved); return row('tGuild', saved.gd ? `<img src="${guildEmbURL(saved.gd.e, saved.gd.c)}" alt="">` : I('swords'), tt('ui/lobby.141'), q.sm, q.tag ? `<i class="tget">${q.tag}</i>` : undefined); })() + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
+    + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), nh.sub || tt('ui/lobby.62'), nh.tag ? `<i class="tget">${nh.tag}</i>` : undefined) + (() => { const q = friendRow(); return row('tFriend', I('heart'), tt('ui/lobby.142'), q.sm, q.tag ? `<i class="tget">${q.tag}</i>` : undefined); })() + (() => { const q = guildRow(saved); return row('tGuild', saved.gd ? `<img src="${guildEmbURL(saved.gd.e, saved.gd.c)}" alt="">` : I('swords'), tt('ui/lobby.141'), q.sm, q.tag ? `<i class="tget">${q.tag}</i>` : undefined); })() + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
     + (FORCE_EASY ? '' : row('tBoard', I('bubble'), tt('ui/lobby.79'), tt('ui/lobby.80'))) + '</div>'
     + `<div class="tsp" data-nav="set" hidden>${head(tt('ui/lobby.45'))}`
     + row('tSnd', I('sound'), tt('ui/lobby.65'), tt('ui/lobby.66'), `<i class="tget${SND.on ? '' : ' off'}">${SND.on ? 'ON' : 'OFF'}</i>`) + volHtml()
@@ -244,7 +245,8 @@ export function showTitle() {
   if ($('#tPlaza')) $('#tPlaza').onclick = () => { audioInit(); sfx('select'); plazaOpen(); };
   if ($('#tBoard')) $('#tBoard').onclick = () => { audioInit(); sfx('select'); boardOpen(); };
   if ($('#tGuild')) $('#tGuild').onclick = () => { audioInit(); sfx('select'); guildOpen(); };
-  boardBadge(); pvpNews(); guildBadge();
+  if ($('#tFriend')) $('#tFriend').onclick = () => { audioInit(); sfx('select'); friendOpen(); };
+  boardBadge(); pvpNews(); guildBadge(); friendBadge();
   if ($('#tNew')) $('#tNew').onclick = () => { audioInit(); newGame(); };
   if ($('#tLogin')) $('#tLogin').onclick = () => { audioInit(); sfx('select'); if (inApp(navigator.userAgent)) accOutside(); else accLoginOpen(); };
   $('#tSnd').onclick = () => { audioInit(); setSound(!SND.on); showTitle(); };
