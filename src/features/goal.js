@@ -12,6 +12,7 @@ import { HAIRS, ITEMS } from '../core/data.js';
 import { G } from '../core/state.js';
 import { loadGame, saveGame } from '../core/save.js';
 import { addItem } from '../core/items.js';
+import { RULES } from '../core/rules.js';
 import { skyGift } from '../core/loot.js';
 import { msGot } from '../core/progress.js';
 import { toast } from '../ui/dialog.js';
@@ -34,7 +35,7 @@ const LOOP_MS = [
   { n: 75, r: [['stones', 500], ['tr', 1]] },
   { n: 100, r: [['stones', 600], ['tr', 1]], ttl: 'lp100' },
 ];
-const TR_DUP = 120; // 초월 장비를 다 가졌으면 대신 주는 강화석
+const TR_DUP = RULES.tower.dup; // 초월 장비를 다 가졌으면 대신 주는 강화석
 /** 100회차 이후는 25회차마다 강화석 500 + 초월 장비 */
 function msList(pd) { const L = LOOP_MS.slice(), t = loopsTotal(pd); for (let n = 125; n <= Math.max(125, t + 25); n += 25) L.push({ n, r: [['stones', 500], ['tr', 1]] }); return L; }
 export const msReady = pd => msList(pd).filter(m => loopsTotal(pd) >= m.n && !msGot(pd, m.n));

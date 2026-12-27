@@ -91,3 +91,13 @@ test('거래 기반: 돈·장비 맡기기 → 취소하면 돌아옴, 착용·�
   // 여러 번 받아도 한 번만
   await page.evaluate(() => tradeClaim()); expect(await page.evaluate(() => Object.keys(G.pd.inv).filter(k => k.startsWith('starstick')).length)).toBe(2);
 });
+
+test('짧은 시간에 너무 늘어난 재화: 서버가 넘은 만큼만 빼고 받음 → 새로고침·되돌리기 없이 이 기기에서도 같은 만큼 뺌', async ({ page }) => {
+  await withSave(page, URL_MAIN, { lv: 50, cleared: 3, gold: 500, stones: 30000, tower: { best: 230 } });
+  let loads = 0; page.on('load', () => loads++);
+  await page.evaluate(MOCK_SB);
+  await page.evaluate(() => { G.pd = loadGame(); window.__n = 0; __rpc.hb_save_push = () => ({ ok: true, trim: ++window.__n === 1 ? { stones: 10000 } : undefined }); });
+  await page.evaluate(() => cloudSync(true));
+  await expect(page.locator('#toasts')).toContainText('강화석 일부는 저장되지 않았어요');
+  expect(await page.evaluate(() => [G.pd.stones, loadGame().stones, loadGame().tower.best, loadGame().gold])).toEqual([20000, 20000, 230, 500]); expect(loads).toBe(0);
+});

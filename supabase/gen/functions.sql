@@ -1184,7 +1184,7 @@ begin
   select * into h from hb_raid_hits where user_id = me and open_at is not null and open_at > now() - interval '3 minutes' order by open_at desc limit 1 for update;
   if not found then return jsonb_build_object('ok', false, 'reason', 'no_open'); end if;
   select power into pw from hb_fighters where user_id = me;
-  cap := coalesce(pw, 0)::bigint * 24000 + 1000000;
+  cap := coalesce(pw, 0)::bigint * 200000 + 1000000;
   d := least(greatest(coalesce(p_damage, 0), 0), cap);
   if p_damage > cap then insert into hb_flags(user_id, kind, detail) values (me, 'raid_cap', jsonb_build_object('sent', p_damage, 'cap', cap, 'power', pw)); end if;
   update hb_raid_hits set damage = damage + d, open_at = null, last_at = now() where week = h.week and user_id = me returning damage into tot;
@@ -1252,6 +1252,7 @@ declare u uuid := auth.uid(); prev public.hb_saves; h numeric := 0; g record; wh
   uG numeric := 0; uS numeric := 0; uW numeric := 0; uL numeric := 0; uA numeric := 0; e record; nv int; pv int; cap int; lv int; jb jsonb;
   xp numeric := 0; xS numeric := 0; xG numeric := 0; xLo numeric := 0; xd text; bX numeric := 0; t jsonb;
   gX numeric := 0; gB numeric := 0; gT numeric := 0; vX numeric := 0; vG numeric := 0; vB numeric := 0;
+  bT numeric := 0; tP int := 0; tN int := 0; tS numeric := 0; tr jsonb := '{}'::jsonb; cut numeric;
 begin
   if u is null then raise exception 'hb:auth'; end if;
   if p_data is null and p_ep2 is null then return jsonb_build_object('ok', false, 'reason', 'empty'); end if;
@@ -1318,6 +1319,17 @@ begin
           xG := xG + greatest(0, least(xp + xS, xLo + (t ->> 0)::numeric) - greatest(xp, xLo)) * (t ->> 1)::numeric; xLo := xLo + (t ->> 0)::numeric;
         end loop;
       end if;
+      -- 보스 타워(12/28): 그 사이 처음 깬 층의 보상(강화석·자동사냥·초월 장비)은 한도에서 뺌. 층수에도 따로 한도 [한꺼번에, 시간당]
+      bT := least(300, coalesce((bd ->> 't')::numeric, 300) + 900 * h);
+      tP := greatest(0, least(100000, floor(coalesce(public.hb_save_num(prev.data -> 'tower', 'best'), 0))))::int;
+      tN := least(greatest(0, least(100000, floor(coalesce(public.hb_save_num(p_data -> 'tower', 'best'), 0)))::int - tP), floor(bT)::int);
+      if tN > 0 then
+        select sum((10 + 4 * f) * case when f % 10 = 0 then 2 else 1 end) into tS from generate_series(tP + 1, tP + tN) f;
+        tS := tS + ((tP + tN) / 10 - tP / 10) * 120; -- 초월을 다 가졌으면 강화석으로
+        gI := gI + (tP + tN) / 10 - tP / 10;
+        gA := gA + ((tP + tN) / 5 - tP / 5) * 1800;
+        gS := gS + tS;
+      end if;
       xd := to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD');
       bX := case when bd ->> 'xd' = xd then coalesce((bd ->> 'x')::numeric, 0) else 0 end;
       uG := public.hb_save_num(p_data, 'gold') - public.hb_save_num(prev.data, 'gold') + cG - gG + xG;
@@ -1335,12 +1347,15 @@ begin
       vB := coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'b'), 0) - gT;
       uG := uG - greatest(0, -vG) / 3600 * 400000000; uW := uW - greatest(0, -vX) / 3600 * 45;
       if vX > 1 or vG > 1 or vB > 0 then why := 'boost';
-      elsif uG > bG then why := 'gold';
-      elsif uS > bS then why := 'stones';
       elsif uW > bW then why := 'aw';
       elsif uL > bL then why := 'loops';
-      elsif uA > bA then why := 'auto';
       elsif bX + xS > 2 * 5000 then why := 'xch';
+      else
+        -- 12/28: 골드·강화석·자동사냥 시간은 한도를 넘어도 세이브를 통째로 되돌리지 않고 넘은 만큼만 빼고 받음(예전엔 보스 타워 층까지 되돌아갔음).
+        -- 가진 것에서 못 빼면(안 치른 강화 값이 더 큼) 예전처럼 거절
+        if uG > bG then cut := ceil(uG - bG); if public.hb_save_num(p_data, 'gold') < cut then why := 'gold'; else p_data := jsonb_set(p_data, '{gold}', to_jsonb(public.hb_save_num(p_data, 'gold') - cut)); tr := tr || jsonb_build_object('gold', cut); uG := bG; end if; end if;
+        if uS > bS then cut := ceil(uS - bS); if public.hb_save_num(p_data, 'stones') < cut then why := 'stones'; else p_data := jsonb_set(p_data, '{stones}', to_jsonb(public.hb_save_num(p_data, 'stones') - cut)); tr := tr || jsonb_build_object('stones', cut); uS := bS; end if; end if;
+        if uA > bA then cut := ceil(uA - bA); if public.hb_save_num(p_data, 'autoBonus') < cut then why := 'auto'; else p_data := jsonb_set(p_data, '{autoBonus}', to_jsonb(public.hb_save_num(p_data, 'autoBonus') - cut)); tr := tr || jsonb_build_object('auto', cut); uA := bA; end if; end if;
       end if;
     elsif why is null then
       if public.hb_save_num(p_data, 'gold') > 1000000000 or public.hb_save_num(p_data, 'stones') > 100000 or public.hb_save_num(p_data, 'aw') > 3000 then why := 'first';
@@ -1368,7 +1383,7 @@ begin
       if why is null and prev.data is not null and nNew > bI + gI then why := 'items';
       elsif why is null and prev.data is null and nNew > 30 + gI then why := 'items'; end if;
       if why is null and prev.data is not null then
-        nb := jsonb_build_object('g', bG - greatest(0, uG), 's', bS - greatest(0, uS), 'w', bW - greatest(0, uW), 'l', bL - greatest(0, uL), 'a', bA - greatest(0, uA), 'i', bI - greatest(0, nNew - gI), 'x', bX + xS, 'xd', xd);
+        nb := jsonb_build_object('g', bG - greatest(0, uG), 's', bS - greatest(0, uS), 'w', bW - greatest(0, uW), 'l', bL - greatest(0, uL), 'a', bA - greatest(0, uA), 'i', bI - greatest(0, nNew - gI), 'x', bX + xS, 'xd', xd, 't', bT - tN);
       end if;
     end if;
     if why is not null then
@@ -1377,6 +1392,9 @@ begin
         'aw', jsonb_build_array(public.hb_save_num(prev.data, 'aw'), public.hb_save_num(p_data, 'aw')), 'lv', public.hb_save_num(p_data, 'lv'), 'enh', maxenh,
         'cost', jsonb_build_array(cG, cS), 'bud', jsonb_build_array(bG, bS)));
       return jsonb_build_object('ok', false, 'reason', why, 'data', prev.data, 'ep2', prev.ep2);
+    end if;
+    if tr <> '{}'::jsonb and not exists (select 1 from public.hb_flags q where q.user_id = u and q.kind = 'save_trim' and q.at > now() - interval '10 minutes') then
+      insert into public.hb_flags (user_id, kind, detail) values (u, 'save_trim', jsonb_build_object('cut', tr, 'h', round(h, 2), 'tower', jsonb_build_array(tP, tP + tN), 'bud', jsonb_build_array(bG, bS, bA)));
     end if;
   end if;
   insert into public.hb_saves (user_id, data, ep2, updated_at, bud) values (u, p_data, p_ep2, now(), nb)
@@ -1390,7 +1408,7 @@ begin
     update public.hb_items i set state = 'gone', okey = null, updated_at = now()
       where i.owner = u and i.state = 'own' and not ((p_data -> 'inv') ? i.okey) and i.updated_at < now() - interval '10 minutes';
   end if;
-  return jsonb_build_object('ok', true);
+  return jsonb_build_object('ok', true) || case when tr = '{}'::jsonb then '{}'::jsonb else jsonb_build_object('trim', tr) end;
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.hb_season_rollover()

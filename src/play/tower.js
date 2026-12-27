@@ -1,6 +1,6 @@
 // ===================== 보스 타워 (도전 모드) =====================
 // 층마다 보스 1마리 · 제한 시간 90초. 층이 오를수록 강해짐(난이도 단계 = towerL). 다음 층(최고 기록 +1)만 도전, 횟수 제한 없음
-// 첫 돌파 보상: 강화석(층 비례) · 5층마다 자동사냥 30분 · 10층마다 초월 장비 확정 + 강화석 2배 · 30층 한정 헤어. 칭호는 ACH tw10·tw30·tw50
+// 첫 돌파 보상(RULES.tower): 강화석(층 비례) · 5층마다 자동사냥 30분 · 10층마다 초월 장비 확정 + 강화석 2배 · 30층 한정 헤어. 칭호는 ACH tw10·tw30·tw50
 
 
 
@@ -10,6 +10,7 @@ import { playBgm, sfx } from '../sys/audio.js';
 import { mus } from '../sys/music.js';
 import { INP } from '../sys/input.js';
 import { MONS, ZONES } from '../core/data.js';
+import { RULES } from '../core/rules.js';
 import { buildWorld } from '../draw/world.js';
 import { G } from '../core/state.js';
 import { loadGame, saveGame } from '../core/save.js';
@@ -42,12 +43,15 @@ const TOWER_REF = { hp: 30000, atk: 85, def: 18 };
 const towerK = f => Math.min(1, 0.4 + f * 0.04);
 /** 보스 체력 배수 (10층마다 대장 보스) */
 const towerHpMul = f => f % 10 === 0 ? 1.6 : 1.3;
+/** 200층부터는 층마다 체력이 5%씩 더 곱해짐 (12/28: 스킬 위력을 많이 올린 희수가 한 방에 끝없이 올라가서 — 200층까지는 예전 그대로) */
+const TOWER_HARD = { from: 200, hp: 1.05 };
+const towerHp = f => Math.round(TOWER_REF.hp * towerK(f) * (1 + 0.6 * towerHpL(f)) * towerHpMul(f) * TOWER_HARD.hp ** Math.max(0, f - TOWER_HARD.from));
 const towerZone = f => Math.max(0, ZONES.findIndex(z => z.boss === towerBoss(f)));
 /** f층 첫 돌파 보상 */
 function towerReward(f) {
-  const r = /** @type {[string, any][]} */ ([['stones', (10 + f * 4) * (f % 10 === 0 ? 2 : 1)]]);
-  if (f % 5 === 0) r.push(['auto', 1800]);
-  if (f % 10 === 0) r.push(['tr', 1]);
+  const R = RULES.tower, big = f % R.big[0] === 0, r = /** @type {[string, any][]} */ ([['stones', (R.st[0] + f * R.st[1]) * (big ? R.big[1] : 1)]]);
+  if (f % R.auto[0] === 0) r.push(['auto', R.auto[1]]);
+  if (big) r.push(['tr', 1]);
   if (f === 30) r.push(['hair', 'flame']);
   return r;
 }
@@ -90,7 +94,7 @@ function startTower(f) {
   G.P = null; calcStats(); G.P = newPlayer(W.start.x, W.start.y); G.P.fy = -1; G.P.dir = 'up';
   G.bori = G.pd.boriJoined ? newBori(W.start.x + 14, W.start.y + 3) : null; buddySpawn();
   const m0 = MONS[towerBoss(f)], e = spawnEnemy(towerBoss(f), W.start.x, W.start.y - 150);
-  const LM = loopMul(), k = towerK(f); e.maxHp = Math.round(TOWER_REF.hp * k * (1 + 0.6 * towerHpL(f)) * towerHpMul(f)); e.hp = e.maxHp;
+  const LM = loopMul(), k = towerK(f); e.maxHp = towerHp(f); e.hp = e.maxHp;
   e.atk = TOWER_REF.atk * Math.min(1, 0.6 + f * 0.03) * (1 + 0.35 * LM.L); e.def = Math.round(TOWER_REF.def * k + LM.def); e.spawnT = 1.3; e.elite = false;
   if (f % 10 === 0) { e.sc *= 1.2; e.w *= 1.2; e.h *= 1.2; e.r = Math.round(e.r * 1.15); }
   e.m = Object.assign({}, m0, { name: tt('play/tower.22', { f, v1: f % 10 === 0 ? tt('play/tower.10') : '', name: m0.name }), drops: [] }); G.boss = e;

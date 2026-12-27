@@ -7,7 +7,7 @@
 import { $ } from '../sys/dom.js';
 import { on } from '../core/events.js';
 import { G } from '../core/state.js';
-import { SAVEKEY, loadGame, setSaveLock } from '../core/save.js';
+import { SAVEKEY, loadGame, saveGame, setSaveLock } from '../core/save.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox } from '../ui/menu.js';
 import { PV, SB, pvErr, pvpNickBox, sbInit } from './pvp.js';
@@ -32,7 +32,7 @@ async function cloudPushNow() {
   // 서버가 지난 세이브와 비교해서 검사 (hb_save_push). 설명 안 되는 증가면 거절 + 마지막 정상 세이브를 돌려줌
   const { data: r, error } = await SB.rpc('hb_save_push', { p_data: data, p_ep2: ep2 }); if (error) throw error;
   if (r && r.ok === false) { if (r.data) cloudRevert(r); return false; }
-  CLOUD.has = true; CLOUD.last = body; return true;
+  CLOUD.has = true; CLOUD.last = body; if (r && r.trim) cloudTrim(r.trim); return true;
 }
 const CLOUD_REVERT_FLAG = 'heesu_bori_cloud_revert', CLOUD_RV = 'hb_cloud_rv', RV_WAIT = [60000, 300000, 900000];
 let rvTold = false;
@@ -43,6 +43,14 @@ function cloudRvOk() {
   if (n && now - o.t < RV_WAIT[Math.min(n, RV_WAIT.length) - 1]) return false;
   try { sessionStorage.setItem(CLOUD_RV, JSON.stringify({ t: now, n: n + 1 })); } catch (e) { return false; }
   return true;
+}
+/** 짧은 시간에 너무 많이 늘어난 재화는 서버가 넘은 만큼만 뺌(12/28 — 예전엔 세이브를 통째로 되돌려서 보스 타워 층까지 날아갔음) → 이 기기에서도 같은 만큼 뺌 */
+function cloudTrim(t) {
+  const pd = G.pd || loadGame(); if (!pd) return; const L = [];
+  for (const [k, f, n] of /** @type {[string, string, string][]} */ ([['gold', 'gold', tt('net/cloud.20')], ['stones', 'stones', tt('net/cloud.21')], ['auto', 'autoBonus', tt('net/cloud.22')]])) { const v = Number(t[k]) || 0; if (v > 0) { pd[f] = Math.max(0, (pd[f] || 0) - v); L.push(n); } }
+  if (!L.length) return;
+  if (G.pd) saveGame(); else try { localStorage.setItem(SAVEKEY, JSON.stringify(pd)); } catch (e) { }
+  toast(tt('net/cloud.23', { v1: L.join(' · ') }), 'warn');
 }
 /** 서버가 거절한 세이브 → 마지막 정상 세이브로 되돌리고 새로고침 */
 function cloudRevert(r) {
