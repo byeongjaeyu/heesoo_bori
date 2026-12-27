@@ -1603,3 +1603,9 @@ body:not(.v2):has(#bossBar:not([hidden])) #trChip{display:none} /* 보스 체력
 #hcFr:empty{display:none}#hcFr{margin:0}.frb{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px}.frb img{height:14px;width:auto;image-rendering:pixelated}.frb:disabled{opacity:.7}
 .bdfr{color:#d0306e}.frpl{width:100%;margin-top:10px}
 @media (max-height:500px) and (min-width:560px){#frBody.frroom{flex-direction:row}.frroom .frl{flex:0 0 46%;overflow-y:auto;padding-right:8px}.frroom .frr{border-top:0;border-left:2px dashed #ecc9da}#friend .gpanel{width:min(96vw,720px)}}
+/* 보스 타워 100층 스킵권 (12/28, play/lift.js): 타워 로비 카드 · 올라가는 장면 */
+#towerResS .smsub{text-align:center}
+.twlift{display:flex;align-items:center;gap:9px;margin:10px 0 0;padding:9px 10px;background:linear-gradient(135deg,#efe4ff,#ffe4f1)}
+.twlift>img{width:36px;height:auto;image-rendering:pixelated;flex:none}.twlift>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.twlift>span b{font-size:15px}.twlift>span small{font-size:11.5px;color:#6a4a76}
+.twlift .btn{display:flex;align-items:center;gap:5px;flex:none;font-size:14px;padding:8px 12px;white-space:nowrap}.twlift .btn img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
+#lift{z-index:84}.lfbox{align-items:center;gap:8px;cursor:pointer;text-align:center}.lfbox .lfn{display:block;font-size:30px;color:#4a2a8a}.lfbox canvas{display:block;width:100%;max-width:300px;margin:6px auto 8px;border:3px solid var(--ink);border-radius:12px}.lfbox small{color:#8a7a86;font-size:12px}

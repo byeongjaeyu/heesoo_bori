@@ -142,8 +142,8 @@ interface SaveData {
   auto?: { day: string; left: number };
   /** 선물 받은 자동사냥 시간(초), 자정에 안 사라짐 */
   autoBonus?: number;
-  /** 젤리 상점 소모품 (core/boost.js): x·g 부스터 개수 · xt·gt 켜 둔 초 · b 보조배터리 · auto 자동 꽂기 */
-  boost?: { x?: number; g?: number; xt?: number; gt?: number; b?: number; auto?: number };
+  /** 젤리 상점 소모품 (core/boost.js): x·g 부스터 개수 · xt·gt 켜 둔 초 · b 보조배터리 · l 보스 타워 100층 스킵권 · auto 자동 꽂기 */
+  boost?: { x?: number; g?: number; xt?: number; gt?: number; b?: number; l?: number; auto?: number };
   /** 할로윈파티 최고 웨이브 */
   /** 사냥터 (12/25): z 마지막 사냥터 · m 세기 · k 사냥터마다 잡은 수(단골 도장) · b 사냥터마다 몰이 최고 단계 */
   /** 스킬 강화: 직업 → 스킬 → [갈래 0~2, 단계 0~10] (core/trait.js) */

@@ -135,7 +135,7 @@ export async function entryRegister() {
 // 운영자 선물(hb_grants) 받기: 서버에서 받은 표시를 남기고 세이브에 더함
 export async function claimGifts(pd) {
   if (FORCE_EASY || !pd || !SB) return;
-  const { data, error } = await SB.rpc('hb_claim_grants', { p_kinds: ['auto', 'gold', 'stage', 'awaken', 'stones', 'level', 'items', 'pack1', 'pack2', 'bxp', 'bgold', 'bat', ...COSTUMES.map(c => 'cos_' + c.k)] }); if (error || !data || !data.length) return;
+  const { data, error } = await SB.rpc('hb_claim_grants', { p_kinds: ['auto', 'gold', 'stage', 'awaken', 'stones', 'level', 'items', 'pack1', 'pack2', 'bxp', 'bgold', 'bat', 'lift', ...COSTUMES.map(c => 'cos_' + c.k)] }); if (error || !data || !data.length) return;
   const tgt = G.pd || pd; // 그 사이 게임을 시작했으면 실제 플레이 중인 세이브에 넣음
   const season = { rank: 0, items: /** @type {any[]} */ ([]) }, raid = { rank: 0, killed: false, items: /** @type {any[]} */ ([]) };
   for (const g of data) {
@@ -178,7 +178,7 @@ export async function claimGifts(pd) {
       const n = Math.min(10, Number(g.amount) || 0); let ok = false; for (let i = 0; i < n; i++) ok = packGrant(tgt, g.kind === 'pack1' ? 1 : 2) || ok;
       if (ok) { toast(`${lead} ${note.replace(/^결제 · /, '').split(' / ')[0]}`, 'lvl'); sfx('lvl'); }
     } else if (BOOST_KIND[g.kind]) { // 젤리 상점: 부스터·보조배터리
-      const n = Number(g.amount) || 0; if (!boostGive(tgt, g.kind, n)) continue; toast(tt('net/rank.68', { lead, v1: g.kind === 'bxp' ? tt('net/rank.65') : g.kind === 'bgold' ? tt('net/rank.66') : tt('net/rank.67'), n }), 'lvl'); sfx('lvl');
+      const n = Number(g.amount) || 0; if (!boostGive(tgt, g.kind, n)) continue; toast(tt('net/rank.68', { lead, v1: g.kind === 'bxp' ? tt('net/rank.65') : g.kind === 'bgold' ? tt('net/rank.66') : g.kind === 'lift' ? tt('net/rank.77') : tt('net/rank.67'), n }), 'lvl'); sfx('lvl');
     } else if (String(g.kind).startsWith('cos_')) { // 젤리 상점: 꾸미기 옷 한 벌 → 바로 입음
       const k = String(g.kind).slice(4), c = costumeOf(k); if (!c || !cosGive(tgt, k, true)) continue; toast(`${lead} 「${cosName(k)}」`, 'item r5'); sfx('lvl'); if (G.pd === tgt && G.P) setHudImages();
     } else if (g.kind === 'gold') {

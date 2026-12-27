@@ -74,3 +74,21 @@ describe('부스터 · 보조배터리', () => {
     expect(pd.boost).toEqual({ x: 2, g: 1, b: 5 }); expect(o.map(x => [x.k, x.n])).toEqual([['bxp', 2], ['bgold', 1], ['bat', 5], ['jelly', 300], ['look', 1]]); expect(JSON.stringify(pd)).not.toContain('jelly'); expect(g.cosOn(pd, 'h')).toBe('h_ribbon');
   });
 });
+
+describe('보스 타워 100층 스킵권 (12/28, play/lift.js)', () => {
+  const strong = o => { const pd = fresh(Object.assign({ lv: 50, cleared: 5, aw: 800, boriJoined: true, skills: { smash: 5, nag: 5, flash: 5, menhera: 4, fist: 5 }, job: 'career', skl: { career: { smash: 150, nag: 150, flash: 150, menhera: 150, job: 150 } } }, o)); for (const id of g.EQ_SETS.find(s => s.k === 'bn_set').ids) { pd.inv[id] = 1; const it = g.ITEMS[id]; if (it.bori) { pd.beq = pd.beq || {}; pd.beq[it.slot] = id; } else pd.eq[it.slot] = id; pd.enh = pd.enh || {}; pd.enh[id] = 30; } g.G.pd = pd; g.G.P = null; g.calcStats(); return pd; };
+  test('100층 위 보스까지 거뜬할 때만: 약하면 못 씀 · 세도 기록이 높으면 못 씀 · 1장을 깨야', () => {
+    const weak = fresh({ lv: 20, cleared: 1 }); g.G.pd = weak; g.G.P = null; g.calcStats(); expect(g.liftOk(weak)).toBe(false);
+    const pd = strong({ tower: { best: 10 } }); expect(g.liftOk(pd)).toBe(true); expect(g.G.pd).toBe(pd); pd.tower.best = 400; expect(g.liftOk(pd)).toBe(false); pd.tower.best = 10; pd.cleared = 0; expect(g.liftOk(pd)).toBe(false);
+  });
+  test('쓰면 딱 100층 · 층마다 받을 보상을 하나도 안 빠뜨림 · 한 장만 줄어듦 · 없으면 안 됨', () => {
+    const pd = strong({ tower: { best: 10 }, stones: 7, autoBonus: 0 }); expect(g.liftRide()).toBe(null); expect(pd.tower.best).toBe(10); pd.boost = { l: 2 };
+    let want = 0, au = 0, big = 0; for (let f = 11; f <= 110; f++) for (const [k, v] of g.towerReward(f)) { if (k === 'stones') want += v; if (k === 'auto') au += v; if (k === 'tr') big++; }
+    const r = g.liftRide(), dup = Object.entries(r.ex).filter(([x]) => x.includes('120')).reduce((a, [, n]) => a + n, 0); g.liftSkip();
+    expect([pd.tower.best, g.boostN(pd, 'l'), pd.autoBonus, big]).toEqual([110, 1, au, 10]); expect(pd.stones).toBe(7 + want + dup * 120); expect(r.sum.stones).toBe(want + dup * 120);
+  });
+  test('서버: 산 만큼만 늘 수 있음 · 잇달아 써도 층 보상이 한도에 안 걸림', () => {
+    const push = read('supabase/fn/hb_save_push.sql'); expect(push).toContain("g.kind = 'lift' then gF"); expect(push).toContain('vF > 0'); expect(push).toContain("'bat', 'lift')"); expect(g.RULES.save.tower[0]).toBeGreaterThanOrEqual(g.LIFT.n * 4);
+    expect(g.RULES.jelly.shop.filter(p => p[2] === 'lift').map(p => p[0])).toEqual([g.LIFT.id]);
+  });
+});

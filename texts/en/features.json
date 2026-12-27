@@ -1015,5 +1015,14 @@
  "features/notes.333": "Transcendent and Immortal gear got stronger",
  "features/notes.334": "Aurora gear had fallen behind late-chapter Mythics, so it got a big boost. In the same slot, Transcendent now beats every Mythic, and Immortal beats every Transcendent. It applies to gear you already own",
  "features/notes.335": "Boss Tower now covers all 10 chapters",
- "features/notes.336": "It used to loop back after the ballpark bosses. Now 41 bosses from Chapters 1 to 10 appear in order"
+ "features/notes.336": "It used to loop back after the ballpark bosses. Now 41 bosses from Chapters 1 to 10 appear in order",
+ "features/notes.337": "New: Boss Tower 100-floor Skip Ticket",
+ "features/notes.338": "Once you can easily beat the boss 100 floors up, use jelly to ride up 100 floors at once. You still get every reward on the way",
+ "features/jelly.73": "Boss Tower 100-floor Skip Ticket",
+ "features/jelly.74": "<div class=\"bmrow\">{v1}<span><b>100-floor Skip Ticket</b><small>Use it in the Boss Tower</small></span><i>{lf}</i></div>",
+ "features/jelly.75": "Boss Tower",
+ "features/jelly.76": "Only sold when you can easily beat the boss 100 floors up",
+ "features/jelly.77": "100-floor Skip Ticket",
+ "features/jelly.78": "No more stairs",
+ "features/jelly.79": "You couldn't use it yet, so it's not for sale. Come back once you can easily beat the boss 100 floors up"
 }

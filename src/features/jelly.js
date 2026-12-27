@@ -20,6 +20,7 @@ import { AUTO_BETA } from '../play/auto.js';
 import { SB, pvErr, rpcSafe, sbInit } from '../net/pvp.js';
 import { claimGifts, fmtGold } from '../net/rank.js';
 import { payOn, payOpen } from './pay.js';
+import { liftOk } from '../play/lift.js';
 import { tt } from '../sys/i18n.js';
 
 ICONS.jelly = ['.....KK.KK.....', '....KTQKTQK....', '.KK.KQTKQTK.KK.', 'KTQKKTTKTTKKTQK', 'KQTTKTMKTMKTQTK', 'KTTMKKKKKKKTTMK', '.KKKKTQQTTKKKK.', '...KTQITTTTK...', '..KTQITTTTTTK..', '..KTQTTTTTTMK..', '..KTTTTTTTMMK..', '..KMTTKKTTMMK..', '...KKK..KKKK...'];
@@ -48,7 +49,7 @@ export async function jellyLoad() {
 export const JELLY_UI = { title: /** @type {null | (() => void)} */ (null), shop: /** @type {null | (() => void)} */ (null) };
 
 // ---------- 화면 ----------
-const NAME = { bx1: tt('features/jelly.1'), bx5: tt('features/jelly.2'), bg1: tt('features/jelly.3'), bg5: tt('features/jelly.4'), ba1: tt('features/jelly.5'), ba10: tt('features/jelly.6'), go1: tt('features/jelly.7'), go2: tt('features/jelly.8'), go3: tt('features/jelly.9'), st1: tt('features/jelly.10'), st2: tt('features/jelly.11'), st3: tt('features/jelly.12'), au1: tt('features/jelly.13'), au2: tt('features/jelly.14'), au3: tt('features/jelly.15') };
+const NAME = { bx1: tt('features/jelly.1'), bx5: tt('features/jelly.2'), bg1: tt('features/jelly.3'), bg5: tt('features/jelly.4'), ba1: tt('features/jelly.5'), ba10: tt('features/jelly.6'), go1: tt('features/jelly.7'), go2: tt('features/jelly.8'), go3: tt('features/jelly.9'), st1: tt('features/jelly.10'), st2: tt('features/jelly.11'), st3: tt('features/jelly.12'), au1: tt('features/jelly.13'), au2: tt('features/jelly.14'), au3: tt('features/jelly.15'), tw1: tt('features/jelly.73') };
 export const jellyName = id => { const p = jellyItem(id); return p && String(p[2]).startsWith('cos_') ? cosName(String(p[2]).slice(4)) : NAME[id] || (p ? String(p[5]) : id); };
 const jPrice = (id, n, off) => `<button class="jlp" data-pay="jbuy" data-v="${id}"${off || JL.busy ? ' disabled' : ''}>${jIc()}<b>${n.toLocaleString()}</b></button>`;
 const jlTime = s => s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -57,8 +58,9 @@ export const boostTime = jlTime;
 export function boostMineHtml(pd, act) {
   if (!pd) return ''; const row = (k, ic, name) => { const n = boostN(pd, k), t = boostLeft(pd, k); return !n && !t ? '' : tt('features/jelly.71', { v1: jIc(ic), name, v2: t ? tt('features/jelly.16', { v1: jlTime(t) }) : tt('features/jelly.17'), n, v3: n ? `<button class="btn pk sm" data-${act}="boost" data-v="${k}">${t ? tt('features/jelly.18') : tt('features/jelly.19')}</button>` : '' }); };
   const b = boostN(pd, 'b'), au = !!(pd.boost && pd.boost.auto);
-  const h = row('x', 'boostx', tt('features/jelly.20')) + row('g', 'boostg', tt('features/jelly.21'))
+  let h = row('x', 'boostx', tt('features/jelly.20')) + row('g', 'boostg', tt('features/jelly.21'))
     + (b ? tt('features/jelly.72', { v1: jIc('battery'), b, v2: au ? ' on' : '', act, v3: au ? tt('features/jelly.22') : tt('features/jelly.23') }) : '');
+  const lf = boostN(pd, 'l'); if (lf) h += tt('features/jelly.74', { v1: jIc('lift'), lf });
   return h ? tt('features/jelly.24', { h }) : '';
 }
 export function boostAct(a, v) {
@@ -77,6 +79,7 @@ export function jellyShopHtml() {
   return boostMineHtml(pd, 'pay')
     + sec(tt('features/jelly.31'), tt('features/jelly.32', { v1: BOOST.sec / 3600 })) + '<div class="jlg">' + one('bx1', 'boostx', tt('features/jelly.20'), tt('features/jelly.33')) + one('bx5', 'boostx', tt('features/jelly.34'), tt('features/jelly.35'), tt('features/jelly.36')) + one('bg1', 'boostg', tt('features/jelly.21'), tt('features/jelly.37')) + one('bg5', 'boostg', tt('features/jelly.38'), tt('features/jelly.39'), tt('features/jelly.36')) + '</div>'
     + sec(tt('features/jelly.5'), tt('features/jelly.40')) + '<div class="jlg">' + one('ba1', 'battery', tt('features/jelly.41'), tt('features/jelly.42')) + one('ba10', 'battery', tt('features/jelly.43'), tt('features/jelly.44'), tt('features/jelly.45')) + '</div>'
+    + sec(tt('features/jelly.75'), tt('features/jelly.76')) + '<div class="jlg">' + one('tw1', 'lift', tt('features/jelly.77'), tt('features/jelly.78')) + '</div>'
     + sec(tt('features/jelly.46')) + '<div class="jlg t">' + ['go1', 'go2', 'go3'].map((id, i) => { const p = /** @type {any} */ (jellyItem(id)); return card(p, 'gcoin', fmtGold(p[3]) + 'G', [tt('features/jelly.47'), tt('features/jelly.48'), tt('features/jelly.49')][i], ['', tt('features/jelly.50'), tt('features/jelly.51')][i]); }).join('') + '</div>'
     + sec(tt('features/jelly.52')) + '<div class="jlg t">' + ['st1', 'st2', 'st3'].map((id, i) => { const p = /** @type {any} */ (jellyItem(id)); return card(p, 'stone', Number(p[3]).toLocaleString() + tt('features/jelly.53'), [tt('features/jelly.54'), tt('features/jelly.55'), tt('features/jelly.56')][i], ['', tt('features/jelly.57'), tt('features/jelly.58')][i]); }).join('') + '</div>'
     + (AUTO_BETA.free ? '' : sec(tt('features/jelly.59')) + '<div class="jlg t">' + ['au1', 'au2', 'au3'].map(id => { const p = /** @type {any} */ (jellyItem(id)); return card(p, 'alarm', Number(p[3]) / 3600 + tt('features/jelly.60'), tt('features/jelly.61')); }).join('') + '</div>');
@@ -89,6 +92,7 @@ const jWhy = w => ({ short: tt('features/jelly.62'), owned: tt('features/jelly.6
 /** 확인 창 → 사기. 모자라면 충전 탭으로 */
 export function jellyBuy(id) {
   const p = jellyItem(id); if (!p || JL.busy) return; const price = Number(p[1]), n = jellyN();
+  if (p[2] === 'lift' && !liftOk(jPd())) { sfx('warn'); toast(tt('features/jelly.79'), 'warn'); return; }
   if (n < price) { sfx('warn'); toast(tt('features/jelly.68', { v1: (price - n).toLocaleString() }), 'warn'); if (payOn()) payOpen('charge'); return; }
   confirmBox(tt('features/jelly.69', { v1: jellyName(id), v2: price.toLocaleString(), v3: (n - price).toLocaleString() }), () => { jellyGo(id); });
 }

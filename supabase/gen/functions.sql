@@ -959,7 +959,7 @@ declare u uuid := auth.uid(); it jsonb; w hb_wallet; pr int; f int; kd text; k t
 begin
   -- 젤리 상점에서 사기 (12/24, features/jelly.js): 값·주는 것은 서버 표(RULES.jelly.shop) → 지갑에서 빼고 선물함으로. 같은 요청 번호(p_req)는 한 번만
   if u is null then return jsonb_build_object('ok', false, 'why', 'auth'); end if;
-  select e into it from jsonb_array_elements('[["bx1",50,"bxp",1,0,"경험치 부스터"],["bx5",200,"bxp",5,0,"경험치 부스터 5개"],["bg1",50,"bgold",1,0,"골드 부스터"],["bg5",200,"bgold",5,0,"골드 부스터 5개"],["ba1",30,"bat",1,0,"보조배터리"],["ba10",250,"bat",10,0,"보조배터리 10개"],["go1",30,"gold",10000000,0,"골드 1,000만"],["go2",120,"gold",50000000,0,"골드 5,000만"],["go3",600,"gold",300000000,0,"골드 3억"],["st1",100,"stones",1000,0,"강화석 1,000개"],["st2",500,"stones",5500,0,"강화석 5,500개"],["st3",1000,"stones",12000,0,"강화석 12,000개"],["au1",100,"auto",10800,0,"자동사냥 3시간"],["au2",300,"auto",36000,0,"자동사냥 10시간"],["au3",800,"auto",108000,0,"자동사냥 30시간"],["ch2",500,"cos_h_fairy",1,1,"달빛 요정 희수"],["ch3",400,"cos_h_ribbon",1,1,"핑크 리본 희수"],["ch4",600,"cos_h_cartoon",1,1,"카툰 희수"],["ch5",450,"cos_h_doll",1,1,"뜨개 인형 희수"],["ch6",500,"cos_h_swan",1,1,"백조 발레리나 희수"],["ch7",550,"cos_h_rose",1,1,"장미 아가씨 희수"],["ch8",750,"cos_h_dragon",1,1,"흑룡 기사 희수"],["cb2",300,"cos_b_fairy",1,1,"달빛 요정 보리"],["cb3",200,"cos_b_ribbon",1,1,"핑크 리본 보리"],["cb4",400,"cos_b_cartoon",1,1,"카툰 보리"],["cb5",250,"cos_b_doll",1,1,"뜨개 인형 보리"],["cb6",300,"cos_b_swan",1,1,"아기 백조 보리"],["cb7",350,"cos_b_rose",1,1,"장미 보리"],["cb8",450,"cos_b_dragon",1,1,"아기 흑룡 보리"]]'::jsonb) e where e ->> 0 = p_item;
+  select e into it from jsonb_array_elements('[["bx1",50,"bxp",1,0,"경험치 부스터"],["bx5",200,"bxp",5,0,"경험치 부스터 5개"],["bg1",50,"bgold",1,0,"골드 부스터"],["bg5",200,"bgold",5,0,"골드 부스터 5개"],["ba1",30,"bat",1,0,"보조배터리"],["ba10",250,"bat",10,0,"보조배터리 10개"],["tw1",300,"lift",1,0,"보스 타워 100층 스킵권"],["go1",30,"gold",10000000,0,"골드 1,000만"],["go2",120,"gold",50000000,0,"골드 5,000만"],["go3",600,"gold",300000000,0,"골드 3억"],["st1",100,"stones",1000,0,"강화석 1,000개"],["st2",500,"stones",5500,0,"강화석 5,500개"],["st3",1000,"stones",12000,0,"강화석 12,000개"],["au1",100,"auto",10800,0,"자동사냥 3시간"],["au2",300,"auto",36000,0,"자동사냥 10시간"],["au3",800,"auto",108000,0,"자동사냥 30시간"],["ch2",500,"cos_h_fairy",1,1,"달빛 요정 희수"],["ch3",400,"cos_h_ribbon",1,1,"핑크 리본 희수"],["ch4",600,"cos_h_cartoon",1,1,"카툰 희수"],["ch5",450,"cos_h_doll",1,1,"뜨개 인형 희수"],["ch6",500,"cos_h_swan",1,1,"백조 발레리나 희수"],["ch7",550,"cos_h_rose",1,1,"장미 아가씨 희수"],["ch8",750,"cos_h_dragon",1,1,"흑룡 기사 희수"],["cb2",300,"cos_b_fairy",1,1,"달빛 요정 보리"],["cb3",200,"cos_b_ribbon",1,1,"핑크 리본 보리"],["cb4",400,"cos_b_cartoon",1,1,"카툰 보리"],["cb5",250,"cos_b_doll",1,1,"뜨개 인형 보리"],["cb6",300,"cos_b_swan",1,1,"아기 백조 보리"],["cb7",350,"cos_b_rose",1,1,"장미 보리"],["cb8",450,"cos_b_dragon",1,1,"아기 흑룡 보리"]]'::jsonb) e where e ->> 0 = p_item;
   if it is null or length(k) < 8 then return jsonb_build_object('ok', false, 'why', 'item'); end if;
   insert into hb_wallet (user_id) values (u) on conflict (user_id) do nothing;
   select * into w from hb_wallet where user_id = u for update;
@@ -1257,7 +1257,7 @@ declare u uuid := auth.uid(); prev public.hb_saves; h numeric := 0; g record; wh
   bd jsonb; nb jsonb; bG numeric; bS numeric; bW numeric; bL numeric; bA numeric; bI numeric; cG numeric := 0; cS numeric := 0;
   uG numeric := 0; uS numeric := 0; uW numeric := 0; uL numeric := 0; uA numeric := 0; e record; nv int; pv int; cap int; lv int; jb jsonb;
   xp numeric := 0; xS numeric := 0; xG numeric := 0; xLo numeric := 0; xd text; bX numeric := 0; t jsonb;
-  gX numeric := 0; gB numeric := 0; gT numeric := 0; vX numeric := 0; vG numeric := 0; vB numeric := 0;
+  gX numeric := 0; gB numeric := 0; gT numeric := 0; gF numeric := 0; vF numeric := 0; vX numeric := 0; vG numeric := 0; vB numeric := 0;
   bT numeric := 0; tP int := 0; tN int := 0; tS numeric := 0; tr jsonb := '{}'::jsonb; cut numeric;
 begin
   if u is null then raise exception 'hb:auth'; end if;
@@ -1305,7 +1305,7 @@ begin
         if g.kind = 'gold' then gG := g.s; elsif g.kind = 'stones' then gS := g.s; elsif g.kind = 'auto' then gA := g.s;
         elsif g.kind = 'awaken' then gW := g.m; elsif g.kind = 'stage' then gL := ceil(g.m / 4.0); elsif g.kind = 'items' then gI := gI + g.n * 9;
         elsif g.kind = 'cpn_item' then gI := gI + g.s; elsif g.kind = 'cpn_aw' then gC := g.s;
-        elsif g.kind = 'bxp' then gX := g.s; elsif g.kind = 'bgold' then gB := g.s; elsif g.kind = 'bat' then gT := g.s; end if; -- 쿠폰: 장비 개수 · 각성 +n
+        elsif g.kind = 'bxp' then gX := g.s; elsif g.kind = 'bgold' then gB := g.s; elsif g.kind = 'bat' then gT := g.s; elsif g.kind = 'lift' then gF := g.s; end if; -- 쿠폰: 장비 개수 · 각성 +n
       end loop;
       select coalesce(sum(amount) filter (where kind = 'gold'), 0), coalesce(sum(amount) filter (where kind = 'stones'), 0) into dG, dS
         from public.hb_escrow where owner = u and created_at >= prev.updated_at;
@@ -1326,7 +1326,7 @@ begin
         end loop;
       end if;
       -- 보스 타워(12/28): 그 사이 처음 깬 층의 보상(강화석·자동사냥·초월 장비)은 한도에서 뺌. 층수에도 따로 한도 [한꺼번에, 시간당]
-      bT := least(300, coalesce((bd ->> 't')::numeric, 300) + 900 * h);
+      bT := least(500, coalesce((bd ->> 't')::numeric, 500) + 900 * h);
       tP := greatest(0, least(100000, floor(coalesce(public.hb_save_num(prev.data -> 'tower', 'best'), 0))))::int;
       tN := least(greatest(0, least(100000, floor(coalesce(public.hb_save_num(p_data -> 'tower', 'best'), 0)))::int - tP), floor(bT)::int);
       if tN > 0 then
@@ -1351,8 +1351,9 @@ begin
       vX := coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'xt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'x'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'xt'), 0) - gX * 3600;
       vG := coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'gt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'g'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'gt'), 0) - gB * 3600;
       vB := coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'b'), 0) - gT;
+      vF := coalesce(public.hb_save_num(p_data -> 'boost', 'l'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'l'), 0) - gF; -- 보스 타워 100층 스킵권 (12/28)
       uG := uG - greatest(0, -vG) / 3600 * 400000000; uW := uW - greatest(0, -vX) / 3600 * 45;
-      if vX > 1 or vG > 1 or vB > 0 then why := 'boost';
+      if vX > 1 or vG > 1 or vB > 0 or vF > 0 then why := 'boost';
       elsif uW > bW then why := 'aw';
       elsif uL > bL then why := 'loops';
       elsif bX + xS > 2 * 5000 then why := 'xch';
@@ -1365,12 +1366,12 @@ begin
       end if;
     elsif why is null then
       if public.hb_save_num(p_data, 'gold') > 1000000000 or public.hb_save_num(p_data, 'stones') > 100000 or public.hb_save_num(p_data, 'aw') > 3000 then why := 'first';
-      elsif coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) > coalesce((select sum(q.amount) from public.hb_grants q where q.user_id = u and q.kind in ('bxp', 'bgold', 'bat')), 0) then why := 'boost'; end if;
+      elsif coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'l'), 0) > coalesce((select sum(q.amount) from public.hb_grants q where q.user_id = u and q.kind in ('bxp', 'bgold', 'bat', 'lift')), 0) then why := 'boost'; end if;
     end if;
     -- 젤리 상점 옷: 산 적(선물함)·쿠폰으로 받은 적이 있어야 새로 가질 수 있음
     if why is null then
       for k in select jsonb_object_keys(coalesce(p_data -> 'cos' -> 'own', '{}'::jsonb)) loop
-        continue when coalesce(prev.data -> 'cos' -> 'own' ? k, false) or not exists (select 1 from jsonb_array_elements('[["bx1",50,"bxp",1,0,"경험치 부스터"],["bx5",200,"bxp",5,0,"경험치 부스터 5개"],["bg1",50,"bgold",1,0,"골드 부스터"],["bg5",200,"bgold",5,0,"골드 부스터 5개"],["ba1",30,"bat",1,0,"보조배터리"],["ba10",250,"bat",10,0,"보조배터리 10개"],["go1",30,"gold",10000000,0,"골드 1,000만"],["go2",120,"gold",50000000,0,"골드 5,000만"],["go3",600,"gold",300000000,0,"골드 3억"],["st1",100,"stones",1000,0,"강화석 1,000개"],["st2",500,"stones",5500,0,"강화석 5,500개"],["st3",1000,"stones",12000,0,"강화석 12,000개"],["au1",100,"auto",10800,0,"자동사냥 3시간"],["au2",300,"auto",36000,0,"자동사냥 10시간"],["au3",800,"auto",108000,0,"자동사냥 30시간"],["ch2",500,"cos_h_fairy",1,1,"달빛 요정 희수"],["ch3",400,"cos_h_ribbon",1,1,"핑크 리본 희수"],["ch4",600,"cos_h_cartoon",1,1,"카툰 희수"],["ch5",450,"cos_h_doll",1,1,"뜨개 인형 희수"],["ch6",500,"cos_h_swan",1,1,"백조 발레리나 희수"],["ch7",550,"cos_h_rose",1,1,"장미 아가씨 희수"],["ch8",750,"cos_h_dragon",1,1,"흑룡 기사 희수"],["cb2",300,"cos_b_fairy",1,1,"달빛 요정 보리"],["cb3",200,"cos_b_ribbon",1,1,"핑크 리본 보리"],["cb4",400,"cos_b_cartoon",1,1,"카툰 보리"],["cb5",250,"cos_b_doll",1,1,"뜨개 인형 보리"],["cb6",300,"cos_b_swan",1,1,"아기 백조 보리"],["cb7",350,"cos_b_rose",1,1,"장미 보리"],["cb8",450,"cos_b_dragon",1,1,"아기 흑룡 보리"]]'::jsonb) j where j ->> 2 = 'cos_' || k);
+        continue when coalesce(prev.data -> 'cos' -> 'own' ? k, false) or not exists (select 1 from jsonb_array_elements('[["bx1",50,"bxp",1,0,"경험치 부스터"],["bx5",200,"bxp",5,0,"경험치 부스터 5개"],["bg1",50,"bgold",1,0,"골드 부스터"],["bg5",200,"bgold",5,0,"골드 부스터 5개"],["ba1",30,"bat",1,0,"보조배터리"],["ba10",250,"bat",10,0,"보조배터리 10개"],["tw1",300,"lift",1,0,"보스 타워 100층 스킵권"],["go1",30,"gold",10000000,0,"골드 1,000만"],["go2",120,"gold",50000000,0,"골드 5,000만"],["go3",600,"gold",300000000,0,"골드 3억"],["st1",100,"stones",1000,0,"강화석 1,000개"],["st2",500,"stones",5500,0,"강화석 5,500개"],["st3",1000,"stones",12000,0,"강화석 12,000개"],["au1",100,"auto",10800,0,"자동사냥 3시간"],["au2",300,"auto",36000,0,"자동사냥 10시간"],["au3",800,"auto",108000,0,"자동사냥 30시간"],["ch2",500,"cos_h_fairy",1,1,"달빛 요정 희수"],["ch3",400,"cos_h_ribbon",1,1,"핑크 리본 희수"],["ch4",600,"cos_h_cartoon",1,1,"카툰 희수"],["ch5",450,"cos_h_doll",1,1,"뜨개 인형 희수"],["ch6",500,"cos_h_swan",1,1,"백조 발레리나 희수"],["ch7",550,"cos_h_rose",1,1,"장미 아가씨 희수"],["ch8",750,"cos_h_dragon",1,1,"흑룡 기사 희수"],["cb2",300,"cos_b_fairy",1,1,"달빛 요정 보리"],["cb3",200,"cos_b_ribbon",1,1,"핑크 리본 보리"],["cb4",400,"cos_b_cartoon",1,1,"카툰 보리"],["cb5",250,"cos_b_doll",1,1,"뜨개 인형 보리"],["cb6",300,"cos_b_swan",1,1,"아기 백조 보리"],["cb7",350,"cos_b_rose",1,1,"장미 보리"],["cb8",450,"cos_b_dragon",1,1,"아기 흑룡 보리"]]'::jsonb) j where j ->> 2 = 'cos_' || k);
         continue when exists (select 1 from public.hb_grants q where q.user_id = u and q.kind = 'cos_' || k);
         continue when exists (select 1 from public.hb_coupon_uses q join public.hb_coupons c on c.code = q.code where q.user_id = u and c.rewards @> jsonb_build_array(jsonb_build_object('k', 'look', 'id', k)));
         why := 'cos'; exit;

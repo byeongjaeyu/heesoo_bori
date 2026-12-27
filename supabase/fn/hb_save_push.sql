@@ -10,7 +10,7 @@ declare u uuid := auth.uid(); prev public.hb_saves; h numeric := 0; g record; wh
   bd jsonb; nb jsonb; bG numeric; bS numeric; bW numeric; bL numeric; bA numeric; bI numeric; cG numeric := 0; cS numeric := 0;
   uG numeric := 0; uS numeric := 0; uW numeric := 0; uL numeric := 0; uA numeric := 0; e record; nv int; pv int; cap int; lv int; jb jsonb;
   xp numeric := 0; xS numeric := 0; xG numeric := 0; xLo numeric := 0; xd text; bX numeric := 0; t jsonb;
-  gX numeric := 0; gB numeric := 0; gT numeric := 0; vX numeric := 0; vG numeric := 0; vB numeric := 0;
+  gX numeric := 0; gB numeric := 0; gT numeric := 0; gF numeric := 0; vF numeric := 0; vX numeric := 0; vG numeric := 0; vB numeric := 0;
   bT numeric := 0; tP int := 0; tN int := 0; tS numeric := 0; tr jsonb := '{}'::jsonb; cut numeric;
 begin
   if u is null then raise exception 'hb:auth'; end if;
@@ -58,7 +58,7 @@ begin
         if g.kind = 'gold' then gG := g.s; elsif g.kind = 'stones' then gS := g.s; elsif g.kind = 'auto' then gA := g.s;
         elsif g.kind = 'awaken' then gW := g.m; elsif g.kind = 'stage' then gL := ceil(g.m / 4.0); elsif g.kind = 'items' then gI := gI + g.n * 9;
         elsif g.kind = 'cpn_item' then gI := gI + g.s; elsif g.kind = 'cpn_aw' then gC := g.s;
-        elsif g.kind = 'bxp' then gX := g.s; elsif g.kind = 'bgold' then gB := g.s; elsif g.kind = 'bat' then gT := g.s; end if; -- 쿠폰: 장비 개수 · 각성 +n
+        elsif g.kind = 'bxp' then gX := g.s; elsif g.kind = 'bgold' then gB := g.s; elsif g.kind = 'bat' then gT := g.s; elsif g.kind = 'lift' then gF := g.s; end if; -- 쿠폰: 장비 개수 · 각성 +n
       end loop;
       select coalesce(sum(amount) filter (where kind = 'gold'), 0), coalesce(sum(amount) filter (where kind = 'stones'), 0) into dG, dS
         from public.hb_escrow where owner = u and created_at >= prev.updated_at;
@@ -104,8 +104,9 @@ begin
       vX := coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'xt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'x'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'xt'), 0) - gX * 3600;
       vG := coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) * 3600 + coalesce(public.hb_save_num(p_data -> 'boost', 'gt'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'g'), 0) * 3600 - coalesce(public.hb_save_num(prev.data -> 'boost', 'gt'), 0) - gB * 3600;
       vB := coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'b'), 0) - gT;
+      vF := coalesce(public.hb_save_num(p_data -> 'boost', 'l'), 0) - coalesce(public.hb_save_num(prev.data -> 'boost', 'l'), 0) - gF; -- 보스 타워 100층 스킵권 (12/28)
       uG := uG - greatest(0, -vG) / 3600 * {{save.gold.1}}; uW := uW - greatest(0, -vX) / 3600 * {{save.aw.1}};
-      if vX > 1 or vG > 1 or vB > 0 then why := 'boost';
+      if vX > 1 or vG > 1 or vB > 0 or vF > 0 then why := 'boost';
       elsif uW > bW then why := 'aw';
       elsif uL > bL then why := 'loops';
       elsif bX + xS > 2 * {{stoneShop.max}} then why := 'xch';
@@ -118,7 +119,7 @@ begin
       end if;
     elsif why is null then
       if public.hb_save_num(p_data, 'gold') > {{save.first.gold}} or public.hb_save_num(p_data, 'stones') > {{save.first.stones}} or public.hb_save_num(p_data, 'aw') > {{save.first.aw}} then why := 'first';
-      elsif coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) > coalesce((select sum(q.amount) from public.hb_grants q where q.user_id = u and q.kind in ('bxp', 'bgold', 'bat')), 0) then why := 'boost'; end if;
+      elsif coalesce(public.hb_save_num(p_data -> 'boost', 'x'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'g'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'b'), 0) + coalesce(public.hb_save_num(p_data -> 'boost', 'l'), 0) > coalesce((select sum(q.amount) from public.hb_grants q where q.user_id = u and q.kind in ('bxp', 'bgold', 'bat', 'lift')), 0) then why := 'boost'; end if;
     end if;
     -- 젤리 상점 옷: 산 적(선물함)·쿠폰으로 받은 적이 있어야 새로 가질 수 있음
     if why is null then

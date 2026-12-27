@@ -772,5 +772,6 @@
  "net/xchg.63": "<div class=\"xcsec\"><div class=\"xcst\">You want · <b>{v1}</b> <small>Lv.{lv}</small></div><div class=\"xcitems\">{v2}</div>",
  "net/xchg.64": "<div class=\"xcsec\"><div class=\"xcst\">You give</div><div class=\"xcitems\">{v1}</div>",
  "net/xchg.65": "Trade with {who}?\nYou get: {v1}\nYou give: {v2}",
- "net/xchg.66": "Destiny gear can't be traded"
+ "net/xchg.66": "Destiny gear can't be traded",
+ "net/rank.77": "Boss Tower 100-floor Skip Ticket"
 }

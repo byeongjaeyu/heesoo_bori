@@ -15,6 +15,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-28d', date: tt('features/notes.324'), items: [ // 12/28 보스 타워 100층 스킵권
+    ['lift', tt('features/notes.337'), tt('features/notes.338')]
+  ] },
   { v: '2026-12-28c', date: tt('features/notes.324'), items: [ // 12/28 초월·불멸 올림 · 보스 타워 10장까지
     ['imm', tt('features/notes.333'), tt('features/notes.334')],
     ['boss', tt('features/notes.335'), tt('features/notes.336')]
@@ -275,7 +278,7 @@ export const NOTES = [
   ] }
 ];
 /** 줄 앞 픽셀 아이콘 (ICONS 키) */
-const NOTE_IC = { guild: 'house', camp: 'fire', chest: 'chest', ult: 'jf_train', calm: 'phone', hard: 'fire', medal: 'trophy', cup: 'jf_cup', rose: 'rose', star: 'toystar', card: 'mcard', gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords', song: 'sound', gold: 'coin', bone: 'tbone', jelly: 'jelly', batt: 'battery', town: 'house', tmap: 'townmap', hunt: 'squeaky', reg: 'stamp' };
+const NOTE_IC = { lift: 'lift', guild: 'house', camp: 'fire', chest: 'chest', ult: 'jf_train', calm: 'phone', hard: 'fire', medal: 'trophy', cup: 'jf_cup', rose: 'rose', star: 'toystar', card: 'mcard', gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords', song: 'sound', gold: 'coin', bone: 'tbone', jelly: 'jelly', batt: 'battery', town: 'house', tmap: 'townmap', hunt: 'squeaky', reg: 'stamp' };
 const SEEN_KEY = 'hb_notes_seen';
 const seenV = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch (e) { return ''; } };
 const setSeen = () => { try { localStorage.setItem(SEEN_KEY, NOTES[0].v); } catch (e) { } };

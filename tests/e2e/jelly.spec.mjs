@@ -86,3 +86,21 @@ test('세트로 산 옷 (12/27 전): 켜면 희수·보리 옷 두 벌 다 가�
   await expect(page.locator('[data-m="cos"][data-v="b_rose"] small')).toHaveText('350'); await page.click('[data-m="cos"][data-v="b_dragon"]'); await expect(page.locator('[data-m="cosJelly"]')).toHaveCount(0); expect(await page.evaluate(() => loadGame().cos)).toEqual({ sp: 1, h: 'h_dragon', b: 'b_dragon', own: { h_dragon: 1, b_dragon: 1 } });
   await page.screenshot({ path: 'test-results/shots/closet-split.png' });
 });
+
+test('보스 타워 100층 스킵권 (12/28): 거뜬할 때만 카드가 보임 → 젤리로 바로 → 올라가는 장면 → 보상·기록 · 못 쓰면 상점에서도 안 팜', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); const S = Object.assign({}, SAVE, { aw: 200, tower: { best: 10 } }); await withSave(page, URL_MAIN, S); await page.evaluate(MOCK_SB); await wallet(page, 0, 700);
+  // 아직 약함: 카드 없음 · 상점에서 사려고 하면 알려 주고 젤리는 그대로
+  await page.evaluate(() => towerOpen()); await expect(page.locator('#towerBody')).toContainText('11층'); await expect(page.locator('.twlift')).toHaveCount(0); await page.evaluate(() => { document.querySelector('#tower').hidden = true; showTitle(); payOpen(); });
+  await page.click('[data-pay="jbuy"][data-v="tw1"]'); await expect(page.locator('#toasts')).toContainText('안 팔아요'); await expect(page.locator('#confirm')).toBeHidden(); expect(await page.evaluate(() => jellyN())).toBe(700); await page.screenshot({ path: 'test-results/shots/lift-shop.png' });
+  // 세짐: 카드 → 확인 → 사고 바로 탐
+  await page.evaluate(() => { document.querySelector('#pay').hidden = true; const pd = loadGame(); pd.job = 'career'; pd.aw = 800; pd.skl = { career: { smash: 150, nag: 150, flash: 150, menhera: 150, job: 150 } }; for (const id of EQ_SETS.find(s => s.k === 'bn_set').ids) { addItem(pd, id, 30); (ITEMS[id].bori ? pd.beq = pd.beq || {} : pd.eq)[ITEMS[id].slot] = id; } localStorage.setItem(SAVEKEY, JSON.stringify(pd)); showTitle(); towerOpen(); });
+  await expect(page.locator('.twlift')).toContainText('10층 → 110층'); await expect(page.locator('.twlift .btn')).toHaveText('300');
+  const m = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), c = r('.twlift'), p = r('#tower .panel'), b = r('.twlift .btn'); return [c.left - p.left, p.right - c.right, c.right - b.right, c.top - r('.twtop').bottom]; }); expect(Math.min(...m)).toBeGreaterThanOrEqual(8); await page.screenshot({ path: 'test-results/shots/lift-card.png' });
+  await page.click('.twlift .btn'); await expect(page.locator('#confirmT')).toContainText('10층에서 110층까지'); await expect(page.locator('#confirmT')).toContainText('400개 남아요'); await page.click('#cfYes');
+  await expect(page.locator('#lift')).toBeVisible(); await page.waitForTimeout(900); await page.screenshot({ path: 'test-results/shots/lift-ride.png' });
+  expect(await page.evaluate(() => { const p = loadGame(); return [p.tower.best, boostN(p, 'l'), jellyN()]; })).toEqual([110, 0, 400]); // 장면이 끝나기 전에 이미 저장
+  await page.click('#lift'); await expect(page.locator('#towerResT')).toHaveText('110층 도착!'); await expect(page.locator('#towerRes [data-tr="next"]')).toHaveText('111층 도전'); await page.screenshot({ path: 'test-results/shots/lift-res.png' });
+  await page.click('#towerRes [data-tr="lobby"]'); await expect(page.locator('#towerBody')).toContainText('최고 기록 110층'); await page.evaluate(() => { document.querySelector('#tower').hidden = true; showTitle(); });
+  // 가진 스킵권이 있으면 젤리 대신 스킵권
+  await page.evaluate(() => { const pd = loadGame(); pd.boost = { l: 1 }; pd.tower.best = 20; localStorage.setItem(SAVEKEY, JSON.stringify(pd)); towerOpen(); }); await expect(page.locator('.twlift .btn')).toHaveText('스킵권 1장');
+});

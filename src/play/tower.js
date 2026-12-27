@@ -29,12 +29,13 @@ import { rewardCards } from '../net/rank.js';
 import { raidBossURL } from '../net/raid.js';
 import { buddySpawn } from '../net/buddy.js';
 import { achTag } from '../features/achv.js';
+import { liftAsk, liftHtml } from './lift.js';
 import { applyRewards, rwLabel } from '../features/goal.js';
 import { tt } from '../sys/i18n.js';
 
 const TOWER_TIME = 90;
 /** 층마다 나오는 보스 = 1장부터 마지막 장까지 스테이지 보스 전부를 순서대로 (12/28 — 예전엔 3장 야구장까지 12마리만 돌았음. 새 장을 만들면 저절로 들어감) */
-const towerBoss = f => ZONES[(f - 1) % ZONES.length].boss;
+export const towerBoss = f => ZONES[(f - 1) % ZONES.length].boss;
 /** 층 난이도 단계 (회차 난이도와 같은 척도: 1장 n회차 = n-1). 10층까지는 완만하게 */
 const towerL = f => f <= 10 ? Math.round(f * 0.7 * 10) / 10 : Math.round((7 + (f - 10) * 1.2) * 10) / 10;
 /** 체력은 10층 이후 더 가파르게 (공격은 towerL 로 완만하게 → 한 방에 죽는 대신 딜 검사) */
@@ -46,10 +47,10 @@ const towerK = f => Math.min(1, 0.4 + f * 0.04);
 const towerHpMul = f => f % 10 === 0 ? 1.6 : 1.3;
 /** 200층부터는 층마다 체력이 5%씩 더 곱해짐 (12/28: 스킬 위력을 많이 올린 희수가 한 방에 끝없이 올라가서 — 200층까지는 예전 그대로) */
 const TOWER_HARD = { from: 200, hp: 1.05 };
-const towerHp = f => Math.round(TOWER_REF.hp * towerK(f) * (1 + 0.6 * towerHpL(f)) * towerHpMul(f) * TOWER_HARD.hp ** Math.max(0, f - TOWER_HARD.from));
+export const towerHp = f => Math.round(TOWER_REF.hp * towerK(f) * (1 + 0.6 * towerHpL(f)) * towerHpMul(f) * TOWER_HARD.hp ** Math.max(0, f - TOWER_HARD.from));
 const towerZone = f => (f - 1) % ZONES.length;
 /** f층 첫 돌파 보상 */
-function towerReward(f) {
+export function towerReward(f) {
   const R = RULES.tower, big = f % R.big[0] === 0, r = /** @type {[string, any][]} */ ([['stones', (R.st[0] + f * R.st[1]) * (big ? R.big[1] : 1)]]);
   if (f % R.auto[0] === 0) r.push(['auto', R.auto[1]]);
   if (big) r.push(['tr', 1]);
@@ -73,6 +74,7 @@ function towerRender() {
   const aura = Math.round(towerAura(pd) * 100), nextAura = (Math.floor(best / 10) + 1) * 10;
   $('#towerBody').innerHTML = tt('play/tower.3', { f, best })
     + tt('play/tower.21', { v1: raidBossURL(b), v2: f % 10 === 0 ? tt('play/tower.4') : '', v3: esc(m.name), v4: Math.round(towerL(f)) + 1, TOWER_TIME, ch: zoneCh(towerZone(f)) })
+    + liftHtml(pd)
     + tt('play/tower.23', { aura, nextAura, v1: aura + 1 })
     + tt('play/tower.5', { f, v1: rewardCards(towerReward(f).filter(([k]) => k !== 'tr' && k !== 'hair').map(([kind, amount]) => ({ kind, amount }))) })
     + (towerReward(f).some(([k]) => k === 'tr' || k === 'hair') ? `<p class="twx">+ ${rwLabel(towerReward(f).filter(([k]) => k === 'tr' || k === 'hair'))}</p>` : '')
@@ -128,6 +130,8 @@ export function towerEnd(win, why) {
   $('#towerRes').querySelector('[data-tr="next"]').textContent = win ? tt('play/tower.18', { v1: f + 1 }) : tt('play/tower.19');
   setTimeout(() => { $('#towerRes').hidden = false; }, win ? 900 : 300);
 }
+/** 싸우지 않고 결과 창만 (100층 스킵권, play/lift.js) */
+export function towerResult(title, body, next) { G.state = 'towerEnd'; $('#towerResT').textContent = title; $('#towerResS').innerHTML = body; $('#towerRes').querySelector('[data-tr="next"]').textContent = tt('play/tower.18', { v1: next }); $('#towerRes').hidden = false; }
 function towerResAct(a) {
   $('#towerRes').hidden = true; G.tower = null; G.enemies = []; G.boss = null; G.bori = null; showHUD(false);
   if (a === 'next') { const f = towerBest(G.pd) + 1; fadeTo(() => startTower(f), tt('play/tower.9', { f })); }
@@ -137,6 +141,6 @@ function towerResAct(a) {
 export function towerBoot() {
   if (FORCE_EASY) return;
   $('#tower').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-tw]'); if (!b) return; const a = b.getAttribute('data-tw');
-    if (a === 'go') towerGo(); else if (a === 'close') { $('#tower').hidden = true; showTitle(); } });
+    if (a === 'go') towerGo(); else if (a === 'lift') liftAsk(); else if (a === 'close') { $('#tower').hidden = true; showTitle(); } });
   $('#towerRes').addEventListener('click', e => { const b = /** @type {HTMLElement} */ (e.target).closest('[data-tr]'); if (b) towerResAct(b.getAttribute('data-tr')); });
 }
