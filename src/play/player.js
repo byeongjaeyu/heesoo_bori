@@ -3,7 +3,7 @@
 
 
 import { partyHit } from '../net/party.js';
-import { fmtNumText } from '../sys/dom.js';
+import { VW, fmtNumText } from '../sys/dom.js';
 import { angDiff, choice, clamp, rand } from '../core/util.js';
 import { on } from '../core/events.js';
 import { sfx } from '../sys/audio.js';
@@ -44,6 +44,28 @@ export function nearestEnemy(x, y, maxD) { let best = null, bd = maxD; for (cons
 
 // ---------- text / fx helpers ----------
 export function addText(x, y, txt, kind, z) { G.texts.push({ x: x + rand(-3, 3), y, txt: fmtNumText(txt), kind: kind || 'dmg', z: z || 0, t: 0, dur: kind === 'crit' ? 0.9 : 0.75 }); if (G.texts.length > 60) G.texts.shift(); }
+/** 때린 숫자 (12/27 사용자 「rpg는 데미지 보는 맛, 너무 키우진 말고 잘 보이게」): 예전엔 같은 자리에 겹쳐서 못 읽었음 → 맞은 적 머리 위에 한 줄씩 쌓음.
+ *  join 초 안에 이어 맞은 건 한 숫자로 더함(메일 44번처럼 쏟아질 때 읽히게) · rows 줄을 돌려 쓰고 · gap 줄 간격 · keep 초 동안 안 맞으면 맨 아래 줄부터 · top 화면 위쪽 비울 칸(HUD, 보스 체력바가 있을 때 / 없을 때) */
+const DN = { join: 0.09, rows: 4, gap: 8.8, keep: 0.6, top: [62, 40] };
+const dnHalf = (txt, size) => String(txt).length * size * 0.3 + 2;
+/** 옆 적의 숫자·기술 이름과 안 겹치는 높이로 (위로 최대 3줄) */
+function dnFree(e, x, y, txt) {
+  const w = dnHalf(txt, 7.4), box = []; for (const t of G.texts) if (t.row != null && t.e !== e && t.dur - t.t > 0.3) box.push([t.x, t.y, dnHalf(t.txt, 7.4)]);
+  for (const f of G.fx) if (f.k === 'word' && f.t < f.dur * 0.6) box.push([f.x, f.y, String(f.txt).length * f.size * 2.2]);
+  for (let i = 0; i < 3; i++) { if (!box.some(b => Math.abs(b[0] - x) < b[2] + w && Math.abs(b[1] - y) < DN.gap * 0.8)) break; y -= DN.gap; } return y;
+}
+export function addDmg(e, v, kind, z) {
+  const h = e.h || 22; if (IS_V2) { addText(e.x, e.y - h - 2, v, kind, z); return; } // V2 는 자기 그림이 예전 움직임에 맞춰져 있음
+  const now = G.time, L = e.dn, hot = !!L && now - L.at < DN.keep, last = hot && L.t;
+  if (last && now - L.born < DN.join && last.t < last.dur) { last.v += v; last.txt = fmtNumText(last.v); if (kind !== 'dmg' && last.kind !== 'mental') last.kind = kind; last.z = Math.max(last.z, z || 0); L.at = now; return; }
+  const D = hot ? L : (e.dn = { at: now, born: now, ex: 1e9, ey: 0, x: 0, y: 0, i: -1, t: null });
+  if (Math.hypot(D.ex - e.x, D.ey - e.y) > 16) { // 새 줄 자리 (적이 멀리 움직였으면 따라감)
+    const y0 = e.y - h - 2, lim = G.cam.y + DN.top[G.boss && !G.boss.dead ? 0 : 1] + DN.gap * (DN.rows - 1), side = lim - y0 > 5; // 머리 위에 자리가 없으면(보스가 화면 위쪽) 옆으로 — 보스를 가리지 않게
+    D.ex = e.x; D.ey = e.y; D.x = side ? e.x + (e.x - G.cam.x > VW / 2 ? -1 : 1) * ((e.w || 14) / 2 + 20) : e.x; D.y = Math.max(y0, lim); if (!side) D.y = dnFree(e, D.x, D.y, v);
+  }
+  D.i = (D.i + 1) % DN.rows; D.at = D.born = now; G.texts = G.texts.filter(t => t.e !== e || t.row !== D.i);
+  G.texts.push(D.t = { e, row: D.i, v, x: D.x, y: D.y - D.i * DN.gap, txt: fmtNumText(v), kind, z: z || 0, t: 0, dur: kind === 'dmg' ? 0.85 : 1 }); if (G.texts.length > 60) G.texts.shift();
+}
 export function bubble(ent, txt, dur) { if (ent && ent === G.P && boriNow()) txt = barkTxt(); G.bubbles = G.bubbles.filter(b => b.ent !== ent); G.bubbles.push({ ent, txt, t: 0, dur: dur || 1.6 }); }
 export function burst(x, y, col, n, spd) { for (let i = 0; i < n; i++) { const a = rand(0, Math.PI * 2), s = rand(20, spd || 70); G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 20, life: rand(0.3, 0.6), max: 0.6, col, sz: Math.random() < 0.3 ? 2 : 1, grav: 120 }); } }
 export function word(x, y, txt, col, size) { G.fx.push({ k: 'word', x, y, txt, col: col || '#fff', size: size || 1.6, t: 0, dur: 0.7 }); }
@@ -130,7 +152,7 @@ export function dealDamage(e, raw, o) {
   if (o.slow) e.slow = Math.max(e.slow, o.slow);
   if (o.fear) e.fear = Math.max(e.fear, e.boss ? 0 : o.fear);
   if (o.confuse) e.confuse = Math.max(e.confuse, e.boss ? o.confuse * 0.4 : o.confuse);
-  addText(e.x, e.y - e.h - 2, dmg, o.col || (crit ? 'crit' : 'dmg'), T ? T.tier : 0); // 강화한 스킬은 숫자 색이 바뀜
+  addDmg(e, dmg, o.col || (crit ? 'crit' : 'dmg'), T ? T.tier : 0); // 강화한 스킬은 숫자 색이 바뀜
   burst(e.x, e.y - e.h / 2, e.col, crit ? 7 : 3);
   if (crit) sfx('crit'); else sfx('hit');
   if (e.hp <= 0) killEnemy(e);

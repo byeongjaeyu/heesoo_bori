@@ -9,7 +9,7 @@ import { pCirc } from './sprite.js';
 import { fr } from './render.js';
 
 let CALM = null;
-const calmMon = () => { if (CALM == null) { try { CALM = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { CALM = false; } } return CALM; };
+export const calmMon = () => { if (CALM == null) { try { CALM = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { CALM = false; } } return CALM; };
 const FLAT = { sx: 1, sy: 1, lean: 0, ox: 0, oy: 0 };
 /** 지금 모양: sx·sy 가로세로 배율(발 기준) · lean 머리가 옆으로 간 거리(px) · ox·oy 자리 */
 export function monPose(e) {

@@ -156,7 +156,7 @@ export function smithDraw() {
   const F = SMITH, el = $('#smith'), c = el && /** @type {HTMLCanvasElement} */ (el.querySelector('.fgcv')); if (!c || !F.r) return; const g = c.getContext('2d'), k = F.k, T = F.T, roll = F.st === 'roll', r = F.r, res = roll ? '' : r.res, rt = F.rt, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   const u = clamp(F.t / F.D, 0, 1), en = roll ? r.from : r.to, tint = smTint(en), slam = smSlam(), charge = roll ? clamp((F.t - (slam - Math.min(0.4, F.D * 0.3))) / Math.min(0.3, F.D * 0.22), 0, 1) * (F.t < slam ? 1 : 0) : 0;
   g.setTransform(k, 0, 0, k, -SM_V.x * k, -SM_V.y * k); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  const z = 1 + F.zoom + charge * 0.03, sh = F.shake; g.translate(SM_A.x + rand(-sh, sh) * 0.6, SM_A.y - 12 + rand(-sh, sh) * 0.6); g.scale(z, z); g.translate(-SM_A.x, -(SM_A.y - 12));
+  const z = 1 + F.zoom + charge * 0.03, sh = F.shake; g.translate(SM_A.x + rand(-sh, sh) * 0.25, SM_A.y - 12 + rand(-sh, sh) * 0.25); g.scale(z, z); g.translate(-SM_A.x, -(SM_A.y - 12));
   fgRoom(g, T, roll ? 0.35 + u * 0.6 : 0.35, true);
   if (F.brk) { R(-8, -14, 132, 100, 'rgba(24,10,52,.58)'); }
   // 장비 뒤 빛: 높은 단계일수록 크고, +15 부터 빛살

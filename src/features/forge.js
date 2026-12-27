@@ -209,7 +209,7 @@ export function fgAnvil(g) {
 export function forgeDraw() {
   const F = FORGE, el = $('#forge'), c = el && /** @type {HTMLCanvasElement} */ (el.querySelector('.fgcv')); if (!c) return; const g = c.getContext('2d'), k = F.k, T = F.T, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   g.setTransform(k, 0, 0, k, -FG_X * k, -FG_Y * k); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  if (F.shake > 0) g.translate(rand(-F.shake, F.shake) * 0.6, rand(-F.shake, F.shake) * 0.6);
+  if (F.shake > 0) g.translate(rand(-F.shake, F.shake) * 0.25, rand(-F.shake, F.shake) * 0.25);
   const hot = F.hot, light = (x, y, r, col, a) => fgLight(g, x, y, r, col, a); fgRoom(g, T, hot);
   // 보리 (좋은 게 나오면 펄쩍)
   const jump = F.hop < 0.5 ? Math.sin(F.hop / 0.5 * Math.PI) * 11 : F.hop < 0.95 ? Math.sin((F.hop - 0.5) / 0.45 * Math.PI) * 7 : 0, bs = boriSpr(jump || Math.floor(T * 4) % 2 ? 'sitT' : 'sit'); g.globalAlpha = 0.3; R(40, 69, 11, 2, '#000'); g.globalAlpha = 1; sprBlit(g, bs, 45.5 - bs.W / 2, 70 - bs.H - jump);
