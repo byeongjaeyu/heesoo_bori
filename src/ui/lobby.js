@@ -47,6 +47,8 @@ import { msOpen, msReady, msTake, msTileHtml } from '../features/goal.js';
 import { towerEnd, towerOpen } from '../play/tower.js';
 import { plazaLeave, plazaOpen } from '../net/plaza.js';
 import { boardBadge, boardOpen } from '../net/board.js';
+import { guildBadge, guildOpen, guildRow } from '../net/guild.js';
+import { guildEmbURL } from '../draw/guildart.js';
 import { npcHint, questReady } from '../features/dadq.js';
 import { endCut, playCut } from '../story/story.js';
 import { E2KEY, e2Go, e2HideAll, e2MenuClick, e2Open, e2Pause, e2PauseClick, e2ResClick } from '../minigame/ep2core.js';
@@ -163,7 +165,7 @@ export function showTitle() {
   let prof = '';
   if (saved) { let pw = 0; const keep = G.pd; try { G.pd = saved; pw = pvpSnap().power; } catch (e) { } G.pd = keep; G.st = null;
     const nick = (typeof PV !== 'undefined' && PV.me && PV.me.nickname) || tt('ui/lobby.7');
-    prof = tt('ui/lobby.34', { v1: pvpFaceURL(visEq(saved), saved.look && saved.look.hair), v2: saved.title && (saved.ach || {})[saved.title] ? achTag(saved.title) : '', v3: jobTag(jobOf(saved)), v4: esc(nick), lv: saved.lv, v5: saved.aw ? ' ★' + saved.aw : '', v6: saved.cleared ? ' · ' + (saved.cleared + 1) + tt('ui/lobby.8') : '', v7: pw.toLocaleString() }); }
+    prof = tt('ui/lobby.34', { v1: pvpFaceURL(visEq(saved), saved.look && saved.look.hair), v2: saved.title && (saved.ach || {})[saved.title] ? achTag(saved.title) : '', v3: (saved.gd ? `<img class="gpf" src="${guildEmbURL(saved.gd.e, saved.gd.c)}" alt="">` : '') + jobTag(jobOf(saved)), v4: esc(nick), lv: saved.lv, v5: saved.aw ? ' ★' + saved.aw : '', v6: saved.cleared ? ' · ' + (saved.cleared + 1) + tt('ui/lobby.8') : '', v7: pw.toLocaleString() }); }
   $('#tbar').innerHTML = prof + `<button class="ticon tgear" id="tGear" aria-label="${tt('ui/lobby.45')}">${I('gear')}</button>`
     + (saved ? `<div class="tcur"><span>${I('gcoin')}${fmtGold(saved.gold)}</span><span>${I('stone')}${(saved.stones || 0).toLocaleString()}</span>${jellyOn() ? `<button id="tJel" class="tjel">${jellyIcon()}<b>${jellyN().toLocaleString()}</b><i>+</i></button>` : ''}</div>` : '');
   // 오른쪽: 기간 한정(패키지·전직 가능) + 보상함
@@ -190,7 +192,7 @@ export function showTitle() {
       + row('tXc', I('swords'), tt('ui/lobby.57'), tt('ui/lobby.58')) + '</div>' : '')
     + `<div class="tsp" data-nav="soc" hidden>${head(tt('ui/lobby.51'))}`
     + row('tRank', I('trophy'), tt('ui/lobby.59'), tt('ui/lobby.60'))
-    + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), nh.sub || tt('ui/lobby.62'), nh.tag ? `<i class="tget">${nh.tag}</i>` : undefined) + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
+    + (saved ? row('tPlaza', I('chat'), tt('ui/lobby.61'), nh.sub || tt('ui/lobby.62'), nh.tag ? `<i class="tget">${nh.tag}</i>` : undefined) + (() => { const q = guildRow(saved); return row('tGuild', saved.gd ? `<img src="${guildEmbURL(saved.gd.e, saved.gd.c)}" alt="">` : I('swords'), tt('ui/lobby.141'), q.sm, q.tag ? `<i class="tget">${q.tag}</i>` : undefined); })() + row('tShare', I('camera'), tt('ui/lobby.63'), tt('ui/lobby.64')) : '')
     + (FORCE_EASY ? '' : row('tBoard', I('bubble'), tt('ui/lobby.79'), tt('ui/lobby.80'))) + '</div>'
     + `<div class="tsp" data-nav="set" hidden>${head(tt('ui/lobby.45'))}`
     + row('tSnd', I('sound'), tt('ui/lobby.65'), tt('ui/lobby.66'), `<i class="tget${SND.on ? '' : ' off'}">${SND.on ? 'ON' : 'OFF'}</i>`) + volHtml()
@@ -241,7 +243,8 @@ export function showTitle() {
   if ($('#tDaily')) $('#tDaily').onclick = () => { audioInit(); dailyOpen(); };
   if ($('#tPlaza')) $('#tPlaza').onclick = () => { audioInit(); sfx('select'); plazaOpen(); };
   if ($('#tBoard')) $('#tBoard').onclick = () => { audioInit(); sfx('select'); boardOpen(); };
-  boardBadge(); pvpNews();
+  if ($('#tGuild')) $('#tGuild').onclick = () => { audioInit(); sfx('select'); guildOpen(); };
+  boardBadge(); pvpNews(); guildBadge();
   if ($('#tNew')) $('#tNew').onclick = () => { audioInit(); newGame(); };
   if ($('#tLogin')) $('#tLogin').onclick = () => { audioInit(); sfx('select'); if (inApp(navigator.userAgent)) accOutside(); else accLoginOpen(); };
   $('#tSnd').onclick = () => { audioInit(); setSound(!SND.on); showTitle(); };

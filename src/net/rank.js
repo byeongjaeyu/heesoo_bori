@@ -29,6 +29,8 @@ import { raidGotOpen } from './raid.js';
 import { achTag } from '../features/achv.js';
 import { RULES } from '../core/rules.js';
 import { heroA } from '../ui/herocard.js';
+import { guildTagHtml } from '../draw/guildart.js';
+import { guildRank, guildSync } from './guild.js';
 import { tt, LANG } from '../sys/i18n.js';
 
 export const RK = { tab: 'power', cache: {}, from: 'title' };
@@ -49,6 +51,11 @@ export function fighterURL(snap, scale) {
     return RK.cache[key] = o.toDataURL();
   } catch (e) { return ''; } finally { G.pd = keep; }
 }
+/** 길드 아지트용: 이 희수의 앞모습 그림(3칸)과 앉은 보리 */
+export function fighterSpr(snap) {
+  const keep = G.pd, beq = snap.bori && snap.beq ? { bcloth: ITEMS[snap.beq.bcloth] ? snap.beq.bcloth : null, btoy: null, cos: snap.beq.cos } : { bcloth: null, btoy: null };
+  G.pd = /** @type {SaveData} */ (/** @type {unknown} */ ({ eq: validEq(snap.vis || snap.eq), beq, look: { hair: snap.hair } })); try { return { h: heeSet().down, b: snap.bori ? boriSpr('sit') : null }; } finally { G.pd = keep; }
+}
 export function rankOpen(from) {
   RK.from = from || 'title'; RK.synced = false; $('#title').hidden = true; showHUD(false); G.state = 'rank'; $('#rank').hidden = false; rankTab(RK.tab);
 }
@@ -60,7 +67,8 @@ export async function rankTab(t) {
     await sbInit(); if (!RK.synced) { RK.synced = true; await Promise.race([rankSync(true), new Promise(r => setTimeout(r, 4000))]); }
     if (!FORCE_EASY && !PV.me && !PV.notReg) await pvpLoadMe().catch(() => { });
     if (t === 'pvp') await seasonLoad(); // 정산이 먼저 돌아야 점수가 맞음
-    const col = 'user_id,nickname,snap,power,rating,wins,losses';
+    if (t === 'guild') { const { data, error } = await SB.rpc('hb_guild_list', {}); if (error) throw error; if (RK.tab === 'guild') $('#rankList').innerHTML = guildRank(Array.isArray(data) ? data : []); return; }
+    const col = 'user_id,nickname,snap,power,rating,wins,losses,guild';
     const q = SB.from('hb_fighters').select(col).eq('played', true).limit(50); // 플레이 안 한 Lv1 은 숨김
     const { data, error } = t === 'power' ? await q.order('power', { ascending: false }) : await q.order('rating', { ascending: false }).order('wins', { ascending: false });
     if (error) throw error;
@@ -86,9 +94,9 @@ function rankRender(rows, total) {
   ].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
   if (!rows.length) { $('#rankList').innerHTML = rankJoinBar() + tt('net/rank.16'); return; }
   const me = PV.uid;
-  const pod = rows.slice(0, 3).map((f, i) => `<div class="rpod p${i + 1}${f.user_id === me ? ' mine' : ''}"${heroA(f)}><i>${i + 1}</i><img src="${fighterURL(f.snap || {}, 5)}"><em>${achTag((f.snap || {}).ttl)}${jobTag((f.snap || {}).job)}${esc(f.nickname)}</em><b>${val(f)}</b><small>${unit} · Lv.${(f.snap && f.snap.lv) || '?'}${f.snap && f.snap.aw ? '★' + f.snap.aw : ''}${t === 'pvp' ? tt('net/rank.17', { wins: f.wins, losses: f.losses }) : ''}</small></div>`);
+  const pod = rows.slice(0, 3).map((f, i) => `<div class="rpod p${i + 1}${f.user_id === me ? ' mine' : ''}"${heroA(f)}><i>${i + 1}</i><img src="${fighterURL(f.snap || {}, 5)}"><em>${achTag((f.snap || {}).ttl)}${jobTag((f.snap || {}).job)}${esc(f.nickname)}</em>${guildTagHtml(f.guild, esc)}<b>${val(f)}</b><small>${unit} · Lv.${(f.snap && f.snap.lv) || '?'}${f.snap && f.snap.aw ? '★' + f.snap.aw : ''}${t === 'pvp' ? tt('net/rank.17', { wins: f.wins, losses: f.losses }) : ''}</small></div>`);
   const order = pod.length === 3 ? [pod[1], pod[0], pod[2]] : pod;
-  const list = rows.slice(3).map((f, i) => { const s = f.snap || {}; return `<div class="rrow${f.user_id === me ? ' mine' : ''}"${heroA(f)}><i>${i + 4}</i><img src="${fighterURL(s, 3)}"><span><em>${achTag(s.ttl)}${jobTag(s.job)}${esc(f.nickname)}</em><small>Lv.${s.lv || '?'}${s.aw ? '★' + s.aw : ''}${s.enh ? tt('net/rank.18') + s.enh : ''}${s.book ? tt('net/rank.19') + (Number(s.book) || 0) : ''}${s.tenh ? tt('net/rank.20') + s.tenh : ''}${t === 'pvp' ? tt('net/rank.17', { wins: f.wins, losses: f.losses }) : ` · PvP ${f.rating}`}</small></span><b>${val(f)}</b></div>`; }).join('');
+  const list = rows.slice(3).map((f, i) => { const s = f.snap || {}; return `<div class="rrow${f.user_id === me ? ' mine' : ''}"${heroA(f)}><i>${i + 4}</i><img src="${fighterURL(s, 3)}"><span><em>${achTag(s.ttl)}${jobTag(s.job)}${esc(f.nickname)}${guildTagHtml(f.guild, esc)}</em><small>Lv.${s.lv || '?'}${s.aw ? '★' + s.aw : ''}${s.enh ? tt('net/rank.18') + s.enh : ''}${s.book ? tt('net/rank.19') + (Number(s.book) || 0) : ''}${s.tenh ? tt('net/rank.20') + s.tenh : ''}${t === 'pvp' ? tt('net/rank.17', { wins: f.wins, losses: f.losses }) : ` · PvP ${f.rating}`}</small></span><b>${val(f)}</b></div>`; }).join('');
   $('#rankList').innerHTML = rankJoinBar() + (t === 'pvp' ? seasonBar() : '') + tt('net/rank.69', { v1: order.join(''), list });
 }
 // 서버에 내 희수가 등록돼 있으면 최신 스펙을 올림 (게임 중 자동 저장 때 1분에 한 번, 타이틀·랭킹 열 때)
@@ -101,6 +109,7 @@ async function rankSyncNow() {
   try { await pvpUpload(); } finally { if (keep !== pd) { G.pd = keep; if (keep) calcStats(); } }
   await claimGifts(pd).catch(() => { });
   await tradeClaim().catch(() => 0);
+  await guildSync().catch(() => { });
   return true;
 }
 export function rankSync(force) {
@@ -137,7 +146,7 @@ export async function claimGifts(pd) {
       if (g.kind === 'stones') tgt.stones = (tgt.stones || 0) + n; else if (g.kind === 'gold') tgt.gold = (tgt.gold || 0) + n; else tgt.autoBonus = (tgt.autoBonus || 0) + n;
       continue;
     }
-    const bm = /^(.*)님이 내 희수를 데려갔어요/.exec(note), lead = bm ? '🤝 ' + tt('net/rank.47', { v1: bm[1] }) : /^젤리 상점 · /.test(note) ? tt('net/rank.64') : /^결제 · /.test(note) ? tt('net/rank.63') : tt('net/rank.22');
+    const bm = /^(.*)님이 내 희수를 데려갔어요/.exec(note), lead = bm ? '🤝 ' + tt('net/rank.47', { v1: bm[1] }) : /^길드 출석/.test(note) ? tt('net/rank.72') : /길드 사냥 상자/.test(note) ? tt('net/rank.73') : /^젤리 상점 · /.test(note) ? tt('net/rank.64') : /^결제 · /.test(note) ? tt('net/rank.63') : tt('net/rank.22');
     if (g.kind === 'auto') {
       const sec = Number(g.amount) || 0; if (!sec) continue;
       tgt.autoBonus = (tgt.autoBonus || 0) + sec;

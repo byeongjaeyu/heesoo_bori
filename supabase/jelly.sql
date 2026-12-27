@@ -77,6 +77,13 @@ begin
     update hb_fighters set nickname = f.nickname, sid = f.sid where user_id = me;
   end if;
 
+  -- 길드(12/27): 하던 희수의 자리를 그대로 (새 기기에서 잠깐 들어간 길드는 나감)
+  perform hb_guild_out(me, 'out');
+  delete from hb_guild_asks where user_id = me; delete from hb_guild_day where user_id = me; delete from hb_guild_claims where user_id = me;
+  update hb_guild_members set user_id = me where user_id = v_from; update hb_guild_asks set user_id = me where user_id = v_from;
+  update hb_guild_day set user_id = me where user_id = v_from; update hb_guild_claims set user_id = me where user_id = v_from; update hb_guild_msgs set user_id = me where user_id = v_from;
+  perform hb_guild_tag(me);
+
   update hb_grants set user_id = me where user_id = v_from and (claimed_at is null or kind like 'cos\_%'); -- 산 옷 기록은 받은 뒤에도 따라감(다시 사지 않게)
   -- 뉴비 패키지 젤리(12/27)는 한 사람에 한 번: 두 계정 다 받았으면 새 기기 쪽 것을 뺌 (새로 시작 → 받기 → 옮기기를 되풀이해서 젤리를 늘리지 못하게)
   if exists (select 1 from hb_wallet_log l where l.user_id = v_from and l.kind = 'gift' and l.ref = '뉴비 패키지') then

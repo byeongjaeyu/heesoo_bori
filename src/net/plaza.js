@@ -5,7 +5,7 @@
 
 
 import { $, VH, VW, ctx, cv } from '../sys/dom.js';
-import { clamp, rand } from '../core/util.js';
+import { clamp, rand, shadeHex } from '../core/util.js';
 import { playBgm } from '../sys/audio.js';
 import { chBgm } from '../core/chapter.js';
 import { buildWorld, openPt } from '../draw/world.js';
@@ -63,6 +63,8 @@ import { heroOpen } from '../ui/herocard.js';
 import { tt } from '../sys/i18n.js';
 import { partyDrawLayer, partyGo, partyOverlay, partyQ, partyQClear, partyRender } from './party.js';
 import { BAD_WORDS } from '../core/rules.js';
+import { GCOL, guildRead } from '../core/guild.js';
+import { guildEmb } from '../draw/guildart.js';
 
 // 12/21 메시지 줄이기(무료 플랜 실시간 한도 초당 100개 — 보낸 것 + 받는 사람 수만큼 셈): 한 광장 30명 → 10명, 위치 0.33초 → 0.6초(받는 쪽은 부드럽게 따라감), 내 모습 다시 알림 20초 → 40초
 const PLAZA_CAP = 10, PLAZA_MAX_CH = 40, PLAZA_SEND = 0.6, PLAZA_TRACK = 40, PLAZA_CHAT_MAX = 60, PLAZA_CHAT_GAP = 1.2, PLAZA_BUBBLE = 6, PLAZA_LOG = 60;
@@ -80,7 +82,7 @@ function plazaBlockSave() { try { localStorage.setItem('hb_plaza_block', JSON.st
 /** 내 희수 모습(다른 사람에게 보이는 정보) */
 function plazaMeta() {
   const { snap } = pvpSnap(), P = G.P;
-  return { u: PV.uid, n: (PV.me && PV.me.nickname) || tt('net/plaza.1'), lv: G.pd.lv, aw: G.pd.aw || 0, ttl: snap.ttl || null, job: snap.job || null, vis: snap.vis || snap.eq, hair: snap.hair || null, b: !!G.pd.boriJoined, x: Math.round(P.x), y: Math.round(P.y), ...partyQ() };
+  return { u: PV.uid, n: (PV.me && PV.me.nickname) || tt('net/plaza.1'), lv: G.pd.lv, aw: G.pd.aw || 0, ttl: snap.ttl || null, job: snap.job || null, vis: snap.vis || snap.eq, hair: snap.hair || null, gd: G.pd.gd ? { n: G.pd.gd.n, e: G.pd.gd.e, c: G.pd.gd.c } : null, b: !!G.pd.boriJoined, x: Math.round(P.x), y: Math.round(P.y), ...partyQ() };
 }
 
 // ---------- 들어가기 · 나가기 ----------
@@ -160,7 +162,7 @@ function plazaSync() {
     if (key === PV.uid) continue; const m = st[key][st[key].length - 1]; if (!m) continue; seen[key] = 1;
     let o = Z.others[key];
     if (!o) { o = Z.others[key] = { u: key, x: m.x, y: m.y, tx: m.x, ty: m.y, ang: Math.PI / 2, mv: 0, t: Math.random() * 5, spawnT: 0, flash: 0, stun: 0, dead: false, cast: null, chat: null, chatT: 0 }; }
-    o.nick = String(m.n || tt('net/plaza.1')).slice(0, 12); o.lv = m.lv; o.aw = m.aw; o.pq = typeof m.pq === 'string' ? m.pq : null; o.pqT = +m.pqT || 0; o.snap = { vis: m.vis, eq: m.vis, hair: m.hair, ttl: m.ttl, job: JOBS[m.job] ? m.job : null };
+    o.nick = String(m.n || tt('net/plaza.1')).slice(0, 12); o.lv = m.lv; o.aw = m.aw; o.gd = guildRead(m.gd); o.pq = typeof m.pq === 'string' ? m.pq : null; o.pqT = +m.pqT || 0; o.snap = { vis: m.vis, eq: m.vis, hair: m.hair, ttl: m.ttl, job: JOBS[m.job] ? m.job : null };
   }
   for (const key in Z.others) if (!seen[key]) delete Z.others[key];
   plazaPeopleBtn(); if (!$('#plazaList').hidden) plazaListRender(); partyRender();
@@ -306,12 +308,18 @@ function plazaBubble(t, x, y, size) {
   ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2b1b24'; ctx.lineWidth = Math.max(2, size * 0.16); roundRect(bx, by, w, h, size * 0.45); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#2b1b24'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; lines.forEach((l, i) => ctx.fillText(l, x, by + size * 0.3 + lh * (i + 0.5)));
 }
+/** 발밑 길드 이름 (문장 + 이름) */
+function guildName(g, wx, wy, U) {
+  if (!g) return; const [x, y] = W2S(wx, wy + 5), sz = U * 3.5, h = sz * 1.45, w = h * 20 / 22; ctx.font = `bold ${Math.round(sz)}px ${FONT}`; const tw = ctx.measureText(g.n).width, x0 = x - (tw + w + U * 0.6) / 2;
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(guildEmb(g.e, g.c), Math.round(x0), Math.round(y - h / 2), Math.round(w), Math.round(h)); txt(g.n, x0 + w + U * 0.6 + tw / 2, y, sz, '#ffffff', shadeHex(GCOL[g.c], -0.45));
+}
 export function plazaOverlay(U) {
   const Z = G.plaza; if (!Z) { partyOverlay(U); return; }
   for (const o of plazaList()) {
-    const [x, y] = W2S(o.x, o.y - 30); txt(o.nick, x, y, U * 4.2, '#ffffff', '#2b1b24'); achNameTag(o.snap, x, y - U * 0.8, U);
+    const [x, y] = W2S(o.x, o.y - 30); txt(o.nick, x, y, U * 4.2, '#ffffff', '#2b1b24'); achNameTag(o.snap, x, y - U * 0.8, U); guildName(o.gd, o.x, o.y, U);
     if (o.chat) plazaBubble(o.chat, x, y - U * (o.snap && o.snap.ttl ? 9 : 5.5), U * 4.6);
   }
+  if (G.P) guildName(guildRead(G.pd.gd), G.P.x, G.P.y, U);
   if (Z.me && G.P) { const [x, y] = W2S(G.P.x, G.P.y - 30); plazaBubble(Z.me, x, y - U * 3, U * 4.6); }
   for (const D of Z.doors || []) { const [x, y0] = D.road ? W2S(D.x - D.road * 40, D.y - 31) : W2S(D.x, D.y - (D.hunt ? 50 : 52)), y = !D.road && W2S(D.x, D.y - 14)[1] > U * 62 ? Math.max(y0, U * 62) : y0; txt(D.label, x, y, U * 5, D.road ? '#ffe08a' : '#ffffff', '#2b1b24'); }
   for (const F of Z.folk) if (F.say) { const [x, y] = W2S(F.x, F.y - 26); plazaBubble(F.say, x, y - U * 2, U * 4.4); }

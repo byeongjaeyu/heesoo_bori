@@ -13,6 +13,8 @@ export const NICK_RESERVED = ['운영자', '관리자', '운영진'];
 const pgBadRe = words => words.map(w => [...w].join('[[:space:][:digit:]._*~!@#^-]*')).join('|');
 
 export const RULES = {
+  /** 길드 이야기 욕설 → ♡ 정규식 (서버 hb_guild_say·hb_guild_make·hb_guild_edit) = BAD_WORDS */
+  badRe: pgBadRe(BAD_WORDS),
   /** 닉네임 거절 정규식 (서버 hb_submit_fighter — 새로 정하거나 바꿀 때만 검사) = BAD_WORDS + NICK_RESERVED */
   nickRe: pgBadRe([...BAD_WORDS, ...NICK_RESERVED]),
   /** 전투력 = 공격×atk + HP×hp + 방어×def + 치명×crit + (이동-1)×spd + 보리(bori + (보리 배수-1)×boriMul) + 스킬 4종 Lv×sk + 멘헤라 Lv×menhera + (스킬 위력-1)×skm (서버 hb_power) */
@@ -39,6 +41,16 @@ export const RULES = {
     top1: { s: 100, g: 1500000 }, top3: { s: 60, g: 800000 }, // 처치했을 때 피해량 1위 / 2~3위 추가 보상
     kill: { s: 40, g: 500000 }, // 처치했을 때 참가자 전원
     fail: { s: 15 }, // 못 잡았을 때 참가자
+  },
+  /** 길드 (12/27, 게임 core/guild.js · 서버 hb_guild_*): cost 만드는 값 · max 최대 인원 · embs·cols 문장 그림·색 가짓수 · open 신청 넣어 둘 수 있는 곳
+   *  xp 레벨 2부터 필요한 길드 경험치(누적) · att 출석 {xp 길드 경험치, s 강화석} · give 골드 기부 {unit 이만큼마다 xp, max 한 사람 하루}
+   *  box 이번 주 다 같이 잡은 몬스터 n마리마다 상자 {k 종류, v 개수}(사람마다 받음) · mine 이만큼은 내가 잡아야 받음 · cap 한 사람 몫으로 치는 최대 · idle 길드장이 이 날수 동안 안 오면 넘어감 · talk 이야기 보관 줄 수 */
+  guild: {
+    cost: 10000000, max: 20, embs: 12, cols: 8, asks: 5,
+    xp: [500, 1500, 3500, 7000, 13000, 22000, 36000, 60000, 100000],
+    att: { xp: 100, s: 50 }, give: { unit: 100000, xp: 2, max: 50000000 },
+    box: [{ n: 10000, k: 'stones', v: 100 }, { n: 40000, k: 'bgold', v: 1 }, { n: 100000, k: 'stones', v: 400 }, { n: 200000, k: 'bxp', v: 1 }, { n: 350000, k: 'stones', v: 1200 }],
+    mine: 500, cap: 200000, idle: 21, talk: 200,
   },
   /** 친구 희수 데려가기: 빌려준 사람 강화석 (하루 perDay 번까지) (서버 hb_borrow_friend) */
   buddy: { stones: 3, perDay: 10 },
