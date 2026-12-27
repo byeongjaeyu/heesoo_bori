@@ -11,7 +11,7 @@ type AwakenStat = 'atk' | 'def' | 'hp' | 'mp' | 'crit' | 'skill' | 'bori';
 /** 1탄 세이브 (localStorage heesu_bori_save_v1) */
 interface SaveData {
   /** 꾸미기 한 벌 옷: 희수(h)·보리(b)가 입은 옷 + 가진 옷 (core/costume.js) */
-  cos?: { h?: string; b?: string; own?: Record<string, number> };
+  cos?: { h?: string; b?: string; own?: Record<string, number>; sp?: number };
   /** 친구 기록 사본 (업적용, net/friend.js friendSet): n 가장 많았던 친구 수 · l 가장 높았던 우정 레벨 */
   fr?: { n: number; l: number };
   /** 내 길드 사본 (서버가 진짜, net/guild.js guildSet): i 번호 · n 이름 · e 문장 · c 색 · l 레벨 */

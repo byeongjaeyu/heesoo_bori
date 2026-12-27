@@ -179,7 +179,7 @@ export async function claimGifts(pd) {
       if (ok) { toast(`${lead} ${note.replace(/^결제 · /, '').split(' / ')[0]}`, 'lvl'); sfx('lvl'); }
     } else if (BOOST_KIND[g.kind]) { // 젤리 상점: 부스터·보조배터리
       const n = Number(g.amount) || 0; if (!boostGive(tgt, g.kind, n)) continue; toast(tt('net/rank.68', { lead, v1: g.kind === 'bxp' ? tt('net/rank.65') : g.kind === 'bgold' ? tt('net/rank.66') : tt('net/rank.67'), n }), 'lvl'); sfx('lvl');
-    } else if (String(g.kind).startsWith('cos_')) { // 젤리 상점: 꾸미기 옷 세트 → 희수·보리 둘 다 바로 입음
+    } else if (String(g.kind).startsWith('cos_')) { // 젤리 상점: 꾸미기 옷 한 벌 → 바로 입음
       const k = String(g.kind).slice(4), c = costumeOf(k); if (!c || !cosGive(tgt, k, true)) continue; toast(`${lead} 「${cosName(k)}」`, 'item r5'); sfx('lvl'); if (G.pd === tgt && G.P) setHudImages();
     } else if (g.kind === 'gold') {
       const n = Number(g.amount) || 0; if (!n) continue;

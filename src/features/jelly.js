@@ -13,7 +13,7 @@ import { ICONS } from '../draw/sprites.js';
 import { iconURL } from '../draw/sprite.js';
 import { toast } from '../ui/dialog.js';
 import { confirmBox, renderMenu } from '../ui/menu.js';
-import { cosKey, cosName } from '../core/costume.js';
+import { cosName } from '../core/costume.js';
 import { BOOST, boostLeft, boostN, boostUse } from '../core/boost.js';
 import { calcStats } from '../core/items.js';
 import { AUTO_BETA } from '../play/auto.js';
@@ -37,7 +37,7 @@ export const jellyIcon = () => jIc();
 const jPd = () => G.pd || loadGame();
 export const jellyItem = id => RULES.jelly.shop.find(p => p[0] === id);
 /** 옷을 파는 물건 (꾸미기 탭에서 바로 사기) */
-export const jellyCosId = k => { const p = RULES.jelly.shop.find(x => x[2] === 'cos_' + cosKey(k)); return p ? String(p[0]) : ''; };
+export const jellyCosId = k => { const p = RULES.jelly.shop.find(x => x[2] === 'cos_' + k); return p ? String(p[0]) : ''; };
 const jSet = d => { if (!d) return; JL.paid = Number(d.paid) || 0; JL.free = Number(d.free) || 0; if (jellyN() > 0 || d.used) JL.seen = true; const c = $('#tJel b'); if (c) c.textContent = jellyN().toLocaleString(); };
 /** 지갑 잔액 (켤 때 한 번 · 상점을 열 때) */
 export async function jellyLoad() {

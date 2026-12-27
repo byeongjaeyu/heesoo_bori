@@ -15,10 +15,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
-  { v: '2026-12-27c', date: tt('features/notes.303'), items: [ // 12/27 친구
+  { v: '2026-12-27c', date: tt('features/notes.303'), items: [ // 12/27 친구 · 젤리 옷 따로 팔기
     ['hp', tt('features/notes.316'), tt('features/notes.317')],
     ['mind', tt('features/notes.318'), tt('features/notes.319')],
-    ['web', tt('features/notes.320'), tt('features/notes.321')]
+    ['web', tt('features/notes.320'), tt('features/notes.321')],
+    ['cos:b_dragon', tt('features/notes.322'), tt('features/notes.323')]
   ] },
   { v: '2026-12-27b', date: tt('features/notes.303'), items: [ // 12/27 길드
     ['guild', tt('features/notes.310'), tt('features/notes.311')],

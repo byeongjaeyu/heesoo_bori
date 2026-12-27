@@ -12,7 +12,7 @@ test('젤리가 없고 테스트 기기도 아니면 상점은 안 보임(옷은
   for (const k of ['h_ribbon', 'h_fairy', 'h_cartoon', 'h_doll', 'h_swan', 'h_rose', 'h_dragon']) await expect(page.locator(`[data-m="cos"][data-v="${k}"]`)).toBeVisible();
   await expect(page.locator('.cosno')).toHaveCount(0); await page.click('[data-m="cos"][data-v="h_fairy"]'); await expect(page.locator('.cosno')).toContainText('입어 보기만'); await expect(page.locator('.cosstage .cospic')).toHaveCount(2);
   const n = await page.evaluate(() => { document.querySelector('#mbody').scrollTop = 0; const r = q => document.querySelector(q).getBoundingClientRect(), a = r('.cosno'), m = r('#menu .panel'); return [a.left - m.left, m.right - a.right, r('.cosseg').top - a.bottom]; }); expect(Math.min(n[0], n[1])).toBeGreaterThanOrEqual(10); expect(n[2]).toBeGreaterThanOrEqual(8);
-  await page.screenshot({ path: 'test-results/shots/jelly-closet-none.png' }); await page.click('[data-m="cosJelly"]'); await expect(page.locator('#toasts')).toContainText('800개 모자라요'); await expect(page.locator('#confirm')).toBeHidden(); expect(await page.evaluate(() => (G.pd.cos || {}).own)).toBeFalsy();
+  await page.screenshot({ path: 'test-results/shots/jelly-closet-none.png' }); await page.click('[data-m="cosJelly"]'); await expect(page.locator('#toasts')).toContainText('500개 모자라요'); await expect(page.locator('#confirm')).toBeHidden(); expect(await page.evaluate(() => (G.pd.cos || {}).own)).toBeFalsy();
   // 지갑이 늦게 도착해도 옷장이 저절로 바뀜
   await wallet(page, 0, 900); await expect(page.locator('.cosno')).toHaveCount(0); await page.evaluate(() => closeMenu());
   await wallet(page, 0, 700); await expect(page.locator('#tJel')).toContainText('700');
@@ -22,18 +22,20 @@ test('젤리가 없고 테스트 기기도 아니면 상점은 안 보임(옷은
   await page.screenshot({ path: 'test-results/shots/jelly-shop.png' });
   // 모자라면 안 삼
   await page.click('[data-pay="jbuy"][data-v="st3"]'); await expect(page.locator('#toasts')).toContainText('300개 모자라요'); await expect(page.locator('#confirm')).toBeHidden();
-  // 옷은 상점에 없고 옷장에만 (12/25) — 입어 보면 희수·보리 둘 다
+  // 옷은 상점에 없고 옷장에만 (12/25) — 희수·보리 옷은 따로 (12/27)
   await expect(page.locator('#payBody .cospic')).toHaveCount(0); await page.evaluate(() => { document.querySelector('#pay').hidden = true; lobbyMenu('look'); }); await page.click('[data-m="cosWho"][data-v="b"]'); await page.click('[data-m="cos"][data-v="b_fairy"]');
-  await expect(page.locator('.cosinfo')).toContainText('달빛 요정 세트 (희수+보리)'); await expect(page.locator('.cosstage .cospic')).toHaveCount(2); await page.screenshot({ path: 'test-results/shots/jelly-closet.png' }); await page.click('[data-m="cosJelly"]'); await expect(page.locator('#toasts')).toContainText('100개 모자라요');
+  await expect(page.locator('.cosinfo b').first()).toHaveText('달빛 요정 보리'); await expect(page.locator('.cosinfo .jlp')).toHaveText('300'); await expect(page.locator('.cosstage .cospic')).toHaveCount(2); await page.screenshot({ path: 'test-results/shots/jelly-closet.png' }); await wallet(page, 0, 250); await page.click('[data-m="cosJelly"]'); await expect(page.locator('#toasts')).toContainText('50개 모자라요');
 });
 
 test('옷 사기: 확인 → 덤 젤리부터 빠짐 → 바로 입음 · 답을 못 받아도 한 번만 빠짐 · 가진 옷은 다시 못 삼', async ({ page }) => {
   await withSave(page, URL_MAIN + '?paytest=1', SAVE); await page.evaluate(MOCK_SB); await wallet(page, 500, 450); await page.evaluate(() => { window.__jLost = 1; });
   await page.evaluate(() => lobbyMenu('look')); await page.click('[data-m="cos"][data-v="h_ribbon"]'); await page.click('[data-m="cosJelly"]');
-  await expect(page.locator('#confirmT')).toContainText('젤리 600개'); await expect(page.locator('#confirmT')).toContainText('350개 남아요'); await page.click('#cfYes');
+  await expect(page.locator('#confirmT')).toContainText('핑크 리본 희수'); await expect(page.locator('#confirmT')).toContainText('젤리 400개'); await expect(page.locator('#confirmT')).toContainText('550개 남아요'); await page.click('#cfYes');
   await page.waitForFunction(() => JSON.parse(localStorage.getItem(SAVEKEY)).cos?.h === 'h_ribbon');
-  expect(await page.evaluate(() => [__wallet, __jBuys.length, G.pd.cos, cosOn(G.pd, 'h')])).toEqual([{ paid: 350, free: 0 }, 1, { h: 'h_ribbon', b: 'b_ribbon', own: { h_ribbon: 1 } }, 'h_ribbon']);
-  await page.click('[data-m="cosWho"][data-v="b"]'); await expect(page.locator('[data-m="cos"][data-v="b_ribbon"]')).toContainText('입는 중'); await page.evaluate(() => { closeMenu(); payOpen(); });
+  expect(await page.evaluate(() => [__wallet, __jBuys.length, G.pd.cos, cosOn(G.pd, 'h')])).toEqual([{ paid: 500, free: 50 }, 1, { sp: 1, h: 'h_ribbon', own: { h_ribbon: 1 } }, 'h_ribbon']);
+  // 보리 옷은 따로 (12/27): 희수 옷을 사도 보리 옷은 아직 값이 붙어 있음 → 사면 둘 다 입은 모습
+  await page.click('[data-m="cosWho"][data-v="b"]'); await expect(page.locator('[data-m="cos"][data-v="b_ribbon"]')).toContainText('200'); await page.click('[data-m="cos"][data-v="b_ribbon"]'); await page.click('[data-m="cosJelly"]'); await expect(page.locator('#confirmT')).toContainText('젤리 200개'); await page.click('#cfYes');
+  await expect(page.locator('[data-m="cos"][data-v="b_ribbon"]')).toContainText('입는 중'); expect(await page.evaluate(() => [__wallet, G.pd.cos])).toEqual([{ paid: 350, free: 0 }, { sp: 1, h: 'h_ribbon', b: 'b_ribbon', own: { h_ribbon: 1, b_ribbon: 1 } }]); await page.evaluate(() => { closeMenu(); payOpen(); });
   // 골드·강화석
   await page.click('[data-pay="jbuy"][data-v="go1"]'); await page.click('#cfYes'); await page.waitForFunction(() => JSON.parse(localStorage.getItem(SAVEKEY)).gold === 11000000);
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem(SAVEKEY)).stones || 0); await page.click('[data-pay="jbuy"][data-v="st1"]'); await page.click('#cfYes'); await page.waitForFunction(n => JSON.parse(localStorage.getItem(SAVEKEY)).stones >= n + 1000, st); expect(await page.evaluate(() => jellyN())).toBe(220);
@@ -76,4 +78,11 @@ test('뉴비 패키지 젤리: 받으면 지갑에 1,000개(한 번만) · 못 �
   // 다음에 켤 때 (packBoot 가 부르는 것과 같은 함수)
   expect(await page.evaluate(async () => { window.__pjLost = 0; return [await packJelly(), await packJelly(), jellyN(), JSON.parse(localStorage.getItem(SAVEKEY)).pack.jw, __wallet.free]; })).toEqual([true, false, 1000, undefined, 1000]);
   await expect(page.locator('#tJel')).toContainText('1,000'); await page.screenshot({ path: 'test-results/shots/pack-jelly-lobby.png' });
+});
+
+test('세트로 산 옷 (12/27 전): 켜면 희수·보리 옷 두 벌 다 가진 것으로 — 보리는 다른 옷으로 갈아입었다가 다시 입을 수 있음', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, Object.assign({}, SAVE, { cos: { h: 'h_dragon', b: 'b_dragon', own: { h_dragon: 1 } } })); await page.evaluate(() => lobbyMenu('look'));
+  await page.click('[data-m="cosWho"][data-v="b"]'); await expect(page.locator('[data-m="cos"][data-v="b_dragon"]')).toContainText('입는 중'); await page.click('[data-m="cos"][data-v="b_hanbok"]'); await expect(page.locator('[data-m="cos"][data-v="b_dragon"] small')).toHaveText('입기');
+  await expect(page.locator('[data-m="cos"][data-v="b_rose"] small')).toHaveText('350'); await page.click('[data-m="cos"][data-v="b_dragon"]'); await expect(page.locator('[data-m="cosJelly"]')).toHaveCount(0); expect(await page.evaluate(() => loadGame().cos)).toEqual({ sp: 1, h: 'h_dragon', b: 'b_dragon', own: { h_dragon: 1, b_dragon: 1 } });
+  await page.screenshot({ path: 'test-results/shots/closet-split.png' });
 });

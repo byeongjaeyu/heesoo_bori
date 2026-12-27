@@ -7,6 +7,7 @@ import { emit } from './events.js';
 import { ITEMS, SLOTS } from './data.js';
 import { G } from './state.js';
 import { refUpAll } from './refine.js';
+import { cosSplit } from './costume.js';
 
 export const SAVEKEY = 'heesu_bori_save_v1';
 /** @returns {SaveData} */
@@ -50,6 +51,7 @@ export function loadGame() {
     refUpAll(pd); // 12/15 재련 등급 격차 — 예전 표로 뽑은 줄을 새 표 값으로
     pd.beq = Object.assign({ bcloth: null, btoy: null }, d.beq || {}); pd.enh = d.enh || {}; pd.ilv = d.ilv || {}; pd.iexp = d.iexp || {}; pd.stones = d.stones || 0;
     imMigrate(pd); // 12/17 불멸 세트 개편
+    cosSplit(pd); // 12/27 세트로 산 젤리 옷 → 희수·보리 옷 따로
     trFix(pd); // 12/26 스킬 강화 — 점수보다 많이 찍힌 것 정리
     for (const sl of SLOTS) if (!ITEMS[pd.eq[sl]]) { const k = newPD().eq[sl]; pd.eq[sl] = k; if (!pd.inv[k]) pd.inv[k] = 1; } // 11/29 렌즈·장갑: 예전 세이브엔 칸이 없음 → 시작 장비
     // 가이드가 생기기 전 세이브: 초반을 지났으면 건너뜀

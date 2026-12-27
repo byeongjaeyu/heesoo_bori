@@ -846,6 +846,8 @@
  "features/notes.319": "우정 레벨이 오를 때마다 둘 다 강화석을 받고, 그 친구를 동료로 데려오면 더 세게 싸워요.",
  "features/notes.320": "쪽지 보내기 · 놀러 가기",
  "features/notes.321": "둘이서만 쪽지를 주고받아요. 친구가 광장에 있으면 그 마을로 바로 갈 수 있어요.",
+ "features/notes.322": "젤리 옷을 한 벌씩 살 수 있어요",
+ "features/notes.323": "희수 옷과 보리 옷을 이제 따로 팔아요. 전에 세트로 산 옷은 두 벌 다 그대로 있어요",
  "features/pack.1": "<button class=\"ticon tpack\" id=\"tPack\">{v1}<small>뉴비 패키지</small><b class=\"tpt\">{v2}</b><em class=\"dot\"></em></button>",
  "features/pack.2": "<div class=\"rwcs big pkx\"><div class=\"rwc\"><i class=\"hsw\" style=\"background:linear-gradient(135deg,{h},{H})\"></i><b>{name}</b><small>한정 헤어</small></div>",
  "features/pack.3": "<div class=\"rwc\"><span class=\"pkt\">{v1}</span><b>칭호</b><small>한정 레전드</small></div></div>",
