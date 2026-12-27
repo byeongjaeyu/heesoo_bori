@@ -378,16 +378,10 @@ function drawFx(f) {
 // ---------- screen space ----------
 /** 강화한 스킬의 피해 숫자 색 (급 1~4) */
 const TR_NUM = ['', '#b8ffcf', '#9fd2ff', '#dcb0ff', '#ffd84a'];
-/** 글 색: 스킬 강화 급(z, core/trait.js)이 있으면 초록 → 파랑 → 보라 → 금 → 무지개 */
-const numCol = t => t.z >= 5 ? `hsl(${Math.round(t.t * 700 + t.x * 9) % 360},100%,72%)` : t.z ? TR_NUM[t.z] : { dmg: '#ffffff', crit: '#ffd84a', hurt: '#ff5a6e', heal: '#7cf07c', mana: '#7cc8ff', gold: '#ffe066', food: '#ffd1e6', mental: '#ff7ab8' }[t.kind] || '#fff';
-/** 때린 숫자 한 줄 (자리는 play/player.js addDmg 가 정함): 톡 튀어나와서 제자리에 머물다 사라짐 — 떠다니지 않아야 읽힘 */
-function drawNum(t, U) {
-  const [x0, y0] = W2S(t.x, t.y), left = t.dur - t.t, k = Math.min(1, t.t / 0.1), size = Math.round(U * ({ crit: 7.4, mental: 9 }[t.kind] || 6) * (1 + (t.z || 0) * 0.03) * (1.3 - 0.3 * k)), s = t.txt + (t.kind === 'crit' ? '!' : ''), x = Math.round(x0), y = Math.round(y0 + (1 - k) * 2 * U);
-  ctx.globalAlpha = left < 0.22 ? Math.max(0, left / 0.22) : 1; ctx.font = `bold ${size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(3, size * 0.3); ctx.strokeStyle = '#2b1b24'; ctx.strokeText(s, x, y); ctx.fillStyle = numCol(t); ctx.fillText(s, x, y);
-}
 /** 화면 흔들림 (12/27 사용자 「화면 흔들리는 효과 많이 없었으면」 — 재 보니 싸우는 시간의 절반을 흔들렸음): 평타·스킬·맞을 때는 안 흔들리고, 필살기나 보스 큰 한 방(7 넘는 것)만 살짝. 움직임 줄이기 설정이면 아예 안 흔들림 */
 export const shakeAmt = v => v > 7 && !calmMon() ? Math.min(2, (v - 7) * 0.4) : 0;
+/** 떠오르는 글 크기. 피해 숫자는 12/27 에 1.15배 (사용자 「폰트만 쫌만 키워줘」, V2 는 예전 크기) */
+const NUM_BIG = IS_V2 ? 1 : 1.15, NUM_SZ = { dmg: 5.5 * NUM_BIG, crit: 8 * NUM_BIG, hurt: 6 * NUM_BIG, mental: 7 * NUM_BIG, heal: 5.5, mana: 5.5, gold: 4.5, food: 4.5 };
 function renderScreen() {
   const W = G.world, cw = cv.width, ch = cv.height;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -404,6 +398,16 @@ function renderScreen() {
   // gate label
   if (!G.tower && !G.dboss && !G.raid && !G.plaza && !G.walk && !G.pvp) { const [x, y] = W2S(W.gate.x, W.gate.y - 49); if (y > -20 && y < ch + 20) txt(!isChLast(G.zone) ? '→ ' + ZONES[G.zone].next : tt('draw/render.1'), x, y, U * 4.2, G.exitOpen ? '#7a3a1a' : '#9a8a8a', null, 'center'); }
   if (W.mainGate) { const [x, y] = W2S(W.mainGate.x, W.mainGate.y - 49); if (y < ch + 20) txt(W.mainGate.open ? tt('draw/render.8') : tt('draw/render.2'), x, y, U * 4, W.mainGate.open ? '#3a7a4a' : '#a03040'); }
+  // texts
+  for (const t of G.texts) {
+    const p = t.t / t.dur; const [x, y0] = W2S(t.x, t.y); const y = y0 - p * 14 * U * (t.kind === 'crit' ? 1.2 : 1);
+    ctx.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1;
+    const sz = NUM_SZ[t.kind] || 5;
+    const col = { dmg: '#ffffff', crit: '#ffd84a', hurt: '#ff5a6e', heal: '#7cf07c', mana: '#7cc8ff', gold: '#ffe066', food: '#ffd1e6', mental: '#ff7ab8' }[t.kind] || '#fff';
+    const pop = p < 0.12 ? 1 + (0.12 - p) * 4 : 1, z = t.z || 0; // z = 스킬 강화 급(core/trait.js): 초록 → 파랑 → 보라 → 금 → 무지개, 조금씩 커짐
+    txt(t.txt + (t.kind === 'crit' ? '!' : ''), x, y, U * sz * pop * (1 + z * 0.05), z >= 5 ? `hsl(${Math.round(t.t * 700 + t.x * 9) % 360},100%,72%)` : z ? TR_NUM[z] : col, '#2b1b24');
+  }
+  ctx.globalAlpha = 1;
   // fx words / phone words / level text
   for (const f of G.fx) {
     const p = f.t / f.dur;
@@ -411,19 +415,10 @@ function renderScreen() {
     else if (f.k === 'phone') { const [x, y] = W2S(f.x, f.y - p * 10); ctx.globalAlpha = p > 0.6 ? (1 - p) / 0.4 : Math.min(1, p * 6); txt(f.txt, x, y, U * 3.6, '#ff7ab8', '#ffffff'); ctx.globalAlpha = 1; }
     else if (f.k === 'lvl') { const [x, y] = W2S(f.x, f.y - 36 - p * 10); ctx.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; txt('LEVEL UP!', x, y, U * 7, '#ffd84a', '#2b1b24'); ctx.globalAlpha = 1; }
   }
-  // 숫자·글 (기술 이름보다 앞에)
-  for (const t of G.texts) {
-    if (t.row != null) { drawNum(t, U); continue; }
-    const p = t.t / t.dur; const [x, y0] = W2S(t.x, t.y); const y = y0 - p * 14 * U * (t.kind === 'crit' ? 1.2 : 1);
-    ctx.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1;
-    const sz = { dmg: 5.5, crit: 8, hurt: 6.4, heal: 5.5, mana: 5.5, gold: 4.5, food: 4.5, mental: 7 }[t.kind] || 5, pop = p < 0.12 ? 1 + (0.12 - p) * 4 : 1;
-    txt(t.txt + (t.kind === 'crit' ? '!' : ''), x, y, U * sz * pop * (1 + (t.z || 0) * 0.05), numCol(t), '#2b1b24');
-  }
-  ctx.globalAlpha = 1;
   // enemy status
   for (const e of G.enemies) if (e.rival && !e.duel && !e.dead && e.spawnT <= 0) { const [x, y] = W2S(e.x, e.y - 30); txt(e.nick, x, y, U * 3.6, '#ffd1e6', '#2b1b24'); achNameTag(e.snap, x, y, U); }
   if (G.buddy && G.buddy.spawnT <= 0) { const [x, y] = W2S(G.buddy.x, G.buddy.y - 30); txt('🤝' + G.buddy.nick, x, y, U * 3.4, '#d6f5ff', '#2b1b24'); achNameTag(G.buddy.snap, x, y, U); }
-  for (const e of G.enemies) { if (e.dead || e.spawnT > 0) continue; const nm = e.dn && G.time - e.dn.at < 0.7, [x, y] = nm ? W2S(e.x + (e.dn.x < e.x ? 1 : -1) * (e.w / 2 + 5), e.y - (e.hopY || 0) - e.h * 0.7) : W2S(e.x, e.y - (e.hopY || 0) - e.h - 6); /* 숫자가 떠 있으면 머리 옆으로 */ if (e.mental > 0 || e.confuse > 0) txt(Math.floor(G.time * 3) % 2 ? '@_@' : '?!', x, y, U * 4, '#ff7ab8', '#2b1b24'); else if (e.panic > 0) { txt(Math.floor(G.time * 4) % 2 ? tt('draw/render.3') : tt('draw/render.4'), x, y - Math.abs(Math.sin(G.time * 10)) * U * 2, U * 4.2, '#7ec8ff', '#2b1b24'); const [sx, sy] = W2S(e.x + e.w * 0.4, e.y - e.h * 0.8); ctx.fillStyle = '#9fe8ff'; ctx.fillRect(sx, sy + ((G.time * 30) % 6) * U * 0.5, U * 1.4, U * 2); } else if (e.fear > 0) txt('!!', x, y, U * 4.5, '#ffd84a', '#2b1b24'); }
+  for (const e of G.enemies) { if (e.dead || e.spawnT > 0) continue; const [x, y] = W2S(e.x, e.y - (e.hopY || 0) - e.h - 6); if (e.mental > 0 || e.confuse > 0) txt(Math.floor(G.time * 3) % 2 ? '@_@' : '?!', x, y, U * 4, '#ff7ab8', '#2b1b24'); else if (e.panic > 0) { txt(Math.floor(G.time * 4) % 2 ? tt('draw/render.3') : tt('draw/render.4'), x, y - Math.abs(Math.sin(G.time * 10)) * U * 2, U * 4.2, '#7ec8ff', '#2b1b24'); const [sx, sy] = W2S(e.x + e.w * 0.4, e.y - e.h * 0.8); ctx.fillStyle = '#9fe8ff'; ctx.fillRect(sx, sy + ((G.time * 30) % 6) * U * 0.5, U * 1.4, U * 2); } else if (e.fear > 0) txt('!!', x, y, U * 4.5, '#ffd84a', '#2b1b24'); }
   if (G.plaza || (G.dboss && G.dboss.party)) plazaOverlay(U);
   // speech bubbles
   for (const b of G.bubbles) {

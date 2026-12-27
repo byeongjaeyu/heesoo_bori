@@ -15,7 +15,7 @@ import { newPD, sk } from '../core/save.js';
 import { calcStats } from '../core/items.js';
 import { DUEL, duelEdge, duelEst, duelFar, duelFrac, duelPow } from '../core/duel.js';
 import { JOBS, JOB_SK, jobForm, jobOf } from '../core/job.js';
-import { addDmg, addText, burst, newPlayer, dirOf, updatePlayer, word } from './player.js';
+import { addText, burst, newPlayer, dirOf, updatePlayer, word } from './player.js';
 import { evoUpdate, trySkill, updateUlt } from './skills.js';
 import { jobOnHit, jobUpdate, mindMul, tryJob } from './jobskill.js';
 import { jobFormUpdate } from './jobform.js';
@@ -141,7 +141,7 @@ export function duelHit(e, raw, o) {
   if (o.stun && T.imm <= 0) { P.stun = Math.min(DUEL.stunMax, o.stun * DUEL.stun); T.imm = P.stun + DUEL.stunImm; }
   if (o.slow > 0.1) P.slowT = Math.max(P.slowT, Math.min(1.2, o.slow));
   if (o.confuse) { P.dizzy = Math.max(P.dizzy, Math.min(1.6, o.confuse * 0.4)); P.slowT = Math.max(P.slowT, P.dizzy); }
-  if (T.id) addDmg(P, dmg, o.col || (crit ? 'crit' : 'dmg'), 0); else addText(P.x, P.y - 24, dmg, 'hurt'); burst(P.x, P.y - 11, T.id ? '#ff7ab8' : '#7ec8ff', crit ? 7 : 3);
+  addText(P.x, P.y - 24, dmg, T.id ? o.col || (crit ? 'crit' : 'dmg') : 'hurt'); burst(P.x, P.y - 11, T.id ? '#ff7ab8' : '#7ec8ff', crit ? 7 : 3);
   if (T.id) sfx(crit ? 'crit' : 'hit'); else { if (G.time - (V.hurtT || 0) > 0.28) { V.hurtT = G.time; sfx('hurt'); } if (f > 0.05) G.shake = Math.max(G.shake, 3); } // 자잘한 피해는 소리·흔들림 줄임
   G.world.hype = Math.min(1, (G.world.hype || 0) + f * 1.6);
   if (P.hp <= 0) { P.hp = 0; V.ko = T; return dmg; }
