@@ -320,7 +320,7 @@
  "net/guild.103": "길드에서 나갈까요?",
  "net/guild.104": "<p class=\"bdnote gfirst\"><b>같이 키우면 텐트가 성이 돼요</b><br>아직 길드가 없어요.<br>{v1}님이 첫 번째 길드장이 될 수 있어요!</p>",
  "net/guild.105": "<div class=\"bdbtns\"><button class=\"btn wh\" data-gd=\"back\">뒤로</button><button class=\"btn pk\" data-gd=\"{v1}\">{v2}</button></div>{v3}</div>",
- "net/guild.106": "<div class=\"glv\"><div class=\"gbar\"><i style=\"width:{v1}%\"></i></div><p>{v2}</p><div class=\"gfx\">길드원 모두 공격력·HP·골드·경험치 <b>+{pct}%</b></div></div>",
+ "net/guild.106": "<div class=\"glv\"><div class=\"gxpb\"><i style=\"width:{v1}%\"></i></div><p>{v2}</p><div class=\"gfx\">길드원 모두 공격력·HP·골드·경험치 <b>+{pct}%</b></div></div>",
  "net/guild.107": "<button class=\"gact g{v1}{v2}\" data-gd=\"giveOpen\"><b>골드 기부</b><small>{v3}</small></button></div>",
  "net/guild.108": "<div class=\"gend\">{v1}<button class=\"btn wh\" data-gd=\"leave\">길드 나가기</button></div>",
  "net/party.1": "희수",

@@ -27,10 +27,13 @@ test('길드 만들기 → 출석 → 기부로 레벨업 → 능력치·골드�
   await page.click('[data-gd="giveOpen"]'); await page.click('[data-gd="amt"][data-v="50000000"]'); await expect(page.locator('[data-gd="give"]')).toContainText('+1,000'); await page.click('[data-gd="give"]');
   await expect(page.locator('.gsn')).toContainText('Lv.2'); await expect(page.locator('.enhfx').last()).toContainText('줄 전구'); await expect(page.locator('.ggive')).toHaveCount(0); await expect(page.locator('.gact.g')).toContainText('오늘은 다 했어요');
   const r = await page.evaluate(() => { const p = loadGame(); G.pd = p; const a = calcStats().atk; G.pd = null; return [p.gold, p.gd.l, a]; }); expect(r.slice(0, 2)).toEqual([20000000, 2]); expect(r[2] / atk0).toBeCloseTo(1.02, 1);
+  // 경험치 막대가 보임 · 메뉴의 골드 줄(.gbar)은 그대로 (12/27 이름이 겹쳐서 둘 다 망가졌던 것)
+  expect(await page.evaluate(() => { const r = document.querySelector('.gxpb i').getBoundingClientRect(); return r.width > 20 && r.height > 5; })).toBe(true);
   // 그림이 정말 그려짐
   expect(await page.evaluate(() => { sceneDraw(); const c = document.querySelector('.gcv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 4 * 97) s.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]); return s.size; })).toBeGreaterThan(60);
   // 닫으면 로비에 문장
   await page.click('#guild .xbtn'); await expect(page.locator('.tprof .gpf')).toBeVisible(); await expect(page.locator('#tGuild')).toContainText('보리네 집 · Lv.2');
+  await page.evaluate(() => lobbyMenu('shop')); expect(await page.evaluate(() => { const e = document.querySelector('#menu .gbar'), r = e.getBoundingClientRect(); return [r.height > 26, getComputedStyle(e).backgroundColor]; })).toEqual([true, 'rgb(43, 27, 36)']);
 });
 
 test('길드원과 상자·대화·신청 받기·내보내기·나가기', async ({ page }) => {

@@ -320,7 +320,7 @@
  "net/guild.103": "Leave the guild?",
  "net/guild.104": "<p class=\"bdnote gfirst\"><b>Grow together and the tent becomes a castle</b><br>No guilds yet.<br>{v1}, you could be the first leader!</p>",
  "net/guild.105": "<div class=\"bdbtns\"><button class=\"btn wh\" data-gd=\"back\">Back</button><button class=\"btn pk\" data-gd=\"{v1}\">{v2}</button></div>{v3}</div>",
- "net/guild.106": "<div class=\"glv\"><div class=\"gbar\"><i style=\"width:{v1}%\"></i></div><p>{v2}</p><div class=\"gfx\">All members: attack, HP, gold, XP <b>+{pct}%</b></div></div>",
+ "net/guild.106": "<div class=\"glv\"><div class=\"gxpb\"><i style=\"width:{v1}%\"></i></div><p>{v2}</p><div class=\"gfx\">All members: attack, HP, gold, XP <b>+{pct}%</b></div></div>",
  "net/guild.107": "<button class=\"gact g{v1}{v2}\" data-gd=\"giveOpen\"><b>Donate gold</b><small>{v3}</small></button></div>",
  "net/guild.108": "<div class=\"gend\">{v1}<button class=\"btn wh\" data-gd=\"leave\">Leave guild</button></div>",
  "net/party.1": "Heesu",
