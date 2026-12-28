@@ -14,15 +14,15 @@ test('로비 보스 던전 칸: 하드 표시 → 입장 창 「보통 | 하드�
   await page.locator('#dboss [data-db="go"]').click(); await page.waitForFunction(() => G.state === 'play' && G.boss && G.dboss && G.dboss.hard); expect(await page.evaluate(() => [G.pd.dboss.t.ev, G.dboss.id, G.boss.maxHp, G.boss.hard, G.dboss.t > 50 && G.dboss.t <= 60])).toEqual([1, 'ev', 3.75e7, 1, true]); await expect(page.locator('#hud')).toContainText('하드 · 에버랜드 본체');
   await page.evaluate(() => { G.boss.spawnT = 0; G.boss.hp = 1; dealDamage(G.boss, 1e6, { trueDmg: 1 }); }); await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 9000 }); await expect(page.locator('#dbossResS .hdmed')).toContainText('하드 훈장 1 / 10');
   expect(await page.evaluate(() => { const s = JSON.parse(localStorage.getItem(SAVEKEY)), P = G.P; G.P = null; const a1 = (calcStats(), G.st.atk); G.pd.hard.c = {}; const a0 = (calcStats(), G.st.atk); G.pd.hard.c = { evmaster: 1 }; G.P = P; calcStats(); return [s.dboss.clr.ev, s.hard.c.evmaster, Math.round(a1 / a0 * 100)]; })).toEqual([2, 1, 102]);
-  await page.screenshot({ path: 'test-results/shots/hard-win.png' }); await expect(page.locator('#dbossRes .btn').first()).toHaveText('다시 도전'); await expect(page.locator('#dbossRes .btn').nth(1)).toHaveText('희수 광장 가기');
+  await page.screenshot({ path: 'test-results/shots/hard-win.png' }); await expect(page.locator('#dbossRes .btn').first()).toHaveText('다시 도전오늘 1번 남음'); await expect(page.locator('#dbossRes [data-dr="plaza"]')).toHaveText('희수 광장 가기');
   await page.locator('#dbossRes .btn').first().click(); await page.waitForFunction(() => G.state === 'play' && G.boss && G.boss.hp === G.boss.maxHp); await page.evaluate(() => { G.dboss.t = 0.01; });
-  await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 6000 }); await expect(page.locator('#dbossResT')).toHaveText('시간 초과!'); await expect(page.locator('#dbossRes .btn').first()).toHaveText('희수 광장 가기'); await page.locator('#dbossRes .btn').nth(1).click(); await expect(page.locator('#title')).toBeVisible();
+  await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 6000 }); await expect(page.locator('#dbossResT')).toHaveText('시간 초과!'); await expect(page.locator('#dbossRes [data-dr="again"]')).toHaveCount(0); await page.locator('#dbossRes [data-dr="title"]').click(); await expect(page.locator('#title')).toBeVisible();
   await page.evaluate(() => sheetShow('dg')); await expect(page.locator('#tDboss .hdm1')).toBeVisible(); await expect(page.locator('.tdg .hdt')).toHaveCount(0); await page.screenshot({ path: 'test-results/shots/hard-list.png' }); expect(errs).toEqual([]);
 });
 
 test('보통 던전: 하드 패턴 없음', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, SAVE); await page.evaluate(() => { G.pd = loadGame(); startDboss('ev'); }); expect(await page.evaluate(() => [G.boss.maxHp, G.boss.hard, G.dboss.hard])).toEqual([160000, 0, 0]);
-  await page.evaluate(() => { G.dboss.t = 0.01; }); await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 6000 }); await expect(page.locator('#dbossRes .btn').first()).toHaveText('희수 광장 가기');
+  await page.evaluate(() => { G.dboss.t = 0.01; }); await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 6000 }); await expect(page.locator('#dbossRes .btn').first()).toContainText('다시 도전');
 });
 
 test('하드 패턴: 바둑판·도넛은 자리에 따라 맞거나 무사 · 탄막 벽엔 빈틈 · 겹탄·여진·불길 · 음식은 4초에 한 번', async ({ page }) => {

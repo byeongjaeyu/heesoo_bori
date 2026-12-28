@@ -148,19 +148,26 @@ export function hardShow(k) {
   $('#dbossBody').innerHTML = hardInfoHtml(pd, D, { seg: modeSeg(pd, D.id), left, party: !!(G.plaza && G.plaza.ok && left) });
   $('#dbossT').textContent = tt('play/dboss.50') + D.name; $('#dboss').hidden = false; $('#dboss .panel').scrollTop = 0;
 }
-function hardGo() {
-  const pd = G.pd, D = hardDef(DB.k); if (DB.busy || !D || !pd || !hardOpen(pd, DB.k) || !dbossLeft(pd, D.id)) return;
-  DB.busy = true; setTimeout(() => { DB.busy = false; }, 1000); dbossUse(pd, D.id); saveGame(); $('#dboss').hidden = true; plazaLeave(true); sfx('boss'); fadeTo(() => startBoss(hardDef(DB.k)), tt('play/dboss.50') + D.name);
-}
-function dbossGo() {
-  if (DB.hard) { hardGo(); return; }
-  const id = DB.id, def = DUNGEONS[id], pd = G.pd; if (DB.busy || !def || !pd) return;
-  if (!dbossOpen(pd, id) || !dbossLeft(pd, id)) return;
+/** 도전 횟수 1번을 쓰고 바로 싸움 (입장 창 「도전하기」 · 결과 창 「다시 도전」「다음 던전」). 보통은 처음이면 이야기부터 */
+function dbossGo(id = DB.id, hard = DB.hard) {
+  const def = DUNGEONS[id], pd = G.pd; if (DB.busy || !def || !pd) return;
+  if (!dbossOpen(pd, id) || !dbossLeft(pd, id) || (hard && !hardOpen(pd, dgKey(id)))) return;
   DB.busy = true; setTimeout(() => { DB.busy = false; }, 1000);
-  const d = dbOf(pd); d.t[id] = (d.t[id] || 0) + 1; const first = !d.seen[id]; d.seen[id] = 1; saveGame();
-  $('#dboss').hidden = true; plazaLeave(true);
-  const go = () => fadeTo(() => startDboss(id), def.name);
+  const d = dbOf(pd), first = !hard && !d.seen[id]; if (!hard) d.seen[id] = 1; dbossUse(pd, id); saveGame();
+  $('#dboss').hidden = true; $('#dbossRes').hidden = true; G.boss = null; plazaLeave(true); if (hard) sfx('boss');
+  const go = () => fadeTo(() => startDboss(id, hard), (hard ? tt('play/dboss.50') : '') + def.name);
   if (first && def.story) fadeTo(() => playCut(def.story, go)); else go();
+}
+/** 결과 창에서 바로 갈 다음 던전 (12/28 게시판 14번 이신모찌): 지금 던전 뒤부터 차례로, 들어갈 수 있고 오늘 도전이 남은 곳 — 끝까지 갔으면 앞에서부터. 하드로 돌던 중이면 하드로(아직 안 열렸으면 보통) */
+export function dbossNext(/** @type {SaveData} */ pd, id, hard) {
+  const L = Object.keys(DUNGEONS), i = L.indexOf(id), to = L.slice(i + 1).concat(L.slice(0, Math.max(0, i))).find(k => dbossOpen(pd, k) && dbossLeft(pd, k) > 0);
+  return to ? { id: to, hard: !!hard && hardOpen(pd, dgKey(to)) } : null;
+}
+/** 결과 창 단추: 다시 도전 · 다음 던전 · (마을 | 타이틀). 파티로 싸웠으면 마을·타이틀만 — 혼자 들어가 버리지 않게 */
+function resBtns(V, def) {
+  const pd = G.pd, left = V.party ? 0 : dbossLeft(pd, V.id), nx = V.party ? null : dbossNext(pd, V.id, V.hard), btn = (k, cls, t, sm) => `<button class="btn ${cls}" data-dr="${k}">${t}${sm ? `<small>${sm}</small>` : ''}</button>`;
+  const back = tt('play/dboss.26', { region: def.region }), top = (left ? btn('again', 'pk', tt('play/dboss.57'), tt('play/dboss.60', { left })) : '') + (nx ? btn('next', left ? 'dgnx' : 'pk', tt('play/dboss.61'), (nx.hard ? tt('play/dboss.50') : '') + esc(DUNGEONS[nx.id].name)) : '');
+  $('#dbossRes').querySelector('.tbtns').innerHTML = top + (top ? `<div class="tsmall">${btn('plaza', 'wh', back)}${btn('title', 'wh', tt('html.95'))}</div>` : btn('plaza', 'pk', back) + btn('title', 'wh', tt('html.95')));
 }
 
 // ---------- 전투 ----------
@@ -235,14 +242,14 @@ export function dbossEnd(win, why) {
     body = tt('play/dboss.20', { v1: Math.ceil(hp * 100), v2: dbossLeft(pd, V.id) });
   }
   $('#dbossResS').innerHTML = body;
-  { const B = $('#dbossRes').querySelectorAll('.tbtns .btn'), again = V.hard && !V.party && dbossLeft(pd, V.id) > 0, set = (b, k, t) => { b.setAttribute('data-dr', k); b.textContent = t; }, back = tt('play/dboss.26', { region: def.region }); // 하드는 남은 도전이 있으면 「다시 도전」이 먼저 (12/26)
-    if (again) { set(B[0], 'again', tt('play/dboss.57')); set(B[1], 'plaza', back); } else { set(B[0], 'plaza', back); set(B[1], 'title', tt('html.95')); } } // 12/10 돌돔인데 「에버랜드 광장으로」라고 나오던 것
+  resBtns(V, def); DB.busy = false; // 1초 안에 끝난 싸움도 결과 창 단추가 바로 눌리게
   const open = () => { $('#dbossRes').hidden = false; };
   setTimeout(() => { if (imm) immShow(imm, open); else open(); }, win ? 1500 : 300);
 }
 function dbossResAct(a) {
-  const id = G.dboss ? G.dboss.id : DB.id, def = DUNGEONS[id], k = DB.k, hard = G.dboss ? G.dboss.hard : DB.hard;
-  if (a === 'again' && hard) { if (!dbossLeft(G.pd, id)) return; dbossUse(G.pd, id); saveGame(); $('#dbossRes').hidden = true; G.boss = null; fadeTo(() => startBoss(hardDef(k)), tt('play/dboss.50') + MONS[k].name); return; }
+  const id = G.dboss ? G.dboss.id : DB.id, def = DUNGEONS[id], hard = !!(G.dboss ? G.dboss.hard : DB.hard);
+  if (a === 'again') { dbossGo(id, hard); return; }
+  if (a === 'next') { const nx = dbossNext(G.pd, id, hard); if (nx) dbossGo(nx.id, nx.hard); return; }
   $('#dbossRes').hidden = true; G.dboss = null; G.enemies = []; G.boss = null; G.bori = null; showHUD(false);
   if (a === 'plaza') { showTitle(); plazaOpen(def ? def.rg || id : undefined, undefined, 'boss'); } else showTitle();
 }

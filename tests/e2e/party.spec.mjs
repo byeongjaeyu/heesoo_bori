@@ -65,6 +65,7 @@ test('파티 보스: 지역 광장에서 모집 → 방장 출발 → 같은 채
   await page.evaluate(() => __chan.emit('broadcast', 'd', { u: 'u-x1', v: G.boss.hp + 10 }));
   await expect(page.locator('#dbossRes')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#dbossResS')).toContainText('함께한 희수: 친구');
+  await expect(page.locator('#dbossRes [data-dr="again"], #dbossRes [data-dr="next"]')).toHaveCount(0); // 파티로 싸웠으면 혼자 들어가는 단추 없음
   expect((await sentOf(page, 'w')).length).toBe(1);
   expect(await page.evaluate(() => G.pd.dboss.clr.ev)).toBe(1);
   await page.screenshot({ path: 'test-results/shots/party-clear.png' });

@@ -15,6 +15,10 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-28f', date: tt('features/notes.324'), items: [ // 12/28 게시판 14번 이신모찌: 다시 도전·다음 던전 · 타워 쭉 올라가기
+    ['hard', tt('features/notes.341'), tt('features/notes.342')],
+    ['lift', tt('features/notes.343'), tt('features/notes.344')]
+  ] },
   { v: '2026-12-28e', date: tt('features/notes.324'), items: [ // 12/28 보스 던전·타워 60초
     ['boss', tt('features/notes.339'), tt('features/notes.340')]
   ] },

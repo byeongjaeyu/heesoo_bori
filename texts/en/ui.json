@@ -119,6 +119,7 @@
  "ui/hud.32": " · Rush {wave}",
  "ui/hud.33": "<i>▲</i>Upgrade <b>{v1}</b>",
  "ui/hud.34": "Hard · ",
+ "ui/hud.35": "{v1}s left · floor {n} in a row",
  "ui/hunt.1": "Clear STAGE {n} to open",
  "ui/hunt.2": "Hunt",
  "ui/hunt.3": "{v1} defeated · All stamps",

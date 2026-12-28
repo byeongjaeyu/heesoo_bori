@@ -1609,3 +1609,9 @@ body:not(.v2):has(#bossBar:not([hidden])) #trChip{display:none} /* 보스 체력
 .twlift>img{width:36px;height:auto;image-rendering:pixelated;flex:none}.twlift>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.twlift>span b{font-size:15px}.twlift>span small{font-size:11.5px;color:#6a4a76}
 .twlift .btn{display:flex;align-items:center;gap:5px;flex:none;font-size:14px;padding:8px 12px;white-space:nowrap}.twlift .btn img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
 #lift{z-index:84}.lfbox{align-items:center;gap:8px;cursor:pointer;text-align:center}.lfbox .lfn{display:block;font-size:30px;color:#4a2a8a}.lfbox canvas{display:block;width:100%;max-width:300px;margin:6px auto 8px;border:3px solid var(--ink);border-radius:12px}.lfbox small{color:#8a7a86;font-size:12px}
+/* 12/28 게시판 14번: 결과 창 「다음 던전」 · 보스 타워 「쭉 올라가기」 */
+.btn.twrun,.btn.dgnx{background:#ffd84a}
+#towerBody .twrun{width:100%;margin:8px 0 0;font-size:16px;padding:9px 12px;line-height:1.3}#towerBody .twrun small{display:block;font-size:12px;font-weight:normal;margin-top:2px}
+.twsum{display:block;font-size:14px}.twsum b{display:block;font-size:22px;margin-bottom:2px}
+#dbossRes .tsmall,#towerRes .tsmall{gap:8px}#dbossRes .tsmall .btn,#towerRes .tsmall .btn{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#dbossRes .tbtns .btn small,#towerRes .tbtns .btn small{color:inherit;font-weight:normal}
