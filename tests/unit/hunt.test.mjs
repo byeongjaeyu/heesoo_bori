@@ -40,12 +40,13 @@ describe('나오는 장비', () => {
     expect(g.huntZones(2).flatMap(z => g.huntFocus(z, 3)).sort()).toEqual([...g.EQ_SETS.find(s => s.ch === 2).ids].sort());
   });
   test('굴려도 신화까지만: 초월·불멸은 절대 안 나오고, 신화는 이 스테이지 부위가 반 넘게', () => {
+    const r4 = g.DROP_RATE[4], gf = g.HUNT.gift; g.DROP_RATE[4] = 1 / 2500; g.HUNT.gift = 1 / 30000; // 신화는 아주 드물어서 굴려 보는 동안만 올림
     for (const z of [2, 6, 13, 24, 40]) {
       into(z, all()); let myth = 0, foc = 0, top = 0; const F = g.huntFocus(z, 4);
       for (let i = 0; i < 60000; i++) { const l = g.rollLoot(25); if (!l || !l.id) continue; const it = g.ITEMS[l.id]; top = Math.max(top, it.rar); expect(it.rar).toBeLessThanOrEqual(4); if (it.rar === 4 && !l.gift) { myth++; if (F.includes(l.id)) foc++; } if (l.gift) expect(g.huntGifts(z)).toContain(l.id); }
       expect(top).toBe(4); expect(myth).toBeGreaterThan(300); expect(foc / myth).toBeGreaterThan(0.6); expect(foc / myth).toBeLessThan(1);
     }
-    g.G.inf = null;
+    g.DROP_RATE[4] = r4; g.HUNT.gift = gf; g.G.inf = null;
   });
   test('단골 사은품 아홉 가지: 부위가 다 다르고 거래 가능한 신화, 일반 드롭·던전에는 없음', () => {
     const ids = Object.values(g.HUNT_GIFT); expect(new Set(ids.map(id => g.ITEMS[id].slot)).size).toBe(9);
@@ -53,8 +54,8 @@ describe('나오는 장비', () => {
     expect(g.EQ_SETS.find(s => s.k === 'hunt_set').ids.slice().sort()).toEqual(ids.slice().sort()); expect(g.bookIds(g.BOOK_SETS.find(s => s.k === 'hunt')).sort()).toEqual(ids.slice().sort());
     expect(g.huntGifts(38).length).toBe(9); const p = all(); for (const id of ids.slice(1)) p.inv[id] = 1; for (let i = 0; i < 20; i++) expect(g.huntGift(p, 38)).toBe(ids[0]); // 10장은 없는 것부터
   });
-  test('사냥터 신화 확률은 모험의 두 배 · 도장마다 드롭 +10%', () => {
-    const p = all(); into(12, p); const a = g.huntMul(12); p.hunt = { k: { 12: g.HUNT.star[4] } }; expect(g.huntMul(12) / a).toBeCloseTo(1.5); expect(g.HUNT.myth).toBe(2); g.G.inf = null;
+  test('도장마다 드롭 +10%', () => {
+    const p = all(); into(12, p); const a = g.huntMul(12); p.hunt = { k: { 12: g.HUNT.star[4] } }; expect(g.huntMul(12) / a).toBeCloseTo(1.5); g.G.inf = null;
   });
 });
 

@@ -26,8 +26,8 @@ describe('스테이지 보스 신화 (12/28 「신화템을 너무 퍼줘」)', 
     const z = g.CH_Z0[10], [a, b] = D(z); at(z, { ch10: { zone: z, cleared: 0 } }); g.G.pd.inv[a] = 1; expect(g.rollBossGear(z, D(z))).toEqual([b]);
     expect(g.bossFirst(g.G.pd, z)).toBe(false); // 로비로 나갔다 다시 잡아도 확정은 한 번
   });
-  test('그다음부터는 약 10%로 하나 (3장도) · 예전부터 하던 사람은 처음이 아님', () => {
-    for (const z of [8, g.CH_Z0[7], g.CH_Z0[10] + 3]) { const c = g.zoneCh(z); at(z, { ['ch' + c]: { zone: z, cleared: 3 } }); let n = 0, most = 0; for (let i = 0; i < 6000; i++) { const r = g.rollBossGear(z, D(z)); n += r.length; most = Math.max(most, r.length); } expect(most).toBe(1); expect(n / 6000).toBeGreaterThan(0.075); expect(n / 6000).toBeLessThan(0.12); }
+  test('그다음부터는 아주 드물게(0.5% 안팎) 하나 (3장도) · 예전부터 하던 사람은 처음이 아님', () => {
+    for (const z of [8, g.CH_Z0[7], g.CH_Z0[10] + 3]) { const c = g.zoneCh(z); at(z, { ['ch' + c]: { zone: z, cleared: 3 } }); let n = 0, most = 0; for (let i = 0; i < 60000; i++) { const r = g.rollBossGear(z, D(z)); n += r.length; most = Math.max(most, r.length); } expect(most).toBe(1); expect(n / 60000).toBeGreaterThan(0.002); expect(n / 60000).toBeLessThan(0.008); }
   });
   test('나오는 곳 글: 1·2장만 「확정」', () => { expect(g.whereOf(D(4)[0]).join()).toContain('확정'); expect(g.whereOf(D(g.CH_Z0[7])[0]).join()).not.toContain('확정'); });
 });

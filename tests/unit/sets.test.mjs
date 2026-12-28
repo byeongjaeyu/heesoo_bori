@@ -65,12 +65,12 @@ describe('장비가 나오는 곳 (core/loot.js)', () => {
     pd.book = {}; const a = roll(); expect(g.ITEMS[a.id].rar).toBe(2);
     for (const id of g.fieldIds(3, 2)) pd.book[id] = 1; expect(roll()).toEqual({ stone: 4 });
   });
-  test('스테이지 보스마다 정해진 초월: 41곳 · 묶음 안에서 9부위 모두 · 무기는 마지막 보스 · 보통 2%·마지막 4%', () => {
+  test('스테이지 보스마다 정해진 초월: 41곳 · 묶음 안에서 9부위 모두 · 무기는 마지막 보스 · 보통 0.1%·마지막 0.2%', () => {
     expect(g.BOSS_SKY.length).toBe(g.ZONES.length);
     g.BOSS_SKY.forEach((id, i) => { const S = set(g.SKYSET.find(s => g.zoneCh(i) >= s.from && g.zoneCh(i) <= s.to).k); expect(S.ids, i + ' ' + id).toContain(id); });
     for (const s of g.SKYSET) { const ids = g.BOSS_SKY.filter((_, i) => g.zoneCh(i) >= s.from && g.zoneCh(i) <= s.to); expect([...new Set(ids)].sort()).toEqual([...set(s.k).ids].sort()); expect(g.ITEMS[ids[ids.length - 1]].slot).toBe('weapon'); }
     const pd = fresh({ lv: 50, cleared: 5, boriJoined: true }); pd.ch4 = { zone: 12, cleared: 0 }; g.G.zone = 12; stat(pd);
-    expect(withRandom(0.02, () => g.rollSky(12))).toBe('star_glove'); expect(withRandom(0.05, () => g.rollSky(12))).toBe(null);
+    expect(withRandom(0.001, () => g.rollSky(12))).toBe('star_glove'); expect(withRandom(0.005, () => g.rollSky(12))).toBe(null);
     g.G.zone = 0; fresh({ lv: 5, cleared: 1 }); expect(withRandom(0, () => g.rollSky(0))).toBe(null); // 1장은 3회차부터
   });
   test('모든 장비에 나오는 곳이 적힘 · 초월은 장 범위와 보스 이름', () => {

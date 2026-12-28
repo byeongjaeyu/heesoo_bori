@@ -22,8 +22,8 @@ export const BOSS_SKY = [
   'cap_tiara', 'lens_aurora', 'b_royal', 'aurorabag', 'aurorapad', 'toy_carp', 'wingshoes', 'glove_aurora', 'cap_tiara', 'aurorapad', 'glove_aurora', 'starstick',
   'star_glove', 'star_coat', 'star_shoes', 'star_lens', 'star_cap', 'star_toy', 'star_bori', 'star_bag', 'star_bag', 'star_cap', 'star_lens', 'star_coat', 'star_net',
   'fire_bag', 'fire_glove', 'fire_dress', 'fire_boots', 'fire_bag', 'fire_glove', 'fire_pin', 'fire_toy', 'fire_bori', 'fire_pin', 'fire_lens', 'fire_toy', 'fire_lens', 'fire_dress', 'fire_boots', 'fire_stick'];
-/** 스테이지 보스가 초월을 줄 확률: 보통 2% · 장 마지막 보스 4% (회차·드롭 보너스가 곱해짐) */
-export const SKY_P = { boss: 0.02, last: 0.04 };
+/** 스테이지 보스가 초월을 줄 확률: 보통 0.1% · 장 마지막 보스 0.2% (회차·드롭 보너스가 곱해짐). 12/28 신화를 줄이면서 같이 — 예전 2%·4% 는 한 시간에 보스를 30~140마리 잡아서 초월이 서너 개씩 나왔고, 그대로 두면 신화보다 흔해짐 */
+export const SKY_P = { boss: 0.001, last: 0.002 };
 /** 사냥 초월에서 앞 묶음 세트가 섞이는 비율 */
 const SKY_PREV = 0.3;
 
@@ -77,7 +77,7 @@ function rollHunt(mul) {
   const z = G.zone, c = zoneCh(z), L = loopLv(), lm = huntMul(z) * (mul || 1);
   if (L >= 1 && Math.random() < HUNT.gift * lm) { const id = huntGift(G.pd, z); if (boriOk(id)) return { id, gift: 1 }; }
   for (let r = 4; r >= 0; r--) {
-    if (Math.random() >= DROP_RATE[r] * (r === 4 ? HUNT.myth : 1) * lm || L < r - 3) continue;
+    if (Math.random() >= DROP_RATE[r] * lm || L < r - 3) continue;
     const F = huntFocus(z, r).filter(boriOk), ids = F.length && Math.random() < HUNT.focus ? F : fieldIds(c, r), got = pickLoot(c, r, ids, z, L + (r === 4 ? 9 : 0)); if (got) return got.none ? null : got;
   }
   return null;
@@ -89,8 +89,9 @@ export function rollSky(z) {
 }
 /** 스테이지 보스 신화 (12/28 사용자 「신화템을 너무 퍼줘 · 스테이지 보스 잡으면 2개씩 주고」 — 예전엔 잡을 때마다 전부 확정이라 한 바퀴에 7~9개):
  * 처음 잡으면 3장은 전부·4장부터는 하나 확정, 그다음부터는 이 확률(드롭 보너스 ×1.6 까지)로 하나. 안 가진 것부터.
- * 3장도 두 번째부터 줄인 건 여기만 확정으로 두면 3장만 돌면 되니까(겹친 신화는 강화석·장비 레벨 재료) */
-export const BOSS_MYTH = 0.06;
+ * 3장도 두 번째부터 줄인 건 여기만 확정으로 두면 3장만 돌면 되니까(겹친 신화는 강화석·장비 레벨 재료).
+ * 같은 날 6% → 0.3%: 센 희수는 한 시간에 보스를 100마리 넘게 잡아서 6% 여도 열 개씩 나왔음 */
+export const BOSS_MYTH = 0.003;
 /** 이 스테이지 보스를 처음 잡는지 (장을 깬 적이 없고 이 보스가 준 적도 없음) */
 export const bossFirst = (/** @type {SaveData} */ pd, z) => !chClr(pd, zoneCh(z)) && !(pd.bdrop || {})[z];
 /** 처음 잡은 다음의 확률 (지금 드롭 보너스까지) */

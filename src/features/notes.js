@@ -15,9 +15,11 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
-  { v: '2026-12-28g', date: tt('features/notes.324'), items: [ // 12/28 5장부터 난이도 · 스테이지 보스 신화 줄임
-    ['hard', tt('features/notes.345'), tt('features/notes.346')],
-    ['set', tt('features/notes.347'), tt('features/notes.348')]
+  { v: '2026-12-28h', date: tt('features/notes.324'), items: [ // 12/28 신화·초월 드롭 확 줄임 (스테이지 보스·모험·사냥터)
+    ['set', tt('features/notes.349'), tt('features/notes.350')]
+  ] },
+  { v: '2026-12-28g', date: tt('features/notes.324'), items: [ // 12/28 5장부터 난이도
+    ['hard', tt('features/notes.345'), tt('features/notes.346')]
   ] },
   { v: '2026-12-28f', date: tt('features/notes.324'), items: [ // 12/28 게시판 14번 이신모찌: 다시 도전·다음 던전 · 타워 쭉 올라가기
     ['hard', tt('features/notes.341'), tt('features/notes.342')],

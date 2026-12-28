@@ -16,8 +16,20 @@ describe('장비 드롭', () => {
     fresh(); expect(withRandom(0.5, () => g.rollLoot(1))).toBeNull();
   });
   test('일반 몬스터 기준 확률표 (1회차): 일반 1/80 … 전설 1/2000', () => {
-    expect(g.DROP_RATE.map(r => Math.round(1 / r))).toEqual([80, 250, 800, 2000, 5000, 12000]);
+    expect(g.DROP_RATE.map(r => Math.round(1 / r))).toEqual([80, 250, 800, 2000, 200000, 500000]);
     expect(g.DROP_MUL).toEqual({ normal: 1, elite: 5, boss: 25 });
+  });
+});
+
+describe('신화·초월은 귀하게 (12/28 「신화도 잘 나오면 안 돼」)', () => {
+  // 실제 세이브로 잰 시간당 굴림(마리 × 정예 5·보스 25 × 드롭 보너스)과 스테이지 보스 수 — 가장 센 희수 기준
+  const HUNT_H = 120000, STORY_H = 47000, BOSS_H = 140, lm = 1.6;
+  test('가장 센 희수가 한 시간 내내 돌려도 신화 1개 미만', () => {
+    expect(HUNT_H * (g.DROP_RATE[4] + g.HUNT.gift)).toBeLessThan(1); expect(STORY_H * g.DROP_RATE[4] + BOSS_H * g.bossMythP(lm)).toBeLessThan(1);
+  });
+  test('초월은 신화보다 귀함 (모험)', () => {
+    const myth = STORY_H * g.DROP_RATE[4] + BOSS_H * g.bossMythP(lm), sky = STORY_H * g.DROP_RATE[5] + BOSS_H * lm * (g.SKY_P.boss * 3 + g.SKY_P.last) / 4;
+    expect(sky).toBeLessThan(myth * 0.6); expect(sky).toBeGreaterThan(0);
   });
 });
 

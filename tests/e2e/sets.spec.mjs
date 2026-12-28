@@ -9,7 +9,7 @@ test('도감 「어디서 나와?」: 장·던전마다 드롭 표 · 여백 · 
   await page.evaluate(() => { lobbyMenu('book'); });
   await page.click('[data-m="bookseg"][data-v="loot"]');
   for (const [at, txt] of [['c1', '오로라 세트'], ['c6', '콜로세움 대검투사'], ['c10', '불꽃놀이 세트']]) {
-    await page.click(`[data-m="lootat"][data-v="${at}"]`); await expect(page.locator('#menu .lbox').first()).toBeVisible(); await expect(page.locator('#mbody')).toContainText(txt); await expect(page.locator('.lcell i').first()).toHaveText(at === 'c1' ? '확정' : /^\d+(\.\d)?%$|^처음 1개$/);
+    await page.click(`[data-m="lootat"][data-v="${at}"]`); await expect(page.locator('#menu .lbox').first()).toBeVisible(); await expect(page.locator('#mbody')).toContainText(txt); await expect(page.locator('.lcell i').first()).toHaveText(at === 'c1' ? '확정' : /^\d+(\.\d+)?%$|^처음 1개$/);
     const [l, r] = await pad(page, '.lbox', '#mbody'); expect(l).toBeGreaterThanOrEqual(10); expect(r).toBeGreaterThanOrEqual(10);
     expect(await page.evaluate(() => { const b = document.querySelector('#mbody'); return b.scrollWidth - b.clientWidth; })).toBeLessThanOrEqual(0);
   }

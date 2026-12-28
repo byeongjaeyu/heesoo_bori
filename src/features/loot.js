@@ -16,7 +16,7 @@ import { tt } from '../sys/i18n.js';
 /** 지금 보는 곳: 'c4' = 4장 · 'dwed' = 던전 */
 let LOOT_AT = '';
 export const lootAt = v => { LOOT_AT = v; };
-const pctS = p => (Math.round(p * 1000) / 10).toString();
+const pctS = p => (p < 0.01 ? Math.round(p * 10000) / 100 : Math.round(p * 1000) / 10).toString();
 /** 몇 마리에 하나 꼴 (100 단위로 다듬음) */
 const perKill = p => { const n = 1 / p; return (n >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10).toLocaleString(); };
 const cell = (/** @type {SaveData} */ pd, id, tag = '') => `<div class="lcell${ownsDef(pd, id) ? ' got' : ''}"${itA(id)}>${tag ? `<i>${tag}</i>` : ''}<img src="${itemURL(id)}" alt=""><small class="r${ITEMS[id].rar}">${esc(ITEMS[id].name)}</small></div>`;
