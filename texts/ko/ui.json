@@ -538,5 +538,6 @@
  "ui/townmap.2": "지금 여기",
  "ui/townmap.3": "지도",
  "ui/townmap.4": "닫기",
- "ui/townmap.5": "<u class=\"tmwk\">이번 주 2배</u>"
+ "ui/townmap.5": "<u class=\"tmwk\">이번 주 2배</u>",
+ "ui/lobby.143": "화난 보스는 버틸 수 없어요.<br>사냥터에서 더 키우고 다시 와요!<br>골드는 안 잃었어요."
 }

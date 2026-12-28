@@ -22,6 +22,7 @@ import { itemURL } from '../draw/render.js';
 import { FINE, faceURL } from './common.js';
 import { HUNT, huntKills, huntStars } from '../core/hunt.js';
 import { AUTO_BETA, autoLeft, mmss } from '../play/auto.js';
+import { rageLeft } from '../play/rage.js';
 import { buddyActive, buddyLeftTxt, buddyUsedToday } from '../net/buddy.js';
 import { walkHud } from '../play/walk.js';
 import { LANG, tt } from '../sys/i18n.js';
@@ -87,7 +88,7 @@ export function updateHUD() {
   const b = G.boss && !G.boss.dead ? G.boss : null;
   hset('bossOn', v => HE.bossBar.hidden = !v, !!b);
   hset('bossDone', v => HE.bossBar.classList.toggle('done', v), !!(b && b.raidDone));
-  if (b) { hset('bossName', v => HE.bossName.textContent = v, b.m.name); hset('bossF', v => HE.bossF.style.width = v + '%', Math.round(Math.max(0, b.hp) / b.maxHp * 1000) / 10); }
+  if (b) { const rl = rageLeft(b); hset('bossName', v => HE.bossName.textContent = v, b.m.name + (rl < 0 ? '' : rl ? ' · ' + Math.floor(rl / 60) + ':' + String(rl % 60).padStart(2, '0') : ' · ' + tt('play/rage.2'))); hset('bossRage', v => HE.bossBar.classList.toggle('rage', v), rl >= 0 && rl <= 20); hset('bossF', v => HE.bossF.style.width = v + '%', Math.round(Math.max(0, b.hp) / b.maxHp * 1000) / 10); }
   hset('badge', v => { HE.badge.hidden = !v; HE.badge.textContent = v; }, pd.sp > 0 ? String(pd.sp) : (pd.newItem || pd.newBori ? 'N' : trLeft(pd) > 0 ? '!' : ''));
   hset('bori', v => HE.boriHud.hidden = !v, !!pd.boriJoined && !G.pvp && !!G.bori); // 5장(어린 시절)엔 보리 없음
   const gn = gritN(pd), bt = (gn ? [tt('ui/hud.28', { n: gn })] : []).concat(Object.values(P.buffs || {}).filter(b => !b.hide).map(b => tt('ui/hud.18', { name: b.name, v1: Math.ceil(b.t) }))).join(' · ');

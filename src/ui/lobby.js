@@ -257,7 +257,7 @@ JELLY_UI.title = () => showTitle();
 export function newGame() { G.pd = newPD(); saveGame(); $('#title').hidden = true; G.world = null; calcStats(); playCut(INTRO, () => startZone(0)); }
 export function showDeath() {
   const gn = gritN(G.pd), ga = Math.round(GRIT.atk * gn * 100), gc = Math.round(GRIT.cut * gn * 100);
-  $('#death p').innerHTML = gn ? tt('ui/lobby.120', { gn, ga, gc }) : G.inf ? tt('ui/lobby.27') : boriNow() ? tt('ui/lobby.130') : tt('ui/lobby.28'); $('#death').hidden = false;
+  $('#death p').innerHTML = gn ? tt('ui/lobby.120', { gn, ga, gc }) : G.inf ? tt('ui/lobby.27') : G.boss && G.boss.rage ? tt('ui/lobby.143') : boriNow() ? tt('ui/lobby.130') : tt('ui/lobby.28'); $('#death').hidden = false;
   const b = $('#reviveBtn'); if (!b.dataset.txt) b.dataset.txt = b.textContent; b.textContent = b.dataset.txt; clearInterval(G.reviveTimer);
   // 보조배터리 (12/24, 젤리 상점): 그 자리에서 바로 — 골드·보스 체력 그대로. 없으면 젤리로 바로 하나 사서 꽂기. 「자동 꽂기」면 자동사냥 중 저절로
   let q = $('#batBtn'); if (!q) { q = document.createElement('button'); q.id = 'batBtn'; b.parentNode.insertBefore(q, b); }

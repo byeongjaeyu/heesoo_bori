@@ -143,7 +143,7 @@ export function hurtPlayer(raw, src) {
   const P = G.P; if ((P.inv > 0 && !(src && src.force)) || G.state !== 'play' || G.ult) return;
   if (G.st.dodge && !(src && src.force) && Math.random() < G.st.dodge) { P.inv = 0.4; addText(P.x, P.y - 24, tt('play/player.10'), 'mana'); return; } // 산책 간식 「솜사탕」
   // 12/14 사용자 「3번 던전부터 보스는 고정 피해 말고 퍼센트 피해로」: 보스(src.pct)는 최대 HP × pct × (피해 배수 = raw / 보스 공격) — 방어력 무시
-  let dmg = src && src.pct && src.atk ? G.st.hp * src.pct * (raw / src.atk) : raw * 60 / (60 + G.st.def); dmg = Math.max(1, Math.round(dmg * rand(0.9, 1.1)));
+  let dmg = src && src.pct && src.atk ? G.st.hp * src.pct * (raw / src.atk) : raw * 60 / (60 + G.st.def); if (src && src.pmin && src.atk) dmg = Math.max(dmg, G.st.hp * src.pmin * (raw / src.atk)); dmg = Math.max(1, Math.round(dmg * rand(0.9, 1.1)));
   if (src && src.hpFrac) dmg = Math.max(1, Math.round(G.st.hp * src.hpFrac)); // 12/21 보스 던전 필살기(play/dbult.js): 최대 HP × 비율 그대로 (50%·99%)
   if (src && (src.pct || src.hpFrac) && G.st.bossCut) dmg = Math.max(1, Math.round(dmg * G.st.bossCut)); // 새신부: 보스 퍼센트·필살기 피해 -25% (HP·방어로 못 막는 피해라서)
   if (G.st.taken) dmg = Math.max(1, Math.round(dmg * G.st.taken)); // 산책 간식 (떡꼬치·고구마)

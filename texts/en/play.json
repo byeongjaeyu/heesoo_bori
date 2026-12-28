@@ -489,5 +489,9 @@
  "play/hard.32": "<p>{v1}+ gold · {v2} Enhance Stones{v3}</p><p>{dgDrop}x gear odds · Immortal {v4}% · Mythic {v5}% · Legendary {v6}%</p>",
  "play/hard.33": "<p class=\"dbrec\">{v1}s limit · no auto-hunt{v2}</p>",
  "play/hard.34": "<p class=\"dbwkr\">Dungeon of the week bonus received<em>{gold}x gold{v1}</em></p>",
- "play/hard.35": "<p>Defeated in {v1}!{v2}</p>"
+ "play/hard.35": "<p>Defeated in {v1}!{v2}</p>",
+ "play/rage.1": "Beat this boss within {m} min or it gets angry!",
+ "play/rage.2": "ENRAGED!!",
+ "play/rage.3": "You can't hold out for long. Finish it fast!",
+ "play/rage.4": "The STAGE {a} boss is still too strong. Training at the STAGE {b} hunting ground"
 }

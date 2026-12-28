@@ -3,11 +3,11 @@ import { test, expect, withSave, tap, URL_MAIN } from './fixtures.mjs';
 test('업데이트 소식: 안 본 업데이트가 있으면 로비에서 한 번 · 여백 · 설정에서 다시 보기 · HUD 큰 골드 줄임', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, gold: 4010173652 });
-  await page.evaluate(() => { localStorage.removeItem('hb_notes_seen'); });
+  await page.evaluate(() => { localStorage.removeItem('hb_notes_seen'); localStorage.setItem('hb_tease', TEASE.k + '|' + todayKey()); });
   await page.reload();
   await expect(page.locator('#notes')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#notesBody')).toContainText('5장부터 스테이지가 훨씬 어려워졌어요');
   await expect(page.locator('#notesBody')).toContainText('보스 타워 쭉 올라가기');
-  await expect(page.locator('#notesBody')).toContainText('보스전이 60초로 짧아졌어요');
   const gap = await page.evaluate(() => { const b = document.querySelector('.notesbox').getBoundingClientRect(), h = document.querySelector('.notesbox .mhead').getBoundingClientRect(), c = document.querySelector('.ntv').getBoundingClientRect(); return [c.top - h.bottom, c.left - b.left, b.right - c.right]; });
   expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
   await page.screenshot({ path: 'test-results/shots/notes.png' });

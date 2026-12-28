@@ -44,6 +44,7 @@ import { tt } from './sys/i18n.js';
 import { dbossBoot, dbossIdle } from './play/dboss.js';
 import { walkBoot } from './play/walk.js';
 import { notesBoot } from './features/notes.js';
+import { teaseBoot } from './features/teaser.js';
 import { yardFrame } from './play/trdemo.js';
 import { traitBoot } from './features/trait.js';
 import { stepsBoot } from './features/steps.js';
@@ -115,7 +116,7 @@ packBoot(); payBoot(); cpnBoot();
 goalBoot();
 towerBoot();
 dbossBoot(); walkBoot();
-notesBoot(); traitBoot();
+notesBoot(); teaseBoot(); traitBoot();
 plazaBoot(); townMapBoot(); huntBoot(); itdBoot(); heroBoot(); friendBoot();
 stepsBoot();
 

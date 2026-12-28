@@ -2,7 +2,7 @@
 import { EQ_SETS, ITEMS, MONS, RARITY, ZONES } from '../core/data.js';
 import { CHAPTERS, CH_Z0, DUNGEONS, chKeys, zoneL } from '../core/chapter.js';
 import { DROP_RATE } from '../core/loop.js';
-import { BOSS_SKY, IMM_PITY, SKY_P, fieldIds, immIds, immSet, skyOf } from '../core/loot.js';
+import { BOSS_SKY, IMM_PITY, SKY_P, bossFirst, bossMythP, fieldIds, immIds, immSet, skyOf } from '../core/loot.js';
 import { HUNT, huntGifts } from '../core/hunt.js';
 import { ownsDef, tierTxt } from '../core/items.js';
 import { G } from '../core/state.js';
@@ -32,8 +32,9 @@ function chapterHtml(/** @type {SaveData} */ pd, c) {
     + row(3, c >= 2 ? tt('features/loot.6') : tt('features/loot.7'), '') + grid(pd, fieldIds(c, 3))
     + tt('features/loot.16', { v1: c >= 3 ? tt('features/loot.8') : tt('features/loot.9') });
   h += tt('features/loot.19', { n: HUNT.giftAt }) + grid(pd, huntGifts(CH_Z0[c])) + '</div>'; // 사냥터에서만 나오는 사은품
-  h += tt('features/loot.10') + CHAPTERS[c].zones.map((z, i) => { const zi = CH_Z0[c] + i, m = MONS[ZONES[zi].boss], last = i === CHAPTERS[c].zones.length - 1, p = (last ? SKY_P.last : SKY_P.boss) * mul;
-    return `<div class="lboss"><div class="lbh"><img src="${monFaceURL(m.spr, true)}" alt=""><span><small>STAGE ${zi + 1}</small><b>${esc(m.name)}</b></span></div><div class="lgrid">${(m.drops || []).map(id => cell(pd, id, tt('features/loot.11'))).join('')}${cell(pd, BOSS_SKY[zi], pctS(p) + '%')}</div></div>`; }).join('') + '</div>';
+  const mp = pctS(bossMythP(mul)) + '%'; // 스테이지 보스 신화: 3장부터 처음만 확정
+  h += tt('features/loot.10') + (c === 3 ? tt('features/loot.20', { mp }) : c > 3 ? tt('features/loot.21', { mp }) : '') + CHAPTERS[c].zones.map((z, i) => { const zi = CH_Z0[c] + i, m = MONS[ZONES[zi].boss], last = i === CHAPTERS[c].zones.length - 1, p = (last ? SKY_P.last : SKY_P.boss) * mul;
+    return `<div class="lboss"><div class="lbh"><img src="${monFaceURL(m.spr, true)}" alt=""><span><small>STAGE ${zi + 1}</small><b>${esc(m.name)}</b></span></div><div class="lgrid">${(m.drops || []).map(id => cell(pd, id, c <= 2 ? tt('features/loot.11') : !bossFirst(pd, zi) ? mp : c === 3 ? tt('features/loot.11') : tt('features/loot.22'))).join('')}${cell(pd, BOSS_SKY[zi], pctS(p) + '%')}</div></div>`; }).join('') + '</div>';
   return h + setBox(S) + setBox(sky);
 }
 function dungeonHtml(/** @type {SaveData} */ pd, id) {

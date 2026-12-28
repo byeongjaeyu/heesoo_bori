@@ -9,7 +9,7 @@ test('도감 「어디서 나와?」: 장·던전마다 드롭 표 · 여백 · 
   await page.evaluate(() => { lobbyMenu('book'); });
   await page.click('[data-m="bookseg"][data-v="loot"]');
   for (const [at, txt] of [['c1', '오로라 세트'], ['c6', '콜로세움 대검투사'], ['c10', '불꽃놀이 세트']]) {
-    await page.click(`[data-m="lootat"][data-v="${at}"]`); await expect(page.locator('#menu .lbox').first()).toBeVisible(); await expect(page.locator('#mbody')).toContainText(txt); await expect(page.locator('.lcell i').first()).toHaveText('확정');
+    await page.click(`[data-m="lootat"][data-v="${at}"]`); await expect(page.locator('#menu .lbox').first()).toBeVisible(); await expect(page.locator('#mbody')).toContainText(txt); await expect(page.locator('.lcell i').first()).toHaveText(at === 'c1' ? '확정' : /^\d+(\.\d)?%$|^처음 1개$/);
     const [l, r] = await pad(page, '.lbox', '#mbody'); expect(l).toBeGreaterThanOrEqual(10); expect(r).toBeGreaterThanOrEqual(10);
     expect(await page.evaluate(() => { const b = document.querySelector('#mbody'); return b.scrollWidth - b.clientWidth; })).toBeLessThanOrEqual(0);
   }
@@ -40,5 +40,6 @@ test('사냥: 몬스터는 그 장 세트를, 스테이지 보스는 정해진 �
   const got = await page.evaluate(() => { G.pd = loadGame(); startZone(25); G.auto = false; const r0 = Math.random;
     G.drops = []; const e = spawnEnemy(ZONES[25].boss, G.P.x + 40, G.P.y); e.spawnT = 0; killEnemy(e); const boss = G.drops.filter(d => d.kind === 'item').map(d => d.id);
     let sky; Math.random = () => 0.001; try { sky = rollSky(25); } finally { Math.random = r0; } return { boss, sky, field: fieldIds(lootCh(), 4) }; });
-  expect(got.boss).toEqual(expect.arrayContaining(['k7_ecobag', 'b_apron7'])); expect(got.sky).toBe('fire_bag'); expect(got.field).toContain('k7_pan');
+  expect(got.boss.filter(id => ['k7_ecobag', 'b_apron7'].includes(id)).length).toBeLessThanOrEqual(1); // 12/28: 처음 잡을 때만 확정(tests/unit/diff.test.mjs)
+  expect(got.sky).toBe('fire_bag'); expect(got.field).toContain('k7_pan');
 });

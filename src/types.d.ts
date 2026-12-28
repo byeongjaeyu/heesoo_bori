@@ -152,6 +152,8 @@ interface SaveData {
   skl?: Record<string, Record<string, number>>;
   /** 하드 보스 { c: 보스마다 깬 횟수, t: 가장 빠른 초 } (core/hard.js) */
   hard?: { c?: Record<string, number>, t?: Record<string, number> };
+  /** 스테이지 보스가 처음 잡은 신화를 준 스테이지 (12/28) */
+  bdrop?: Record<string, number>;
   hunt?: { z?: number, m?: string, k?: Record<string, number>, b?: Record<string, number> };
   infBest?: number;
   /** 출석: 마지막 출석일(todayKey), 누적 일수 */

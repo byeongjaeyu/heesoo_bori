@@ -1030,5 +1030,16 @@
  "features/jelly.76": "Only sold when you can easily beat the boss 100 floors up",
  "features/jelly.77": "100-floor Skip Ticket",
  "features/jelly.78": "No more stairs",
- "features/jelly.79": "You couldn't use it yet, so it's not for sale. Come back once you can easily beat the boss 100 floors up"
+ "features/jelly.79": "You couldn't use it yet, so it's not for sale. Come back once you can easily beat the boss 100 floors up",
+ "features/loot.20": "<p class=\"lnote\">Mythic gear: the first kill gives all of it, then a {mp} chance for one piece. Pieces you don't own come first.</p>",
+ "features/loot.21": "<p class=\"lnote\">Mythic gear: one piece guaranteed on the first kill, then a {mp} chance for one. Pieces you don't own come first.</p>",
+ "features/teaser.1": "Coming next week",
+ "features/teaser.2": "New content for strong Heesus",
+ "features/teaser.3": "A new challenge opens next week,<br>tough even for those who cleared Chapter 10.",
+ "features/teaser.4": "Power up your gear and skills now!",
+ "features/notes.345": "Stages from Chapter 5 on are much harder",
+ "features/notes.346": "Monsters and bosses get far stronger as you go. A boss gets angry after 2 minutes and you can't hold out, so if you get stuck, train at a hunting ground and try again. Chapters you've cleared many times are nearly unchanged",
+ "features/notes.347": "Mythic gear from stage bosses is now rare",
+ "features/notes.348": "The first kill always gives some, then only one piece now and then. Pieces you don't own come first. Gear you already have is unchanged",
+ "features/loot.22": "First: 1"
 }

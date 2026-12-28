@@ -2,7 +2,7 @@
 // 사냥(몬스터): 등급은 DROP_RATE 로 굴리고, 무엇이 나오는지는 「지금 장」이 정함
 //   일반·희귀·영웅 = 1장 장비 (3장부터는 도감에 없는 것만, 다 모았으면 강화석으로) · 전설 = 1장 전설 + (2장부터) 바다낚시 세트
 //   신화 = 1·2장은 월급날 세트, 3장부터는 그 장 세트 · 초월 = 하늘 세트 (1~3장 오로라 · 4~6장 별똥별 · 7~10장 불꽃놀이, 앞 세트도 조금 섞임)
-// 스테이지 보스: 정해진 장비는 잡을 때마다 확정(MONS[보스].drops) + 정해진 초월 하나를 낮은 확률(SKY_P)로 (BOSS_SKY)
+// 스테이지 보스: 정해진 장비(MONS[보스].drops)는 1·2장이면 잡을 때마다 확정, 3장부터 신화는 처음 잡을 때만 확정이고 그다음부턴 BOSS_MYTH 확률 (rollBossGear) + 정해진 초월 하나를 낮은 확률(SKY_P)로 (BOSS_SKY)
 // 사냥터(core/hunt.js): 그 장 표에서 신화까지만 + 이 스테이지 부위가 잘 나옴 + 장마다 하나뿐인 사은품 (rollHunt)
 // 보스 던전: 던전 세트(전설·신화) + 불멸 부부 세트 — 확률은 dgN.js drop, 굴리기는 play/dboss.js
 import { choice } from './util.js';
@@ -87,6 +87,21 @@ export function rollSky(z) {
   const id = BOSS_SKY[z]; if (!id || loopLv() < 2 || !boriOk(id)) return null;
   return Math.random() < (isChLast(z) ? SKY_P.last : SKY_P.boss) * lootMul() ? id : null;
 }
+/** 스테이지 보스 신화 (12/28 사용자 「신화템을 너무 퍼줘 · 스테이지 보스 잡으면 2개씩 주고」 — 예전엔 잡을 때마다 전부 확정이라 한 바퀴에 7~9개):
+ * 처음 잡으면 3장은 전부·4장부터는 하나 확정, 그다음부터는 이 확률(드롭 보너스 ×1.6 까지)로 하나. 안 가진 것부터.
+ * 3장도 두 번째부터 줄인 건 여기만 확정으로 두면 3장만 돌면 되니까(겹친 신화는 강화석·장비 레벨 재료) */
+export const BOSS_MYTH = 0.06;
+/** 이 스테이지 보스를 처음 잡는지 (장을 깬 적이 없고 이 보스가 준 적도 없음) */
+export const bossFirst = (/** @type {SaveData} */ pd, z) => !chClr(pd, zoneCh(z)) && !(pd.bdrop || {})[z];
+/** 처음 잡은 다음의 확률 (지금 드롭 보너스까지) */
+export const bossMythP = mul => Math.min(1, BOSS_MYTH * mul);
+/** 스테이지 보스가 떨어뜨릴 장비 */
+export function rollBossGear(z, drops) {
+  const D = drops || [], c = zoneCh(z), pd = G.pd; if (!D.length || c <= 2) return D;
+  const miss = D.filter(id => !ownsDef(pd, id)), one = () => [choice(miss.length ? miss : D)];
+  if (bossFirst(pd, z)) { (pd.bdrop || (pd.bdrop = {}))[z] = 1; return c === 3 ? D : one(); }
+  return Math.random() < bossMythP(lootMul()) ? one() : [];
+}
 /** 초월 장비 하나 골라 주기 (회차 이정표·보스 타워): 오로라부터, 다 가졌으면 열린 다음 묶음. 전부 있으면 null */
 export function skyGift(/** @type {SaveData} */ pd) {
   for (const s of SKYSET) {
@@ -120,7 +135,7 @@ export function whereOf(key) {
   else if (set && set.ch === 2) out.push(tt('core/loot.8'));
   else if (it.rar === 4) out.push(tt('core/loot.9'));
   else out.push(it.rar === 3 ? tt('core/loot.10') : tt('core/loot.9'));
-  ZONES.forEach((z, i) => { const m = MONS[z.boss]; if ((m.drops || []).includes(id)) out.push(tt('core/loot.11', { v1: zoneCh(i), name: m.name })); else if (BOSS_SKY[i] === id) out.push(tt('core/loot.12', { v1: zoneCh(i), name: m.name })); });
+  ZONES.forEach((z, i) => { const m = MONS[z.boss]; if ((m.drops || []).includes(id)) { if (zoneCh(i) <= 2) out.push(tt('core/loot.11', { v1: zoneCh(i), name: m.name })); else out.push(tt('core/loot.12', { v1: zoneCh(i), name: m.name })); } else if (BOSS_SKY[i] === id) out.push(tt('core/loot.12', { v1: zoneCh(i), name: m.name })); });
   if (it.price) out.push(tt('core/loot.13'));
   return out.concat(tail);
 }

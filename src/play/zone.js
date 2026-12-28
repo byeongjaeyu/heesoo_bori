@@ -35,6 +35,8 @@ import { tt } from '../sys/i18n.js';
 import { dbossNudge, dbossEnd } from './dboss.js';
 import { walkEnd, walkRevive } from './walk.js';
 import { infFall } from './inf.js';
+import { diffNow } from '../core/diff.js';
+import { rageCalm, rageLost, rageSet } from './rage.js';
 
 export function updateSpawner(dt) {
   const Z = ZONES[G.zone]; if (G.bossDefeated) return;
@@ -65,6 +67,7 @@ function spawnBoss() {
   const b = spawnEnemy(Z.boss, x, y); b.spawnT = 1.3; G.boss = b;
   // 처음 1장을 깨는 중(첫 회차)엔 보스를 조금 약하게 — 처음 시작한 사람이 첫 보스에서 오래 막히지 않게
   if (!G.inf && zoneCh(G.zone) === 1 && !(G.pd.cleared > 0)) { b.maxHp = Math.round(b.maxHp * FIRST_BOSS.hp); b.hp = b.maxHp; b.atk *= FIRST_BOSS.atk; }
+  { const D = diffNow(); if (D) rageSet(b, D.rage); } // 5장부터 2분 안에 못 잡으면 화남
   banner('BOSS', MONS[Z.boss].name + tt('play/zone.1'), 'boss'); sfx('boss'); playBgm('boss'); G.shake = 6;
   G.fx.push({ k: 'ring', x, y: y - 10, r: 50, col: '#ff4d6d', t: 0, dur: 0.9 });
   bubble(P, choice([tt('play/zone.2'), tt('play/zone.3'), tt('play/zone.4')]), 1.8);
@@ -126,18 +129,18 @@ export function playerDie() {
 /** 보조배터리 (12/24, core/boost.js): 쓰러진 자리에서 바로 — 골드·몬스터·보스 체력 그대로, 둘레 적은 잠깐 멍해짐 */
 export function batteryRevive() {
   const pd = G.pd, P = G.P; if (G.state !== 'dead' || !P || !batteryUse(pd)) return false;
-  P.hp = G.st.hp; P.mp = G.st.mp; P.inv = 3; P.kbx = P.kby = 0; P.scare = 0; P.zoomB = null; P.cone9 = 0; P.flash = 0;
+  rageCalm(); P.hp = G.st.hp; P.mp = G.st.mp; P.inv = 3; P.kbx = P.kby = 0; P.scare = 0; P.zoomB = null; P.cone9 = 0; P.flash = 0;
   G.projs = []; for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - P.x, e.y - P.y) < 90) e.stun = Math.max(e.stun || 0, e.boss ? 0.8 : 1.5);
   G.state = 'play'; burst(P.x, P.y - 10, '#7ccf5a', 26, 120); burst(P.x, P.y - 14, '#ffd84a', 12, 80); G.fx.push({ k: 'ring', x: P.x, y: P.y - 6, r: 60, col: '#7ccf5a', t: 0, dur: 0.5 }); sfx('lvl');
   bubble(P, choice([tt('play/zone.69'), tt('play/zone.70'), tt('play/zone.71')]), 1.8); toast(tt('play/zone.72', { v1: boostN(pd, 'b') }), 'lvl'); saveGame(); return true;
 }
 export function respawn() {
-  const pd = G.pd, W = G.world; const nov = novice(), lost = G.inf || nov ? 0 : Math.floor(pd.gold * 0.1); pd.gold -= lost; if (nov) calcStats(); // 처음 1장: 골드 안 잃음 + 오기 반영
+  const pd = G.pd, W = G.world; const nov = novice(), raged = rageCalm(), lost = G.inf || nov || raged ? 0 : Math.floor(pd.gold * 0.1); pd.gold -= lost; if (nov) calcStats(); // 처음 1장: 골드 안 잃음 + 오기 반영
   G.P.x = W.start.x; G.P.y = W.start.y; G.P.hp = G.st.hp; G.P.mp = G.st.mp; G.P.inv = 2; G.P.kbx = G.P.kby = 0;
   if (G.bori) { G.bori.x = G.P.x + 14; G.bori.y = G.P.y + 3; G.bori.zoom = null; } if (G.heeF) { G.heeF.x = G.P.x - 16; G.heeF.y = G.P.y + 5; } G.P.scare = 0; G.P.zoomB = null; G.P.cone9 = 0; if (G.boss) G.boss.under = 0;
   G.projs = []; for (const e of G.enemies) if (!e.boss && Math.hypot(e.x - G.P.x, e.y - G.P.y) < 140) e.gone = true;
   if (G.boss && !G.inf) { if (!nov) G.boss.hp = G.boss.maxHp; G.boss.st = 'idle'; G.boss.x = W.W / 2; G.boss.y = 290; G.boss.hopY = 0; }
-  G.state = 'play'; infFall(); if (lost) toast(tt('play/zone.17', { lost }), 'sub');
+  G.state = 'play'; infFall(); if (raged && rageLost()) return; if (lost) toast(tt('play/zone.17', { lost }), 'sub');
   if (nov) { const n = gritN(pd); toast(tt('play/zone.57', { n, a: Math.round(GRIT.atk * n * 100), b: Math.round(GRIT.cut * n * 100) }), 'lvl'); bubble(G.P, choice([tt('play/zone.58'), tt('play/zone.59'), tt('play/zone.60')]), 1.8); saveGame(); }
   else bubble(G.P, tt('play/zone.18'), 1.5);
 }
