@@ -290,4 +290,8 @@ describe('이번 주 던전 (12/25)', () => {
     let day = 0, top = 0; for (const d of Object.values(g.DUNGEONS)) { g.G.dboss = { L: d.L }; const m = g.loopMul().gold; g.G.dboss = null; day += d.tries * (d.reward.gold + g.MONS[d.boss].gold[1] * m * 2.5); top = Math.max(top, d.tries * d.reward.gold * (g.WEEK.gold - 1)); }
     expect(day + top).toBeLessThan(g.RULES.save.gold[0]); expect(g.WEEK.stones).toBeLessThan(g.RULES.save.stones[0]);
   });
+  test('보통·하드 열 곳을 한꺼번에 처음 다 깨도 강화석이 서버 세이브 검사에 안 깎임 (12/28 안녀엉 — 몇 분 만에 다 깸)', () => {
+    let n = g.WEEK.stones; for (const d of Object.values(g.DUNGEONS)) n += d.reward.stones + d.reward.first + d.reward.stones * g.HARD.stones + g.HARD.first;
+    expect(n).toBeGreaterThan(20000); expect(n * 1.5).toBeLessThan(g.RULES.save.stones[0]);
+  });
 });

@@ -1312,7 +1312,7 @@ begin
       -- 남은 한도(bud): 기본값까지 쌓이고 시간당 채워짐 → 늘어난 만큼 깎임 (11/30: 예전엔 저장마다 기본값이 새로 생겨서 1분마다 조금씩 올리면 통과)
       bd := coalesce(prev.bud, '{}'::jsonb);
       bG := least(500000000, coalesce((bd ->> 'g')::numeric, 500000000) + 2000000000 * h);
-      bS := least(20000, coalesce((bd ->> 's')::numeric, 20000) + 5000 * h);
+      bS := least(50000, coalesce((bd ->> 's')::numeric, 50000) + 5000 * h);
       bW := least(60, coalesce((bd ->> 'w')::numeric, 60) + 45 * h);
       bL := least(5, coalesce((bd ->> 'l')::numeric, 5) + 15 * h);
       bA := least(43200, coalesce((bd ->> 'a')::numeric, 43200) + 7200 * h);
