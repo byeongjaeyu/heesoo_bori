@@ -1018,6 +1018,8 @@
  "features/notes.336": "It used to loop back after the ballpark bosses. Now 41 bosses from Chapters 1 to 10 appear in order",
  "features/notes.337": "New: Boss Tower 100-floor Skip Ticket",
  "features/notes.338": "Once you can easily beat the boss 100 floors up, use jelly to ride up 100 floors at once. You still get every reward on the way",
+ "features/notes.339": "Boss fights are now 60 seconds",
+ "features/notes.340": "Boss dungeons (Normal and Hard) and the Boss Tower all last 60 seconds. Boss HP was cut to match, so any boss you could beat is still beatable, and ultimates come sooner",
  "features/jelly.73": "Boss Tower 100-floor Skip Ticket",
  "features/jelly.74": "<div class=\"bmrow\">{v1}<span><b>100-floor Skip Ticket</b><small>Use it in the Boss Tower</small></span><i>{lf}</i></div>",
  "features/jelly.75": "Boss Tower",

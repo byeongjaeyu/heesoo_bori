@@ -40,8 +40,8 @@ describe('보스 타워', () => {
     const r10 = Object.fromEntries(g.towerReward(10)); expect(r10.stones).toBe(100); expect(r10.tr).toBe(1); expect(r10.auto).toBe(1800);
     expect(Object.fromEntries(g.towerReward(30)).hair).toBe('flame');
     expect(g.towerReward(7)).toEqual([['stones', 38]]);
-    // 200층까지는 예전 체력 그대로, 그 위는 층마다 5%씩 더 (12/28 — 스킬 위력을 많이 올린 희수가 끝없이 한 방에 올라가서)
-    expect(g.towerHp(200)).toBe(Math.round(30000 * (1 + 0.6 * (7 + 190 * 2)) * 1.6)); expect(g.towerHp(231) / g.towerHp(229)).toBeGreaterThan(1.1); expect(g.towerHp(320)).toBeGreaterThan(g.towerHp(199) * 400);
+    // 12/28 제한 시간 90초 → 60초라 체력도 3분의 2 (2만 기준) · 200층 위는 층마다 5%씩 더 (12/28 — 스킬 위력을 많이 올린 희수가 끝없이 한 방에 올라가서)
+    expect(g.towerHp(200)).toBe(Math.round(20000 * (1 + 0.6 * (7 + 190 * 2)) * 1.6)); expect(g.towerHp(231) / g.towerHp(229)).toBeGreaterThan(1.1); expect(g.towerHp(320)).toBeGreaterThan(g.towerHp(199) * 400);
   });
   test('타워 칭호·헤어는 최고 층 기준', () => {
     const pd = fresh({ tower: { best: 30 } });

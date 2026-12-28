@@ -92,11 +92,11 @@ function dgStore(e, dt, sp) {
 }
 
 regDungeon({
-  id: 'stor', ch: 10, lv: 50, chNeed: 10, map: 40, tries: 2, time: 300, L: 50,
+  id: 'stor', ch: 10, lv: 50, chNeed: 10, map: 40, tries: 2, time: 60, L: 50,
   name: tt('chapters/dg10.31'), boss: 'storking', region: tt('chapters/dg10.32'), party: tt('chapters/dg10.33'),
   desc: tt('chapters/dg10.34'),
   // 4인 기준 능력치 · 공격은 최대 HP 비례(pct: 기본 한 대 = 최대 HP 13%)
-  stat: { hp: 220000000, atk: 6700, def: 420, pct: 0.13 },
+  stat: { hp: 44000000, atk: 6700, def: 420, pct: 0.13 },
   reward: { gold: 8000000, stones: 600, first: 2000 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (불멸 없음) */
   drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js

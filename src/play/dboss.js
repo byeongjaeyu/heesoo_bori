@@ -131,7 +131,7 @@ export function dbossInfo(id, hard = false) {
   const card = k => `<div class="dbit"${itA(k)}><img src="${itemURL(k)}" alt=""><small class="r${ITEMS[k].rar}">${esc(ITEMS[k].name)}</small></div>`;
   $('#dbossBody').innerHTML = `<div class="dbtop"><img src="${raidBossURL(def.boss)}" alt=""><div><b>${esc(m.name)}</b><p>${esc(def.desc)}</p></div></div>` + modeSeg(pd, id)
     + (wk ? tt('play/dboss.45', { v1: weekChips(pd) }) : '')
-    + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time / 60, v5: (def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '') + (def.stat.pct ? `<li>${tt('play/dboss.27', { p: Math.round(def.stat.pct * 100) })}</li>` : '') })
+    + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time, v5: (def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '') + (def.stat.pct ? `<li>${tt('play/dboss.27', { p: Math.round(def.stat.pct * 100) })}</li>` : '') })
     + tt('play/dboss.2', { v1: (def.reward.gold * (wk ? WEEK.gold : 1)).toLocaleString(), stones: def.reward.stones, first: def.reward.first, v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) })
     + (ULT_LV[id] ? tt('play/dboss.37', { v1: ULT_LV[id], v2: ULT_LV[id] >= 2 ? tt('play/dboss.35') : '', v3: ULT_LV[id] >= 3 ? tt('play/dboss.36') : '' }) : '')
     + `<div class="dbsec"><b>${esc(S.name)}</b><div class="dbitems">${S.ids.map(card).join('')}</div>${S.tiers.map(t => `<i class="eqtier">${esc(tierTxt(t))}</i>`).join('')}</div>`

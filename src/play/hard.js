@@ -21,7 +21,7 @@ export function hardInfoHtml(/** @type {SaveData} */ pd, D, o) {
     + tt('play/hard.15', { v1: Math.round(D.stat.pct * 100), eat: HARD.eat, v2: HARD_ULT[D.hard].pats.map(k => `<span class="${HARD_ONLY.includes(k) ? 'new' : ''}">${ULT_NAME[k]}</span>`).join('') })
     + tt('play/hard.31', { v1: n ? tt('play/hard.18', { n: hardN(pd), all: hardRows().length, v1: pct(hardAura(pd)) }) : tt('play/hard.16', { v1: pct(HARD.aura) }) })
     + tt('play/hard.32', { v1: (R.gold * (wk ? WEEK.gold : 1)).toLocaleString(), v2: R.stones.toLocaleString(), v3: n ? '' : tt('play/hard.17', { v1: R.first.toLocaleString() }), dgDrop: HARD.drop, v4: pct(immP(pd, D.id) * HARD.drop), v5: pct(D.drop.myth * HARD.drop), v6: pct(D.drop.leg * HARD.drop) }) + '</div>'
-    + tt('play/hard.33', { v1: D.time / 60, v2: n ? tt('play/hard.19', { v1: secTxt(hardBest(pd, D.k)) }) : '' })
+    + tt('play/hard.33', { v1: D.time, v2: n ? tt('play/hard.19', { v1: secTxt(hardBest(pd, D.k)) }) : '' })
     + `<button class="btn pk dbgo hdgo" data-db="go"${o.left ? '' : ' disabled'}>${o.left ? tt('play/hard.21', { left: o.left }) : tt('play/hard.20')}</button>`
     + (o.party ? tt('play/hard.23') : '');
 }

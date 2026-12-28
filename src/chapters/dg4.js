@@ -93,11 +93,11 @@ function dgWeddingcake(e, dt, sp) {
 }
 
 regDungeon({
-  id: 'wed', ch: 4, lv: 50, chNeed: 4, map: 12, tries: 2, time: 300, L: 26,
+  id: 'wed', ch: 4, lv: 50, chNeed: 4, map: 12, tries: 2, time: 60, L: 26,
   name: tt('chapters/dg4.26'), boss: 'weddingcake', region: tt('chapters/dg4.27'), party: tt('chapters/dg4.28'),
   desc: tt('chapters/dg4.29'),
   // 4인 기준 능력치 — 12/12 시뮬레이션(자동 전투, 5분): 테브급 혼자 약 20% · 원조희수급 약 260초(9,000만이면 89%로 실패) · 이신모찌급 약 180초
-  stat: { hp: 70000000, atk: 3000, def: 180, pct: 0.07 }, // 12/14 공격은 최대 HP 비례 (한 대 = 7%)
+  stat: { hp: 14000000, atk: 3000, def: 180, pct: 0.07 }, // 12/14 공격은 최대 HP 비례 (한 대 = 7%)
   reward: { gold: 2000000, stones: 240, first: 800 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
   drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js

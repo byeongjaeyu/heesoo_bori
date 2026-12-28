@@ -35,7 +35,7 @@ test('보스 던전: 희수 광장 위쪽 성 = 에버랜드 보스 문 → 입�
   expect(await page.evaluate(() => [G.pd.dboss.t.ev, G.plaza])).toEqual([1, null]);
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
-  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.m.name, G.auto])).toEqual([800000, '보랏빛 마스코트 대마왕', false]);
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.m.name, G.auto])).toEqual([160000, '보랏빛 마스코트 대마왕', false]);
   // 자동사냥 불가
   await page.evaluate(() => autoToggle());
   expect(await page.evaluate(() => G.auto)).toBe(false);
@@ -126,7 +126,7 @@ test('보스 던전 2: 바다낚시터 마을 보스 문 → 대왕 돌돔 (Lv50
   await page.waitForTimeout(3500); await page.screenshot({ path: 'test-results/shots/dboss2-story.png' });
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
-  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.m.name, G.zone])).toEqual([14000000, 1500, '전설의 대왕 돌돔', 7]);
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.m.name, G.zone])).toEqual([2800000, 1500, '전설의 대왕 돌돔', 7]);
   await page.evaluate(() => { G.P.inv = 99; G.boss.spawnT = 0; G.boss.hp = G.boss.maxHp * 0.5; });
   await page.waitForFunction(() => G.dboss.phase === 1, null, { timeout: 5000 });
   await page.evaluate(() => { G.boss.hp = G.boss.maxHp * 0.2; });
@@ -165,7 +165,7 @@ test('보스 던전 3: 야구장 거리 보스 문 → 불펜 대마왕 (Lv50 + 
   await page.waitForTimeout(3000); await page.screenshot({ path: 'test-results/shots/dboss3-story.png' });
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
-  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.m.name, G.zone])).toEqual([46000000, 2200, '9회말의 불펜 대마왕', 11]);
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.m.name, G.zone])).toEqual([9200000, 2200, '9회말의 불펜 대마왕', 11]);
   // 12/14 퍼센트 피해: 기본 한 대(배수 1) = 최대 HP 6% · 피해 배수 2면 12% (방어력 무시, ±10%)
   const pd = await page.evaluate(() => { const P = G.P, mx = G.st.hp, out = []; for (const k of [1, 2]) { P.hp = mx; P.inv = 0; hurtPlayer(G.boss.atk * k, G.boss); out.push((mx - P.hp) / mx); } P.hp = mx; return out; });
   expect(pd[0]).toBeGreaterThan(0.06 * 0.89); expect(pd[0]).toBeLessThan(0.06 * 1.11);
@@ -206,7 +206,7 @@ test('보스 던전 4: 웨딩 거리 보스 문 → 7단 웨딩 케이크 대마
   await page.waitForTimeout(3000); await page.screenshot({ path: 'test-results/shots/dboss4-story.png' });
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
-  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.m.name, G.zone])).toEqual([70000000, 3000, '7단 웨딩 케이크 대마왕', 12]);
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.m.name, G.zone])).toEqual([14000000, 3000, '7단 웨딩 케이크 대마왕', 12]);
   await page.evaluate(() => { G.P.inv = 99; G.boss.spawnT = 0; G.boss.hp = G.boss.maxHp * 0.5; });
   await page.waitForFunction(() => G.dboss.phase === 1, null, { timeout: 5000 });
   await page.evaluate(() => { G.boss.hp = G.boss.maxHp * 0.2; });
@@ -243,7 +243,7 @@ test('보스 던전 5: 꿈나라 보스 문 → 오빠 코골이 대마왕 (Lv50
   await page.waitForTimeout(3000); await page.screenshot({ path: 'test-results/shots/dboss5-story.png' });
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
-  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([90000000, 3600, 0.08, '오빠 코골이 대마왕', 19]);
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([18000000, 3600, 0.08, '오빠 코골이 대마왕', 19]);
   // 보스 탄도 퍼센트 피해 (탄 배수 0.8 → 최대 HP 6.4%)
   const pr = await page.evaluate(() => { const P = G.P, mx = G.st.hp; P.hp = mx; P.inv = 0; G.projs.length = 0; shootAt(G.boss, 'zzz', 0, 1); const p = G.projs[G.projs.length - 1]; hurtPlayer(p.dmg, { pct: p.pct, atk: p.patk, noKb: 1 }); const r = (mx - P.hp) / mx; P.hp = mx; G.projs.length = 0; return r; });
   expect(pr).toBeGreaterThan(0.064 * 0.89); expect(pr).toBeLessThan(0.064 * 1.11);
@@ -284,7 +284,7 @@ test('보스 던전 6: 신혼여행 거리 보스 문 → 신혼여행 카드값
   await page.waitForTimeout(2500); await page.screenshot({ path: 'test-results/shots/dboss6-story.png' });
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
-  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([110000000, 4200, 0.09, '신혼여행 카드값 대마왕', 20]);
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([22000000, 4200, 0.09, '신혼여행 카드값 대마왕', 20]);
   await page.evaluate(() => { G.P.inv = 99; G.boss.spawnT = 0; G.boss.hp = G.boss.maxHp * 0.5; });
   await page.waitForFunction(() => G.dboss.phase === 1, null, { timeout: 5000 });
   await page.evaluate(() => { G.boss.hp = G.boss.maxHp * 0.2; });
@@ -324,7 +324,7 @@ test('보스 던전 7: 신혼집 동네 보스 문 → 낚싯줄 먹은 로봇�
   await page.waitForTimeout(2500); await page.screenshot({ path: 'test-results/shots/dboss7-story.png' });
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
-  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([130000000, 4800, 0.1, '낚싯줄 먹은 로봇청소기 대마왕', 26]);
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([26000000, 4800, 0.1, '낚싯줄 먹은 로봇청소기 대마왕', 26]);
   // 흡입: 끌려감
   const pulled = await page.evaluate(() => { G.P.inv = 99; const B = G.boss; B.spawnT = 0; B.st = 'roam'; B.stT = 0; B.cyc = 4; G.P.x = B.x + 120; G.P.y = B.y; const d0 = 120; for (let i = 0; i < 30; i++) update(1 / 30); return [B.st, d0 - Math.hypot(G.P.x - B.x, G.P.y - B.y)]; });
   expect(pulled[0]).toBe('suck'); expect(pulled[1]).toBeGreaterThan(10);
@@ -363,7 +363,7 @@ test('보스 던전 8: 설날 큰집 마을 보스 문 → 명절 잔소리 대�
   await page.waitForTimeout(2500); await page.screenshot({ path: 'test-results/shots/dboss8-story.png' });
   await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
-  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([155000000, 5400, 0.11, '명절 잔소리 대마왕', 31]);
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([31000000, 5400, 0.11, '명절 잔소리 대마왕', 31]);
   await page.evaluate(() => { window.__upd = update; window.update = () => { }; G.dboss.ult = { el: 0, next: 1e9, cur: null, half50: true, enr: true }; G.P.inv = 0; G.P.hp = G.st.hp; });
   // 질문 타임: 맞는 대답 칸이면 피해 없음, 틀린 칸이면 최대 HP 비율 피해
   const ask = await page.evaluate(() => { const run = good => { const B = G.boss; G.enemies = [B]; G.projs = []; G.fx = []; B.spawnT = 0; B.st = 'roam'; B.stT = 0; B.cyc = 4; G.P.hp = G.st.hp; G.P.inv = 0; G.P.shield = 0; __upd(1 / 60); const Z = B.zones, z = Z.find(q => !!q.ok === good), st = B.st, n = Z.length; for (let i = 0; i < 200 && B.zones; i++) { G.P.x = z.x; G.P.y = z.y; G.P.inv = 0; __upd(1 / 60); } return [st, n, Math.round((1 - G.P.hp / G.st.hp) * 100)]; }; return [run(true), run(false)]; });
@@ -404,7 +404,7 @@ test('보스 던전 9: 눈 온 아파트 보스 문 → 목욕 대마왕 (Lv50 +
   await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 });
   await page.waitForTimeout(1500); await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
-  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([185000000, 6000, 0.12, '목욕 대마왕', 34]);
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([37000000, 6000, 0.12, '목욕 대마왕', 34]);
   await page.evaluate(() => { window.__upd = update; window.update = () => { }; G.dboss.ult = { el: 0, next: 1e9, cur: null, half50: true, enr: true };
     window.__pat = (ph, name) => { const L = DG9_PATS[ph], B = G.boss; B.hp = B.maxHp * [1, 0.5, 0.2][ph]; B.ph = ph; G.dboss.phase = ph; G.enemies = [B]; G.projs = []; G.fx = []; B.spawnT = 0; B.x = G.world.W / 2; B.y = 260; B.st = 'roam'; B.stT = 0; B.cyc = L.indexOf(name) - 1 + L.length; G.P.x = G.world.W / 2; G.P.y = 420; G.P.hp = G.st.hp; G.P.inv = 0; G.P.shield = 0; G.P.kbx = G.P.kby = 0; __upd(1 / 60); return B; }; });
   // 거품 함정: 밟으면 쭉 미끄러지고 조금 아픔
@@ -486,7 +486,7 @@ test('보스 던전 10: 다시 온 에버랜드 보스 문 → 저장 공간 부
   await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 });
   await page.waitForTimeout(1200); await page.evaluate(() => endCut());
   await page.waitForFunction(() => G.dboss && G.state === 'play' && G.boss, null, { timeout: 5000 });
-  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([220000000, 6700, 0.13, '저장 공간 부족 대마왕', 40]);
+  expect(await page.evaluate(() => [G.boss.maxHp, G.boss.atk, G.boss.pct, G.boss.m.name, G.zone])).toEqual([44000000, 6700, 0.13, '저장 공간 부족 대마왕', 40]);
   await page.evaluate(() => { window.__upd = update; window.update = () => { }; G.dboss.ult = { el: 0, next: 1e9, cur: null, half50: true, enr: true };
     window.__pat = (ph, name) => { const L = DG10_PATS[ph], B = G.boss; B.hp = B.maxHp * [1, 0.5, 0.2][ph]; B.ph = ph; G.dboss.phase = ph; G.dboss.store = 30; B.fullT = 0; B.dropT = 99; G.enemies = [B]; G.projs = []; G.fx = []; B.spawnT = 0; B.stun = 0; B.x = G.world.W / 2; B.y = 260; B.st = 'roam'; B.stT = name ? 0 : 99; B.cyc = name ? L.indexOf(name) - 1 + L.length : 0; G.P.x = G.world.W / 2; G.P.y = 420; G.P.hp = G.st.hp; G.P.inv = 0; G.P.shield = 0; G.P.kbx = G.P.kby = 0; __upd(1 / 60); return B; }; });
   // 캡처: 밟으면 줄고, 놔두면 늘어남

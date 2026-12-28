@@ -210,7 +210,7 @@
  "play/player.8": "SMACK!",
  "play/player.9": "OUCH!!",
  "play/auto.17": "Auto-hunt doesn't work on this boss — dodge and fight yourself!",
- "play/dboss.1": "<div class=\"dbsec\"><b>Requirements</b><ul class=\"dbcond\"><li class=\"{v1}\">Lv {lv}+ (now Lv.{lv2}{v2})</li>{v5}<li class=\"{v3}\">Tries left today {left}/{tries}</li><li>Time limit {v4} min · no auto-hunt · solo or party (2–4)</li></ul></div>",
+ "play/dboss.1": "<div class=\"dbsec\"><b>Requirements</b><ul class=\"dbcond\"><li class=\"{v1}\">Lv {lv}+ (now Lv.{lv2}{v2})</li>{v5}<li class=\"{v3}\">Tries left today {left}/{tries}</li><li>Time limit {v4}s · no auto-hunt · solo or party (2–4)</li></ul></div>",
  "play/dboss.2": "<div class=\"dbsec\"><b>Rewards</b><p>Every clear: gold {v1}+ · stones {stones} · first clear: stones {first}</p><p>Set gear chance: Mythic {v2}% · Legendary {v3}%</p></div>",
  "play/dboss.3": "Cleared {clr} times",
  "play/dboss.4": "No clears yet",
@@ -481,7 +481,7 @@
  "play/hard.30": "{v1}m{v2}",
  "play/hard.31": "<div class=\"dbsec hdr0\"><b>Rewards</b>{v1}",
  "play/hard.32": "<p>{v1}+ gold · {v2} Enhance Stones{v3}</p><p>{dgDrop}x gear odds · Immortal {v4}% · Mythic {v5}% · Legendary {v6}%</p>",
- "play/hard.33": "<p class=\"dbrec\">{v1} min limit · no auto-hunt{v2}</p>",
+ "play/hard.33": "<p class=\"dbrec\">{v1}s limit · no auto-hunt{v2}</p>",
  "play/hard.34": "<p class=\"dbwkr\">Dungeon of the week bonus received<em>{gold}x gold{v1}</em></p>",
  "play/hard.35": "<p>Defeated in {v1}!{v2}</p>"
 }

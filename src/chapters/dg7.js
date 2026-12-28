@@ -89,11 +89,11 @@ function dgRobovac(e, dt, sp) {
 }
 
 regDungeon({
-  id: 'robo', ch: 7, lv: 50, chNeed: 7, map: 26, tries: 2, time: 300, L: 38,
+  id: 'robo', ch: 7, lv: 50, chNeed: 7, map: 26, tries: 2, time: 60, L: 38,
   name: tt('chapters/dg7.30'), boss: 'robovac', region: tt('chapters/dg7.31'), party: tt('chapters/dg7.32'),
   desc: tt('chapters/dg7.33'),
   // 4인 기준 능력치 · 공격은 최대 HP 비례(pct: 기본 한 대 = 최대 HP 10%) — 12/18 시뮬레이션은 CLAUDE.md 참고
-  stat: { hp: 130000000, atk: 4800, def: 300, pct: 0.1 },
+  stat: { hp: 26000000, atk: 4800, def: 300, pct: 0.1 },
   reward: { gold: 5000000, stones: 420, first: 1400 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (불멸 없음) */
   drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js

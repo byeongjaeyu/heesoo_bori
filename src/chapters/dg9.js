@@ -82,11 +82,11 @@ function dgBath(e, dt, sp) {
 }
 
 regDungeon({
-  id: 'bath', ch: 9, lv: 50, chNeed: 9, map: 34, tries: 2, time: 300, L: 46,
+  id: 'bath', ch: 9, lv: 50, chNeed: 9, map: 34, tries: 2, time: 60, L: 46,
   name: tt('chapters/dg9.28'), boss: 'bathking', region: tt('chapters/dg9.29'), party: tt('chapters/dg9.30'),
   desc: tt('chapters/dg9.31'),
   // 4인 기준 능력치 · 공격은 최대 HP 비례(pct: 기본 한 대 = 최대 HP 12%)
-  stat: { hp: 185000000, atk: 6000, def: 380, pct: 0.12 },
+  stat: { hp: 37000000, atk: 6000, def: 380, pct: 0.12 },
   reward: { gold: 7000000, stones: 540, first: 1800 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (불멸 없음) */
   drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js

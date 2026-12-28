@@ -84,12 +84,12 @@ function dgKingbream(e, dt, sp) {
 }
 
 regDungeon({
-  id: 'sea', ch: 2, lv: 50, chNeed: 2, map: 7, tries: 2, time: 300, L: 14,
+  id: 'sea', ch: 2, lv: 50, chNeed: 2, map: 7, tries: 2, time: 60, L: 14,
   name: tt('chapters/dg2.24'), boss: 'kingbream', region: tt('chapters/dg2.25'), party: tt('chapters/dg2.26'),
   desc: tt('chapters/dg2.27'),
   // 4인 기준 능력치 — 12/10 시뮬레이션(자동 전투, 5분): 2장 막 깬 Lv50(+18~20 전설·신화) 혼자 30% · 테브급 93% → 2장 클리어급 4명이면 약 4분.
   // 원조희수급 약 60초 · 이신모찌급 약 40초 (상위권은 혼자도 깸)
-  stat: { hp: 14000000, atk: 1500, def: 100 },
+  stat: { hp: 2800000, atk: 1500, def: 100 },
   reward: { gold: 1000000, stones: 120, first: 400 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
   drop: { imm: 0.01, myth: 0.02, leg: 0.06 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js

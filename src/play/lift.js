@@ -24,7 +24,7 @@ import { towerBoss, towerHp, towerResult, towerReward } from './tower.js';
 import { tt } from '../sys/i18n.js';
 
 /** n 한 장에 올라가는 층 · sec 보스 체력 ÷ 내 초당 피해 어림(walkEst) 이 이 초 안 (처음에 필살기·스킬이 다 차 있어서 실제로는 2~7초 — 실제 세이브 4개로 잼) */
-export const LIFT = { n: 100, sec: 15, id: 'tw1', dur: 2.8 };
+export const LIFT = { n: 100, sec: 10, id: 'tw1', dur: 2.8 };
 ICONS.lift = ['.KKKKKKKKKKKK.', 'KVVVVVVVVVVVVK', 'KVVVVVWWVVVVVK', '.KVVVWWWWVVVK.', '.KVVWWWWWWVVK.', 'KVVVVVWWVVVVVK', 'KVVVVVWWVVVVVK', 'KDDDDDDDDDDDDK', '.KKKKKKKKKKKK.'];
 /** 지금 스킵권을 쓸 수 있는 세기인지 (100층 위까지 층마다 봄 — 10층마다 대장은 체력이 더 많아서) */
 export function liftOk(/** @type {SaveData} */ pd) {

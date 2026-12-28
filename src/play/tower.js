@@ -1,5 +1,5 @@
 // ===================== 보스 타워 (도전 모드) =====================
-// 층마다 스테이지 보스 1마리(1~10장 41마리가 차례로) · 제한 시간 90초. 층이 오를수록 강해짐(난이도 단계 = towerL). 다음 층(최고 기록 +1)만 도전, 횟수 제한 없음
+// 층마다 스테이지 보스 1마리(1~10장 41마리가 차례로) · 제한 시간 60초(12/28 — 90초에서 줄이고 체력도 3분의 2로). 층이 오를수록 강해짐(난이도 단계 = towerL). 다음 층(최고 기록 +1)만 도전, 횟수 제한 없음
 // 첫 돌파 보상(RULES.tower): 강화석(층 비례) · 5층마다 자동사냥 30분 · 10층마다 초월 장비 확정 + 강화석 2배 · 30층 한정 헤어. 칭호는 ACH tw10·tw30·tw50
 
 
@@ -33,7 +33,7 @@ import { liftAsk, liftHtml } from './lift.js';
 import { applyRewards, rwLabel } from '../features/goal.js';
 import { tt } from '../sys/i18n.js';
 
-const TOWER_TIME = 90;
+const TOWER_TIME = 60;
 /** 층마다 나오는 보스 = 1장부터 마지막 장까지 스테이지 보스 전부를 순서대로 (12/28 — 예전엔 3장 야구장까지 12마리만 돌았음. 새 장을 만들면 저절로 들어감) */
 export const towerBoss = f => ZONES[(f - 1) % ZONES.length].boss;
 /** 층 난이도 단계 (회차 난이도와 같은 척도: 1장 n회차 = n-1). 10층까지는 완만하게 */
@@ -41,7 +41,7 @@ const towerL = f => f <= 10 ? Math.round(f * 0.7 * 10) / 10 : Math.round((7 + (f
 /** 체력은 10층 이후 더 가파르게 (공격은 towerL 로 완만하게 → 한 방에 죽는 대신 딜 검사) */
 const towerHpL = f => f <= 10 ? f * 0.7 : 7 + (f - 10) * 2;
 /** 보스 기본 능력치는 층 기준으로 통일 (원래 보스마다 체력 차이가 커서). 낮은 층은 조금 약하게 */
-const TOWER_REF = { hp: 30000, atk: 85, def: 18 };
+const TOWER_REF = { hp: 20000, atk: 85, def: 18 };
 const towerK = f => Math.min(1, 0.4 + f * 0.04);
 /** 보스 체력 배수 (10층마다 대장 보스) */
 const towerHpMul = f => f % 10 === 0 ? 1.6 : 1.3;

@@ -7,9 +7,9 @@
 import { DUNGEONS } from './chapter.js';
 
 export const HARD = {
-  /** 체력 (보통의 13배 이상) */ hp: /** @type {Record<string, number>} */ ({ ev: 3e8, sea: 5e8, ball: 7.5e8, wed: 1e9, snore: 1.3e9, bill: 1.6e9, robo: 2e9, holi: 2.5e9, bath: 3e9, stor: 3.6e9 }),
-  /** 표에 없는 새 던전: 보통 체력의 배수 · 한 대 피해(최대 HP 비율): 보통의 배수, 최소 */ hpX: 16, pctX: 1.45, pctMin: 0.1,
-  /** 제한 시간(초) */ time: 480,
+  /** 체력 (보통의 8배 이상 — 12/28 제한 시간을 8분 → 60초로 줄이면서 똑같이 8분의 1로) */ hp: /** @type {Record<string, number>} */ ({ ev: 3.75e7, sea: 6.25e7, ball: 9.4e7, wed: 1.25e8, snore: 1.6e8, bill: 2e8, robo: 2.5e8, holi: 3.1e8, bath: 3.75e8, stor: 4.5e8 }),
+  /** 표에 없는 새 던전: 보통 체력의 배수 · 한 대 피해(최대 HP 비율): 보통의 배수, 최소 */ hpX: 10, pctX: 1.45, pctMin: 0.1,
+  /** 제한 시간(초) */ time: 60,
   /** 보스가 움직이고 준비하는 속도 · 보스가 보는 자기 체력(처음부터 화난 상태로) */ spd: 1.25, see: 0.39,
   /** 음식 먹는 간격(초) — 보통은 0.5초라 퍼센트 피해가 의미 없어짐 */ eat: 4,
   /** 훈장 하나마다 공격력·최대 HP */ aura: 0.02,

@@ -102,11 +102,11 @@ function dgNagking(e, dt, sp) {
 }
 
 regDungeon({
-  id: 'holi', ch: 8, lv: 50, chNeed: 8, map: 31, tries: 2, time: 300, L: 42,
+  id: 'holi', ch: 8, lv: 50, chNeed: 8, map: 31, tries: 2, time: 60, L: 42,
   name: tt('chapters/dg8.44'), boss: 'nagking', region: tt('chapters/dg8.45'), party: tt('chapters/dg8.46'),
   desc: tt('chapters/dg8.47'),
   // 4인 기준 능력치 · 공격은 최대 HP 비례(pct: 기본 한 대 = 최대 HP 11%)
-  stat: { hp: 155000000, atk: 5400, def: 340, pct: 0.11 },
+  stat: { hp: 31000000, atk: 5400, def: 340, pct: 0.11 },
   reward: { gold: 6000000, stones: 480, first: 1600 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg (불멸 없음) */
   drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js

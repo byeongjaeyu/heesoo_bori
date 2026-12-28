@@ -10,8 +10,8 @@ describe('하드 보스 던전', () => {
     for (const z of g.ZONES) { expect(g.hardRow(z.boss), z.boss).toBeUndefined(); expect(g.hardDef(z.boss)).toBe(null); expect(g.hardOpen(pd, z.boss)).toBe(false); }
     for (const r of L) { const D = g.hardDef(r.k); expect(g.hardOpen(pd, r.k)).toBe(true); expect(typeof g.AI[g.MONS[r.k].ai], r.k).toBe('function'); expect(D.hard).toBeGreaterThanOrEqual(1); expect(D.hard).toBeLessThanOrEqual(4); }
   });
-  test('체력은 보통의 5배보다 많고 뒤로 갈수록 많음 · 더 아프고 시간은 더 김', () => {
-    let prev = 0; for (const r of g.hardRows()) { const D = g.hardDef(r.k), N = g.DUNGEONS[r.dg]; expect(D.stat.hp, r.k).toBeGreaterThanOrEqual(N.stat.hp * 5); expect(D.stat.hp).toBeGreaterThan(prev); prev = D.stat.hp; expect(D.stat.pct).toBeGreaterThan(N.stat.pct || 0); expect(D.time).toBeGreaterThan(N.time); }
+  test('체력은 보통의 5배보다 많고 뒤로 갈수록 많음 · 더 아픔 · 보통도 하드도 60초(12/28)', () => {
+    let prev = 0; for (const r of g.hardRows()) { const D = g.hardDef(r.k), N = g.DUNGEONS[r.dg]; expect(D.stat.hp, r.k).toBeGreaterThanOrEqual(N.stat.hp * 5); expect(D.stat.hp).toBeGreaterThan(prev); prev = D.stat.hp; expect(D.stat.pct).toBeGreaterThan(N.stat.pct || 0); expect([D.time, N.time], r.k).toEqual([60, 60]); }
   });
   test('열리는 때: 보통으로 1번 깨면', () => { const pd = full(); expect(g.hardOpen(pd, 'evmaster')).toBe(false); pd.dboss = { clr: { ev: 1 } }; expect(g.hardOpen(pd, 'evmaster')).toBe(true); expect(g.hardOpen(pd, 'weddingcake')).toBe(false); expect(g.hardOpen(pd, 'nope')).toBe(false); });
   test('훈장: 처음 깰 때만 하나 · 하나마다 공격력·최대 HP +2% · 가장 빠른 기록만 남음 · 모르는 이름은 안 셈', () => {

@@ -15,6 +15,9 @@ import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
 export const NOTES = [
+  { v: '2026-12-28e', date: tt('features/notes.324'), items: [ // 12/28 보스 던전·타워 60초
+    ['boss', tt('features/notes.339'), tt('features/notes.340')]
+  ] },
   { v: '2026-12-28d', date: tt('features/notes.324'), items: [ // 12/28 보스 타워 100층 스킵권
     ['lift', tt('features/notes.337'), tt('features/notes.338')]
   ] },

@@ -88,11 +88,11 @@ function dgSnorer(e, dt, sp) {
 }
 
 regDungeon({
-  id: 'snore', ch: 5, lv: 50, chNeed: 5, map: 19, tries: 2, time: 300, L: 30,
+  id: 'snore', ch: 5, lv: 50, chNeed: 5, map: 19, tries: 2, time: 60, L: 30,
   name: tt('chapters/dg5.26'), boss: 'snorer', region: tt('chapters/dg5.27'), party: tt('chapters/dg5.28'),
   desc: tt('chapters/dg5.29'),
   // 4인 기준 능력치 · 공격은 최대 HP 비례(pct: 기본 한 대 = 최대 HP 8%) — 12/14 시뮬레이션은 CLAUDE.md 참고
-  stat: { hp: 90000000, atk: 3600, def: 220, pct: 0.08 },
+  stat: { hp: 18000000, atk: 3600, def: 220, pct: 0.08 },
   reward: { gold: 3000000, stones: 300, first: 1000 },
   /** 클리어할 때마다 한 번 굴림: 신화 조각 drop.myth · 전설 조각 drop.leg */
   drop: { imm: 0.02, myth: 0.04, leg: 0.08 }, // 12/25 템 개편 — 불멸 세트는 chapters/sets.js

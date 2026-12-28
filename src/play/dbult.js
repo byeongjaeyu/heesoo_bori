@@ -12,8 +12,8 @@
 //   도넛     : 보스 둘레 안쪽 → 바깥쪽 → 안쪽 → 50% (떨어졌다 붙었다 떨어지기)      — 2단계부터
 //   탄막 벽  : 위나 아래에서 탄 줄이 밀려옴, 빈틈 하나 → 줄 하나 25%쯤                — 3단계부터
 //   심판의 안전지대가 천천히 움직이고, 레이저는 중간에 거꾸로 돌고, 4단계는 필살기가 끝나자마자 하나 더 올 때가 있음
-//   첫 필살기 8초 뒤 · 체력 60%에서 심판 · 30% 아래 광폭화
-// 간격: 1단계 24초 → 4단계 15초, 처음은 입장 14초 뒤, 체력 50% 아래로 처음 내려가면 바로 심판, 15% 아래는 광폭화(간격 ×0.6).
+//   첫 필살기 5초 뒤 · 체력 60%에서 심판 · 30% 아래 광폭화
+// 간격(12/28 싸움이 60초로 짧아져서 3분의 2로): 1단계 16초 → 7단계 8초, 처음은 입장 7초 뒤, 체력 50% 아래로 처음 내려가면 바로 심판, 15% 아래는 광폭화(간격 ×0.6).
 // 필살기 준비·발동 중엔 보스의 원래 패턴은 새로 시작하지 않음(이미 하던 건 마저 함).
 import { choice, clamp, rand } from '../core/util.js';
 import { G } from '../core/state.js';
@@ -26,12 +26,12 @@ import { tt } from '../sys/i18n.js';
 /** 던전 id → 필살기 단계 (없으면 필살기 없음) */
 export const ULT_LV = { wed: 1, snore: 2, bill: 3, robo: 4, holi: 5, bath: 6, stor: 7 };
 /** 단계별: 간격(초) · 쓸 수 있는 패턴 */
-const ULT_CFG = { 1: { gap: 24, pats: ['half', 'chase', 'judge'] }, 2: { gap: 21, pats: ['half', 'chase', 'judge', 'laser'] }, 3: { gap: 18, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 4: { gap: 15, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 5: { gap: 13, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 6: { gap: 12, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 7: { gap: 11, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] } };
+const ULT_CFG = { 1: { gap: 16, pats: ['half', 'chase', 'judge'] }, 2: { gap: 14, pats: ['half', 'chase', 'judge', 'laser'] }, 3: { gap: 12, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 4: { gap: 10, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 5: { gap: 9, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 6: { gap: 8.5, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] }, 7: { gap: 8, pats: ['half', 'chase', 'judge', 'laser', 'barrage'] } };
 export const ULT_DMG = { judge: 0.99, big: 0.5 };
-const ULT_FIRST = 14;
+const ULT_FIRST = 7;
 /** 하드 단계별: 원래 필살기의 몇 단계처럼(lv) · 간격 · 준비 시간 배수 · 쓸 수 있는 패턴 */
-export const HARD_ULT = { 1: { lv: 3, gap: 14, quick: 0.95, pats: ['half', 'chase', 'judge', 'laser', 'cells'] }, 2: { lv: 4, gap: 12.5, quick: 0.88, pats: ['half', 'chase', 'judge', 'laser', 'cells', 'donut', 'barrage'] }, 3: { lv: 6, gap: 11, quick: 0.82, pats: ['half', 'chase', 'judge', 'laser', 'cells', 'donut', 'barrage', 'wall'] }, 4: { lv: 7, gap: 10, quick: 0.78, pats: ['half', 'chase', 'judge', 'laser', 'cells', 'donut', 'barrage', 'wall'] } };
-const HARD_FIRST = 8;
+export const HARD_ULT = { 1: { lv: 3, gap: 10.5, quick: 0.95, pats: ['half', 'chase', 'judge', 'laser', 'cells'] }, 2: { lv: 4, gap: 9.5, quick: 0.88, pats: ['half', 'chase', 'judge', 'laser', 'cells', 'donut', 'barrage'] }, 3: { lv: 6, gap: 8.5, quick: 0.82, pats: ['half', 'chase', 'judge', 'laser', 'cells', 'donut', 'barrage', 'wall'] }, 4: { lv: 7, gap: 8, quick: 0.78, pats: ['half', 'chase', 'judge', 'laser', 'cells', 'donut', 'barrage', 'wall'] } };
+const HARD_FIRST = 5;
 /** 하드 스테이지 보스의 탄막 모양 (장마다) */
 const HARD_BULLET = { 1: 'confetti', 2: 'water', 3: 'note', 4: 'heart', 5: 'zzz', 6: 'ticket', 7: 'water', 8: 'jeon', 9: 'water', 10: 'star10' };
 /** 지금 보스의 필살기 단계 (없으면 0) */
