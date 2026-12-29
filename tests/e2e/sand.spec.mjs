@@ -18,6 +18,12 @@ test('여는 날 전: 도전 자리는 월드 보스 그대로, 미리 보기 �
   await page.click('#tRaid'); await expect(page.locator('#sand')).toContainText('연습하기'); expect(await page.locator('#sand [data-sd="go"]').count()).toBe(0);
 });
 
+test('미리 보기 주소로 처음 열어도 도전 칸이 바로 기강잡기', async ({ page }) => {
+  await withSave(page, URL_MAIN, SAVE); await page.evaluate(() => { localStorage.removeItem('hb_sand'); }); await page.goto(URL_MAIN + '?sand=1'); await page.waitForFunction(() => typeof showTitle === 'function' && !document.querySelector('#title').hidden);
+  if (await page.evaluate(() => sandOn())) return; // 여는 날 뒤에는 주소와 상관없이 기강잡기
+  await page.click('#tPlay'); await expect(page.locator('#tRaid')).toContainText('오빠 기강잡기'); await page.goto(URL_MAIN + '?sand=0'); await page.click('#tPlay'); await expect(page.locator('#tRaid')).toContainText('월드 보스');
+});
+
 test('싸움: 말대꾸 두 배 · 보리가 막으면 0이고 콤보가 끊김 · 쓰다듬으면 비켜 줌 · 아무도 안 다침', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message)); await withSave(page, URL_MAIN, SAVE); await page.evaluate(MOCK_SB); await page.evaluate(SERVER);
   const r = await page.evaluate(() => {

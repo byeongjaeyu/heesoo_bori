@@ -46,7 +46,7 @@ MONS.sandhus = { name: tt('net/sand.32'), spr: 'sandhus0', scale: 3, crown: 0, h
 AI.sandhus = () => { }; // 오뚝이: 제자리에서 흔들리기만 (sandUpdate)
 
 /** 이 기기에서 미리 해 보기 (?sand=1 로 한 번 열면 켜짐, ?sand=0 끔) — 여는 날 전에는 연습만 */
-const sdPreview = () => { try { return localStorage.getItem('hb_sand') === '1'; } catch (e) { return false; } };
+const sdPreview = () => { try { const q = new URLSearchParams(location.search).get('sand'); if (q === '1') localStorage.setItem('hb_sand', '1'); else if (q === '0') localStorage.removeItem('hb_sand'); return localStorage.getItem('hb_sand') === '1'; } catch (e) { return false; } }; // 주소는 볼 때마다 읽음 — 켤 때 한 번 읽으면 로비가 먼저 그려져서 칸 이름이 「월드 보스」로 남았음
 /** 로비의 월드 보스 자리에 기강잡기를 보일지 */
 export const sandShow = () => !FORCE_EASY && (sandOn() || sdPreview());
 /** 오늘 가장 높은 점수 (0 = 아직 안 함, 모르면 -1) */
@@ -239,7 +239,4 @@ export function sandGotOpen(gr, ir, items) {
   const b = gr && SAND_BUFF[gr - 1];
   $('#seasonModalBody').innerHTML = tt('net/sand.111', { v1: gr && gr <= 3 ? MEDAL(gr) : `<img class="sdpic" src="${sandURL(4)}" alt="">`, v2: gr ? tt('net/sand.103', { gr }) : tt('net/sand.104'), v3: ir ? tt('net/sand.105', { ir }) : '', v4: b ? tt('net/sand.106', { v1: sdBuffTxt(b) }) : '', v5: rewardCards(items, true) });
   seasonModalShow(); sfx('lvl');
-}
-export function sandBoot() {
-  if (FORCE_EASY) return; try { const q = new URLSearchParams(location.search).get('sand'); if (q === '1') localStorage.setItem('hb_sand', '1'); else if (q === '0') localStorage.removeItem('hb_sand'); } catch (e) { }
 }
