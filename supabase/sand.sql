@@ -2,14 +2,16 @@
 -- 표 네 개. 정책 없이 RLS 만 켜 두고 함수로만 읽고 씀. 숫자는 RULES.sand.
 create table if not exists public.hb_sand_me (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  day date, tries int not null default 0, -- 오늘 도전한 횟수 (한국 날짜)
+  day date, tries int not null default 0, -- 오늘 도전한 횟수 (한국 날짜, 제한 없음)
+  top bigint not null default 0,          -- 오늘 가장 높은 점수 = 순위에 들어간 점수
   open_at timestamptz,                    -- 들어간 시각 (보고하면 비움)
   best bigint not null default 0, gr int not null default -1, -- 한 판 최고 피해 · 급수(0 = 19급 … 27 = 9단)
   cap int not null default 0              -- 길드 안 1위를 한 횟수
 );
 create table if not exists public.hb_sand_hits (
   wk date not null, guild_id bigint not null default 0, user_id uuid not null references auth.users(id) on delete cascade, -- guild_id 0 = 길드 없이
-  score bigint not null default 0, n int not null default 0, last_at timestamptz not null default now(),
+  score bigint not null default 0, n int not null default 0, -- 날마다 가장 높은 점수를 더한 값 · 때린 날 수
+  last_at timestamptz not null default now(),
   primary key (wk, guild_id, user_id)
 );
 create index if not exists hb_sand_hits_user on public.hb_sand_hits (user_id);

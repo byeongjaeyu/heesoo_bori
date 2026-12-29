@@ -1,15 +1,15 @@
 import { test, expect, URL_MAIN, withSave, tap, MOCK_SB } from './fixtures.mjs';
 // 오빠 기강잡기 (12/29): 월드 보스 자리를 대신하는 길드 순위전
 const SAVE = { lv: 50, aw: 40, cleared: 3, zone: 1, gold: 5000000, stones: 900, boriJoined: true, guide: 99, inv: { starstick: 1 }, eq: { weapon: 'starstick' }, enh: { starstick: 20 }, skills: { fist: 5, smash: 5, nag: 5, bite: 5 } };
-/** 가짜 서버: 하루 3번, 보고하면 순위에 들어감. RULES.sand.from 을 지난 날로 → 이미 연 것으로 */
+/** 가짜 서버: 몇 번이든 도전, 하루에 가장 높은 점수 하나만 순위에. RULES.sand.from 을 지난 날로 → 이미 연 것으로 */
 const SERVER = () => {
   RULES.sand.from = '2026-12-07'; const wk = sandWk(), old = G.pd; G.pd = loadGame(); calcStats(); const q = pvpSnap(G.pd), sp = q.snap || q, sn = () => sp; G.pd = old;
-  const S = window.__sand = { left: 3, best: 0, gr: -1, score: 0, n: 0, open: false, sent: [], buff: null, gid: 5 };
-  const info = () => ({ ok: true, nick: true, wk, ends: new Date(Date.now() + 3 * 86400000).toISOString(), gid: S.gid, me: { left: S.left, best: S.best, gr: S.gr, cap: 0, score: S.score }, buff: S.buff,
+  const S = window.__sand = { today: 0, tries: 0, best: 0, gr: -1, score: 0, n: 0, open: false, sent: [], buff: null, gid: 5 };
+  const info = () => ({ ok: true, nick: true, wk, ends: new Date(Date.now() + 3 * 86400000).toISOString(), gid: S.gid, me: { today: S.today, best: S.best, gr: S.gr, cap: 0, score: S.score }, buff: S.buff,
     board: [{ npc: 1, total: 50000 }, ...(S.score ? [{ id: 5, name: '보리네 집', emb: 0, col: 0, total: S.score + 900, n: 2 }] : []), { npc: 2, total: 800 }].sort((a, b) => b.total - a.total).map((x, i) => ({ ...x, rk: i + 1 })),
     mates: [{ user_id: 'u-me', nickname: '나', snap: sn(), power: 100, score: S.score, n: S.n, gr: S.gr }, { user_id: 'u-9', nickname: '긴닉네임희수라구요', snap: sn(), power: 90, score: 900, n: 1, gr: 12 }, { user_id: 'u-8', nickname: '쉬는희수', snap: sn(), power: 90, score: 0, n: 0, gr: -1 }] });
-  __rpc.hb_sand_info = async () => info(); __rpc.hb_sand_start = async () => { if (S.left < 1) return { ok: false, reason: 'tries' }; S.left--; S.open = true; return { ok: true, left: S.left }; };
-  __rpc.hb_sand_report = async a => { if (S.fail > 0) { S.fail--; throw new Error('끊김'); } if (!S.open) return { ok: false, reason: 'no_open' }; S.open = false; S.sent.push(a.p_damage); const was = S.gr; S.gr = Math.max(S.gr, sandGr(a.p_damage)); S.best = Math.max(S.best, a.p_damage); S.score += sandScore(a.p_damage); S.n++; return { ok: true, got: sandScore(a.p_damage), was, gr: S.gr, pay: 0, score: S.score, rk: 1, info: info() }; };
+  __rpc.hb_sand_info = async () => info(); __rpc.hb_sand_start = async () => { S.tries++; S.open = true; return { ok: true, today: S.today }; };
+  __rpc.hb_sand_report = async a => { if (S.fail > 0) { S.fail--; throw new Error('끊김'); } if (!S.open) return { ok: false, reason: 'no_open' }; S.open = false; S.sent.push(a.p_damage); const was = S.gr; S.gr = Math.max(S.gr, sandGr(a.p_damage)); S.best = Math.max(S.best, a.p_damage); const sc = sandScore(a.p_damage), prev = S.today; S.score += Math.max(0, sc - prev); if (!prev) S.n++; S.today = Math.max(prev, sc); return { ok: true, got: sc, prev, today: S.today, was, gr: S.gr, pay: 0, score: S.score, rk: 1, info: info() }; };
 };
 
 test('여는 날 전: 도전 자리는 월드 보스 그대로, 미리 보기 기기에서는 연습만', async ({ page }) => {
@@ -33,16 +33,20 @@ test('싸움: 말대꾸 두 배 · 보리가 막으면 0이고 콤보가 끊김 
 
 test('도전 → 점수 보내기(끊기면 다시) → 급수 → 순위 · 창 여백', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 }); const errs = []; page.on('pageerror', e => errs.push(e.message)); await withSave(page, URL_MAIN, SAVE); await page.evaluate(MOCK_SB); await page.evaluate(SERVER); await page.evaluate(() => showTitle());
-  await tap(page, '#tRaid'); await expect(page.locator('#sand [data-sd="go"]')).toContainText('오늘 3번 남음');
+  await tap(page, '#tRaid'); await expect(page.locator('#sand [data-sd="go"]')).toContainText('하루에 가장 잘한 한 판만'); await expect(page.locator('#sand [data-sd="train"]')).toHaveCount(0);
   const gap = await page.evaluate(() => { const p = document.querySelector('#sand .panel').getBoundingClientRect(), h = document.querySelector('#sand .mhead').getBoundingClientRect(), t = document.querySelector('.sdtop').getBoundingClientRect(), b = document.querySelector('#sdBody'); return [t.top - h.bottom, t.left - p.left, p.right - t.right, b.scrollWidth - b.clientWidth]; });
   expect(gap[0]).toBeGreaterThanOrEqual(10); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10); expect(gap[3]).toBeLessThanOrEqual(0); await page.screenshot({ path: 'test-results/shots/sand-win.png' });
-  await page.click('#sand [data-sd="go"]'); await page.waitForFunction(() => G.state === 'play' && G.raid && G.raid.sand); expect(await page.evaluate(() => [G.raid.sand.train, __sand.left])).toEqual([false, 2]);
-  await page.evaluate(() => { __sand.fail = 1; dealDamage(G.raid.sand.e, 5e6, {}); G.raid.t = 0.05; }); await expect(page.locator('#sandRes')).toContainText('이번 주 내 점수', { timeout: 6000 }); await expect(page.locator('.sdup')).toContainText('아직 없음 →');
-  expect(await page.evaluate(() => [__sand.sent.length, __sand.sent[0] === SDR.dmg, loadGame().sand.g === sandGr(SDR.dmg)])).toEqual([1, true, true]); await expect(page.locator('#sandRes [data-sr="again"]')).toContainText('오늘 2번 남음'); await page.screenshot({ path: 'test-results/shots/sand-res.png' });
+  await page.click('#sand [data-sd="go"]'); await page.waitForFunction(() => G.state === 'play' && G.raid && G.raid.sand); expect(await page.evaluate(() => [G.raid.sand.train, __sand.tries])).toEqual([false, 1]);
+  await page.evaluate(() => { __sand.fail = 1; dealDamage(G.raid.sand.e, 5e6, {}); G.raid.t = 0.05; }); await expect(page.locator('#sandRes [data-sr="again"]')).toBeDisabled(); await expect(page.locator('#sandRes')).toContainText('이번 주 내 점수', { timeout: 6000 }); await expect(page.locator('.sdup')).toContainText('아직 없음 →');
+  expect(await page.evaluate(() => [__sand.sent.length, __sand.sent[0] === SDR.dmg, loadGame().sand.g === sandGr(SDR.dmg)])).toEqual([1, true, true]); await expect(page.locator('#sandRes [data-sr="again"]')).toBeEnabled(); await page.screenshot({ path: 'test-results/shots/sand-res.png' });
+  // 한 번 더: 덜 때리면 그대로, 더 때리면 바뀜 (더하지 않음)
+  const again = async d => { await page.click('#sandRes [data-sr="again"]'); await page.waitForFunction(() => G.state === 'play' && G.raid && G.raid.sand && !G.raid.over); await page.evaluate(v => { G.raid.dmg = v; G.raid.t = 0.05; }, d); await expect(page.locator('#sandRes')).toBeVisible(); await expect(page.locator('#sandRes [data-sr="again"]')).toBeEnabled(); return page.evaluate(() => [__sand.today, __sand.score, __sand.n]); };
+  const first = await page.evaluate(() => __sand.today); expect(await again(100)).toEqual([first, first, 1]); await expect(page.locator('#sandRes')).toContainText('그대로예요'); await page.screenshot({ path: 'test-results/shots/sand-res-same.png' });
+  const hi = await again(9e9); expect(hi[0]).toBeGreaterThan(first); expect(hi).toEqual([hi[0], hi[0], 1]); await expect(page.locator('#sandRes')).toContainText('오늘 최고 점수!'); await page.screenshot({ path: 'test-results/shots/sand-res-up.png' });
   await page.click('#sandRes [data-sr="rank"]'); await expect(page.locator('#sdBody .grow2.mine')).toContainText('보리네 집'); await expect(page.locator('#sdBody .sdnpc').first()).toContainText('NPC');
   await page.click('[data-sd="tab"][data-v="my"]'); await expect(page.locator('#sdBody .gmem')).toHaveCount(3); await expect(page.locator('#sdBody .gmem').nth(2)).toContainText('이번 주엔 아직'); await page.screenshot({ path: 'test-results/shots/sand-my.png' });
   await page.click('[data-sd="rw"]'); await expect(page.locator('#seasonModal')).toContainText('1등 길드'); await page.screenshot({ path: 'test-results/shots/sand-rw.png' }); await page.click('#seasonModal .xbtn');
-  await page.evaluate(() => { __sand.left = 0; sandLoad().then(sandRender); }); await expect(page.locator('#sand [data-sd="train"]')).toContainText('점수는 안 올라가요'); expect(errs).toEqual([]);
+  await expect(page.locator('#sand [data-sd="go"]')).toContainText('더 높으면 바뀌어요'); await page.evaluate(() => { sandClose(); sheetShow('play'); }); await expect(page.locator('#tRaid')).toContainText('오늘 ' + hi[0].toLocaleString('en-US') + '점'); await page.screenshot({ path: 'test-results/shots/sand-tile.png' }); expect(errs).toEqual([]);
 });
 
 test('버프: 이긴 다음 주에만, 길드 정보로도 맞춰지고 기강잡기 안에서는 빠짐 · 지난주 보상 창', async ({ page }) => {

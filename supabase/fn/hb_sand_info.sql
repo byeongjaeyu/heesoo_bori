@@ -11,7 +11,7 @@ begin
   select * into m from public.hb_sand_me x where x.user_id = u;
   select x.guild_id into gid from public.hb_guild_members x where x.user_id = u;
   return jsonb_build_object('ok', true, 'nick', public.hb_auc_ok(u), 'wk', v_wk, 'ends', ((v_wk + 7)::timestamp at time zone 'Asia/Seoul'), 'gid', gid,
-    'me', jsonb_build_object('left', {{sand.tries}} - case when m.day = td then m.tries else 0 end, 'best', coalesce(m.best, 0), 'gr', coalesce(m.gr, -1), 'cap', coalesce(m.cap, 0),
+    'me', jsonb_build_object('today', case when m.day = td then m.top else 0 end, 'best', coalesce(m.best, 0), 'gr', coalesce(m.gr, -1), 'cap', coalesce(m.cap, 0),
       'score', coalesce((select sum(h.score) from public.hb_sand_hits h where h.user_id = u and h.wk = v_wk), 0)),
     'board', public.hb_sand_board(v_wk),
     'mates', case when gid is null then '[]'::jsonb else (select coalesce(jsonb_agg(jsonb_build_object('user_id', x.user_id, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power, 'rating', f.rating, 'wins', f.wins, 'losses', f.losses, 'guild', f.guild,

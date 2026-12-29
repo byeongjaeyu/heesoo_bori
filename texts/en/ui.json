@@ -541,5 +541,8 @@
  "ui/lobby.142": "Friends",
  "ui/lobby.143": "You can't outlast an angry boss.<br>Train at a hunting ground and come back!<br>No gold was lost.",
  "ui/herocard.51": "Discipline",
- "ui/lobby.144": "Oppa Discipline"
+ "ui/lobby.144": "Oppa Discipline",
+ "ui/lobby.145": "One round a day",
+ "ui/lobby.146": "{v1} pts today",
+ "ui/lobby.147": "Not yet today"
 }

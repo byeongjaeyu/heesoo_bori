@@ -1260,7 +1260,7 @@ begin
           where h.wk = p_wk and h.score > 0 group by g.id, g.name, g.emb, g.col) q;
   if n < 3 then -- 진짜 길드가 모자라면 이웃 길드(NPC)가 함께: 지난주 가장 잘한 길드에 맞추고, 일주일 동안 조금씩 쌓임
     select max((x ->> 'total')::numeric) into base from public.hb_sand_weeks w, jsonb_array_elements(w.board) x where w.wk = p_wk - 7 and x ->> 'npc' is null;
-    base := greatest(coalesce(base, 80000), 10000);
+    base := greatest(coalesce(base, 27000), 3500);
     f := least(1, greatest(0, extract(epoch from now() - (p_wk::timestamp at time zone 'Asia/Seoul')) / 604800));
     select v_real || jsonb_agg(jsonb_build_object('npc', k.i, 'total', floor(base * k.m * f)::bigint)) into v_real from unnest(array[1.02, 0.8, 0.5]::numeric[]) with ordinality k(m, i);
   end if;
@@ -1282,7 +1282,7 @@ begin
   select * into m from public.hb_sand_me x where x.user_id = u;
   select x.guild_id into gid from public.hb_guild_members x where x.user_id = u;
   return jsonb_build_object('ok', true, 'nick', public.hb_auc_ok(u), 'wk', v_wk, 'ends', ((v_wk + 7)::timestamp at time zone 'Asia/Seoul'), 'gid', gid,
-    'me', jsonb_build_object('left', 3 - case when m.day = td then m.tries else 0 end, 'best', coalesce(m.best, 0), 'gr', coalesce(m.gr, -1), 'cap', coalesce(m.cap, 0),
+    'me', jsonb_build_object('today', case when m.day = td then m.top else 0 end, 'best', coalesce(m.best, 0), 'gr', coalesce(m.gr, -1), 'cap', coalesce(m.cap, 0),
       'score', coalesce((select sum(h.score) from public.hb_sand_hits h where h.user_id = u and h.wk = v_wk), 0)),
     'board', public.hb_sand_board(v_wk),
     'mates', case when gid is null then '[]'::jsonb else (select coalesce(jsonb_agg(jsonb_build_object('user_id', x.user_id, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power, 'rating', f.rating, 'wins', f.wins, 'losses', f.losses, 'guild', f.guild,
@@ -1297,11 +1297,12 @@ CREATE OR REPLACE FUNCTION public.hb_sand_report(p_damage bigint)
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare u uuid := auth.uid(); v_wk date := public.hb_guild_wk(); m public.hb_sand_me; pw numeric; v_cap numeric; d bigint; sc bigint; v_gr int; pay int; gid bigint; info jsonb;
+declare u uuid := auth.uid(); v_wk date := public.hb_guild_wk(); td date := (now() at time zone 'Asia/Seoul')::date; m public.hb_sand_me; pw numeric; v_cap numeric; d bigint; sc bigint; v_gr int; pay int; gid bigint; info jsonb;
 begin
   if u is null then raise exception 'not signed in'; end if;
   select * into m from public.hb_sand_me x where x.user_id = u and x.open_at > now() - interval '5 minutes' for update;
   if not found then return jsonb_build_object('ok', false, 'reason', 'no_open'); end if;
+  if m.day is distinct from td then m.top := 0; m.tries := 1; end if; -- 싸우는 사이 날이 바뀌면 새 날의 점수
   select power into pw from public.hb_fighters where user_id = u;
   v_cap := coalesce(pw, 0) * coalesce(pw, 0) * 1 + 1000000;
   d := least(greatest(coalesce(p_damage, 0), 0), v_cap);
@@ -1310,15 +1311,15 @@ begin
   select count(*) - 1 into v_gr from unnest(array[1, 3000, 6700, 15000, 33000, 73000, 160000, 360000, 790000, 1800000, 3900000, 8700000, 19000000, 43000000, 95000000, 210000000, 470000000, 1000000000, 2300000000, 5100000000, 11000000000, 25000000000, 56000000000, 120000000000, 270000000000, 610000000000, 1400000000000, 3000000000000]::bigint[]) t where t <= d;
   v_gr := greatest(v_gr, m.gr); -- 급수는 내려가지 않음
   select coalesce(sum(case when i < 19 then 100 else 500 end), 0) into pay from generate_series(m.gr + 1, v_gr) i where i > 0; -- 19급은 누구나 받는 시작이라 보상 없음
-  update public.hb_sand_me x set open_at = null, best = greatest(x.best, d), gr = v_gr where x.user_id = u;
+  update public.hb_sand_me x set open_at = null, day = td, tries = m.tries, top = greatest(m.top, sc), best = greatest(x.best, d), gr = v_gr where x.user_id = u;
   if pay > 0 then insert into public.hb_grants (user_id, kind, amount, note) values (u, 'stones', pay, '기강 급수 보상'); end if;
   select x.guild_id into gid from public.hb_guild_members x where x.user_id = u;
-  if sc > 0 then
-    insert into public.hb_sand_hits as h (wk, guild_id, user_id, score, n, last_at) values (v_wk, coalesce(gid, 0), u, sc, 1, now())
-      on conflict (wk, guild_id, user_id) do update set score = h.score + excluded.score, n = h.n + 1, last_at = now();
+  if sc > m.top then -- 하루에 가장 높은 점수 하나만: 넘은 만큼만 더함
+    insert into public.hb_sand_hits as h (wk, guild_id, user_id, score, n, last_at) values (v_wk, coalesce(gid, 0), u, sc - m.top, 1, now())
+      on conflict (wk, guild_id, user_id) do update set score = h.score + excluded.score, n = h.n + case when m.top = 0 then 1 else 0 end, last_at = now();
   end if;
   info := public.hb_sand_info();
-  return jsonb_build_object('ok', true, 'got', sc, 'was', m.gr, 'gr', v_gr, 'pay', pay, 'score', info -> 'me' -> 'score', 'capped', p_damage > v_cap,
+  return jsonb_build_object('ok', true, 'got', sc, 'prev', m.top, 'today', greatest(m.top, sc), 'was', m.gr, 'gr', v_gr, 'pay', pay, 'score', info -> 'me' -> 'score', 'capped', p_damage > v_cap,
     'rk', case when gid is null then 0 else (select count(*) + 1 from public.hb_sand_hits h, public.hb_sand_hits me where me.wk = v_wk and me.guild_id = gid and me.user_id = u and h.wk = v_wk and h.guild_id = gid and h.score > me.score) end, 'info', info);
 end $function$;
 
@@ -1369,10 +1370,9 @@ begin
   perform public.hb_sand_roll();
   insert into public.hb_sand_me (user_id) values (u) on conflict do nothing;
   select * into m from public.hb_sand_me x where x.user_id = u for update;
-  if m.day is distinct from td then m.tries := 0; end if;
-  if m.tries >= 3 then return jsonb_build_object('ok', false, 'reason', 'tries'); end if;
-  update public.hb_sand_me set day = td, tries = m.tries + 1, open_at = now() where user_id = u;
-  return jsonb_build_object('ok', true, 'left', 3 - m.tries - 1);
+  if m.day is distinct from td then m.tries := 0; m.top := 0; end if;
+  update public.hb_sand_me set day = td, tries = m.tries + 1, top = m.top, open_at = now() where user_id = u; -- 몇 번이든 도전할 수 있고, 오늘 가장 높은 점수만 남음
+  return jsonb_build_object('ok', true, 'today', m.top);
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.hb_save_push(p_data jsonb, p_ep2 jsonb)

@@ -1,6 +1,6 @@
 // ===================== 오빠 기강잡기 (12/29 사용자 「길드 랭킹전 같은 느낌 · 샌드백 오빠를 때린 점수를 합산 · 1·2·3등 길드 주간 버프」) =====================
 // 규칙·숫자 core/sand.js(RULES.sand) · 그림 draw/sandart.js · 서버 supabase/sand.sql + fn/hb_sand_*. 여는 날부터 로비 도전의 「월드 보스」 자리(#tRaid)를 대신함.
-// 한 판 60초, 하루 3번(그 뒤엔 연습). 오빠는 오뚝이라 다치지 않고, 희수도 안 다침. 싸움은 G.raid 로 돎(출구·부스터·골드·화면 꺼짐 몫 없음) — G.raid.sand 가 있으면 기강잡기.
+// 한 판 60초, 도전은 몇 번이든 — 하루에 가장 높은 점수 하나만 순위에 들어감(서버가 넘은 만큼만 더함). 오빠는 오뚝이라 다치지 않고, 희수도 안 다침. 싸움은 G.raid 로 돎(출구·부스터·골드·화면 꺼짐 몫 없음) — G.raid.sand 가 있으면 기강잡기.
 //   말대꾸하는 동안 = 피해 두 배 · 보리가 막아서면 = 피해 0, 때리지 않고 곁에 가면(쓰다듬기) 비켜 줌 · 쉬지 않고 때리면 콤보(최대 +50%, 보리를 때리면 끊김)
 import { $, VH, VW } from '../sys/dom.js';
 import { playBgm, sfx } from '../sys/audio.js';
@@ -49,8 +49,8 @@ AI.sandhus = () => { }; // 오뚝이: 제자리에서 흔들리기만 (sandUpdat
 const sdPreview = () => { try { return localStorage.getItem('hb_sand') === '1'; } catch (e) { return false; } };
 /** 로비의 월드 보스 자리에 기강잡기를 보일지 */
 export const sandShow = () => !FORCE_EASY && (sandOn() || sdPreview());
-/** 로비 칸: 오늘 남은 횟수 (모르면 -1) */
-export const sandLeft = () => SA.I && SA.I.me ? Number(SA.I.me.left) || 0 : -1;
+/** 오늘 가장 높은 점수 (0 = 아직 안 함, 모르면 -1) */
+export const sandToday = () => SA.I && SA.I.me ? Number(SA.I.me.today) || 0 : -1;
 /** 길드 아지트 줄에 보일 우리 길드 순위 (모르면 0) */
 export const sandRank = () => { const b = SA.I && (SA.I.board || []).find(x => x.id && x.id === SA.I.gid); return b ? b.rk : 0; };
 
@@ -59,7 +59,7 @@ export function sandRowHtml() {
   if (!sandShow()) return ''; if (sandOn() && !SA.I && !SA.busy) { SA.busy = true; sandLoad().finally(() => { SA.busy = false; const el = $('#gdBody .sdlink small'); if (el) el.textContent = sdRowTxt(); }); }
   return tt('net/sand.112', { v1: sandURL(0), v2: sdRowTxt() });
 }
-const sdRowTxt = () => { const l = sandLeft(), r = sandRank(); return l < 0 ? tt('net/sand.113') : (r ? tt('net/sand.114', { r }) : '') + (l ? tt('net/sand.115', { l }) : tt('net/sand.116')); };
+const sdRowTxt = () => { const t = sandToday(), r = sandRank(); return t < 0 ? tt('net/sand.113') : (r ? tt('net/sand.114', { r }) : '') + (t ? tt('net/sand.115', { v1: t.toLocaleString() }) : tt('net/sand.116')); };
 
 // ---------- 서버 ----------
 /** 세이브 사본(버프·급수)을 서버 값에 맞춤 */
@@ -103,8 +103,8 @@ function sdMates(I) {
 }
 function sandRender() {
   const el = $('#sand'); if (!el || el.hidden) return; const I = SA.I, B = $('#sdBody'), on = sandOn(), y = B.scrollTop;
-  const left = I && I.me ? Number(I.me.left) || 0 : 0, can = on && I && I.nick && left > 0;
-  let h = sdGrade(I) + `<button class="btn pk sdgo" data-sd="${can ? 'go' : 'train'}">${can ? tt('net/sand.50', { left }) : tt('net/sand.108', { v1: on && I && I.nick ? tt('net/sand.51') : tt('net/sand.52') })}</button>`;
+  const td = Math.max(0, sandToday()), can = on && I && I.nick;
+  let h = sdGrade(I) + `<button class="btn pk sdgo" data-sd="${can ? 'go' : 'train'}">${can ? td ? tt('net/sand.51', { v1: td.toLocaleString() }) : tt('net/sand.50') : tt('net/sand.108', { v1: tt('net/sand.52') })}</button>`;
   if (!on) h += tt('net/sand.53');
   else if (!I) h += `<p class="sdno">${SA.err ? esc(SA.err) : tt('net/sand.54')}</p>`;
   else {
@@ -134,8 +134,7 @@ async function sandGo(train) {
   try {
     if (!train) {
       const { data, error } = await SB.rpc('hb_sand_start'); if (error) throw error;
-      if (!data || !data.ok) { toast(data && data.reason === 'tries' ? tt('net/sand.68') : data && data.reason === 'nick' ? tt('net/sand.69') : tt('net/sand.70'), 'warn'); await sandLoad(); sandRender(); return; }
-      if (SA.I && SA.I.me) SA.I.me.left = data.left;
+      if (!data || !data.ok) { toast(data && data.reason === 'nick' ? tt('net/sand.69') : tt('net/sand.70'), 'warn'); await sandLoad(); sandRender(); return; }
     }
     sfx('select'); const q = $('#sand'); if (q) q.hidden = true; $('#sandRes') && ($('#sandRes').hidden = true); guildClose(); fadeTo(() => startSand(train), tt('net/sand.71'));
   } catch (e) { toast(tt('net/sand.72') + pvErr(e), 'warn'); } finally { SA.busy = false; }
@@ -219,10 +218,10 @@ export function sandEnd(why) {
   sdResEl().hidden = false; sdResRender(); if (!V.train) sandSend();
 }
 function sdResRender() {
-  const d = SDR.d, left = sandLeft(), up = d && d.gr > d.was; $('#sdResT').textContent = SD_END[SDR.mood];
+  const d = SDR.d, up = d && d.gr > d.was, n = v => Number(v).toLocaleString(); $('#sdResT').textContent = SD_END[SDR.mood];
   $('#sdResS').innerHTML = tt('net/sand.91', { v1: sandURL(SDR.mood), v2: sandScore(SDR.dmg).toLocaleString(), v3: fmtGold(SDR.dmg), comb: SDR.comb })
-    + (SDR.train ? tt('net/sand.92', { v1: sandGrName(sandGr(SDR.dmg)) }) : SDR.st === 'send' ? tt('net/sand.93') : SDR.st === 'fail' ? tt('net/sand.94') : d ? (up ? `<p class="sdup"><b>${sandGrName(d.was)} → ${sandGrName(d.gr)}</b>${d.pay ? tt('net/sand.95', { v1: Number(d.pay).toLocaleString() }) : ''}</p>` : tt('net/sand.96', { v1: sandGrName(d.gr) })) + tt('net/sand.109', { v1: Number(d.score).toLocaleString(), v2: d.rk ? tt('net/sand.97', { rk: d.rk }) : '' }) : '');
-  $('#sdResB').innerHTML = (SDR.train ? tt('net/sand.98') : left > 0 ? tt('net/sand.99', { left }) : tt('net/sand.100')) + tt('net/sand.110', { v1: SDR.train || left > 0 ? tt('net/sand.101') : tt('net/sand.102') });
+    + (SDR.train ? tt('net/sand.92', { v1: sandGrName(sandGr(SDR.dmg)) }) : SDR.st === 'send' ? tt('net/sand.93') : SDR.st === 'fail' ? tt('net/sand.94') : d ? (d.prev ? d.got > d.prev ? tt('net/sand.68', { v1: n(d.prev), v2: n(d.got) }) : tt('net/sand.100', { v1: n(d.prev) }) : '') + (up ? `<p class="sdup"><b>${sandGrName(d.was)} → ${sandGrName(d.gr)}</b>${d.pay ? tt('net/sand.95', { v1: Number(d.pay).toLocaleString() }) : ''}</p>` : tt('net/sand.96', { v1: sandGrName(d.gr) })) + tt('net/sand.109', { v1: Number(d.score).toLocaleString(), v2: d.rk ? tt('net/sand.97', { rk: d.rk }) : '' }) : '');
+  $('#sdResB').innerHTML = (SDR.train ? tt('net/sand.98') : tt('net/sand.99', { v1: SDR.st === 'send' ? 'disabled' : '' })) + tt('net/sand.110', { v1: tt('net/sand.101') });
 }
 async function sandSend() {
   SDR.st = 'send'; sdResRender(); const dmg = SDR.dmg;

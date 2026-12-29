@@ -40,7 +40,7 @@ import { aucOpen } from '../net/auction.js';
 import { dailyAutoOpen, dailyClaimable, dailyOpen, dailyTakeAll } from '../features/daily.js';
 import { shareOpen } from '../features/share.js';
 import { RAID, raidBossURL, raidEnd, raidOpen } from '../net/raid.js';
-import { sandLeft, sandOpen, sandShow } from '../net/sand.js';
+import { sandOpen, sandShow, sandToday } from '../net/sand.js';
 import { sandURL } from '../draw/sandart.js';
 import { achTag } from '../features/achv.js';
 import { idleClaim, idleReady, idleTake, idleTileHtml } from '../features/idle.js';
@@ -123,7 +123,7 @@ function playSheetHtml(saved, head, raidImg) {
   return tt('ui/lobby.119', { v1: head(tt('ui/lobby.49')) })
     + tile('tWalk', 'm-walk', `<img src="${faceURL('bori')}" alt="">`, tt('ui/lobby.95'), walkOpen(saved) ? left(wl) : tt('ui/lobby.101'), !wl)
     + tile('tDg', 'm-dg', `<img src="${raidBossURL(DUNGEONS[open.length ? open[open.length - 1] : ids[0]].boss)}" alt="">`, tt('ui/lobby.102'), open.length ? nw ? tt('ui/lobby.121', { nw }) : left(dl) : tt('ui/lobby.103', { lv: D0.lv }), !dl, nw)
-    + (sandShow() ? tile('tRaid', 'm-raid', `<img src="${sandURL(0)}" alt="">`, tt('ui/lobby.144'), sandLeft() < 0 ? tt('ui/lobby.105', { tries: RULES.sand.tries }) : left(sandLeft()), !sandLeft()) : tile('tRaid', 'm-raid', `<img src="${raidImg}" alt="">`, tt('ui/lobby.104'), rl < 0 ? tt('ui/lobby.105', { tries: RULES.raid.tries }) : left(rl), !rl))
+    + (sandShow() ? tile('tRaid', 'm-raid', `<img src="${sandURL(0)}" alt="">`, tt('ui/lobby.144'), sandToday() < 0 ? tt('ui/lobby.145') : sandToday() ? tt('ui/lobby.146', { v1: sandToday().toLocaleString() }) : tt('ui/lobby.147')) : tile('tRaid', 'm-raid', `<img src="${raidImg}" alt="">`, tt('ui/lobby.104'), rl < 0 ? tt('ui/lobby.105', { tries: RULES.raid.tries }) : left(rl), !rl))
     + tt('ui/lobby.106')
     + tile('tInf', 'm-inf', I('net'), tt('ui/lobby.107'), huntStarSum(saved) ? tt('ui/lobby.108', { n: huntStarSum(saved) }) : tt('ui/lobby.109'))
     + tile('tTower', 'm-tower', I('tower'), tt('ui/lobby.110'), towerBest(saved) ? tt('ui/lobby.111', { v1: towerBest(saved) }) : tt('ui/lobby.112'))
