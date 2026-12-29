@@ -11,6 +11,7 @@ begin
   for w in select distinct h.wk from public.hb_sand_hits h where h.wk < public.hb_guild_wk() and not exists (select 1 from public.hb_sand_weeks x where x.wk = h.wk) order by h.wk loop
     b := public.hb_sand_board(w.wk);
     insert into public.hb_sand_weeks (wk, board) values (w.wk, b);
+    perform public.hb_guild_sys((e ->> 'id')::bigint, 'sandwk', null, e ->> 'rk') from jsonb_array_elements(b) e where e ->> 'id' is not null;
     -- 한 사람에 한 번: 지금 있는 길드의 기록이 먼저, 없으면 점수가 높은 기록
     for r in select distinct on (q.user_id) q.*, (m.guild_id is not null) as inn from (
         select h.user_id, h.guild_id, h.score, coalesce((x.x ->> 'rk')::int, 0) as grk, row_number() over (partition by h.guild_id order by h.score desc, h.last_at) as inrk, count(*) over (partition by h.guild_id) as cnt

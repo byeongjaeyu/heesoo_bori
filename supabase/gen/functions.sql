@@ -1286,7 +1286,7 @@ begin
       'score', coalesce((select sum(h.score) from public.hb_sand_hits h where h.user_id = u and h.wk = v_wk), 0)),
     'board', public.hb_sand_board(v_wk),
     'mates', case when gid is null then '[]'::jsonb else (select coalesce(jsonb_agg(jsonb_build_object('user_id', x.user_id, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power, 'rating', f.rating, 'wins', f.wins, 'losses', f.losses, 'guild', f.guild,
-        'score', coalesce(h.score, 0), 'n', coalesce(h.n, 0), 'gr', coalesce(s.gr, -1)) order by coalesce(h.score, 0) desc, h.last_at, x.joined_at), '[]'::jsonb)
+        'score', coalesce(h.score, 0), 'n', coalesce(h.n, 0), 'td', coalesce(s.day = td and s.top > 0, false), 'gr', coalesce(s.gr, -1)) order by coalesce(h.score, 0) desc, h.last_at, x.joined_at), '[]'::jsonb)
       from public.hb_guild_members x join public.hb_fighters f on f.user_id = x.user_id left join public.hb_sand_hits h on h.wk = v_wk and h.guild_id = gid and h.user_id = x.user_id left join public.hb_sand_me s on s.user_id = x.user_id where x.guild_id = gid) end,
     'buff', (select jsonb_build_object('w', w.wk, 'r', w.rk) from public.hb_sand_won w where w.user_id = u and w.wk = v_wk and w.guild_id = gid));
 end $function$;
@@ -1317,6 +1317,7 @@ begin
   if sc > m.top then -- 하루에 가장 높은 점수 하나만: 넘은 만큼만 더함
     insert into public.hb_sand_hits as h (wk, guild_id, user_id, score, n, last_at) values (v_wk, coalesce(gid, 0), u, sc - m.top, 1, now())
       on conflict (wk, guild_id, user_id) do update set score = h.score + excluded.score, n = h.n + case when m.top = 0 then 1 else 0 end, last_at = now();
+    if gid is not null and m.top = 0 then perform public.hb_guild_sys(gid, 'sand', u, sc::text); end if; -- 그날 첫 판은 길드 대화에 알림
   end if;
   info := public.hb_sand_info();
   return jsonb_build_object('ok', true, 'got', sc, 'prev', m.top, 'today', greatest(m.top, sc), 'was', m.gr, 'gr', v_gr, 'pay', pay, 'score', info -> 'me' -> 'score', 'capped', p_damage > v_cap,
@@ -1336,6 +1337,7 @@ begin
   for w in select distinct h.wk from public.hb_sand_hits h where h.wk < public.hb_guild_wk() and not exists (select 1 from public.hb_sand_weeks x where x.wk = h.wk) order by h.wk loop
     b := public.hb_sand_board(w.wk);
     insert into public.hb_sand_weeks (wk, board) values (w.wk, b);
+    perform public.hb_guild_sys((e ->> 'id')::bigint, 'sandwk', null, e ->> 'rk') from jsonb_array_elements(b) e where e ->> 'id' is not null;
     -- 한 사람에 한 번: 지금 있는 길드의 기록이 먼저, 없으면 점수가 높은 기록
     for r in select distinct on (q.user_id) q.*, (m.guild_id is not null) as inn from (
         select h.user_id, h.guild_id, h.score, coalesce((x.x ->> 'rk')::int, 0) as grk, row_number() over (partition by h.guild_id order by h.score desc, h.last_at) as inrk, count(*) over (partition by h.guild_id) as cnt
@@ -1367,6 +1369,7 @@ begin
   if u is null then raise exception 'not signed in'; end if;
   if td < '2027-01-04'::date then return jsonb_build_object('ok', false, 'reason', 'soon'); end if;
   if not public.hb_auc_ok(u) then return jsonb_build_object('ok', false, 'reason', 'nick'); end if;
+  if not exists (select 1 from public.hb_guild_members g where g.user_id = u) then return jsonb_build_object('ok', false, 'reason', 'guild'); end if; -- 길드 콘텐츠
   perform public.hb_sand_roll();
   insert into public.hb_sand_me (user_id) values (u) on conflict do nothing;
   select * into m from public.hb_sand_me x where x.user_id = u for update;

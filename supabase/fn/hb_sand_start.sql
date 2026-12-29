@@ -9,6 +9,7 @@ begin
   if u is null then raise exception 'not signed in'; end if;
   if td < {{sand.from}}::date then return jsonb_build_object('ok', false, 'reason', 'soon'); end if;
   if not public.hb_auc_ok(u) then return jsonb_build_object('ok', false, 'reason', 'nick'); end if;
+  if not exists (select 1 from public.hb_guild_members g where g.user_id = u) then return jsonb_build_object('ok', false, 'reason', 'guild'); end if; -- 길드 콘텐츠
   perform public.hb_sand_roll();
   insert into public.hb_sand_me (user_id) values (u) on conflict do nothing;
   select * into m from public.hb_sand_me x where x.user_id = u for update;

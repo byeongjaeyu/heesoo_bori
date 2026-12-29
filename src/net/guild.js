@@ -1,5 +1,5 @@
 // ===================== 길드 (12/27 사용자 「길드시스템만들어줘」, 규칙 core/guild.js · 그림 draw/guildart.js · 서버 supabase/guild.sql + fn/hb_guild_*) =====================
-// 로비 「소셜」 #tGuild → #guild. 길드가 없으면 목록(가입·신청)과 만들기, 있으면 아지트 | 대화 | 길드원.
+// 로비 「소셜」 #tGuild → #guild. 길드가 없으면 목록(가입·신청)과 만들기, 있으면 아지트 | 길드전(net/sand.js, 여는 날부터) | 대화 | 길드원.
 // 할 일은 둘(출석·골드 기부) → 길드 경험치 → 레벨 → 모두 공격력·HP·골드·경험치 +1%씩. 이번 주에 다 같이 잡은 몬스터 수로 상자(월요일 0시, 못 받은 건 서버가 선물함으로).
 // 진짜 값은 서버에만. 세이브 pd.gd 는 효과·이름표용 사본(guildSet) — 광장·랭킹의 이름표는 hb_fighters.guild(서버가 씀)·광장 presence.
 import { $ } from '../sys/dom.js';
@@ -9,6 +9,7 @@ import { G } from '../core/state.js';
 import { loadGame } from '../core/save.js';
 import { GCOL, GEMB, GUILD, GUILD_MAX, GUILD_PER, guildBoxes, guildLv, guildStep } from '../core/guild.js';
 import { RULES } from '../core/rules.js';
+import { sandOn } from '../core/sand.js';
 import { ICONS } from '../draw/sprites.js';
 import { iconURL, sprBlit } from '../draw/sprite.js';
 import { FONT } from '../draw/render.js';
@@ -23,7 +24,7 @@ import { tradeWithPd } from './trade.js';
 import { cloudSync } from './cloud.js';
 import { ago } from './board.js';
 import { friendOpen } from './friend.js';
-import { sandOpen, sandRowHtml } from './sand.js';
+import { sandBannerHtml, sandClick, sandEnter, sandLoad, sandRank, sandRender, sandShow, sandTodo } from './sand.js';
 import { plazaPing } from './plaza.js';
 import { jobTag } from '../features/job.js';
 import { LANG, tt } from '../sys/i18n.js';
@@ -33,7 +34,7 @@ const GBUILD = [tt('net/guild.1'), tt('net/guild.2'), tt('net/guild.3'), tt('net
 const GERR = /** @type {Record<string, string>} */ ({ auth: tt('net/guild.11'), nick: tt('net/guild.12'), in: tt('net/guild.13'), name: tt('net/guild.14'), bad: tt('net/guild.15'), dup: tt('net/guild.16'), gold: tt('net/guild.17'), none: tt('net/guild.18'),
   full: tt('net/guild.19'), asks: tt('net/guild.20'), lead: tt('net/guild.21'), gone: tt('net/guild.22'), done: tt('net/guild.23'), amount: tt('net/guild.24'), max: tt('net/guild.25'), mine: tt('net/guild.26'), ban: tt('net/guild.27'), len: tt('net/guild.28'), fast: tt('net/guild.29'),
   pal: tt('net/guild.109'), other: tt('net/guild.110'), invs: tt('net/guild.111'), cool: tt('net/guild.112') });
-const GD = { I: /** @type {any} */ (null), list: /** @type {any[] | null} */ (null), pals: /** @type {any[] | null} */ (null), said: /** @type {Record<string, number>} */ ({}), tab: 'home', view: '', busy: false, err: '', give: 0, more: '', F: { name: '', e: 0, c: 0, intro: '', notice: '', open: true }, msgs: /** @type {any[]} */ ([]), last: 0, poll: 0, T: 0, t0: 0, on: false, pos: /** @type {any[]} */ ([]), sc: { lv: 1, e: 0, c: 0 }, hop: /** @type {Record<string, number>} */ ({}), at: 0, dirty: false };
+const GD = { I: /** @type {any} */ (null), list: /** @type {any[] | null} */ (null), pals: /** @type {any[] | null} */ (null), said: /** @type {Record<string, number>} */ ({}), tab: 'home', view: '', busy: false, err: '', give: 0, more: '', F: { name: '', e: 0, c: 0, intro: '', notice: '', open: true }, msgs: /** @type {any[]} */ ([]), last: 0, poll: 0, T: 0, t0: 0, on: false, pos: /** @type {any[]} */ ([]), sc: { lv: 1, e: 0, c: 0 }, hop: /** @type {Record<string, number>} */ ({}), at: 0, dirty: false, war: false };
 const GIVES = [100000, 1000000, 10000000, 50000000];
 /** 이만큼까지는 보리와 이름도 보임 */
 const GWIDE = 9;
@@ -56,10 +57,10 @@ function guildSet(I) {
 export async function guildSync(force) {
   if (FORCE_EASY || (!force && Date.now() - GD.at < 300000)) return; GD.at = Date.now();
   const { data, error } = await SB.rpc('hb_guild_info', { p_full: false }); if (error || !data || data.ok === false) return;
-  if (!$('#guild') || $('#guild').hidden) { GD.I = data; for (const v of data.invs || []) if (!GD.said[v.id]) { GD.said[v.id] = 1; toast(tt('net/guild.113', { by: v.by, name: v.name }), 'lvl'); } } guildSet(data); guildBadge();
+  if (!$('#guild') || $('#guild').hidden) { GD.I = data; for (const v of data.invs || []) if (!GD.said[v.id]) { GD.said[v.id] = 1; toast(tt('net/guild.113', { by: v.by, name: v.name }), 'lvl'); } } guildSet(data); if (data.g && sandOn() && !GD.war) { GD.war = true; await sandLoad(); } guildBadge();
 }
 /** 할 일이 있으면 소셜 탭·길드 줄에 점: 출석 안 함 · 받을 상자 · 새 이야기 · 가입 신청 / 길드가 없으면 받은 초대 */
-const gNews = I => !!(I && (I.g ? !I.att || guildBoxes(I) || I.new || I.nasks : (I.invs || []).length));
+const gNews = I => !!(I && (I.g ? !I.att || guildBoxes(I) || I.new || I.nasks || sandTodo() : (I.invs || []).length));
 export function guildBadge() {
   const I = GD.I, on = gNews(I); for (const el of [$('#tnav [data-nav="soc"]'), $('#tGuild')]) if (el) el.classList.toggle('gddot', on);
   const r = $('#tGuild'), q = r && guildRow(gPd()), s = r && r.querySelector('small'), t = r && r.querySelector('.tget'); if (s) s.textContent = q.sm; if (t) { t.className = q.tag ? 'tget' : 'tget off'; t.textContent = q.tag || '›'; }
@@ -67,7 +68,7 @@ export function guildBadge() {
 /** 로비 소셜 시트의 길드 줄 글 */
 export function guildRow(pd) {
   const g = pd && pd.gd, I = GD.I, V = (!g && I && I.invs) || []; if (!g) return V.length ? { sm: tt('net/guild.114', { by: V[0].by, name: V[0].name }), tag: tt('net/guild.115') + V.length } : { sm: tt('net/guild.31'), tag: '' };
-  return { sm: `${g.n} · Lv.${g.l}`, tag: I && I.g ? guildBoxes(I) ? tt('net/guild.32') : !I.att ? tt('net/guild.33') : I.new ? tt('net/guild.34') + I.new : '' : '' };
+  return { sm: `${g.n} · Lv.${g.l}` + (sandRank() ? tt('net/guild.127', { v1: sandRank() }) : ''), tag: I && I.g ? guildBoxes(I) ? tt('net/guild.32') : !I.att ? tt('net/guild.33') : sandTodo() ? tt('net/guild.128') : I.new ? tt('net/guild.34') + I.new : '' : '' };
 }
 async function guildLoad() {
   try {
@@ -93,21 +94,26 @@ export function guildOpen(tab) {
   guildEl().hidden = false; GD.view = ''; GD.give = 0; GD.more = ''; GD.tab = tab || 'home'; GD.err = ''; if (!GD.I || !GD.I.mem) GD.I = null; GD.msgs = []; GD.last = 0; try { localStorage.setItem('hb_guild_seen', '1'); } catch (e) { }
   guildRender(); guildLoad(); if (tab === 'talk') guildTalk();
 }
+/** 로비로 돌아갈 때 로비를 다시 그리게 */
+export const guildDirty = () => { GD.dirty = true; };
+/** 길드원 목록 (창을 열었을 때 받은 것) */
+export const guildMates = () => (GD.I && GD.I.g && GD.I.mem) || [];
 export function guildClose() {
   const el = $('#guild'); if (el) el.hidden = true; GD.on = false; clearTimeout(GD.poll); if (GD.dirty && G.state === 'title') { GD.dirty = false; showTitle(); } guildBadge();
 }
 function guildRender() {
   const el = $('#guild'); if (!el || el.hidden) return; const I = GD.I, B = $('#gdBody'), T = $('#gdTabs'), g = I && I.g, y = B.scrollTop;
   $('#gdTitle').textContent = GD.view === 'make' ? tt('net/guild.38') : GD.view === 'edit' ? tt('net/guild.39') : GD.view === 'inv' ? tt('net/guild.116') : g ? g.name : tt('net/guild.40');
-  T.hidden = !g || !!GD.view; if (g) T.innerHTML = [['home', tt('net/guild.41')], ['talk', tt('net/guild.42')], ['mem', tt('net/guild.43')]].map(([k, n]) => `<button class="btn sm${GD.tab === k ? ' on' : ''}${(k === 'talk' && I.new && GD.tab !== 'talk') || (k === 'mem' && I.nasks) ? ' gnew' : ''}" data-gd="tab" data-v="${k}">${n}</button>`).join('');
+  T.hidden = !g || !!GD.view; if (g) T.innerHTML = [['home', tt('net/guild.41')], ...(sandShow() ? [['war', tt('net/guild.128')]] : []), ['talk', tt('net/guild.42')], ['mem', tt('net/guild.43')]].map(([k, n]) => `<button class="btn sm${GD.tab === k ? ' on' : ''}${(k === 'talk' && I.new && GD.tab !== 'talk') || (k === 'mem' && I.nasks) || (k === 'war' && sandTodo() && GD.tab !== 'war') ? ' gnew' : ''}" data-gd="tab" data-v="${k}">${n}</button>`).join('');
   B.className = g && !GD.view ? 'gb-' + GD.tab : ''; GD.on = false;
   if (GD.err) { B.innerHTML = `<p class="bdnote">${esc(GD.err)}</p>`; return; }
   if (!I) { B.innerHTML = tt('net/guild.44'); return; }
-  if (!I.nick) { B.innerHTML = tt('net/guild.45'); return; }
+  if (!I.nick) { B.innerHTML = sandBannerHtml() + tt('net/guild.45'); return; }
   if (GD.view === 'inv') { B.innerHTML = palsHtml(); B.className = 'gb-mem'; B.scrollTop = y; return; }
   if (GD.view) { B.innerHTML = formHtml(); return; }
-  if (!g) { B.innerHTML = listHtml(); B.className = 'gb-list'; B.scrollTop = y; if (document.querySelector('.gcv')) sceneStart(); return; }
-  if (GD.tab === 'home') { B.innerHTML = homeHtml(I); B.scrollTop = y; sceneStart(); } else if (GD.tab === 'mem') { B.innerHTML = memHtml(I); B.scrollTop = y; } else if (!$('#gdTalk')) { B.innerHTML = tt('net/guild.46'); talkRender(); }
+  if (!g) { B.innerHTML = sandBannerHtml() + listHtml(); B.className = 'gb-list'; B.scrollTop = y; if (document.querySelector('.gcv')) sceneStart(); return; }
+  if (GD.tab === 'war') { if (!$('#sdBody')) B.innerHTML = '<div id="sdBody"></div>'; sandRender(); }
+  else if (GD.tab === 'home') { B.innerHTML = homeHtml(I); B.scrollTop = y; sceneStart(); } else if (GD.tab === 'mem') { B.innerHTML = memHtml(I); B.scrollTop = y; } else if (!$('#gdTalk')) { B.innerHTML = tt('net/guild.46'); talkRender(); }
 }
 
 // ---------- 길드가 없을 때 ----------
@@ -152,7 +158,7 @@ function homeHtml(I) {
     + (GD.give && left > 0 ? tt('net/guild.74', { v1: GIVES.map(v => `<button class="aucchip${GD.give === v ? ' on' : ''}" data-gd="amt" data-v="${v}">${fmtGold(v)}</button>`).join(''), v2: fmtGold(Math.min(GD.give, left)), v3: (Math.floor(Math.min(GD.give, left) / GUILD.give.unit) * GUILD.give.xp).toLocaleString(), v4: fmtGold((pd && pd.gold) || 0) }) : '')
     + tt('net/guild.75', { v1: Number(I.tot).toLocaleString(), v2: Number(I.mine).toLocaleString() })
     + `<div class="gsteps">${GUILD.box.map((b, i) => { const got = (I.got || []).includes(i + 1), ok = I.tot >= b.n; return `<div class="${got ? 'got' : ok ? 'ok' : ''}"><i class="gsb"><u style="width:${(seg[i] * 100).toFixed(1)}%"></u></i><span><img src="${boxIc(b)}" alt=""></span><b>${boxTxt(b)}</b><small>${fmtGold(b.n)}</small></div>`; }).join('')}</div>`
-    + (n ? tt('net/guild.76', { n }) : I.mine < GUILD.mine && I.tot >= GUILD.box[0].n ? tt('net/guild.77', { mine: GUILD.mine }) : '') + '</div>' + sandRowHtml();
+    + (n ? tt('net/guild.76', { n }) : I.mine < GUILD.mine && I.tot >= GUILD.box[0].n ? tt('net/guild.77', { mine: GUILD.mine }) : '') + '</div>';
 }
 /** 자리: 불 둘레부터 채움 (9명까지는 보리·이름까지 넓게, 그 뒤는 촘촘히) */
 function slots(n) {
@@ -211,7 +217,7 @@ async function guildTalk() {
 }
 function talkRender() {
   const el = $('#gdTalk'); if (!el) return; const near = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
-  const sys = m => { const n = `<b>${esc(m.n || '?')}</b>`; return m.k === 'made' ? tt('net/guild.86', { n }) : m.k === 'join' ? tt('net/guild.87', { n }) : m.k === 'out' ? tt('net/guild.88', { n }) : m.k === 'kick' ? tt('net/guild.89', { n }) : m.k === 'lead' ? tt('net/guild.90', { n }) : m.k === 'lv' ? tt('net/guild.91', { v1: Number(m.b) || 1, v2: GBUILD[(Number(m.b) || 1) - 1] || '' }) : m.k === 'give' ? tt('net/guild.92', { n, v1: fmtGold(Number(m.b) || 0) }) : ''; };
+  const sys = m => { const n = `<b>${esc(m.n || '?')}</b>`; return m.k === 'made' ? tt('net/guild.86', { n }) : m.k === 'join' ? tt('net/guild.87', { n }) : m.k === 'out' ? tt('net/guild.88', { n }) : m.k === 'kick' ? tt('net/guild.89', { n }) : m.k === 'lead' ? tt('net/guild.90', { n }) : m.k === 'lv' ? tt('net/guild.91', { v1: Number(m.b) || 1, v2: GBUILD[(Number(m.b) || 1) - 1] || '' }) : m.k === 'give' ? tt('net/guild.92', { n, v1: fmtGold(Number(m.b) || 0) }) : m.k === 'sand' ? tt('net/guild.129', { n, v1: (Number(m.b) || 0).toLocaleString() }) : m.k === 'sandwk' ? tt('net/guild.130', { v1: Number(m.b) || 0 }) : ''; };
   let day = ''; el.innerHTML = GD.msgs.length ? GD.msgs.map(m => { const d = new Date(m.at), k = d.toDateString(), hd = k !== day ? `<p class="gday">${d.toLocaleDateString(LANG, { month: 'long', day: 'numeric' })}</p>` : ''; day = k; const tm = d.toLocaleTimeString(LANG, { hour: 'numeric', minute: '2-digit' });
     return hd + (m.k === 'chat' ? `<div class="gmsg${m.u === PV.uid ? ' me' : ''}">${m.u === PV.uid ? '' : `<b data-hero="${esc(m.u || '')}">${esc(m.n || '?')}</b>`}<p data-raw>${esc(m.b)}</p><small>${tm}</small></div>` : `<p class="gsys">${sys(m)}</p>`); }).join('') : tt('net/guild.93');
   if (near || !el.dataset.b) { el.scrollTop = el.scrollHeight; el.dataset.b = '1'; }
@@ -237,11 +243,11 @@ const mem = u => ((GD.I && [...(GD.I.mem || []), ...(GD.I.asks || [])]) || []).f
 function guildClick(e) {
   const t = /** @type {HTMLElement} */ (e.target); if (t.id === 'guild') { guildClose(); return; }
   if (t.classList.contains('gcv')) { const b = t.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * GSW, y = (e.clientY - b.top) / b.height * GSH, h = GD.pos.map(p => ({ p, d: Math.hypot(p.x - x, (p.y - (p.m.att ? 11 : 4) - y) * 0.8) })).filter(o => o.d < 15).sort((a, c) => a.d - c.d)[0]; if (h && h.p.m.user_id) heroOpen(h.p.m.user_id); return; }
+  if (sandClick(t)) return;
   const b = t.closest('[data-gd]'); if (!b) return; const k = String(b.getAttribute('data-gd')), v = String(b.getAttribute('data-v') || ''), I = GD.I, F = GD.F, r = () => { sfx('select'); guildRender(); };
   if (k === 'x') { sfx('select'); if (GD.view) { GD.view = ''; guildRender(); } else guildClose(); return; }
-  if (k === 'sand') { sfx('select'); sandOpen(); return; }
   if (k === 'nick') { guildClose(); RK.joining = 'entry'; pvpNickBox(true); return; }
-  if (k === 'tab') { GD.tab = v; GD.more = ''; clearTimeout(GD.poll); r(); if (v === 'talk') guildTalk(); else guildLoad(); return; }
+  if (k === 'tab') { GD.tab = v; GD.more = ''; clearTimeout(GD.poll); r(); if (v === 'talk') guildTalk(); else { if (v === 'war') sandEnter(); guildLoad(); } return; }
   if (k === 'make') { Object.assign(F, { name: '', e: 0, c: 0, intro: '', notice: '', open: true }); GD.view = 'make'; r(); return; }
   if (k === 'edit') { const g = I.g; Object.assign(F, { name: g.name, e: g.emb, c: g.col, intro: g.intro, notice: g.notice, open: g.open }); GD.view = 'edit'; r(); return; }
   if (k === 'back') { GD.view = ''; r(); return; }
@@ -255,7 +261,7 @@ function guildClick(e) {
     gRun(async () => { const d = await gPay('hb_guild_make', { p_name: nm, p_emb: F.e, p_col: F.c, p_intro: F.intro, p_open: F.open }, GUILD.cost); if (!d) return; sfx('lvl'); GD.view = ''; GD.tab = 'home'; await guildLoad(); enhFx('brk', nm, '길드가 생겼어요!'); }); return;
   }
   if (k === 'save') { gRun(async () => { if (await gCall('hb_guild_edit', { p_emb: F.e, p_col: F.c, p_intro: F.intro, p_notice: F.notice, p_open: F.open })) { sfx('ding'); GD.view = ''; await guildLoad(); } }); return; }
-  if (k === 'join') { gRun(async () => { const d = await gCall('hb_guild_join', { p_id: +v }); if (d) { sfx(d.in ? 'lvl' : 'ding'); if (d.in) { GD.tab = 'home'; toast(tt('net/guild.96'), 'lvl'); } else toast(tt('net/guild.97'), 'sub'); } await guildLoad(); }); return; }
+  if (k === 'join') { gRun(async () => { const d = await gCall('hb_guild_join', { p_id: +v }); if (d) { sfx(d.in ? 'lvl' : 'ding'); if (d.in) { if (GD.tab === 'war' && sandShow()) sandEnter(); else GD.tab = 'home'; toast(tt('net/guild.96'), 'lvl'); } else toast(tt('net/guild.97'), 'sub'); } await guildLoad(); }); return; }
   if (k === 'invOpen') { GD.view = 'inv'; GD.pals = null; r(); palsLoad(); return; }
   if (k === 'pals') { guildClose(); friendOpen(); return; }
   if (k === 'inv') { gRun(async () => { const m = await guildInvite(v); if (m) { const p = (GD.pals || []).find(x => x.user_id === v); if (p) p.inv = true; } await guildLoad(); await palsLoad(); }); return; }

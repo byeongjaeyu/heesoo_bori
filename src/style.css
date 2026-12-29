@@ -1622,20 +1622,29 @@ body:not(.v2):has(#bossBar:not([hidden])) #trChip{display:none} /* 보스 체력
 .lnote+.lboss{margin-top:10px}
 
 /* ---------- 오빠 기강잡기 (12/29, net/sand.js) ---------- */
-#sand{z-index:84;background:rgba(20,8,30,.6)}#sandRes{z-index:85}
-#sdBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 12px 18px;display:flex;flex-direction:column;gap:12px}#sdBody>*{flex:none}
-.sdtop{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff,#ffe9d2);border:3px solid var(--ink);border-radius:14px;padding:10px 12px}.sdtop>img{height:112px;width:auto;image-rendering:pixelated;flex:none}
-.sdtop>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.sdtop small{font-size:12px;color:#8a6a7a}.sdgr{font-size:30px;line-height:1.05;color:#d0306e}.sdtop .gxpb{display:block;font-style:normal}.sdtop p{margin:0;font-size:12px;line-height:1.45;color:#7a5a6a}
+#sandRes{z-index:85}
+/* 길드 창의 「길드전」 탭 (net/sand.js) */
+#sdBody{display:flex;flex-direction:column;gap:12px}
+.sdour{position:relative;display:flex;align-items:center;gap:10px;min-height:96px;overflow:hidden;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;color:#fff;background:linear-gradient(100deg,color-mix(in srgb,var(--gc) 78%,#2b1b24),color-mix(in srgb,var(--gc) 62%,#fff));text-shadow:0 2px 0 rgba(43,27,36,.45)}
+.sdour .sdemb{height:84px;width:auto;flex:none;image-rendering:pixelated}.sdour>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}.sdour small{font-size:13px;font-weight:bold;overflow-wrap:anywhere}.sdour b{font-size:27px;line-height:1.1}.sdour p{margin:2px 0 0;font-size:12px;line-height:1.35}
+.sdour .sdhus{height:92px;width:auto;flex:none;margin:0 -4px -10px 0;align-self:flex-end;image-rendering:pixelated}
+.sdteam>small{font-size:12px;color:#7a5a6a}.sdteam>small b{color:#d0306e}.sdteam>div{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}.sdteam span{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.sdteam span img{height:46px;width:auto;image-rendering:pixelated;filter:grayscale(1) opacity(.45)}.sdteam span.on img{filter:none}.sdteam i{font-style:normal;font-size:10.5px;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a58a98}.sdteam .on i{color:var(--ink);font-weight:bold}
+#sdBody .glist.rk .grow2{cursor:default;background:linear-gradient(90deg,color-mix(in srgb,var(--gc) 24%,#fff) var(--p),#fff var(--p))}
+.sdban{flex:none;display:flex;align-items:flex-end;gap:10px;background:linear-gradient(135deg,#ffe9f2,#ffe2bd);border:3px solid var(--ink);border-radius:14px;padding:12px 12px 12px 8px}.sdban>img{height:104px;width:auto;flex:none;image-rendering:pixelated}.sdban>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.sdban b{font-size:18px}.sdban p{margin:0;font-size:12.5px;line-height:1.5;color:#6a4a5a}
+.tgd{font-style:normal;font-size:10.5px;font-weight:bold;line-height:1;padding:4px 7px;border-radius:8px;background:#2b1b24;color:#ffd84a;text-shadow:none}.tmode .tgd{position:absolute;top:-8px;left:50%;transform:translateX(-50%);border:2px solid #ffd84a;white-space:nowrap}
+.sdwin{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin-top:6px;padding:9px 12px;border:3px solid var(--ink);border-radius:13px;background:color-mix(in srgb,var(--gc) 18%,#fff)}.sdwin img{height:52px;width:auto;image-rendering:pixelated;flex:none}.sdwin div{min-width:0;text-align:left;display:flex;flex-direction:column;gap:4px}.sdwin b{font-size:17px;overflow-wrap:anywhere}.sdwin small{font-size:12px;color:#7a5a6a;font-weight:normal;letter-spacing:0}
+.sdtop{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff,#ffe9d2);border:3px solid var(--ink);border-radius:14px;padding:10px 12px}
+.sdtop>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.sdtop small{font-size:12px;color:#8a6a7a}.sdgr{font-size:22px;line-height:1.05;color:#d0306e}.sdtop .gxpb{display:block;font-style:normal}.sdtop p{margin:0;font-size:12px;line-height:1.45;color:#7a5a6a}
 .sdgo{width:100%;font-size:19px;padding:13px 10px}.sdgo small{display:block;font-size:12px;margin-top:3px;opacity:.92}
 .sdno{margin:0;text-align:center;font-size:13px;line-height:1.6;color:#7a5a6a;padding:6px 4px}.sdno p{margin:0 0 10px}
 .sdbuff{margin:0;background:#fff3c4;border:2px solid #e8b93a;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;text-align:center;color:#6a4a10}.sdbuff b{color:#c0306a}
 .sdwk{display:flex;align-items:center;gap:8px;border-top:2px dashed #ecc9da;padding-top:14px}.sdwk h4{margin:0;font-size:16px}.sdwk small{flex:1;font-size:12px;color:#8a6a7a}
-.sdtabs{padding:0;margin:0}.sdnpc{background:#f6f0e6}.sdnpc em{color:#7a6a5a}.sdpanel .grk *{width:24px!important;height:auto!important;image-rendering:pixelated;display:block;margin:auto}.sdpanel .grk{width:24px;flex:none}
-.sdlink{width:100%;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.sdlink .gemb{height:48px}.sdlink>b{font-size:22px}
+.sdtabs{padding:0;margin:0}.sdnpc{background:#f6f0e6}.sdnpc em{color:#7a6a5a}#sdBody .grk *{width:24px!important;height:auto!important;image-rendering:pixelated;display:block;margin:auto}#sdBody .grk{width:24px;flex:none}
 .teasebox .tsnow{text-align:center}
 .sdh{margin:14px 0 6px;font-size:14px}.sdbf{margin:0;font-size:13px;line-height:1.6}.sdbf b{color:#d0306e}
 .sdres{display:flex;flex-direction:column;align-items:center;gap:6px}.sdres h2{margin:0}#sdResS{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}.sdpic{height:120px;width:auto;image-rendering:pixelated}
 .sdrs{margin:0;font-size:14px;line-height:1.5}.sdrs b{color:#c0306a}.sdup{text-align:center;margin:4px 0;width:100%;box-sizing:border-box;background:#fff3c4;border:2px solid #e8b93a;border-radius:12px;padding:10px;font-size:18px;color:#c0306a}.sdup small{display:block;font-size:13px;color:#6a4a10;margin-top:4px}
 #sdResB{width:100%;margin-top:10px}#sdResB .btn small{display:block;color:inherit;font-weight:normal;letter-spacing:0}#sdResS p{text-align:center}
 @media (min-width:900px){body.inSand:not(.v2) #quest{top:calc(var(--sat) + 8px)}body.inSand:not(.v2) #bossBar{top:calc(var(--sat) + 32px)}} /* PC: 오빠 얼굴을 가리지 않게 위로 */
-@media (max-height:500px){.sdres .sdpic{height:62px}.sdres{gap:2px}#sdResS{gap:2px}.sdres .rdbig{margin:0;font-size:24px}#sdResB{flex-direction:row;margin-top:4px}#sdResB>*{flex:1;margin:0}}
+@media (max-height:500px){.sdres .sdpic{height:46px}.sdres{gap:2px}#sdResS{gap:3px}#sdResS p{margin:0;line-height:1.3}.sdwin{margin-top:3px;padding:4px 10px}.sdwin img{height:32px}.sdwin b{font-size:15px}.sdwin div{gap:1px}.sdres .rdbig{margin:0;font-size:24px}#sdResB{flex-direction:row;margin-top:4px}#sdResB>*{flex:1;margin:0}}

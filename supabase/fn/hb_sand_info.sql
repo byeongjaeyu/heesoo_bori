@@ -15,7 +15,7 @@ begin
       'score', coalesce((select sum(h.score) from public.hb_sand_hits h where h.user_id = u and h.wk = v_wk), 0)),
     'board', public.hb_sand_board(v_wk),
     'mates', case when gid is null then '[]'::jsonb else (select coalesce(jsonb_agg(jsonb_build_object('user_id', x.user_id, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power, 'rating', f.rating, 'wins', f.wins, 'losses', f.losses, 'guild', f.guild,
-        'score', coalesce(h.score, 0), 'n', coalesce(h.n, 0), 'gr', coalesce(s.gr, -1)) order by coalesce(h.score, 0) desc, h.last_at, x.joined_at), '[]'::jsonb)
+        'score', coalesce(h.score, 0), 'n', coalesce(h.n, 0), 'td', coalesce(s.day = td and s.top > 0, false), 'gr', coalesce(s.gr, -1)) order by coalesce(h.score, 0) desc, h.last_at, x.joined_at), '[]'::jsonb)
       from public.hb_guild_members x join public.hb_fighters f on f.user_id = x.user_id left join public.hb_sand_hits h on h.wk = v_wk and h.guild_id = gid and h.user_id = x.user_id left join public.hb_sand_me s on s.user_id = x.user_id where x.guild_id = gid) end,
     'buff', (select jsonb_build_object('w', w.wk, 'r', w.rk) from public.hb_sand_won w where w.user_id = u and w.wk = v_wk and w.guild_id = gid));
 end $function$

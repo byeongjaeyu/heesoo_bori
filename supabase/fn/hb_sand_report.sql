@@ -24,6 +24,7 @@ begin
   if sc > m.top then -- 하루에 가장 높은 점수 하나만: 넘은 만큼만 더함
     insert into public.hb_sand_hits as h (wk, guild_id, user_id, score, n, last_at) values (v_wk, coalesce(gid, 0), u, sc - m.top, 1, now())
       on conflict (wk, guild_id, user_id) do update set score = h.score + excluded.score, n = h.n + case when m.top = 0 then 1 else 0 end, last_at = now();
+    if gid is not null and m.top = 0 then perform public.hb_guild_sys(gid, 'sand', u, sc::text); end if; -- 그날 첫 판은 길드 대화에 알림
   end if;
   info := public.hb_sand_info();
   return jsonb_build_object('ok', true, 'got', sc, 'prev', m.top, 'today', greatest(m.top, sc), 'was', m.gr, 'gr', v_gr, 'pay', pay, 'score', info -> 'me' -> 'score', 'capped', p_damage > v_cap,

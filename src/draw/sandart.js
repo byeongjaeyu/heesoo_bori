@@ -6,6 +6,7 @@ import { G } from '../core/state.js';
 import { MK, art, artCanvas } from './monart.js';
 import { drawSpr, makeSpr, mkCanvas, pEll } from './sprite.js';
 import { W2S, pRingE, shadow, txt } from './render.js';
+import { guildEmb } from './guildart.js';
 import { tt } from '../sys/i18n.js';
 
 const BAG = '#d8485a', BAG2 = '#a82c42', SKIN = '#ffdcc2', HAT = '#e6d39e', HAT2 = '#b8a46e', VEST = '#8f8c5a', GLOVE = '#ff8ab8';
@@ -65,10 +66,18 @@ export function drawSandFloor() {
   if (ev.k === 'talk') { pEll(ctx, e.x, e.y, 34, 17, `rgba(255,216,74,${0.24 + 0.14 * pu})`); pRingE(e.x, e.y, 34, 17, '#ffb020'); const r = 34 + (1 - p) * 26; pRingE(e.x, e.y, r, r * 0.5, '#ffd84a'); pRingE(e.x, e.y, r + 1, (r + 1) * 0.5, '#fff3b0'); }
   else { pEll(ctx, ev.x, ev.y, 24, 12, `rgba(255,138,184,${0.2 + 0.14 * pu})`); pRingE(ev.x, ev.y, 24, 12, '#ff7ab8'); if (ev.pet > 0) { const k = Math.min(1, ev.pet / 0.4); pRingE(ev.x, ev.y, 24 * k, 12 * k, '#ffffff'); } }
 }
-export function drawSandLayer(L) { for (const b of G.raid.sand.box) L.push({ y: b.y, f: () => { const s = boxSpr(b.v); shadow(b.x, b.y, s.W * 0.9); drawSpr(s, b.x, b.y); } }); }
+/** 길드 깃발 (문장) */
+const flagSpr = (e, c, l) => { const k = 'f' + e + '|' + c + (l ? 'l' : ''); if (SDC[k]) return SDC[k]; const v = mkCanvas(30, 62), g = v.getContext('2d'), R = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(l ? 30 - x - w : x, y, w, h); }; R(2, 4, 5, 58, MK); R(3, 5, 3, 56, '#d8c0a0'); R(3, 5, 1, 56, '#f0dcc0'); R(1, 0, 7, 6, MK); R(2, 1, 5, 4, '#ffd84a'); g.drawImage(guildEmb(e, c), l ? 2 : 8, 8); return SDC[k] = makeSpr(v, 2); };
+/** 둘레의 길드원: 콤보가 이어지면 폴짝폴짝 */
+export function drawSandLayer(L) {
+  const V = G.raid.sand, e = V.e; for (const m of V.mates) L.push({ y: m.y, f: () => { const h = m.s.h[0], b = m.s.b, hot = V.comb > 12 || (V.ev && V.ev.k === 'talk'), up = Math.abs(Math.sin(G.time * (hot ? 7 : 2) + m.ph)) * (hot ? 6 : 1); shadow(m.x, m.y, 12); const bx = m.x + (m.x < G.world.W / 2 ? -13 : 13); if (b) { shadow(bx, m.y, 9); drawSpr(b, bx, m.y); } drawSpr(h, m.x, m.y - up); } });
+  if (V.gd && e) for (const x of [-38, 38]) L.push({ y: 316 - 44, f: () => { const s = flagSpr(V.gd.e, V.gd.c, x < 0), fx = G.world.W / 2 + x; shadow(fx + (x < 0 ? 5 : -5), 316 - 44, 7); drawSpr(s, fx, 316 - 44); } });
+  for (const b of G.raid.sand.box) L.push({ y: b.y, f: () => { const s = boxSpr(b.v); shadow(b.x, b.y, s.W * 0.9); drawSpr(s, b.x, b.y); } });
+}
 /** 글자: 말대꾸하는 동안 머리 위 ×2 · 막아선 보리 위 「쓰다듬기」 */
 export function drawSandOver(U) {
-  const V = G.raid.sand, e = V.e, ev = V.ev; if (!ev || !e || G.state !== 'play') return;
+  const V = G.raid.sand, e = V.e, ev = V.ev; for (const m of V.mates) { const [x, y] = W2S(m.x, m.y - 27); txt(m.n, x, y, U * 4, '#ffffff', '#2b1b24'); }
+  if (!ev || !e || G.state !== 'play') return;
   if (ev.k === 'talk') { const [x, y] = W2S(e.x + 25, e.y - e.h * 0.62), k = 1 + 0.12 * Math.sin(G.time * 12); txt('×2', x, y, U * 8 * k, '#ffd84a', '#2b1b24'); }
   else { const [x, y] = W2S(ev.x, ev.y - 25 - Math.abs(Math.sin(G.time * 5)) * 2); txt(tt('draw/sandart.1'), x, y, U * 5, '#ffffff', '#d0306e'); }
 }

@@ -40,7 +40,7 @@ import { aucOpen } from '../net/auction.js';
 import { dailyAutoOpen, dailyClaimable, dailyOpen, dailyTakeAll } from '../features/daily.js';
 import { shareOpen } from '../features/share.js';
 import { RAID, raidBossURL, raidEnd, raidOpen } from '../net/raid.js';
-import { sandOpen, sandShow, sandToday } from '../net/sand.js';
+import { sandOpen, sandShow, sandTile } from '../net/sand.js';
 import { sandURL } from '../draw/sandart.js';
 import { achTag } from '../features/achv.js';
 import { idleClaim, idleReady, idleTake, idleTileHtml } from '../features/idle.js';
@@ -116,14 +116,14 @@ function rewAll() {
 }
 /** 도전 시트 (12/22 사용자 「도전 누르면 나오는 것들 너무 많아」): 줄 12개 → 타일 6개. 위 = 매일 횟수가 차는 것, 아래 = 언제든. 보스 던전 8개는 한 타일로 묶고 누르면 dgSheetHtml */
 function playSheetHtml(saved, head, raidImg) {
-  const tile = (id, cls, img, name, sm, off, nw) => `<button class="tmode ${cls}${off ? ' off' : ''}" id="${id}">${img}<b>${name}</b><small>${sm}</small>${nw ? '<em class="tnew">NEW</em>' : ''}</button>`, I = k => `<img src="${iconURL('i_' + k, ICONS[k])}" alt="">`;
+  const tile = (id, cls, img, name, sm, off, nw, gd) => `<button class="tmode ${cls}${off ? ' off' : ''}" id="${id}">${img}<b>${name}</b><small>${sm}</small>${nw ? '<em class="tnew">NEW</em>' : ''}${gd ? `<i class="tgd">${gd}</i>` : ''}</button>`, I = k => `<img src="${iconURL('i_' + k, ICONS[k])}" alt="">`;
   const left = (n, max) => n ? tt('ui/lobby.99', { n }) : tt('ui/lobby.100'), wl = walkLeft(saved);
   const ids = Object.keys(DUNGEONS), nw = dbossNew(saved).length, open = ids.filter(id => dbossOpen(saved, id)), dl = open.reduce((a, id) => a + dbossLeft(saved, id), 0), D0 = DUNGEONS[ids[0]];
   const my = typeof RAID !== 'undefined' && RAID.info && RAID.info.my, rl = my ? Math.max(0, RULES.raid.tries - (my.tries_today || 0)) : -1;
   return tt('ui/lobby.119', { v1: head(tt('ui/lobby.49')) })
     + tile('tWalk', 'm-walk', `<img src="${faceURL('bori')}" alt="">`, tt('ui/lobby.95'), walkOpen(saved) ? left(wl) : tt('ui/lobby.101'), !wl)
     + tile('tDg', 'm-dg', `<img src="${raidBossURL(DUNGEONS[open.length ? open[open.length - 1] : ids[0]].boss)}" alt="">`, tt('ui/lobby.102'), open.length ? nw ? tt('ui/lobby.121', { nw }) : left(dl) : tt('ui/lobby.103', { lv: D0.lv }), !dl, nw)
-    + (sandShow() ? tile('tRaid', 'm-raid', `<img src="${sandURL(0)}" alt="">`, tt('ui/lobby.144'), sandToday() < 0 ? tt('ui/lobby.145') : sandToday() ? tt('ui/lobby.146', { v1: sandToday().toLocaleString() }) : tt('ui/lobby.147')) : tile('tRaid', 'm-raid', `<img src="${raidImg}" alt="">`, tt('ui/lobby.104'), rl < 0 ? tt('ui/lobby.105', { tries: RULES.raid.tries }) : left(rl), !rl))
+    + (sandShow() ? tile('tRaid', 'm-raid', `<img src="${sandURL(0)}" alt="">`, tt('ui/lobby.144'), sandTile(), false, false, tt('ui/lobby.148')) : tile('tRaid', 'm-raid', `<img src="${raidImg}" alt="">`, tt('ui/lobby.104'), rl < 0 ? tt('ui/lobby.105', { tries: RULES.raid.tries }) : left(rl), !rl))
     + tt('ui/lobby.106')
     + tile('tInf', 'm-inf', I('net'), tt('ui/lobby.107'), huntStarSum(saved) ? tt('ui/lobby.108', { n: huntStarSum(saved) }) : tt('ui/lobby.109'))
     + tile('tTower', 'm-tower', I('tower'), tt('ui/lobby.110'), towerBest(saved) ? tt('ui/lobby.111', { v1: towerBest(saved) }) : tt('ui/lobby.112'))
