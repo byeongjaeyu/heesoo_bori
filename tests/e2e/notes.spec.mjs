@@ -3,7 +3,7 @@ import { test, expect, withSave, tap, URL_MAIN } from './fixtures.mjs';
 test('업데이트 소식: 안 본 업데이트가 있으면 로비에서 한 번 · 여백 · 설정에서 다시 보기 · HUD 큰 골드 줄임', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withSave(page, URL_MAIN, { lv: 50, gold: 4010173652 });
-  await page.evaluate(() => { localStorage.removeItem('hb_notes_seen'); localStorage.setItem('hb_tease', TEASE.k + '|' + todayKey()); });
+  await page.evaluate(() => { localStorage.removeItem('hb_notes_seen'); localStorage.setItem('hb_tease', JSON.stringify(Object.fromEntries(TEASES.map(t => [t.k, todayKey()])))); });
   await page.reload();
   await expect(page.locator('#notes')).toBeVisible({ timeout: 5000 });
   for (const t of await page.evaluate(() => NOTES.slice(0, 2).map(n => n.items[0][1]))) await expect(page.locator('#notesBody')).toContainText(t); // 날짜가 되면 저절로 나오는 소식(from)이 있어서 글을 고정하지 않음

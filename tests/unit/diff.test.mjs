@@ -10,6 +10,7 @@ describe('스테이지 난이도 (12/28 「4~5장부터 대폭 상향」)', () =
     let P = null; for (let c = 4; c <= 10; c++) { const D = g.CH_DIFF[c]; expect(D, String(c)).toBeTruthy(); expect(D.rage).toBe(c >= 5 ? 120 : 0); if (P) for (const k of ['hp', 'atk', 'boss', 'pct']) expect(D[k], c + k).toBeGreaterThan(P[k]); P = D; }
     expect(Object.keys(g.CH_DIFF).map(Number).pop()).toBe(g.CHAPTERS.length - 1); // 새 장을 만들면 여기에도 한 줄
   });
+  test('11장부터 예상 필요 전투력: 다섯 장, 갈수록 높음', () => { const L = Object.entries(g.CH_POWER); expect(L.map(x => +x[0])).toEqual([11, 12, 13, 14, 15]); L.reduce((p, [, v]) => { expect(v).toBeGreaterThan(p); return v; }, 0); });
   test('회차가 늘면 언제나 더 어려워짐 (배수가 풀리는 것보다 난이도 단계가 더 빨리 오름)', () => {
     for (let c = 4; c <= 10; c++) { let p = hpAt(c, 0); for (let cl = 1; cl <= 90; cl++) { const n = hpAt(c, cl); n.forEach((v, i) => expect(v, `${c}장 ${cl}회차 ${i}`).toBeGreaterThanOrEqual(p[i])); p = n; } }
   });

@@ -18,11 +18,21 @@ test('자동사냥은 화난 보스에게 두 번 지면 바로 앞 사냥터에
   const r = await page.evaluate(() => { const out = []; for (let i = 0; i < 2; i++) { G.auto = true; G.boss.rT = 200; G.boss.rage = 3; G.state = 'dead'; respawn(); out.push([!!G.inf, G.zone, G.auto, G.state]); } return out.concat([[loadGame().ch7.zone, loadGame().hunt.z]]); });
   expect(r).toEqual([[false, 26, true, 'play'], [true, 25, true, 'play'], [26, 25]]);
 });
-test('다음 주 예고 창: 하루에 한 번 · 여백 · X · 날짜가 지나면 안 뜸', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, SAVE); await page.waitForTimeout(1800); await expect(page.locator('#teaser')).toHaveCount(0);
-  await page.evaluate(() => { localStorage.setItem('hb_notes_seen', '9998'); }); expect(await page.evaluate(() => [teaseOn(TEASE.until - 1), teaseOn(TEASE.until)])).toEqual([true, false]);
-  await page.evaluate(() => { TEASE.until = Date.now() + 1e9; teaseBoot(); }); await expect(page.locator('#teaser')).toBeVisible({ timeout: 6000 }); await expect(page.locator('#teaser')).toContainText('오빠 기강잡기'); await page.waitForTimeout(200);
-  const g = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), b = r('.teasebox'), h = r('.teasebox .mhead'), p = r('.tspic'), l = r('.tsnow'); return [p.top - h.bottom, p.left - b.left, b.right - p.right, b.bottom - l.bottom]; });
-  expect(g[0]).toBeGreaterThanOrEqual(10); expect(g[1]).toBeGreaterThanOrEqual(10); expect(g[2]).toBeGreaterThanOrEqual(10); expect(g[3]).toBeGreaterThanOrEqual(14); await page.screenshot({ path: 'test-results/shots/teaser.png' });
-  await page.click('#teaseX'); await expect(page.locator('#teaser')).toBeHidden(); expect(await page.evaluate(() => teaseOn())).toBe(false);
+test('예고 창: 하루에 하나 · 안 본 것부터 돌아가며 · 여백 · X · 날짜가 지나면 안 뜸', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, SAVE); await page.waitForTimeout(1800); await expect(page.locator('#teaser')).toHaveCount(0); // 자동 검사에선 안 뜸
+  await page.evaluate(() => { localStorage.setItem('hb_notes_seen', '9998'); TEASES[0].until = TEASES[1].until = Date.now() + 1e10; });
+  const next = (seen, now) => page.evaluate(([s, n]) => { if (s) localStorage.setItem('hb_tease', s); else localStorage.removeItem('hb_tease'); const t = n ? teaseNext(Date.now() + n) : teaseNext(); return t && t.k; }, [seen, now || 0]); const today = await page.evaluate(() => todayKey());
+  expect(await next('')).toBe('ch11'); expect(await next('sand|' + today)).toBe('ch11'); // 예전 기록(sand 만 봄)이면 새 예고를 바로
+  expect(await next(JSON.stringify({ ch11: today }))).toBe('sand'); expect(await next(JSON.stringify({ ch11: today, sand: '2026-01-01' }))).toBe(null); // 오늘 하나 봤으면 끝
+  expect(await next(JSON.stringify({ ch11: '2026-01-02', sand: '2026-01-01' }))).toBe('sand'); expect(await next(JSON.stringify({ ch11: '2026-01-01', sand: '2026-01-02' }))).toBe('ch11'); expect(await next('', 2e10)).toBe(null);
+  const gaps = () => page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), b = r('.teasebox'), h = r('.teasebox .mhead'), p = r('.tspic'), l = r('.tsnow'); return [p.top - h.bottom, p.left - b.left, b.right - p.right, b.bottom - l.bottom]; });
+  // 11~15장 예상 필요 전투력
+  await page.evaluate(() => { localStorage.removeItem('hb_tease'); teaseBoot(); }); await expect(page.locator('#teaser')).toBeVisible({ timeout: 6000 }); await page.waitForTimeout(200);
+  await expect(page.locator('.tspw li')).toHaveCount(5); await expect(page.locator('.tspw li').first()).toContainText('100만'); const pow = await page.evaluate(() => document.querySelector('#title').textContent.match(/전투력\s*(\d{1,3}(?:,\d{3})*)/)[1]); await expect(page.locator('.teasebox')).toContainText('지금 내 전투력 ' + pow);
+  let g = await gaps(); expect(g[0]).toBeGreaterThanOrEqual(10); expect(g[1]).toBeGreaterThanOrEqual(10); expect(g[2]).toBeGreaterThanOrEqual(10); expect(g[3]).toBeGreaterThanOrEqual(14); await page.screenshot({ path: 'test-results/shots/teaser11.png' });
+  await page.click('#teaseX'); await expect(page.locator('#teaser')).toBeHidden();
+  // 오빠 기강잡기
+  await page.evaluate(() => teaseBoot()); await expect(page.locator('#teaser')).toBeVisible({ timeout: 6000 }); await expect(page.locator('#teaser')).toContainText('오빠 기강잡기'); await page.waitForTimeout(200);
+  g = await gaps(); expect(g[0]).toBeGreaterThanOrEqual(10); expect(g[1]).toBeGreaterThanOrEqual(10); expect(g[2]).toBeGreaterThanOrEqual(10); expect(g[3]).toBeGreaterThanOrEqual(14);
+  await page.click('#teaseX'); await expect(page.locator('#teaser')).toBeHidden(); expect(await page.evaluate(() => teaseNext())).toBe(null);
 });
