@@ -25,6 +25,7 @@ import { PV, SB, esc, pvErr, pvpLoadMe, sbInit } from './pvp.js';
 import { autoOff } from '../play/auto.js';
 import { MEDAL, PXI, rankJoin, rewardCards, rwItems, seasonModalShow } from './rank.js';
 import { buddySpawn } from './buddy.js';
+import { sandEnd, sandHit, sandUpdate } from './sand.js';
 import { RULES } from '../core/rules.js';
 import { tt } from '../sys/i18n.js';
 
@@ -96,7 +97,7 @@ function startRaidArena(I) {
 }
 /** dealDamage 에서 호출: 레이드 보스는 죽지 않고 피해만 쌓임 */
 export function raidHit(e, dmg) {
-  if (!G.raid || G.raid.over) return; G.raid.dmg += dmg;
+  if (!G.raid || G.raid.over) return; if (G.raid.sand) { sandHit(e, dmg); return; } G.raid.dmg += dmg;
   if (e.raidDone) e.hp = e.maxHp; else if (e.hp < 1) raidDone(e, true);
 }
 /** 이번 주 보스 체력이 0 → 쓰러진 상태(피해량 경쟁). now=true 면 내 도전 중에 쓰러뜨린 순간 */
@@ -106,10 +107,10 @@ function raidDone(e, now) {
 }
 export function raidUpdate(dt) {
   const V = G.raid; if (!V || V.over || G.state !== 'play') return;
-  V.t -= dt; if (V.t <= 0) { V.t = 0; raidEnd(tt('net/raid.36')); }
+  if (V.sand) sandUpdate(dt); V.t -= dt; if (V.t <= 0) { V.t = 0; raidEnd(tt('net/raid.36')); }
 }
 export async function raidEnd(why) {
-  const V = G.raid; if (!V || V.over) return; V.over = true; G.state = 'raidEnd'; INP.atk = false; if (typeof autoOff === 'function') autoOff();
+  const V = G.raid; if (!V || V.over) return; if (V.sand) { sandEnd(why); return; } V.over = true; G.state = 'raidEnd'; INP.atk = false; if (typeof autoOff === 'function') autoOff();
   const dmg = Math.round(V.dmg); sfx('lvl'); G.pd.stats.raidBest = Math.max(G.pd.stats.raidBest || 0, dmg); saveGame();
   $('#raidRes').hidden = false; $('#raidResT').textContent = why;
   $('#raidResS').innerHTML = tt('net/raid.37', { v1: dmg.toLocaleString() });

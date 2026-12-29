@@ -72,6 +72,9 @@ const ACH = [
   { id: 'wk50', t: tt('features/achv.87'), d: tt('features/achv.88'), tier: 3, v: pd => walkOf(pd).clr, g: 50 },
   { id: 'fr1', t: tt('features/achv.114'), d: tt('features/achv.115'), tier: 1, v: pd => (pd.fr && pd.fr.n) || 0, g: 1 },
   { id: 'fr5', t: tt('features/achv.116'), d: tt('features/achv.117'), tier: 4, v: pd => (pd.fr && pd.fr.l) || 0, g: 5 },
+  { id: 'sg19', t: tt('features/achv.118'), d: tt('features/achv.119'), tier: 3, v: pd => ((pd.sand || {}).g ?? -1) + 1, g: 20 },
+  { id: 'sg23', t: tt('features/achv.120'), d: tt('features/achv.121'), tier: 4, v: pd => ((pd.sand || {}).g ?? -1) + 1, g: 24 },
+  { id: 'sgc', t: tt('features/achv.122'), d: tt('features/achv.123'), tier: 3, v: pd => (pd.sand || {}).c || 0, g: 1 },
   // 한정 칭호 (가진 사람만 목록에 보임, 업적 보상 없음)
   { id: 'beta', t: tt('features/achv.73'), d: tt('features/achv.74'), tier: 4, sp: 1, v: pd => pd.pack && pd.pack.got ? 1 : 0, g: 1 },
   // 쿠폰 한정 칭호 (12/23, 쿠폰 보상 { k: 'title', id })

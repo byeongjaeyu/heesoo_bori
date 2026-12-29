@@ -297,6 +297,10 @@
  "play/player.8": "짝!",
  "play/player.9": "아야!!",
  "play/player.10": "휙!",
+ "play/rage.1": "이 보스는 {m}분 안에 못 잡으면 화나요!",
+ "play/rage.2": "화났다!!",
+ "play/rage.3": "오래 못 버텨요. 빨리 잡아요!",
+ "play/rage.4": "STAGE {a} 보스가 아직 너무 세요. STAGE {b} 사냥터에서 키우고 올게요",
  "play/skills.1": "{name}: 아직 안 배웠어요 (메뉴 → 스킬)",
  "play/skills.2": "MP가 부족해요! 가만히 있으면 폰 보면서 MP가 빨리 차요",
  "play/skills.3": "짝!",
@@ -489,9 +493,5 @@
  "play/zone.69": "충전 완료! 어디까지 했더라",
  "play/zone.70": "폰 켜졌다! 다시 간다!",
  "play/zone.71": "100%! 아까 걔 어디 갔어",
- "play/zone.72": "보조배터리로 바로 일어났어요 · {v1}개 남음",
- "play/rage.1": "이 보스는 {m}분 안에 못 잡으면 화나요!",
- "play/rage.2": "화났다!!",
- "play/rage.3": "오래 못 버텨요. 빨리 잡아요!",
- "play/rage.4": "STAGE {a} 보스가 아직 너무 세요. STAGE {b} 사냥터에서 키우고 올게요"
+ "play/zone.72": "보조배터리로 바로 일어났어요 · {v1}개 남음"
 }

@@ -8,6 +8,7 @@ declare me uuid := auth.uid(); r hb_raid; today text := to_char(now() at time zo
 begin
   if me is null then raise exception 'not signed in'; end if;
   if not exists (select 1 from hb_fighters where user_id = me) then return jsonb_build_object('ok', false, 'reason', 'register'); end if;
+  if (now() at time zone 'Asia/Seoul')::date >= {{sand.from}}::date then return jsonb_build_object('ok', false, 'reason', 'moved'); end if; -- 1/4 부터는 오빠 기강잡기
   r := hb_raid_ensure();
   insert into hb_raid_hits(week, user_id) values (r.week, me) on conflict do nothing;
   select * into h from hb_raid_hits where week = r.week and user_id = me for update;

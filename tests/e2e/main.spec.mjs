@@ -230,7 +230,7 @@ test('월드 보스: 로비 → 도전 → 60초 전투 피해 집계 → 서버
   await withSave(page, URL_MAIN, { lv: 30 });
   await page.evaluate(MOCK_SB);
   await page.evaluate(() => { __rows.push({ user_id: 'u-me', nickname: '나', snap: { lv: 30 }, power: 1500, rating: 1000, wins: 0, losses: 0 }); });
-  await tap(page, '#tRaid');
+  await page.evaluate(() => raidOpen());
   await expect(page.locator('.rdboss')).toContainText('폭주 회전컵');
   await expect(page.locator('[data-rd=go]')).toContainText('3/3');
   await page.click('[data-rd=go]');
@@ -250,7 +250,7 @@ test('월드 보스: 로비 → 도전 → 60초 전투 피해 집계 → 서버
 test('월드 보스: 미등록이면 도전 대신 등록 안내', async ({ page }) => {
   await withSave(page, URL_MAIN, { lv: 30 });
   await page.evaluate(MOCK_SB);
-  await tap(page, '#tRaid');
+  await page.evaluate(() => raidOpen());
   await expect(page.locator('[data-rd=go]')).toBeDisabled();
   await expect(page.locator('[data-rd=join]')).toBeVisible();
 });
@@ -555,7 +555,7 @@ test('월드 보스: 이번 주 이미 처치됐으면 「처치 완료 · 피�
   await page.evaluate(() => { __rows.push({ user_id: 'u-me', nickname: '나', snap: { lv: 30 }, power: 1500, rating: 1000, wins: 0, losses: 0 }); });
   // 1) 남은 체력이 적을 때 내가 쓰러뜨림
   await page.evaluate(() => { window.__raid = undefined; });
-  await tap(page, '#tRaid'); await page.evaluate(() => { __raid.hp = 3000; });
+  await page.evaluate(() => raidOpen()); await page.evaluate(() => { __raid.hp = 3000; });
   await page.click('[data-rd=go]');
   await page.waitForFunction(() => G.state === 'play' && G.raid);
   await page.evaluate(() => { G.boss.hp = 3000; for (let i = 0; i < 5; i++) dealDamage(G.boss, 5000, {}); });

@@ -1,6 +1,6 @@
 // ===================== 다음 업데이트 예고 창 (12/28 사용자 「다음 주부터 고스펙 전용 신규 콘텐츠 예고 팝업 띄워놔」) =====================
 // 로비에서 하루에 한 번(기기마다), until 이 지나면 저절로 안 뜸. 업데이트 소식·출석 같은 다른 창이 있으면 닫힌 뒤에.
-// 새 예고 = TEASE 의 k·until·글(features/teaser.*)만 바꾸면 됨. 무엇이 나오는지 정해지기 전이라 그림은 「빛이 새어 나오는 문」만.
+// 새 예고 = TEASE 의 k·until·글(features/teaser.*)과 그림 teasePic 만 바꾸면 됨. 지금은 「오빠 기강잡기」(1월 4일 월요일 0시, core/sand.js).
 import { $ } from '../sys/dom.js';
 import { tt } from '../sys/i18n.js';
 import { sfx } from '../sys/audio.js';
@@ -9,34 +9,31 @@ import { hasSave } from '../core/save.js';
 import { todayKey } from '../core/util.js';
 import { mkCanvas, sprBlit } from '../draw/sprite.js';
 import { boriSpr, heeSet } from '../draw/render.js';
+import { artCanvas } from '../draw/monart.js';
+import { parcel } from '../draw/sandart.js';
+import { sandFrom } from '../core/sand.js';
 
-/** until = 2027년 1월 4일 0시(한국) — 이 뒤로는 「다음 주」가 틀린 말이 되니까 */
-export const TEASE = { k: 'high1', until: Date.UTC(2027, 0, 3, 15) };
+/** until = 여는 시각(한국 월요일 0시) — 이 뒤로는 저절로 안 뜸 */
+export const TEASE = { k: 'sand', until: sandFrom() };
 const KEY = 'hb_tease';
 const read = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 /** 지금 띄울 때인지 */
 export const teaseOn = (now = Date.now()) => now < TEASE.until && read(KEY) !== TEASE.k + '|' + todayKey() && read('hb_notes_seen') !== '9999'; // 9999 = 자동 검사
 
-/** 밤하늘 아래 커다란 문, 틈으로 새는 빛, 그 앞의 희수와 보리 뒷모습 */
+/** 거실 한가운데 샌드백 오빠와 수상한 택배, 그 앞의 희수와 보리 뒷모습 */
 function teasePic() {
   const W = 180, H = 104, q = 2, c = mkCanvas(W * q, H * q), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(q, q);
-  const R = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, cx = W / 2, by = 84;
-  ['#171233', '#1d173f', '#241c4b', '#2c2257', '#352963'].forEach((col, i) => R(col, 0, i * 18, W, 19));
-  for (let i = 0; i < 34; i++) { const x = (i * 53 + i * i * 7) % W, y = (i * 29 + i * i * 3) % 62; R(i % 5 ? '#8d83c9' : '#fff3c4', x, y, 1, 1); if (i % 9 === 0) { R('#fff3c4', x - 1, y, 3, 1); R('#fff3c4', x, y - 1, 1, 3); } }
-  R('#1a1430', 0, by, W, H - by); R('#251c40', 0, by, W, 2);
-  // 땅에 깔린 빛
-  for (let i = 0; i < 18; i++) { const w = 12 + i * 5; g.globalAlpha = 0.34 - i * 0.017; R('#ffd98a', cx - w / 2, by + i, w, 1); } g.globalAlpha = 1;
-  // 문틀
-  R('#0d0a1c', cx - 45, 8, 90, by - 8); R('#51457f', cx - 43, 10, 86, by - 10); R('#6a5c9c', cx - 43, 10, 86, 3); R('#3b3163', cx - 43, 13, 4, by - 13); R('#3b3163', cx + 39, 13, 4, by - 13);
-  R('#0d0a1c', cx - 34, 19, 68, by - 19);
-  for (const s of [-1, 1]) { const x = s < 0 ? cx - 32 : cx + 5; R('#3a2f5f', x, 21, 27, by - 21); R('#483b74', x + 1, 22, 25, 2); for (const y of [28, 55]) { R('#2b2249', x + 4, y, 19, 21); R('#322853', x + 5, y + 1, 17, 19); } R('#d9a441', s < 0 ? x + 23 : x + 2, 52, 2, 6); }
-  // 틈으로 새는 빛
-  for (const [w, col] of /** @type {[number, string][]} */ ([[10, '#6b4a5e'], [7, '#d08a4a'], [5, '#ffc95c'], [3, '#fff0b8'], [1, '#ffffff']])) R(col, cx - w / 2, 21, w, by - 21);
-  g.globalAlpha = 0.13; for (let i = 0; i < 9; i++) R('#ffd98a', cx - 9 - i * 4, 24 + i * 6, 18 + i * 8, by - 24 - i * 6); g.globalAlpha = 1;
-  // 문 위의 별 장식
-  R('#ffd84a', cx - 1, 12, 3, 5); R('#ffd84a', cx - 3, 13, 7, 2);
-  const h = heeSet().up[0], b = boriSpr('sit'); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(cx - 21, by + 13, 15, 2); g.fillRect(cx + 7, by + 13, 13, 2);
-  sprBlit(g, h, cx - 14 - h.W / 2, by + 14 - h.H, 1); sprBlit(g, b, cx + 13 - b.W / 2, by + 14 - b.H, 1);
+  const R = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, cx = W / 2, fl = 58;
+  R('#f7e3c8', 0, 0, W, fl); for (let x = 6; x < W; x += 14) R('#f2d8b6', x, 0, 5, fl); R('#fffaf0', 0, fl - 4, W, 4); R('#c9a884', 0, fl, W, 1);
+  R('#d9a878', 0, fl + 1, W, H - fl); for (let y = fl + 8; y < H; y += 9) { R('#c8935f', 0, y, W, 1); for (let x = (y % 2) * 17 + 9; x < W; x += 36) R('#c8935f', x, y - 8, 1, 8); }
+  // 창문과 액자
+  R('#8a5a3a', 13, 10, 32, 28); R('#9fd8ff', 15, 12, 28, 24); R('#ffffff', 18, 18, 10, 3); R('#ffffff', 31, 24, 9, 3); R('#8a5a3a', 28, 12, 2, 24); R('#8a5a3a', 15, 23, 28, 2); R('#8a5a3a', 141, 13, 25, 20); R('#fffaf0', 143, 15, 21, 16); R('#7ab8e0', 146, 21, 12, 5); R('#7ab8e0', 157, 19, 4, 9); R('#1b1418', 148, 22, 1, 1);
+  // 러그
+  for (let i = -13; i <= 13; i++) { const w = Math.round(74 * Math.sqrt(1 - (i / 14) ** 2)); R(Math.abs(i) > 11 ? '#ffd1e6' : '#ff9fc8', cx - w, 80 + i, w * 2, 1); }
+  const put = (cv, x, y) => g.drawImage(cv, x - cv.width / 4, y - cv.height / 2, cv.width / 2, cv.height / 2);
+  put(parcel(1), 34, 82); put(parcel(2), 150, 80); put(parcel(0), 128, 92); put(artCanvas('sandhus0@'), cx, 86);
+  const h = heeSet().up[0], b = boriSpr('sit'); g.fillStyle = 'rgba(40,10,30,.25)'; g.fillRect(cx - 27, H - 5, 15, 2); g.fillRect(cx + 15, H - 5, 13, 2);
+  sprBlit(g, h, cx - 20 - h.W / 2, H - 4 - h.H, 1); sprBlit(g, b, cx + 21 - b.W / 2, H - 4 - b.H, 1);
   return c.toDataURL();
 }
 export function teaseOpen() {

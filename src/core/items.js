@@ -19,6 +19,7 @@ import { ILV_BONUS, ILV_NEED, sk } from './save.js';
 import { ENH_FX, brkMul, fateMul } from './enhance.js';
 import { awkLv, msGot, towerAura, towerBest } from './progress.js';
 import { guildMul } from './guild.js';
+import { sandBuff } from './sand.js';
 import { hardAura } from './hard.js';
 import { jobApply, jobFeedOk, jobSigDef } from './job.js';
 import { walkApply, walkEst, walkOf } from './walk.js';
@@ -144,6 +145,8 @@ export function calcStats() {
   { const ca = cardAtk(pd); st.cardAtk = ca; st.atk *= 1 + ca; }
   // 길드: 레벨마다 공격력·최대 HP·골드·경험치 +1% (core/guild.js)
   { const gm = guildMul(pd); if (gm) { st.atk *= 1 + gm; st.hp = Math.round(st.hp * (1 + gm)); st.goldMul *= 1 + gm; st.xpMul += gm; } }
+  // 기강잡기 1·2·3등 길드: 다음 주 내내 (core/sand.js)
+  { const sb = sandBuff(pd); if (sb) { st.atk *= 1 + sb.atk; st.hp = Math.round(st.hp * (1 + sb.atk)); st.goldMul *= 1 + sb.gold; st.xpMul += sb.gold; } }
   // 각성 HP·MP: 1pt당 +0.5% (고정값보다 작으면 고정값), MP 는 스킬 쿨타임도 줄임
   { const h = awkLv('hp'), m = awkLv('mp'); st.hp = Math.round(st.hp + Math.max(AWK.hp.flat * h, st.hp * AWK.hp.per * h)); st.mp += Math.max(AWK.mp.flat * m, st.mp * AWK.mp.per * m); st.cdMul = (1 - Math.min(AWK_CDR_MAX, AWK_CDR * m)) * (1 - setCdr); }
   st.atk = Math.round(st.atk); st.def = Math.round(st.def); st.mp = Math.round(st.mp);

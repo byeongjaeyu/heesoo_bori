@@ -13,7 +13,7 @@ export const calmMon = () => { if (CALM == null) { try { CALM = matchMedia('(pre
 const FLAT = { sx: 1, sy: 1, lean: 0, ox: 0, oy: 0 };
 /** 지금 모양: sx·sy 가로세로 배율(발 기준) · lean 머리가 옆으로 간 거리(px) · ox·oy 자리 */
 export function monPose(e) {
-  if (calmMon()) return FLAT;
+  if (calmMon()) return FLAT; if (e.ra != null) return { sx: 1, sy: 1 - Math.abs(e.ra) * 0.05, lean: e.ra * (e.h || 40) * 0.42, ox: 0, oy: 0 }; // 오뚝이 (기강잡기)
   const T = G.time, m = e.mv || (e.mv = { t: T, x: e.x, y: e.y, vx: 0, v: 0, ph: (e.id || 0) * 1.7, hit: 0, land: 0, go: 0, hy: 0, fl: 0, cd: 0, sh: 0, st: e.st });
   const dt = clamp(T - m.t, 0, 0.05), big = e.boss, H = e.h || 18, hy = e.hopY || 0, ai = e.m.ai, k = big ? 0.55 : 1;
   if (dt > 0) {

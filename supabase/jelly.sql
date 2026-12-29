@@ -91,6 +91,10 @@ begin
   update hb_friend_asks set user_id = me where user_id = v_from; update hb_friend_asks set to_id = me where to_id = v_from;
   update hb_friend_msgs set from_id = me where from_id = v_from; update hb_friend_msgs set to_id = me where to_id = v_from;
 
+  -- 기강잡기(12/29): 하던 희수의 급수·점수·버프를 그대로 (새 기기에서 잠깐 때린 기록은 지움)
+  delete from hb_sand_me where user_id = me; delete from hb_sand_hits where user_id = me; delete from hb_sand_won where user_id = me;
+  update hb_sand_me set user_id = me where user_id = v_from; update hb_sand_hits set user_id = me where user_id = v_from; update hb_sand_won set user_id = me where user_id = v_from;
+
   update hb_grants set user_id = me where user_id = v_from and (claimed_at is null or kind like 'cos\_%'); -- 산 옷 기록은 받은 뒤에도 따라감(다시 사지 않게)
   -- 뉴비 패키지 젤리(12/27)는 한 사람에 한 번: 두 계정 다 받았으면 새 기기 쪽 것을 뺌 (새로 시작 → 받기 → 옮기기를 되풀이해서 젤리를 늘리지 못하게)
   if exists (select 1 from hb_wallet_log l where l.user_id = v_from and l.kind = 'gift' and l.ref = '뉴비 패키지') then

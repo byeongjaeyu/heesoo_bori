@@ -11,10 +11,17 @@ import { iconURL } from '../draw/sprite.js';
 import { ICONS } from '../draw/sprites.js';
 import { cosPic } from '../ui/menu.js';
 import { monFaceURL } from '../ui/common.js';
+import { sandFrom } from '../core/sand.js';
+import { sandURL } from '../draw/sandart.js';
 import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
-export const NOTES = [
+const NOTES_ALL = [
+  { v: '2027-01-04a', from: sandFrom(), date: tt('features/notes.351'), items: [ // 오빠 기강잡기 — 여는 날부터 보임 (from)
+    ['sand', tt('features/notes.352'), tt('features/notes.353')],
+    ['cup', tt('features/notes.354'), tt('features/notes.355')],
+    ['medal', tt('features/notes.356'), tt('features/notes.357')]
+  ] },
   { v: '2026-12-28h', date: tt('features/notes.324'), items: [ // 12/28 신화·초월 드롭 확 줄임 (스테이지 보스·모험·사냥터)
     ['set', tt('features/notes.349'), tt('features/notes.350')]
   ] },
@@ -290,6 +297,8 @@ export const NOTES = [
     ['web', tt('features/notes.19'), tt('features/notes.20')]
   ] }
 ];
+/** from 이 있는 소식은 그 시각이 지나야 보임 (미리 배포해 두는 것) */
+export const NOTES = NOTES_ALL.filter(n => !(/** @type {any} */ (n).from > Date.now()));
 /** 줄 앞 픽셀 아이콘 (ICONS 키) */
 const NOTE_IC = { lift: 'lift', guild: 'house', camp: 'fire', chest: 'chest', ult: 'jf_train', calm: 'phone', hard: 'fire', medal: 'trophy', cup: 'jf_cup', rose: 'rose', star: 'toystar', card: 'mcard', gift: 'coupon', walk: 'paw', stamp: 'stamp9', boss: 'swords', set: 'bag', skill: 'bolt', merge: 'stone', story: 'camera', ui: 'cal', auto: 'alarm', safe: 'phone', web: 'chat', food: 'gangjeong', crit: 'bolt', hp: 'heart', imm: 'trophy', mind: 'heartwave', out: 'house', photo: 'camera', map: 'swords', song: 'sound', gold: 'coin', bone: 'tbone', jelly: 'jelly', batt: 'battery', town: 'house', tmap: 'townmap', hunt: 'squeaky', reg: 'stamp' };
 const SEEN_KEY = 'hb_notes_seen';
@@ -300,7 +309,7 @@ export const notesNew = (seen = seenV()) => NOTES.filter(n => n.v > seen).slice(
 
 export function notesOpen(list) {
   const L = list && list.length ? list : NOTES.slice(0, 2);
-  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow">${k.startsWith('cos:') ? cosPic(k[4], k.slice(4), 1) : k.startsWith('mon:') ? `<img src="${monFaceURL(k.slice(4), false)}" alt="">` : `<img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt="">`}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
+  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow">${k.startsWith('cos:') ? cosPic(k[4], k.slice(4), 1) : k === 'sand' ? `<img src="${sandURL(0)}" alt="">` : k.startsWith('mon:') ? `<img src="${monFaceURL(k.slice(4), false)}" alt="">` : `<img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt="">`}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
   $('#notes').hidden = false; setSeen();
 }
 /** 게임을 켤 때 한 번: 세이브가 있고 안 본 업데이트가 있으면 */

@@ -15,6 +15,10 @@ interface SaveData {
   /** 친구 기록 사본 (업적용, net/friend.js friendSet): n 가장 많았던 친구 수 · l 가장 높았던 우정 레벨 */
   fr?: { n: number; l: number };
   /** 내 길드 사본 (서버가 진짜, net/guild.js guildSet): i 번호 · n 이름 · e 문장 · c 색 · l 레벨 */
+  /** 기강잡기 버프 사본: w 그 주 월요일 · r 길드 순위 1~3 (core/sand.js) */
+  sb?: { w: string; r: number };
+  /** 기강잡기 기록: g 급수(0 = 19급) · b 한 판 최고 피해 · c 길드 안 1위 횟수 */
+  sand?: { g?: number; b?: number; c?: number };
   gd?: { i: number; n: string; e: number; c: number; l: number };
   /** 헤어 색. 부위 칸은 예전 장비 겉모습(12/23부터 안 씀) */
   look?: Partial<Record<HeroSlot, ItemId>> & { hair?: string };

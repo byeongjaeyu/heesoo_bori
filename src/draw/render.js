@@ -22,6 +22,7 @@ import { TITLE_PD } from '../ui/lobby.js';
 import { drawRival } from '../net/pvp.js';
 import { ACH_BY, ACH_COL } from '../features/achv.js';
 import { plazaDrawLayer, plazaOverlay } from '../net/plaza.js';
+import { drawSandFloor, drawSandLayer, drawSandOver } from './sandart.js';
 import { calmMon, drawPoof, monDiePose, monPose, monSpawnPose, withPose } from './monmove.js';
 import { drawJobFx, drawJobGround, drawJobProj, drawJobUlt } from './jobfx.js';
 import { draw10Fake, draw10Fx, draw10Ground, draw10Layer, draw10Over, draw10Proj } from './ch10fx.js';
@@ -185,8 +186,9 @@ export function renderGame() {
       for (const z of f.zones) { pEll(ctx, z.x, z.y, f.r, Math.round(f.r * 0.6), 'rgba(43,16,36,0.42)'); const c = !f.hint ? '255,216,74' : z.ok ? '124,240,124' : '255,60,90'; pEll(ctx, z.x, z.y, f.r, Math.round(f.r * 0.6), `rgba(${c},${0.22 + 0.1 * Math.sin(f.t * 10)})`); pEll(ctx, z.x, z.y, Math.max(1, Math.round(f.r * p)), Math.max(1, Math.round(f.r * 0.6 * p)), `rgba(${c},0.25)`); pRingE(z.x, z.y, f.r, f.r * 0.6, `rgba(${c},0.95)`); } }
     else if (!draw9Ground(f) && !draw10Ground(f)) drawJobGround(f); // 9장·보리 조종 바닥(draw/ch9fx.js) · 직업 스킬 장판 (12/22)
   }
+  if (G.raid && G.raid.sand) drawSandFloor(); // 오빠 기강잡기 (draw/sandart.js)
   // draw list
-  const L = [];
+  const L = []; if (G.raid && G.raid.sand) drawSandLayer(L);
   for (const d of W.decor) { const w = d.img.width, h = d.img.height; if (d.x + w / 2 < cx - 4 || d.x - w / 2 > cx + VW + 4 || d.y < cy - 4 || d.y - h > cy + VH + 4) continue; L.push({ y: d.sy || d.y, f: () => ctx.drawImage(d.img, Math.round(d.x - w / 2), Math.round(d.y - h)) }); }
   if (!G.pvp) L.push({ y: W.gate.y, f: drawGate });
   for (const d of G.drops) L.push({ y: d.y, f: () => drawDrop(d) });
@@ -419,7 +421,7 @@ function renderScreen() {
   for (const e of G.enemies) if (e.rival && !e.duel && !e.dead && e.spawnT <= 0) { const [x, y] = W2S(e.x, e.y - 30); txt(e.nick, x, y, U * 3.6, '#ffd1e6', '#2b1b24'); achNameTag(e.snap, x, y, U); }
   if (G.buddy && G.buddy.spawnT <= 0) { const [x, y] = W2S(G.buddy.x, G.buddy.y - 30); txt('🤝' + G.buddy.nick, x, y, U * 3.4, '#d6f5ff', '#2b1b24'); achNameTag(G.buddy.snap, x, y, U); }
   for (const e of G.enemies) { if (e.dead || e.spawnT > 0) continue; const [x, y] = W2S(e.x, e.y - (e.hopY || 0) - e.h - 6); if (e.mental > 0 || e.confuse > 0) txt(Math.floor(G.time * 3) % 2 ? '@_@' : '?!', x, y, U * 4, '#ff7ab8', '#2b1b24'); else if (e.panic > 0) { txt(Math.floor(G.time * 4) % 2 ? tt('draw/render.3') : tt('draw/render.4'), x, y - Math.abs(Math.sin(G.time * 10)) * U * 2, U * 4.2, '#7ec8ff', '#2b1b24'); const [sx, sy] = W2S(e.x + e.w * 0.4, e.y - e.h * 0.8); ctx.fillStyle = '#9fe8ff'; ctx.fillRect(sx, sy + ((G.time * 30) % 6) * U * 0.5, U * 1.4, U * 2); } else if (e.fear > 0) txt('!!', x, y, U * 4.5, '#ffd84a', '#2b1b24'); }
-  if (G.plaza || (G.dboss && G.dboss.party)) plazaOverlay(U);
+  if (G.plaza || (G.dboss && G.dboss.party)) plazaOverlay(U); if (G.raid && G.raid.sand) drawSandOver(U);
   // speech bubbles
   for (const b of G.bubbles) {
     const e = b.ent; if (!e) continue; let hy = 26;
@@ -429,7 +431,7 @@ function renderScreen() {
   }
   // indicator
   let tgt = null, lab = '';
-  if (G.boss && !G.boss.dead && !G.pvp) { tgt = G.boss; lab = 'BOSS'; } else if (G.exitOpen) { tgt = { x: W.gate.x, y: W.gate.y - 10 }; lab = tt('draw/render.5'); }
+  if (G.boss && !G.boss.dead && !G.pvp && G.boss.ra == null) { tgt = G.boss; lab = 'BOSS'; } else if (G.exitOpen) { tgt = { x: W.gate.x, y: W.gate.y - 10 }; lab = tt('draw/render.5'); }
   if (tgt && G.state === 'play') {
     const [x, y] = W2S(tgt.x, tgt.y - 10); const m = 26 * DPR;
     const top = (G.boss ? 160 : 130) * DPR, bot = ch - 200 * DPR;

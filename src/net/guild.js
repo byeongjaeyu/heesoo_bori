@@ -23,6 +23,7 @@ import { tradeWithPd } from './trade.js';
 import { cloudSync } from './cloud.js';
 import { ago } from './board.js';
 import { friendOpen } from './friend.js';
+import { sandOpen, sandRowHtml } from './sand.js';
 import { plazaPing } from './plaza.js';
 import { jobTag } from '../features/job.js';
 import { LANG, tt } from '../sys/i18n.js';
@@ -48,7 +49,8 @@ async function gCall(name, args) {
 /** 세이브 사본(pd.gd)을 서버 값에 맞춤 — 능력치가 바뀜 */
 function guildSet(I) {
   const g = I && I.g, pd = gPd(); if (!pd || !I || I.ok === false) return; const n = g ? { i: g.id, n: g.name, e: g.emb, c: g.col, l: guildLv(g.xp) } : null;
-  if (JSON.stringify(pd.gd || null) === JSON.stringify(n)) return; tradeWithPd(p => { if (n) p.gd = n; else delete p.gd; }); GD.dirty = true;
+  const sb = I.sand || null; // 기강잡기 버프 (core/sand.js)
+  if (JSON.stringify(pd.gd || null) === JSON.stringify(n) && JSON.stringify(pd.sb || null) === JSON.stringify(sb)) return; tradeWithPd(p => { if (n) p.gd = n; else delete p.gd; if (sb) p.sb = sb; else delete p.sb; }); GD.dirty = true;
 }
 /** 접속할 때·게임 중 5분에 한 번 (net/rank.js rankSyncNow): 내 길드·레벨·새 소식만 가볍게 */
 export async function guildSync(force) {
@@ -150,7 +152,7 @@ function homeHtml(I) {
     + (GD.give && left > 0 ? tt('net/guild.74', { v1: GIVES.map(v => `<button class="aucchip${GD.give === v ? ' on' : ''}" data-gd="amt" data-v="${v}">${fmtGold(v)}</button>`).join(''), v2: fmtGold(Math.min(GD.give, left)), v3: (Math.floor(Math.min(GD.give, left) / GUILD.give.unit) * GUILD.give.xp).toLocaleString(), v4: fmtGold((pd && pd.gold) || 0) }) : '')
     + tt('net/guild.75', { v1: Number(I.tot).toLocaleString(), v2: Number(I.mine).toLocaleString() })
     + `<div class="gsteps">${GUILD.box.map((b, i) => { const got = (I.got || []).includes(i + 1), ok = I.tot >= b.n; return `<div class="${got ? 'got' : ok ? 'ok' : ''}"><i class="gsb"><u style="width:${(seg[i] * 100).toFixed(1)}%"></u></i><span><img src="${boxIc(b)}" alt=""></span><b>${boxTxt(b)}</b><small>${fmtGold(b.n)}</small></div>`; }).join('')}</div>`
-    + (n ? tt('net/guild.76', { n }) : I.mine < GUILD.mine && I.tot >= GUILD.box[0].n ? tt('net/guild.77', { mine: GUILD.mine }) : '') + '</div>';
+    + (n ? tt('net/guild.76', { n }) : I.mine < GUILD.mine && I.tot >= GUILD.box[0].n ? tt('net/guild.77', { mine: GUILD.mine }) : '') + '</div>' + sandRowHtml();
 }
 /** 자리: 불 둘레부터 채움 (9명까지는 보리·이름까지 넓게, 그 뒤는 촘촘히) */
 function slots(n) {
@@ -237,6 +239,7 @@ function guildClick(e) {
   if (t.classList.contains('gcv')) { const b = t.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * GSW, y = (e.clientY - b.top) / b.height * GSH, h = GD.pos.map(p => ({ p, d: Math.hypot(p.x - x, (p.y - (p.m.att ? 11 : 4) - y) * 0.8) })).filter(o => o.d < 15).sort((a, c) => a.d - c.d)[0]; if (h && h.p.m.user_id) heroOpen(h.p.m.user_id); return; }
   const b = t.closest('[data-gd]'); if (!b) return; const k = String(b.getAttribute('data-gd')), v = String(b.getAttribute('data-v') || ''), I = GD.I, F = GD.F, r = () => { sfx('select'); guildRender(); };
   if (k === 'x') { sfx('select'); if (GD.view) { GD.view = ''; guildRender(); } else guildClose(); return; }
+  if (k === 'sand') { sfx('select'); sandOpen(); return; }
   if (k === 'nick') { guildClose(); RK.joining = 'entry'; pvpNickBox(true); return; }
   if (k === 'tab') { GD.tab = v; GD.more = ''; clearTimeout(GD.poll); r(); if (v === 'talk') guildTalk(); else guildLoad(); return; }
   if (k === 'make') { Object.assign(F, { name: '', e: 0, c: 0, intro: '', notice: '', open: true }); GD.view = 'make'; r(); return; }

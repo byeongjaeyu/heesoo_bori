@@ -26,6 +26,7 @@ import { PV, SB, esc, pvErr, pvpLoadMe, pvpNickBox, pvpUpload, sbInit } from './
 import { tradeClaim } from './trade.js';
 import { GUIDE_DONE } from '../features/guide.js';
 import { raidGotOpen } from './raid.js';
+import { sandGotOpen } from './sand.js';
 import { achTag } from '../features/achv.js';
 import { RULES } from '../core/rules.js';
 import { heroA } from '../ui/herocard.js';
@@ -137,17 +138,17 @@ export async function claimGifts(pd) {
   if (FORCE_EASY || !pd || !SB) return;
   const { data, error } = await SB.rpc('hb_claim_grants', { p_kinds: ['auto', 'gold', 'stage', 'awaken', 'stones', 'level', 'items', 'pack1', 'pack2', 'bxp', 'bgold', 'bat', 'lift', ...COSTUMES.map(c => 'cos_' + c.k)] }); if (error || !data || !data.length) return;
   const tgt = G.pd || pd; // 그 사이 게임을 시작했으면 실제 플레이 중인 세이브에 넣음
-  const season = { rank: 0, items: /** @type {any[]} */ ([]) }, raid = { rank: 0, killed: false, items: /** @type {any[]} */ ([]) };
+  const season = { rank: 0, items: /** @type {any[]} */ ([]) }, raid = { rank: 0, killed: false, items: /** @type {any[]} */ ([]) }, sand = { rank: 0, inn: 0, items: /** @type {any[]} */ ([]) };
   for (const g of data) {
-    const note = String(g.note || ''), sm = /시즌 (\d+)위/.exec(note), isRaid = /월드 보스/.test(note); // 시즌·레이드 보상은 알림 대신 모달로 모아서
-    if ((sm || isRaid) && (g.kind === 'stones' || g.kind === 'gold' || g.kind === 'auto')) {
-      const n = Number(g.amount) || 0; if (!n) continue; const grp = isRaid ? raid : season, rm = /(\d+)위/.exec(note);
+    const note = String(g.note || ''), sm = /시즌 (\d+)위/.exec(note), isRaid = /월드 보스/.test(note), isSand = /기강잡기/.test(note); // 시즌·레이드 보상은 알림 대신 모달로 모아서
+    if ((sm || isRaid || isSand) && (g.kind === 'stones' || g.kind === 'gold' || g.kind === 'auto')) {
+      const n = Number(g.amount) || 0; if (!n) continue; const grp = isSand ? sand : isRaid ? raid : season, rm = isSand ? /우리 길드 (\d+)위/.exec(note) : /(\d+)위/.exec(note), im = /길드 안 (\d+)위/.exec(note); if (im) sand.inn = Number(im[1]);
       if (rm) grp.rank = grp.rank ? Math.min(grp.rank, Number(rm[1])) : Number(rm[1]); if (/처치/.test(note)) raid.killed = true;
       const ex = grp.items.find(x => x.kind === g.kind); if (ex) ex.amount += n; else grp.items.push({ kind: g.kind, amount: n });
       if (g.kind === 'stones') tgt.stones = (tgt.stones || 0) + n; else if (g.kind === 'gold') tgt.gold = (tgt.gold || 0) + n; else tgt.autoBonus = (tgt.autoBonus || 0) + n;
       continue;
     }
-    const bm = /^(.*)님이 내 희수를 데려갔어요/.exec(note), hs = note.split(' / ').filter(x => /^하트 · /.test(x)).map(x => x.slice(5)), lead = hs.length ? tt('net/rank.76', { v1: hs[0], v2: hs.length > 1 ? tt('net/rank.74', { v1: hs.length - 1 }) : '' }) : /^우정 선물/.test(note) ? tt('net/rank.75') : bm ? '🤝 ' + tt('net/rank.47', { v1: bm[1] }) : /^길드 출석/.test(note) ? tt('net/rank.72') : /길드 사냥 상자/.test(note) ? tt('net/rank.73') : /^젤리 상점 · /.test(note) ? tt('net/rank.64') : /^결제 · /.test(note) ? tt('net/rank.63') : tt('net/rank.22');
+    const bm = /^(.*)님이 내 희수를 데려갔어요/.exec(note), hs = note.split(' / ').filter(x => /^하트 · /.test(x)).map(x => x.slice(5)), lead = hs.length ? tt('net/rank.76', { v1: hs[0], v2: hs.length > 1 ? tt('net/rank.74', { v1: hs.length - 1 }) : '' }) : /^우정 선물/.test(note) ? tt('net/rank.75') : bm ? '🤝 ' + tt('net/rank.47', { v1: bm[1] }) : /^기강 급수/.test(note) ? tt('net/rank.78') : /^길드 출석/.test(note) ? tt('net/rank.72') : /길드 사냥 상자/.test(note) ? tt('net/rank.73') : /^젤리 상점 · /.test(note) ? tt('net/rank.64') : /^결제 · /.test(note) ? tt('net/rank.63') : tt('net/rank.22');
     if (g.kind === 'auto') {
       const sec = Number(g.amount) || 0; if (!sec) continue;
       tgt.autoBonus = (tgt.autoBonus || 0) + sec;
@@ -189,10 +190,9 @@ export async function claimGifts(pd) {
   try { localStorage.setItem(SAVEKEY, JSON.stringify(tgt)); } catch (e) { }
   const ord = { stones: 0, gold: 1, auto: 2 };
   if (season.items.length) { season.items.sort((x, y) => ord[x.kind] - ord[y.kind]); seasonGotOpen(season.rank, season.items); }
-  if (raid.items.length) {
-    raid.items.sort((x, y) => ord[x.kind] - ord[y.kind]); const show = () => raidGotOpen(raid.rank, raid.killed, raid.items);
-    if (!season.items.length) show(); else SM_NEXT = show; // 시즌 모달 닫으면 이어서
-  }
+  const more = /** @type {(() => void)[]} */ ([]); for (const q of [raid, sand]) q.items.sort((x, y) => ord[x.kind] - ord[y.kind]);
+  if (raid.items.length) more.push(() => raidGotOpen(raid.rank, raid.killed, raid.items)); if (sand.items.length) more.push(() => sandGotOpen(sand.rank, sand.inn, sand.items));
+  const nextM = () => { const f = more.shift(); if (!f) return; f(); if (more.length) SM_NEXT = nextM; }; if (!season.items.length) nextM(); else if (more.length) SM_NEXT = nextM; // 시즌 → 월드 보스 → 기강잡기 차례로
   if (G.pd === tgt) calcStats();
   if (!G.pd && G.state === 'title' && !$('#title').hidden) showTitle(); // 타이틀 버튼 정보 갱신
 }

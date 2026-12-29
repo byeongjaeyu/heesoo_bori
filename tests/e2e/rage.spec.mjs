@@ -21,7 +21,7 @@ test('자동사냥은 화난 보스에게 두 번 지면 바로 앞 사냥터에
 test('다음 주 예고 창: 하루에 한 번 · 여백 · X · 날짜가 지나면 안 뜸', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, SAVE); await page.waitForTimeout(1800); await expect(page.locator('#teaser')).toHaveCount(0);
   await page.evaluate(() => { localStorage.setItem('hb_notes_seen', '9998'); }); expect(await page.evaluate(() => [teaseOn(TEASE.until - 1), teaseOn(TEASE.until)])).toEqual([true, false]);
-  await page.evaluate(() => { TEASE.until = Date.now() + 1e9; teaseBoot(); }); await expect(page.locator('#teaser')).toBeVisible({ timeout: 6000 }); await expect(page.locator('#teaser')).toContainText('고스펙 전용 신규 콘텐츠'); await page.waitForTimeout(200);
+  await page.evaluate(() => { TEASE.until = Date.now() + 1e9; teaseBoot(); }); await expect(page.locator('#teaser')).toBeVisible({ timeout: 6000 }); await expect(page.locator('#teaser')).toContainText('오빠 기강잡기'); await page.waitForTimeout(200);
   const g = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), b = r('.teasebox'), h = r('.teasebox .mhead'), p = r('.tspic'), l = r('.tsnow'); return [p.top - h.bottom, p.left - b.left, b.right - p.right, b.bottom - l.bottom]; });
   expect(g[0]).toBeGreaterThanOrEqual(10); expect(g[1]).toBeGreaterThanOrEqual(10); expect(g[2]).toBeGreaterThanOrEqual(10); expect(g[3]).toBeGreaterThanOrEqual(14); await page.screenshot({ path: 'test-results/shots/teaser.png' });
   await page.click('#teaseX'); await expect(page.locator('#teaser')).toBeHidden(); expect(await page.evaluate(() => teaseOn())).toBe(false);

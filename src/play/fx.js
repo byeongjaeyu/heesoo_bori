@@ -22,6 +22,7 @@ import { duelUpdate } from './duel.js';
 import { infSpawner } from './inf.js';
 import { autoTick, autoToggle } from './auto.js';
 import { raidUpdate } from '../net/raid.js';
+import { sandCam } from '../net/sand.js';
 import { buddyOpen, buddyUpdate } from '../net/buddy.js';
 import { towerUpdate } from './tower.js';
 import { plazaUpdate } from '../net/plaza.js';
@@ -54,7 +55,7 @@ export function updateFx(dt) {
 export function updateBubbles(dt) { for (const b of G.bubbles) b.t += dt; G.bubbles = G.bubbles.filter(b => b.t < b.dur && !(b.ent && b.ent.gone)); }
 export function updateCam(dt) {
   const W = G.world, P = G.P;
-  let tx = P.x - VW / 2, ty = P.y - 12 - VH / 2;
+  let tx = P.x - VW / 2, ty = P.y - 12 - VH / 2; if (G.raid && G.raid.sand) ty = sandCam(ty);
   tx = W.W <= VW ? (W.W - VW) / 2 : clamp(tx, 0, W.W - VW); ty = W.H <= VH ? (W.H - VH) / 2 : clamp(ty, 0, W.H - VH);
   const k = 1 - Math.pow(0.0005, dt); G.cam.x = lerp(G.cam.x, tx, k); G.cam.y = lerp(G.cam.y, ty, k);
 }

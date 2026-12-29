@@ -17,6 +17,7 @@ import { playerDie } from './zone.js';
 import { JOB_BAL, jobTick } from '../core/job.js';
 import { toast } from '../ui/dialog.js';
 import { raidHit } from '../net/raid.js';
+import { sandMul } from '../net/sand.js';
 import { TR_SP } from '../core/trait.js';
 import { trCut, trHit, trMul, trNow, trSet } from './trait.js';
 import { tt } from '../sys/i18n.js';
@@ -104,7 +105,8 @@ function doAttack() {
 
 /** 신혼 등짝 스매싱: 희수가 오빠 등짝을 「짝!」 → 오빠가 앞으로 날아가며 일직선 적을 전부 꿰뚫음 */
 function husSmack(ang, dmg) {
-  const P = G.P, sp = 280;
+  const P = G.P, sp = 280, bag = G.raid && G.raid.sand && G.raid.sand.e;
+  if (bag) { if (Math.hypot(bag.x - P.x, bag.y - P.y) > 130) return; G.fx.push({ k: 'slap', x: bag.x, y: bag.y - bag.h * 0.35, a: ang, t: 0, dur: 0.45 }); word(bag.x, bag.y - bag.h - 4, tt('play/player.8'), '#ff4d6d', 2); dealDamage(bag, dmg, { hee: 1, critAdd: 1 }); sfx('smash'); return; } // 기강잡기: 오빠가 둘이 되지 않게, 날리지 않고 샌드백을 바로 때림
   G.fx.push({ k: 'slap', x: P.x + Math.cos(ang) * 10, y: P.y - 12, a: ang, t: 0, dur: 0.45 });
   G.projs.push({ k: 'hus', x: P.x + Math.cos(ang) * 12, y: P.y - 10, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 11, dmg, critAdd: 1, kb: 110, life: 0.62, pierce: 99, hit: new Set(), mine: true, rot: 0, slow: 0.01, hee: 1 });
   if (!G.pvp) word(P.x - Math.cos(ang) * 6, P.y - 34, tt('play/player.8'), '#ff4d6d', 1.8); if (!G.pvp) word(P.x + Math.cos(ang) * 34, P.y - 30, tt('play/player.9'), '#ffffff', 1.2);
@@ -122,6 +124,7 @@ export function dealDamage(e, raw, o) {
   let dmg = o.trueDmg ? raw : Math.max(raw * 0.2, raw - e.def * 0.5);
   if (e.boss || (G.walk && e.elite)) dmg *= G.st.bossMul || 1;
   const T = o.trn ? null : trNow(); dmg *= trMul(e, T); // 스킬 강화 (12/26, play/trait.js)
+  if (e.ra != null) { const k = sandMul(e, o); if (!k) return 0; dmg *= k; } // 오빠 기강잡기: 말대꾸 두 배·콤보·보리가 막으면 0 (net/sand.js)
   if (G.st.stunDmg && !o.link) dmg *= mindMul(e); // 멘헤라: 기절한 적·전염이 걸린 외톨이 보스에게 더 아프게
   dmg *= rand(0.9, 1.1); if (crit) dmg *= G.st.critMul * (T && T.sp.critd ? 1 + TR_SP.critd : 1); dmg = Math.max(1, Math.round(dmg));
   e.hp -= dmg; if (e.hpMin && e.hp < e.hpMin) e.hp = e.hpMin; e.flash = 0.12; if (e.raid) raidHit(e, dmg); partyHit(e, dmg);

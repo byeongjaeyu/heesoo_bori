@@ -6,8 +6,7 @@ test('업데이트 소식: 안 본 업데이트가 있으면 로비에서 한 �
   await page.evaluate(() => { localStorage.removeItem('hb_notes_seen'); localStorage.setItem('hb_tease', TEASE.k + '|' + todayKey()); });
   await page.reload();
   await expect(page.locator('#notes')).toBeVisible({ timeout: 5000 });
-  await expect(page.locator('#notesBody')).toContainText('신화·초월 장비가 훨씬 귀해졌어요');
-  await expect(page.locator('#notesBody')).toContainText('5장부터 스테이지가 훨씬 어려워졌어요');
+  for (const t of await page.evaluate(() => NOTES.slice(0, 2).map(n => n.items[0][1]))) await expect(page.locator('#notesBody')).toContainText(t); // 날짜가 되면 저절로 나오는 소식(from)이 있어서 글을 고정하지 않음
   const gap = await page.evaluate(() => { const b = document.querySelector('.notesbox').getBoundingClientRect(), h = document.querySelector('.notesbox .mhead').getBoundingClientRect(), c = document.querySelector('.ntv').getBoundingClientRect(); return [c.top - h.bottom, c.left - b.left, b.right - c.right]; });
   expect(gap[0]).toBeGreaterThanOrEqual(8); expect(gap[1]).toBeGreaterThanOrEqual(10); expect(gap[2]).toBeGreaterThanOrEqual(10);
   await page.screenshot({ path: 'test-results/shots/notes.png' });

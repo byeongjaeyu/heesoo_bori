@@ -763,5 +763,9 @@
  "core/trait.117": "Feeling It Too|Not Someone Else's Problem|Crying Together",
  "core/trait.118": "Long Afterglow|Thoughts Before Bed|Cringing in Bed",
  "core/progress.14": "Skill upgrade +{up} · {v1} more to \"{name}\"",
- "core/progress.15": "\"{name}\" is ready to unlock!"
+ "core/progress.15": "\"{name}\" is ready to unlock!",
+ "core/sand.1": "None yet",
+ "core/sand.2": "{v1} kyu",
+ "core/sand.3": "1 dan",
+ "core/sand.4": "{v1} dan"
 }

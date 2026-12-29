@@ -28,6 +28,7 @@ begin
     'mem', case when p_full then (select coalesce(jsonb_agg(jsonb_build_object('user_id', x.user_id, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power, 'rating', f.rating, 'wins', f.wins, 'losses', f.losses, 'guild', f.guild,
         'role', x.role, 'xp', x.xp, 'wk', public.hb_guild_mine(x.user_id), 'att', coalesce(d.att = td, false), 'on', s.updated_at, 'since', x.joined_at) order by (x.role = 'lead') desc, x.xp desc, x.joined_at), '[]'::jsonb)
       from public.hb_guild_members x left join public.hb_fighters f on f.user_id = x.user_id left join public.hb_guild_day d on d.user_id = x.user_id left join public.hb_saves s on s.user_id = x.user_id where x.guild_id = g.id) end,
+    'sand', (select jsonb_build_object('w', w.wk, 'r', w.rk) from public.hb_sand_won w where w.user_id = u and w.wk = public.hb_guild_wk() and w.guild_id = g.id),
     'nasks', case when m.role = 'lead' then (select count(*) from public.hb_guild_asks a where a.guild_id = g.id) else 0 end,
     'asks', case when p_full and m.role = 'lead' then (select coalesce(jsonb_agg(jsonb_build_object('user_id', a.user_id, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power, 'rating', f.rating, 'wins', f.wins, 'losses', f.losses, 'at', a.at) order by a.at), '[]'::jsonb)
       from public.hb_guild_asks a join public.hb_fighters f on f.user_id = a.user_id where a.guild_id = g.id and not coalesce(f.hidden, false)) else '[]'::jsonb end);

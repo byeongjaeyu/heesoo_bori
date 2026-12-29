@@ -662,6 +662,7 @@ begin
     'mem', case when p_full then (select coalesce(jsonb_agg(jsonb_build_object('user_id', x.user_id, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power, 'rating', f.rating, 'wins', f.wins, 'losses', f.losses, 'guild', f.guild,
         'role', x.role, 'xp', x.xp, 'wk', public.hb_guild_mine(x.user_id), 'att', coalesce(d.att = td, false), 'on', s.updated_at, 'since', x.joined_at) order by (x.role = 'lead') desc, x.xp desc, x.joined_at), '[]'::jsonb)
       from public.hb_guild_members x left join public.hb_fighters f on f.user_id = x.user_id left join public.hb_guild_day d on d.user_id = x.user_id left join public.hb_saves s on s.user_id = x.user_id where x.guild_id = g.id) end,
+    'sand', (select jsonb_build_object('w', w.wk, 'r', w.rk) from public.hb_sand_won w where w.user_id = u and w.wk = public.hb_guild_wk() and w.guild_id = g.id),
     'nasks', case when m.role = 'lead' then (select count(*) from public.hb_guild_asks a where a.guild_id = g.id) else 0 end,
     'asks', case when p_full and m.role = 'lead' then (select coalesce(jsonb_agg(jsonb_build_object('user_id', a.user_id, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power, 'rating', f.rating, 'wins', f.wins, 'losses', f.losses, 'at', a.at) order by a.at), '[]'::jsonb)
       from public.hb_guild_asks a join public.hb_fighters f on f.user_id = a.user_id where a.guild_id = g.id and not coalesce(f.hidden, false)) else '[]'::jsonb end);
@@ -1236,6 +1237,7 @@ declare me uuid := auth.uid(); r hb_raid; today text := to_char(now() at time zo
 begin
   if me is null then raise exception 'not signed in'; end if;
   if not exists (select 1 from hb_fighters where user_id = me) then return jsonb_build_object('ok', false, 'reason', 'register'); end if;
+  if (now() at time zone 'Asia/Seoul')::date >= '2027-01-04'::date then return jsonb_build_object('ok', false, 'reason', 'moved'); end if; -- 1/4 부터는 오빠 기강잡기
   r := hb_raid_ensure();
   insert into hb_raid_hits(week, user_id) values (r.week, me) on conflict do nothing;
   select * into h from hb_raid_hits where week = r.week and user_id = me for update;
@@ -1243,6 +1245,134 @@ begin
   if h.day_tries >= 3 then return jsonb_build_object('ok', false, 'reason', 'tries'); end if;
   update hb_raid_hits set day = today, day_tries = h.day_tries + 1, tries = tries + 1, open_at = now() where week = r.week and user_id = me;
   return jsonb_build_object('ok', true, 'info', hb_raid_info());
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_sand_board(p_wk date)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare v_real jsonb; n int; base numeric; f numeric; v_out jsonb;
+begin
+  select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'name', q.name, 'emb', q.emb, 'col', q.col, 'total', q.total, 'n', q.n)), '[]'::jsonb), count(*) into v_real, n
+    from (select g.id, g.name, g.emb, g.col, sum(h.score)::bigint as total, count(*)::int as n from public.hb_sand_hits h join public.hb_guilds g on g.id = h.guild_id
+          where h.wk = p_wk and h.score > 0 group by g.id, g.name, g.emb, g.col) q;
+  if n < 3 then -- 진짜 길드가 모자라면 이웃 길드(NPC)가 함께: 지난주 가장 잘한 길드에 맞추고, 일주일 동안 조금씩 쌓임
+    select max((x ->> 'total')::numeric) into base from public.hb_sand_weeks w, jsonb_array_elements(w.board) x where w.wk = p_wk - 7 and x ->> 'npc' is null;
+    base := greatest(coalesce(base, 80000), 10000);
+    f := least(1, greatest(0, extract(epoch from now() - (p_wk::timestamp at time zone 'Asia/Seoul')) / 604800));
+    select v_real || jsonb_agg(jsonb_build_object('npc', k.i, 'total', floor(base * k.m * f)::bigint)) into v_real from unnest(array[1.02, 0.8, 0.5]::numeric[]) with ordinality k(m, i);
+  end if;
+  select coalesce(jsonb_agg(z.x || jsonb_build_object('rk', z.rk) order by z.rk), '[]'::jsonb) into v_out
+    from (select x, row_number() over (order by (x ->> 'total')::bigint desc, (x ->> 'npc' is null) desc, (x ->> 'id')::bigint) as rk from jsonb_array_elements(v_real) x) z;
+  return v_out;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_sand_info()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); v_wk date := public.hb_guild_wk(); td date := (now() at time zone 'Asia/Seoul')::date; m public.hb_sand_me; gid bigint;
+begin
+  if u is null then raise exception 'not signed in'; end if;
+  perform public.hb_sand_roll();
+  select * into m from public.hb_sand_me x where x.user_id = u;
+  select x.guild_id into gid from public.hb_guild_members x where x.user_id = u;
+  return jsonb_build_object('ok', true, 'nick', public.hb_auc_ok(u), 'wk', v_wk, 'ends', ((v_wk + 7)::timestamp at time zone 'Asia/Seoul'), 'gid', gid,
+    'me', jsonb_build_object('left', 3 - case when m.day = td then m.tries else 0 end, 'best', coalesce(m.best, 0), 'gr', coalesce(m.gr, -1), 'cap', coalesce(m.cap, 0),
+      'score', coalesce((select sum(h.score) from public.hb_sand_hits h where h.user_id = u and h.wk = v_wk), 0)),
+    'board', public.hb_sand_board(v_wk),
+    'mates', case when gid is null then '[]'::jsonb else (select coalesce(jsonb_agg(jsonb_build_object('user_id', x.user_id, 'nickname', f.nickname, 'snap', f.snap, 'power', f.power, 'rating', f.rating, 'wins', f.wins, 'losses', f.losses, 'guild', f.guild,
+        'score', coalesce(h.score, 0), 'n', coalesce(h.n, 0), 'gr', coalesce(s.gr, -1)) order by coalesce(h.score, 0) desc, h.last_at, x.joined_at), '[]'::jsonb)
+      from public.hb_guild_members x join public.hb_fighters f on f.user_id = x.user_id left join public.hb_sand_hits h on h.wk = v_wk and h.guild_id = gid and h.user_id = x.user_id left join public.hb_sand_me s on s.user_id = x.user_id where x.guild_id = gid) end,
+    'buff', (select jsonb_build_object('w', w.wk, 'r', w.rk) from public.hb_sand_won w where w.user_id = u and w.wk = v_wk and w.guild_id = gid));
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_sand_report(p_damage bigint)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); v_wk date := public.hb_guild_wk(); m public.hb_sand_me; pw numeric; v_cap numeric; d bigint; sc bigint; v_gr int; pay int; gid bigint; info jsonb;
+begin
+  if u is null then raise exception 'not signed in'; end if;
+  select * into m from public.hb_sand_me x where x.user_id = u and x.open_at > now() - interval '5 minutes' for update;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'no_open'); end if;
+  select power into pw from public.hb_fighters where user_id = u;
+  v_cap := coalesce(pw, 0) * coalesce(pw, 0) * 1 + 1000000;
+  d := least(greatest(coalesce(p_damage, 0), 0), v_cap);
+  if p_damage > v_cap then insert into public.hb_flags (user_id, kind, detail) values (u, 'sand_cap', jsonb_build_object('sent', p_damage, 'cap', v_cap, 'power', pw)); end if;
+  sc := floor(30 * power(d::double precision, 0.2));
+  select count(*) - 1 into v_gr from unnest(array[1, 3000, 6700, 15000, 33000, 73000, 160000, 360000, 790000, 1800000, 3900000, 8700000, 19000000, 43000000, 95000000, 210000000, 470000000, 1000000000, 2300000000, 5100000000, 11000000000, 25000000000, 56000000000, 120000000000, 270000000000, 610000000000, 1400000000000, 3000000000000]::bigint[]) t where t <= d;
+  v_gr := greatest(v_gr, m.gr); -- 급수는 내려가지 않음
+  select coalesce(sum(case when i < 19 then 100 else 500 end), 0) into pay from generate_series(m.gr + 1, v_gr) i where i > 0; -- 19급은 누구나 받는 시작이라 보상 없음
+  update public.hb_sand_me x set open_at = null, best = greatest(x.best, d), gr = v_gr where x.user_id = u;
+  if pay > 0 then insert into public.hb_grants (user_id, kind, amount, note) values (u, 'stones', pay, '기강 급수 보상'); end if;
+  select x.guild_id into gid from public.hb_guild_members x where x.user_id = u;
+  if sc > 0 then
+    insert into public.hb_sand_hits as h (wk, guild_id, user_id, score, n, last_at) values (v_wk, coalesce(gid, 0), u, sc, 1, now())
+      on conflict (wk, guild_id, user_id) do update set score = h.score + excluded.score, n = h.n + 1, last_at = now();
+  end if;
+  info := public.hb_sand_info();
+  return jsonb_build_object('ok', true, 'got', sc, 'was', m.gr, 'gr', v_gr, 'pay', pay, 'score', info -> 'me' -> 'score', 'capped', p_damage > v_cap,
+    'rk', case when gid is null then 0 else (select count(*) + 1 from public.hb_sand_hits h, public.hb_sand_hits me where me.wk = v_wk and me.guild_id = gid and me.user_id = u and h.wk = v_wk and h.guild_id = gid and h.score > me.score) end, 'info', info);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_sand_roll()
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare w record; r record; b jsonb; n int := 0; s int; note text;
+begin
+  if not exists (select 1 from public.hb_sand_hits h where h.wk < public.hb_guild_wk() and not exists (select 1 from public.hb_sand_weeks x where x.wk = h.wk)) then return 0; end if;
+  perform pg_advisory_xact_lock(hashtext('hb_sand_roll'));
+  for w in select distinct h.wk from public.hb_sand_hits h where h.wk < public.hb_guild_wk() and not exists (select 1 from public.hb_sand_weeks x where x.wk = h.wk) order by h.wk loop
+    b := public.hb_sand_board(w.wk);
+    insert into public.hb_sand_weeks (wk, board) values (w.wk, b);
+    -- 한 사람에 한 번: 지금 있는 길드의 기록이 먼저, 없으면 점수가 높은 기록
+    for r in select distinct on (q.user_id) q.*, (m.guild_id is not null) as inn from (
+        select h.user_id, h.guild_id, h.score, coalesce((x.x ->> 'rk')::int, 0) as grk, row_number() over (partition by h.guild_id order by h.score desc, h.last_at) as inrk, count(*) over (partition by h.guild_id) as cnt
+          from public.hb_sand_hits h left join lateral (select e as x from jsonb_array_elements(b) e where (e ->> 'id')::bigint = h.guild_id) x on true where h.wk = w.wk and h.score > 0) q
+        left join public.hb_guild_members m on m.user_id = q.user_id and m.guild_id = q.guild_id
+        order by q.user_id, (m.guild_id is not null) desc, q.score desc loop
+      s := 100; note := '지난주 기강잡기 보상';
+      if r.inn and r.grk > 0 then
+        note := note || ' · 우리 길드 ' || r.grk || '위';
+        if r.cnt > 1 and r.inrk <= 3 then s := s + (array[200, 100, 50])[r.inrk]; note := note || ' · 길드 안 ' || r.inrk || '위'; end if;
+        if r.grk <= 3 then insert into public.hb_sand_won (wk, user_id, guild_id, rk) values (w.wk + 7, r.user_id, r.guild_id, r.grk) on conflict do nothing; end if;
+        if r.cnt > 1 and r.inrk = 1 then update public.hb_sand_me set cap = cap + 1 where user_id = r.user_id; end if;
+      end if;
+      insert into public.hb_grants (user_id, kind, amount, note) values (r.user_id, 'stones', s, note), (r.user_id, 'gold', 1000000, note);
+      n := n + 1;
+    end loop;
+  end loop;
+  return n;
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hb_sand_start()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := auth.uid(); td date := (now() at time zone 'Asia/Seoul')::date; m public.hb_sand_me;
+begin
+  if u is null then raise exception 'not signed in'; end if;
+  if td < '2027-01-04'::date then return jsonb_build_object('ok', false, 'reason', 'soon'); end if;
+  if not public.hb_auc_ok(u) then return jsonb_build_object('ok', false, 'reason', 'nick'); end if;
+  perform public.hb_sand_roll();
+  insert into public.hb_sand_me (user_id) values (u) on conflict do nothing;
+  select * into m from public.hb_sand_me x where x.user_id = u for update;
+  if m.day is distinct from td then m.tries := 0; end if;
+  if m.tries >= 3 then return jsonb_build_object('ok', false, 'reason', 'tries'); end if;
+  update public.hb_sand_me set day = td, tries = m.tries + 1, open_at = now() where user_id = u;
+  return jsonb_build_object('ok', true, 'left', 3 - m.tries - 1);
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.hb_save_push(p_data jsonb, p_ep2 jsonb)

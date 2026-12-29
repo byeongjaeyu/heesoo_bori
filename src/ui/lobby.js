@@ -40,6 +40,8 @@ import { aucOpen } from '../net/auction.js';
 import { dailyAutoOpen, dailyClaimable, dailyOpen, dailyTakeAll } from '../features/daily.js';
 import { shareOpen } from '../features/share.js';
 import { RAID, raidBossURL, raidEnd, raidOpen } from '../net/raid.js';
+import { sandLeft, sandOpen, sandShow } from '../net/sand.js';
+import { sandURL } from '../draw/sandart.js';
 import { achTag } from '../features/achv.js';
 import { idleClaim, idleReady, idleTake, idleTileHtml } from '../features/idle.js';
 import { pack2Open, pack2Seen, packOpen, packSeen, packTileHtml } from '../features/pack.js';
@@ -121,7 +123,7 @@ function playSheetHtml(saved, head, raidImg) {
   return tt('ui/lobby.119', { v1: head(tt('ui/lobby.49')) })
     + tile('tWalk', 'm-walk', `<img src="${faceURL('bori')}" alt="">`, tt('ui/lobby.95'), walkOpen(saved) ? left(wl) : tt('ui/lobby.101'), !wl)
     + tile('tDg', 'm-dg', `<img src="${raidBossURL(DUNGEONS[open.length ? open[open.length - 1] : ids[0]].boss)}" alt="">`, tt('ui/lobby.102'), open.length ? nw ? tt('ui/lobby.121', { nw }) : left(dl) : tt('ui/lobby.103', { lv: D0.lv }), !dl, nw)
-    + tile('tRaid', 'm-raid', `<img src="${raidImg}" alt="">`, tt('ui/lobby.104'), rl < 0 ? tt('ui/lobby.105', { tries: RULES.raid.tries }) : left(rl), !rl)
+    + (sandShow() ? tile('tRaid', 'm-raid', `<img src="${sandURL(0)}" alt="">`, tt('ui/lobby.144'), sandLeft() < 0 ? tt('ui/lobby.105', { tries: RULES.sand.tries }) : left(sandLeft()), !sandLeft()) : tile('tRaid', 'm-raid', `<img src="${raidImg}" alt="">`, tt('ui/lobby.104'), rl < 0 ? tt('ui/lobby.105', { tries: RULES.raid.tries }) : left(rl), !rl))
     + tt('ui/lobby.106')
     + tile('tInf', 'm-inf', I('net'), tt('ui/lobby.107'), huntStarSum(saved) ? tt('ui/lobby.108', { n: huntStarSum(saved) }) : tt('ui/lobby.109'))
     + tile('tTower', 'm-tower', I('tower'), tt('ui/lobby.110'), towerBest(saved) ? tt('ui/lobby.111', { v1: towerBest(saved) }) : tt('ui/lobby.112'))
@@ -231,7 +233,7 @@ export function showTitle() {
   if ($('#tXc')) $('#tXc').onclick = () => { audioInit(); aucOpen('xchg'); };
   if ($('#tPay')) $('#tPay').onclick = () => { audioInit(); payOpen(); }; if ($('#tJel')) $('#tJel').onclick = () => { audioInit(); payOpen(payOn() && !jellyN() ? 'charge' : 'shop'); };
   if ($('#tInfo')) $('#tInfo').onclick = () => { audioInit(); sfx('select'); lobbyMenu('info'); };
-  if (saved) { $('#tRaid').onclick = () => { audioInit(); raidOpen(); }; $('#tPvp').onclick = () => { audioInit(); pvpOpen(); }; $('#tInf').onclick = () => { audioInit(); sfx('select'); huntWin(); };
+  if (saved) { $('#tRaid').onclick = () => { audioInit(); if (sandShow()) { sfx('select'); sandOpen(); } else raidOpen(); }; $('#tPvp').onclick = () => { audioInit(); pvpOpen(); }; $('#tInf').onclick = () => { audioInit(); sfx('select'); huntWin(); };
     $('#tShare').onclick = () => { audioInit(); shareOpen(); };
     $('.tprof').onclick = () => { audioInit(); sfx('select'); lobbyMenu('look'); };
     $('#tCont').onclick = () => { audioInit(); adventureGo(loadGame() || saved); };

@@ -539,5 +539,7 @@
  "ui/townmap.4": "Close",
  "ui/townmap.5": "<u class=\"tmwk\">This week ×2</u>",
  "ui/lobby.142": "Friends",
- "ui/lobby.143": "You can't outlast an angry boss.<br>Train at a hunting ground and come back!<br>No gold was lost."
+ "ui/lobby.143": "You can't outlast an angry boss.<br>Train at a hunting ground and come back!<br>No gold was lost.",
+ "ui/herocard.51": "Discipline",
+ "ui/lobby.144": "Oppa Discipline"
 }

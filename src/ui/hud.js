@@ -7,6 +7,7 @@ import { boostLeft } from '../core/boost.js';
 import { boostTime } from '../features/jelly.js';
 import { photoN10 } from '../chapters/ch10.js';
 import { partyCount } from '../net/party.js';
+import { sandBar, sandHud } from '../net/sand.js';
 import { ICONS } from '../draw/sprites.js';
 import { $ } from '../sys/dom.js';
 import { iconURL } from '../draw/sprite.js';
@@ -33,7 +34,7 @@ import { skUpOpen } from './menu.js';
 
 const HC = {}; let HE = null;
 function hset(k, fn, v) { if (HC[k] === v) return; HC[k] = v; fn(v); }
-export function showHUD(on) {
+export function showHUD(on) { document.body.classList.toggle('inSand', !!(on && G.raid && G.raid.sand));
   $('#hud').hidden = !on; $('#ctrl').hidden = !on; $('#keyHint').hidden = !on || !FINE;
   if (on) { for (const k in HC) delete HC[k]; setHudImages(); }
 }
@@ -81,14 +82,14 @@ export function updateHUD() {
   hset('mpT', v => HE.mpT.textContent = v, Math.floor(P.mp) + '/' + st.mp);
   hset('xpF', v => HE.xpF.style.width = v + '%', Math.round(Math.min(1, pd.xp / (pd.lv >= MAX_LV ? awkNeed(pd.aw || 0) : xpNeed(pd.lv))) * 1000) / 10);
   hset('gold', v => HE.gold.textContent = v, hudGold(pd.gold));
-  hset('zone', v => HE.zone.textContent = v, G.plaza ? (G.plaza.rg && G.plaza.rg !== 'main' ? G.plaza.rgName + ' ' + G.plaza.no : tt('ui/hud.2', { no: G.plaza.no })) : G.raid ? tt('ui/hud.3') : G.tower ? tt('ui/hud.4', { f: G.tower.f }) : G.dboss ? (G.dboss.hard ? tt('ui/hud.34') : '') + (G.dboss.def || DUNGEONS[G.dboss.id]).name : G.walk ? walkHud().zone : G.inf ? tt('ui/hud.5', { name: ZONES[G.zone].name }) + (G.inf.ramp ? tt('ui/hud.32', { wave: G.inf.wave }) : '') : ZONES[G.zone].name + (chCleared(G.pd, G.zone) ? tt('ui/hud.6', { v1: chCleared(G.pd, G.zone) + 1 }) : ''));
+  hset('zone', v => HE.zone.textContent = v, G.plaza ? (G.plaza.rg && G.plaza.rg !== 'main' ? G.plaza.rgName + ' ' + G.plaza.no : tt('ui/hud.2', { no: G.plaza.no })) : G.raid ? (G.raid.sand ? sandHud().zone : tt('ui/hud.3')) : G.tower ? tt('ui/hud.4', { f: G.tower.f }) : G.dboss ? (G.dboss.hard ? tt('ui/hud.34') : '') + (G.dboss.def || DUNGEONS[G.dboss.id]).name : G.walk ? walkHud().zone : G.inf ? tt('ui/hud.5', { name: ZONES[G.zone].name }) + (G.inf.ramp ? tt('ui/hud.32', { wave: G.inf.wave }) : '') : ZONES[G.zone].name + (chCleared(G.pd, G.zone) ? tt('ui/hud.6', { v1: chCleared(G.pd, G.zone) + 1 }) : ''));
   const Z = ZONES[G.zone];
   const zq = zoneQuota(Z); const q = !G.bossSpawned ? tt('ui/hud.7', { v1: Math.min(G.zoneKills, zq), zq }) : (G.boss ? tt('ui/hud.8') : (!isChLast(G.zone) ? tt('ui/hud.9') : tt('ui/hud.10')));
-  hset('quest', v => HE.quest.textContent = v, G.plaza ? (G.plaza.ok ? tt('ui/hud.12', { v1: Object.keys(G.plaza.others).length + 1 }) : tt('ui/hud.13')) : G.raid ? tt('ui/hud.14', { v1: Math.ceil(G.raid.t), v2: Math.round(G.raid.dmg).toLocaleString() }) : G.tower ? (G.tower.n ? tt('ui/hud.35', { v1: Math.ceil(G.tower.t), n: G.tower.n }) : tt('ui/hud.15', { v1: Math.ceil(G.tower.t) })) : G.dboss ? tt('ui/hud.24', { v1: Math.ceil(G.dboss.t) }) + (G.dboss.party ? tt('ui/hud.27', { v1: partyCount() }) : '') : G.walk ? walkHud().quest : photoN10() != null ? q + tt('ui/hud.29', { v1: photoN10() }) : G.inf ? (G.boss && !G.boss.dead ? tt('ui/hud.16') : tt('ui/hud.17', { kills: G.inf.kills, v1: huntKills(pd, G.zone), v2: HUNT.star[huntStars(pd, G.zone)] || HUNT.star[4] })) : q);
+  hset('quest', v => HE.quest.textContent = v, G.plaza ? (G.plaza.ok ? tt('ui/hud.12', { v1: Object.keys(G.plaza.others).length + 1 }) : tt('ui/hud.13')) : G.raid && G.raid.sand ? sandHud().quest : G.raid ? tt('ui/hud.14', { v1: Math.ceil(G.raid.t), v2: Math.round(G.raid.dmg).toLocaleString() }) : G.tower ? (G.tower.n ? tt('ui/hud.35', { v1: Math.ceil(G.tower.t), n: G.tower.n }) : tt('ui/hud.15', { v1: Math.ceil(G.tower.t) })) : G.dboss ? tt('ui/hud.24', { v1: Math.ceil(G.dboss.t) }) + (G.dboss.party ? tt('ui/hud.27', { v1: partyCount() }) : '') : G.walk ? walkHud().quest : photoN10() != null ? q + tt('ui/hud.29', { v1: photoN10() }) : G.inf ? (G.boss && !G.boss.dead ? tt('ui/hud.16') : tt('ui/hud.17', { kills: G.inf.kills, v1: huntKills(pd, G.zone), v2: HUNT.star[huntStars(pd, G.zone)] || HUNT.star[4] })) : q);
   const b = G.boss && !G.boss.dead ? G.boss : null;
   hset('bossOn', v => HE.bossBar.hidden = !v, !!b);
   hset('bossDone', v => HE.bossBar.classList.toggle('done', v), !!(b && b.raidDone));
-  if (b) { const rl = rageLeft(b); hset('bossName', v => HE.bossName.textContent = v, b.m.name + (rl < 0 ? '' : rl ? ' · ' + Math.floor(rl / 60) + ':' + String(rl % 60).padStart(2, '0') : ' · ' + tt('play/rage.2'))); hset('bossRage', v => HE.bossBar.classList.toggle('rage', v), rl >= 0 && rl <= 20); hset('bossF', v => HE.bossF.style.width = v + '%', Math.round(Math.max(0, b.hp) / b.maxHp * 1000) / 10); }
+  if (b) { const rl = rageLeft(b); hset('bossName', v => HE.bossName.textContent = v, b.m.name + (rl < 0 ? '' : rl ? ' · ' + Math.floor(rl / 60) + ':' + String(rl % 60).padStart(2, '0') : ' · ' + tt('play/rage.2'))); hset('bossRage', v => HE.bossBar.classList.toggle('rage', v), rl >= 0 && rl <= 20); hset('bossF', v => HE.bossF.style.width = v + '%', Math.round((b.ra != null ? sandBar() : Math.max(0, b.hp) / b.maxHp) * 1000) / 10); }
   hset('badge', v => { HE.badge.hidden = !v; HE.badge.textContent = v; }, pd.sp > 0 ? String(pd.sp) : (pd.newItem || pd.newBori ? 'N' : trLeft(pd) > 0 ? '!' : ''));
   hset('bori', v => HE.boriHud.hidden = !v, !!pd.boriJoined && !G.pvp && !!G.bori); // 5장(어린 시절)엔 보리 없음
   const gn = gritN(pd), bt = (gn ? [tt('ui/hud.28', { n: gn })] : []).concat(Object.values(P.buffs || {}).filter(b => !b.hide).map(b => tt('ui/hud.18', { name: b.name, v1: Math.ceil(b.t) }))).join(' · ');
