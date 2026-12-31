@@ -65,7 +65,7 @@ test('10장 마지막 보스: 망한 사진을 주우면 1~9장 보스가 도와
   // 깨면 다른 장처럼 「10장 끝!」 (12/24 사용자: 마무리 느낌은 빼기 — 앨범·로비 액자·대단원 없음)
   await page.evaluate(() => { window.update = __upd; chFinish(10); });
   await page.waitForFunction(() => G.state === 'cut', null, { timeout: 5000 }); await page.waitForTimeout(700); await page.click('#skip');
-  await expect(page.locator('#endScr h1')).toHaveText('10장 끝!', { timeout: 5000 }); await expect(page.locator('#endScr h2')).toContainText('이번엔 셋이서'); await expect(page.locator('#endStats')).toContainText('다음 나들이에서 계속');
+  await expect(page.locator('#endScr h1')).toHaveText('10장 끝!', { timeout: 5000 }); await expect(page.locator('#endScr h2')).toContainText('이번엔 셋이서'); await expect(page.locator('#endStats')).toContainText('11장 「모자 열 개」에서 계속');
   expect(await page.evaluate(() => { toast('알림 하나'); const h = document.querySelector('#endScr h1').getBoundingClientRect(); return [...document.querySelectorAll('#toasts .toast')].every(t => t.getBoundingClientRect().top > h.bottom); })).toBe(true); // 업적 알림이 제목을 안 가림 await expect(page.locator('#eDg')).toBeVisible();
   await page.screenshot({ path: 'test-results/shots/ch10-end.png' });
   await page.click('#eTitle'); await expect(page.locator('#title')).toBeVisible(); await page.waitForTimeout(500); await page.screenshot({ path: 'test-results/shots/ch10-lobby.png' });

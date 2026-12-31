@@ -532,14 +532,14 @@ test('보스 타워: 1층 도전 → 보스 처치 → 돌파 기록·보상, 2�
   await expect(page.locator('#tTower')).toContainText('최고 1층');
 });
 
-test('보스 타워: 1장부터 10장까지 스테이지 보스가 차례로 · 끼이거나 멈추지 않음 · 10장 거울 보스는 타워에서 이야기 없이 변신', async ({ page }) => {
+test('보스 타워: 1장부터 마지막 장까지 스테이지 보스가 차례로 · 끼이거나 멈추지 않음 · 10장 거울 보스는 타워에서 이야기 없이 변신', async ({ page }) => {
   test.setTimeout(90000); const err = []; page.on('pageerror', e => err.push(String(e)));
   await withSave(page, URL_MAIN, { lv: 50, cleared: 1, boriJoined: true, ch10: { zone: 37, cleared: 0 }, tower: { best: 12 } });
   await tap(page, '#tTower'); await expect(page.locator('#towerBody .twboss')).toContainText('4장 보스'); await page.screenshot({ path: 'test-results/shots/tower-ch4.png' });
   const r = await page.evaluate(() => { window.requestAnimationFrame = () => 0; document.querySelector('#tower').hidden = true; const bad = [];
     for (let f = 1; f <= ZONES.length; f++) { startTower(f); const e = G.boss; if (e.type !== ZONES[f - 1].boss || G.zone !== f - 1) bad.push(f + ' ' + e.type); if (G.world.solids.some(s => solidNear(s, e.x, e.y, 4))) bad.push(f + ' 끼임');
       e.hp = e.maxHp = 1e12; for (let i = 0; i < 60 * 12; i++) { G.P.inv = 9; G.P.hp = G.st.hp; update(1 / 60); if (G.state !== 'play') { bad.push(f + ' ' + G.state); G.state = 'play'; } } if (!(e.x > 0 && e.x < G.world.W && e.y > 0 && e.y < G.world.H)) bad.push(f + ' 밖'); }
-    startTower(ZONES.length); const e = G.boss; for (let i = 0; i < 120; i++) update(1 / 60); e.hp = e.maxHp * 0.4; for (let i = 0; i < 30; i++) { G.P.inv = 9; update(1 / 60); } return { bad, st: G.state, form: e.form10, seen: !!(G.pd.ch10.seen && G.pd.ch10.seen.fake) }; });
+    startTower(CH_Z0[10] + 4); const e = G.boss; for (let i = 0; i < 120; i++) update(1 / 60); e.hp = e.maxHp * 0.4; for (let i = 0; i < 30; i++) { G.P.inv = 9; update(1 / 60); } return { bad, st: G.state, form: e.form10, seen: !!(G.pd.ch10.seen && G.pd.ch10.seen.fake) }; });
   expect(r).toEqual({ bad: [], st: 'play', form: 1, seen: false }); expect(err).toEqual([]);
 });
 

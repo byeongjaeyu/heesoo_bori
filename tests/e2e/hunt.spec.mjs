@@ -6,7 +6,7 @@ const SAVE = { lv: 50, aw: 40, cleared: 3, zone: 2, boriJoined: true, gold: 1000
 test('고르는 창: 장·스테이지·세기 · 잠긴 곳 · 여백 · 가로로 안 넘침', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await withSave(page, URL_MAIN, SAVE); await tap(page, '#tInf'); await expect(page.locator('#hunt')).toBeVisible();
   await expect(page.locator('.hch.on')).toHaveText('2장'); await expect(page.locator('.hz')).toHaveCount(4); await expect(page.locator('.hz.lock')).toHaveCount(2); await expect(page.locator('.hz.lock').first()).toContainText('STAGE 7을 깨면'); // 2장은 STAGE 5·6 만 깸
-  await expect(page.locator('.hgift')).toContainText('낚시터 개근 아이스박스'); await expect(page.locator('.hch:disabled')).toHaveCount(8); await expect(page.locator('.hmd')).toHaveCount(4);
+  await expect(page.locator('.hgift')).toContainText('낚시터 개근 아이스박스'); await expect(page.locator('.hch:disabled')).toHaveCount(9); await expect(page.locator('.hmd')).toHaveCount(4);
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.hz:not(.lock) .hzp')].every(e => /** @type {HTMLElement} */ (e).style.backgroundImage.includes('data:image')))).toBe(true); // 맵 그림
   const g = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), p = r('#hunt .panel'), h = r('#hunt .mhead'), c = r('.hchs'), z = r('.hz'), b = document.querySelector('#huntBody'); return [c.top - h.bottom, z.left - p.left, p.right - z.right, b.scrollWidth - b.clientWidth, [...document.querySelectorAll('.hz')].every(e => e.scrollWidth <= e.clientWidth + 1)]; });
   expect(g[0]).toBeGreaterThanOrEqual(8); expect(g[1]).toBeGreaterThanOrEqual(10); expect(g[2]).toBeGreaterThanOrEqual(10); expect(g[3]).toBeLessThanOrEqual(1); expect(g[4]).toBe(true);
