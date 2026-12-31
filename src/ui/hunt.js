@@ -59,7 +59,7 @@ function huntRender() {
 }
 /** 열기. c = 처음 보여 줄 장 (없으면 마지막으로 간 곳) */
 export function huntWin(c = 0) {
-  const pd = huntPd(); if (!pd) return; HW.c = c && chOpen(pd, c) ? c : zoneCh(huntLast(pd)); HW.m = (pd.hunt || {}).m || 'mid'; huntRender(); $('#hunt').hidden = false; $('#huntBody').scrollTop = 0;
+  const pd = huntPd(); if (!pd) return; HW.c = c && chOpen(pd, c) ? c : zoneCh(huntLast(pd)); HW.m = (pd.hunt || {}).m || 'mid'; $('#hunt').hidden = false; huntRender(); $('#huntBody').scrollTop = 0;
 }
 export function huntBoot() {
   if (FORCE_EASY) return; const w = document.createElement('div'); w.id = 'hunt'; w.className = 'ovl'; w.hidden = true;

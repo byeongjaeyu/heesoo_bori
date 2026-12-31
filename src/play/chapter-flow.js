@@ -35,7 +35,7 @@ export function chapterPickHtml(pd) {
 export function chapterDd(open) {
   const l = $('#tChList'), b = $('#tChSel'); if (!l || !b) return;
   const on = open === undefined ? l.hidden : open; l.hidden = !on; b.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
-  if (on) { const cur = l.querySelector('.tch.on'); if (cur) cur.scrollIntoView({ block: 'nearest' }); }
+  if (on) { const cur = l.querySelector('.tch.on'); if (cur) cur.scrollIntoView({ block: 'nearest' }); const nw = l.querySelector('.tch em'); if (nw) nw.closest('.tch').scrollIntoView({ block: 'nearest' }); }
 }
 let CH_DD_BOOT = false;
 /** 드롭다운 바깥을 누르면 닫힘 (한 번만 등록) */
