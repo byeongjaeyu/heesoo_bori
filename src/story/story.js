@@ -12,7 +12,7 @@ import { CHAPTERS } from '../core/chapter.js';
 import { HAN_PAL, WED_PAL, husTuxSpr } from '../chapters/ch4.js';
 import { G } from '../core/state.js';
 import { CUTK, FONT, cutScale, drawBoriAt, drawEscape, drawHeeAt, drawHome, drawHusRod, drawPark, drawStars, fr, husSpr, ispr, pc, pxLine, setCUTK, shadow, txt } from '../draw/render.js';
-import { DLG, dialog, dlgAuto } from '../ui/dialog.js';
+import { DLG, dialog, dlgAuto, dlgOpts } from '../ui/dialog.js';
 import { showHUD } from '../ui/hud.js';
 import { drawLobbyPair } from '../ui/lobbyact.js';
 import { sceneryBack } from '../draw/scenery.js';
@@ -20,26 +20,31 @@ import { cutProps, noteCard } from '../draw/cutprop.js';
 import { e2DrawActors, e2DrawLake } from '../minigame/ep2story.js';
 import { tt } from '../sys/i18n.js';
 
-export const CUT = { steps: null, i: -1, t: 0, st: null, A: {}, scene: 'park', linesDone: true, started: false, onEnd: null, light: 0, autoT: 0, base: '#2b1b24' };
-export function playCut(steps, onEnd) {
+export const CUT = { steps: null, i: -1, t: 0, st: null, A: {}, scene: 'park', linesDone: true, started: false, onEnd: null, light: 0, autoT: 0, base: '#2b1b24', /** 직접 하는 장면(탐문·보리의 기억·수첩, 11장부터) */ play: /** @type {any} */ (null), hold: false, replay: false };
+/** o.hold 처음 보는 긴 이야기(자동사냥이어도 안 넘어감) · o.replay 다시 보기(고른 것을 저장하지 않음) */
+export function playCut(steps, onEnd, o) {
+  CUT.hold = !!(o && o.hold); CUT.replay = !!(o && o.replay);
   G.state = 'cut'; CUT.steps = steps; CUT.i = -1; CUT.onEnd = onEnd; CUT.A = {}; CUT.light = 0; CUT.scene = 'park';
   showHUD(false); $('#skip').hidden = false; nextStep();
 }
 function nextStep() {
   CUT.i++; const st = CUT.steps && CUT.steps[CUT.i];
   if (!st) { endCut(); return; }
+  if (CUT.play) { const p = CUT.play; CUT.play = null; if (p.end) p.end(); }
+  if ((st.play && IS_V2) || (st.when && !st.when())) { nextStep(); return; } // V2 는 자기 컷신 화면이라 직접 하는 장면은 건너뜀
   CUT.st = st; CUT.t = 0; CUT.linesDone = !st.lines; CUT.started = false;
   if (st.scene) CUT.scene = st.scene; if (st.init) st.init(CUT.A); if (st.bgm) playBgm(st.bgm);
+  if (st.play) CUT.play = st.play();
 }
 export function endCut() {
-  if (!CUT.steps) return;
-  $('#skip').hidden = true; $('#dlg').hidden = true; DLG.cur = null; DLG.q = []; DLG.cb = null; $('#mission').hidden = true;
+  if (!CUT.steps) return; if (CUT.play) { const p = CUT.play; CUT.play = null; if (p.end) p.end(); } CUT.hold = false;
+  $('#skip').hidden = true; $('#dlg').hidden = true; DLG.cur = null; DLG.hold = false; dlgOpts(null); DLG.q = []; DLG.cb = null; $('#mission').hidden = true;
   const cb = CUT.onEnd; CUT.onEnd = null; CUT.steps = null; CUT.st = null; if (cb) cb();
 }
 export function updateCut(dt) {
-  const st = CUT.st; if (!st) return; CUT.t += dt;
+  const st = CUT.st; if (!st) return; CUT.t += dt; if (CUT.play) { if (CUT.play.tick(dt) && CUT.play) nextStep(); dlgAuto(dt); return; }
   if (st.update) st.update(CUT.A, dt, CUT.t);
-  if (st.lines && !CUT.started && CUT.t >= (st.delay || 0)) { CUT.started = true; dialog(st.lines, () => { CUT.linesDone = true; }); }
+  if (st.lines && !CUT.started && CUT.t >= (st.delay || 0)) { CUT.started = true; dialog(st.lines, () => { CUT.linesDone = true; }, CUT.hold); }
   dlgAuto(dt);
   if (CUT.light > 0) CUT.light -= dt * 2.5;
   if (CUT.steps && CUT.linesDone && CUT.t >= (st.dur || 0)) nextStep();
@@ -72,6 +77,7 @@ export function renderCut() {
   const A = CUT.A; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   const CS = cutScale(), SW = cv.width / CS, SH = cv.height / CS; ctx.fillStyle = CUT.base; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(CS, 0, 0, CS, 0, 0); // 바탕부터 칠함: 장면이 덜 칠한 자리로 원래 있던 광장·필드가 비치지 않게 (12/23)
   const mid = Math.round(SW / 2), gy = Math.round(SH * 0.56), T = G.time; setCUTK(clamp(SW / 220, 0.6, 1));
+  if (CUT.play && CUT.play.draw) { CUT.play.draw(SW, SH, gy, T, CS); ctx.setTransform(1, 0, 0, 1, 0, 0); return; }
   if (CUT.scene === 'park') drawPark(SW, SH, mid, gy, A.dark || 0, false, T);
   else if (CUT.scene === 'gate') { drawPark(SW, SH, mid, gy, 1, true, T); txt(tt('story/story.1'), mid + 36 * CUTK, gy + 6 - 54 + 5, 6, '#e8414f', '#ffffff'); }
   else if (CUT.scene === 'home') drawHome(SW, SH, mid, gy, T, A);

@@ -5,7 +5,7 @@ import { RULES } from './rules.js';
 import { ITEMS, SKILLS, SLOTS, defOf } from './data.js';
 import { G } from './state.js';
 import { healK } from './duel.js';
-import { boriNow } from './chapter.js';
+import { boriNow, chClr } from './chapter.js';
 import { BORI_FORM } from './bori.js';
 import { addItem, ownsDef } from './items.js';
 import { ENH_FX } from './enhance.js';
@@ -135,6 +135,10 @@ export const JOB_FORM = {
   }
 };
 /** 지금 이 스킬이 직업 스킬이면 그 정의, 아니면 null (직업 없음·광장 = 공용. PvP 는 12/22부터 직업 스킬) */
+/** 3차 스킬: 그 장을 1번 깨면 그 자리 기술 뒤에 큰 한 방이 더 나감 (동작 play/third.js). 11장 스매싱 자리 → 12장부터 하나씩 */
+export const JOB3 = { smash: { ch: 11,
+  dev: { name: tt('core/job.210'), ex: tt('core/job.211') }, career: { name: tt('core/job.212'), ex: tt('core/job.213') }, cheer: { name: tt('core/job.214'), ex: tt('core/job.215') }, bride: { name: tt('core/job.216'), ex: tt('core/job.217') }, fish: { name: tt('core/job.218'), ex: tt('core/job.219') }, mind: { name: tt('core/job.220'), ex: tt('core/job.221') } } };
+export const sk3Open = (pd, id) => !!JOB3[id] && !!jobOf(pd) && chClr(pd, JOB3[id].ch) >= 1;
 export const jobForm = (pd, id) => { if (boriNow()) return BORI_FORM[id] || null; const j = G.plaza ? null : jobOf(pd); return (j && JOB_FORM[j][id]) || null; };
 /** 스킬 쿨타임 바탕 값 (배수 없이): 직업 스킬이면 JOB_CD, 아니면 공용 */
 export function skCdBase(pd, id, lv) { const F = jobForm(pd, id), v = F && !F.bori ? JOB_CD[id] : 0; return !v ? SKILLS[id].cd(lv) : Array.isArray(v) ? v[Math.max(0, lv - 1)] : v; }

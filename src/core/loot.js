@@ -1,7 +1,7 @@
 // ===================== 장비가 나오는 곳 (12/25 템 개편) — 드롭 표 하나로 게임 드롭과 「나오는 곳」 화면이 같이 씀 =====================
 // 사냥(몬스터): 등급은 DROP_RATE 로 굴리고, 무엇이 나오는지는 「지금 장」이 정함
 //   일반·희귀·영웅 = 1장 장비 (3장부터는 도감에 없는 것만, 다 모았으면 강화석으로) · 전설 = 1장 전설 + (2장부터) 바다낚시 세트
-//   신화 = 1·2장은 월급날 세트, 3장부터는 그 장 세트 · 초월 = 하늘 세트 (1~3장 오로라 · 4~6장 별똥별 · 7~10장 불꽃놀이, 앞 세트도 조금 섞임)
+//   신화 = 1·2장은 월급날 세트, 3장부터는 그 장 세트 · 초월 = 하늘 세트 (1~3장 오로라 · 4~6장 별똥별 · 7장부터 불꽃놀이, 앞 세트도 조금 섞임)
 // 스테이지 보스: 정해진 장비(MONS[보스].drops)는 1·2장이면 잡을 때마다 확정, 3장부터 신화는 처음 잡을 때만 확정이고 그다음부턴 BOSS_MYTH 확률 (rollBossGear) + 정해진 초월 하나를 낮은 확률(SKY_P)로 (BOSS_SKY)
 // 사냥터(core/hunt.js): 그 장 표에서 신화까지만 + 이 스테이지 부위가 잘 나옴 + 장마다 하나뿐인 사은품 (rollHunt)
 // 보스 던전: 던전 세트(전설·신화) + 불멸 부부 세트 — 확률은 dgN.js drop, 굴리기는 play/dboss.js
@@ -15,19 +15,22 @@ import { HUNT, huntFocus, huntGift, huntStars } from './hunt.js';
 import { tt } from '../sys/i18n.js';
 
 /** 초월 하늘 세트: 장 묶음마다 하나 */
-export const SKYSET = [{ k: 'aurora', from: 1, to: 3 }, { k: 'star', from: 4, to: 6 }, { k: 'fire', from: 7, to: 10 }];
+export const SKYSET = [{ k: 'aurora', from: 1, to: 3 }, { k: 'star', from: 4, to: 6 }, { k: 'fire', from: 7, to: 11 }];
 export const skyOf = c => SKYSET.find(s => c >= s.from && c <= s.to) || SKYSET[SKYSET.length - 1];
 /** 스테이지 보스마다 정해진 초월 조각 (스테이지 번호 순서). 무기는 묶음마다 마지막 보스 */
 export const BOSS_SKY = [
   'cap_tiara', 'lens_aurora', 'b_royal', 'aurorabag', 'aurorapad', 'toy_carp', 'wingshoes', 'glove_aurora', 'cap_tiara', 'aurorapad', 'glove_aurora', 'starstick',
   'star_glove', 'star_coat', 'star_shoes', 'star_lens', 'star_cap', 'star_toy', 'star_bori', 'star_bag', 'star_bag', 'star_cap', 'star_lens', 'star_coat', 'star_net',
-  'fire_bag', 'fire_glove', 'fire_dress', 'fire_boots', 'fire_bag', 'fire_glove', 'fire_pin', 'fire_toy', 'fire_bori', 'fire_pin', 'fire_lens', 'fire_toy', 'fire_lens', 'fire_dress', 'fire_boots', 'fire_stick'];
+  'fire_bag', 'fire_glove', 'fire_dress', 'fire_boots', 'fire_bag', 'fire_glove', 'fire_pin', 'fire_toy', 'fire_bori', 'fire_pin', 'fire_lens', 'fire_toy', 'fire_lens', 'fire_dress', 'fire_boots', 'fire_stick',
+  'fire_glove', 'fire_dress', 'fire_bag', 'fire_stick'];
 /** 스테이지 보스가 초월을 줄 확률: 보통 0.1% · 장 마지막 보스 0.2% (회차·드롭 보너스가 곱해짐). 12/28 신화를 줄이면서 같이 — 예전 2%·4% 는 한 시간에 보스를 30~140마리 잡아서 초월이 서너 개씩 나왔고, 그대로 두면 신화보다 흔해짐 */
 export const SKY_P = { boss: 0.001, last: 0.002 };
 /** 사냥 초월에서 앞 묶음 세트가 섞이는 비율 */
 const SKY_PREV = 0.3;
 
-const eqSet = k => EQ_SETS.find(s => s.k === k), chSetOf = c => EQ_SETS.find(s => s.ch === c);
+/** 장 신화 세트가 있는 마지막 장 */
+export const MYTH_TOP = 10;
+const eqSet = k => EQ_SETS.find(s => s.k === k), chSetOf = c => EQ_SETS.find(s => s.ch === c) || EQ_SETS.find(s => s.ch === MYTH_TOP); // 11장부터 새 신화 세트가 없음 → 10장 「사진 백 장」
 const BASE = {};
 /** 1장 장비 (보스 전용·직업·이야기 장비 빼고) */
 const baseIds = r => BASE[r] || (BASE[r] = Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.rar === r && it.tier && !it.bossOnly && !it.job && !it.quest && !it.start; }));

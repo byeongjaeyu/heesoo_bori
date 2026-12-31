@@ -35,7 +35,7 @@ import { dbossUpdate } from './dboss.js';
 export function updateProjs(dt) {
   const P = G.P;
   for (const p of G.projs) {
-    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.rot += dt * 8;
+    if (p.enemy && G.world.wind) { p.vx += Math.cos(G.world.wind.a) * G.world.wind.k * 46 * dt; p.vy += Math.sin(G.world.wind.a) * G.world.wind.k * 46 * dt; } p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.rot += dt * 8;
     if (p.x < 0 || p.x > G.world.W || p.y < 0 || p.y > G.world.H) p.life = 0; { const b = G.world.box; if (b && (p.x < b.x0 - 8 || p.x > b.x1 + 8 || p.y < b.y0 - 26 || p.y > b.y1 + 4)) p.life = 0; } // PvP 링 밖
     if (p.enemy) { if (Math.hypot(P.x - p.x, P.y - 9 - p.y) < p.r + 5) { hurtPlayer(p.dmg, p.pct || p.pmin ? { pct: p.pct, pmin: p.pmin, atk: p.patk, noKb: 1 } : null); p.life = 0; burst(p.x, p.y, p.col || '#fff', 4); } }
     else {

@@ -50,17 +50,20 @@ export function burst(x, y, col, n, spd) { for (let i = 0; i < n; i++) { const a
 export function word(x, y, txt, col, size) { G.fx.push({ k: 'word', x, y, txt, col: col || '#fff', size: size || 1.6, t: 0, dur: 0.7 }); }
 
 // ---------- player ----------
+/** 11장 바람(G.world.wind {a 방향, k 세기 0~1}): 등 뒤에서 불면 빨라지고 맞바람이면 느려짐, 돌담 뒤(world.lee)는 안 붊 */
+export function windSpd(P, x, y) { const w = G.world.wind; if (!w || w.k < 0.05 || (G.world.lee && G.world.lee(P.x, P.y))) return 1; return 1 + (x * Math.cos(w.a) + y * Math.sin(w.a)) * w.k * 0.5; }
 export function updatePlayer(dt) {
   jobTick(dt);
   const P = G.P, st = G.st;
   const [mx, my] = moveVec(); const mag = Math.hypot(mx, my);
   P.moving = mag > 0.18 && P.castT <= 0;
   if (P.moving) {
-    const sp = st.moveSpd * jobSpd() * (boriNow() ? boriSpd() : 1) * (P.atkAnim > 0 ? 0.62 : 1) * clamp(mag, 0.55, 1);
+    const sp = st.moveSpd * jobSpd() * (boriNow() ? boriSpd() : 1) * (P.atkAnim > 0 ? 0.62 : 1) * clamp(mag, 0.55, 1) * windSpd(P, mx / mag, my / mag);
     P.x += mx / mag * sp * dt; P.y += my / mag * sp * dt;
     if (P.atkAnim <= 0) { P.fx = mx / mag; P.fy = my / mag; P.dir = dirOf(P.fx, P.fy); }
     P.walkT += dt; P.idleT = 0;
   } else P.idleT += dt;
+  { const w = G.world.wind; if (w && w.k > 0.05 && !(G.world.lee && G.world.lee(P.x, P.y))) { P.x += Math.cos(w.a) * w.k * 16 * dt; P.y += Math.sin(w.a) * w.k * 16 * dt; } } // 11장 바람에 조금씩 밀림
   if (P.kbx || P.kby) { P.x += P.kbx * dt; P.y += P.kby * dt; const k = Math.pow(0.002, dt); P.kbx *= k; P.kby *= k; if (Math.abs(P.kbx) + Math.abs(P.kby) < 2) P.kbx = P.kby = 0; }
   if (!P.zoomB) collide(P, 5); // 보리 우다다 중엔 소품에 안 걸림
   P.atkCd -= dt; P.atkAnim -= dt; P.inv -= dt; P.flash -= dt; P.castT -= dt; P.eatCd -= dt; if (P.cone9 > 0) P.cone9 -= dt;

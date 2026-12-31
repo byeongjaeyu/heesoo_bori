@@ -8,7 +8,7 @@ import { choice, clamp, rand, wpick } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
 import { INP } from '../sys/input.js';
 import { MONS, SKILL_EVO, SKILL_EVO2, SKILLS, ZONES } from '../core/data.js';
-import { jobForm } from '../core/job.js';
+import { JOB3, jobForm, jobOf, sk3Open } from '../core/job.js';
 import { CH1_N, CHAPTERS, boriNow, chBgm, chCleared, isChLast, kidNow, setCurZone, skEvo2Open, skEvoOpen, zoneCh, zoneNoBori } from '../core/chapter.js';
 import { boriEnter, boriHello } from './borimode.js';
 import { chFinish, chStageStory } from './chapter-flow.js';
@@ -108,7 +108,7 @@ export function startZone(i) {
   G.state = 'play'; playBgm(chBgm(G.zone)); showHUD(true); saveGame();
   { const L = loopLv(), RL = chCleared(G.pd, i); banner(RL ? tt('play/zone.13', { v1: RL + 1, sub: ZONES[i].sub }) : ZONES[i].sub, ZONES[i].name, 'stage'); if (L && i === 0) setTimeout(() => { if (G.state === 'play' && !G.pvp) loopIntro(L); }, 1700); }
   if (CHD.onZone) { CHD.onZone(G.pd, i); calcStats(); } // 장별 입장 처리 (5장: STAGE 3 에서 나무자재 → 나무칼)
-  { const st = (zoneCh(i) > 1 || thru1) && chStageStory(i); if (st) { saveGame(); playCut(st, () => { G.state = 'play'; showHUD(true); playBgm(chBgm(G.zone)); boriHello(); }); } else setTimeout(() => { if (G.state === 'play') boriHello(); }, 2600); }
+  { const st = (zoneCh(i) > 1 || thru1) && chStageStory(i); if (st) { saveGame(); playCut(st, () => { G.state = 'play'; showHUD(true); playBgm(chBgm(G.zone)); boriHello(); }, { hold: CHD.slow && !chCleared(G.pd, i) }); } else setTimeout(() => { if (G.state === 'play') boriHello(); }, 2600); }
   if (!G.pd.boriJoined && !zoneNoBori(i)) { if (G.pd.lv >= 3) G.pendingEvent = 'bori'; else setTimeout(() => { if (G.state === 'play' && !G.pd.boriJoined) bubble(G.P, tt('play/zone.14'), 2.6); }, 1800); }
 }
 /** 자동 부활: 몇 초 뒤·몇 분 안에 몇 번 쓰러지면 자동사냥을 멈출지 */
@@ -207,8 +207,9 @@ function husbandSave() {
 /** 장을 깨서 새로 열린 스킬 진화를 한 번 알려 줌 (pd.evoSeen) */
 function evoNotice(pd) {
   const fresh = Object.keys(SKILL_EVO).filter(id => skEvoOpen(pd, id) && !(pd.evoSeen || {})[id]);
-  const fresh2 = Object.keys(SKILL_EVO2).filter(id => skEvo2Open(pd, id) && !(pd.evoSeen || {})[id + '2']); if (!fresh.length && !fresh2.length) return;
+  const fresh2 = Object.keys(SKILL_EVO2).filter(id => skEvo2Open(pd, id) && !(pd.evoSeen || {})[id + '2']); if (!fresh.length && !fresh2.length && !Object.keys(JOB3).some(id => sk3Open(pd, id) && !(pd.evoSeen || {})[id + '3'])) return;
   pd.evoSeen = pd.evoSeen || {}; for (const id of fresh) pd.evoSeen[id] = 1; for (const id of fresh2) pd.evoSeen[id + '2'] = 1;
-  const names = [...fresh.filter(id => !fresh2.includes(id)).map(id => { const F = jobForm(pd, id); return F ? F.name + ' ▲' : SKILLS[id].name + ' → ' + SKILL_EVO[id].name; }), ...fresh2.map(id => SKILL_EVO[id].name + ' → ' + SKILL_EVO2[id].name)]; // 전직했으면 직업 기술 이름으로 (12/23)
+  const fresh3 = Object.keys(JOB3).filter(id => sk3Open(pd, id) && !pd.evoSeen[id + '3']); for (const id of fresh3) pd.evoSeen[id + '3'] = 1;
+  const names = [...fresh3.map(id => tt('play/zone.73') + JOB3[id][jobOf(pd)].name), ...fresh.filter(id => !fresh2.includes(id)).map(id => { const F = jobForm(pd, id); return F ? F.name + ' ▲' : SKILLS[id].name + ' → ' + SKILL_EVO[id].name; }), ...fresh2.map(id => SKILL_EVO[id].name + ' → ' + SKILL_EVO2[id].name)]; // 전직했으면 직업 기술 이름으로 (12/23)
   setTimeout(() => toast(tt('play/zone.54') + names.join(' · ') + tt('play/zone.55'), 'item r5'), 1200);
 }

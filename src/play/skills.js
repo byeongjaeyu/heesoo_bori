@@ -17,6 +17,7 @@ import { tt } from '../sys/i18n.js';
 import { skEvo, skEvoOpen } from '../core/chapter.js';
 import { JF_COL, jobForm } from '../core/job.js';
 import { jobFormCast, jobUltStart, jobUltTick } from './jobform.js';
+import { thirdCast } from './third.js';
 import { boriCast, boriUltStart, boriUltTick } from './borimode.js';
 import { BORI_COL } from '../core/bori.js';
 
@@ -38,7 +39,7 @@ export function trySkill(id) {
   try {
     if (form && form.bori) { if (id === 'menhera') { CAST.menhera(lv); boriUltStart(ev); } else boriCast(id, lv, ev); } // 9장 마지막: 보리 기술 (play/borimode.js)
     else if (form && id === 'menhera') { CAST.menhera(lv); jobUltStart(ev, T); } // 직업 필살기 (12/22, play/jobform.js)
-    else if (form) trCast(T, () => jobFormCast(id, lv, ev, T));
+    else if (form) trCast(T, () => { jobFormCast(id, lv, ev, T); thirdCast(id, lv, ev, T); });
     else (skEvo(G.pd, id) && EVO_CAST[id] ? EVO_CAST[id] : CAST[id])(lv);
   } finally { G.st.atk = keepAtk; }
   if (form && !form.bori) trAfter(T, id, id === 'menhera' ? null : (k, T2) => { const a = G.st.atk; G.st.atk = Math.round(a * (G.st.skillMul || 1) * k); try { jobFormCast(id, lv, ev, T2); } finally { G.st.atk = a; } });

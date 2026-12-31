@@ -84,10 +84,10 @@ describe('4장 (결혼 대작전)', () => {
 });
 
 describe('장 등록부 (src/chapters/chN.js → regChapter)', () => {
-  test('1~10장이 순서대로 등록, 스테이지 번호가 이어짐, 장마다 필요한 게 다 있음', () => {
-    const cs = g.CHAPTERS.filter(Boolean); expect(cs.map(c => c.c)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(cs.map(c => g.CH_Z0[c.c])).toEqual([0, 4, 8, 12, 16, 20, 25, 29, 33, 37]); expect(g.ZONES.length).toBe(41);
-    expect(cs.map(c => g.CH_BASE_L[c.c])).toEqual([0, 9, 20, 24, 28, 32, 36, 40, 44, 48]);
+  test('1~11장이 순서대로 등록, 스테이지 번호가 이어짐, 장마다 필요한 게 다 있음', () => {
+    const cs = g.CHAPTERS.filter(Boolean); expect(cs.map(c => c.c)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(cs.map(c => g.CH_Z0[c.c])).toEqual([0, 4, 8, 12, 16, 20, 25, 29, 33, 37, 41]); expect(g.ZONES.length).toBe(45);
+    expect(cs.map(c => g.CH_BASE_L[c.c])).toEqual([0, 9, 20, 24, 28, 32, 36, 40, 44, 48, 52]);
     for (const ch of cs) {
       ch.zones.forEach((Z, i) => {
         const z = g.CH_Z0[ch.c] + i; expect(g.ZONES[z].name).toBe(Z.name);
@@ -96,7 +96,7 @@ describe('장 등록부 (src/chapters/chN.js → regChapter)', () => {
         for (const [m] of Z.mons) expect(typeof g.AI[g.MONS[m].ai], m).toBe('function');
       });
       expect(Array.isArray(ch.story.prologue[1])).toBe(true); expect(Array.isArray(ch.story.ending[1])).toBe(true);
-      for (const i of Object.keys(ch.story.stages)) { expect(+i).toBeGreaterThan(0); expect(+i).toBeLessThan(ch.zones.length); }
+      for (const i of Object.keys(ch.story.stages)) { expect(+i).toBeGreaterThanOrEqual(0); expect(+i).toBeLessThan(ch.zones.length); }
       if (ch.c > 1) { expect(g.HAIRS.some(h => h.need === 'ch' + ch.c)).toBe(true); if (Object.values(ch.items || {}).some(it => it.bossOnly && !it.quest)) expect(g.BOOK_SETS.some(s => s.ch === ch.c && s.mul > 1)).toBe(true); expect(ch.ach.length).toBeGreaterThan(0); }
     }
   });

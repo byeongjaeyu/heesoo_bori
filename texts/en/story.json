@@ -2,5 +2,20 @@
  "story/replay.1": "<small>Not seen yet</small>",
  "story/replay.2": "<p class=\"ds\" style=\"margin:0 2px 8px\">You can rewatch the <b>{n}</b> stories you've seen so far. Tap the screen to advance dialogue, or skip.</p>",
  "story/story.1": "Exit Sealed",
- "story/story.2": "EXIT"
+ "story/story.2": "EXIT",
+ "story/playscene.1": "Talk to the {name}",
+ "story/playscene.2": "Witnesses of the man with the rod {n}/{m}",
+ "story/playscene.3": "WOOF WOOF!!",
+ "story/playscene.4": "Drag to walk",
+ "story/playscene.5": "Hats lost {n}/9",
+ "story/playscene.6": "Hat number ten",
+ "story/playscene.7": "Hop!",
+ "story/playscene.8": "Drag to chase the hat",
+ "story/playscene.9": "Eyes shut, run right!",
+ "story/playscene.10": "Heesu's Notebook",
+ "story/playscene.11": "What I heard",
+ "story/playscene.12": "What I saw",
+ "story/playscene.13": "Close the notebook",
+ "story/replay.3": "Five things nobody can explain. From Chapter 11, we visit the scenes one by one.",
+ "story/replay.4": "<div class=\"souv\"><b class=\"svt\">Souvenirs Bori Got First <i>{length}/5</i></b><div class=\"svr\">{v1}</div><p>{v2}</p></div>"
 }

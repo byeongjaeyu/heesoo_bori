@@ -1651,3 +1651,37 @@ body:not(.v2):has(#bossBar:not([hidden])) #trChip{display:none} /* 보스 체력
 #sdResB{width:100%;margin-top:10px}#sdResB .btn small{display:block;color:inherit;font-weight:normal;letter-spacing:0}#sdResS p{text-align:center}
 @media (min-width:900px){body.inSand:not(.v2) #quest{top:calc(var(--sat) + 8px)}body.inSand:not(.v2) #bossBar{top:calc(var(--sat) + 32px)}} /* PC: 오빠 얼굴을 가리지 않게 위로 */
 @media (max-height:500px){.sdres .sdpic{height:46px}.sdres{gap:2px}#sdResS{gap:3px}#sdResS p{margin:0;line-height:1.3}.sdwin{margin-top:3px;padding:4px 10px}.sdwin img{height:32px}.sdwin b{font-size:15px}.sdwin div{gap:1px}.sdres .rdbig{margin:0;font-size:24px}#sdResB{flex-direction:row;margin-top:4px}#sdResB>*{flex:1;margin:0}}
+
+/* ===== 이야기 속에서 고르기 · 직접 하는 장면 (11장부터, 12/31) ===== */
+#dlgOpts{display:flex;flex-direction:column;gap:8px;margin-top:10px;pointer-events:auto}
+#dlgOpts .btn{width:100%;white-space:normal;text-align:left;font-size:14px;line-height:1.35;padding:10px 12px;background:#fff6d8}
+#dlgOpts .btn::before{content:'▸ ';color:var(--pink)}
+#dlgOpts .btn:active{background:#ffe08a}
+#scUi{position:fixed;inset:0;z-index:40;pointer-events:none}
+#scUi .scn{position:absolute;left:12px;top:calc(12px + var(--sat));background:rgba(43,27,36,.82);color:#fff;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:bold;max-width:calc(100% - 130px)}
+#scUi .scn[hidden],#scUi .scb[hidden]{display:none}
+#scUi .scb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% - var(--vh,100vh) + 92px + var(--sab));width:max-content;font-size:15px;padding:11px 20px;pointer-events:auto;max-width:calc(100% - 24px);white-space:normal}
+#nb11{position:fixed;inset:0;z-index:70;background:rgba(43,27,36,.62);display:flex;align-items:center;justify-content:center;padding:calc(10px + var(--sat)) 10px calc(10px + var(--sab))}
+.nbp{width:min(430px,100%);max-height:100%;overflow:auto;background:#fffbe6;border:3px solid var(--ink);border-radius:14px;padding:0 12px 14px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.nbh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#ffc3da;margin:0 -12px 12px;padding:9px 12px;border-bottom:3px solid var(--ink)}
+.nbh b{font-size:16px}
+.nbt,.nbg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
+.nbt{margin-bottom:7px}.nbt b{font-size:12px;color:#a8486a;text-align:center}
+.nbg>div{display:grid;grid-auto-rows:1fr;gap:9px;min-width:0}
+.nbc{font-family:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:9px;padding:9px 8px;font-size:12.5px;line-height:1.35;min-height:60px;text-align:left;position:relative;cursor:pointer}
+.nbg>div+div .nbc{background:#eef6ff;text-align:center}
+.nbc.on{outline:3px solid var(--pink);background:#ffe9f1 !important}
+.nbc.ok{background:#e8f7dc !important;color:#5a7a4a;cursor:default}
+.nbc.ok::after{content:'🐾';position:absolute;right:5px;bottom:2px;font-size:14px}
+.nbs{display:flex;gap:9px;align-items:center;margin-top:12px;min-height:56px}
+.nbs img{width:46px;height:50px;flex:none;image-rendering:pixelated;border:2px solid var(--ink);border-radius:10px;background:#ffe9f1}
+.nbs p{margin:0;font-size:13px;line-height:1.45}
+.nbe{width:100%;margin-top:12px}.nbe[hidden]{display:none}
+#dlg:has(#dlgOpts) .next{display:none}
+/* 기념품 진열장 (이야기 탭 맨 위, 11장부터) */
+.souv{border:2px solid #e8c0d4;border-radius:12px;background:#fff;padding:11px 10px 12px;margin:0 0 14px}
+.svt{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:9px}.svt i{font-style:normal;color:#d8508a}
+.svr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;border-bottom:5px solid #c98a5a;padding-bottom:4px}
+.svr span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.svr img{width:46px;height:46px;image-rendering:pixelated}
+.svr small{font-size:10.5px;color:#a08090;text-align:center;line-height:1.2}.svr .on small{color:#4a2a3a;font-weight:bold}
+.souv p{margin:9px 2px 0;font-size:12px;line-height:1.5;color:#6a4a5a}

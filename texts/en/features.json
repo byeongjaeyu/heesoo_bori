@@ -1037,8 +1037,8 @@
  "features/teaser.2": "Oppa Discipline",
  "features/teaser.3": "Guild battles open Monday, January 4 at midnight (KST).<br>Whack the punching-bag Oppa and add up points with your guild.",
  "features/teaser.4": "The top 3 guilds get stronger all week. Members only, so join a guild now!",
- "features/teaser.5": "Chapter 11 and beyond",
- "features/teaser.6": "It gets really hard from Chapter 11",
+ "features/teaser.5": "From Chapter 12",
+ "features/teaser.6": "Chapter 12 and beyond get even harder",
  "features/teaser.7": "Ch. {v}",
  "features/teaser.8": "Expected power needed",
  "features/teaser.9": "Your power now <b>{v}</b>",
@@ -1060,5 +1060,16 @@
  "features/notes.354": "Top 3 guilds get a week-long buff",
  "features/notes.355": "Up to +5% ATK and HP, up to +10% gold and XP. Rankings are settled every Monday at midnight (KST)",
  "features/notes.356": "Discipline grades",
- "features/notes.357": "From 19 kyu to 9 dan. The better a single round, the higher your grade, and every step gives Enhance Stones"
+ "features/notes.357": "From 19 kyu to 9 dan. The better a single round, the higher your grade, and every step gives Enhance Stones",
+ "features/notes.358": "Dec 31",
+ "features/notes.359": "Chapter 11, “Ten Hats”, is open",
+ "features/notes.360": "Five mystery souvenirs turned up in Bori's treasure stash. First stop: Jeju Island! (Clear Chapter 10 to enter · suggested power 1M)",
+ "features/notes.361": "Stories three to four times longer",
+ "features/notes.362": "Walk the market and ask around, chase hats as Bori, and match clues in the notebook. Scenes change with your choices.",
+ "features/notes.363": "4 stages · 4 new bosses",
+ "features/notes.364": "Follow the navi's arrows, escape the tangerine box cage, stare down stone grandfathers, and hide behind the walls.",
+ "features/notes.365": "Tier 3 skills",
+ "features/notes.366": "Clear Chapter 11 and every job's first skill gets one more big finishing hit.",
+ "features/notes.367": "Souvenir shelf · Tangerine Orange hair",
+ "features/notes.368": "Souvenirs appear one by one at the top of the “Story” tab. The tangerine hat gives +3% move speed."
 }

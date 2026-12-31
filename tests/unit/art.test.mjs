@@ -20,7 +20,7 @@ describe('맵 테마', () => {
     for (const k of used) expect(props.has(k), k).toBe(true); for (const k of props) expect(used.includes(k), '안 쓰는 소품 ' + k).toBe(true);
   });
   test('9장까지 빈 맵 없음: 3장부터 모든 스테이지에 바닥 그림이나 소품이 있음', () => {
-    const s = src('draw/deco.js'); for (const z of g.ZONES.slice(8)) if (!['stand', 'select'].includes(z.theme)) expect(new RegExp('^  ' + z.theme + '[(:]', 'm').test(s), z.theme).toBe(true);
+    const s = src('draw/deco.js'); for (const z of g.ZONES.slice(8)) if (!['stand', 'select'].includes(z.theme) && !(g.THEME[z.theme] || {}).bare) expect(new RegExp('^  ' + z.theme + '[(:]', 'm').test(s), z.theme).toBe(true);
   });
 });
 

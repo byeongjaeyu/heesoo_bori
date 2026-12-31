@@ -97,6 +97,12 @@ export const SONGS = {
   }, form: ['A', 'B', ['B', { r: 'waltzB', lead: 'pulse' }], ['C', { lead: 'flute', o: 1 }], ['A', { r: 'waltzB' }], ['B', { r: 'waltzB', lead: 'pulse' }]] }),
   // 10장 에버랜드, 이번엔 셋이서: 1장 노래가 활짝 핀 것
   f10: V({ bpm: 138, u: 2, r: 'drive', lead: 'pulse', tr: 2, parts: MAIN, form: [['A', { r: 'soft', lead: 'bell' }], ['A', { har: 1 }], ['D', { r: 'pop', lead: 'horn' }], ['B', { har: 1 }], ['C', { r: 'bounce', lead: 'box', o: 1 }], ['D', { har: 1 }], ['A', { har: 1, lead: 'brass' }]] }),
+  // 11장 제주 수사: 살금살금 탐정 가락(A) → 바람 부는 언덕(B) → 섬 나들이(C), 새로 만든 노래
+  f11: V({ bpm: 132, u: 2, r: 'bossa', lead: 'flute', parts: {
+    A: { ch: 'Am|Am|Dm|E7|Am|F|B7:8 E7:8|Am', m: 'A4:2 C5 E5 G5:2 F#5 E5|A5:3 G5 E5:2 C5:2|D5:2 F5 A5 C6:2 B5 A5|G#5:3 B5 E5:4|A4:2 C5 E5 G5:2 A5 G5|F5:3 E5 C5:2 A4:2|B4 D#5 F#5 A5 G#5:2 E5:2|A5:2 .:2 A4:2 .:2' },
+    B: { ch: 'F|G|C|Am|F|G|E7|Am', m: 'C6:3 A5 F5:2 A5:2|B5:3 G5 D5:2 G5:2|E6:3 D6 C6:2 G5:2|A5:6 E5 G5|A5:2 C6:2 F6:2 E6 D6|D6:2 B5:2 G5:2 B5:2|E6:3 D6 B5:2 G#5:2|A5:6 .:2' },
+    C: { ch: 'C|F|C|G|Am|F|G|C', m: 'G5 G5 E5 G5 C6:2 G5:2|A5 A5 F5 A5 C6:4|E6 D6 C6 G5 E5:2 G5:2|D6:3 C6 B5:4|C6 B5 A5 E5 A5:2 C6:2|F6:2 E6 D6 C6:2 A5:2|B5 C6 D6 G5 F6:2 D6:2|C6:6 .:2' }
+  }, form: [['A', { r: 'sneak', lead: 'box' }], 'A', ['B', { har: 1 }], ['C', { r: 'pop', lead: 'pulse' }], ['A', { r: 'drive', lead: 'pulse' }], ['B', { r: 'drive', har: 1, lead: 'horn' }]] }),
   // 스테이지 보스 (예전 가락 그대로 + 새 마디)
   boss: V({ bpm: 168, u: 2, r: 'rock', lead: 'pulse', parts: {
     A: { ch: 'Am|F|G|E|Am|F|G|E7', m: 'A4 C5 E5 A5 G5 E5 C5 E5|F4 A4 C5 F5 E5 C5 A4 C5|G4 B4 D5 G5 F5 D5 B4 D5|E5:2 E5:2 G#5:2 B5:2|A5:2 E5:2 C6:2 B5 A5|F5:2 A5:2 C6:2 D6:2|E6:2 D6 C6 B5 G5 B5 D6|E6:4 E6:4' },

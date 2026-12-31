@@ -1,13 +1,14 @@
 // ===================== 다음 업데이트 예고 창 (12/28 사용자 「다음 주부터 고스펙 전용 신규 콘텐츠 예고 팝업 띄워놔」) =====================
 // 로비에서 하루에 하나(기기마다), until 이 지나면 저절로 안 뜸. 업데이트 소식·출석 같은 다른 창이 있으면 닫힌 뒤에.
 // 예고가 여러 개면 돌아가며: 한 번도 안 본 것은 바로, 그다음부터는 오래 안 본 것부터 하루에 하나.
-// 새 예고 = TEASES 에 한 줄(k · until · ok 볼 사람 · body 창 내용) + 글(features/teaser.*). 지금: 11~15장 예상 필요 전투력 · 「오빠 기강잡기」(1월 4일).
+// 새 예고 = TEASES 에 한 줄(k · until · ok 볼 사람 · body 창 내용) + 글(features/teaser.*). 지금: 12~15장 예상 필요 전투력(11장을 깬 사람에게) · 「오빠 기강잡기」(1월 4일).
 import { $ } from '../sys/dom.js';
 import { tt } from '../sys/i18n.js';
 import { sfx } from '../sys/audio.js';
 import { G } from '../core/state.js';
 import { hasSave, loadGame } from '../core/save.js';
 import { CH_POWER } from '../core/diff.js';
+import { CHAPTERS, chClr } from '../core/chapter.js';
 import { todayKey } from '../core/util.js';
 import { mkCanvas, sprBlit } from '../draw/sprite.js';
 import { FONT, boriSpr, heeSet } from '../draw/render.js';
@@ -19,7 +20,7 @@ import { fmtGold } from '../net/rank.js';
 
 /** @type {{ k: string, until: number, ok?: (pd: SaveData) => boolean, body: () => [string, string] }[]} until = 이 뒤로는 저절로 안 뜸, body = [머리글, 창 내용] */
 export const TEASES = [
-  { k: 'ch11', until: new Date('2027-02-01T00:00:00+09:00').getTime(), ok: pd => pd.lv >= 50, body: () => [tt('features/teaser.5'), climbHtml()] },
+  { k: 'ch12', until: new Date('2027-02-15T00:00:00+09:00').getTime(), ok: pd => chClr(pd, 11) >= 1, body: () => [tt('features/teaser.5'), climbHtml()] },
   { k: 'sand', until: sandFrom(), body: () => [tt('features/teaser.1'), `<img class="tspic" src="${teasePic()}" alt=""><h3>${tt('features/teaser.2')}</h3><p>${tt('features/teaser.3')}</p><p class="tsnow">${tt('features/teaser.4')}</p>`] }
 ];
 const KEY = 'hb_tease';
@@ -35,9 +36,11 @@ export function teaseNext(now = Date.now()) {
 
 /** 지금 내 전투력 (로비 카드와 같은 숫자) */
 function myPower() { let p = 0; const keep = G.pd; try { G.pd = loadGame(); p = pvpSnap().power; } catch (e) { } G.pd = keep; G.st = null; return p; }
-/** 11~15장 예상 필요 전투력: 계단 그림 + 장마다 한 줄 */
+/** 아직 안 열린 장들 (12장부터) */
+const NEXT_CH = () => Object.entries(CH_POWER).filter(([c]) => !CHAPTERS[+c]);
+/** 다음 장들 예상 필요 전투력: 계단 그림 + 장마다 한 줄 */
 function climbHtml() {
-  const me = myPower(), rows = Object.entries(CH_POWER).map(([c, v]) => `<li class="${me >= v ? 'on' : ''}"><b>${tt('features/teaser.7', { v: c })}</b><i></i><em>${fmtGold(v)}</em></li>`).join('');
+  const me = myPower(), rows = NEXT_CH().map(([c, v]) => `<li class="${me >= v ? 'on' : ''}"><b>${tt('features/teaser.7', { v: c })}</b><i></i><em>${fmtGold(v)}</em></li>`).join('');
   return `<img class="tspic" src="${climbPic()}" alt=""><h3>${tt('features/teaser.6')}</h3><div class="tspw"><small>${tt('features/teaser.8')}</small><ol>${rows}</ol></div><p>${tt('features/teaser.9', { v: me.toLocaleString() })}</p><p class="tsnow">${tt('features/teaser.10')}</p>`;
 }
 /** 밤하늘로 올라가는 다섯 계단, 맨 아래에서 올려다보는 희수와 보리 */
@@ -48,10 +51,10 @@ function climbPic() {
   for (let i = 0; i < 46; i++) { const x = (i * 71 + (i * i) % 37) % W, y = (i * 29 + (i % 5) * 7) % 62; R(i % 6 ? '#cfc4ff' : '#ffffff', x, y, 1, 1); if (i % 11 === 0) { R('#ffffff', x - 1, y, 3, 1); R('#ffffff', x, y - 1, 1, 3); } }
   // 먼 산
   for (let x = 0; x < W; x++) { const h = 22 + Math.round(8 * Math.sin(x / 17) + 5 * Math.sin(x / 7 + 1)); R('#5b3a80', x, H - 8 - h, 1, h); }
-  // 계단 다섯 개 (11~15)
-  const N = Object.keys(CH_POWER), sx = 62, sw = 23; N.forEach((n, i) => { const x = sx + i * sw, h = 20 + i * 14, y = H - h, w = i === N.length - 1 ? W - x : sw; R('#1b1230', x, y - 1, w, h + 1); R('#8d7bb8', x + 1, y, w - 1, 4); R('#b7a6de', x + 1, y, w - 1, 1); R('#5f4d8c', x + 1, y + 4, w - 1, h - 4); for (let k = 0; k * 9 + 12 < h; k++) R('#4d3d76', x + 1 + (k % 2) * 9, y + 11 + k * 9, w - 1 - (k % 2) * 9, 1); g.font = `bold 9px ${FONT}`; g.textAlign = 'center'; g.fillStyle = '#1b1230'; g.fillText(n, x + sw / 2 + 1.5, y + 15); g.fillStyle = '#ffe08a'; g.fillText(n, x + sw / 2 + 0.5, y + 14); });
+  // 장마다 계단 하나
+  const N = NEXT_CH(), sx = 62, sw = Math.floor(116 / N.length); N.forEach(([n], i) => { const x = sx + i * sw, h = 20 + i * 14, y = H - h, w = i === N.length - 1 ? W - x : sw; R('#1b1230', x, y - 1, w, h + 1); R('#8d7bb8', x + 1, y, w - 1, 4); R('#b7a6de', x + 1, y, w - 1, 1); R('#5f4d8c', x + 1, y + 4, w - 1, h - 4); for (let k = 0; k * 9 + 12 < h; k++) R('#4d3d76', x + 1 + (k % 2) * 9, y + 11 + k * 9, w - 1 - (k % 2) * 9, 1); g.font = `bold 9px ${FONT}`; g.textAlign = 'center'; g.fillStyle = '#1b1230'; g.fillText(n, x + sw / 2 + 1.5, y + 15); g.fillStyle = '#ffe08a'; g.fillText(n, x + sw / 2 + 0.5, y + 14); });
   // 꼭대기의 물음표 상자
-  const tx = sx + 4 * sw + 6, ty = H - 76 - 15; for (let r = 15; r > 5; r -= 3) { g.fillStyle = 'rgba(255,224,138,.12)'; g.beginPath(); g.arc(tx + 8, ty + 7, r, 0, 7); g.fill(); } R('#1b1230', tx - 1, ty - 1, 18, 17); R('#ffc83d', tx, ty, 16, 15); R('#ffe79a', tx, ty, 16, 3); R('#d9952a', tx, ty + 12, 16, 3); g.font = `bold 12px ${FONT}`; g.fillStyle = '#7a3d10'; g.fillText('?', tx + 8, ty + 12);
+  const tx = sx + (N.length - 1) * sw + Math.floor(sw / 2) - 5, ty = H - (20 + (N.length - 1) * 14) - 15; for (let r = 15; r > 5; r -= 3) { g.fillStyle = 'rgba(255,224,138,.12)'; g.beginPath(); g.arc(tx + 8, ty + 7, r, 0, 7); g.fill(); } R('#1b1230', tx - 1, ty - 1, 18, 17); R('#ffc83d', tx, ty, 16, 15); R('#ffe79a', tx, ty, 16, 3); R('#d9952a', tx, ty + 12, 16, 3); g.font = `bold 12px ${FONT}`; g.fillStyle = '#7a3d10'; g.fillText('?', tx + 8, ty + 12);
   // 땅
   R('#2b1d49', 0, H - 8, sx, 8); R('#4a3573', 0, H - 8, sx, 2);
   const h = heeSet().up[0], b = boriSpr('sit'); sprBlit(g, h, 17 - h.W / 2 + 4, H - 4 - h.H, 1); sprBlit(g, b, 44 - b.W / 2, H - 4 - b.H, 1);

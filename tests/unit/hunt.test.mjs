@@ -3,7 +3,7 @@ import { describe, test, expect } from 'vitest';
 import { g, fresh } from './helpers.mjs';
 
 const pd = o => Object.assign(g.newPD(), { lv: 50, boriJoined: true }, o), le = n => g.loopEff(n);
-const all = () => { const p = fresh({ lv: 50, cleared: 5, boriJoined: true }); for (let c = 2; c <= 10; c++) p['ch' + c] = { zone: g.CH_Z0[c], cleared: 1 }; return p; };
+const all = () => { const p = fresh({ lv: 50, cleared: 5, boriJoined: true }); for (let c = 2; c <= 11; c++) p['ch' + c] = { zone: g.CH_Z0[c], cleared: 1 }; return p; };
 const into = (z, p) => { g.G.pd = p; g.G.zone = z; g.G.inf = { zone: z, loop: 30, wave: 1, ramp: false, kills: 0 }; g.calcStats(); };
 
 describe('난이도: 내가 깬 가장 어려운 곳', () => {
@@ -31,9 +31,9 @@ describe('열린 사냥터', () => {
 });
 
 describe('나오는 장비', () => {
-  test('41곳 모두 잘 나오는 신화가 있고, 그 장 세트의 조각 · 장마다 합치면 세트가 다 됨', () => {
-    for (let c = 1; c <= 10; c++) {
-      const S = g.EQ_SETS.find(s => s.ch === (c <= 2 ? 1 : c)), got = new Set();
+  test('45곳 모두 잘 나오는 신화가 있고, 그 장 세트의 조각 · 장마다 합치면 세트가 다 됨', () => {
+    for (let c = 1; c <= 11; c++) {
+      const S = g.EQ_SETS.find(s => s.ch === (c <= 2 ? 1 : Math.min(c, 10))), got = new Set();
       for (const z of g.huntZones(c)) { const F = g.huntFocus(z, 4); expect(F.length, 'z' + z).toBeGreaterThan(0); for (const id of F) { expect(S.ids).toContain(id); got.add(id); } }
       expect([...got].sort(), 'c' + c).toEqual([...S.ids].sort());
     }

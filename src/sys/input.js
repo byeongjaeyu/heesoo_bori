@@ -37,9 +37,9 @@ export function setupTouch() {
   const layer = $('#touch');
   layer.addEventListener('pointerdown', e => {
     audioInit();
-    if (G.state === 'cut' || G.state === 'dialog' || G.state === 'event') { if (!$('#dlg').hidden) dlgTap(); return; }
+    if (G.state === 'cut' || G.state === 'dialog' || G.state === 'event') { if (!$('#dlg').hidden) { dlgTap(); return; } if (G.state !== 'cut' || !G.cutJoy) return; } // cutJoy = 이야기 속에서 직접 걷는 장면 (11장부터)
     if (G.state === 'ep2') { if (!$('#dlg').hidden) { dlgTap(); return; } if (!EP2.useJoy) { e2Ptr('down', e); try { layer.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault(); return; } }
-    else if (G.state !== 'play') return;
+    else if (G.state !== 'play' && G.state !== 'cut') return;
     if (INP.joy.on) return;
     INP.joy.on = true; INP.joy.id = e.pointerId; INP.joy.ox = e.clientX; INP.joy.oy = e.clientY; INP.joy.dx = 0; INP.joy.dy = 0;
     try { layer.setPointerCapture(e.pointerId); } catch (_) { }

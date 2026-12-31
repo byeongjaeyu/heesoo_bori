@@ -1,19 +1,19 @@
 // 이야기 (12/24 사용자: 「1~8장 스토리도 9·10장처럼 · 직접 돌려 보고」)
 import { test, expect, withSave, enterZone, URL_MAIN } from './fixtures.mjs';
 const C = { zone: 0, cleared: 1, intro: 1, seen: {} };
-const ALL = { lv: 50, cleared: 3, boriJoined: true, ch2: C, ch3: C, ch4: C, ch5: C, ch6: C, ch7: C, ch8: C, ch9: C, ch10: C };
+const ALL = { lv: 50, cleared: 3, boriJoined: true, ch2: C, ch3: C, ch4: C, ch5: C, ch6: C, ch7: C, ch8: C, ch9: C, ch10: C, ch11: C };
 
 /** 모든 장·던전 이야기를 처음부터 끝까지 빨리 돌림: 끝까지 가는지 · 글이 대화창을 안 넘는지 · 에러 없는지 */
 async function runAll(page) {
   return page.evaluate(async () => {
     window.requestAnimationFrame = () => 0; saveGame = () => {}; sfx = () => {}; playBgm = () => {}; G.pd = loadGame(); const L = [], out = { n: 0, lines: 0, bad: [], over: [], note: 0 };
-    for (const ch of CHAPTERS) if (ch) { const S = ch.story; L.push([ch.c + '장 프롤로그', S.prologue[1]]); for (const i in S.stages) { L.push([ch.c + '장 ' + i, S.stages[i][1]]); if (S.mid && S.mid[i]) L.push([ch.c + '장 중간', S.mid[i][1]]); } L.push([ch.c + '장 엔딩', S.ending[1]]); }
+    for (const ch of CHAPTERS) if (ch) { const S = ch.story; L.push([ch.c + '장 프롤로그', S.prologue[1]]); for (const i in S.stages) { L.push([ch.c + '장 ' + i, S.stages[i][1]]); if (S.mid && S.mid[i]) for (const m of typeof S.mid[i][0] === 'string' ? [S.mid[i]] : S.mid[i]) L.push([ch.c + '장 중간 ' + m[0], m[1]]); } L.push([ch.c + '장 엔딩', S.ending[1]]); }
     for (const d in DUNGEONS) if (DUNGEONS[d].story) L.push(['던전 ' + d, DUNGEONS[d].story]);
     for (const [name, s] of L) {
       let done = false, g = 0, cur = null; playCut(typeof s === 'function' ? s() : s, () => { done = true; });
-      while (!done && g++ < 5000) { G.time += 0.1; updateCut(0.1); updateDialog(0.1); if (done) break;
+      while (!done && g++ < 5000) { G.time += 0.1; if (CUT.play) { updateCut(0.1); renderCut(); if (CUT.play) CUT.play.tick = () => true; } updateCut(0.1); updateDialog(0.1); if (done) break;
         if (!document.querySelector('#dlg').hidden && DLG.cur && DLG.cur !== cur) { cur = DLG.cur; out.lines++; DLG.shown = cur.text.length; updateDialog(0.01); renderCut(); if (CUT.A.note) out.note++; const b = document.querySelector('#dlgBox') || document.querySelector('#dlg'), r = b.getBoundingClientRect(); if (r.bottom > innerHeight + 1 || r.top < innerHeight * 0.4 || b.scrollHeight > b.clientHeight + 2) out.over.push(name + ' · ' + cur.text.slice(0, 24) + ' ' + [Math.round(r.top), Math.round(r.bottom), b.scrollHeight, b.clientHeight]); }
-        if (cur && g % 3 === 0) { DLG.shown = cur.text.length; dlgTap(); } }
+        if (cur && g % 3 === 0) { DLG.shown = cur.text.length; const o = /** @type {any} */ (document.querySelector('#dlgOpts button')); if (o) o.click(); else dlgTap(); } }
       if (!done) { out.bad.push(name); endCut(); } out.n++;
     }
     return out;

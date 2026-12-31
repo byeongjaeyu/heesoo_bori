@@ -14,7 +14,7 @@ describe('몬스터 카드', () => {
     expect(g.cardSets()).toEqual([...g.chKeys(), 0]); expect(g.cardSets().reduce((a, c) => a + g.cardOfSet(c).length, 0)).toBe(L.length);
   });
   test('다 모으면 공격력 약 2배 · 한 장씩만 모으면 약 +32%', () => {
-    const s = pd(); expect(g.cardAtk(s)).toBe(0); expect(g.cardMax()).toBeGreaterThan(0.9); expect(g.cardMax()).toBeLessThan(1.2);
+    const s = pd(); expect(g.cardAtk(s)).toBe(0); expect(g.cardMax()).toBeGreaterThan(0.9); expect(g.cardMax()).toBeLessThan(1.3);
     for (const o of g.cardList()) g.cardAdd(s, o.id); expect(g.cardAtk(s)).toBeGreaterThan(0.25); expect(g.cardAtk(s)).toBeLessThan(0.4);
     for (const o of g.cardList()) g.cardAdd(s, o.id, 99); expect(g.cardAtk(s)).toBeCloseTo(g.cardMax()); expect(g.cardPool(s)).toEqual([]);
   });

@@ -7,6 +7,7 @@ import { boriSpr, drawHusRod, fr, heeSet, husSpr, mixHex, pRingE, pc, pxLine, sh
 import { bossSpr, drawSpr, inkNow, makeSpr, mkCanvas, monSpr, pEll } from './sprite.js';
 import { drawFolk } from './folk.js';
 import { PHOTO1 } from './cutprop.js';
+import { bladesJeju } from './jeju.js';
 import { tt } from '../sys/i18n.js';
 
 const LK10 = '#2b1b24';
@@ -20,7 +21,9 @@ function dash10(x, y, w, h, t, c1, c2) { const L = Math.round((w + h) * 2), o = 
 export const FAIL10 = ['clown', 'bream', 'cutter', 'parrot', 'clock', 'photo', 'register', 'jeonpan', 'moleking9'];
 
 /** 바닥 (몬스터보다 아래). 그렸으면 true */
+/** 효과 하나가 직접 그리는 함수: f.gd 바닥 · f.fd 위 · f.layer 사람·몬스터 사이(y 순서) — 11장부터 새 효과는 여기 말고 장 파일에서 이걸로 */
 export function draw10Ground(f) {
+  if (f.gd) { f.gd(f); return true; } if (f.fd || f.layer) return true;
   const p = f.t / f.dur;
   switch (f.k) {
     case 'cheese10': { const a = Math.min(1, f.t * 6), n = f.said || 1, c = n > 2 ? '#7cf07c' : '#ffd84a'; ctx.globalAlpha = a; pEll(ctx, f.x, f.y, f.r + 5, Math.round((f.r + 5) * 0.6), 'rgba(255,255,255,0.32)'); pEll(ctx, f.x, f.y, Math.max(1, Math.round(f.r * p)), Math.max(1, Math.round(f.r * 0.6 * p)), n > 2 ? 'rgba(124,240,124,0.4)' : 'rgba(255,216,74,0.4)'); pRingE(f.x, f.y, f.r + 5, (f.r + 5) * 0.6, c);
@@ -43,6 +46,8 @@ function polaroid10(x, y, w, h, rot, inside) { ctx.save(); ctx.translate(Math.ro
 
 /** 공중 효과. 그렸으면 true */
 export function draw10Fx(f) {
+  if (IS_V2 && (f.gd || f.layer)) (f.gd || f.layer)(f); // V2 는 자기 바닥·사람 차례에서 이걸 안 부름 → 여기서 한꺼번에
+  if (f.fd) { f.fd(f); return true; } if (f.gd || f.layer) return true;
   const p = f.t / f.dur;
   switch (f.k) {
     case 'del10': case 'shot10': case 'fail10': case 'mgr10': case 'thumbv': case 'snap10': return true;
@@ -80,6 +85,7 @@ function drawHelp10(f, p) {
 
 /** 탄. 그렸으면 true */
 export function draw10Proj(p) {
+  if (p.pd) { p.pd(p); return true; } // 직접 그리는 탄 (11장부터)
   const x = Math.round(p.x), y = Math.round(p.y);
   switch (p.k) {
     case 'star10': { const a = p.rot || 0; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = LK10; ctx.fillRect(-5, -1.5, 10, 3); ctx.fillRect(-1.5, -5, 3, 10); ctx.fillRect(-3, -3, 6, 6); ctx.fillStyle = p.col || '#ffd84a'; ctx.fillRect(-4, -0.5, 8, 1); ctx.fillRect(-0.5, -4, 1, 8); ctx.fillRect(-2, -2, 4, 4); ctx.fillStyle = '#ffffff'; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); return true; }
@@ -124,7 +130,7 @@ export function drawRodOnly(x, y, T, g) {
   if (g === 'q') txt('?', x + 20, y - 40 + Math.sin(T * 4) * 2, 11, '#ffd84a', LK10);
 }
 /** 필드에서 따라다니는 낚싯대 (그리기 순서 목록에) */
-export function draw10Layer(L) { const f = G.fx.find(q => q.k === 'rod10'); if (!f || !G.P) return; L.push({ y: f.y - 0.5, f: () => { shadow(f.x, f.y, 9); drawRodOnly(f.x, f.y, G.time, f.g); } }); }
+export function draw10Layer(L) { for (const q of G.fx) if (q.layer) L.push({ y: q.y, f: () => q.layer(q) }); for (const [x, y] of G.world.blades || []) L.push({ y: y + 1, f: () => bladesJeju(G.world, x, y) }); const f = G.fx.find(q => q.k === 'rod10'); if (!f || !G.P) return; L.push({ y: f.y - 0.5, f: () => { shadow(f.x, f.y, 9); drawRodOnly(f.x, f.y, G.time, f.g); } }); }
 
 // ---------- 사진 ----------
 const SKYP = { closed: ['#8fd0f4', '#d4f0ff'], peek: ['#8fd0f4', '#d4f0ff'], crowd: ['#8fd0f4', '#d4f0ff'], sock: ['#fbeee0', '#f6e2d0'], horse: ['#a8dcff', '#ffe0ee'], thumb: ['#a8dcff', '#ffe0ee'], backlit: ['#ff8a4a', '#ffe08a'], mirror: ['#4a3a6a', '#6a4a7a'], mirror0: ['#4a3a6a', '#6a4a7a'], mirrorF: ['#4a3a6a', '#6a4a7a'], sky99: ['#1a1440', '#5a3a7a'], p100: ['#1a1440', '#5a3a7a'] };

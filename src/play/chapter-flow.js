@@ -5,6 +5,8 @@ import { $ } from '../sys/dom.js';
 import { sfx } from '../sys/audio.js';
 import { CHAPTERS, CH_Z0, chClr, chKey, chKeys, chOf, chOpen, curZone, setCurZone, zoneCh } from '../core/chapter.js';
 import { G } from '../core/state.js';
+import { CH_POWER } from '../core/diff.js';
+import { fmtGold } from '../net/rank.js';
 import { loadGame, saveGame } from '../core/save.js';
 import { startZone } from './zone.js';
 import { fadeTo, toast } from '../ui/dialog.js';
@@ -25,7 +27,7 @@ export function chapterPickHtml(pd) {
   // 3장부터는 드롭다운(12/5 사용자 「장이 너무 많아져서 희수랑 보리가 가려짐」): 닫힌 버튼 = 지금 장 제목, 누르면 위로 장 목록
   const fresh = c => c > 1 && chOpen(pd, c) && !pd[chKey(c)];
   const row = c => { const def = CHAPTERS[c], open = chOpen(pd, c);
-    return `<button class="tch${cur === c ? ' on' : ''}${open ? '' : ' lock'}" data-ch="${c}" type="button"><span>${def.title}</span>${fresh(c) ? '<em>NEW</em>' : ''}${open ? '' : `<small>Lv${def.lv}</small>`}</button>`; };
+    return `<button class="tch${cur === c ? ' on' : ''}${open ? '' : ' lock'}" data-ch="${c}" type="button"><span>${def.title}</span>${fresh(c) ? '<em>NEW</em>' : ''}${open ? CH_POWER[c] && !chClr(pd, c) ? tt('play/chapter-flow.7', { v1: fmtGold(CH_POWER[c]) }) : '' : `<small>Lv${def.lv}</small>`}</button>`; };
   const newN = shown.filter(c => c !== cur && fresh(c)).length;
   return `<div class="tchap dd"><button class="tchsel" id="tChSel" type="button" aria-haspopup="listbox" aria-expanded="false"><span>${CHAPTERS[cur].title}</span>${newN ? '<em>NEW</em>' : ''}<i></i></button><div class="tchlist" id="tChList" role="listbox" hidden>${shown.map(row).join('')}</div></div>`;
 }
@@ -50,7 +52,7 @@ export function chapterPick(c) {
 export function adventureGo(pd) {
   G.pd = pd; const z = curZone(pd), c = zoneCh(z);
   if (CHAPTERS[c].gate && CHAPTERS[c].gate(pd, z, () => adventureGo(loadGame() || pd))) return; // 장별 입장 조건 (5장: 첫 회차 나무자재)
-  if (c > 1 && !chOf(pd, c).intro) { chOf(pd, c).intro = 1; saveGame(); $('#title').hidden = true; playCut(CHAPTERS[c].story.prologue[1], () => fadeTo(() => startZone(CH_Z0[c]))); return; }
+  if (c > 1 && !chOf(pd, c).intro) { chOf(pd, c).intro = 1; saveGame(); $('#title').hidden = true; playCut(CHAPTERS[c].story.prologue[1], () => fadeTo(() => startZone(CH_Z0[c])), { hold: CHAPTERS[c].slow }); return; }
   $('#title').hidden = true; fadeTo(() => startZone(z));
 }
 /** 스테이지에 처음 들어갈 때 이야기 (스테이지별 한 번, 자동사냥이어도). 본 기록은 스테이지 번호(z)로 저장. 1장은 첫 회차에 문을 지나 들어갈 때만(zone.js startZone) */
@@ -63,7 +65,7 @@ export function chStageStory(z) {
 export function chFinish(c) {
   const P = chOf(G.pd, c), first = !P.cleared, z0 = CH_Z0[c], END = CHAPTERS[c].story.ending[1]; P.cleared++; P.zone = z0; G.pd.chap = c;
   if (G.auto && !first) { saveGame(); fadeTo(() => { showHUD(false); playCut(END, () => fadeTo(() => { G.auto = true; startZone(z0); toast(tt('play/chapter-flow.3', { c, cleared: P.cleared, v1: P.cleared + 1 }), 'lvl'); dbossNudge(); })); }); return; }
-  saveGame(); fadeTo(() => { showHUD(false); playCut(END, () => showEndCh(c)); });
+  saveGame(); fadeTo(() => { showHUD(false); playCut(END, () => showEndCh(c), { hold: first && CHAPTERS[c].slow }); });
 }
 function showEndCh(c) {
   const def = CHAPTERS[c], P = chOf(G.pd, c), z0 = CH_Z0[c]; G.state = 'end'; const s = G.pd.stats; showHUD(false);

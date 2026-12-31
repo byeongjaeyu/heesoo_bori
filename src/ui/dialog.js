@@ -26,20 +26,28 @@ export function banner(sub, main, cls) { const b = $('#banner'); b.hidden = true
 export function fadeTo(cb, label) { const f = $('#fade'); f.textContent = label || ''; f.classList.add('on'); setTimeout(() => { try { cb(); } catch (e) { console.error(e); } setTimeout(() => f.classList.remove('on'), 200); }, 500); }
 
 // ---------- dialog ----------
-export const DLG = { q: [], cur: null, shown: 0, cb: null };
+/** hold = 처음 보는 긴 이야기(11장부터): 자동사냥이어도 저절로 안 넘어감 */
+export const DLG = { q: [], cur: null, shown: 0, cb: null, hold: false };
 /** 자동사냥 중 대사 자동 넘김 (컷신·필드 대사 공통) */
 let DLG_AUTO_T = 0;
-export function dlgAuto(dt) { if (!G.auto || !DLG.cur || $('#dlg').hidden) { DLG_AUTO_T = 0; return; } if (DLG.shown < DLG.cur.text.length) { DLG_AUTO_T = 0; return; } DLG_AUTO_T += dt; if (DLG_AUTO_T > 2.4) { DLG_AUTO_T = 0; dlgTap(); } }
-export function dialog(lines, cb) { DLG.q = lines.slice(); DLG.cb = cb; if (G.state === 'play') G.state = 'dialog'; INP.atk = false; nextLine(); }
+export function dlgAuto(dt) { if (!G.auto || !DLG.cur || DLG.hold || DLG.cur.opts || $('#dlg').hidden) { DLG_AUTO_T = 0; return; } if (DLG.shown < DLG.cur.text.length) { DLG_AUTO_T = 0; return; } DLG_AUTO_T += dt; if (DLG_AUTO_T > 2.4) { DLG_AUTO_T = 0; dlgTap(); } }
+/** 대사 한 줄 = {who, text, do?, when?() 거짓이면 건너뜀, opts? [고를 말, …] + pick(번호) → 이어질 대사들} */
+export function dialog(lines, cb, hold) { DLG.q = lines.slice(); DLG.cb = cb; DLG.hold = !!hold; if (G.state === 'play') G.state = 'dialog'; INP.atk = false; nextLine(); }
 function nextLine() {
-  const l = DLG.q.shift();
-  if (!l) { $('#dlg').hidden = true; DLG.cur = null; if (G.state === 'dialog') G.state = 'play'; const cb = DLG.cb; DLG.cb = null; if (cb) cb(); return; }
+  let l = DLG.q.shift(); while (l && l.when && !l.when()) l = DLG.q.shift(); dlgOpts(l);
+  if (!l) { $('#dlg').hidden = true; DLG.cur = null; DLG.hold = false; if (G.state === 'dialog') G.state = 'play'; const cb = DLG.cb; DLG.cb = null; if (cb) cb(); return; }
   DLG.cur = l; DLG.shown = 0; const sp = SPEAK[l.who] || SPEAK.sys; const el = $('#dlg');
   el.hidden = false; el.className = l.who === 'sys' ? 'sys' : '';
   $('#dlgName').textContent = sp.name || ''; if (sp.face) $('#dlgFace').src = faceURL(sp.face);
   $('#dlgText').textContent = ''; if (l.do) l.do(); sfx('select');
 }
-export function dlgTap() { if (!DLG.cur) return; if (DLG.shown < DLG.cur.text.length) { DLG.shown = DLG.cur.text.length; $('#dlgText').textContent = DLG.cur.text; return; } nextLine(); }
+/** 고르기 (11장부터): 대사 아래 단추. 고르기 전에는 안 넘어감 */
+export function dlgOpts(l) {
+  let b = $('#dlgOpts'); if (!l || !l.opts) { if (b) b.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'dlgOpts'; $('#dlg .body').appendChild(b); }
+  b.innerHTML = l.opts.map((t, i) => `<button type="button" class="btn" data-o="${i}">${t}</button>`).join('');
+  b.onclick = e => { const x = /** @type {HTMLElement} */ (e.target).closest('[data-o]'); if (!x || DLG.cur !== l) return; e.stopPropagation(); const more = l.pick && l.pick(+(/** @type {HTMLElement} */ (x)).dataset.o); if (Array.isArray(more)) DLG.q.unshift(...more); sfx('ding'); nextLine(); };
+}
+export function dlgTap() { if (!DLG.cur) return; if (DLG.shown < DLG.cur.text.length) { DLG.shown = DLG.cur.text.length; $('#dlgText').textContent = DLG.cur.text; return; } if (DLG.cur.opts) return; nextLine(); }
 export function updateDialog(dt) { if (!DLG.cur) return; if (DLG.shown < DLG.cur.text.length) { DLG.shown = Math.min(DLG.cur.text.length, DLG.shown + dt * 36); $('#dlgText').textContent = DLG.cur.text.slice(0, Math.floor(DLG.shown)); } }
 
 on('toast', toast); // core 이벤트

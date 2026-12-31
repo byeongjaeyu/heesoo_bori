@@ -15,9 +15,9 @@ import { G } from './state.js';
 
 /** @typedef {{ c: number, name: string, title: string, pick: string[], lv: number, baseL: number, zones: any[], mons: Record<string, any>, ai?: Record<string, Function>,
  *   themes?: Record<string, any>, items?: Record<string, any>, book?: any, eqSets?: any[], hair?: any, ach?: any[],
- *   kid?: boolean, noBori?: boolean,
+ *   kid?: boolean, noBori?: boolean, slow?: number,
  *   onZone?: Function, gate?: Function,
- *   cut?: { scenes: string[], draw: Function, actors: Function }, story: { prologue: [string, any[]], stages: Record<number, [string, any[]]>, mid?: Record<number, [string, any[], string]>, ending: [string, any[]] },
+ *   cut?: { scenes: string[], draw: Function, actors: Function }, story: { prologue: [string, any[]], stages: Record<number, [string, any[]]>, mid?: Record<number, any>, ending: [string, any[]] },
  *   end?: { stats: (lv: string) => string, again: string } }} ChapterDef */
 /** @type {ChapterDef[]} 장 번호로 찾음 (0번은 비어 있음) */
 export const CHAPTERS = [];

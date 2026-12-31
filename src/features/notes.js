@@ -13,6 +13,7 @@ import { cosPic } from '../ui/menu.js';
 import { monFaceURL } from '../ui/common.js';
 import { sandFrom } from '../core/sand.js';
 import { sandURL } from '../draw/sandart.js';
+import { giftCanvas } from '../draw/ch11fx.js';
 import { tt } from '../sys/i18n.js';
 
 /** 최신이 맨 앞 */
@@ -21,6 +22,13 @@ const NOTES_ALL = [
     ['sand', tt('features/notes.352'), tt('features/notes.353')],
     ['cup', tt('features/notes.354'), tt('features/notes.355')],
     ['medal', tt('features/notes.356'), tt('features/notes.357')]
+  ] },
+  { v: '2026-12-31a', date: tt('features/notes.358'), items: [ // 11장 「모자 열 개」
+    ['souv', tt('features/notes.359'), tt('features/notes.360')],
+    ['story', tt('features/notes.361'), tt('features/notes.362')],
+    ['bossf:wind11', tt('features/notes.363'), tt('features/notes.364')],
+    ['skill', tt('features/notes.365'), tt('features/notes.366')],
+    ['set', tt('features/notes.367'), tt('features/notes.368')]
   ] },
   { v: '2026-12-28h', date: tt('features/notes.324'), items: [ // 12/28 신화·초월 드롭 확 줄임 (스테이지 보스·모험·사냥터)
     ['set', tt('features/notes.349'), tt('features/notes.350')]
@@ -309,7 +317,7 @@ export const notesNew = (seen = seenV()) => NOTES.filter(n => n.v > seen).slice(
 
 export function notesOpen(list) {
   const L = list && list.length ? list : NOTES.slice(0, 2);
-  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow">${k.startsWith('cos:') ? cosPic(k[4], k.slice(4), 1) : k === 'sand' ? `<img src="${sandURL(0)}" alt="">` : k.startsWith('mon:') ? `<img src="${monFaceURL(k.slice(4), false)}" alt="">` : `<img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt="">`}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
+  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow">${k.startsWith('cos:') ? cosPic(k[4], k.slice(4), 1) : k === 'sand' ? `<img src="${sandURL(0)}" alt="">` : k === 'souv' ? `<img src="${giftCanvas('hat', true).toDataURL()}" alt="">` : k.startsWith('bossf:') ? `<img src="${monFaceURL(k.slice(6), true)}" alt="">` : k.startsWith('mon:') ? `<img src="${monFaceURL(k.slice(4), false)}" alt="">` : `<img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt="">`}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
   $('#notes').hidden = false; setSeen();
 }
 /** 게임을 켤 때 한 번: 세이브가 있고 안 본 업데이트가 있으면 */

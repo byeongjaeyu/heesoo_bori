@@ -25,6 +25,7 @@ import { jobApply, jobFeedOk, jobSigDef } from './job.js';
 import { walkApply, walkEst, walkOf } from './walk.js';
 import { gritApply } from './novice.js';
 import { boriApply } from './bori.js';
+import { souvApply } from './souv.js';
 import { tt } from '../sys/i18n.js';
 
 export const BAG_MAX = 300;
@@ -150,7 +151,7 @@ export function calcStats() {
   // 각성 HP·MP: 1pt당 +0.5% (고정값보다 작으면 고정값), MP 는 스킬 쿨타임도 줄임
   { const h = awkLv('hp'), m = awkLv('mp'); st.hp = Math.round(st.hp + Math.max(AWK.hp.flat * h, st.hp * AWK.hp.per * h)); st.mp += Math.max(AWK.mp.flat * m, st.mp * AWK.mp.per * m); st.cdMul = (1 - Math.min(AWK_CDR_MAX, AWK_CDR * m)) * (1 - setCdr); }
   st.atk = Math.round(st.atk); st.def = Math.round(st.def); st.mp = Math.round(st.mp);
-  st.weapon = ITEMS[pd.eq.weapon].w; st.moveSpd = 66 * st.spd;
+  st.weapon = ITEMS[pd.eq.weapon].w; souvApply(pd, st); st.moveSpd = 66 * st.spd;
   st.boriMul = 1 + AWK.bori.per * awkLv('bori'); for (const sl of BSLOTS) { const it = ITEMS[(pd.beq || {})[sl]]; if (it) st.boriMul += (it.bdmg || 0) * ilvMul(pd.beq[sl]) * brkMul(pd.beq[sl]); }
   for (const sl of BSLOTS) { const en = (pd.enh || {})[(pd.beq || {})[sl]] || 0; st.enhs[sl] = en; st.boriMul += ENH_FX[sl].boriMul * en; } st.toyEnh = st.enhs.btoy; st.clothEnh = st.enhs.bcloth; if (bk.done.bori) st.boriMul += 0.15; st.boriMul += setBori;
   jobApply(pd, st); gritApply(pd, st); walkApply(st); boriApply(st); // 보리 산책 간식 효과 (산책 중에만)

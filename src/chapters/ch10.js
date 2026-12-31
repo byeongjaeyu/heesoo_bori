@@ -310,14 +310,14 @@ export function cheese10(e, dur, o) {
       else if (inn) { word(P.x, P.y - 36, tt('chapters/ch10.97'), '#ffb43c', 1.7); hurtPlayer(e.atk * (o.k || 1) * 1.1, e); } else { word(P.x, P.y - 36, tt('chapters/ch10.98'), '#ff5a6e', 1.7); hurtPlayer(e.atk * (o.k || 1) * 1.6, e); } } });
 }
 /** 예고 원 여러 개 → 한 번에 쾅 (marks 는 {x, y}) */
-function boom10(e, marks, r, dur, k, col) { for (const m of marks) G.fx.push({ k: 'circle', x: m.x, y: m.y, r, t: 0, dur, onEnd() { if (e.dead) return; G.shake = Math.max(G.shake || 0, 5); G.fx.push({ k: 'ring', x: m.x, y: m.y, r, col, t: 0, dur: 0.35 }); burst(m.x, m.y, col, 10, 90); if (Math.hypot(G.P.x - m.x, G.P.y - m.y) < r) hurtPlayer(e.atk * k, e); } }); }
+export function boom10(e, marks, r, dur, k, col) { for (const m of marks) G.fx.push({ k: 'circle', x: m.x, y: m.y, r, t: 0, dur, onEnd() { if (e.dead) return; G.shake = Math.max(G.shake || 0, 5); G.fx.push({ k: 'ring', x: m.x, y: m.y, r, col, t: 0, dur: 0.35 }); burst(m.x, m.y, col, 10, 90); if (Math.hypot(G.P.x - m.x, G.P.y - m.y) < r) hurtPlayer(e.atk * k, e); } }); }
 /** 지우기 칸: 점선 네모 안이 통째로 지워짐 */
 export function del10(e, m, w, h, dur, k) { G.fx.push({ k: 'del10', x: m.x, y: m.y, w, h, t: 0, dur, onEnd() { if (e.dead) return; G.fx.push({ k: 'gone10', x: m.x, y: m.y, w, h, t: 0, dur: 0.5 }); sfx('pop'); if (Math.abs(G.P.x - m.x) < w / 2 && Math.abs(G.P.y - m.y) < h / 2) { hurtPlayer(e.atk * k, e); word(G.P.x, G.P.y - 34, tt('chapters/ch10.99'), '#ff5a6e', 1.5); } } }); }
 /** 점과 선분 거리 */
 const seg10 = (x, y, a, len) => { const px = G.P.x - x, py = G.P.y - 6 - y, c = Math.cos(a), s = Math.sin(a), t = clamp(px * c + py * s, 0, len); return Math.hypot(px - c * t, py - s * t); };
 /** 직선 예고 → 쾅 */
-function beam10(e, a, len, w, dur, k, kind) { const x = e.x, y = e.y - 8; G.fx.push({ k: 'line', x, y, a, len, w, t: 0, dur, onEnd() { if (e.dead) return; G.shake = 4; if (kind) G.fx.push({ k: 'stick10', x, y, a, len, t: 0, dur: 0.45 }); else for (let i = 1; i < 9; i++) burst(x + Math.cos(a) * len * i / 9, y + Math.sin(a) * len * i / 9, i % 2 ? '#ffffff' : '#ffe08a', 3, 60); sfx('smash'); if (seg10(x, y, a, len) < w / 2 + 5) hurtPlayer(e.atk * k, e); } }); }
-const aim10 = e => Math.atan2(G.P.y - 6 - e.y + 8, G.P.x - e.x);
+export function beam10(e, a, len, w, dur, k, kind) { const x = e.x, y = e.y - 8; G.fx.push({ k: 'line', x, y, a, len, w, t: 0, dur, onEnd() { if (e.dead) return; G.shake = 4; if (kind) G.fx.push({ k: 'stick10', x, y, a, len, t: 0, dur: 0.45 }); else for (let i = 1; i < 9; i++) burst(x + Math.cos(a) * len * i / 9, y + Math.sin(a) * len * i / 9, i % 2 ? '#ffffff' : '#ffe08a', 3, 60); sfx('smash'); if (seg10(x, y, a, len) < w / 2 + 5) hurtPlayer(e.atk * k, e); } }); }
+export const aim10 = e => Math.atan2(G.P.y - 6 - e.y + 8, G.P.x - e.x);
 
 // ---------- 망한 사진: 1~9장 보스가 한 번씩 도와줌 ----------
 const HELP10 = [

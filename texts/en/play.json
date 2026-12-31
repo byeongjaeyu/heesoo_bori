@@ -493,5 +493,9 @@
  "play/rage.1": "Beat this boss within {m} min or it gets angry!",
  "play/rage.2": "ENRAGED!!",
  "play/rage.3": "You can't hold out for long. Finish it fast!",
- "play/rage.4": "The STAGE {a} boss is still too strong. Training at the STAGE {b} hunting ground"
+ "play/rage.4": "The STAGE {a} boss is still too strong. Training at the STAGE {b} hunting ground",
+ "play/third.1": "OUTTA HERE!!",
+ "play/third.2": "SLAAAP!!",
+ "play/chapter-flow.7": "<small>~{v1} power</small>",
+ "play/zone.73": "Tier 3 "
 }

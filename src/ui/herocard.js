@@ -7,7 +7,7 @@ import { BOOK_ALL, BSLOTS, EQ_SETS, ITEMS, SKILLS, SKILL_EVO, SKILL_EVO2, SLOTNA
 import { chKeys } from '../core/chapter.js';
 import { G } from '../core/state.js';
 import { FATE } from '../core/enhance.js';
-import { JOBS, JOB_FORM, JOB_SK } from '../core/job.js';
+import { JOB3, JOBS, JOB_FORM, JOB_SK } from '../core/job.js';
 import { readDet } from '../core/detail.js';
 import { SAND, sandGrName } from '../core/sand.js';
 import { ICONS } from '../draw/sprites.js';
@@ -41,7 +41,7 @@ function hcGear(D) {
 /** 스킬 하나: 이름·그림·설명 — 직업이 있으면 직업 기술, 없으면 공용(진화했으면 진화형) */
 function hcSkill(D, job, id) {
   const s = SKILLS[id], l = D.sk[id] || 0, E = SKILL_EVO[id], ev = !!E && D.ev(E.ch), F = job && JOB_FORM[job][id];
-  if (F) return { name: F.name, icon: F.icon, l, max: s.max, ev, txt: F.desc(l, ev) + (ev ? ' · ' + F.ex : '') };
+  if (F) return { name: F.name, icon: F.icon, l, max: s.max, ev, txt: F.desc(l, ev) + (ev ? ' · ' + F.ex : '') + (JOB3[id] && D.ev(JOB3[id].ch) ? tt('ui/herocard.52', { name: JOB3[id][job].name }) : '') };
   const X = ev && !D.off(id) ? (SKILL_EVO2[id] && D.ev(SKILL_EVO2[id].ch) ? SKILL_EVO2[id] : E) : null, q = X || s;
   return { name: q.name, icon: q.icon, l, max: s.max, ev: !!X, txt: q.desc(l) };
 }

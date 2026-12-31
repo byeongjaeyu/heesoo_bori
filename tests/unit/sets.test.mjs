@@ -65,7 +65,7 @@ describe('장비가 나오는 곳 (core/loot.js)', () => {
     pd.book = {}; const a = roll(); expect(g.ITEMS[a.id].rar).toBe(2);
     for (const id of g.fieldIds(3, 2)) pd.book[id] = 1; expect(roll()).toEqual({ stone: 4 });
   });
-  test('스테이지 보스마다 정해진 초월: 41곳 · 묶음 안에서 9부위 모두 · 무기는 마지막 보스 · 보통 0.1%·마지막 0.2%', () => {
+  test('스테이지 보스마다 정해진 초월: 45곳 · 묶음 안에서 9부위 모두 · 무기는 마지막 보스 · 보통 0.1%·마지막 0.2%', () => {
     expect(g.BOSS_SKY.length).toBe(g.ZONES.length);
     g.BOSS_SKY.forEach((id, i) => { const S = set(g.SKYSET.find(s => g.zoneCh(i) >= s.from && g.zoneCh(i) <= s.to).k); expect(S.ids, i + ' ' + id).toContain(id); });
     for (const s of g.SKYSET) { const ids = g.BOSS_SKY.filter((_, i) => g.zoneCh(i) >= s.from && g.zoneCh(i) <= s.to); expect([...new Set(ids)].sort()).toEqual([...set(s.k).ids].sort()); expect(g.ITEMS[ids[ids.length - 1]].slot).toBe('weapon'); }
@@ -83,9 +83,9 @@ describe('장비가 나오는 곳 (core/loot.js)', () => {
     pd.ch4 = { zone: 12, cleared: 1 }; expect(set('star').ids).toContain(g.skyGift(pd)); for (const id of set('star').ids) pd.inv[id] = 1; expect(g.skyGift(pd)).toBe(null);
     pd.ch7 = { zone: 25, cleared: 1 }; expect(set('fire').ids).toContain(g.skyGift(pd));
   });
-  test('나오는 곳 화면: 10장 · 10던전이 모두 그려지고 확률·확정 표시가 있음', () => {
+  test('나오는 곳 화면: 11장 · 10던전이 모두 그려지고 확률·확정 표시가 있음', () => {
     const pd = fresh({ lv: 50, cleared: 5, boriJoined: true }); stat(pd);
-    for (let c = 1; c <= 10; c++) { g.lootAt('c' + c); const h = g.lootHtml(pd); expect(h).toContain('확정'); expect(h).toContain('마리에 하나'); expect(h).not.toMatch(/undefined|NaN/); }
+    for (let c = 1; c <= 11; c++) { g.lootAt('c' + c); const h = g.lootHtml(pd); expect(h).toContain('확정'); expect(h).toContain('마리에 하나'); expect(h).not.toMatch(/undefined|NaN/); }
     for (const d of Object.keys(g.DUNGEONS)) { g.lootAt('d' + d); const h = g.lootHtml(pd); expect(h).toContain('클리어마다'); expect(h).toContain('불멸'); expect(h).not.toMatch(/undefined|NaN/); }
   });
 });
