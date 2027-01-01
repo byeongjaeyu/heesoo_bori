@@ -128,6 +128,7 @@ interface SaveData {
   /** 이야기로 이어 보기 (1/1): c 지금 보는 장(0 없음) · at 그 안의 스테이지 · d 끝까지 본 장 */
   tale?: { c: number; at: number; d?: Record<string, number> };
   ch11?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number>; pick?: Record<string, number> };
+  ch12?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number>; pick?: Record<string, number>; peb?: number[] };
   /** 아직 장비 탭에서 안 본 새 장비 키 (12/22) — 키: 1 */
   nk?: Record<string, number>;
   /** 보리 산책 (12/22): day 날짜·n 오늘 간 횟수·st 지금 도장·tot 모은 도장·clr 끝까지 걸은 횟수·seen 첫 이야기 */

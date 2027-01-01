@@ -17,5 +17,10 @@
  "story/playscene.12": "What I saw",
  "story/playscene.13": "Close the notebook",
  "story/replay.3": "Five things nobody can explain. From Chapter 11, we visit the scenes one by one.",
- "story/replay.4": "<div class=\"souv\"><b class=\"svt\">Souvenirs Bori Got First <i>{length}/5</i></b><div class=\"svr\">{v1}</div><p>{v2}</p></div>"
+ "story/replay.4": "<div class=\"souv\"><b class=\"svt\">Souvenirs Bori Got First <i>{length}/5</i></b><div class=\"svr\">{v1}</div><p>{v2}</p></div>",
+ "story/playcamp.1": "Achoo!",
+ "story/playcamp.2": "Wag tail",
+ "story/playcamp.3": "Spot No. {n}",
+ "story/playcamp.4": "Press and hold",
+ "story/playcamp.5": "Let go when golden"
 }

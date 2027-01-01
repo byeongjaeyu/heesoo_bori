@@ -128,6 +128,7 @@ export function dealDamage(e, raw, o) {
   if (e.boss || (G.walk && e.elite)) dmg *= G.st.bossMul || 1;
   const T = o.trn ? null : trNow(); dmg *= trMul(e, T); // 스킬 강화 (12/26, play/trait.js)
   if (e.ra != null) { const k = sandMul(e, o); if (!k) return 0; dmg *= k; } // 오빠 기강잡기: 말대꾸 두 배·콤보·보리가 막으면 0 (net/sand.js)
+  if (G.world && G.world.lit && !G.world.lit(e.x, e.y)) dmg *= 0.5; // 12장 밤 숲: 불빛 밖에 있는 적은 절반만 맞음
   if (G.st.stunDmg && !o.link) dmg *= mindMul(e); // 멘헤라: 기절한 적·전염이 걸린 외톨이 보스에게 더 아프게
   dmg *= rand(0.9, 1.1); if (crit) dmg *= G.st.critMul * (T && T.sp.critd ? 1 + TR_SP.critd : 1); dmg = Math.max(1, Math.round(dmg));
   e.hp -= dmg; if (e.hpMin && e.hp < e.hpMin) e.hp = e.hpMin; e.flash = 0.12; if (e.raid) raidHit(e, dmg); partyHit(e, dmg);

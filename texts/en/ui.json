@@ -567,5 +567,13 @@
  "ui/menu.288": "<div class=\"evo2h\">Clear Chapter {ch} for the Tier 3 skill “{name}”</div>",
  "ui/hud.36": "Story · ",
  "ui/lobby.149": "▶ Continue the Story",
- "ui/lobby.150": "Let me catch my breath...<br>You're in story mode, so nothing is lost."
+ "ui/lobby.150": "Let me catch my breath...<br>You're in story mode, so nothing is lost.",
+ "ui/common.53": "Manager",
+ "ui/common.54": "Man Next Door",
+ "ui/common.55": "Shop Lady",
+ "ui/common.56": "Kid",
+ "ui/common.57": "Tent Overlord",
+ "ui/common.58": "Cooler Overlord",
+ "ui/common.59": "Smoke Overlord",
+ "ui/common.60": "Rustle Overlord"
 }

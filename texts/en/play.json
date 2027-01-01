@@ -504,5 +504,10 @@
  "play/tale.4": "Stop story mode and take Ch.{c} on for real?\n\nMonsters return to full strength, and you start again where you were stuck.",
  "play/tale.5": "Ch.{c} story complete!",
  "play/tale.6": "Beat Ch.{c} for real to earn these<br><b>3rd-tier skill · souvenir · new hair color</b>",
- "play/tale.7": "To Lobby"
+ "play/tale.7": "To Lobby",
+ "play/tale.8": "<br><br>You can read on into Chapter {c} as a story too",
+ "play/third.3": "SEVERITY ONE!!",
+ "play/third.4": "WAAAH!!",
+ "play/third.5": "GULP!!",
+ "play/third.6": "…Seen"
 }

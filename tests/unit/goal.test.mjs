@@ -33,7 +33,7 @@ describe('회차 보상 단계표', () => {
 
 describe('보스 타워', () => {
   test('층마다 보스가 1장부터 마지막 장까지 순서로 돌고, 층이 오를수록 난이도·보상이 오름', () => {
-    const N = g.ZONES.length; expect(g.towerBoss(1)).toBe('boss1'); expect(g.towerBoss(12)).toBe('raincloud'); expect(g.towerBoss(13)).toBe('feeking'); expect(g.towerBoss(N)).toBe('wind11'); expect(g.towerBoss(N + 1)).toBe('boss1');
+    const N = g.ZONES.length; expect(g.towerBoss(1)).toBe('boss1'); expect(g.towerBoss(12)).toBe('raincloud'); expect(g.towerBoss(13)).toBe('feeking'); expect(g.towerBoss(N)).toBe('rust12'); expect(g.towerBoss(N + 1)).toBe('boss1');
     expect(new Set(Array.from({ length: N }, (_, i) => g.towerBoss(i + 1))).size).toBe(N); // 모든 장의 스테이지 보스가 한 번씩
     expect(g.towerL(30)).toBeGreaterThan(g.towerL(10));
     expect(g.towerHpMul(10)).toBeGreaterThan(g.towerHpMul(9));

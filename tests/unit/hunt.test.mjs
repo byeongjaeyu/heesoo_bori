@@ -3,7 +3,7 @@ import { describe, test, expect } from 'vitest';
 import { g, fresh } from './helpers.mjs';
 
 const pd = o => Object.assign(g.newPD(), { lv: 50, boriJoined: true }, o), le = n => g.loopEff(n);
-const all = () => { const p = fresh({ lv: 50, cleared: 5, boriJoined: true }); for (let c = 2; c <= 11; c++) p['ch' + c] = { zone: g.CH_Z0[c], cleared: 1 }; return p; };
+const all = () => { const p = fresh({ lv: 50, cleared: 5, boriJoined: true }); for (let c = 2; c <= 12; c++) p['ch' + c] = { zone: g.CH_Z0[c], cleared: 1 }; return p; };
 const into = (z, p) => { g.G.pd = p; g.G.zone = z; g.G.inf = { zone: z, loop: 30, wave: 1, ramp: false, kills: 0 }; g.calcStats(); };
 
 describe('난이도: 내가 깬 가장 어려운 곳', () => {

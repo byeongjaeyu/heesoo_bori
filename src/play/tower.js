@@ -4,6 +4,7 @@
 
 
 
+import { souvNight } from '../core/souv.js';
 import { $, VH, VW } from '../sys/dom.js';
 import { choice, clamp } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
@@ -34,6 +35,8 @@ import { applyRewards, rwLabel } from '../features/goal.js';
 import { tt } from '../sys/i18n.js';
 
 const TOWER_TIME = 60;
+/** 기념품 「고리 달린 랜턴」(12장)이 있으면 2초 더 */
+const towerTime = () => TOWER_TIME + (G.pd ? souvNight(G.pd) : 0);
 /** 층마다 나오는 보스 = 1장부터 마지막 장까지 스테이지 보스 전부를 순서대로 (12/28 — 예전엔 3장 야구장까지 12마리만 돌았음. 새 장을 만들면 저절로 들어감) */
 export const towerBoss = f => ZONES[(f - 1) % ZONES.length].boss;
 /** 층 난이도 단계 (회차 난이도와 같은 척도: 1장 n회차 = n-1). 10층까지는 완만하게 */
@@ -74,13 +77,13 @@ function towerRender() {
   const next = marks.map(n => tt('play/tower.20', { n, v1: rwLabel(towerReward(n)), v2: n === 10 ? tt('play/tower.2') + achTag('tw10') : n === 30 ? tt('play/tower.2') + achTag('tw30') : n === 50 ? tt('play/tower.2') + achTag('tw50') : '' })).join('');
   const aura = Math.round(towerAura(pd) * 100), nextAura = (Math.floor(best / 10) + 1) * 10;
   $('#towerBody').innerHTML = tt('play/tower.3', { f, best })
-    + tt('play/tower.21', { v1: raidBossURL(b), v2: f % 10 === 0 ? tt('play/tower.4') : '', v3: esc(m.name), v4: Math.round(towerL(f)) + 1, TOWER_TIME, ch: zoneCh(towerZone(f)) })
+    + tt('play/tower.21', { v1: raidBossURL(b), v2: f % 10 === 0 ? tt('play/tower.4') : '', v3: esc(m.name), v4: Math.round(towerL(f)) + 1, TOWER_TIME: towerTime(), ch: zoneCh(towerZone(f)) })
     + liftHtml(pd)
     + tt('play/tower.23', { aura, nextAura, v1: aura + 1 })
     + tt('play/tower.5', { f, v1: rewardCards(towerReward(f).filter(([k]) => k !== 'tr' && k !== 'hair').map(([kind, amount]) => ({ kind, amount }))) })
     + (towerReward(f).some(([k]) => k === 'tr' || k === 'hair') ? `<p class="twx">+ ${rwLabel(towerReward(f).filter(([k]) => k === 'tr' || k === 'hair'))}</p>` : '')
     + tt('play/tower.6', { f }) + tt('play/tower.25')
-    + tt('play/tower.7', { TOWER_TIME })
+    + tt('play/tower.7', { TOWER_TIME: towerTime() })
     + (next ? tt('play/tower.8', { next }) : '');
 }
 /** 다음 층(최고 기록 + 1) 도전. run = 자동사냥을 켜고 이기면 바로 다음 층, 질 때까지 쭉 */
@@ -98,7 +101,7 @@ function runHtml(R) {
 // ---------- 전투 ----------
 function startTower(f) {
   G.pd = loadGame() || G.pd;
-  G.tower = { f, L: towerL(f), t: TOWER_TIME, over: false, n: TOWER.run && TOWER.run.n ? TOWER.run.n + 1 : 0 }; G.pvp = null; G.inf = null; G.raid = null; G.husUsed = false;
+  G.tower = { f, L: towerL(f), t: towerTime(), T: towerTime(), over: false, n: TOWER.run && TOWER.run.n ? TOWER.run.n + 1 : 0 }; G.pvp = null; G.inf = null; G.raid = null; G.husUsed = false;
   G.zone = towerZone(f); G.world = buildWorld(G.zone); const W = G.world;
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.exitOpen = false; G.spawnT = 99; G.ult = null; G.pendingEvent = null;
@@ -119,7 +122,7 @@ export function towerUpdate(dt) {
 }
 export function towerEnd(win, why) {
   const V = G.tower; if (!V || V.over) return; V.over = true; TOWER.busy = false; INP.atk = false; if (typeof autoOff === 'function') autoOff();
-  const pd = G.pd, f = V.f, used = Math.round(TOWER_TIME - V.t), R = TOWER.run;
+  const pd = G.pd, f = V.f, used = Math.round((V.T || TOWER_TIME) - V.t), R = TOWER.run;
   let body = '';
   if (win) {
     G.state = 'towerEnd'; G.boss = null; for (const o of G.enemies) if (!o.dead) { o.dead = true; o.deadT = 0.25; } G.projs = [];

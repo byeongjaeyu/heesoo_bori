@@ -23,6 +23,13 @@ const NOTES_ALL = [
     ['cup', tt('features/notes.354'), tt('features/notes.355')],
     ['medal', tt('features/notes.356'), tt('features/notes.357')]
   ] },
+  { v: '2027-01-02a', date: tt('features/notes.372'), items: [ // 12장 「마흔한 번 옮긴 의자」
+    ['souv:lan', tt('features/notes.373'), tt('features/notes.374')],
+    ['bossf:smoke12', tt('features/notes.375'), tt('features/notes.376')],
+    ['stamp', tt('features/notes.377'), tt('features/notes.378')],
+    ['skill', tt('features/notes.379'), tt('features/notes.380')],
+    ['story', tt('features/notes.381'), tt('features/notes.382')]
+  ] },
   { v: '2027-01-01a', date: tt('features/notes.369'), items: [ // 이야기로 이어 보기
     ['story', tt('features/notes.370'), tt('features/notes.371')]
   ] },
@@ -320,7 +327,7 @@ export const notesNew = (seen = seenV()) => NOTES.filter(n => n.v > seen).slice(
 
 export function notesOpen(list) {
   const L = list && list.length ? list : NOTES.slice(0, 2);
-  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow">${k.startsWith('cos:') ? cosPic(k[4], k.slice(4), 1) : k === 'sand' ? `<img src="${sandURL(0)}" alt="">` : k === 'souv' ? `<img src="${giftCanvas('hat', true).toDataURL()}" alt="">` : k.startsWith('bossf:') ? `<img src="${monFaceURL(k.slice(6), true)}" alt="">` : k.startsWith('mon:') ? `<img src="${monFaceURL(k.slice(4), false)}" alt="">` : `<img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt="">`}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
+  $('#notesBody').innerHTML = L.map(n => `<div class="ntv"><b class="ntdate">${n.date}</b>${n.items.map(([k, t, d]) => `<div class="ntrow">${k.startsWith('cos:') ? cosPic(k[4], k.slice(4), 1) : k === 'sand' ? `<img src="${sandURL(0)}" alt="">` : k.startsWith('souv') ? `<img src="${giftCanvas(k.slice(5) || 'hat', true).toDataURL()}" alt="">` : k.startsWith('bossf:') ? `<img src="${monFaceURL(k.slice(6), true)}" alt="">` : k.startsWith('mon:') ? `<img src="${monFaceURL(k.slice(4), false)}" alt="">` : `<img src="${iconURL('nt_' + k, ICONS[NOTE_IC[k]] || ICONS.cal)}" alt="">`}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`).join('');
   $('#notes').hidden = false; setSeen();
 }
 /** 게임을 켤 때 한 번: 세이브가 있고 안 본 업데이트가 있으면 */

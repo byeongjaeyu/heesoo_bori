@@ -28,18 +28,19 @@ import { tt } from '../sys/i18n.js';
 
 // ---------- 이야기 도구 ----------
 /** 대사 한 줄 */
-const L = (who, text, f) => ({ who, text, do: f });
+export const L = (who, text, f) => ({ who, text, do: f });
 const pick11 = (k, i) => { PICK11[k] = i; if (!CUT.replay && G.pd && G.pd.ch11) { const C = G.pd.ch11; C.pick = C.pick || {}; C.pick[k] = i; saveGame(); } };
 /** 세이브에 적힌 것을 그림이 보는 값으로 (이야기를 시작할 때마다) */
 const sync11 = () => { const C = G.pd && G.pd.ch11, p = (C && C.pick) || {}; PICK11.hat = p.hat || 0; PICK11.photo = p.photo || 0; };
 const hatOn = () => !PICK11.hat;
 /** 수첩 장: rows 글들, big 심증 */
-const nt = (rows, big) => { const A = A_(); A.note = { title: tt('chapters/ch11.1'), rows: rows.map(r => [r, 'o']), big: big || null, bigCol: '#d8508a', w: 150 }; A.noteL = DLG.cur; sfx('ding'); };
+export const nt = (rows, big) => { const A = A_(); A.note = { title: tt('chapters/ch11.1'), rows: rows.map(r => [r, 'o']), big: big || null, bigCol: '#d8508a', w: 150 }; A.noteL = DLG.cur; sfx('ding'); };
 /** 공용 update: 수첩은 그 대사가 지나가면 닫힘 · 「!」는 잠깐만 */
-const up11 = (A, dt) => { if (A.dimT) A.dim = Math.min(1.3, (A.dim || 0) + dt * 0.35); if (A.hazeT) A.haze = Math.min(1, (A.haze || 0) + dt * 0.5); if (A.note && A.noteL && DLG.cur && DLG.cur !== A.noteL && DLG.cur.who !== 'note11') { A.note = null; A.noteL = null; } };
+export const up11 = (A, dt) => { if (A.dimT) A.dim = Math.min(1.3, (A.dim || 0) + dt * 0.35); if (A.hazeT) A.haze = Math.min(1, (A.haze || 0) + dt * 0.5); if (A.note && A.noteL && DLG.cur && DLG.cur !== A.noteL && DLG.cur.who !== 'note11') { A.note = null; A.noteL = null; } };
 const H11 = o => Object.assign({ hat: hatOn(), mess: !hatOn() }, o);
-const pho11 = (k, w) => { const A = A_(); A.pho10 = k ? { k, w, t0: G.time } : null; if (k) sfx('open'); };
-const say11 = () => { const A = A_(); A.hee.alert = true; }, unsay = () => { A_().hee.alert = false; };
+export const pho11 = (k, w) => { const A = A_(); A.pho10 = k ? { k, w, t0: G.time } : null; if (k) sfx('open'); };
+export const say11 = () => { const A = A_(); A.hee.alert = true; };
+export const unsay = () => { A_().hee.alert = false; };
 
 // ---------- 여는 이야기: 우리 집 → 김포공항 → 제주공항 → 시장 탐문 ----------
 const CH11_PROLOGUE = [
@@ -285,7 +286,7 @@ const CH11_CRATE3 = [
 ];
 
 // ---------- STAGE 44 돌담길 (앞에 보리의 기억) ----------
-const LEG = s => L('leg11', s);
+export const LEG = s => L('leg11', s);
 const CH11_WALL = [
   { scene: 'jfarm11', bgm: 'story', update: up11,
     init(A) { clearA(A); sync11(); Object.assign(A, { hee: { x: -14, pose: 'idle', dir: 'right', mess: true }, hus: { x: -44 }, bori: { x: 10, pose: 'sit', face: -1, y: 8 } }); },
@@ -514,7 +515,7 @@ const FIELD11 = [
 ];
 const seen11 = k => { const C = G.pd.ch11; C.seen = C.seen || {}; if (C.seen[k]) return true; C.seen[k] = 1; saveGame(); return false; };
 /** 싸우던 자리에서 이야기 → 끝나면 그 자리로 */
-function cut11(steps, then) { clearWarn10(); G.projs = G.projs.filter(p => !p.enemy); playCut(steps, () => { G.state = 'play'; showHUD(true); playBgm(G.boss && !G.boss.dead ? 'boss' : chBgm(G.zone)); if (G.P) G.P.inv = Math.max(G.P.inv, 1.6); if (then) then(); }, { hold: 1 }); }
+export function cut11(steps, then) { clearWarn10(); G.projs = G.projs.filter(p => !p.enemy); playCut(steps, () => { G.state = 'play'; showHUD(true); playBgm(G.boss && !G.boss.dead ? 'boss' : chBgm(G.zone)); if (G.P) G.P.inv = Math.max(G.P.inv, 1.6); if (then) then(); }, { hold: 1 }); }
 function ch11OnZone(pd, z) {
   sync11(); const n = z - CH_Z0[11], F = FIELD11[n], B = WALK11[n], first = !chClr(pd, 11), C = pd.ch11; let i = 0, bye = 0, fly = null; C.seen = C.seen || {};
   const wind = [0.16, 0.22, 0, 0.5][n]; if (wind) { G.world.wind = { a: rand(-0.5, 0.5), k: 0, t: 0, base: wind }; G.fx.push({ k: 'mgr11', t: 0, dur: 1e9, fd: windOver, onTick(f, dt) { wind11Tick(dt); } }); }
@@ -532,12 +533,12 @@ function ch11OnZone(pd, z) {
   if (!C.seen[F.spot]) G.fx.push({ k: 'spot11', x: F.at.x, y: F.at.y, t: 0, dur: 1e9, gd: spot11, onTick(f) { if (C.seen[F.spot]) f.dur = f.t; } });
 }
 /** 가 볼 자리 표시: 보리 발자국 + 반짝이는 고리 */
-function spot11(f) { const a = 0.55 + Math.sin(f.t * 4) * 0.25; ctx.globalAlpha = a; pEll(ctx, f.x, f.y, 17, 9, 'rgba(255,216,74,0.5)'); pEll(ctx, f.x, f.y, 11, 6, 'rgba(255,250,220,0.7)'); ctx.globalAlpha = 1; pawAt(f.x, f.y - 14 - Math.abs(Math.sin(f.t * 3)) * 4, 1.1); }
+export function spot11(f) { const a = 0.55 + Math.sin(f.t * 4) * 0.25; ctx.globalAlpha = a; pEll(ctx, f.x, f.y, 17, 9, 'rgba(255,216,74,0.5)'); pEll(ctx, f.x, f.y, 11, 6, 'rgba(255,250,220,0.7)'); ctx.globalAlpha = 1; pawAt(f.x, f.y - 14 - Math.abs(Math.sin(f.t * 3)) * 4, 1.1); }
 function balloon11(f) { const x = Math.round(f.x), y = Math.round(f.y); pxLine(x, y + 9, x + Math.sin(f.t * 3) * 3, y + 24, '#5a3a6a'); pEll(ctx, x, y, 9, 11, '#2b1b24'); pEll(ctx, x, y, 8, 10, '#b45cff'); pEll(ctx, x - 3, y - 4, 2, 3, '#e4c0ff'); fr(x - 4, y, 2, 3, '#2b1b24'); fr(x + 3, y, 2, 3, '#2b1b24'); fr(x - 1, y + 4, 3, 1, '#2b1b24'); }
 
 // ---------- 바람 ----------
 /** 바람 방향·세기: 스테이지 바람은 천천히 바뀌고, 바람 대마왕이 부는 동안(w.gust 초)은 그 방향으로 세게 */
-function wind11Tick(dt) { const w = G.world.wind; if (!w) return; w.t += dt; if (w.gust > 0) { w.gust -= dt; w.k += (w.gk - w.k) * Math.min(1, dt * 4); const d = Math.atan2(Math.sin(w.ga - w.a), Math.cos(w.ga - w.a)); w.a += d * Math.min(1, dt * 6); return; } const lull = Math.sin(w.t * 0.5) * 0.5 + 0.5; w.k += (w.base * (0.4 + lull * 0.6) - w.k) * Math.min(1, dt * 1.5); if (w.t > (w.nx || 7)) { w.nx = w.t + rand(6, 10); w.ta = choice([0, 1, 2, 3, 4, 5, 6, 7]) * 0.7854; } if (w.ta != null) { const d = Math.atan2(Math.sin(w.ta - w.a), Math.cos(w.ta - w.a)); w.a += d * Math.min(1, dt * 1.2); } }
+export function wind11Tick(dt) { const w = G.world.wind; if (!w) return; w.t += dt; if (w.gust > 0) { w.gust -= dt; w.k += (w.gk - w.k) * Math.min(1, dt * 4); const d = Math.atan2(Math.sin(w.ga - w.a), Math.cos(w.ga - w.a)); w.a += d * Math.min(1, dt * 6); return; } const lull = Math.sin(w.t * 0.5) * 0.5 + 0.5; w.k += (w.base * (0.4 + lull * 0.6) - w.k) * Math.min(1, dt * 1.5); if (w.t > (w.nx || 7)) { w.nx = w.t + rand(6, 10); w.ta = choice([0, 1, 2, 3, 4, 5, 6, 7]) * 0.7854; } if (w.ta != null) { const d = Math.atan2(Math.sin(w.ta - w.a), Math.cos(w.ta - w.a)); w.a += d * Math.min(1, dt * 1.2); } }
 /** 다른 곳(사냥터·보스 타워)에서 싸울 때도 바람이 불게 */
 function windOf(e) { const W = G.world; if (!W.wind) W.wind = { a: 0, k: 0, t: 0, base: 0.12 }; if (!e.wm) { e.wm = 1; if (!G.fx.some(f => f.k === 'mgr11' && f.fd)) G.fx.push({ k: 'mgr11', t: 0, dur: 1e9, fd: windOver, onTick(f, dt) { wind11Tick(dt); } }); G.fx.push({ k: 'sock11', ent: e, t: 0, dur: 1e9, fd: sock11, onTick(f) { if (e.dead) f.dur = f.t; } }); } return W.wind; }
 /** 절반: 보리가 모자를 하나 물어 옴 → 대마왕이 5초 동안 얼떨떨 */
@@ -545,7 +546,7 @@ function catch11(e) { const B = G.bori; e.stun = Math.max(e.stun, 5); word(e.x, 
 
 // ---------- 보스 공용 ----------
 /** 직접 그리는 탄 */
-const shot11 = (e, a, spd, pd, r) => { shootAt(e, 'pebble', a, spd); const p = G.projs[G.projs.length - 1]; p.pd = pd; if (r) p.r = r; return p; };
+export const shot11 = (e, a, spd, pd, r) => { shootAt(e, 'pebble', a, spd); const p = G.projs[G.projs.length - 1]; p.pd = pd; if (r) p.r = r; return p; };
 const gyulP = p => { const x = Math.round(p.x), y = Math.round(p.y); pc(x, y, 5, '#2b1b24'); pc(x, y, 4, '#ff9a2e'); fr(x - 2, y - 2, 2, 1, '#ffd79a'); fr(x, y - 5, 2, 2, '#4f9a3f'); };
 const rockP = p => { const x = Math.round(p.x), y = Math.round(p.y); pc(x, y, 5, '#2b1b24'); pc(x, y, 4, '#7c7484'); fr(x - 2, y - 2, 2, 2, '#a8a0b0'); fr(x + 1, y + 1, 1, 1, '#4a4452'); };
 const leafP = p => { ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(p.rot); fr(-6, -2, 12, 4, '#2b1b24'); fr(-5, -1, 10, 2, '#cfeefa'); fr(-5, -1, 4, 1, '#ffffff'); ctx.restore(); };
@@ -556,8 +557,8 @@ function tor11(e, x, y, dur) { G.fx.push({ k: 'tor11', x, y, t: 0, dur, hit: 0.6
 /** 가로줄로 굴러오는 귤: 예고 줄 → 큰 귤이 끝에서 끝까지 */
 function roll11(e, y, dir, wait) { G.fx.push({ k: 'line', x: 16, y, a: 0, len: G.world.W - 32, w: 26, t: 0, dur: wait, onEnd() { if (e.dead) return; sfx('gohome'); G.fx.push({ k: 'roll11', x: dir > 0 ? 10 : G.world.W - 10, y: y + 6, t: 0, dur: 1.5, hit: 0, layer(f) { shadow(f.x, f.y + 2, 15); ctx.save(); ctx.translate(Math.round(f.x), Math.round(f.y - 11)); ctx.rotate(f.t * 9 * dir); pc(0, 0, 14, '#2b1b24'); pc(0, 0, 13, '#ff9a2e'); pc(-4, -4, 4, '#ffc06a'); fr(-2, -14, 4, 4, '#4f9a3f'); for (let i = 0; i < 6; i++) fr(Math.cos(i * 1.05) * 8, Math.sin(i * 1.05) * 8, 1, 1, '#d87418'); ctx.restore(); }, onTick(f, dt) { if (e.dead) { f.dur = f.t; return; } f.x += dir * 400 * dt; f.hit -= dt; if (f.hit <= 0 && Math.abs(G.P.x - f.x) < 17 && Math.abs(G.P.y - 4 - y) < 16) { f.hit = 1; hurtPlayer(e.atk * 1.5, e); G.P.kbx = dir * 160; } } }); } }); }
 /** 다 같이 쓰는 순서표: 돌아다니다 stT 가 되면 다음 패턴 */
-const next11 = (e, list) => { e.cyc = (e.cyc == null ? -1 : e.cyc) + 1; return e.st = list[e.cyc % list.length]; };
-const calm11 = (e, enr) => { e.st = 'roam'; e.stT = enr ? 0.8 : 1.4; };
+export const next11 = (e, list) => { e.cyc = (e.cyc == null ? -1 : e.cyc) + 1; return e.st = list[e.cyc % list.length]; };
+export const calm11 = (e, enr) => { e.st = 'roam'; e.stT = enr ? 0.8 : 1.4; };
 const DIR11 = [[0, tt('chapters/ch11.468')], [Math.PI, tt('chapters/ch11.469')], [-Math.PI / 2, tt('chapters/ch11.470')], [Math.PI / 2, tt('chapters/ch11.471')]];
 
 /** 내비 대마왕: 가라는 쪽이 안전 (보라색으로 지지직거리면 거짓말 → 반대쪽) */

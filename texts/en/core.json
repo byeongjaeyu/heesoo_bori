@@ -781,5 +781,19 @@
  "core/job.220": "Heartbeat Echo",
  "core/job.221": "The heartbeat rings out three more times",
  "core/souv.1": "Tangerine Hat",
- "core/souv.2": "Jeju Island. The one out of ten that didn't blow away. Move speed +3%"
+ "core/souv.2": "Jeju Island. The one out of ten that didn't blow away. Move speed +3%",
+ "core/job.222": "Company-Wide Outage Alert",
+ "core/job.223": "Red warning windows pour down, then the siren wails once more",
+ "core/job.224": "Reply-All to Reply-All",
+ "core/job.225": "Replies get replies, so the mail multiplies three times",
+ "core/job.226": "Sold-Out Crowd",
+ "core/job.227": "The crowd surrounds them and stomps three times",
+ "core/job.228": "All the Wedding Guests",
+ "core/job.229": "Guests charge in from both sides with envelopes (heals 2% HP)",
+ "core/job.230": "Feeding the Whale",
+ "core/job.231": "A whale smells the bait and bursts out of the ground",
+ "core/job.232": "Left on Read",
+ "core/job.233": "The “1” next to your message disappears, and no reply. Hearts shatter",
+ "core/souv.3": "Lantern with a Hook",
+ "core/souv.4": "The campsite. Someone added the hook to light up one person's seat. Boss Tower and boss dungeon time +2s"
 }

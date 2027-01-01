@@ -67,13 +67,17 @@ export const chCleared = (pd, z) => chClr(pd, zoneCh(z));
 /** 그 스테이지의 난이도 단계 (몬스터 능력치·보상·드롭 등급) */
 export const zoneL = (pd, z) => CH_BASE_L[zoneCh(z)] + loopEff(chCleared(pd, z));
 /** 「모험 계속하기」로 갈 스테이지 */
-export const curZone = pd => { const c = pd.chap || 1; return taleOn(pd, c) && chOpen(pd, c) ? pd.tale.at : realZone(pd); };
+export const curZone = pd => { const c = pd.chap || 1; return taleOn(pd, c) && chSee(pd, c) ? pd.tale.at : chByTale(pd, c) ? CH_Z0[c] : realZone(pd); };
 /** 제 힘으로 온 스테이지 (이야기로 보는 중이어도 진짜 진행) — 방치 보상 계산용 */
-export const realZone = pd => { const c = pd.chap || 1; return c > 1 && chOpen(pd, c) ? chOf(pd, c).zone : (pd.zone || 0); };
+export const realZone = pd => { let c = pd.chap || 1; while (c > 1 && !chOpen(pd, c)) c--; return c > 1 && chOpen(pd, c) ? chOf(pd, c).zone : (pd.zone || 0); };
 export function setCurZone(pd, z) { const c = zoneCh(z); if (c === 1) pd.zone = z; else if (taleOn(pd, c)) pd.tale.at = z; else chOf(pd, c).zone = z; pd.chap = c; }
 // 이야기로 이어 보기 (1/1, play/tale.js): 그 장을 지금 이야기로 보는 중인지 · 이야기로 끝까지 봤는지 · 권할 장인지(이야기가 긴 장 slow 에 들어가 봤고 아직 못 깼고 이야기로도 안 봄)
 export const taleOn = (pd, c) => !!(pd && pd.tale && pd.tale.c === c);
 export const taleDone = (pd, c) => !!(pd && pd.tale && pd.tale.d && pd.tale.d[c]);
+/** 앞 장을 이야기로만 끝까지 본 사람: 다음 장도 이야기로 볼 수 있음 (제 힘으로 도전하려면 앞 장부터) */
+export const chByTale = (pd, c) => { const def = CHAPTERS[c]; return !!def && !!def.slow && !chClr(pd, c - 1) && taleDone(pd, c - 1) && (pd.lv >= def.lv || (pd.aw || 0) > 0); };
+/** 장 고르기에서 들어갈 수 있는지 */
+export const chSee = (pd, c) => chOpen(pd, c) || chByTale(pd, c);
 export const taleCan = (pd, c) => !!(CHAPTERS[c] && CHAPTERS[c].slow) && chOpen(pd, c) && !!(pd[chKey(c)] || {}).intro && !chClr(pd, c) && !taleOn(pd, c) && !taleDone(pd, c);
 /** 지금 어린 시절 장(5장 `kid`) 필드에 있는지 — 어린 희수 그림·나무자재 추억 보정·아빠가 일으켜 주기. 컷신·로비·다른 모드에선 false */
 export const kidNow = () => { if (!G.world || G.inf || G.tower || G.dboss || G.pvp || G.raid || G.plaza || G.walk || ['title', 'lobbyMenu', 'end', 'cut'].includes(G.state)) return false; const ch = CHAPTERS[zoneCh(G.zone || 0)]; return !!(ch && ch.kid); };

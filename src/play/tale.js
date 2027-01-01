@@ -7,7 +7,7 @@
 import { $ } from '../sys/dom.js';
 import { tt } from '../sys/i18n.js';
 import { G } from '../core/state.js';
-import { CHAPTERS, chOf, curZone, taleCan, taleOn, zoneCh } from '../core/chapter.js';
+import { CHAPTERS, chByTale, chOf, curZone, taleCan, taleOn, zoneCh } from '../core/chapter.js';
 import { loadGame, saveGame } from '../core/save.js';
 import { taleNow } from '../core/diff.js';
 import { walkEst } from '../core/walk.js';
@@ -30,7 +30,7 @@ export const taleHere = () => { const c = zoneCh(G.zone || 0); return !IS_V2 && 
 export function taleAskHere() { const c = zoneCh(G.zone); confirmBox(tt('play/tale.2', { c }), () => { taleSet(G.pd, c, G.zone); saveGame(); $('#death').hidden = true; fadeTo(() => startZone(G.zone)); }); }
 /** 로비 모험 카드 아래 버튼 */
 export function taleRow(pd) {
-  const c = zoneCh(curZone(pd)); if (IS_V2 || !(taleOn(pd, c) || taleCan(pd, c))) return '';
+  const c = zoneCh(curZone(pd)); if (IS_V2 || chByTale(pd, c) || !(taleOn(pd, c) || taleCan(pd, c))) return '';
   return `<button class="btn wh ttale" id="tTale">${taleOn(pd, c) ? tt('play/tale.3') : tt('play/tale.1')}</button>`;
 }
 export function taleRowGo() {
@@ -45,6 +45,6 @@ export function taleEnd(c) {
 }
 function taleEndScr(c) {
   G.state = 'end'; showHUD(false); $('#endScr h1').textContent = tt('play/tale.5', { c }); $('#endScr h2').textContent = CHAPTERS[c].title;
-  $('#endStats').innerHTML = tt('play/tale.6', { c }); $('#endBtns').innerHTML = `<button class="btn pk" id="eTitle">${tt('play/tale.7')}</button><button class="btn wh" id="eAgain">${tt('play/tale.3')}</button>`;
+  $('#endStats').innerHTML = tt('play/tale.6', { c }) + (CHAPTERS[c + 1] && CHAPTERS[c + 1].slow ? tt('play/tale.8', { c: c + 1 }) : ''); $('#endBtns').innerHTML = `<button class="btn pk" id="eTitle">${tt('play/tale.7')}</button><button class="btn wh" id="eAgain">${tt('play/tale.3')}</button>`;
   $('#endScr').hidden = false; $('#eTitle').onclick = () => { $('#endScr').hidden = true; showTitle(); }; $('#eAgain').onclick = () => { $('#endScr').hidden = true; adventureGo(G.pd); };
 }

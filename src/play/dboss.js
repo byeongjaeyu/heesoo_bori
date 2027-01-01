@@ -5,6 +5,7 @@
 
 
 
+import { souvNight } from '../core/souv.js';
 import { $, VH, VW } from '../sys/dom.js';
 import { choice, clamp, rand, todayKey } from '../core/util.js';
 import { playBgm, sfx } from '../sys/audio.js';
@@ -131,7 +132,7 @@ export function dbossInfo(id, hard = false) {
   const card = k => `<div class="dbit"${itA(k)}><img src="${itemURL(k)}" alt=""><small class="r${ITEMS[k].rar}">${esc(ITEMS[k].name)}</small></div>`;
   $('#dbossBody').innerHTML = `<div class="dbtop"><img src="${raidBossURL(def.boss)}" alt=""><div><b>${esc(m.name)}</b><p>${esc(def.desc)}</p></div></div>` + modeSeg(pd, id)
     + (wk ? tt('play/dboss.45', { v1: weekChips(pd) }) : '')
-    + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time, v5: (def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '') + (def.stat.pct ? `<li>${tt('play/dboss.27', { p: Math.round(def.stat.pct * 100) })}</li>` : '') })
+    + tt('play/dboss.1', { v1: lvOk ? 'ok' : 'no', lv: def.lv, lv2: pd.lv, v2: pd.aw ? '★' + pd.aw : '', v3: left ? 'ok' : 'no', left, tries: def.tries, v4: def.time + souvNight(pd), v5: (def.chNeed ? `<li class="${chOk ? 'ok' : 'no'}">${tt('play/dboss.23', { ch: def.chNeed })}</li>` : '') + (def.stat.pct ? `<li>${tt('play/dboss.27', { p: Math.round(def.stat.pct * 100) })}</li>` : '') })
     + tt('play/dboss.2', { v1: (def.reward.gold * (wk ? WEEK.gold : 1)).toLocaleString(), stones: def.reward.stones, first: def.reward.first, v2: Math.round(def.drop.myth * 100), v3: Math.round(def.drop.leg * 100) })
     + (ULT_LV[id] ? tt('play/dboss.37', { v1: ULT_LV[id], v2: ULT_LV[id] >= 2 ? tt('play/dboss.35') : '', v3: ULT_LV[id] >= 3 ? tt('play/dboss.36') : '' }) : '')
     + `<div class="dbsec"><b>${esc(S.name)}</b><div class="dbitems">${S.ids.map(card).join('')}</div>${S.tiers.map(t => `<i class="eqtier">${esc(tierTxt(t))}</i>`).join('')}</div>`
@@ -175,7 +176,7 @@ export const startDboss = (id, hard = false) => startBoss(hard ? hardDef(dgKey(i
 /** 던전 정의(DUNGEONS) 또는 하드 정의(core/hard.js hardDef)로 싸움 시작 */
 export function startBoss(def) {
   const id = def.id; G.pd = loadGame() || G.pd; DB.id = id; DB.hard = !!def.hard; if (def.k) DB.k = def.k;
-  G.dboss = { id, def, t: def.time, over: false, L: def.L, phase: 0, hard: def.hard || 0 }; G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.plaza = null; G.husUsed = false; G.auto = false; G.autoMove = null;
+  G.dboss = { id, def, t: def.time + souvNight(G.pd), T: def.time + souvNight(G.pd), over: false, L: def.L, phase: 0, hard: def.hard || 0 }; G.pvp = null; G.inf = null; G.raid = null; G.tower = null; G.plaza = null; G.husUsed = false; G.auto = false; G.autoMove = null;
   G.zone = def.map; G.world = buildWorld(def.map); const W = G.world;
   G.enemies = []; G.projs = []; G.fx = []; G.drops = []; G.parts = []; G.texts = []; G.bubbles = [];
   G.zoneKills = 0; G.bossSpawned = true; G.bossDefeated = false; G.exitOpen = false; G.spawnT = 99; G.ult = null; G.pendingEvent = null;
@@ -215,7 +216,7 @@ export function dbossIdle(dt) {
 export function dbossEnd(win, why) {
   const V = G.dboss; if (!V || V.over) return; V.over = true; INP.atk = false;
   const mates = partyMates(); if (V.party) partyEnd(win);
-  const pd = G.pd, def = V.def || DUNGEONS[V.id], used = Math.round(def.time - V.t), d = dbOf(pd);
+  const pd = G.pd, def = V.def || DUNGEONS[V.id], used = Math.round((V.T || def.time) - V.t), d = dbOf(pd);
   G.state = 'dbossEnd'; let body = '', imm = '';
   if (win && V.hard) {
     G.boss = null; for (const o of G.enemies) if (!o.dead) { o.dead = true; o.deadT = 0.25; } G.projs = [];

@@ -55,6 +55,10 @@ export const FOLK = {
   hatm11: { h: 'sun', H: '#3a2218', C: '#ffa62e', t: 'apron', T: '#f4e6d0', A: '#ff7ab8', b: 'skirt', B: '#6a5a7a', x: ['glasses'] },
   rent11: { h: 'pony', H: '#2a1c1c', t: 'shirt', T: '#ffa62e', u: '#ffffff', b: 'pants', B: '#30323d', x: ['scarf'] },
   gran11: { h: 'perm', H: '#d8d4e0', t: 'vest', T: '#7c9a5a', u: '#f4e6d0', b: 'pants', B: '#c0508a' },
+  mgr12: { h: 'bucket', H: '#6a5e5e', C: '#4f7a4a', t: 'vest', T: '#4f7a4a', u: '#e8525f', b: 'pants', B: '#5a5048', x: ['scarf'] },
+  next12: { h: 'short', H: '#2a1e1e', t: 'hood', T: '#3a78b8', b: 'pants', B: '#4a5068', x: ['glasses'] },
+  shop12: { h: 'perm', H: '#3a2218', t: 'apron', T: '#c86a5a', A: '#fff2dc', b: 'pants', B: '#5a5a7a', x: ['scarf'] },
+  kid12: { kid: 1, h: 'cap', H: '#2a1c1c', C: '#ffd84a', t: 'hood', T: '#ff8a3c', b: 'pants', B: '#4a7a9a' },
   uncle: { h: 'short', H: '#4a4450', t: 'knit', T: '#8a5a3a', b: 'pants', B: '#4a4452', x: ['glasses'] }
 };
 const FC = {};

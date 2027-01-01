@@ -103,6 +103,12 @@ export const SONGS = {
     B: { ch: 'F|G|C|Am|F|G|E7|Am', m: 'C6:3 A5 F5:2 A5:2|B5:3 G5 D5:2 G5:2|E6:3 D6 C6:2 G5:2|A5:6 E5 G5|A5:2 C6:2 F6:2 E6 D6|D6:2 B5:2 G5:2 B5:2|E6:3 D6 B5:2 G#5:2|A5:6 .:2' },
     C: { ch: 'C|F|C|G|Am|F|G|C', m: 'G5 G5 E5 G5 C6:2 G5:2|A5 A5 F5 A5 C6:4|E6 D6 C6 G5 E5:2 G5:2|D6:3 C6 B5:4|C6 B5 A5 E5 A5:2 C6:2|F6:2 E6 D6 C6:2 A5:2|B5 C6 D6 G5 F6:2 D6:2|C6:6 .:2' }
   }, form: [['A', { r: 'sneak', lead: 'box' }], 'A', ['B', { har: 1 }], ['C', { r: 'pop', lead: 'pulse' }], ['A', { r: 'drive', lead: 'pulse' }], ['B', { r: 'drive', har: 1, lead: 'horn' }]] }),
+  // 12장 캠핑장: 오빠가 1절까지밖에 모르는 콧노래(A) → 모닥불(B) → 밤 숲길(C), 새로 만든 노래
+  f12: V({ bpm: 126, u: 2, r: 'pop', lead: 'whistle', parts: {
+    A: { ch: 'G|Em|C|D|G|Em|C:8 D:8|G', m: 'D5:3 G5 B5:2 A5:2|G5:6 E5:2|E5:3 G5 C6:2 B5:2|A5:6 .:2|D5:3 G5 B5:2 D6:2|B5:4 G5:2 E5:2|C6:2 B5 A5 A5:2 F#5:2|G5:6 .:2' },
+    B: { ch: 'C|G|Am|D|C|B7|Em|A7:8 D7:8', m: 'E6:3 D6 C6:2 E5:2|D6:3 B5 G5:4|C6:2 A5 C6 E6:2 C6:2|A5:4 F#5:2 A5:2|E6:2 G6:2 E6:2 C6:2|D#6:3 B5 F#5:2 B5:2|E6:2 B5:2 G5:2 B5:2|C#6:2 E6:2 C6:2 F#5:2' },
+    C: { ch: 'Em|Am|B7|Em|Em|F|B7|Em', m: 'E5:2 . G5 F#5:2 E5:2|A5:2 . C6 B5:2 A5:2|F#5:2 A5 B5 D#5:4|E5:4 .:4|B5:2 . E6 D6:2 B5:2|C6:3 A5 F5:2 A5:2|B5 A5 F#5 A5 D#5:2 F#5:2|E5:4 .:4' }
+  }, form: [['A', { r: 'soft' }], ['A', { har: 1, lead: 'pluck' }], ['B', { r: 'bounce', lead: 'flute' }], ['C', { r: 'sneak', lead: 'box' }], ['A', { r: 'drive', lead: 'pulse', har: 1 }], ['B', { r: 'drive', har: 1, lead: 'horn' }]] }),
   // 스테이지 보스 (예전 가락 그대로 + 새 마디)
   boss: V({ bpm: 168, u: 2, r: 'rock', lead: 'pulse', parts: {
     A: { ch: 'Am|F|G|E|Am|F|G|E7', m: 'A4 C5 E5 A5 G5 E5 C5 E5|F4 A4 C5 F5 E5 C5 A4 C5|G4 B4 D5 G5 F5 D5 B4 D5|E5:2 E5:2 G#5:2 B5:2|A5:2 E5:2 C6:2 B5 A5|F5:2 A5:2 C6:2 D6:2|E6:2 D6 C6 B5 G5 B5 D6|E6:4 E6:4' },

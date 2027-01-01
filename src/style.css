@@ -1663,6 +1663,11 @@ body:not(.v2):has(#bossBar:not([hidden])) #trChip{display:none} /* 보스 체력
 #scUi .scn{position:absolute;left:12px;top:calc(12px + var(--sat));background:rgba(43,27,36,.82);color:#fff;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:bold;max-width:calc(100% - 130px)}
 #scUi .scn[hidden],#scUi .scb[hidden]{display:none}
 #scUi .scb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% - var(--vh,100vh) + 92px + var(--sab));width:max-content;font-size:15px;padding:11px 20px;pointer-events:auto;max-width:calc(100% - 24px);white-space:normal}
+#scUi .scr{position:absolute;left:0;right:0;bottom:calc(100% - var(--vh,100vh) + 78px + var(--sab));display:flex;justify-content:center;gap:12px;padding:0 14px}
+#scUi .scr[hidden],#scUi .scr .btn[hidden]{display:none}
+#scUi .scr .btn{pointer-events:auto;font-size:15px;padding:13px 18px;min-width:112px;touch-action:none;user-select:none;-webkit-user-select:none}
+.nbc.hold{background:#efe8ee !important;color:#8a7a86;cursor:default;border-style:dashed}
+.nbc.hold::after{content:'?';position:absolute;right:8px;bottom:2px;font-size:16px;font-weight:bold;color:#b04a7a}
 #nb11{position:fixed;inset:0;z-index:70;background:rgba(43,27,36,.62);display:flex;align-items:center;justify-content:center;padding:calc(10px + var(--sat)) 10px calc(10px + var(--sab))}
 .nbp{width:min(430px,100%);max-height:100%;overflow:auto;background:#fffbe6;border:3px solid var(--ink);border-radius:14px;padding:0 12px 14px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
 .nbh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#ffc3da;margin:0 -12px 12px;padding:9px 12px;border-bottom:3px solid var(--ink)}

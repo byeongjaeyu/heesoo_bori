@@ -1,7 +1,7 @@
 // ===================== 다음 업데이트 예고 창 (12/28 사용자 「다음 주부터 고스펙 전용 신규 콘텐츠 예고 팝업 띄워놔」) =====================
 // 로비에서 하루에 하나(기기마다), until 이 지나면 저절로 안 뜸. 업데이트 소식·출석 같은 다른 창이 있으면 닫힌 뒤에.
 // 예고가 여러 개면 돌아가며: 한 번도 안 본 것은 바로, 그다음부터는 오래 안 본 것부터 하루에 하나.
-// 새 예고 = TEASES 에 한 줄(k · until · ok 볼 사람 · body 창 내용) + 글(features/teaser.*). 지금: 12~15장 예상 필요 전투력(11장을 깬 사람에게) · 「오빠 기강잡기」(1월 4일).
+// 새 예고 = TEASES 에 한 줄(k · until · ok 볼 사람 · body 창 내용) + 글(features/teaser.*). 지금: 13~15장 예상 필요 전투력(12장을 깬 사람에게) · 「오빠 기강잡기」(1월 4일).
 import { $ } from '../sys/dom.js';
 import { tt } from '../sys/i18n.js';
 import { sfx } from '../sys/audio.js';
@@ -20,7 +20,7 @@ import { fmtGold } from '../net/rank.js';
 
 /** @type {{ k: string, until: number, ok?: (pd: SaveData) => boolean, body: () => [string, string] }[]} until = 이 뒤로는 저절로 안 뜸, body = [머리글, 창 내용] */
 export const TEASES = [
-  { k: 'ch12', until: new Date('2027-02-15T00:00:00+09:00').getTime(), ok: pd => chClr(pd, 11) >= 1, body: () => [tt('features/teaser.5'), climbHtml()] },
+  { k: 'ch13', until: new Date('2027-03-15T00:00:00+09:00').getTime(), ok: pd => chClr(pd, 12) >= 1, body: () => [tt('features/teaser.5'), climbHtml()] },
   { k: 'sand', until: sandFrom(), body: () => [tt('features/teaser.1'), `<img class="tspic" src="${teasePic()}" alt=""><h3>${tt('features/teaser.2')}</h3><p>${tt('features/teaser.3')}</p><p class="tsnow">${tt('features/teaser.4')}</p>`] }
 ];
 const KEY = 'hb_tease';
@@ -36,7 +36,7 @@ export function teaseNext(now = Date.now()) {
 
 /** 지금 내 전투력 (로비 카드와 같은 숫자) */
 function myPower() { let p = 0; const keep = G.pd; try { G.pd = loadGame(); p = pvpSnap().power; } catch (e) { } G.pd = keep; G.st = null; return p; }
-/** 아직 안 열린 장들 (12장부터) */
+/** 아직 안 열린 장들 */
 const NEXT_CH = () => Object.entries(CH_POWER).filter(([c]) => !CHAPTERS[+c]);
 /** 다음 장들 예상 필요 전투력: 계단 그림 + 장마다 한 줄 */
 function climbHtml() {

@@ -15,14 +15,14 @@ import { HUNT, huntFocus, huntGift, huntStars } from './hunt.js';
 import { tt } from '../sys/i18n.js';
 
 /** 초월 하늘 세트: 장 묶음마다 하나 */
-export const SKYSET = [{ k: 'aurora', from: 1, to: 3 }, { k: 'star', from: 4, to: 6 }, { k: 'fire', from: 7, to: 11 }];
+export const SKYSET = [{ k: 'aurora', from: 1, to: 3 }, { k: 'star', from: 4, to: 6 }, { k: 'fire', from: 7, to: 12 }];
 export const skyOf = c => SKYSET.find(s => c >= s.from && c <= s.to) || SKYSET[SKYSET.length - 1];
 /** 스테이지 보스마다 정해진 초월 조각 (스테이지 번호 순서). 무기는 묶음마다 마지막 보스 */
 export const BOSS_SKY = [
   'cap_tiara', 'lens_aurora', 'b_royal', 'aurorabag', 'aurorapad', 'toy_carp', 'wingshoes', 'glove_aurora', 'cap_tiara', 'aurorapad', 'glove_aurora', 'starstick',
   'star_glove', 'star_coat', 'star_shoes', 'star_lens', 'star_cap', 'star_toy', 'star_bori', 'star_bag', 'star_bag', 'star_cap', 'star_lens', 'star_coat', 'star_net',
   'fire_bag', 'fire_glove', 'fire_dress', 'fire_boots', 'fire_bag', 'fire_glove', 'fire_pin', 'fire_toy', 'fire_bori', 'fire_pin', 'fire_lens', 'fire_toy', 'fire_lens', 'fire_dress', 'fire_boots', 'fire_stick',
-  'fire_glove', 'fire_dress', 'fire_bag', 'fire_stick'];
+  'fire_glove', 'fire_dress', 'fire_bag', 'fire_stick', 'fire_boots', 'fire_lens', 'fire_pin', 'fire_stick'];
 /** 스테이지 보스가 초월을 줄 확률: 보통 0.1% · 장 마지막 보스 0.2% (회차·드롭 보너스가 곱해짐). 12/28 신화를 줄이면서 같이 — 예전 2%·4% 는 한 시간에 보스를 30~140마리 잡아서 초월이 서너 개씩 나왔고, 그대로 두면 신화보다 흔해짐 */
 export const SKY_P = { boss: 0.001, last: 0.002 };
 /** 사냥 초월에서 앞 묶음 세트가 섞이는 비율 */

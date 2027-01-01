@@ -130,7 +130,7 @@ export function drawRodOnly(x, y, T, g) {
   if (g === 'q') txt('?', x + 20, y - 40 + Math.sin(T * 4) * 2, 11, '#ffd84a', LK10);
 }
 /** 필드에서 따라다니는 낚싯대 (그리기 순서 목록에) */
-export function draw10Layer(L) { for (const q of G.fx) if (q.layer) L.push({ y: q.y, f: () => q.layer(q) }); for (const [x, y] of G.world.blades || []) L.push({ y: y + 1, f: () => bladesJeju(G.world, x, y) }); const f = G.fx.find(q => q.k === 'rod10'); if (!f || !G.P) return; L.push({ y: f.y - 0.5, f: () => { shadow(f.x, f.y, 9); drawRodOnly(f.x, f.y, G.time, f.g); } }); }
+export function draw10Layer(L) { for (const q of G.fx) if (q.layer) L.push({ y: q.y, f: () => q.layer(q) }); for (const q of G.world.live || []) L.push({ y: q.y, f: () => q.f(G.time) }); for (const [x, y] of G.world.blades || []) L.push({ y: y + 1, f: () => bladesJeju(G.world, x, y) }); const f = G.fx.find(q => q.k === 'rod10'); if (!f || !G.P) return; L.push({ y: f.y - 0.5, f: () => { shadow(f.x, f.y, 9); drawRodOnly(f.x, f.y, G.time, f.g); } }); }
 
 // ---------- 사진 ----------
 const SKYP = { closed: ['#8fd0f4', '#d4f0ff'], peek: ['#8fd0f4', '#d4f0ff'], crowd: ['#8fd0f4', '#d4f0ff'], sock: ['#fbeee0', '#f6e2d0'], horse: ['#a8dcff', '#ffe0ee'], thumb: ['#a8dcff', '#ffe0ee'], backlit: ['#ff8a4a', '#ffe08a'], mirror: ['#4a3a6a', '#6a4a7a'], mirror0: ['#4a3a6a', '#6a4a7a'], mirrorF: ['#4a3a6a', '#6a4a7a'], sky99: ['#1a1440', '#5a3a7a'], p100: ['#1a1440', '#5a3a7a'] };

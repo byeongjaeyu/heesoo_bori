@@ -1037,8 +1037,8 @@
  "features/teaser.2": "Oppa Discipline",
  "features/teaser.3": "Guild battles open Monday, January 4 at midnight (KST).<br>Whack the punching-bag Oppa and add up points with your guild.",
  "features/teaser.4": "The top 3 guilds get stronger all week. Members only, so join a guild now!",
- "features/teaser.5": "From Chapter 12",
- "features/teaser.6": "Chapter 12 and beyond get even harder",
+ "features/teaser.5": "From Chapter 13",
+ "features/teaser.6": "Chapter 13 and beyond get even harder",
  "features/teaser.7": "Ch. {v}",
  "features/teaser.8": "Expected power needed",
  "features/teaser.9": "Your power now <b>{v}</b>",
@@ -1074,5 +1074,16 @@
  "features/notes.368": "Souvenirs appear one by one at the top of the “Story” tab. The tangerine hat gives +3% move speed.",
  "features/notes.369": "Jan 1",
  "features/notes.370": "Stuck in Ch.11? You can still see the whole story",
- "features/notes.371": "Once you've entered Ch.11, look for \"Keep going with the story\" in the lobby or when you go down. Monsters get weak so you can watch to the end. It doesn't count as a clear and gives no rewards, so the 3rd-tier skill and souvenir wait until you beat it for real."
+ "features/notes.371": "Once you've entered Ch.11, look for \"Keep going with the story\" in the lobby or when you go down. Monsters get weak so you can watch to the end. It doesn't count as a clear and gives no rewards, so the 3rd-tier skill and souvenir wait until you beat it for real.",
+ "features/notes.372": "Jan 2",
+ "features/notes.373": "Chapter 12: The Chair That Moved 41 Times",
+ "features/notes.374": "Exhibit 2, a lantern with a hook. This time the scene is a winter campsite. Question witnesses, judge seats as Bori, and toast marshmallows (opens after Chapter 11 · expected power 1.8M)",
+ "features/notes.375": "4 stages · 4 new bosses",
+ "features/notes.376": "The light shrinks as day turns to night. Poles in order from No. 1, stepping stones when the current comes, away from the leaning flame. And when the song stops, watch your back",
+ "features/notes.377": "40 numbered pebbles",
+ "features/notes.378": "Someone wrote down what was wrong with every spot. Ten per stage. Find them all for the title “Prime Spot Inspector”",
+ "features/notes.379": "A second tier-3 skill",
+ "features/notes.380": "Clear Chapter 12 and each job's second skill gets a big extra hit too. Solve the lantern and boss towers and dungeons last 2 seconds longer",
+ "features/notes.381": "Read Chapter 11 as a story? Read 12 too",
+ "features/notes.382": "Pick Chapter 12 in the lobby and read right on. Rewards and tier-3 skills wait until you clear it yourself"
 }

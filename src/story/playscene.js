@@ -98,15 +98,15 @@ export function memory(o) {
 
 /** 수첩 정리. o: pairs [{a 들은 말, b 본 것, c 희수의 결론}] · wrong(i, j) → 희수 말 · intro · done 글 */
 export function notebook(o) {
-  const n = o.pairs.length, mix = [2, 0, 3, 1].slice(0, n), S = { a: -1, b: -1, ok: [], fin: false }; let w = document.createElement('div'); w.id = 'nb11';
-  const card = (side, i) => `<button type="button" class="nbc" data-s="${side}" data-i="${i}">${side === 'a' ? o.pairs[i].a : o.pairs[i].b}</button>`;
+  const n = o.pairs.length, X = o.extra, mix = [2, 0, 3, 1].slice(0, n).concat(X ? [9] : []), S = { a: -1, b: -1, ok: [], fin: false }; let w = document.createElement('div'); w.id = 'nb11';
+  const card = (side, i) => `<button type="button" class="nbc" data-s="${side}" data-i="${i}">${i === 9 ? X.b : side === 'a' ? o.pairs[i].a : o.pairs[i].b}</button>`;
   w.innerHTML = `<div class="nbp"><div class="nbh"><b>${tt('story/playscene.10')}</b><button class="xbtn" type="button" aria-label="${tt('html.87')}">✕</button></div><div class="nbt"><b>${tt('story/playscene.11')}</b><b>${tt('story/playscene.12')}</b></div><div class="nbg"><div>${o.pairs.map((_, i) => card('a', i)).join('')}</div><div>${mix.map(i => card('b', i)).join('')}</div></div><div class="nbs"><img alt=""><p></p></div><button type="button" class="btn pk nbe" hidden>${tt('story/playscene.13')}</button></div>`;
   document.body.appendChild(w); const P = /** @type {HTMLElement} */ (w.querySelector('.nbs p')), I = /** @type {HTMLImageElement} */ (w.querySelector('.nbs img')), tell = (who, t) => { I.src = faceURL(who); P.textContent = t; }; tell('hee', o.intro);
   const paint = () => { for (const b of /** @type {any} */ (w.querySelectorAll('.nbc'))) { const i = +b.dataset.i, s = b.dataset.s; b.classList.toggle('on', S[s] === i); b.classList.toggle('ok', S.ok.includes(i)); } };
   w.onclick = e => {
     const t = /** @type {HTMLElement} */ (e.target); if (t.closest('.xbtn') || t.closest('.nbe')) { S.fin = true; sfx('select'); return; } const c = /** @type {HTMLElement|null} */ (t.closest('.nbc')); if (!c || c.classList.contains('ok')) return;
-    const s = c.dataset.s, i = +c.dataset.i; S[s] = S[s] === i ? -1 : i; sfx('select');
-    if (S.a >= 0 && S.b >= 0) { if (S.a === S.b) { S.ok.push(S.a); tell('hee', o.pairs[S.a].c); sfx('ding'); } else { const r = o.wrong(S.a, S.b); tell(r[0], r[1]); sfx('warn'); } S.a = S.b = -1; if (S.ok.length === n) { /** @type {HTMLElement} */ (w.querySelector('.nbe')).hidden = false; sfx('lvl'); } }
+    const s = c.dataset.s, i = +c.dataset.i; if (i === 9) { S.b = -1; tell('hee', X.c); sfx('warn'); paint(); return; } S[s] = S[s] === i ? -1 : i; sfx('select');
+    if (S.a >= 0 && S.b >= 0) { if (S.a === S.b) { S.ok.push(S.a); tell('hee', o.pairs[S.a].c); sfx('ding'); } else { const r = o.wrong(S.a, S.b); tell(r[0], r[1]); sfx('warn'); } S.a = S.b = -1; if (S.ok.length === n) { if (X) { const h = w.querySelector('[data-i="9"]'); if (h) h.classList.add('hold'); tell('hee', X.left); } /** @type {HTMLElement} */ (w.querySelector('.nbe')).hidden = false; sfx('lvl'); } }
     paint();
   };
   return { S, tick: () => S.fin, end() { if (w) { w.remove(); w = null; } } };

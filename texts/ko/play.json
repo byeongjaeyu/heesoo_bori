@@ -323,6 +323,10 @@
  "play/tale.7": "로비로",
  "play/third.1": "장외!!",
  "play/third.2": "찰싸아악!!",
+ "play/third.3": "장애 1등급!!",
+ "play/third.4": "와아아!!",
+ "play/third.5": "꿀꺽!!",
+ "play/third.6": "…읽었네",
  "play/tower.1": "보스 타워는 1장(에버랜드 대탈출)을 한 번 깨면 열려요",
  "play/tower.2": " · 칭호 ",
  "play/tower.3": "<div class=\"twtop\"><div class=\"twfl\"><small>도전할 층</small><b>{f}<em>층</em></b><span>최고 기록 {best}층</span></div>",
@@ -504,5 +508,6 @@
  "play/zone.70": "폰 켜졌다! 다시 간다!",
  "play/zone.71": "100%! 아까 걔 어디 갔어",
  "play/zone.72": "보조배터리로 바로 일어났어요 · {v1}개 남음",
- "play/zone.73": "3차 "
+ "play/zone.73": "3차 ",
+ "play/tale.8": "<br><br>{c}장도 이야기로 이어서 볼 수 있어요"
 }

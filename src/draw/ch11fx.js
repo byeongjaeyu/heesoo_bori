@@ -28,7 +28,7 @@ export const hat11At = (x, y, r) => hf(x, y - 17, () => hatPix(1), r || 0);
 export const mess11 = (x, y, T) => hf(x, y - 17, () => { const c = '#4a2a1c'; for (let i = 0; i < 9; i++) { const a = -2.9 + i * 0.34, q = 9 + (i % 3) * 3 + Math.sin(T * 7 + i) * 1.6; for (let k = 5; k < q; k++) fr(Math.cos(a) * k * 1.25 + (k > 8 ? 2 : 0), Math.sin(a) * k * 0.95 + 2, 2, 2, k > q - 2 ? '#7a4a2e' : c); } for (let i = 0; i < 5; i++) { const y1 = 3 + i * 2, q = 7 + Math.sin(T * 9 + i) * 2; fr(-10, y1, q, 1, c); } });
 
 // ---------- 보물 창고 물건 ----------
-const FIVE = {
+export const FIVE = {
   hat: (R = fr, E = el) => hatPix(0, R, E),
   lan: (R = fr, E = el) => { R(-3, -13, 6, 2, L11); R(-5, -11, 1, 4, L11); R(4, -11, 1, 4, L11); R(-6, -8, 12, 14, L11); R(-5, -7, 10, 12, '#ffcf6a'); R(-3, -5, 6, 7, '#fff0b0'); R(-5, 3, 10, 2, '#8a6a4a'); R(-5, -7, 10, 2, '#8a6a4a'); R(6, -14, 4, 1, L11); R(9, -14, 1, 4, L11); },
   lift: (R = fr, E = el) => { R(-8, -9, 17, 15, L11); R(-7, -8, 15, 13, '#eaf6ff'); R(-7, -8, 15, 4, '#4a86d0'); for (let i = 0; i < 7; i++) { R(-3 + i, 2 - i, 1, 1, '#4a86d0'); R(-6 + i, 4 - Math.abs(3 - i), 1, 1 + Math.abs(3 - i) * 0, '#8ab4d8'); } for (let i = 0; i < 4; i++) { R(-5 + i * 4, -3, 2, 1, '#c8606e'); R(-5 + i * 4, 0, 2, 1, '#c8606e'); } },

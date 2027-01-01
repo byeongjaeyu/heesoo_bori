@@ -137,7 +137,9 @@ export const JOB_FORM = {
 /** 지금 이 스킬이 직업 스킬이면 그 정의, 아니면 null (직업 없음·광장 = 공용. PvP 는 12/22부터 직업 스킬) */
 /** 3차 스킬: 그 장을 1번 깨면 그 자리 기술 뒤에 큰 한 방이 더 나감 (동작 play/third.js). 11장 스매싱 자리 → 12장부터 하나씩 */
 export const JOB3 = { smash: { ch: 11,
-  dev: { name: tt('core/job.210'), ex: tt('core/job.211') }, career: { name: tt('core/job.212'), ex: tt('core/job.213') }, cheer: { name: tt('core/job.214'), ex: tt('core/job.215') }, bride: { name: tt('core/job.216'), ex: tt('core/job.217') }, fish: { name: tt('core/job.218'), ex: tt('core/job.219') }, mind: { name: tt('core/job.220'), ex: tt('core/job.221') } } };
+  dev: { name: tt('core/job.210'), ex: tt('core/job.211') }, career: { name: tt('core/job.212'), ex: tt('core/job.213') }, cheer: { name: tt('core/job.214'), ex: tt('core/job.215') }, bride: { name: tt('core/job.216'), ex: tt('core/job.217') }, fish: { name: tt('core/job.218'), ex: tt('core/job.219') }, mind: { name: tt('core/job.220'), ex: tt('core/job.221') } },
+  nag: { ch: 12,
+  dev: { name: tt('core/job.222'), ex: tt('core/job.223') }, career: { name: tt('core/job.224'), ex: tt('core/job.225') }, cheer: { name: tt('core/job.226'), ex: tt('core/job.227') }, bride: { name: tt('core/job.228'), ex: tt('core/job.229') }, fish: { name: tt('core/job.230'), ex: tt('core/job.231') }, mind: { name: tt('core/job.232'), ex: tt('core/job.233') } } };
 export const sk3Open = (pd, id) => !!JOB3[id] && !!jobOf(pd) && chClr(pd, JOB3[id].ch) >= 1;
 export const jobForm = (pd, id) => { if (boriNow()) return BORI_FORM[id] || null; const j = G.plaza ? null : jobOf(pd); return (j && JOB_FORM[j][id]) || null; };
 /** 스킬 쿨타임 바탕 값 (배수 없이): 직업 스킬이면 JOB_CD, 아니면 공용 */
