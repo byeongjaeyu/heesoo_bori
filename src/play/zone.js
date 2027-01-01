@@ -35,7 +35,7 @@ import { tt } from '../sys/i18n.js';
 import { dbossNudge, dbossEnd } from './dboss.js';
 import { walkEnd, walkRevive } from './walk.js';
 import { infFall } from './inf.js';
-import { diffNow } from '../core/diff.js';
+import { diffNow, taleNow } from '../core/diff.js';
 import { rageCalm, rageLost, rageSet } from './rage.js';
 
 export function updateSpawner(dt) {
@@ -91,6 +91,7 @@ function goNextZone() {
     // 자동사냥 중이면(첫 클리어 제외) 엔딩 컷신(대사 자동 넘김)을 보여주고 결과 화면 없이 바로 다음 회차 STAGE 1로
     if (G.auto && !first) { setCurZone(G.pd, 0); saveGame(); fadeTo(() => { showHUD(false); playCut(ENDING, () => fadeTo(() => { G.auto = true; startZone(0); toast(tt('play/zone.10', { cleared: G.pd.cleared, v1: G.pd.cleared + 1 }), 'lvl'); dbossNudge(); })); }); return; }
     saveGame(); fadeTo(() => startEnding()); return; }
+  if (taleNow()) { setCurZone(G.pd, G.zone + 1); saveGame(); fadeTo(() => startZone(G.zone + 1)); return; } // 이야기로 보는 중엔 김밥 선물 없음
   setCurZone(G.pd, G.zone + 1); const n = 2 + Math.floor(loopLv() / 2); G.pd.foods.gimbap = (G.pd.foods.gimbap || 0) + n; G.pd.foods.drink = (G.pd.foods.drink || 0) + n; saveGame();
   fadeTo(() => { startZone(G.zone + 1); setTimeout(() => { if (G.state === 'play' || G.state === 'dialog') { toast(tt('play/zone.11', { n }), 'item r2'); sfx('coin'); if (G.P) bubble(G.P, tt('play/zone.12'), 1.4); } }, 2900); });
 }
@@ -135,11 +136,11 @@ export function batteryRevive() {
   bubble(P, choice([tt('play/zone.69'), tt('play/zone.70'), tt('play/zone.71')]), 1.8); toast(tt('play/zone.72', { v1: boostN(pd, 'b') }), 'lvl'); saveGame(); return true;
 }
 export function respawn() {
-  const pd = G.pd, W = G.world; const nov = novice(), raged = rageCalm(), lost = G.inf || nov || raged ? 0 : Math.floor(pd.gold * 0.1); pd.gold -= lost; if (nov) calcStats(); // 처음 1장: 골드 안 잃음 + 오기 반영
+  const pd = G.pd, W = G.world; const nov = novice(), raged = rageCalm(), lost = G.inf || nov || raged || taleNow() ? 0 : Math.floor(pd.gold * 0.1); pd.gold -= lost; if (nov) calcStats(); // 처음 1장: 골드 안 잃음 + 오기 반영
   G.P.x = W.start.x; G.P.y = W.start.y; G.P.hp = G.st.hp; G.P.mp = G.st.mp; G.P.inv = 2; G.P.kbx = G.P.kby = 0;
   if (G.bori) { G.bori.x = G.P.x + 14; G.bori.y = G.P.y + 3; G.bori.zoom = null; } if (G.heeF) { G.heeF.x = G.P.x - 16; G.heeF.y = G.P.y + 5; } G.P.scare = 0; G.P.zoomB = null; G.P.cone9 = 0; if (G.boss) G.boss.under = 0;
   G.projs = []; for (const e of G.enemies) if (!e.boss && Math.hypot(e.x - G.P.x, e.y - G.P.y) < 140) e.gone = true;
-  if (G.boss && !G.inf) { if (!nov) G.boss.hp = G.boss.maxHp; G.boss.st = 'idle'; G.boss.x = W.W / 2; G.boss.y = 290; G.boss.hopY = 0; }
+  if (G.boss && !G.inf) { if (!nov && !taleNow()) G.boss.hp = G.boss.maxHp; G.boss.st = 'idle'; G.boss.x = W.W / 2; G.boss.y = 290; G.boss.hopY = 0; }
   G.state = 'play'; infFall(); if (raged && rageLost()) return; if (lost) toast(tt('play/zone.17', { lost }), 'sub');
   if (nov) { const n = gritN(pd); toast(tt('play/zone.57', { n, a: Math.round(GRIT.atk * n * 100), b: Math.round(GRIT.cut * n * 100) }), 'lvl'); bubble(G.P, choice([tt('play/zone.58'), tt('play/zone.59'), tt('play/zone.60')]), 1.8); saveGame(); }
   else bubble(G.P, tt('play/zone.18'), 1.5);

@@ -497,5 +497,12 @@
  "play/third.1": "OUTTA HERE!!",
  "play/third.2": "SLAAAP!!",
  "play/chapter-flow.7": "<small>~{v1} power</small>",
- "play/zone.73": "Tier 3 "
+ "play/zone.73": "Tier 3 ",
+ "play/tale.1": "Keep going with the story",
+ "play/tale.2": "Continue Ch.{c} as a story?\n\nMonsters stay weak until the chapter ends. It won't count as a clear, and no gold or gear will drop.\n\nYou can stop anytime from the lobby.",
+ "play/tale.3": "Challenge it for real",
+ "play/tale.4": "Stop story mode and take Ch.{c} on for real?\n\nMonsters return to full strength, and you start again where you were stuck.",
+ "play/tale.5": "Ch.{c} story complete!",
+ "play/tale.6": "Beat Ch.{c} for real to earn these<br><b>3rd-tier skill · souvenir · new hair color</b>",
+ "play/tale.7": "To Lobby"
 }

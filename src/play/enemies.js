@@ -13,7 +13,8 @@ import { G } from '../core/state.js';
 import { addText, bubble, burst, collide, hurtPlayer, moveAway, moveToward, wander } from './player.js';
 import { DROP_MUL, killStones, loopMul } from '../core/loop.js';
 import { rollBossGear, rollLoot, rollSky } from '../core/loot.js';
-import { diffNow } from '../core/diff.js';
+import { diffNow, taleNow } from '../core/diff.js';
+import { taleFit } from './tale.js';
 import { rageTick } from './rage.js';
 import { spawnDrop } from './drops.js';
 import { CARD, cardKill } from '../core/card.js';
@@ -38,6 +39,7 @@ export function spawnEnemy(type, x, y) {
   const e = { type, m, x, y, hp: hp0, maxHp: hp0, atk: m.atk * atkM * WM.atk, def: m.def + LM.def, spd: m.spd * LM.spd, elite, r: m.r, h: s.H * sc2, w: s.W * sc2, sc: sc2, boss: !!m.boss, col: m.col, t: rand(0, 10), atkCd: rand(0.5, 1.2), kbx: 0, kby: 0, stun: 0, slow: 0, fear: 0, confuse: 0, mental: 0, flash: 0, wx: 0, wy: 0, wT: 0, st: 'idle', stT: 0, spawnT: 0.45, id: ++G.eid, fly: !!m.fly, face: 1, hopY: 0 };
   if (G.dboss && G.dboss.hard && !m.boss) e.pct = G.dboss.def.stat.pct * 0.4; // 하드 보스가 부르는 부하도 최대 HP % 피해
   if (DF && m.boss) e.pmin = DF.pct; // 스테이지 보스 한 대는 방어력이 높아도 최대 HP 의 이만큼은 들어감
+  if (taleNow()) taleFit(e); // 이야기로 보는 중: 내 세기에 맞춰 약하게
   G.enemies.push(e); return e;
 }
 export const AI = {
@@ -98,6 +100,11 @@ export function separateEnemies() {
 export const poofAt = e => { G.fx.push({ k: 'poof', x: e.x, y: e.y - (e.hopY || 0) - e.h * 0.45, r: clamp(e.h * 0.42, 7, 34), col: e.col, big: !!e.boss, seed: (e.id || 0) % 6, t: e.boss ? -0.12 : -0.1, dur: e.boss ? 0.85 : 0.38 }); };
 export function killEnemy(e) {
   if (G.demo) { e.dead = true; e.deadT = 0.25; e.hp = 0; burst(e.x, e.y - e.h / 2, e.col, 10, 80); poofAt(e); return; } // 스킬 강화 연습장: 보상·기록 없음
+  if (taleNow()) { // 이야기로 보는 중: 보상·처치 기록 없이 진행만
+    e.dead = true; e.deadT = 0.25; e.hp = 0; burst(e.x, e.y - e.h / 2, e.col, e.boss ? 40 : 10, e.boss ? 140 : 80); poofAt(e); sfx('pop');
+    if (e.boss) onBossDefeated(e); else if (!G.bossSpawned) G.zoneKills++;
+    return;
+  }
   e.dead = true; e.deadT = 0.25; e.hp = 0; G.pd.stats.kills++; dailyAdd('kill'); guideEv('kill'); if (e.boss) { dailyAdd('boss'); G.pd.stats.boss = (G.pd.stats.boss || 0) + 1; }
   burst(e.x, e.y - e.h / 2, e.col, e.boss ? 40 : 10, e.boss ? 140 : 80); burst(e.x, e.y - e.h / 2, '#ffffff', 4); poofAt(e);
   if (G.walk) { sfx('pop'); walkKill(e); return; } // 보리 산책: 골드·경험치·드롭은 산책이 끝날 때 한 번에

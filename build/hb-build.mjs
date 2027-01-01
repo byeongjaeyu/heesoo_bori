@@ -22,7 +22,7 @@ export const ORDER = [
   'ui/common', 'ui/dialog', 'ui/hud', 'ui/menu', 'features/jelly', 'ui/lobby', 'ui/lobbyact', 'features/forge', 'features/smith',
   'play/duel', 'net/pvp', 'play/inf', 'play/rage', 'play/auto', 'net/rank', 'net/cloud', 'net/account', 'net/trade', 'net/auction', 'net/xchg',
   'features/daily', 'features/guide', 'features/steps', 'features/share', 'net/raid', 'net/sand', 'net/buddy', 'features/achv', 'features/idle', 'features/pack', 'features/pay', 'features/coupon', 'features/card', 'features/loot', 'ui/itemcard', 'ui/gotshow', 'features/goal', 'features/notes', 'features/teaser', 'features/momq', 'features/dadq',
-  'play/tower', 'play/lift', 'play/dbult', 'play/hardboss', 'play/dboss', 'play/hard', 'play/walk', 'net/plaza', 'ui/townmap', 'ui/hunt', 'ui/herocard', 'net/party', 'net/board', 'net/guild', 'net/friend', 'story/story', 'story/playscene', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
+  'play/tower', 'play/lift', 'play/dbult', 'play/hardboss', 'play/dboss', 'play/hard', 'play/walk', 'play/tale', 'net/plaza', 'ui/townmap', 'ui/hunt', 'ui/herocard', 'net/party', 'net/board', 'net/guild', 'net/friend', 'story/story', 'story/playscene', 'story/replay', 'minigame/ep2core', 'minigame/ep2stages', 'minigame/ep2easy', 'minigame/ep2story', 'main'];
 
 export const BASE_URL = 'https://heesoo.online/';
 export const EDITIONS = {

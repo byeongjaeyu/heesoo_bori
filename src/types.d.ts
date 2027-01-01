@@ -125,6 +125,8 @@ interface SaveData {
   ch9?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   ch10?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number> };
   /** 11장부터: pick 고른 것(hat 0 쓴다·1 봉투 / photo 0 찍는다·1 수사 중) */
+  /** 이야기로 이어 보기 (1/1): c 지금 보는 장(0 없음) · at 그 안의 스테이지 · d 끝까지 본 장 */
+  tale?: { c: number; at: number; d?: Record<string, number> };
   ch11?: { zone: number; cleared: number; intro?: number; seen?: Record<string, number>; pick?: Record<string, number> };
   /** 아직 장비 탭에서 안 본 새 장비 키 (12/22) — 키: 1 */
   nk?: Record<string, number>;

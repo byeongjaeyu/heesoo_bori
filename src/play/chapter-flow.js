@@ -3,7 +3,8 @@
 
 import { $ } from '../sys/dom.js';
 import { sfx } from '../sys/audio.js';
-import { CHAPTERS, CH_Z0, chClr, chKey, chKeys, chOf, chOpen, curZone, setCurZone, zoneCh } from '../core/chapter.js';
+import { CHAPTERS, CH_Z0, chClr, chKey, chKeys, chOf, chOpen, curZone, setCurZone, taleOn, zoneCh } from '../core/chapter.js';
+import { taleEnd } from './tale.js';
 import { G } from '../core/state.js';
 import { CH_POWER } from '../core/diff.js';
 import { fmtGold } from '../net/rank.js';
@@ -63,6 +64,7 @@ export function chStageStory(z) {
 }
 /** 2장 이상 마지막 보스를 잡고 출구로 */
 export function chFinish(c) {
+  if (taleOn(G.pd, c)) { taleEnd(c); return; } // 이야기로 이어 보기 (play/tale.js)
   const P = chOf(G.pd, c), first = !P.cleared, z0 = CH_Z0[c], END = CHAPTERS[c].story.ending[1]; P.cleared++; P.zone = z0; G.pd.chap = c;
   if (G.auto && !first) { saveGame(); fadeTo(() => { showHUD(false); playCut(END, () => fadeTo(() => { G.auto = true; startZone(z0); toast(tt('play/chapter-flow.3', { c, cleared: P.cleared, v1: P.cleared + 1 }), 'lvl'); dbossNudge(); })); }); return; }
   saveGame(); fadeTo(() => { showHUD(false); playCut(END, () => showEndCh(c), { hold: first && CHAPTERS[c].slow }); });

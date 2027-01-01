@@ -314,6 +314,15 @@
  "play/skills.22": "악!",
  "play/skills.23": "악!!!",
  "play/skills.24": "「{name}」 배웠어요! 한 번 더 누르면 써요",
+ "play/tale.1": "이야기로 이어 보기",
+ "play/tale.2": "{c}장을 이야기로 이어 볼까요?\n\n끝날 때까지 몬스터가 약해져요. 대신 깬 걸로 치지 않고, 골드나 장비도 안 나와요.\n\n언제든 로비에서 그만둘 수 있어요.",
+ "play/tale.3": "제 힘으로 도전하기",
+ "play/tale.4": "이야기로 보기를 그만두고 제 힘으로 도전할까요?\n\n{c}장은 원래 세기로, 전에 막혔던 곳부터 다시 시작해요.",
+ "play/tale.5": "{c}장 이야기 끝!",
+ "play/tale.6": "제 힘으로 {c}장을 깨면 그때 받아요<br><b>3차 스킬 · 기념품 · 새 머리색</b>",
+ "play/tale.7": "로비로",
+ "play/third.1": "장외!!",
+ "play/third.2": "찰싸아악!!",
  "play/tower.1": "보스 타워는 1장(에버랜드 대탈출)을 한 번 깨면 열려요",
  "play/tower.2": " · 칭호 ",
  "play/tower.3": "<div class=\"twtop\"><div class=\"twfl\"><small>도전할 층</small><b>{f}<em>층</em></b><span>최고 기록 {best}층</span></div>",
@@ -495,7 +504,5 @@
  "play/zone.70": "폰 켜졌다! 다시 간다!",
  "play/zone.71": "100%! 아까 걔 어디 갔어",
  "play/zone.72": "보조배터리로 바로 일어났어요 · {v1}개 남음",
- "play/zone.73": "3차 ",
- "play/third.1": "장외!!",
- "play/third.2": "찰싸아악!!"
+ "play/zone.73": "3차 "
 }

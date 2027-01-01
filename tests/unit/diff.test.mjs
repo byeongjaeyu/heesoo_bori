@@ -19,6 +19,19 @@ describe('스테이지 난이도 (12/28 「4~5장부터 대폭 상향」)', () =
     for (const k of ['inf', 'tower', 'dboss', 'walk', 'raid', 'pvp', 'plaza']) { const G = at(z, ch); G[k] = {}; expect(g.diffNow(), k).toBeNull(); G[k] = null; }
   });
 });
+describe('이야기로 이어 보기 (1/1)', () => {
+  const z = () => g.CH_Z0[11], C = c => ({ zone: g.CH_Z0[c], cleared: 1, intro: 1 }), base = (o = {}) => Object.assign({ cleared: 1, chap: 11, ...Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9, 10].map(c => ['ch' + c, C(c)])), ch11: { zone: z() + 1, cleared: 0, intro: 1 } }, o);
+  test('권하는 장: 이야기가 긴 장(11장~)에 들어가 봤고 아직 못 깼을 때만', () => {
+    const can = o => { const G = at(z(), base(o)); return g.taleCan(G.pd, 11); };
+    expect(can()).toBe(true); expect(can({ ch11: { zone: z(), cleared: 0 } })).toBe(false); expect(can({ ch11: { zone: z(), cleared: 1, intro: 1 } })).toBe(false); expect(can({ tale: { c: 11, at: z() } })).toBe(false); expect(can({ tale: { c: 0, at: 0, d: { 11: 1 } } })).toBe(false);
+    expect(g.taleCan(at(g.CH_Z0[10], base({ ch10: { zone: g.CH_Z0[10], cleared: 0, intro: 1 } })).pd, 10)).toBe(false);
+  });
+  test('진행은 따로: 진짜 스테이지는 그대로, 난이도 배수·단계 없음, 사냥터·던전에는 안 붙음', () => {
+    const G = at(z() + 1, base({ tale: { c: 11, at: z() + 1 } })); expect(g.taleNow()).toBe(true); expect(g.diffNow()).toBeNull(); expect(g.loopLv()).toBe(0);
+    g.setCurZone(G.pd, z() + 3); expect([g.curZone(G.pd), g.realZone(G.pd), G.pd.ch11.zone]).toEqual([z() + 3, z() + 1, z() + 1]);
+    G.inf = { loop: 3 }; expect(g.taleNow()).toBe(false); G.inf = null; G.pd.tale.c = 0; expect([g.taleNow(), g.curZone(G.pd)]).toEqual([false, z() + 1]); expect(g.diffNow().boss).toBeGreaterThan(10);
+  });
+});
 describe('스테이지 보스 신화 (12/28 「신화템을 너무 퍼줘」)', () => {
   const D = z => g.MONS[g.ZONES[z].boss].drops;
   test('1·2장은 예전처럼 전부 · 3장은 처음에 전부 · 4장부터 처음에 하나, 안 가진 것부터', () => {

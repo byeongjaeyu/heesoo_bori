@@ -4,19 +4,20 @@
 
 import { zoneL } from './chapter.js';
 import { G } from './state.js';
+import { taleNow } from './diff.js';
 
 const LOOP_CAP = 10;
 /** 회차 → 난이도 단계. 11회차부터도 계속 오르되 증가폭은 절반 (예: 50회차 = 30단계) */
 export const loopEff = cl => cl <= LOOP_CAP ? cl : LOOP_CAP + (cl - LOOP_CAP) * LOOP_AFTER;
 const LOOP_AFTER = 0.75;
-export function loopLv() { return G.pvp || G.walk ? 0 : G.inf ? G.inf.loop : G.tower ? G.tower.L : G.dboss ? G.dboss.L : G.pd ? zoneL(G.pd, G.zone || 0) : 0; }
+export function loopLv() { return G.pvp || G.walk ? 0 : G.inf ? G.inf.loop : G.tower ? G.tower.L : G.dboss ? G.dboss.L : G.pd && !taleNow() ? zoneL(G.pd, G.zone || 0) : 0; }
 export const FIRST_BOSS = { hp: 0.7, atk: 0.75 };
 export const LM_HP = 1.3, LM_ATK = 1.0, LM_XP = 0.2, LM_GOLD = 0.4;
 /** 고회차 가속: 30단계(1장 약 37회차)부터 단계마다 체력 ×1.05·공격 ×1.03·골드 ×1.02씩 더 → 풀강 유저도 회차를 올리다 막힘 */
 const LM_FAST = 30, LM_FAST_HP = 0.05, LM_FAST_ATK = 0.03, LM_FAST_GOLD = 0.02;
 const lmFast = (L, r) => L > LM_FAST ? Math.pow(1 + r, L - LM_FAST) : 1;
 export function loopMul() { const L = loopLv(); return { L, hp: (1 + LM_HP * L) * lmFast(L, LM_FAST_HP), atk: (1 + LM_ATK * L) * lmFast(L, LM_FAST_ATK), def: 3 * L, spd: Math.min(1.3, 1 + 0.05 * L), xp: 1 + LM_XP * L, gold: (1 + LM_GOLD * L) * lmFast(L, LM_FAST_GOLD), item: Math.min(1.6, 1 + 0.2 * L), cnt: Math.min(2, 1 + 0.25 * L), elite: Math.min(0.25, 0.07 * L), legend: Math.min(0.3, 0.08 * L) }; }
-export const zoneQuota = Z => Math.round(Z.quota * loopMul().cnt);
+export const zoneQuota = Z => Math.round(Z.quota * (taleNow() ? 0.6 : loopMul().cnt));
 // 처치 1마리당 등급별 드롭 확률 (일반 몬스터 기준). 높은 등급부터 굴려서 하나만 떨어짐 — 무엇이 나오는지는 core/loot.js
 // 신화·초월은 12/28 에 확 줄임 (예전 1/5000·1/12000): 스킬이 세져서 자동사냥이 시간당 1만~3만 마리(정예·보스까지 치면 3만~12만 번 굴림)라 신화가 한 시간에 10~47개씩 나왔음. 사용자 「신화도 잘 나오면 안 돼」
 export const DROP_RATE = [1 / 80, 1 / 250, 1 / 800, 1 / 2000, 1 / 200000, 1 / 500000];

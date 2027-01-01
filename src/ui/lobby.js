@@ -15,7 +15,9 @@ import { iconURL } from '../draw/sprite.js';
 import { SND, audioInit, playBgm, setSound, sfx } from '../sys/audio.js';
 import { mus } from '../sys/music.js';
 import { INP, hideJoy } from '../sys/input.js';
-import { boriNow, curZone, DUNGEONS, setCurZone, zoneCh, zoneTitle } from '../core/chapter.js';
+import { boriNow, curZone, DUNGEONS, setCurZone, taleOn, zoneCh, zoneTitle } from '../core/chapter.js';
+import { taleNow } from '../core/diff.js';
+import { taleAskHere, taleHere, taleRow, taleRowGo } from '../play/tale.js';
 import { adventureGo, chapterDd, chapterDdBoot, chapterPick, chapterPickHtml } from '../play/chapter-flow.js';
 import { ENDING, INTRO } from '../chapters/ch1.js';
 import { GRIT, gritN, novice } from '../core/novice.js';
@@ -175,7 +177,7 @@ export function showTitle() {
   const rn = rewCount(saved);
   $('#tsideR').innerHTML = saved ? packTileHtml(saved) + jobTileHtml(saved) + `<button class="ticon trew" id="tRew">${I('chest')}<small>${tt('ui/lobby.44')}</small>${rn ? `<em class="dot n">${rn}</em>` : ''}</button>` : '';
   // 아래: 장 고르기 + 모험 계속하기 (한 카드)
-  $('#tbtns').innerHTML = saved ? weekCardHtml(saved) + `<div class="tadv">${chapterPickHtml(saved)}<button class="btn pk tstart" id="tCont"><span>${tt('ui/lobby.46')}</span><small>${zoneCh(curZone(saved)) === 2 ? tt('ui/lobby.24') : ''}${zoneTitle(saved, curZone(saved))} · Lv.${saved.lv}</small></button></div>` : tt('ui/lobby.25') + `<button class="tlogin" id="tLogin">${inApp(navigator.userAgent) ? (isIOS(navigator.userAgent) ? tt('ui/lobby.138') : tt('ui/lobby.139')) : tt('net/account.36')}</button>`;
+  $('#tbtns').innerHTML = saved ? weekCardHtml(saved) + `<div class="tadv">${chapterPickHtml(saved)}<button class="btn pk tstart" id="tCont"><span>${taleOn(saved, zoneCh(curZone(saved))) ? tt('ui/lobby.149') : tt('ui/lobby.46')}</span><small>${zoneCh(curZone(saved)) === 2 ? tt('ui/lobby.24') : ''}${zoneTitle(saved, curZone(saved))} · Lv.${saved.lv}</small></button>${taleRow(saved)}</div>` : tt('ui/lobby.25') + `<button class="tlogin" id="tLogin">${inApp(navigator.userAgent) ? (isIOS(navigator.userAgent) ? tt('ui/lobby.138') : tt('ui/lobby.139')) : tt('net/account.36')}</button>`;
   // 맨 아래 탭
   const bagDot = saved && ((saved.lv >= JOB_LV && !JOBS[saved.job]) || saved.sp > 0 || trLeft(saved) > 0 || saved.newItem || saved.newBori || saved.achNew || (saved.ap || 0) > 0 || (cardPacks(saved) > 0 && cardPool(saved).length > 0));
   const nh = npcHint(saved);
@@ -237,6 +239,7 @@ export function showTitle() {
     $('#tShare').onclick = () => { audioInit(); shareOpen(); };
     $('.tprof').onclick = () => { audioInit(); sfx('select'); lobbyMenu('look'); };
     $('#tCont').onclick = () => { audioInit(); adventureGo(loadGame() || saved); };
+    { const b = $('#tTale'); if (b) b.onclick = () => { audioInit(); sfx('select'); taleRowGo(); }; }
     for (const b of document.querySelectorAll('.tch')) /** @type {HTMLElement} */ (b).onclick = () => { audioInit(); chapterPick(+b.getAttribute('data-ch')); };
     if ($('#tChSel')) { chapterDdBoot(); $('#tChSel').onclick = () => { audioInit(); sfx('select'); chapterDd(); }; } }
   $('#tRank').onclick = () => { audioInit(); rankOpen('title'); };
@@ -259,15 +262,16 @@ JELLY_UI.title = () => showTitle();
 export function newGame() { G.pd = newPD(); saveGame(); $('#title').hidden = true; G.world = null; calcStats(); playCut(INTRO, () => startZone(0)); }
 export function showDeath() {
   const gn = gritN(G.pd), ga = Math.round(GRIT.atk * gn * 100), gc = Math.round(GRIT.cut * gn * 100);
-  $('#death p').innerHTML = gn ? tt('ui/lobby.120', { gn, ga, gc }) : G.inf ? tt('ui/lobby.27') : G.boss && G.boss.rage ? tt('ui/lobby.143') : boriNow() ? tt('ui/lobby.130') : tt('ui/lobby.28'); $('#death').hidden = false;
+  $('#death p').innerHTML = gn ? tt('ui/lobby.120', { gn, ga, gc }) : G.inf ? tt('ui/lobby.27') : G.boss && G.boss.rage ? tt('ui/lobby.143') : taleNow() ? tt('ui/lobby.150') : boriNow() ? tt('ui/lobby.130') : tt('ui/lobby.28'); $('#death').hidden = false;
   const b = $('#reviveBtn'); if (!b.dataset.txt) b.dataset.txt = b.textContent; b.textContent = b.dataset.txt; clearInterval(G.reviveTimer);
   // 보조배터리 (12/24, 젤리 상점): 그 자리에서 바로 — 골드·보스 체력 그대로. 없으면 젤리로 바로 하나 사서 꽂기. 「자동 꽂기」면 자동사냥 중 저절로
   let q = $('#batBtn'); if (!q) { q = document.createElement('button'); q.id = 'batBtn'; b.parentNode.insertBefore(q, b); }
-  const bats = boostN(G.pd, 'b'), ba = jellyItem('ba1'), buy = !bats && jellyOn() && ba && jellyN() >= Number(ba[1]), self = !!(G.auto && bats && G.pd.boost && G.pd.boost.auto);
+  const bats = boostN(G.pd, 'b'), ba = jellyItem('ba1'), buy = !bats && jellyOn() && ba && jellyN() >= Number(ba[1]), self = !!(G.auto && bats && !taleNow() && G.pd.boost && G.pd.boost.auto);
   const label = s => `<img src="${iconURL('i_battery', ICONS.battery)}" alt=""><span><b>${bats ? tt('ui/lobby.133') : tt('ui/lobby.134')}${s || ''}</b><small>${bats ? tt('ui/lobby.135', { bats }) : tt('ui/lobby.136', { v1: ba ? ba[1] : 0 })}</small></span>`;
-  q.hidden = !(bats || buy); q.disabled = false; q.className = 'btn batbtn'; q.innerHTML = label();
+  q.hidden = !(bats || buy) || taleNow(); q.disabled = false; // 이야기로 보는 중엔 그냥 일어나도 잃는 게 없어서 배터리를 안 권함 q.className = 'btn batbtn'; q.innerHTML = label();
   const plug = () => { clearInterval(G.reviveTimer); $('#death').hidden = true; batteryRevive(); };
   q.onclick = async () => { if (bats) { plug(); return; } q.disabled = true; clearInterval(G.reviveTimer); b.textContent = b.dataset.txt; if (await jellyGo('ba1') && G.state === 'dead' && !$('#death').hidden) plug(); else showDeath(); };
+  { let w = $('#taleBtn'); if (!w) { w = document.createElement('button'); w.id = 'taleBtn'; w.className = 'btn wh'; b.parentNode.appendChild(w); } const s = taleHere(); w.hidden = !s; w.textContent = s; w.onclick = () => { clearInterval(G.reviveTimer); b.textContent = b.dataset.txt; taleAskHere(); }; } // 이야기로 이어 보기 (11장부터)
   if (!G.auto) return; let n = AUTO_REVIVE.sec; const tick = () => { const s = tt('ui/lobby.81', { txt: '', n }); if (self) q.innerHTML = label(s); else b.textContent = tt('ui/lobby.81', { txt: b.dataset.txt, n }); };
   tick(); G.reviveTimer = setInterval(() => { if (G.state !== 'dead' || $('#death').hidden) { clearInterval(G.reviveTimer); return; } if (--n <= 0) { if (self) plug(); else { clearInterval(G.reviveTimer); $('#death').hidden = true; respawn(); } } else tick(); }, 1000);
 }

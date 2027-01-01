@@ -4,6 +4,7 @@
 // 부스터 시간은 사냥하는 동안만 줄어듦(메뉴·로비·광장·대결·산책은 안 줆). 산 개수보다 많으면 서버 세이브 검사(hb_save_push)가 거절.
 import { emit } from './events.js';
 import { G } from './state.js';
+import { taleNow } from './diff.js';
 import { calcStats } from './items.js';
 import { tt } from '../sys/i18n.js';
 
@@ -23,7 +24,7 @@ export function liftUse(/** @type {SaveData} */ pd) { if (bAt(pd, 'l') < 1) retu
 export function batteryUse(/** @type {SaveData} */ pd) { if (bAt(pd, 'b') < 1) return false; pd.boost = Object.assign({}, pd.boost, { b: bAt(pd, 'b') - 1 }); return true; }
 /** 사냥하는 동안 시간 줄이기 (play/fx.js update) */
 export function boostTick(dt) {
-  const b = G.pd && G.pd.boost; if (!b || G.plaza || G.walk || G.raid || G.pvp) return;
+  const b = G.pd && G.pd.boost; if (!b || G.plaza || G.walk || G.raid || G.pvp || taleNow()) return;
   for (const k of ['x', 'g']) { const t = b[k + 't']; if (!(t > 0)) continue; b[k + 't'] = Math.max(0, t - dt); if (b[k + 't'] > 0) continue; delete b[k + 't']; if (k === 'g') calcStats(); emit('toast', k === 'x' ? tt('core/boost.1') : tt('core/boost.2'), 'sub'); }
 }
 /** 화면 꺼진 동안 자동사냥 몫: 켜 둔 시간만큼만 더 주고 그만큼 줄임 → 곱할 배수 */

@@ -564,5 +564,8 @@
  "ui/common.52": "Legs with a Rod",
  "ui/herocard.52": " · Tier 3 “{name}”",
  "ui/menu.287": "<div class=\"evo on third\"><img src=\"{v1}\" alt=\"\"><div><b>Tier 3 · {name}</b><small>{ex} · Not used in duels</small></div></div>",
- "ui/menu.288": "<div class=\"evo2h\">Clear Chapter {ch} for the Tier 3 skill “{name}”</div>"
+ "ui/menu.288": "<div class=\"evo2h\">Clear Chapter {ch} for the Tier 3 skill “{name}”</div>",
+ "ui/hud.36": "Story · ",
+ "ui/lobby.149": "▶ Continue the Story",
+ "ui/lobby.150": "Let me catch my breath...<br>You're in story mode, so nothing is lost."
 }

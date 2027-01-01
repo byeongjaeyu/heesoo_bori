@@ -4,7 +4,7 @@
 //  · 5장부터 스테이지 보스는 정한 시간 안에 못 잡으면 화가 남(play/rage.js) → 힘이 모자라면 몇 분씩 때리는 대신 사냥터에서 키우고 다시
 //  · 회차를 많이 돈 장은 배수가 천천히 풀림(이미 난이도 단계가 올라 있어서) — 전체 난이도는 회차가 늘수록 계속 오름(테스트)
 // 모험 스테이지에만. 사냥터·보스 타워·보스 던전·산책·월드 보스는 그대로.
-import { chCleared, zoneCh } from './chapter.js';
+import { chCleared, taleOn, zoneCh } from './chapter.js';
 import { G } from './state.js';
 
 /** 장 → 몬스터 체력·공격 배수, 보스 체력 배수, 보스 한 대 최소 피해(최대 HP 비율), 화나기까지 초(0 = 안 남) */
@@ -31,5 +31,7 @@ export function diffOf(c, cl) {
   const D = CH_DIFF[c]; if (!D) return null; const k = Math.exp(-Math.max(0, cl || 0) / (D.fade || DIFF_FADE)), f = v => 1 + (v - 1) * k;
   return { hp: f(D.hp), atk: f(D.atk), boss: f(D.boss), pct: D.pct, rage: D.rage };
 }
-/** 지금 스테이지의 배수 (모험이 아니거나 앞 장이면 null) */
-export const diffNow = () => inStory() ? diffOf(zoneCh(G.zone || 0), chCleared(G.pd, G.zone || 0)) : null;
+/** 지금 이 스테이지를 이야기로 보는 중인지 (play/tale.js) */
+export const taleNow = () => inStory() && taleOn(G.pd, zoneCh(G.zone || 0));
+/** 지금 스테이지의 배수 (모험이 아니거나 앞 장이거나 이야기로 보는 중이면 null) */
+export const diffNow = () => inStory() && !taleNow() ? diffOf(zoneCh(G.zone || 0), chCleared(G.pd, G.zone || 0)) : null;

@@ -10,7 +10,8 @@ import { $ } from '../sys/dom.js';
 import { iconURL } from '../draw/sprite.js';
 import { audioInit, sfx } from '../sys/audio.js';
 import { MONS, ZONES, awkNeed, xpNeed } from '../core/data.js';
-import { curZone, zoneL } from '../core/chapter.js';
+import { realZone, zoneL } from '../core/chapter.js';
+import { taleNow } from '../core/diff.js';
 import { G } from '../core/state.js';
 import { loadGame, saveGame } from '../core/save.js';
 import { LM_GOLD, LM_XP } from '../core/loop.js';
@@ -38,7 +39,7 @@ const idleOn = pd => !!pd && (pd.guide || 0) >= GUIDE_DONE;
 /** 쌓인 방치 시간(초). 시계를 뒤로 돌리면 0 */
 const idleSec = pd => !idleOn(pd) || !pd.idleT ? 0 : Math.max(0, Math.min(IDLE_MAX, (Date.now() - pd.idleT) / 1000));
 /** 방치 보상 계산 (G.pd 를 건드리지 않음) */
-function idleCalc(pd, sec, kph = IDLE_KPH, z = curZone(pd), stone = IDLE_STONE, L0 = -1) {
+function idleCalc(pd, sec, kph = IDLE_KPH, z = realZone(pd), stone = IDLE_STONE, L0 = -1) {
   const Z = ZONES[z], L = L0 >= 0 ? L0 : zoneL(pd, z);
   let w = 0, xp = 0, gold = 0; for (const [id, nn] of Z.mons) { const m = MONS[id], n = Number(nn); w += n; xp += m.xp * n; gold += (m.gold[0] + m.gold[1]) / 2 * n; }
   const kills = Math.floor(sec / 3600 * kph), goldMul = 1 + 0.15 * ((pd.skills || {}).shop || 0);
@@ -88,7 +89,7 @@ export function idleBoot() {
 // 베타가 끝나 자동사냥 시간이 유료면(AUTO_BETA.free = false) 남은 자동사냥 시간만큼만, 그만큼 깎음.
 export const AWAY_MIN = 30, AWAY_STONE = 0.05, AWAY_KPH = [300, 6000];
 /** 화면을 끌 때 자동사냥을 이어 받을 수 있는 상태인지: 일반 스테이지에서 자동사냥 중 (PvP·월드 보스·타워·광장 제외 — 사냥터는 됨, 12/25) */
-export const awayOk = () => (G.state === 'play' || G.state === 'menu') && !!G.auto && !!G.P && !!G.pd && !G.pvp && !G.raid && !G.tower && !G.dboss && !G.walk && !G.plaza;
+export const awayOk = () => (G.state === 'play' || G.state === 'menu') && !!G.auto && !!G.P && !!G.pd && !G.pvp && !G.raid && !G.tower && !G.dboss && !G.walk && !G.plaza && !taleNow();
 export function awayStart() {
   const t = Date.now(), kph = Math.round(clamp(autoKph() || 600, AWAY_KPH[0], AWAY_KPH[1]));
   const h = G.inf ? { h: G.inf.loop } : {}; // 사냥터에서 껐으면 그 세기로
@@ -102,14 +103,14 @@ function awayUse(pd, sec) {
 /** 화면 꺼진 동안 자동사냥 골드 한 번 최대 (서버 한도와 따로 — 12/24 서버 한도를 올릴 때 이 값은 그대로 둠) */
 const AWAY_GOLD = 40000000, AWAY_AW = 24; // 각성도 한 번에 24단계까지
 function awayGrant(pd, sec, kph, z, inGame, h = -1) {
-  sec = awayUse(pd, Math.min(IDLE_MAX, sec)); const r = idleCalc(pd, sec, kph, ZONES[z] ? z : curZone(pd), AWAY_STONE, h);
+  sec = awayUse(pd, Math.min(IDLE_MAX, sec)); const r = idleCalc(pd, sec, kph, ZONES[z] ? z : realZone(pd), AWAY_STONE, h);
   r.xp = Math.round(r.xp * boostAway(pd, 'x', sec)); r.gold = Math.round(r.gold * boostAway(pd, 'g', sec)); // 켜 둔 부스터 (젤리 상점)
   // 골드는 한 번에 AWAY_GOLD 까지. 각성은 AWAY_AW, 강화석은 서버 세이브 검사 한도(RULES.save 기본값)의 80%를 넘지 않게 — 넘으면 세이브가 거절돼서 통째로 되돌아감
   r.gold = Math.min(r.gold, AWAY_GOLD); r.stones = Math.min(r.stones, Math.floor(RULES.save.stones[0] * 0.8));
   if (pd.lv >= MAX_LV) { let cap = -(pd.xp || 0); for (let i = 0; i < AWAY_AW; i++) cap += awkNeed((pd.aw || 0) + i); r.xp = Math.max(0, Math.min(r.xp, cap)); } // 각성도 한도 80%까지
   pd.gold += r.gold; pd.stones = (pd.stones || 0) + r.stones; pd.stats.kills = (pd.stats.kills || 0) + r.kills; dailyAdd('kill', r.kills);
   if (h >= 0 && ZONES[z]) for (const s of huntAdd(pd, z, r.kills)) { r.stamp = s.star; if (s.gift) giveItem(s.gift); } // 단골 도장도 쌓임
-  r.cards = cardAway(pd, ZONES[z] ? z : curZone(pd), r.kills); // 몬스터 카드 (화면 꺼진 몫은 절반)
+  r.cards = cardAway(pd, ZONES[z] ? z : realZone(pd), r.kills); // 몬스터 카드 (화면 꺼진 몫은 절반)
   const up = inGame ? (gainXp(r.xp), null) : idleXp(pd, r.xp); pd.idleT = Date.now(); delete pd.autoAway;
   return { r, up, sec };
 }

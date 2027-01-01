@@ -7,6 +7,7 @@ import { boriNow } from '../core/chapter.js';
 import { choice, rand } from '../core/util.js';
 import { sfx } from '../sys/audio.js';
 import { G } from '../core/state.js';
+import { taleNow } from '../core/diff.js';
 import { healK } from '../core/duel.js';
 import { JF, JOB_BAL, JOB_SK, jobOf } from '../core/job.js';
 import { calcStats } from '../core/items.js';
@@ -53,7 +54,7 @@ function jPickFish(r) { const P = G.P; let b = null, bs = -1; for (const e of G.
 /** 그 적 한 마리 기준 골드 (회차·골드 배수 반영) */
 function jGoldOf(e, k) { const m = e.m.gold || [0, 0]; return Math.max(1, Math.round((m[0] + m[1]) / 2 * G.st.goldMul * loopMul().gold * k)); }
 // 보스 타워는 층이 높을수록 골드 배수가 커서(12/21 시뮬레이션 낚시왕 시간당 25억) 빼고 층 보상으로만
-function jAddGold(e, k) { if (G.demo || G.raid || G.tower || G.walk || G.pvp) return; const g = jGoldOf(e, k); G.pd.gold += g; addText(e.x, e.y - e.h - 12, '+' + g + 'G', 'gold'); }
+function jAddGold(e, k) { if (G.demo || G.raid || G.tower || G.walk || G.pvp || taleNow()) return; const g = jGoldOf(e, k); G.pd.gold += g; addText(e.x, e.y - e.h - 12, '+' + g + 'G', 'gold'); }
 
 const JCAST = {
   dev(atk, T) {

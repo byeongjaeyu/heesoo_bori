@@ -23,6 +23,9 @@ const NOTES_ALL = [
     ['cup', tt('features/notes.354'), tt('features/notes.355')],
     ['medal', tt('features/notes.356'), tt('features/notes.357')]
   ] },
+  { v: '2027-01-01a', date: tt('features/notes.369'), items: [ // 이야기로 이어 보기
+    ['story', tt('features/notes.370'), tt('features/notes.371')]
+  ] },
   { v: '2026-12-31a', date: tt('features/notes.358'), items: [ // 11장 「모자 열 개」
     ['souv', tt('features/notes.359'), tt('features/notes.360')],
     ['story', tt('features/notes.361'), tt('features/notes.362')],

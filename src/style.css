@@ -696,6 +696,8 @@ body.inCut :is(#hud,#ctrl,#keyHint,#plazaUI,#plazaList,#tmap,#momTalk,#dadTalk,#
 .tadv .tchap .tch{box-shadow:0 2px 0 #2b1b24;background:#fff}
 .tadv .tchap .tch.on{background:linear-gradient(#ffb3d6,#ff7ab8);color:#fff;outline:none}.tadv .tchap .tch.on b{color:#fff}
 .tadv .tstart{animation:none}
+/* 이야기로 이어 보기 (1/1) */
+.tbtns .btn.ttale{font-size:14px;padding:9px 10px;border-radius:14px;box-shadow:0 3px 0 #2b1b24}#taleBtn{display:block;margin:12px auto 0}#taleBtn[hidden]{display:none}
 /* 장 고르기 드롭다운 (3장부터) */
 .tchap.dd{display:block;position:relative}
 .tchsel{width:100%;display:flex;align-items:center;gap:8px;font-family:inherit;font-size:14px;font-weight:bold;padding:9px 12px;border:2px solid #2b1b24;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 2px 0 #2b1b24;cursor:pointer;text-align:left}
