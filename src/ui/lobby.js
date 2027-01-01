@@ -264,11 +264,11 @@ export function showDeath() {
   const gn = gritN(G.pd), ga = Math.round(GRIT.atk * gn * 100), gc = Math.round(GRIT.cut * gn * 100);
   $('#death p').innerHTML = gn ? tt('ui/lobby.120', { gn, ga, gc }) : G.inf ? tt('ui/lobby.27') : G.boss && G.boss.rage ? tt('ui/lobby.143') : taleNow() ? tt('ui/lobby.150') : boriNow() ? tt('ui/lobby.130') : tt('ui/lobby.28'); $('#death').hidden = false;
   const b = $('#reviveBtn'); if (!b.dataset.txt) b.dataset.txt = b.textContent; b.textContent = b.dataset.txt; clearInterval(G.reviveTimer);
-  // 보조배터리 (12/24, 젤리 상점): 그 자리에서 바로 — 골드·보스 체력 그대로. 없으면 젤리로 바로 하나 사서 꽂기. 「자동 꽂기」면 자동사냥 중 저절로
+  // 보조배터리 (12/24, 젤리 상점): 그 자리에서 바로 — 골드·보스 체력 그대로. 이야기로 보는 중엔 그냥 일어나도 잃는 게 없어서 안 권함. 없으면 젤리로 바로 하나 사서 꽂기. 「자동 꽂기」면 자동사냥 중 저절로
   let q = $('#batBtn'); if (!q) { q = document.createElement('button'); q.id = 'batBtn'; b.parentNode.insertBefore(q, b); }
   const bats = boostN(G.pd, 'b'), ba = jellyItem('ba1'), buy = !bats && jellyOn() && ba && jellyN() >= Number(ba[1]), self = !!(G.auto && bats && !taleNow() && G.pd.boost && G.pd.boost.auto);
   const label = s => `<img src="${iconURL('i_battery', ICONS.battery)}" alt=""><span><b>${bats ? tt('ui/lobby.133') : tt('ui/lobby.134')}${s || ''}</b><small>${bats ? tt('ui/lobby.135', { bats }) : tt('ui/lobby.136', { v1: ba ? ba[1] : 0 })}</small></span>`;
-  q.hidden = !(bats || buy) || taleNow(); q.disabled = false; // 이야기로 보는 중엔 그냥 일어나도 잃는 게 없어서 배터리를 안 권함 q.className = 'btn batbtn'; q.innerHTML = label();
+  q.hidden = !(bats || buy) || taleNow(); q.disabled = false; q.className = 'btn batbtn'; q.innerHTML = label();
   const plug = () => { clearInterval(G.reviveTimer); $('#death').hidden = true; batteryRevive(); };
   q.onclick = async () => { if (bats) { plug(); return; } q.disabled = true; clearInterval(G.reviveTimer); b.textContent = b.dataset.txt; if (await jellyGo('ba1') && G.state === 'dead' && !$('#death').hidden) plug(); else showDeath(); };
   { let w = $('#taleBtn'); if (!w) { w = document.createElement('button'); w.id = 'taleBtn'; w.className = 'btn wh'; b.parentNode.appendChild(w); } const s = taleHere(); w.hidden = !s; w.textContent = s; w.onclick = () => { clearInterval(G.reviveTimer); b.textContent = b.dataset.txt; taleAskHere(); }; } // 이야기로 이어 보기 (11장부터)
