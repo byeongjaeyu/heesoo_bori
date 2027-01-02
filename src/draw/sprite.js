@@ -28,11 +28,13 @@ export function makeSpr(c, r) { r = r || 1; return /** @type {{ n: HTMLCanvasEle
 export function inkSpr(mk, r) { const s = makeSpr(mk(0), r); s.sm = 1; s.ink = mk; s.vs = [s]; return s; }
 /** 도트보다 잘게 그린 그림(뜨개 인형 옷, 12/25): 안 꿈틀거리고 부드럽게만 줄여 그림 */
 export function softSpr(c, r) { const s = makeSpr(c, r); s.sm = 1; return s; }
+/** 도트 그대로인데 세 장이 번갈아 보이는 그림 (선녀 날개옷, 1/2): 가만히 있어도 나부낌 */
+export function waveSpr(mk, r) { const s = makeSpr(mk(0), r); s.ink = mk; s.vs = [s]; return s; }
 const INK_N = 3, INK_MS = 170;
 /** 지금 보일 떨림 (i 를 주면 그 번호). 움직임 줄이기 설정이면 안 떨림 */
 export function inkNow(s, i) {
   if (!s.ink) return s; let v = i; if (v == null) { try { v = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.floor(performance.now() / INK_MS); } catch (e) { v = 0; } }
-  v %= INK_N; if (!s.vs[v]) { s.vs[v] = makeSpr(s.ink(v), s.R); s.vs[v].sm = 1; } return s.vs[v];
+  v %= INK_N; if (!s.vs[v]) { s.vs[v] = makeSpr(s.ink(v), s.R); s.vs[v].sm = s.sm; } return s.vs[v];
 }
 /** 손그림이 든 그림 주소 — 끝의 #ink 를 보고 CSS 가 도트처럼 각지게 늘리지 않음 */
 export const inkURL = c => c.toDataURL() + '#ink';

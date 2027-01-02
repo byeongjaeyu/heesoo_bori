@@ -77,7 +77,9 @@ test('나중에 나온 옷들(네온·뜨개 인형·선녀·백조·장미·흑
     const foot = s => { const w = s.n.width, h = s.n.height, d = s.n.getContext('2d').getImageData(0, 0, w, h).data; for (let y = h - 1; y >= 0; y--) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) return s.H * (1 - (y + 1) / h); return 99; }; // 바닥에서 뜬 높이 (화면 칸)
     return [k, new Set([...H, ...B].map(s => drawHash(s.n))).size, H.every(s => s.W === 14 && s.H === 21), B.map(s => s.W + 'x' + s.H).join(), Math.max(...[S.down[0], S.up[0], S.right[0], ...B].map(foot)) <= 1.1, !!S.down[0].sm, fighterURL(snap, 4).endsWith('#ink'), cosName('h_' + k) !== ''];
   }));
-  expect(r).toEqual(['neon', 'doll', 'seon', 'swan', 'rose', 'dragon', 'curtain'].map((k, i) => [k, 15, true, '12x12,12x12,15x10,15x10', true, i < 3, i < 3, true])); expect(errs).toEqual([]);
+  expect(r).toEqual(['neon', 'doll', 'seon', 'swan', 'rose', 'dragon', 'curtain'].map((k, i) => [k, 15, true, '12x12,12x12,15x10,15x10', true, i < 2, i < 2, true])); // 선녀는 도트인데(부드럽게 안 늘림) 가만히 있어도 날개옷이 세 장으로 나부낌
+  const w = await page.evaluate(() => { G.pd = Object.assign(newPD(), { boriJoined: true, cos: { h: 'h_seon', b: 'b_seon', own: { h_seon: 1, b_seon: 1 } } }); return [heeSet().down[0], boriSpr('sit')].map(s => [new Set([0, 1, 2].map(i => drawHash(inkNow(s, i).n))).size, !!inkNow(s, 1).sm, s.n.width]); });
+  expect(w).toEqual([[3, false, 28], [3, false, 24]]); expect(errs).toEqual([]);
 });
 
 test('옷장: 아래쪽 옷을 골라도 입어 본 모습과 값이 위에 보임', async ({ page }) => {

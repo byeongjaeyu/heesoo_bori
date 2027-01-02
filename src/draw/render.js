@@ -8,8 +8,8 @@ import { clamp, lerp, rand, shadeHex } from '../core/util.js';
 import { INK_Z, cartoonBoriPaint, cartoonPaint } from './cartoon.js';
 import { DOLL_Z, dollBoriPaint, dollPaint } from './doll.js';
 import { NEON_Z, neonBoriPaint, neonPaint } from './neon.js';
-import { SEON_Z, seonBoriPaint, seonPaint } from './seon.js';
-import { SPRC, bossSpr, drawSpr, iconURL, inkSpr, makeSpr, mkCanvas, monSpr, pCirc, pEll, softSpr, spr, sprFn } from './sprite.js';
+import { seonBoriPaint, seonPaint } from './seon.js';
+import { SPRC, bossSpr, drawSpr, iconURL, inkSpr, makeSpr, mkCanvas, monSpr, pCirc, pEll, softSpr, spr, sprFn, waveSpr } from './sprite.js';
 import { HR, boriPaint, broPaint, dadPaint, heeLook, momPaint, papaPaint, heePaint, husPaint, kidPaint } from './hee2.js';
 import { FOODS, ITEMS, SLOTS, ZONES, defOf } from '../core/data.js';
 import { boriNow, isChLast, kidNow } from '../core/chapter.js';
@@ -85,7 +85,7 @@ function heePal() {
 export function heeSet(over) {
   const pd = G.pd || (G.state === 'title' ? TITLE_PD : null), L = heeLook(pd, over), toon = L.cos === 'h_cartoon', neon = L.cos === 'h_neon'; const key = toon ? 'heeToon' : neon ? 'heeNeon' : 'hee2|' + JSON.stringify(L);
   if (SPRC[key]) return SPRC[key];
-  const f = (d, fr) => toon ? inkSpr(v => cartoonPaint(d, fr, v), HR * INK_Z) : neon ? inkSpr(v => neonPaint(d, fr, v), HR * NEON_Z) : L.cos === 'h_doll' ? softSpr(dollPaint(L.Hh, d, fr), HR * DOLL_Z) : L.cos === 'h_seon' ? inkSpr(v => seonPaint(L.Hh, d, fr, v), HR * SEON_Z) : makeSpr(heePaint(L, d, fr), HR); // 카툰은 펜 선(draw/cartoon.js), 뜨개 인형은 털실(draw/doll.js), 네온사인은 빛(draw/neon.js), 선녀는 비치는 날개옷(draw/seon.js) — 도트보다 잘게 그림
+  const f = (d, fr) => toon ? inkSpr(v => cartoonPaint(d, fr, v), HR * INK_Z) : neon ? inkSpr(v => neonPaint(d, fr, v), HR * NEON_Z) : L.cos === 'h_doll' ? softSpr(dollPaint(L.Hh, d, fr), HR * DOLL_Z) : L.cos === 'h_seon' ? waveSpr(v => seonPaint(L, d, fr, v), HR) : makeSpr(heePaint(L, d, fr), HR); // 카툰은 펜 선(draw/cartoon.js), 뜨개 인형은 털실(draw/doll.js), 네온사인은 빛(draw/neon.js) — 도트보다 잘게 그림. 선녀는 도트인데 날개옷이 세 장으로 나부낌(draw/seon.js)
   const set = { down: [f('down', 0), f('down', 1), f('down', 2)], up: [f('up', 0), f('up', 1), f('up', 2)], right: [f('right', 0), f('right', 1), f('right', 2)], phone: [f('phone', 0), f('phone', 1)] };
   SPRC[key] = set; return set;
 }
@@ -131,7 +131,7 @@ export function boriSpr(kind) {
   if (SPRC[key]) return SPRC[key];
   if (cos === 'b_cartoon') return SPRC[key] = inkSpr(v => cartoonBoriPaint(kind, v), 2 * INK_Z);
   if (cos === 'b_neon') return SPRC[key] = inkSpr(v => neonBoriPaint(kind, v), 2 * NEON_Z);
-  if (cos === 'b_seon') return SPRC[key] = inkSpr(v => seonBoriPaint(kind, v), 2 * SEON_Z);
+  if (cos === 'b_seon') return SPRC[key] = waveSpr(v => seonBoriPaint(kind, v), 2);
   if (cos === 'b_doll') return SPRC[key] = softSpr(dollBoriPaint(kind), 2 * DOLL_Z);
   return SPRC[key] = makeSpr(boriPaint(kind, cl && ITEMS[cl] ? cl : null, cos), 2);
 }
