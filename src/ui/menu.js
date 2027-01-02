@@ -376,7 +376,7 @@ const MREN = {
 };
 // ---------- 꾸미기 (12/23): 장비 모습 대신 꾸미기 한 벌 옷 — 희수 옷장 · 보리 옷장 ----------
 let COSW = /** @type {'h'|'b'} */ ('h'), COSV = /** @type {string|null} */ (null); // 보고 있는 옷장 · 입어 보는 옷(아직 없는 것)
-const cosInk = k => /_(cartoon|doll|neon)$/.test(k || ''); // 도트보다 잘게 그린 옷 (카툰 = 펜 선 · 뜨개 인형 = 털실 · 네온사인 = 빛)
+const cosInk = k => /_(cartoon|doll|neon|seon)$/.test(k || ''); // 도트보다 잘게 그린 옷 (카툰 = 펜 선 · 뜨개 인형 = 털실 · 네온사인 = 빛 · 선녀 = 비치는 날개옷)
 const COS_STRIP = /** @type {Record<string, string>} */ ({});
 /** 옷 입은 모습 16칸 이어 붙인 그림 (희수: 네 방향으로 걷기 / 보리: 앉아서 헥헥 → 뛰기). 옷 k 가 없으면 낀 장비대로 */
 function cosStrip(who, k) {

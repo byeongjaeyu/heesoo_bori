@@ -156,6 +156,7 @@ export const RULES = {
       ['ch6', 500, 'cos_h_swan', 1, 1, '백조 발레리나 희수'],
       ['ch7', 550, 'cos_h_rose', 1, 1, '장미 아가씨 희수'],
       ['ch8', 750, 'cos_h_dragon', 1, 1, '흑룡 기사 희수'],
+      ['ch9', 650, 'cos_h_seon', 1, 1, '날개옷 선녀 희수'],
       ['cb2', 300, 'cos_b_fairy', 1, 1, '달빛 요정 보리'],
       ['cb3', 200, 'cos_b_ribbon', 1, 1, '핑크 리본 보리'],
       ['cb4', 400, 'cos_b_cartoon', 1, 1, '카툰 보리'],
@@ -163,6 +164,7 @@ export const RULES = {
       ['cb6', 300, 'cos_b_swan', 1, 1, '아기 백조 보리'],
       ['cb7', 350, 'cos_b_rose', 1, 1, '장미 보리'],
       ['cb8', 450, 'cos_b_dragon', 1, 1, '아기 흑룡 보리'],
+      ['cb9', 400, 'cos_b_seon', 1, 1, '꽃구름 탄 보리'],
     ],
   },
 };

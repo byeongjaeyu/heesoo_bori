@@ -11,14 +11,14 @@ const C2K = '#2b1b24', C2W = '#ffffff';
 // ---------- 백조 발레리나 ----------
 const SWN = { W: '#ffffff', w: '#dbe4f6', s: '#aebddd', P: '#ffd0e0', p: '#f08fb2', G: '#ffd84a', g: '#d99a20', T: '#ffe9ef', t: '#f3c4d3', J: '#8fe4ff', B: '#ffa53a', b: '#d9701a' };
 /** 앞머리를 가르마로 넘긴 앞 얼굴. low = 옆머리가 내려오는 줄 */
-function c2Front(q, L, ph, fr, low, ey) {
+export function c2Front(q, L, ph, fr, low, ey) {
   const { r, p, orn } = q, { Hh, Hd, S: SK } = L, hl = shadeHex(Hh, 0.22);
   orn(5, 4, 18, 18, 6, Hh); orn(7, 11, 14, 11, 3, SK); r(7, 11, 14, 3, SK); r(7, 10, 14, 2, Hh); r(7, 12, 5, 1, Hh); r(7, 13, 3, 1, Hh); r(16, 12, 5, 1, Hh); r(18, 13, 3, 1, Hh); r(5, 11, 2, low - 11, Hh); r(21, 11, 2, low - 11, Hh); p(7, 14, Hh); p(20, 14, Hh);
   r(9, 6, 6, 1, hl); r(8, 7, 2, 1, hl); r(5, 13, 1, low - 14, Hd); r(22, 13, 1, low - 14, Hd);
   cwFace(q, Object.assign({}, L, { EY: L.EY || ey }), 11, ph, fr); if (!ph) { r(8, 13, 4, 1, C2K); r(16, 13, 4, 1, C2K); }
 }
 /** 옆 얼굴 (오른쪽을 봄). up = 올린 머리(목덜미가 보임) */
-function c2Side(q, L, ey, up) {
+export function c2Side(q, L, ey, up) {
   const { r, p, orn } = q, { Hh, Hd, S: SK, s: sk } = L, hl = shadeHex(Hh, 0.22);
   orn(5, 4, 18, 18, 6, Hh); orn(13, 11, 9, 11, 3, SK); r(13, 11, 9, 3, SK); r(22, 16, 1, 2, SK); r(13, 10, 9, 2, Hh); r(18, 12, 3, 1, Hh); r(20, 13, 2, 1, Hh); r(5, 10, 9, 12, Hh); r(13, 12, 2, up ? 3 : 8, Hh); p(15, 12, Hh); r(8, 6, 6, 1, hl); r(7, 7, 2, 1, hl); r(6, 12, 1, 7, Hd);
   if (up) { r(9, 18, 5, 4, SK); r(8, 20, 1, 2, SK); r(9, 18, 3, 1, Hh); r(12, 15, 2, 3, SK); p(12, 16, sk); r(9, 21, 5, 1, sk); } else r(10, 14, 1, 8, Hd);
@@ -161,13 +161,13 @@ export function dragonPaint(L, dir, fr) {
 
 // ---------- 보리 짝 옷 ----------
 /** 보리 귀 */
-function c2Ear(q, x, y, flip) { for (let i = 0; i < 6; i++) { const wd = 1 + Math.floor(i * 0.8), xx = flip ? x + 5 - wd : x; q.r(xx - 1, y + i, wd + 2, 1, C2K); q.r(xx, y + i, wd, 1, BF.F); if (i > 1) q.p(flip ? xx + wd - 2 : xx + 1, y + i, BF.f); } }
+export function c2Ear(q, x, y, flip) { for (let i = 0; i < 6; i++) { const wd = 1 + Math.floor(i * 0.8), xx = flip ? x + 5 - wd : x; q.r(xx - 1, y + i, wd + 2, 1, C2K); q.r(xx, y + i, wd, 1, BF.F); if (i > 1) q.p(flip ? xx + wd - 2 : xx + 1, y + i, BF.f); } }
 /** 탈 안의 앉은 얼굴 (안쪽에 검은 선 없음) */
-function c2Sit(q, T) {
+export function c2Sit(q, T) {
   const { r, p, rf } = q, { m, E } = BF; r(4, 12, 3, 2, m); r(17, 12, 3, 2, m); r(5, 7, 2, 1, m); r(17, 7, 2, 1, m); r(5, 9, 3, 3, E); r(16, 9, 3, 3, E); p(5, 9, C2W); p(16, 9, C2W); rf(8, 11, 8, 4, 2, m); r(11, 11, 2, 1, C2K); r(11, 12, 2, 1, '#5a4a52');
   if (T) { r(10, 13, 4, 1, C2K); r(11, 14, 2, 3, '#ff7b8a'); r(11, 16, 2, 1, '#e0606e'); } else { p(10, 13, C2K); p(13, 13, C2K); r(11, 14, 2, 1, C2K); }
 }
-const c2Pen = kind => { const run = kind === 'runA' || kind === 'runB'; return Object.assign(cosPen(run ? 30 : 24, run ? 20 : 24), { run, A: kind === 'runA', T: kind === 'sitT' }); };
+export const c2Pen = kind => { const run = kind === 'runA' || kind === 'runB'; return Object.assign(cosPen(run ? 30 : 24, run ? 20 : 24), { run, A: kind === 'runA', T: kind === 'sitT' }); };
 /** 아기 백조 보리: 부리 달린 흰 모자 + 날개 + 튀튀 */
 export function swanBori(kind) {
   const q = c2Pen(kind), { c, r, p, rf, orn, blob, run, A, T } = q, { W, w, s, P, p: Pd, G, B, b } = SWN, F = BF.F, m = BF.m;

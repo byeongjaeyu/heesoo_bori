@@ -9,7 +9,7 @@ const stat = () => { g.calcStats(); return JSON.stringify([g.G.st.atk, g.G.st.de
 describe('꾸미기 한 벌 옷', () => {
   test('신년 한복은 누구나 바로, 로봇은 골드로 — 능력치는 그대로', () => {
     const pd = fresh(); pd.boriJoined = true; const s0 = stat();
-    expect(g.COSTUMES.map(c => c.k)).toEqual(['h_hanbok', 'h_robot', 'h_fish', 'h_neon', 'h_ribbon', 'h_fairy', 'h_cartoon', 'h_doll', 'h_swan', 'h_rose', 'h_dragon', 'b_hanbok', 'b_robot', 'b_fish', 'b_neon', 'b_ribbon', 'b_fairy', 'b_cartoon', 'b_doll', 'b_swan', 'b_rose', 'b_dragon']);
+    expect(g.COSTUMES.map(c => c.k)).toEqual(['h_hanbok', 'h_robot', 'h_fish', 'h_neon', 'h_curtain', 'h_ribbon', 'h_fairy', 'h_cartoon', 'h_doll', 'h_swan', 'h_rose', 'h_seon', 'h_dragon', 'b_hanbok', 'b_robot', 'b_fish', 'b_neon', 'b_curtain', 'b_ribbon', 'b_fairy', 'b_cartoon', 'b_doll', 'b_swan', 'b_rose', 'b_seon', 'b_dragon']);
     for (const c of g.COSTUMES) { const m = g.costumeOf(g.cosMate(c.k)); expect(m && [m.short, !!m.free, !!m.jelly, !!m.price], c.k).toEqual([c.short, !!c.free, !!c.jelly, !!c.price]); if (c.who === 'h' && !c.free) expect(m.jelly || m.price, c.k).toBeLessThan(c.jelly || c.price); } // 희수 옷마다 보리 짝 · 보리 옷이 더 쌈
     expect(g.cosOn(pd, 'h')).toBe(null); expect(g.visEq(pd).cos).toBeUndefined();
     expect(g.cosWear(pd, 'h', 'h_hanbok')).toBe(true); expect(g.cosWear(pd, 'b', 'b_hanbok')).toBe(true);

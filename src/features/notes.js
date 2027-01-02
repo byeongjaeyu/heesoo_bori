@@ -23,6 +23,11 @@ const NOTES_ALL = [
     ['cup', tt('features/notes.354'), tt('features/notes.355')],
     ['medal', tt('features/notes.356'), tt('features/notes.357')]
   ] },
+  { v: '2027-01-02b', date: tt('features/notes.372'), items: [ // 꾸미기 두 벌: 커튼(골드) · 선녀(젤리)
+    ['cos:h_curtain', tt('features/notes.383'), tt('features/notes.384')],
+    ['cos:h_seon', tt('features/notes.385'), tt('features/notes.386')],
+    ['cos:b_seon', tt('features/notes.387'), tt('features/notes.388')]
+  ] },
   { v: '2027-01-02a', date: tt('features/notes.372'), items: [ // 12장 「마흔한 번 옮긴 의자」
     ['souv:lan', tt('features/notes.373'), tt('features/notes.374')],
     ['bossf:smoke12', tt('features/notes.375'), tt('features/notes.376')],

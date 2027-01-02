@@ -8,7 +8,7 @@ test('꾸미기 탭: 장비 모습은 없고 꾸미기 옷만 — 입기·입어
   await withSave(page, URL_MAIN, { lv: 30, gold: 5000500, boriJoined: true, inv: { fist: 1, cap_grey: 1, fleece: 1, sneakers: 1, silverbag: 1, cap_sky: 1, aurorabag: 1 }, book: { cap_sky: 1, aurorabag: 1 } });
   await enterZone(page, 1); await page.evaluate(HASH); const base = await px(page), atk0 = await page.evaluate(() => G.st.atk);
   await openTab(page, 'look');
-  await expect(page.locator('#menu [data-m=look]')).toHaveCount(0); await expect(page.locator('.coscard')).toHaveCount(12); // 장비 그대로 · 신년 한복 · 골드 옷 셋 · 젤리 옷 일곱(젤리가 없어도 구경은 됨, 12/25)
+  await expect(page.locator('#menu [data-m=look]')).toHaveCount(0); await expect(page.locator('.coscard')).toHaveCount(14); // 장비 그대로 · 신년 한복 · 골드 옷 넷 · 젤리 옷 여덟(젤리가 없어도 구경은 됨, 12/25)
   // 여백: 무대 위 10px↑ · 좌우 10px↑ · 가로로 안 넘침
   const b = await page.evaluate(() => { const r = s => { const e = document.querySelector(s); return e.getBoundingClientRect(); }, m = r('#menu .panel'), st = r('.cosstage'), hd = r('#menu .mhead'), g = r('.cosgrid'); return { top: st.top - hd.bottom, l: st.left - m.left, r: m.right - st.right, over: document.querySelector('.cosgrid').scrollWidth - g.width, seg: r('.cosseg').bottom - g.top }; });
   { expect(b.top).toBeGreaterThanOrEqual(8); expect(b.l).toBeGreaterThanOrEqual(10); expect(b.r).toBeGreaterThanOrEqual(10); expect(b.over).toBeLessThanOrEqual(1); expect(b.seg).toBeLessThanOrEqual(-8); }
@@ -69,15 +69,15 @@ test('카툰 옷 (12/24): 종이에 펜으로 그린 흑백 그림 — 자리·�
   expect(errs).toEqual([]);
 });
 
-test('12/25 새 옷 다섯 벌: 자세마다 다른 그림 · 크기·발 자리는 그대로 · 짝도 같이 · 랭킹 그림', async ({ page }) => {
+test('나중에 나온 옷들(네온·뜨개 인형·선녀·백조·장미·흑룡·커튼): 자세마다 다른 그림 · 크기·발 자리는 그대로 · 짝도 같이 · 랭킹 그림', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.goto(URL_MAIN); await page.evaluate(HASH);
-  const r = await page.evaluate(() => ['neon', 'doll', 'swan', 'rose', 'dragon'].map(k => {
+  const r = await page.evaluate(() => ['neon', 'doll', 'seon', 'swan', 'rose', 'dragon', 'curtain'].map(k => {
     const pd = Object.assign(newPD(), { lv: 50, cleared: 1, boriJoined: true, cos: { h: 'h_' + k, b: 'b_' + k, own: { ['h_' + k]: 1, ['b_' + k]: 1 } } }); G.pd = pd; calcStats();
     const S = heeSet(), H = [...S.down, ...S.up, ...S.right, ...S.phone], B = ['sit', 'sitT', 'runA', 'runB'].map(boriSpr), snap = pvpSnap().snap;
     const foot = s => { const w = s.n.width, h = s.n.height, d = s.n.getContext('2d').getImageData(0, 0, w, h).data; for (let y = h - 1; y >= 0; y--) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) return s.H * (1 - (y + 1) / h); return 99; }; // 바닥에서 뜬 높이 (화면 칸)
     return [k, new Set([...H, ...B].map(s => drawHash(s.n))).size, H.every(s => s.W === 14 && s.H === 21), B.map(s => s.W + 'x' + s.H).join(), Math.max(...[S.down[0], S.up[0], S.right[0], ...B].map(foot)) <= 1.1, !!S.down[0].sm, fighterURL(snap, 4).endsWith('#ink'), cosName('h_' + k) !== ''];
   }));
-  expect(r).toEqual(['neon', 'doll', 'swan', 'rose', 'dragon'].map((k, i) => [k, 15, true, '12x12,12x12,15x10,15x10', true, i < 2, i < 2, true])); expect(errs).toEqual([]);
+  expect(r).toEqual(['neon', 'doll', 'seon', 'swan', 'rose', 'dragon', 'curtain'].map((k, i) => [k, 15, true, '12x12,12x12,15x10,15x10', true, i < 3, i < 3, true])); expect(errs).toEqual([]);
 });
 
 test('옷장: 아래쪽 옷을 골라도 입어 본 모습과 값이 위에 보임', async ({ page }) => {
